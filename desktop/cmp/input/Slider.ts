@@ -17,7 +17,7 @@ import '@xh/hoist/desktop/register';
 import {rangeSlider as bpRangeSlider, slider as bpSlider} from '@xh/hoist/kit/blueprint';
 import {logWarn, withDefault} from '@xh/hoist/utils/js';
 import {composeRefs, getLayoutProps, useOnResize} from '@xh/hoist/utils/react';
-import {isArray, isEmpty, omit, pick} from 'lodash';
+import {compact, first, isArray, isEmpty, last, omit, pick} from 'lodash';
 import type {ReactNode} from 'react';
 import {useLayoutEffect, useRef} from 'react';
 import './Slider.scss';
@@ -174,31 +174,42 @@ const HANDLE_NAME_ATTRS = ['aria-label', 'aria-labelledby'];
 // Labels
 //-----------------------
 /**
- * Shift each label that crosses an edge of the slider back inside it. Blueprint centers a label on
- * its tick or handle, so a long label at either end of the track runs past the side padding. Only
- * the end labels of the axis and the handle labels can reach an edge. A label that fits keeps its
- * centered place.
+ * Shift each label that crosses an edge of the slider back inside it, then hide each axis label
+ * that a handle's value label covers. Blueprint centers a label on its tick or handle, so a long
+ * label at either end of the track runs past the side padding. Only the end labels of the axis and
+ * the handle labels can reach an edge. A label that fits keeps its centered place. A value label
+ * sits on the axis labels' line, so near a tick the two overlap.
  */
 function fitLabels(el: HTMLElement) {
     if (!el) return;
 
-    const labels = [
-        el.querySelector<HTMLElement>('.bp6-slider-axis > .bp6-slider-label:first-child'),
-        el.querySelector<HTMLElement>('.bp6-slider-axis > .bp6-slider-label:last-child'),
-        ...Array.from(el.querySelectorAll<HTMLElement>('.bp6-slider-handle .bp6-slider-label'))
-    ];
+    const axisLabels = Array.from(
+            el.querySelectorAll<HTMLElement>('.bp6-slider-axis > .bp6-slider-label')
+        ),
+        handleLabels = Array.from(
+            el.querySelectorAll<HTMLElement>('.bp6-slider-handle .bp6-slider-label')
+        ),
+        edgeLabels = compact([first(axisLabels), last(axisLabels), ...handleLabels]);
 
     // Reset every label before measuring, so that no shift is measured as part of a label.
-    labels.forEach(label => label?.style.removeProperty('translate'));
+    edgeLabels.forEach(label => label.style.removeProperty('translate'));
+    axisLabels.forEach(label => label.style.removeProperty('visibility'));
     if (el.querySelector('.bp6-slider.bp6-vertical')) return;
 
     const {left, right} = el.getBoundingClientRect();
-    labels.forEach(label => {
-        if (!label) return;
+    edgeLabels.forEach(label => {
         const rect = label.getBoundingClientRect(),
             shift =
                 rect.left < left ? left - rect.left : rect.right > right ? right - rect.right : 0;
         if (shift) label.style.translate = `${shift}px`;
+    });
+
+    const valueRects = handleLabels.map(label => label.getBoundingClientRect());
+    axisLabels.forEach(label => {
+        const rect = label.getBoundingClientRect();
+        if (valueRects.some(it => rect.left < it.right && rect.right > it.left)) {
+            label.style.visibility = 'hidden';
+        }
     });
 }
 
