@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import classNames from 'classnames';
-import {isEmpty, isFunction, isNil, uniq} from 'lodash';
+import {difference, intersection, isEmpty, isFunction, isNil, uniq} from 'lodash';
 import type {
     KeyboardEvent as ReactKeyboardEvent,
     MouseEvent as ReactMouseEvent,
@@ -23,7 +23,13 @@ import {dragDropProvider, useSortable} from '@xh/hoist/kit/dnd-kit';
 import {TEST_ID, mergeDeep, throwIf} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 
-import {DND_SCROLL_ACCELERATION, DND_SENSORS, DND_TRANSITION, dndPlugins} from './impl/DndDefaults';
+import {
+    DND_CLICKABLE_SENSORS,
+    DND_SCROLL_ACCELERATION,
+    DND_SENSORS,
+    DND_TRANSITION,
+    dndPlugins
+} from './impl/DndDefaults';
 import type {SortableKey} from './impl/DndUtils';
 import {moveItem, stopDragKeys} from './impl/DndUtils';
 import './SortableList.scss';
@@ -290,7 +296,12 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             [keyboardDrag, setKeyboardDrag] = useState(false),
             keyboardDragging = useRef(false),
             // Live order during a drag - React renders it, so dnd-kit never moves the DOM itself.
-            [pendingKeys, setPendingKeys] = useState<SortableKey[]>(null),
+            [dragKeys, setDragKeys] = useState<SortableKey[]>(null),
+            // Items can change mid-drag - drop any that left, and show new ones at the end.
+            pendingKeys = dragKeys && [
+                ...intersection(dragKeys, keys),
+                ...difference(keys, dragKeys)
+            ],
             dragSource = useRef<SortableReorderEvent['source']>('pointer'),
             focusKey = useRef<SortableKey>(null),
             // Set from the start of a drag until just after it ends, so its closing click is ignored.
@@ -323,7 +334,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
         };
 
         const setOpenKeys = (next: SortableKey[]) => {
-            if (expandedKeys === undefined) setOwnExpandedKeys(next);
+            if (expandedKeys == null) setOwnExpandedKeys(next);
             onExpandedChange?.(next);
         };
 
@@ -404,7 +415,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             if (!source || !target) return;
             const order = latest.current.pendingKeys ?? latest.current.keys,
                 next = moveItem({order}, source.id, 'order', target.id).order;
-            if (next !== order) setPendingKeys(next);
+            if (next !== order) setDragKeys(next);
         };
 
         const onDragEnd = (e: DragEndEvent) => {
@@ -412,7 +423,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                 key = e.operation.source?.id;
             keyboardDragging.current = false;
             setKeyboardDrag(false);
-            setPendingKeys(null);
+            setDragKeys(null);
             setTimeout(() => (dragging.current = false));
             if (e.canceled || !pendingKeys) return;
             reorder(keys.indexOf(key), pendingKeys.indexOf(key), dragSource.current);
@@ -449,7 +460,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
 
         const shownKeys = pendingKeys ?? keys;
         return dragDropProvider({
-            sensors: DND_SENSORS,
+            sensors: handle === 'item' ? DND_CLICKABLE_SENSORS : DND_SENSORS,
             plugins,
             onDragStart,
             onDragOver,
@@ -510,7 +521,11 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                                 type: 'button',
                                 className: 'xh-sortable-list__add',
                                 disabled,
-                                onClick: async () => add(await getNewItem(), false),
+                                onClick: () =>
+                                    Promise.resolve()
+                                        .then(getNewItem)
+                                        .then(it => add(it, false))
+                                        .catchDefault(),
                                 children: [Icon.add(), span(addText)]
                             })
                           : null,

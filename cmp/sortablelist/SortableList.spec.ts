@@ -8,7 +8,7 @@ import {div, htmlButton, input, span} from '@xh/hoist/cmp/layout';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import type {SortableListProps} from '@xh/hoist/cmp/sortablelist';
 import type {HoistProps} from '@xh/hoist/core';
-import {hoistCmp, HoistModel} from '@xh/hoist/core';
+import {hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import {wait} from '@xh/hoist/promise';
@@ -218,6 +218,12 @@ describe('SortableList', () => {
             fireEvent.click(chevron(el, 0));
             expect(onExpandedChange).toHaveBeenCalledWith(['region']);
             expect(openRows(el)).toEqual([2]);
+        });
+
+        it('keeps its own open state when expandedKeys is null', () => {
+            const el = renderList({value: DIMS, detailRenderer: detailText, expandedKeys: null});
+            fireEvent.click(chevron(el, 0));
+            expect(openRows(el)).toEqual([0]);
         });
 
         it('gives rows that isItemExpandable rejects no chevron and no row toggle', () => {
@@ -498,6 +504,21 @@ describe('SortableList', () => {
                 await act(async () => fireEvent.click(addRow(el)));
                 expect(document.activeElement).toBe(handles(el)[3]);
                 expect(openRows(el)).toEqual([3]);
+            });
+
+            it('reports a failed getNewItem through XH.handleException, adding nothing', async () => {
+                const handleException = vi
+                        .spyOn(XH, 'handleException')
+                        .mockImplementation(() => {}),
+                    el = renderList({
+                        value: DIMS,
+                        getNewItem: () => Promise.reject(new Error('Server down'))
+                    });
+
+                await act(async () => fireEvent.click(addRow(el)));
+                expect(handleException).toHaveBeenCalledOnce();
+                expect(items(el)).toHaveLength(3);
+                handleException.mockRestore();
             });
 
             it('waits for an async getNewItem, and adds nothing when it returns null', async () => {
