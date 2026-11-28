@@ -25,6 +25,7 @@ export * from './cube/aggregate/Aggregator';
 export * from './cube/aggregate/AverageAggregator';
 export * from './cube/aggregate/AverageStrictAggregator';
 export * from './cube/aggregate/ChildCountAggregator';
+export * from './cube/aggregate/KeyedAggregator';
 export * from './cube/aggregate/LeafCountAggregator';
 export * from './cube/aggregate/MaxAggregator';
 export * from './cube/aggregate/MedianAggregator';
@@ -34,6 +35,7 @@ export * from './cube/aggregate/SingleAggregator';
 export * from './cube/aggregate/SumAggregator';
 export * from './cube/aggregate/SumIfSameAggregator';
 export * from './cube/aggregate/SumStrictAggregator';
+export * from './cube/aggregate/SuppliedAggregator';
 export * from './cube/aggregate/UniqueAggregator';
 export * from './cube/aggregate/WeightedAverageAggregator';
 
