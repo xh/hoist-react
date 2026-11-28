@@ -7,9 +7,15 @@
 import {throwIf} from '@xh/hoist/utils/js';
 import {forEach, isEmpty, isFinite, isNil, isString} from 'lodash';
 import type {ReactNode} from 'react';
-import type {ColorClassSpec, NumberFormatOptions, QuantityFormatOptions} from './FormatNumber';
+import type {
+    ColorClassSpec,
+    CompactFormatOptions,
+    NumberFormatOptions,
+    QuantityFormatOptions
+} from './FormatNumber';
 import {
     fmtBillions,
+    fmtCompact,
     fmtMillions,
     fmtNumber,
     fmtPercent,
@@ -29,6 +35,7 @@ export const numberRenderer = createRenderer(fmtNumber),
     millionsRenderer = createRenderer(fmtMillions),
     billionsRenderer = createRenderer(fmtBillions),
     quantityRenderer = createRenderer(fmtQuantity),
+    compactRenderer = createRenderer(fmtCompact),
     priceRenderer = createRenderer(fmtPrice),
     percentRenderer = createRenderer(fmtPercent);
 
@@ -44,6 +51,7 @@ export const numberTextRenderer = createNumberTextRenderer(fmtNumber),
     millionsTextRenderer = createNumberTextRenderer(fmtMillions),
     billionsTextRenderer = createNumberTextRenderer(fmtBillions),
     quantityTextRenderer = createNumberTextRenderer(fmtQuantity, {ledger: true}),
+    compactTextRenderer = createNumberTextRenderer(fmtCompact),
     priceTextRenderer = createNumberTextRenderer(fmtPrice),
     percentTextRenderer = createNumberTextRenderer(fmtPercent);
 
@@ -91,6 +99,9 @@ export type NumberTextRendererOptions<O extends NumberFormatOptions = NumberForm
 
 /** Options of {@link quantityTextRenderer}. */
 export type QuantityTextRendererOptions = NumberTextRendererOptions<QuantityFormatOptions>;
+
+/** Options of {@link compactTextRenderer}. */
+export type CompactTextRendererOptions = NumberTextRendererOptions<CompactFormatOptions>;
 
 //---------------
 // Implementation
