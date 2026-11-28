@@ -86,6 +86,11 @@ describe('CubeGridModel', () => {
             expect(chooserName()).toBe('Group');
         });
 
+        it('names the label column in the column chooser after a labelColumn headerName', () => {
+            const model = createModel({query: PLAIN_QUERY, labelColumn: {headerName: 'Book'}});
+            expect(model.gridModel.getColumn('cubeLabel').chooserName).toBe('Book');
+        });
+
         it('merges labelColumn over the default label column, and follows a change to it', () => {
             const model = createModel({
                     query: PLAIN_QUERY,
