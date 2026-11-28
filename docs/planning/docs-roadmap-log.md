@@ -616,3 +616,8 @@
 - Added a short `Callout` entry to `cmp/README.md`.
 - Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
   `docs/doc-registry.json`.
+
+### 2026-11-28
+- Added a package README for `Chip`, with a short entry in `cmp/README.md`.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
+  `docs/doc-registry.json`.
