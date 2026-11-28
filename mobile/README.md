@@ -28,7 +28,7 @@ the cross-platform package.
     ├── Buttons (mobile-only: NavigatorBack, ColChooser, ExpandCollapse, ExpandToLevel, ZoneMapper)
     ├── Dialog
     ├── Grid/Tab implementations, PinPad
-    ├── Card, Mask, Error display
+    ├── Mask, Error display
     └── Form, Grouping, Store filter, ZoneGrid mapper
 ```
 
@@ -318,9 +318,8 @@ popover({
 | Sub-package | Description |
 |-------------|-------------|
 | `/appOption/` | App-wide configuration options (theme, sizing mode, auto-refresh) |
-| `/button/grid/` | Grid action buttons: `colAutosizeButton`, `colChooserButton`, `expandCollapseButton`, `expandCycleButton`, `expandToLevelButton` |
+| `/button/grid/` | Mobile grid buttons: `colChooserButton`, `expandCollapseButton`, `expandToLevelButton`. `colAutosizeButton` and `expandCycleButton` are shared, in `/cmp/button/` |
 | `/button/zoneGrid/` | `zoneMapperButton` for ZoneGrid column configuration |
-| `/card/` | Card header implementation |
 | `/error/` | Error message display |
 | `/form/` | FormField wrapper for mobile inputs |
 | `/grid/` | Mobile grid with column chooser |

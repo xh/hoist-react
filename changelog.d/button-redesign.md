@@ -15,6 +15,8 @@
       `MenuHeading` to title the menu. `title` now sets the button's native title, as on desktop.
     * `ColAutosizeButton` no longer logs an error or disables itself when an app passes its own
       `onClick`, on desktop as on mobile.
+    * A collapsible `Card` header is now one component for both platforms. On mobile it now
+      shows the Card's `icon`, with its expand chevron as a right icon, as on desktop.
     * A mobile button shows no `tooltip`. Its text still names an icon-only button for assistive
       tech.
     * A mobile button now renders a native `<button>`, as on desktop, in place of a `div` with
