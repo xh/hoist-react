@@ -17,7 +17,7 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('NumberInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders a text input with Blueprint class names', () => {
+    it('renders a text input with Hoist control classes', () => {
         const {input} = renderBound(null, {});
         expect(input.type).toBe('text');
         expect(input.classList).toContain('xh-input-group__input');

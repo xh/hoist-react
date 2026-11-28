@@ -738,7 +738,7 @@ body {
   //------------------------
   --xh-input-bg: var(--xh-bg);
   --xh-input-border-radius: var(--xh-border-radius);
-  --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);  // This and below currently matched from Blueprint defaults
+  --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);
   --xh-input-disabled-text-color: rgba(92, 112, 128, 0.5);
   --xh-input-font-family: var(--xh-font-family);
   --xh-input-font-feature-settings: var(--xh-font-feature-settings);
@@ -748,7 +748,7 @@ body {
 
   &:where(.xh-dark) {
     --xh-input-bg: rgba(0, 0, 0, 0.3); // Allow some blending w/backgrounds - e.g. in dialog.
-    --xh-input-disabled-bg: rgba(57, 75, 89, 0.5); // This and below currently matched from Blueprint defaults
+    --xh-input-disabled-bg: rgba(57, 75, 89, 0.5);
     --xh-input-disabled-text-color: rgba(191, 204, 214, 0.5);
     --xh-input-disabled-checkmark-svg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 5c-.28 0-.53.11-.71.29L7 9.59l-2.29-2.3a1.003 1.003 0 00-1.42 1.42l3 3c.18.18.43.29.71.29s.53-.11.71-.29l5-5A1.003 1.003 0 0012 5z' fill='rgba(191, 204, 214, 0.5)'/%3e%3c/svg%3e");
   }
@@ -926,7 +926,7 @@ body {
   --xh-popup-title-bg: var(--xh-title-bg);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Desktop dialog titles match Blueprint's semi-bold heading.
+  // Desktop dialog titles use a semi-bold heading weight.
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
@@ -1263,7 +1263,7 @@ body {
   }
 
   //------------------------
-  // Tooltips (Blueprint) - follow the app theme, rather than BP's inverted light/dark colors.
+  // Tooltips - follow the app theme, rather than the inverted light/dark colors of the base styles.
   //------------------------
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);

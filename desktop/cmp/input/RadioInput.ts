@@ -11,7 +11,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {filter, isObject} from 'lodash';
+import {filter, find, isObject} from 'lodash';
 import {createElement, useId} from 'react';
 import {control} from './impl/Control';
 import './RadioInput.scss';
@@ -70,8 +70,11 @@ class RadioInputModel extends HoistInputModel {
     //-------------------------
     // Options / value handling
     //-------------------------
+    // The DOM holds each value as a string - map it back to its option's own value and type.
     onChange = e => {
-        this.noteValueChange(e.target.value);
+        const {value} = e.target,
+            opt = find(this.normalizedOptions, it => String(it.value) === value);
+        this.noteValueChange(opt ? opt.value : value);
     };
 
     //-----------------

@@ -409,6 +409,9 @@ const favoritesChooser = hoistCmp.factory<GroupingChooserLocalModel>({
                           menuItems: options.map(({value, label}) => ({
                               text: label,
                               className: 'xh-grouping-chooser__favorites__favorite',
+                              // The action commits and closes, so the menu must not close first
+                              // and commit the editor's draft.
+                              keepMenuOpen: true,
                               actionFn: () => {
                                   model.setPendingValue(value);
                                   model.commitPendingValueAndClose();

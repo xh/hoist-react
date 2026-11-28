@@ -287,19 +287,19 @@
 }
 
 .xh-slider {
-  // Blueprint draws the handle flush with the top of the slider, and the wrapper clips its
-  // content. Leave room for the handle's focus ring and shadow.
+  // The handle sits flush with the top of the slider, and the wrapper clips its content. Leave room
+  // for the handle's focus ring and shadow.
   padding-top: 2px;
   padding-bottom: 2px;
 
-  // The filled part, in the Hoist intent colors rather than Blueprint's.
+  // The filled part, in the themeable Hoist intent colors rather than the fixed base colors.
   @each $intent in (primary, success, warning, danger) {
     .xh-slider__progress.xh-slider__progress--intent-#{$intent} {
       background: var(--xh-intent-#{$intent});
     }
   }
 
-  // The empty part of the track. Blueprint's dark theme color for it does not show against the
+  // The empty part of the track. The base dark theme color for it does not show against the
   // Hoist dark background. A filled part carries an intent class and keeps its color.
   .xh-slider__progress:not([class*='xh-slider__progress--intent-']) {
     background: var(--xh-slider-track-bg);
@@ -368,7 +368,7 @@
   }
 
   // Fit a labeled slider to the item height of a standard toolbar, so it does not grow the bar.
-  // BP's slider is 40px: a 16px handle, a 4px gap, 16px labels and 4px of empty space below.
+  // The slider body is 40px: a 16px handle, a 4px gap, 16px labels and 4px of empty space below.
   // Trim to 1px of room above the handle for its focus ring, and labels 1px closer and 2px
   // shorter. The labels run into the 2px bottom padding, which an unlabeled slider keeps clear
   // for the shadow below its handle.

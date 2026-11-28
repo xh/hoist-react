@@ -90,12 +90,14 @@ describe('useHotkeys', () => {
     it('matches aliases, shifted symbols and exact modifiers', () => {
         const mod = vi.fn(),
             question = vi.fn(),
+            bang = vi.fn(),
             up = vi.fn();
         render(
             target({
                 hotkeys: [
                     {combo: 'mod + enter', label: 'Submit', group: 'Edit', onKeyDown: mod},
                     {combo: '?', label: 'Help', group: 'Edit', onKeyDown: question},
+                    {combo: '!', label: 'Alert', group: 'Edit', onKeyDown: bang},
                     {combo: 'up', label: 'Up', group: 'Edit', onKeyDown: up}
                 ]
             })
@@ -105,9 +107,11 @@ describe('useHotkeys', () => {
         fireEvent.keyDown(el, {key: 'Enter', code: 'Enter', ctrlKey: true});
         fireEvent.keyDown(el, {key: 'Enter', code: 'Enter', ctrlKey: true, altKey: true});
         fireEvent.keyDown(el, {key: '?', code: 'Slash', shiftKey: true});
+        fireEvent.keyDown(el, {key: '!', code: 'Digit1', shiftKey: true});
         fireEvent.keyDown(el, {key: 'ArrowUp', code: 'ArrowUp'});
         expect(mod).toHaveBeenCalledOnce();
         expect(question).toHaveBeenCalledOnce();
+        expect(bang).toHaveBeenCalledOnce();
         expect(up).toHaveBeenCalledOnce();
     });
 

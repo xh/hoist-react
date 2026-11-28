@@ -40,6 +40,16 @@ const ALIASES: Record<string, string> = {
 /** Shifted symbols on a US keyboard, mapped to the key that types them with Shift. */
 const SHIFTED_SYMBOLS: Record<string, string> = {
     '~': '`',
+    '!': '1',
+    '@': '2',
+    '#': '3',
+    $: '4',
+    '%': '5',
+    '^': '6',
+    '&': '7',
+    '*': '8',
+    '(': '9',
+    ')': '0',
     _: '-',
     '+': '=',
     '{': '[',
