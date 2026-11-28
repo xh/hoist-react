@@ -12,7 +12,7 @@ import {slider} from '@xh/hoist/desktop/cmp/input';
 import type {SliderProps} from '@xh/hoist/desktop/cmp/input';
 import {bindableRef} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -98,6 +98,32 @@ describe('Slider', () => {
         });
     });
 
+    describe('labels', () => {
+        const scale = {min: 0, max: 100, labelStepSize: 25};
+
+        it('hides each axis label that the value label covers', () => {
+            stubLabelLayout();
+            renderSlider(30, scale);
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '75', '100']);
+        });
+
+        it('shows an axis label again once the value label moves off it', () => {
+            stubLabelLayout();
+            const {model} = renderSlider(30, scale);
+            act(() => (model.value = 62));
+
+            expect(visibleAxisLabels()).toEqual(['0', '25', '50', '75', '100']);
+        });
+
+        it('hides the axis labels under each value label of a range', () => {
+            stubLabelLayout();
+            renderSlider([30, 70], scale);
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '100']);
+        });
+    });
+
     describe('scale', () => {
         it('draws an ordinary scale as given', () => {
             const warn = spyOnWarn();
@@ -165,6 +191,32 @@ class ValueModel extends HoistModel {
         super();
         this.value = value;
     }
+}
+
+/**
+ * Lay labels out along a 200px slider at 2px per unit, 16px wide and centered on their value, as a
+ * browser would for a 0-100 scale. jsdom has no layout of its own.
+ */
+function stubLabelLayout() {
+    const rect = (left: number, width: number) =>
+            ({left, right: left + width, width, top: 0, bottom: 0, height: 0}) as DOMRect,
+        spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+            this: HTMLElement
+        ) {
+            if (this.classList.contains('xh-slider')) return rect(0, 200);
+            if (!this.classList.contains('bp6-slider-label')) return rect(0, 0);
+            const shift = parseFloat(this.style.translate) || 0;
+            return rect(parseFloat(this.textContent) * 2 - 8 + shift, 16);
+        });
+    onTestFinished(() => spy.mockRestore());
+}
+
+/** Text of the axis labels left visible. */
+function visibleAxisLabels(): string[] {
+    const labels = document.querySelectorAll<HTMLElement>('.bp6-slider-axis .bp6-slider-label');
+    return Array.from(labels)
+        .filter(it => it.style.visibility !== 'hidden')
+        .map(it => it.textContent);
 }
 
 function renderSlider(value: Some<number>, props: SliderProps = {}) {
