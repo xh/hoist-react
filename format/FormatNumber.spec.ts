@@ -443,6 +443,19 @@ describe('fmtCompact', () => {
         expect(fmtCompact(1234567, {...strOpts, label: false})).toBe('1.23');
     });
 
+    it('keeps its unit before a string label', () => {
+        expect(fmtCompact(48500000000, {...strOpts, label: ' USD'})).toBe('48.5B USD');
+    });
+
+    it('takes its places from the rounded value', () => {
+        expect(fmtCompact(9996000, {...strOpts, zeroPad: true})).toBe('10.0M');
+        expect(fmtCompact(99960000, {...strOpts, zeroPad: true})).toBe('100M');
+    });
+
+    it('gives a null compactPrecision full precision, as other formatters do', () => {
+        expect(fmtCompact(1234567, {...strOpts, compactPrecision: null})).toBe('1.234567M');
+    });
+
     it('wraps its unit in the units label span, and shows the unscaled value in a tooltip', () => {
         expect(html(fmtCompact(2500000, {tooltip: true}))).toBe(
             '<span class="xh-title-tip" title="2,500,000">2.5<span class="xh-units-label">M</span></span>'

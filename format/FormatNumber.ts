@@ -316,8 +316,9 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render a number in the largest unit of thousands (K), millions (M), billions (B) or trillions
  * (T) it fills, such as `48.5B` for 48,500,000,000 - a compact figure for a headline or a chart.
- * Values under 100,000 render as {@link fmtNumber} does. The unit is the label, and a value that
- * would round up to 1,000 of one unit takes the next: `1M`, not `1,000K`.
+ * Values under 100,000 render as {@link fmtNumber} does. The unit is the label, and a string
+ * `label` follows it. A value that would round up to 1,000 of one unit takes the next: `1M`, not
+ * `1,000K`.
  *
  * A compacted value defaults to three significant digits with no trailing zeros - `1.23M`,
  * `12.3M`, `123M` - or takes `compactPrecision`. `precision` applies only to a value left whole.
@@ -332,11 +333,17 @@ export function fmtCompact(v: number, opts?: CompactFormatOptions): ReactNode {
         unit = absV < COMPACT_MIN ? null : COMPACT_UNITS.find(it => absV >= it.size * 0.9995);
     if (!unit) return fmtNumber(v, opts);
 
+    // Places by the rounded value, so 9.996M shows three digits as 10.0M, not 10.00M.
     const scaled = v / unit.size,
-        absScaled = Math.abs(scaled);
-    opts.precision = compactPrecision ?? (absScaled < 10 ? 2 : absScaled < 100 ? 1 : 0);
+        absScaled = Math.abs(scaled),
+        places = absScaled < 9.995 ? 2 : absScaled < 99.95 ? 1 : 0;
+    opts.precision = isUndefined(compactPrecision) ? places : compactPrecision;
     defaults(opts, {zeroPad: false, label: true});
-    if (opts.label === true) opts.label = unit.label;
+    if (opts.label === true) {
+        opts.label = unit.label;
+    } else if (isString(opts.label)) {
+        opts.label = unit.label + opts.label;
+    }
     return fmtNumber(scaled, opts);
 }
 
