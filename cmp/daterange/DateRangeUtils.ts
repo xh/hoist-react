@@ -215,6 +215,9 @@ export function nextBusinessDay(date: LocalDate, ctx: BusinessDayContext): Local
     return ret;
 }
 
+/** Default `isBusinessDay` - Monday through Friday. @internal */
+export const isWeekday = (date: LocalDate): boolean => date.isWeekday;
+
 /** `date` itself if it is a business day, else the nearest business day before it. */
 export function businessDayOnOrBefore(date: LocalDate, ctx: BusinessDayContext): LocalDate {
     return ctx.isBusinessDay(date) ? date : previousBusinessDay(date, ctx);

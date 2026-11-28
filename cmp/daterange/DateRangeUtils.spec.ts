@@ -266,6 +266,16 @@ describe('DateRangeUtils', () => {
             expect(ctx.isBusinessDay(LocalDate.get('2026-09-05'))).toBe(false);
         });
 
+        it('fills a value given as null', () => {
+            const ctx = dateRangeContext({
+                anchorDate: LocalDate.get('2026-09-02'),
+                maxDate: null,
+                isBusinessDay: null
+            });
+            expect(ctx.maxDate.isoString).toBe('2026-09-02');
+            expect(ctx.isBusinessDay(LocalDate.get('2026-09-05'))).toBe(false);
+        });
+
         it('keeps the values given, and resolves selections against them', () => {
             const ctx = dateRangeContext({
                 anchorDate: LocalDate.get('2026-09-02'),

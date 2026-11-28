@@ -6,6 +6,7 @@
  */
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {dateRangePresets} from './DateRangePresets';
+import {isWeekday} from './DateRangeUtils';
 import type {DateRangeContext} from './Types';
 
 /**
@@ -17,14 +18,14 @@ import type {DateRangeContext} from './Types';
 export function dateRangeContext(
     config: Partial<DateRangeContext> & {anchorDate: LocalDate}
 ): DateRangeContext {
-    const {anchorDate} = config;
+    const {anchorDate, today, minDate, maxDate, isBusinessDay, businessDayMode, presets} = config;
     return {
-        today: LocalDate.today(),
-        minDate: null,
-        maxDate: anchorDate,
-        isBusinessDay: d => d.isWeekday,
-        businessDayMode: false,
-        presets: dateRangePresets,
-        ...config
+        anchorDate,
+        today: today ?? LocalDate.today(),
+        minDate: minDate ?? null,
+        maxDate: maxDate ?? anchorDate,
+        isBusinessDay: isBusinessDay ?? isWeekday,
+        businessDayMode: businessDayMode ?? false,
+        presets: presets ?? dateRangePresets
     };
 }

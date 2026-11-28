@@ -77,6 +77,13 @@ describe('Period', () => {
             const period: Period = {count: 1, unit: 'weeks', forward: true};
             expect(shiftByPeriod(LocalDate.get('2026-09-02'), period).isoString).toBe('2026-09-09');
             expect(() => shiftByPeriod(LocalDate.get('2026-09-02'), '3X')).toThrow('3X');
+            expect(() =>
+                shiftByPeriod(LocalDate.get('2026-09-02'), {
+                    count: 0,
+                    unit: 'months',
+                    forward: false
+                })
+            ).toThrow('positive');
         });
     });
 });

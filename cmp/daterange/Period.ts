@@ -10,6 +10,7 @@ import {isString} from 'lodash';
 import {
     businessDayOnOrAfter,
     businessDayOnOrBefore,
+    isWeekday,
     MAX_RELATIVE_COUNT,
     nextBusinessDay,
     previousBusinessDay
@@ -72,7 +73,9 @@ export function shiftByPeriod(
     throwIf(!parsed, `Unable to read period '${period}' - use a count and D, W, M, Q or Y.`);
 
     const {count, unit, forward} = parsed,
-        {calendar = 'business', isBusinessDay = isWeekday} = opts;
+        calendar = opts.calendar ?? 'business',
+        isBusinessDay = opts.isBusinessDay ?? isWeekday;
+    throwIf(!(count > 0), `Period count must be positive - got ${count}.`);
     if (calendar === 'calendar') {
         return forward ? date.add(count, unit) : date.subtract(count, unit);
     }
@@ -102,5 +105,3 @@ const PERIOD_UNITS: Record<string, DateRangeUnit> = {
     Q: 'quarters',
     Y: 'years'
 };
-
-const isWeekday = (date: LocalDate): boolean => date.isWeekday;
