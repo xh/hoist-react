@@ -280,11 +280,10 @@ export class GridLocalModel extends HoistModel {
             tooltipShowDelay: 0,
             getRowClass: model.rowClassFn ? ({data}) => model.rowClassFn(data) : undefined,
             rowClassRules: model.rowClassRules,
-            ...(isFunction(model.rowStyle)
-                ? {getRowStyle: ({data}) => (model.rowStyle as RowStyleFn)(data) as RowStyle}
-                : model.rowStyle
-                  ? {rowStyle: model.rowStyle as RowStyle}
-                  : {}),
+            getRowStyle: isFunction(model.rowStyle)
+                ? ({data}) => (model.rowStyle as RowStyleFn)(data) as RowStyle
+                : undefined,
+            rowStyle: isFunction(model.rowStyle) ? undefined : (model.rowStyle as RowStyle),
             noRowsOverlayComponent: observer(() => div(this.emptyText)),
             onCellContextMenu: model.onCellContextMenu,
             onCellClicked: model.onCellClicked,

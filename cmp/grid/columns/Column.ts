@@ -160,7 +160,8 @@ export interface ColumnSpec {
     /**
      * Inline styles for each cell in the column, or a function of the cell's value to produce them.
      * The grid re-applies them as the cell refreshes, and clears a property a later call leaves
-     * out or sets to null.
+     * out or sets to null. A function that reads other fields of the record needs
+     * `rendererIsComplex`, or its styles go stale when only those fields change.
      */
     cellStyle?: CSSProperties | ColumnCellStyleFn;
 
@@ -948,12 +949,13 @@ export class Column {
             ret.cellStyle = (
                 isFunction(cellStyle)
                     ? agParams =>
+                          // ag-Grid keeps the last styles when the function returns null.
                           cellStyle(agParams.value, {
                               record: agParams.data,
                               column: this,
                               gridModel,
                               agParams
-                          })
+                          }) ?? {}
                     : cellStyle
             ) as ColDef['cellStyle'];
         }

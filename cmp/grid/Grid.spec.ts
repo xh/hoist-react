@@ -242,12 +242,12 @@ describe('Grid', () => {
             expect(cell(container, 'ag_2', 1).style.color).toBe('red');
         });
 
-        it('clears a property a cellStyle function leaves out when the cell refreshes', async () => {
+        it('clears its styles when a cellStyle function returns null on refresh', async () => {
             let limit = 1;
             const {container, gridModel} = await renderGridAsync({
                 columns: [
                     {field: 'name'},
-                    {field: 'qty', cellStyle: v => (v > limit ? {color: 'red'} : {})}
+                    {field: 'qty', cellStyle: v => (v > limit ? {color: 'red'} : null)}
                 ]
             });
             expect(cell(container, 'ag_2', 1).style.color).toBe('red');
