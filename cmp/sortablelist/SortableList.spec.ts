@@ -15,7 +15,7 @@ import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {uniq} from 'lodash';
 import {createPortal} from 'react-dom';
-import {act, fireEvent, render} from '@testing-library/react';
+import {act, fireEvent, render, waitFor} from '@testing-library/react';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 
 /**
@@ -540,6 +540,16 @@ describe('SortableList', () => {
                 expect(onAdd).not.toHaveBeenCalled();
             });
 
+            it('never focuses an item the caller left out, once it appears later', async () => {
+                const props = {itemRenderer: it => span(it.name), getNewItem: () => newDim},
+                    {container, rerender} = render(sortableList({...props, value: DIMS})),
+                    el = container.querySelector<HTMLElement>('.xh-sortable-list');
+
+                await act(async () => fireEvent.click(addRow(el)));
+                rerender(sortableList({...props, value: [...DIMS, newDim]}));
+                expect(document.activeElement).not.toBe(handles(el)[3]);
+            });
+
             it('leaves a list without bind to onAdd', async () => {
                 const onAdd = vi.fn(),
                     el = renderList({value: DIMS, getNewItem: () => newDim, onAdd});
@@ -751,19 +761,21 @@ describe('SortableList', () => {
                 }
             );
             Document.prototype.getAnimations = Element.prototype.getAnimations = () => [];
-            const {el, detailRenderer, rendered} = setup();
-            await act(() => wait(20));
-            handles(el)[2].focus();
-            await act(async () => {
+            try {
+                const {el, detailRenderer, rendered} = setup();
+                await act(() => wait());
+                handles(el)[2].focus();
                 fireEvent.keyDown(handles(el)[2], {key: ' ', code: 'Space'});
-                await wait(50);
-            });
-            expect(el.classList).toContain('xh-sortable-list--keyboard-drag');
-            expect(uniq(rendered())).toEqual(['fund']);
-            expect(detailRenderer).not.toHaveBeenCalled();
-            delete Document.prototype.getAnimations;
-            delete Element.prototype.getAnimations;
-            vi.unstubAllGlobals();
+                await waitFor(() =>
+                    expect(el.classList).toContain('xh-sortable-list--keyboard-drag')
+                );
+                expect(uniq(rendered())).toEqual(['fund']);
+                expect(detailRenderer).not.toHaveBeenCalled();
+            } finally {
+                delete Document.prototype.getAnimations;
+                delete Element.prototype.getAnimations;
+                vi.unstubAllGlobals();
+            }
         });
     });
 

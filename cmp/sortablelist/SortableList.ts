@@ -403,6 +403,8 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
 
         useLayoutEffect(() => {
             focusAddControl();
+            // An added item the caller left out never takes focus, even if it appears later.
+            if (!keys.includes(focusKey.current)) focusKey.current = null;
         });
 
         const onDragStart = (e: DragStartEvent) => {
@@ -750,7 +752,7 @@ const sortableItem = hoistCmp.factory<SortableItemProps>({
                           expanded && 'xh-sortable-list__expander--open'
                       ),
                       'aria-expanded': expanded,
-                      'aria-controls': expanded ? detailId : undefined,
+                      'aria-controls': expanded ? detailId : null,
                       'aria-label': `${label} details`,
                       onClick: onToggle,
                       children: Icon.chevronDown()

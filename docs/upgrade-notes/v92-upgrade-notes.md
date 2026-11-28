@@ -4,8 +4,8 @@
 
 ## Overview
 
-Hoist React v92 moves its drag-and-drop onto [dnd-kit](https://dndkit.com) and adds `SortableList`, a
-reorderable list. Most apps need no changes.
+Hoist React v92 moves its drag-and-drop onto [dnd-kit](https://dndkit.com) and adds `SortableList`,
+a reorderable list. Most apps need no changes.
 
 - **`kit/react-beautiful-dnd` removed (required if your app imports it)** - see Step 1. Hoist no
   longer installs `@hello-pangea/dnd`. Use `SortableList` for a reorderable list, or
