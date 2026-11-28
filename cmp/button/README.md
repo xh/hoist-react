@@ -126,11 +126,9 @@ Put actions in the menu that relate to the primary one, and leave the primary ac
 
 ## Platform differences
 
-The component and its props are the same on desktop and mobile. What differs:
+The component and its props are the same on desktop and mobile, and both render a native
+`<button>`. What differs:
 
-- **Element** - desktop renders a native `<button>`. Mobile renders a `div` with the button role,
-  so it fills a block container and sizes to its content in a flex row, as other Hoist containers
-  do. Browsers size a native button to its content whatever its `display`.
 - **Default style** - minimal on desktop, standard on mobile.
 - **Size** - mobile buttons are taller, with rounder corners, from the `.xh-mobile` values of the
   same CSS variables.

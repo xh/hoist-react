@@ -18,10 +18,13 @@ import {beforeAll, describe, expect, it, vi} from 'vitest';
 describe('Button (mobile)', () => {
     beforeAll(() => initTestAppAsync({isMobileApp: true}));
 
-    it('renders a button-role element with its text and icon', () => {
+    it('renders a native button with its text and icon', () => {
         render(button({text: 'Save', icon: Icon.save(), testId: 'save'}));
         const el = screen.getByTestId('save');
-        expect(el.getAttribute('role')).toBe('button');
+        expect(el.tagName).toBe('BUTTON');
+        expect(el.getAttribute('type')).toBe('button');
+        el.focus();
+        expect(document.activeElement).toBe(el);
         expect(el.textContent).toBe('Save');
         expect(el.querySelector('svg')).not.toBeNull();
     });
@@ -48,8 +51,8 @@ describe('Button (mobile)', () => {
     it('does not call onClick when disabled', () => {
         const onClick = vi.fn();
         render(button({text: 'Go', onClick, disabled: true, testId: 'go'}));
-        const el = screen.getByTestId('go');
-        expect(el.getAttribute('aria-disabled')).toBe('true');
+        const el = screen.getByTestId('go') as HTMLButtonElement;
+        expect(el.disabled).toBe(true);
         fireEvent.click(el);
         expect(onClick).not.toHaveBeenCalled();
     });
@@ -73,7 +76,7 @@ describe('Button (mobile)', () => {
         classes.forEach(cls => expect(el.classList.contains(cls)).toBe(true));
     });
 
-    it('renders a SplitButton as two button-role elements, the second opening a menu', async () => {
+    it('renders a SplitButton as two native buttons, the second opening a menu', async () => {
         const onClick = vi.fn();
         render(
             splitButton({
@@ -85,8 +88,8 @@ describe('Button (mobile)', () => {
         );
         const primary = screen.getByTestId('split-button'),
             arrow = screen.getByTestId('split-menu-button');
-        expect(primary.getAttribute('role')).toBe('button');
-        expect(arrow.getAttribute('role')).toBe('button');
+        expect(primary.tagName).toBe('BUTTON');
+        expect(arrow.tagName).toBe('BUTTON');
 
         fireEvent.click(primary);
         expect(onClick).toHaveBeenCalledOnce();

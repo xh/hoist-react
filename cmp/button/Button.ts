@@ -96,10 +96,7 @@ export interface ButtonDefaults {
  * sizing and margin/padding props. Relays any other native `<button>` attributes and event
  * handlers to the underlying element.
  *
- * The same component on desktop and mobile. On desktop it renders a native `<button>`. On mobile
- * it renders a `div` with the button role, so it fills a block container and sizes to its content
- * in a flex row, as other Hoist containers do - browsers size a native button to its content
- * whatever its `display`.
+ * The same component on desktop and mobile, rendering a native `<button>` on both.
  */
 export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults>({
     displayName: 'Button',
@@ -148,8 +145,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
 
         const isLoading = isBoolean(loading) ? loading : !!loading?.isPending,
             hasText = !isBlankNode(text) || !isBlankNode(children),
-            tooltipConfig = isString(tooltip) ? {content: tooltip} : tooltip,
-            inert = disabled || isLoading;
+            tooltipConfig = isString(tooltip) ? {content: tooltip} : tooltip;
 
         const classes = classNames(
             className,
@@ -185,23 +181,15 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             elProps['aria-label'] = tooltipConfig.content;
         }
 
-        // A loading desktop button stays focusable, so its tooltip and keyboard focus survive -
-        // mark it disabled for assistive tech instead, and drop its clicks.
-        if (isMobile) {
-            Object.assign(elProps, {
-                role: elProps.role ?? 'button',
-                'aria-disabled': inert || elProps['aria-disabled'] || undefined,
-                onClick: inert ? null : onClick
-            });
-        } else {
-            Object.assign(elProps, {
-                type: elProps.type ?? 'button',
-                disabled,
-                'aria-disabled': isLoading || elProps['aria-disabled'] || undefined,
-                onClick: isLoading ? null : onClick,
-                tabIndex: disabled ? -1 : elProps.tabIndex
-            });
-        }
+        // A loading button stays focusable, so its tooltip and keyboard focus survive - mark it
+        // disabled for assistive tech instead, and drop its clicks.
+        Object.assign(elProps, {
+            type: elProps.type ?? 'button',
+            disabled,
+            'aria-disabled': isLoading || elProps['aria-disabled'] || undefined,
+            onClick: isLoading ? null : onClick,
+            tabIndex: disabled ? -1 : elProps.tabIndex
+        });
 
         const content = [
             isLoading && icon
@@ -218,7 +206,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
 
         const renderButton = (targetProps?: PopoverTargetProps) =>
             createElement(
-                isMobile ? 'div' : 'button',
+                'button',
                 {
                     ...elProps,
                     ...(targetProps ? targetHandlers(targetProps, elProps) : null),

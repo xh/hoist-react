@@ -28,10 +28,10 @@ was dead weight, and the doubled selectors made app overrides hard to write.
 
 ## Decisions
 
-- **Shared component.** `Button` and `ButtonGroup` move to `cmp/button`. Desktop renders a native
-  `<button>`. Mobile keeps its `div`
-  with the button role, because browsers size a native button to its content, which broke
-  full-width mobile buttons when the Onsen removal tried it (#4910).
+- **Shared component.** `Button` and `ButtonGroup` move to `cmp/button`. Both platforms render a
+  native `<button>`. The Onsen removal (#4910) had kept a `div` with the button role on mobile, so
+  buttons would fill a block container as Onsen's did. That cost keyboard focus and native
+  `disabled`. A sweep of the Toolbox mobile routes found few buttons that relied on the fill.
 - **One token-driven stylesheet.** `cmp/button/Button.scss` sets private `--_*` variables per
   style, intent, theme and platform, and draws every button from them with single-class rules.
   Under 500 lines, with SplitButton, replace 3,063 (desktop and mobile together).

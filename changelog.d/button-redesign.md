@@ -17,7 +17,10 @@
       `onClick`, on desktop as on mobile.
     * A mobile button shows no `tooltip`. Its text still names an icon-only button for assistive
       tech.
-    * Desktop renders a native `<button>`, mobile a `div` with the button role, as before.
+    * A mobile button now renders a native `<button>`, as on desktop, in place of a `div` with
+      the button role. It takes keyboard focus and a native `disabled`. Like any native button, it
+      sizes to its content in a block container, where the `div` filled the width. Give it
+      `width: 100%` or a flex parent to fill a row.
     * Mobile button text now sits in an `xh-button__text` span, as on desktop, and truncates with
       an ellipsis.
     * A `ButtonGroup`'s `intent`, `minimal`, `outlined` and `size`, when set, now apply to each
@@ -54,3 +57,5 @@
 * Component styles that Hoist's former button rules outranked now apply: larger `PinPad` keys,
   muted `CodeInput` toolbar buttons, tighter `DateRangePicker` step buttons, smaller action
   buttons in compact `Banner`s and a narrower mobile `TextInput` clear button.
+* Buttons now use the app's `--xh-font-feature-settings`, as inputs do. Set the new
+  `--xh-button-font-feature-settings` variable to change them alone.

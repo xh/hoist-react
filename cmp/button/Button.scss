@@ -167,6 +167,7 @@
   color: var(--_fg);
   cursor: pointer;
   font-family: var(--xh-button-font-family);
+  font-feature-settings: var(--xh-button-font-feature-settings);
   font-size: var(--xh-button-font-size);
   text-align: left;
   vertical-align: middle;
@@ -262,8 +263,8 @@
   }
 }
 
-// Mobile buttons fill a block container, at a fixed height, and truncate their text. They have no
-// hover look, which would stick after a tap.
+// Mobile buttons are block-level, at a fixed height, and truncate their text. They have no hover
+// look, which would stick after a tap.
 .xh-mobile .xh-button {
   --_bg-hover: var(--_bg);
   display: flex;

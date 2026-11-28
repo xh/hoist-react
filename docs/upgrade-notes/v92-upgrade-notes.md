@@ -318,6 +318,11 @@ The shared buttons behave the same on both platforms, so mobile apps see some ch
   `title` attribute, as on desktop. To title the menu, start `menuItems` with a `{heading}` entry.
 - A mobile button shows no `tooltip`. Its tooltip text still names an icon-only button for
   assistive tech.
+- A mobile button renders a native `<button>`, not a `div`. In a block container it now sizes to
+  its content, where the `div` filled the width. Give a button `width: 100%`, or put it in a
+  flex column, to fill the row. Test automation that found mobile buttons by `role="button"`
+  still works, because a native button has that role. A selector on `div.xh-button` no longer
+  matches.
 
 ### 5. Check the UI
 
