@@ -326,6 +326,24 @@ The shared buttons behave the same on both platforms, so mobile apps see some ch
 
 ### 5. Check the UI
 
+Hoist's button rules now use single classes, so app CSS that styles a button applies as written.
+A rule that sets a button's `background-color` now also overrides Hoist's hover and press
+backgrounds, which used to outrank it. To keep a hover or press look, style it in the same rule:
+
+```scss
+.my-chip.xh-button {
+  background-color: var(--my-chip-bg);
+
+  &.xh-button--enabled:hover {
+    background-color: var(--my-chip-bg-hover);
+  }
+
+  &.xh-button--enabled:active {
+    background-color: var(--my-chip-bg-pressed);
+  }
+}
+```
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 

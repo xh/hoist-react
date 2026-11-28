@@ -102,6 +102,7 @@ export const [AppMenuButton, appMenuButton] = hoistCmp.withFactory<AppMenuButton
                 icon: renderWithUserProfile ? null : Icon.menu(),
                 text: renderWithUserProfile ? userProfile({renderWithUserProfile}) : null,
                 disabled,
+                'aria-label': 'App menu',
                 ...rest
             }),
             popoverClassName: 'xh-app-menu-popover',

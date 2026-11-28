@@ -45,6 +45,11 @@
 * Added `SplitButton` to `@xh/hoist/cmp/button`, a button for a primary action joined to an arrow
   button that opens a menu of related actions, on desktop and mobile.
 
+### 🐞 Bug Fixes
+
+* `AppMenuButton` now has an accessible name, "App menu", on desktop and mobile. It rendered an
+  icon-only button with none.
+
 ### ⚙️ Typescript API Adjustments
 
 * Mobile `ButtonProps` now extends `ButtonHTMLAttributes`, and mobile `ButtonGroupProps` extends
