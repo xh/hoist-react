@@ -110,6 +110,19 @@ describe('KeyedAggregator', () => {
         });
     });
 
+    it('drops a key the filter pinned once a filter on the same rows no longer pins it', () => {
+        const view = connectView(createCube(), {
+            dimensions: ['sector'],
+            includeRoot: true,
+            filter: {field: 'fund', op: '=', value: 'A'}
+        });
+        expect(navByPath(view).Tech).toBe(1000);
+
+        view.setFilter({field: 'fund', op: '=', value: ['A', 'Z']});
+
+        expect(navByPath(view).Tech).toBeNull();
+    });
+
     it('follows an update to the value in place', async () => {
         const cube = createCube(),
             view = connectView(cube, {dimensions: ['fund'], includeRoot: true});

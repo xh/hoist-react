@@ -163,6 +163,43 @@ describe('Cube supplied aggregates', () => {
         expect(rowAt(view).var95).toBe(70);
         expect(rowAt(view, 'US').var95).toBe(45);
     });
+
+    it('reads values for the new filter when a filter change keeps the same rows', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true});
+        await cube.loadDataAsync(POSITIONS, {}, AGGREGATES);
+        expect(rowAt(view).var95).toBe(100);
+
+        view.setFilter({field: 'asOf', op: '=', value: '2026-11-17'});
+        expect(rowAt(view).var95).toBeNull();
+
+        view.setFilter({field: 'sector', op: '=', value: ['Tech', 'Energy']});
+        expect(rowAt(view).var95).toBeNull();
+    });
+
+    it('shows values updated while a row was filtered out once it returns', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true});
+        await cube.loadDataAsync(POSITIONS, {}, AGGREGATES);
+
+        view.setFilter({field: 'region', op: '=', value: 'EU'});
+        await cube.updateAggregatesAsync([{dims: {region: 'US'}, values: {var95: 99}}]);
+        view.setFilter(null);
+
+        expect(rowAt(view, 'US').var95).toBe(99);
+    });
+
+    it('shows values updated while the View was disconnected once it reconnects', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true});
+        await cube.loadDataAsync(POSITIONS, {}, AGGREGATES);
+
+        view.disconnect();
+        await cube.updateAggregatesAsync([{dims: {region: 'US'}, values: {var95: 99}}]);
+        view.connect();
+
+        expect(rowAt(view, 'US').var95).toBe(99);
+    });
 });
 
 describe('View.suppliedGroupingSets', () => {

@@ -29,8 +29,20 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isNil, map, sortBy, uniq, uniqBy} from 'lodash';
+import {
+    castArray,
+    forEach,
+    groupBy,
+    isEmpty,
+    isEqual,
+    isNil,
+    map,
+    sortBy,
+    uniq,
+    uniqBy
+} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
+import {KeyedAggregator} from './aggregate/KeyedAggregator';
 import {SuppliedAggregator} from './aggregate/SuppliedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
@@ -459,16 +471,20 @@ export class View
     @action
     noteSuppliedAggregatesChanged() {
         const {_suppliedFields, _rootRows} = this;
-        if (isEmpty(_suppliedFields) || isEmpty(_rootRows) || this.result?.exception) return;
+        if (isEmpty(_suppliedFields) || this.result?.exception) return;
 
         const changed = new Set<BaseRow>(),
+            visited = new Set<BaseRow>(),
             refresh = (rows: BaseRow[]) =>
-                rows.forEach(row => {
+                rows?.forEach(row => {
                     if (row.isLeaf) return;
+                    visited.add(row);
                     if ((row as ParentRow).refreshAggregates(_suppliedFields)) changed.add(row);
                     refresh(row.children);
                 });
         refresh(_rootRows);
+        // Cached rows outside the tree take the new values when a later query reuses them.
+        this._rowCache?.markParentsStale(visited);
         if (!changed.size) return;
 
         changed.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
@@ -565,10 +581,22 @@ export class View
             fields.filter(it => !it.aggregator.dependsOnChildrenOnly)
         );
 
+        const prevFilterDims = this._suppliedFilterDims;
         this._suppliedFields = this.fields.filter(
             it => it.aggregator instanceof SuppliedAggregator
         );
         this._suppliedFilterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
+        // Rows a filter change keeps hold values pinned by the old filter.
+        if (
+            !isEqual(prevFilterDims, this._suppliedFilterDims) &&
+            this.fields.some(
+                it =>
+                    it.aggregator instanceof SuppliedAggregator ||
+                    it.aggregator instanceof KeyedAggregator
+            )
+        ) {
+            this._rowCache?.markParentsStale();
+        }
 
         if (query.pivot) this._pivot ??= new PivotCells(this);
         this._pivot?.buildIndices();

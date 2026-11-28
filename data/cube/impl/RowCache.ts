@@ -112,6 +112,13 @@ export class RowCache {
         this.usedParents = null;
     }
 
+    /** Have cached parent rows, except those in `skip`, re-aggregate in full when next reused. */
+    markParentsStale(skip?: Set<BaseRow>) {
+        this.rows.forEach(row => {
+            if (!row.isLeaf && !skip?.has(row)) (row as ParentRow).staleAggs = true;
+        });
+    }
+
     /**
      * Drop cached exposed leaves, whose data objects were minted against a leaf class since
      * rebuilt. Parents are retained and rewired onto the fresh leaves on regeneration.

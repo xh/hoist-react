@@ -351,6 +351,8 @@ export class Cube extends HoistBase {
         if (view.cubeUpdated !== this.lastUpdated) {
             view.noteCubeLoaded();
         }
+        // Supplied values can change without the data, so `lastUpdated` misses them.
+        view.noteSuppliedAggregatesChanged();
     }
 
     //-------------------

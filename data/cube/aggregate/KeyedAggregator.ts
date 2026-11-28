@@ -25,6 +25,7 @@ export type KeyedRootAggregator = 'SUM' | 'AVG' | 'MIN' | 'MAX' | 'UNIQUE';
  *
  * A key attribute must have one value per key, such as a fund's style, so that a row grouped by it
  * holds whole keys and its per-key total is exact. A filter only narrows the leaves a row holds.
+ * Not for a query with a `bucketSpecFn`: a row over bucket rows shows null.
  *
  * Reads the key fields from each leaf's source record, so they need not be queried. Takes
  * parameters, so instantiate it per field:
