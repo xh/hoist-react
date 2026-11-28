@@ -149,6 +149,8 @@ const tabCmp = hoistCmp.factory<TabProps>(({tab, index, count, localModel, model
             id: tab.id,
             index,
             data: {label: isString(tab.title) ? tab.title : tab.id, count},
+            // Also keeps the tab's aria-disabled, which dnd-kit sets on its activator.
+            disabled: disabled ? {draggable: true, droppable: false} : false,
             transition: DND_TRANSITION
         });
 
