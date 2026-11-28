@@ -5,8 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
+import {popover} from '@xh/hoist/cmp/popover';
+import {hoistCmp, TaskObserver} from '@xh/hoist/core';
 import {menuButton} from '@xh/hoist/desktop/cmp/menu';
-import {TaskObserver} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen} from '@testing-library/react';
@@ -48,6 +49,32 @@ describe('Button (shared)', () => {
         expect(classList).toContain('xh-button--intent-danger');
         expect(classList).toContain('xh-button--outlined');
         expect(classList).not.toContain('xh-button--minimal');
+    });
+
+    it('applies group props to a Button rendered by a wrapper, but not in a popover from it', () => {
+        const wrapped = hoistCmp.factory({
+            model: false,
+            render: () => button({text: 'Wrapped', testId: 'w'})
+        });
+        render(
+            buttonGroup({
+                outlined: true,
+                intent: 'danger',
+                children: [
+                    wrapped(),
+                    popover({
+                        isOpen: true,
+                        content: button({text: 'Inner', testId: 'inner'}),
+                        children: button({text: 'Target', testId: 't'})
+                    })
+                ]
+            })
+        );
+        expect(screen.getByTestId('w').classList).toContain('xh-button--outlined');
+        expect(screen.getByTestId('t').classList).toContain('xh-button--intent-danger');
+        const inner = screen.getByTestId('inner').classList;
+        expect(inner).not.toContain('xh-button--outlined');
+        expect(inner).toContain('xh-button--intent-none');
     });
 
     it('leaves the buttons in a group their own props when the group sets none', () => {

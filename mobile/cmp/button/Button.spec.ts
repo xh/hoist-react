@@ -54,6 +54,13 @@ describe('Button (mobile)', () => {
         expect(onClick).not.toHaveBeenCalled();
     });
 
+    it('keeps a role and aria-disabled set by the app', () => {
+        render(button({text: 'Tab', role: 'tab', 'aria-disabled': true, testId: 't'} as any));
+        const el = screen.getByTestId('t');
+        expect(el.getAttribute('role')).toBe('tab');
+        expect(el.getAttribute('aria-disabled')).toBe('true');
+    });
+
     it.each([
         [{}, ['xh-button--standard', 'xh-button--intent-none', 'xh-button--enabled']],
         [{minimal: true, intent: 'primary'}, ['xh-button--minimal', 'xh-button--intent-primary']],

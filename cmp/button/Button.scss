@@ -445,19 +445,39 @@
     border-radius: var(--xh-button-border-radius);
   }
 
-  > .xh-button:not(:first-child),
-  > :not(:first-child) > .xh-button {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+  &:not(.xh-button-group--vertical) {
+    > .xh-button:not(:first-child),
+    > :not(:first-child) > .xh-button {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    > .xh-button:not(:last-child),
+    > :not(:last-child) > .xh-button {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+
+      &:not(.xh-button--outlined) {
+        margin-right: 1px;
+      }
+    }
   }
 
-  > .xh-button:not(:last-child),
-  > :not(:last-child) > .xh-button {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+  &.xh-button-group--vertical {
+    > .xh-button:not(:first-child),
+    > :not(:first-child) > .xh-button {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
 
-    &:not(.xh-button--outlined) {
-      margin-right: 1px;
+    > .xh-button:not(:last-child),
+    > :not(:last-child) > .xh-button {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+
+      &:not(.xh-button--outlined) {
+        margin-bottom: 1px;
+      }
     }
   }
 }
@@ -465,11 +485,14 @@
 //------------------------
 // Split button
 //------------------------
-// The arrow button is narrow - its icon and a little padding either side.
+// The arrow button is narrow - its icon and a little padding either side. Only its side padding
+// changes, so its height follows the size of the group or toolbar it sits in.
 .xh-split-button__menu-button {
-  --xh-button-padding: var(--xh-spacing-half) 6px;
-  --xh-button-minimal-padding: var(--xh-spacing-half) 6px;
   --xh-button-min-width: 0;
+}
+
+.xh-split-button .xh-split-button__menu-button.xh-button.xh-button {
+  padding-inline: 6px;
 }
 
 // A minimal split button has no edges, so draw a faint line between its two buttons.

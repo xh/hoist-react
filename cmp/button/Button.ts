@@ -24,8 +24,9 @@ import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react'
 import classNames from 'classnames';
 import {forEach, isBoolean, isString} from 'lodash';
 import type {ButtonHTMLAttributes, ReactElement, ReactNode, Ref, SyntheticEvent} from 'react';
-import {createElement} from 'react';
+import {createElement, useContext} from 'react';
 import './Button.scss';
+import {ButtonGroupContext} from './impl/ButtonGroupContext';
 
 export interface ButtonProps<M extends HoistModel = null>
     extends
@@ -45,8 +46,8 @@ export interface ButtonProps<M extends HoistModel = null>
     /**
      * True to show a spinner and ignore clicks while an operation runs - or a TaskObserver, such
      * as a model's `loadObserver`, to do so while it is pending. The spinner takes the place of
-     * the icon, or covers the content of a button without one. The button keeps its size and
-     * stays focusable.
+     * the icon, or covers the content of a button without one. The button keeps its size, and on
+     * desktop it stays focusable.
      */
     loading?: boolean | TaskObserver;
 
@@ -110,7 +111,8 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
     render(props, ref) {
         const [layoutProps, nonLayoutProps] = splitLayoutProps(props),
             {defaults} = Button,
-            isMobile = XH.isMobileApp;
+            isMobile = XH.isMobileApp,
+            group = useContext(ButtonGroupContext);
 
         const {
             active,
@@ -118,13 +120,13 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             className,
             disabled,
             icon,
-            intent,
+            intent: ownIntent,
             loading,
-            minimal = defaults.minimal ?? !isMobile,
+            minimal: ownMinimal = defaults.minimal ?? !isMobile,
             onClick,
-            outlined = defaults.outlined,
+            outlined: ownOutlined = defaults.outlined,
             rightIcon,
-            size = defaults.size,
+            size: ownSize = defaults.size,
             style,
             text,
             title,
@@ -134,6 +136,12 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             children,
             ...rest
         } = nonLayoutProps;
+
+        // An enclosing ButtonGroup's props apply in place of this Button's own.
+        const intent = group?.intent ?? ownIntent,
+            minimal = group?.minimal ?? ownMinimal,
+            outlined = group?.outlined ?? ownOutlined,
+            size = group?.size ?? ownSize;
 
         const isLoading = isBoolean(loading) ? loading : !!loading?.isPending,
             hasText = !isBlankNode(text) || !isBlankNode(children),
@@ -174,19 +182,19 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             elProps['aria-label'] = tooltipConfig.content;
         }
 
-        // A loading button stays focusable, so its tooltip and keyboard focus survive - mark it
-        // disabled for assistive tech instead, and drop its clicks.
+        // A loading desktop button stays focusable, so its tooltip and keyboard focus survive -
+        // mark it disabled for assistive tech instead, and drop its clicks.
         if (isMobile) {
             Object.assign(elProps, {
-                role: 'button',
-                'aria-disabled': inert || undefined,
+                role: elProps.role ?? 'button',
+                'aria-disabled': inert || elProps['aria-disabled'] || undefined,
                 onClick: inert ? null : onClick
             });
         } else {
             Object.assign(elProps, {
-                type: 'button',
+                type: elProps.type ?? 'button',
                 disabled,
-                'aria-disabled': isLoading || undefined,
+                'aria-disabled': isLoading || elProps['aria-disabled'] || undefined,
                 onClick: isLoading ? null : onClick,
                 tabIndex: disabled ? -1 : elProps.tabIndex
             });

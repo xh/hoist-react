@@ -20,10 +20,9 @@ import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {omitBy, isNil} from 'lodash';
 import type {HTMLAttributes} from 'react';
-import {Children, cloneElement, createElement, isValidElement} from 'react';
-import type {ButtonProps} from './Button';
-import {Button} from './Button';
+import {createElement, useMemo} from 'react';
 import './Button.scss';
+import {ButtonGroupContext} from './impl/ButtonGroupContext';
 
 export interface ButtonGroupProps<M extends HoistModel = null>
     extends
@@ -56,8 +55,9 @@ export interface ButtonGroupProps<M extends HoistModel = null>
  * Joins adjacent buttons into a single control, with LayoutSupport. Relays any other native `<div>`
  * attributes and event handlers to the underlying element.
  *
- * The group's `intent`, `minimal` and `outlined`, when set, apply to each Button directly within
- * it, in place of the Button's own.
+ * The group's `intent`, `minimal`, `outlined` and `size`, when set, apply to each Button within
+ * it, in place of the Button's own. That includes Buttons rendered by wrappers such as
+ * RefreshButton, but not those in a menu or popover opened from the group.
  */
 export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>({
     displayName: 'ButtonGroup',
@@ -83,10 +83,10 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
             }
         ] = splitLayoutProps(props);
 
-        const groupButtonProps = omitBy({intent, minimal, outlined}, isNil) as ButtonProps,
-            buttons = Children.map(children, it =>
-                isValidElement(it) && it.type === Button ? cloneElement(it, groupButtonProps) : it
-            );
+        const groupButtonProps = useMemo(
+            () => omitBy({intent, minimal, outlined, size}, isNil),
+            [intent, minimal, outlined, size]
+        );
 
         return createElement('div', {
             role: 'group',
@@ -105,7 +105,11 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
                 size && size !== 'standard' ? `xh-button-group--${size}` : null,
                 className
             ),
-            children: buttons
+            children: createElement(
+                ButtonGroupContext.Provider,
+                {value: groupButtonProps},
+                children
+            )
         });
     }
 });

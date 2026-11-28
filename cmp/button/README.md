@@ -63,7 +63,8 @@ popover, such as a `MenuButton`, takes the active look while its popover is open
 ## Sizes
 
 `size` sets a button's height, padding and font size. A `ButtonGroup` or `SplitButton` passes its
-size on to its buttons. Each size reads CSS variables, so an app can tune them:
+size on to its buttons, in place of their own or the default. In a compact `Toolbar`, a button with
+its own `size` keeps it. Each size reads CSS variables, so an app can tune them:
 
 | Size | Variables |
 |---|---|
@@ -82,12 +83,13 @@ the place of the button's icon, or covers the content of a button without one. A
 - keeps its size, so nothing around it moves;
 - ignores clicks, and is marked busy and disabled for assistive tech (`aria-busy`,
   `aria-disabled`);
-- stays focusable, so keyboard focus and its tooltip are not lost.
+- stays focusable on desktop, so keyboard focus and its tooltip are not lost.
 
 ## ButtonGroup
 
-`ButtonGroup` joins buttons into one control. Its `intent`, `minimal` and `outlined`, when set,
-apply to each `Button` directly within it. A `MenuButton` or other popover target sits in a group
+`ButtonGroup` joins buttons into one control. Its `intent`, `minimal`, `outlined` and `size`, when
+set, apply to each `Button` within it, including those rendered by wrappers such as `RefreshButton`
+or `RecordActionButton`. Buttons in a menu or popover opened from the group keep their own. A `MenuButton` or other popover target sits in a group
 like a plain button. `fill` stretches the buttons across the group's width, and `vertical` stacks
 them.
 
@@ -96,7 +98,7 @@ To bind a group of buttons to a value, use `ButtonGroupInput` from the platform 
 ## SplitButton
 
 `SplitButton` joins a button for a primary action to an arrow button that opens a menu of related
-actions. Each is its own button, with its own tab stop. Props for a Button apply to the primary
+actions. Each is its own button, with its own tab stop on desktop. Props for a Button apply to the primary
 button. `intent`, `minimal`, `outlined`, `size` and `disabled` apply to both. Pass
 `menuButtonProps` to set the arrow button's own props.
 

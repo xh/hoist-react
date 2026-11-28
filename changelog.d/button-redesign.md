@@ -6,22 +6,31 @@
     * Desktop renders a native `<button>`, mobile a `div` with the button role, as before.
     * Mobile button text now sits in an `xh-button__text` span, as on desktop, and truncates with
       an ellipsis.
-    * A `ButtonGroup`'s `intent`, `minimal` and `outlined`, when set, now apply to each `Button`
-      directly within it, on desktop as on mobile.
+    * A `ButtonGroup`'s `intent`, `minimal`, `outlined` and `size`, when set, now apply to each
+      `Button` within it, on desktop as on mobile. That includes buttons rendered by wrappers such
+      as `RecordActionButton`, but not those in a menu or popover opened from the group.
     * Mobile `ButtonProps` takes no model type by default, as desktop's does.
+    * `Button.defaults.minimal` is now `null`, for the platform default: minimal on desktop,
+      standard on mobile.
 * Rewrote the button stylesheet around CSS variables, at the weight of a single class. Hoist's
   former button rules used doubled classes, which outranked many app and component rules that
   style buttons. Those rules now apply as written. Check app CSS that targets `.xh-button`.
 
 ### 🎁 New Features
 
-* Added `ButtonProps.size` - `'compact'`, `'standard'` or `'large'`, as for `Callout` and `StatCard`.
-  A `ButtonGroup` passes its `size` on to its buttons.
+* Added `ButtonProps.size` - `'compact'`, `'standard'` or `'large'`, as for `Callout` and
+  `StatCard`. A `ButtonGroup` passes its `size` on to its buttons.
 * Added `ButtonProps.loading`, `true` or a `TaskObserver`, to show a spinner while a task runs.
   The spinner takes the place of the icon, or covers a button with none. A loading button keeps
-  its size and focus, and ignores clicks.
+  its size, and its focus on desktop, and ignores clicks.
 * Added `SplitButton` to `@xh/hoist/cmp/button`, a button for a primary action joined to an arrow
   button that opens a menu of related actions, on desktop and mobile.
+
+### ⚙️ Typescript API Adjustments
+
+* Mobile `ButtonProps` now extends `ButtonHTMLAttributes`, and mobile `ButtonGroupProps` extends
+  `HTMLAttributes<HTMLDivElement>`, as on desktop. An interface that extends either one along with
+  `HoistInputProps` must omit `onChange` from it, as `CheckboxButton` and `ButtonGroupInput` do.
 
 ### ✨ Styles
 

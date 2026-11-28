@@ -1,7 +1,7 @@
 # Plan: Button redesign
 
-Status: in progress on `claude/button-redesign`, stacked on `claude/blueprint-selector-rename`
-(xh/hoist-react#5003). Not yet pushed or in a PR.
+Status: in review as xh/hoist-react#5050, on `claude/button-redesign`, stacked on
+`claude/blueprint-selector-rename` (xh/hoist-react#5003).
 
 ## Goal
 

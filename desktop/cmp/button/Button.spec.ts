@@ -193,6 +193,13 @@ describe('Button', () => {
         expect(ref.current).toBe(el);
     });
 
+    it('keeps a type and aria-disabled set by the app', () => {
+        render(button({text: 'Save', type: 'submit', 'aria-disabled': true} as any));
+        const el = screen.getByRole('button');
+        expect(el.getAttribute('type')).toBe('submit');
+        expect(el.getAttribute('aria-disabled')).toBe('true');
+    });
+
     it('groups buttons in a div with Hoist group classes', () => {
         render(
             buttonGroup({
