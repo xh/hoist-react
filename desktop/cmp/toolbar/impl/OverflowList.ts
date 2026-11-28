@@ -45,12 +45,14 @@ export const overflowList = hoistCmp.factory<OverflowListProps>({
         const listRef = useRef<HTMLDivElement>(null),
             spacerRef = useRef<HTMLDivElement>(null),
             [state, setState] = useState<PartitionState>(() => initialState(items)),
-            lastItems = useRef(items);
+            isMounted = useRef(false);
 
-        // Start over whenever the items or settings change.
+        // Start over whenever the items or settings change after the first render.
         useLayoutEffect(() => {
-            if (lastItems.current === items) return;
-            lastItems.current = items;
+            if (!isMounted.current) {
+                isMounted.current = true;
+                return;
+            }
             setState(initialState(items));
         }, [items, collapseFrom, minVisibleItems]);
 

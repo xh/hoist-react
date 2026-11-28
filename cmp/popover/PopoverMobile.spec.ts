@@ -42,8 +42,12 @@ describe('Popover (mobile)', () => {
         expect(backdrop).not.toBeNull();
         expect(backdrop.classList).not.toContain('xh-popover__content-overlay--backdrop');
 
+        // It stays open until the tap's click, so the backdrop is still there to receive it.
         fireEvent.pointerDown(backdrop);
         fireEvent.mouseDown(backdrop);
+        expect(screen.getByText('Body')).toBeTruthy();
+
+        fireEvent.click(backdrop);
         await waitFor(() => expect(screen.queryByText('Body')).toBeNull());
     });
 

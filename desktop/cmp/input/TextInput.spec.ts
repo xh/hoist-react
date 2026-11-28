@@ -19,7 +19,7 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('TextInput and TextArea (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders a native text input in a Blueprint-styled input group', () => {
+    it('renders a native text input in a Hoist input group', () => {
         const {input} = renderBound(textInput, 'Hello', {placeholder: 'Name'});
         expect(input.tagName).toBe('INPUT');
         expect(input.type).toBe('text');
@@ -59,7 +59,7 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.classList).toContain('xh-input-group--disabled');
     });
 
-    it('renders a native textarea with Blueprint class names, committing on Enter', () => {
+    it('renders a native textarea with Hoist control classes, committing on Enter', () => {
         const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');
         expect(input.classList).toContain('xh-text-area');

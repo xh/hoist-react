@@ -389,10 +389,10 @@ span.xh-popover__target-wrapper {
 //-----------------------------------------------
 // Hoist popover and tooltip styles
 //-----------------------------------------------
-// Popovers read the `--xh-popover-*` variables. Blueprint draws the popover border as an outset
-// box-shadow ring rather than a CSS border, so it takes no layout space and the arrow can overlap it.
-// Hoist keeps that ring and adds the drop shadow as its own layer. Selectors match the dark
-// variants in the base styles above, which would otherwise outrank these rules in dark theme.
+// Popovers read the `--xh-popover-*` variables. The popover border is an outset box-shadow ring
+// rather than a CSS border, so it takes no layout space and the arrow can overlap it. The drop
+// shadow is a separate layer. Selectors match the dark variants in the base styles above, which
+// would otherwise outrank these rules in dark theme.
 .xh-popover__content-wrapper,
 .xh-dark .xh-popover__content-wrapper {
   border-radius: var(--xh-popover-border-radius);
@@ -427,7 +427,7 @@ span.xh-popover__target-wrapper {
   }
 }
 
-// Blueprint inverts tooltip colors relative to the theme (dark tooltips in light theme and vice
+// The base tooltip rules invert colors relative to the theme (dark tooltips in light theme and vice
 // versa), and the popover rules above also match tooltips. Style tooltips from the
 // `--xh-tooltip-*` vars instead, so they follow the theme. The doubled `.xh-tooltip.xh-popover__content-wrapper`
 // selector matches or outranks the base dark tooltip rules and the popover rules
@@ -464,7 +464,7 @@ span.xh-popover__target-wrapper {
     fill: var(--xh-tooltip-bg);
   }
 
-  // Blueprint inverts link colors within tooltips - follow the theme instead.
+  // The base tooltip rules invert link colors - follow the theme instead.
   a,
   a:hover {
     color: #215db0;

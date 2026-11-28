@@ -112,6 +112,17 @@ describe('Popover', () => {
         await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Open')));
     });
 
+    it('returns focus to its target when closed by its owner while focus is inside', async () => {
+        const field = createElement('input', {'aria-label': 'Name'}),
+            {rerender} = render(withPopover({isOpen: true, content: field}));
+        const input = await screen.findByLabelText('Name');
+        act(() => input.focus());
+
+        rerender(withPopover({isOpen: false, content: field}));
+        await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Open')));
+    });
+
     it('closes on a click outside it', async () => {
         render(
             createElement(
@@ -218,5 +229,20 @@ describe('Popover', () => {
     it('puts its testId on the target wrapper', () => {
         render(withPopover({testId: 'my-popover'}));
         expect(screen.getByTestId('my-popover').contains(screen.getByText('Open'))).toBe(true);
+    });
+
+    it('passes its mounted element to onOpened and onClosed', async () => {
+        const opened = vi.fn(),
+            closed = vi.fn();
+        render(withPopover({onOpened: opened, onClosed: closed}));
+
+        fireEvent.click(screen.getByText('Open'));
+        const body = await screen.findByText('Body');
+        await waitFor(() => expect(opened).toHaveBeenCalledOnce());
+        expect(opened.mock.calls[0][0]?.contains(body)).toBe(true);
+
+        fireEvent.click(screen.getByText('Open'));
+        await waitFor(() => expect(closed).toHaveBeenCalledOnce());
+        expect(closed.mock.calls[0][0]).toBe(opened.mock.calls[0][0]);
     });
 });

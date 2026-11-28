@@ -127,6 +127,21 @@ describe('codemod-bp6-classes', () => {
         expect(output).not.toContain('app.scss:4');
     });
 
+    it('finds a segmented control block anywhere in a selector list, and skips comment braces', () => {
+        const {output, read} = run({
+            'src/app.scss':
+                '.bp6-segmented-control, .my-toggle {\n' +
+                '    .bp6-button.bp6-minimal { color: red; }\n' +
+                '}\n' +
+                '// An unclosed { in a comment\n' +
+                '.bp6-button { color: red; }\n'
+        });
+        expect(read('src/app.scss')).toContain('    .bp6-button.bp6-minimal { color: red; }\n');
+        expect(read('src/app.scss')).toContain('\n.xh-button { color: red; }\n');
+        expect(output).toContain('app.scss:2  `bp6-button` inside a `bp6-segmented-control` block');
+        expect(output).not.toContain('app.scss:5');
+    });
+
     it('reports a bp6 class it could not reach in a nested string', () => {
         const files = {'src/Panel.ts': "const c = `${x ? 'bp6-button' : ''} y`;\n"};
         const {output, read} = run(files);
