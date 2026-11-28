@@ -27,7 +27,8 @@
   "Add level..." select sits in the list's Add row, `xh-sortable-list__add`. Desktop dimension
   selects show a dropdown chevron and a hover tint. Removed the
   `xh-grouping-chooser__row--dragging`, `xh-grouping-chooser__row__grabber`,
-  `xh-grouping-chooser__add-control` and `xh-grouping-chooser__add-control__icon` classes.
+  `xh-grouping-chooser__row__remove-btn`, `xh-grouping-chooser__add-control` and
+  `xh-grouping-chooser__add-control__icon` classes.
 
 ### 📚 Libraries
 
