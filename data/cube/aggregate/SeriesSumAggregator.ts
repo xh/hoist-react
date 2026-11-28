@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isArray, isEqual} from 'lodash';
+import {isArray, isEqual, map, max} from 'lodash';
 import {Aggregator} from './Aggregator';
 
 /**
@@ -53,7 +53,7 @@ function isSeries(v: unknown): v is number[] {
 
 function sumSeries(series: number[][]): number[] {
     if (!series.length) return null;
-    const length = Math.max(...series.map(it => it.length)),
+    const length = max(map(series, 'length')),
         ret: number[] = new Array(length).fill(null);
     series.forEach(s => {
         const offset = length - s.length;

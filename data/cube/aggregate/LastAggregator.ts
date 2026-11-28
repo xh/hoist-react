@@ -7,10 +7,10 @@
 import {PickByOrderAggregator} from './impl/PickByOrderAggregator';
 
 /**
- * The value of the latest leaf, by a second field such as a date - e.g. the latest price of each
- * symbol. Picks the leaf with the greatest `orderField`, read from its source record, so that field
- * need not be queried. Skips leaves with a null value or a null order. On a tie, the leaf met
- * first wins.
+ * The value of the latest leaf by a second field, such as the latest price of each symbol by date.
+ * Picks the leaf with the greatest `orderField`, read from its source record, so that field need
+ * not be queried. Skips leaves with a null value or a null order. On a tie, the leaf met first
+ * wins. Not for a field the query also groups by: rows above that dimension show null.
  *
  * Takes parameters, so instantiate it per field:
  * `{name: 'price', aggregator: new LastAggregator({orderField: 'date'})}`.
