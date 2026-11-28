@@ -8,6 +8,7 @@ import {
     CancelOnEscape,
     DND_PLUGINS,
     DND_SENSORS,
+    DND_SPACE_LIFT_SENSORS,
     dndPlugins,
     ScopedDragStyles
 } from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
@@ -36,6 +37,29 @@ describe('DND_SENSORS', () => {
         expect(hold.options).toEqual({value: 200, tolerance: 5});
         expect(move).toBeInstanceOf(PointerActivationConstraints.Distance);
         expect(move.options).toEqual({value: 4});
+    });
+
+    it('starts a touch drag only on the hold', () => {
+        const constraints = constraintsFor('touch');
+        expect(constraints).toHaveLength(1);
+        expect(constraints[0]).toBeInstanceOf(PointerActivationConstraints.Delay);
+    });
+});
+
+/**
+ * A tab is its own drag handle and activates on click, so a mouse hold must not start a drag - that
+ * would swallow a slow click.
+ */
+describe('DND_SPACE_LIFT_SENSORS', () => {
+    const constraintsFor = (pointerType: string) => {
+        const [pointer] = DND_SPACE_LIFT_SENSORS as any[];
+        return pointer.options.activationConstraints({pointerType});
+    };
+
+    it('starts a mouse drag only on 4px of movement', () => {
+        const constraints = constraintsFor('mouse');
+        expect(constraints).toHaveLength(1);
+        expect(constraints[0]).toBeInstanceOf(PointerActivationConstraints.Distance);
     });
 
     it('starts a touch drag only on the hold', () => {

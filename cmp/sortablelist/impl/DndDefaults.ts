@@ -25,20 +25,30 @@ export const DND_TRANSITION = {duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1
 
 // A drag starts on a 200ms hold - the lifted item is the cue that it's held - or, for a mouse, as
 // soon as it moves 4px, whichever comes first. Touch waits for the hold so a finger can scroll.
+const hold = () => new PointerActivationConstraints.Delay({value: 200, tolerance: 5}),
+    move = () => new PointerActivationConstraints.Distance({value: 4});
+
 const POINTER_SENSOR = PointerSensor.configure({
-    activationConstraints: (e: PointerEvent) => {
-        const hold = new PointerActivationConstraints.Delay({value: 200, tolerance: 5});
-        return e.pointerType === 'touch'
-            ? [hold]
-            : [hold, new PointerActivationConstraints.Distance({value: 4})];
-    }
+    activationConstraints: (e: PointerEvent) =>
+        e.pointerType === 'touch' ? [hold()] : [hold(), move()]
+});
+
+// For a handle that is also clicked, a mouse drag waits for movement, so a slow click still clicks.
+const CLICKABLE_POINTER_SENSOR = PointerSensor.configure({
+    activationConstraints: (e: PointerEvent) => [e.pointerType === 'touch' ? hold() : move()]
 });
 
 export const DND_SENSORS: DragDropProviderProps['sensors'] = [POINTER_SENSOR, KeyboardSensor];
 
-/** For items whose Enter key has its own job, such as tabs - only Space lifts them. */
+/** For lists whose whole item is the handle, and may also be clicked. */
+export const DND_CLICKABLE_SENSORS: DragDropProviderProps['sensors'] = [
+    CLICKABLE_POINTER_SENSOR,
+    KeyboardSensor
+];
+
+/** For clickable items whose Enter key has its own job, such as tabs - only Space lifts them. */
 export const DND_SPACE_LIFT_SENSORS: DragDropProviderProps['sensors'] = [
-    POINTER_SENSOR,
+    CLICKABLE_POINTER_SENSOR,
     KeyboardSensor.configure({
         keyboardCodes: {...KeyboardSensor.defaults.keyboardCodes, start: ['Space']}
     })
