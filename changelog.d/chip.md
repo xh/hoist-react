@@ -7,3 +7,4 @@
 ### ✨ Styles
 
 * Added `--xh-chip-*` variables for the new `Chip`.
+* `FilterChooser` favorites now show their filter labels as minimal `Chip`s.
