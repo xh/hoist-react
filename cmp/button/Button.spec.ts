@@ -7,7 +7,7 @@
 import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, TaskObserver} from '@xh/hoist/core';
-import {menuButton} from '@xh/hoist/desktop/cmp/menu';
+import {menuButton} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen} from '@testing-library/react';

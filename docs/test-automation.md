@@ -70,8 +70,8 @@ Components that render a single native element, or delegate to a third-party wid
 `data-testid` directly to that element:
 
 ```typescript
-// From desktop/cmp/button/Button.ts
-return createElement('button', {
+// From cmp/button/Button.ts
+return createElement(isMobile ? 'div' : 'button', {
     [TEST_ID]: testId,
     // ...other props
 });
@@ -235,8 +235,8 @@ gets `${testId}-${recordId}`. In a grid context menu, the item gets the `testId`
 ### Menu and MenuButton
 
 Each `MenuItem` with a `testId` renders it on its element, as given. This applies to the desktop
-`Menu`, `MenuButton`, and context menus, and to the mobile `MenuButton`. A `MenuButton` on either
-platform puts its own `testId` on the button and generates `${testId}-menu` for the open menu.
+`Menu` and context menus, and to `MenuButton` on both platforms. A `MenuButton` puts its own
+`testId` on the button and generates `${testId}-menu` for the open menu.
 
 ```typescript
 menuButton({
@@ -332,7 +332,7 @@ behavior under test, making test suites both faster to execute and easier to mai
 ```typescript
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {grid} from '@xh/hoist/cmp/grid';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 panel({
     testId: 'positions-panel',
@@ -535,7 +535,7 @@ register their models (or have no models at all).
 | [`cmp/layout/Box.ts`](../cmp/layout/Box.ts) | Shows how `testId` is applied to layout containers |
 | [`cmp/form/Form.ts`](../cmp/form/Form.ts) | `Form` component storing `testId` in context for child `FormField` components |
 | [`desktop/cmp/form/FormField.ts`](../desktop/cmp/form/FormField.ts) | Desktop `FormField` with automatic testId generation from field names |
-| [`desktop/cmp/button/Button.ts`](../desktop/cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a third-party widget |
+| [`cmp/button/Button.ts`](../cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a native element |
 | [`desktop/cmp/input/TextInput.ts`](../desktop/cmp/input/TextInput.ts) | Input with sub-testId on clear button |
 | [`desktop/cmp/input/Select.ts`](../desktop/cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
 | [`desktop/cmp/input/RadioInput.ts`](../desktop/cmp/input/RadioInput.ts) | Input with sub-testIds derived from option labels |

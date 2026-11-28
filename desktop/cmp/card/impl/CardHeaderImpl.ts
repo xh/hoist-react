@@ -2,7 +2,7 @@ import type {CardModel} from '@xh/hoist/cmp/card/CardModel';
 import {div, legend} from '@xh/hoist/cmp/layout';
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactNode} from 'react';
 

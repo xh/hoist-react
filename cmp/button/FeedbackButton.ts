@@ -5,10 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
-import type {ButtonProps} from '@xh/hoist/cmp/button';
-import {button} from '@xh/hoist/cmp/button';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export type FeedbackButtonProps = ButtonProps;
 
@@ -23,7 +22,7 @@ export const [FeedbackButton, feedbackButton] = hoistCmp.withFactory<FeedbackBut
     render(props, ref) {
         return button({
             ref,
-            icon: Icon.comment({className: 'fa-flip-horizontal'}),
+            icon: Icon.comment(),
             tooltip: props.title ? null : 'Feedback',
             onClick: () => XH.showFeedbackDialog(),
             ...props

@@ -5,8 +5,9 @@ Status: in review as xh/hoist-react#5050, on `claude/button-redesign`, stacked o
 
 ## Goal
 
-One `Button`, `ButtonGroup` and `SplitButton` for desktop and mobile, so a component that renders
-a button can be shared across platforms. Revisit the button while Blueprint's styles are gone:
+One `Button`, `ButtonGroup`, `MenuButton` and `SplitButton` for desktop and mobile, so a
+component that renders a button can be shared across platforms. The preconfigured buttons that
+both platforms had their own copy of move there too. Revisit the button while Blueprint's styles are gone:
 a smaller stylesheet, sizes, a loading state and a split button.
 
 ## Review of the Blueprint-era stylesheet
@@ -27,8 +28,8 @@ was dead weight, and the doubled selectors made app overrides hard to write.
 
 ## Decisions
 
-- **Shared component.** `Button` and `ButtonGroup` move to `cmp/button`. The desktop and mobile
-  button packages re-export them. Desktop renders a native `<button>`. Mobile keeps its `div`
+- **Shared component.** `Button` and `ButtonGroup` move to `cmp/button`. Desktop renders a native
+  `<button>`. Mobile keeps its `div`
   with the button role, because browsers size a native button to its content, which broke
   full-width mobile buttons when the Onsen removal tried it (#4910).
 - **One token-driven stylesheet.** `cmp/button/Button.scss` sets private `--_*` variables per
@@ -45,7 +46,20 @@ was dead weight, and the doubled selectors made app overrides hard to write.
 - **`loading`** takes a boolean or a `TaskObserver`. The spinner replaces the icon, or covers the
   content of a button without one, and the button keeps its size. It stays focusable, with
   `aria-busy` and `aria-disabled`, and ignores clicks.
-- **`SplitButton`** in `cmp/button`, on both platforms through the `dynamics` platform hooks. Two
+- **One home, no re-exports.** Buttons used on both platforms live only in `cmp/button`. The
+  platform button and menu packages keep only platform-specific components, and do not re-export
+  the shared ones. Old imports fail to build, so an app finds every one. The v92 upgrade notes list
+  the moves.
+- **Preconfigured buttons shared.** `FeedbackButton`, `LogoutButton`, `OptionsButton`,
+  `RefreshButton`, `RestoreDefaultsButton`, `ThemeToggleButton`, `ColAutosizeButton` and
+  `ExpandCycleButton` take desktop's defaults, including its `intent` values, on both platforms.
+  `ColAutosizeButton` keeps mobile's rule: an app's `onClick` skips the grid checks.
+- **`MenuButton` shared.** One component in `cmp/button`, beside `SplitButton`. It renders the
+  platform's menu through `dynamics`. `title` keeps its `ButtonProps` meaning, so mobile's menu
+  `title` is gone. A `MenuHeading` titles a menu on both platforms.
+- **No tooltip on mobile.** Touch has no hover, so a mobile `Button` renders no `Tooltip`. Its
+  tooltip text still names an icon-only button for assistive tech.
+- **`SplitButton`** in `cmp/button`, on both platforms. Two
   real buttons with two tab stops, as Carbon, Fluent and Atlassian build theirs. The arrow button
   gets `aria-haspopup` and `aria-expanded` from Popover, and a default name of "More [text]
   options".
@@ -72,7 +86,8 @@ Fluent v9, Spectrum 2, Carbon, Primer, Atlassian, Base UI and Ark UI.
 - A `variant` prop (`'standard' | 'minimal' | 'outlined'`) in place of the two booleans, keeping
   them as deprecated aliases. The survey's clearest gap, but a wide API change - decide first.
 - Focusable disabled buttons, so a disabled button's tooltip can say why.
-- Share `MenuButton`, whose desktop and mobile versions are near copies, and the platform buttons
-  built on Button, such as `RefreshButton` and `ThemeToggleButton`.
+- Share `ColChooserButton`, `ExpandToLevelButton` and `ZoneMapperButton`. Each opens a
+  platform-specific chooser or menu, which a shared button could reach through `dynamics`.
+  `MenuButton` and the simpler platform buttons, such as `RefreshButton`, are already shared.
 - Simplify shared components that split by platform only for their buttons, such as
   `ErrorMessage`.

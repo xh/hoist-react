@@ -2,13 +2,17 @@
 
 ## Overview
 
-`Button`, `ButtonGroup` and `SplitButton` are shared by desktop and mobile. A component built on
-them works on both platforms, with no platform-specific code. Import them from
-`@xh/hoist/cmp/button`. The desktop and mobile button packages re-export them, beside their own
-buttons such as `RefreshButton` and the grid buttons.
+`Button`, `ButtonGroup`, `MenuButton` and `SplitButton` are shared by desktop and mobile. A
+component built on them works on both platforms, with no platform-specific code. Import them from
+`@xh/hoist/cmp/button`.
 
-The props and their defaults are documented in `Button.ts`, `ButtonGroup.ts` and
-`SplitButton.ts`.
+This package also holds the preconfigured buttons that both platforms use: `FeedbackButton`,
+`LogoutButton`, `OptionsButton`, `RefreshButton`, `RestoreDefaultsButton`, `ThemeToggleButton`,
+and the grid buttons `ColAutosizeButton` and `ExpandCycleButton`. The desktop and mobile button
+packages hold only buttons specific to their platform, such as `AppMenuButton` and
+`ColChooserButton`.
+
+The props and their defaults are documented in each component's source file.
 
 ## Usage
 
@@ -95,6 +99,22 @@ them.
 
 To bind a group of buttons to a value, use `ButtonGroupInput` from the platform input package.
 
+## MenuButton
+
+`MenuButton` opens a menu of `MenuItem` configs, `'-'` separators and `{heading}` entries. Start
+the items with a heading to title the menu. Pass `menuItems` as a function to build the items each
+time the menu opens.
+
+```typescript
+menuButton({
+    icon: Icon.ellipsisV(),
+    menuItems: [
+        {text: 'Edit', icon: Icon.edit(), actionFn: () => model.edit()},
+        {text: 'Delete', icon: Icon.delete(), actionFn: () => model.deleteAsync()}
+    ]
+})
+```
+
 ## SplitButton
 
 `SplitButton` joins a button for a primary action to an arrow button that opens a menu of related
@@ -116,9 +136,12 @@ The component and its props are the same on desktop and mobile. What differs:
   same CSS variables.
 - **Hover** - mobile buttons have no hover look, which would stick after a tap.
 - **Groups** - mobile groups space their buttons 1px apart. Desktop groups join their edges.
+- **Tooltips** - a mobile button shows no `tooltip`, which has no hover to open it. Its text
+  still names an icon-only button for assistive tech.
+- **Menus** - `MenuButton` renders the platform's menu. On desktop it drops below the button, and
+  supports submenus and keyboard navigation. On mobile it opens over a backdrop.
 
 ## Related
 
 - [`/cmp/tooltip/`](../tooltip/README.md) - the `Tooltip` a button's `tooltip` prop shows.
-- [`/desktop/cmp/menu/`](../../desktop/README.md) - `MenuButton`, for a button that only opens a
-  menu.
+- [`/desktop/cmp/menu/`](../../desktop/README.md) - the desktop `Menu` that `MenuButton` renders.

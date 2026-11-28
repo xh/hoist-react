@@ -8,11 +8,10 @@ import type {GridAutosizeOptions} from '@xh/hoist/cmp/grid';
 import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {logError, withDefault} from '@xh/hoist/utils/js';
-import type {ButtonProps} from '@xh/hoist/cmp/button';
-import {button} from '@xh/hoist/cmp/button';
+import type {ButtonProps} from '../Button';
+import {button} from '../Button';
 
 export interface ColAutosizeButtonProps extends ButtonProps {
     /**
@@ -52,19 +51,21 @@ export const [ColAutosizeButton, colAutosizeButton] = hoistCmp.withFactory<ColAu
             useContextModel<GridLikeModel>(isGridLikeModel)
         )?.innerGridModel;
 
-        // Validate bound model available and suitable for use.
-        if (!gridModel) {
-            logError(
-                'No GridModel available - provide via a `gridModel` prop or context - button will be disabled.',
-                ColAutosizeButton
-            );
-            disabled = true;
-        } else if (!gridModel.autosizeEnabled) {
-            logError(
-                'Autosize not enabled on bound GridModel - button will be disabled.',
-                ColAutosizeButton
-            );
-            disabled = true;
+        // Validate bound model available and suitable for use, unless the app handles the click.
+        if (!onClick) {
+            if (!gridModel) {
+                logError(
+                    'No GridModel available - provide via a `gridModel` prop or context - button will be disabled.',
+                    ColAutosizeButton
+                );
+                disabled = true;
+            } else if (!gridModel.autosizeEnabled) {
+                logError(
+                    'Autosize not enabled on bound GridModel - button will be disabled.',
+                    ColAutosizeButton
+                );
+                disabled = true;
+            }
         }
 
         onClick =

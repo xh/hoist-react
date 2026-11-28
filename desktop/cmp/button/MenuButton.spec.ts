@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {creates, hoistCmp, HoistModel, type HoistProps} from '@xh/hoist/core';
-import {menuButton, type MenuButtonProps} from '@xh/hoist/desktop/cmp/menu';
+import {menuButton, type MenuButtonProps} from '@xh/hoist/cmp/button';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';

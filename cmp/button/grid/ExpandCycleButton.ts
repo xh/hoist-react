@@ -8,11 +8,10 @@ import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {nextExpandStepTitle} from '@xh/hoist/cmp/grid/impl/Utils';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {logError, withDefault} from '@xh/hoist/utils/js';
-import type {ButtonProps} from '@xh/hoist/cmp/button';
-import {button} from '@xh/hoist/cmp/button';
+import type {ButtonProps} from '../Button';
+import {button} from '../Button';
 
 export interface ExpandCycleButtonProps extends ButtonProps {
     /**
@@ -23,9 +22,9 @@ export interface ExpandCycleButtonProps extends ButtonProps {
 }
 
 /**
- * A button to expand a grouped or tree grid one level per click. Once the grid is fully expanded,
- * the next click collapses it and the cycle starts again. The default tooltip names the next
- * step. See {@link GridModel.cycleExpandLevel}.
+ * A button to expand a grouped or tree grid one level per click or tap. Once the grid is fully
+ * expanded, the next click collapses it and the cycle starts again. On desktop, the default
+ * tooltip names the next step. See {@link GridModel.cycleExpandLevel}.
  *
  * The recommended toolbar control for expanding grouped grids. A tree grid has the same control
  * in its tree column header, as per {@link ColumnSpec.headerHasExpandCollapse}. See

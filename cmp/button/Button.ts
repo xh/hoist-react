@@ -74,6 +74,9 @@ export interface ButtonProps<M extends HoistModel = null>
     /**
      * Tooltip shown on hover or keyboard focus - its text, or a config for richer content and
      * options such as `intent` and `position`. Use `title` instead for the browser's own tooltip.
+     *
+     * Desktop only. A mobile button shows no tooltip, but its text still names an icon-only
+     * button for assistive tech.
      */
     tooltip?: string | ButtonTooltipConfig;
 }
@@ -225,7 +228,9 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
                 ...content
             );
 
-        if (isBlankNode(tooltipConfig?.content as ReactNode)) return renderButton();
+        // Touch has no hover, so a mobile button shows no tooltip. Its text still names an
+        // icon-only button, as above.
+        if (isMobile || isBlankNode(tooltipConfig?.content as ReactNode)) return renderButton();
 
         return tooltipCmp({
             hoverOpenDelay: TOOLTIP_OPEN_DELAY,

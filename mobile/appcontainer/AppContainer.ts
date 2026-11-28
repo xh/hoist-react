@@ -21,7 +21,7 @@ import {storeFilterFieldImpl} from '@xh/hoist/mobile/cmp/store/impl/StoreFilterF
 import {tabContainerImpl} from '@xh/hoist/mobile/cmp/tab/impl/TabContainer';
 import {zoneMapper} from '@xh/hoist/mobile/cmp/zoneGrid/impl/ZoneMapper';
 import {elementFromContent, useOnMount} from '@xh/hoist/utils/react';
-import {menuButton as menuButtonImpl} from '@xh/hoist/mobile/cmp/menu';
+import {menu as menuImpl} from '@xh/hoist/mobile/cmp/menu/impl/Menu';
 import {isEmpty} from 'lodash';
 import {aboutDialog} from './AboutDialog';
 import {appBanner} from './AppBanner';
@@ -48,7 +48,7 @@ installMobileImpls({
     maskImpl,
     cardHeaderImpl,
     pdfViewerToolbarImpl,
-    menuButtonImpl
+    menuImpl
 });
 
 /**

@@ -164,7 +164,7 @@
             "title": "Button Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
-            "description": "Button, ButtonGroup and SplitButton, shared by desktop and mobile - styles, sizes, the loading state, split buttons and platform differences.",
+            "description": "Button, ButtonGroup, MenuButton, SplitButton and the preconfigured buttons such as RefreshButton, shared by desktop and mobile - styles, sizes, the loading state, menu and split buttons, and platform differences.",
             "keywords": ["Button", "ButtonGroup", "SplitButton", "button", "size", "compact", "large", "loading", "spinner", "minimal", "outlined", "intent", "menu", "TaskObserver"]
         },
         {

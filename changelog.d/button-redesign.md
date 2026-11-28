@@ -1,8 +1,22 @@
 ### 💥 Breaking Changes
 
 * `Button` and `ButtonGroup` are now one component for desktop and mobile, in the new
-  `@xh/hoist/cmp/button` package. The desktop and mobile button packages re-export them, so
-  imports keep working. A component that renders a button can now be shared across platforms.
+  `@xh/hoist/cmp/button` package. A component that renders a button can now be shared across
+  platforms.
+    * `MenuButton` and the buttons that both platforms had their own copy of also move there:
+      `FeedbackButton`, `LogoutButton`, `OptionsButton`, `RefreshButton`,
+      `RestoreDefaultsButton`, `ThemeToggleButton`, `ColAutosizeButton` and `ExpandCycleButton`.
+      The platform button and menu packages no longer export them. Update the imports, as per the
+      v92 upgrade notes. `@xh/hoist/mobile/cmp/menu` is removed.
+    * These buttons now behave as on desktop. On mobile, `LogoutButton` and
+      `RestoreDefaultsButton` take the `'danger'` intent, and `RefreshButton` takes `'success'`
+      with the refresh icon.
+    * A mobile `MenuButton` no longer takes a menu `title`. Start `menuItems` with a
+      `MenuHeading` to title the menu. `title` now sets the button's native title, as on desktop.
+    * `ColAutosizeButton` no longer logs an error or disables itself when an app passes its own
+      `onClick`, on desktop as on mobile.
+    * A mobile button shows no `tooltip`. Its text still names an icon-only button for assistive
+      tech.
     * Desktop renders a native `<button>`, mobile a `div` with the button role, as before.
     * Mobile button text now sits in an `xh-button__text` span, as on desktop, and truncates with
       an ellipsis.

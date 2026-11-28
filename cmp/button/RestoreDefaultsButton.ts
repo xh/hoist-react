@@ -4,13 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {fragment, p} from '@xh/hoist/cmp/layout';
+import {br, fragment} from '@xh/hoist/cmp/layout';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import '@xh/hoist/mobile/register';
 import type {ReactNode} from 'react';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export interface RestoreDefaultsButtonProps extends ButtonProps {
     /** Message for confirm dialog shown prior to clearing user customizations. */
@@ -30,14 +29,15 @@ export const [RestoreDefaultsButton, restoreDefaultsButton] =
     hoistCmp.withFactory<RestoreDefaultsButtonProps>({
         displayName: 'RestoreDefaultsButton',
         model: false,
+
         render(
             {
                 warningTitle = 'Please confirm...',
                 warningMessage = fragment(
-                    p(
-                        'All app options (including grid customizations) will immediately be restored to their default settings.'
-                    ),
-                    p('This app will then automatically reload. OK to proceed?')
+                    'All app options (including grid customizations) will be restored to their default settings, and the app will be reloaded.',
+                    br(),
+                    br(),
+                    'OK to proceed?'
                 ),
                 ...buttonProps
             },
@@ -47,6 +47,7 @@ export const [RestoreDefaultsButton, restoreDefaultsButton] =
                 XH.confirm({
                     title: warningTitle,
                     message: warningMessage,
+                    icon: Icon.warning(),
                     onConfirm: () => XH.restoreDefaultsAsync(),
                     confirmProps: {
                         text: 'Yes, restore defaults',
@@ -57,11 +58,11 @@ export const [RestoreDefaultsButton, restoreDefaultsButton] =
             };
 
             return button({
-                text: 'Restore Defaults',
-                icon: Icon.reset(),
-                minimal: true,
-                onClick,
                 ref,
+                icon: Icon.reset(),
+                text: 'Restore Defaults',
+                intent: 'danger',
+                onClick,
                 ...buttonProps
             });
         }

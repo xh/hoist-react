@@ -180,6 +180,8 @@ See [`/icon/README.md`](../icon/README.md) for icon registration and the full `I
 Desktop panel with title bar, toolbars, and collapsible behavior:
 
 ```typescript
+import {refreshButton} from '@xh/hoist/cmp/button';
+import {exportButton} from '@xh/hoist/desktop/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 
 panel({
@@ -232,12 +234,12 @@ Key props:
 
 ### Button (`/cmp/button/`)
 
-`Button`, `ButtonGroup` and `SplitButton` are shared with mobile - see
-[`/cmp/button/`](../cmp/button/README.md). This package re-exports them, beside desktop buttons
-such as `RefreshButton`, `AppMenuButton` and the grid buttons.
+`Button`, `MenuButton`, `SplitButton`, `RefreshButton` and the other buttons used on both
+platforms live in [`/cmp/button/`](../cmp/button/README.md). This package holds the desktop-only
+buttons, such as `AppMenuButton`, `ColChooserButton` and `ExportButton`.
 
 ```typescript
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 button({text: 'Save', icon: Icon.check(), intent: 'primary'})
 button({icon: Icon.refresh(), minimal: true, onClick: refresh})
@@ -528,7 +530,7 @@ const MyComponent = hoistCmp({
 ```typescript
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {grid} from '@xh/hoist/desktop/cmp/grid';
 
 const userListPanel = hoistCmp.factory({

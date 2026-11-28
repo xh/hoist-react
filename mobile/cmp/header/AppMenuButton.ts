@@ -8,8 +8,8 @@ import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, HoistUser, MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {MenuButtonProps} from '@xh/hoist/mobile/cmp/menu';
-import {menuButton} from '@xh/hoist/mobile/cmp/menu';
+import type {MenuButtonProps} from '@xh/hoist/cmp/button';
+import {menuButton} from '@xh/hoist/cmp/button';
 import '@xh/hoist/mobile/register';
 import {withDefault} from '@xh/hoist/utils/js';
 import {isFunction} from 'lodash';
@@ -134,7 +134,7 @@ function buildMenuItems({
         {
             omit: hideFeedbackItem,
             text: 'Feedback',
-            icon: Icon.comment({className: 'fa-flip-horizontal'}),
+            icon: Icon.comment(),
             actionFn: () => XH.showFeedbackDialog()
         },
         {

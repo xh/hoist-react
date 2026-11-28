@@ -12,7 +12,7 @@ import {a, box, filler, fragment, hframe, label, li, p, span, ul, vbox} from '@x
 import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, SelectOption} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {buttonGroupInput, jsonInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';

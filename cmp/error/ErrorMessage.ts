@@ -9,8 +9,10 @@ import {hoistCmp, XH} from '@xh/hoist/core';
 import {frame} from '@xh/hoist/cmp/layout';
 import {errorMessageImpl as desktopErrorMessageImpl} from '@xh/hoist/dynamics/desktop';
 import {errorMessageImpl as mobileErrorMessageImpl} from '@xh/hoist/dynamics/mobile';
-import type {ButtonProps as DesktopButtonProps} from '@xh/hoist/desktop/cmp/button';
-import type {ButtonProps as MobileButtonProps} from '@xh/hoist/mobile/cmp/button';
+import type {
+    ButtonProps as DesktopButtonProps,
+    ButtonProps as MobileButtonProps
+} from '@xh/hoist/cmp/button';
 import {isNil, isString} from 'lodash';
 import type {ReactNode} from 'react';
 import './ErrorMessage.scss';

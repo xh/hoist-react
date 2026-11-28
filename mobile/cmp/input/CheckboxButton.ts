@@ -11,8 +11,8 @@ import type {HoistModel} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import './CheckboxButton.scss';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {withDefault} from '@xh/hoist/utils/js';
 import type {ReactElement} from 'react';
 

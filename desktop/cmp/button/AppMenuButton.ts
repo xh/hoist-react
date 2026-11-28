@@ -8,8 +8,8 @@ import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, HoistUser, MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
@@ -160,7 +160,7 @@ function buildMenuItems(props: AppMenuButtonProps): MenuItemLike[] {
         {
             omit: hideFeedbackItem,
             text: 'Feedback',
-            icon: Icon.comment({className: 'fa-flip-horizontal'}),
+            icon: Icon.comment(),
             actionFn: () => XH.showFeedbackDialog()
         },
         {

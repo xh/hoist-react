@@ -7,7 +7,7 @@
 import type {DateRangePickerLocalModel} from './DateRangePickerLocalModel';
 import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, type HoistProps} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import type {LocalDate} from '@xh/hoist/utils/datetime';

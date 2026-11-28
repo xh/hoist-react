@@ -72,7 +72,7 @@ element.
 
 On mobile, a popover has no arrow, is fixed in place, and is covered by a transparent backdrop
 while open. A tap outside it closes it without reaching the element beneath. Set `backdrop: true`
-to dim the page behind it, as mobile's `MenuButton` does. The target sits inside an outer `div`
+to dim the page behind it, as `MenuButton` does on mobile. The target sits inside an outer `div`
 that carries the popover's `className`, as with mobile's earlier popover.
 
 ## Common Pitfalls

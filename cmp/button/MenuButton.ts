@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {swallowContextMenu} from '@xh/hoist/cmp/menu/impl/Menus';
 import type {PopoverPosition, PopoverProps} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
 import {
@@ -12,15 +13,17 @@ import {
     type MenuContext,
     type MenuItemLike,
     type Thunkable,
-    useLocalModel
+    useLocalModel,
+    XH
 } from '@xh/hoist/core';
-import {button, type ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import '@xh/hoist/desktop/register';
+import {menuImpl as desktopMenuImpl} from '@xh/hoist/dynamics/desktop';
+import {menuImpl as mobileMenuImpl} from '@xh/hoist/dynamics/mobile';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
 import {executeIfFunction, getTestId} from '@xh/hoist/utils/js';
 import {isFunction} from 'lodash';
-import {menu, swallowContextMenu} from './Menu';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export interface MenuButtonProps extends ButtonProps {
     /**
@@ -35,10 +38,13 @@ export interface MenuButtonProps extends ButtonProps {
      */
     context?: Thunkable<MenuContext>;
 
-    /** Css class name for the menu element itself. */
+    /** CSS class name for the menu element. */
     menuClassName?: string;
 
-    /** Position of the menu relative to the button. Defaults to 'bottom-left'. */
+    /**
+     * Position of the menu relative to the button. Default 'bottom-left' on desktop, 'auto' on
+     * mobile.
+     */
     menuPosition?: PopoverPosition;
 
     /** Options for the popover that holds the menu. */
@@ -46,15 +52,16 @@ export interface MenuButtonProps extends ButtonProps {
 }
 
 /**
- * Button preconfigured as the trigger for a dropdown {@link Menu}.
+ * Button preconfigured as the trigger for a dropdown menu. Desktop and mobile.
  *
- * It takes the same {@link MenuItemLike} entries as `Menu` - item configs, `'-'` separators, and
- * {@link MenuHeading} entries. It also takes Button props directly, for its own display. A
- * `testId` lands on the button, and the open menu gets `${testId}-menu`.
+ * It takes the same {@link MenuItemLike} entries as a desktop {@link Menu} - item configs, `'-'`
+ * separators, and {@link MenuHeading} entries. It also takes Button props directly, for its own
+ * display. A `testId` lands on the button, and the open menu gets `${testId}-menu`.
  *
  * To title the whole menu, start it with a {@link MenuHeading}.
  *
- * For the app-level menu in the header, use {@link AppMenuButton}. For a right-click menu, use
+ * For a primary action joined to a menu of related actions, use {@link SplitButton}. For the
+ * app-level menu in the header, use `AppMenuButton`. For a right-click menu on desktop, use
  * {@link useContextMenu} or {@link PanelProps.contextMenu}.
  */
 export const [MenuButton, menuButton] = hoistCmp.withFactory<MenuButtonProps>({
@@ -67,26 +74,30 @@ export const [MenuButton, menuButton] = hoistCmp.withFactory<MenuButtonProps>({
         menuItems,
         context,
         menuClassName,
-        menuPosition = 'bottom-left',
+        menuPosition,
         popoverProps,
         icon = Icon.menu(),
         disabled,
         testId,
         ...rest
     }) {
-        const impl = useLocalModel(MenuButtonLocalModel);
+        const impl = useLocalModel(MenuButtonLocalModel),
+            isMobile = XH.isMobileApp,
+            menuImpl = isMobile ? mobileMenuImpl : desktopMenuImpl;
 
         return popover({
             isOpen: impl.isOpen,
             onInteraction: nextOpenState => impl.setOpen(nextOpenState, menuItems, context),
             disabled,
-            position: menuPosition,
+            position: menuPosition ?? (isMobile ? 'auto' : 'bottom-left'),
             minimal: true,
-            content: menu({
+            backdrop: isMobile,
+            content: menuImpl({
                 menuItems: isFunction(menuItems) ? impl.menuItems : menuItems,
                 context: isFunction(context) ? impl.context : context,
                 className: menuClassName,
-                testId: getTestId(testId, 'menu')
+                testId: getTestId(testId, 'menu'),
+                onDismiss: () => impl.setOpen(false)
             }),
             ...popoverProps,
             children: button({
@@ -110,8 +121,8 @@ class MenuButtonLocalModel extends HoistModel {
 
     setOpen(
         isOpen: boolean,
-        menuItems: MenuButtonProps['menuItems'],
-        context: MenuButtonProps['context']
+        menuItems?: MenuButtonProps['menuItems'],
+        context?: MenuButtonProps['context']
     ) {
         if (isOpen) {
             this.context = executeIfFunction(context) ?? {};

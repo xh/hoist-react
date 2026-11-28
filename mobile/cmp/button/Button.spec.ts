@@ -6,9 +6,9 @@
  */
 import {span} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
-import {button, splitButton} from '@xh/hoist/mobile/cmp/button';
+import {button, menuButton, splitButton} from '@xh/hoist/cmp/button';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 
 /**
@@ -92,6 +92,26 @@ describe('Button (mobile)', () => {
         expect(onClick).toHaveBeenCalledOnce();
         fireEvent.click(arrow);
         expect(await screen.findByText('Save As...')).toBeTruthy();
+    });
+
+    it('shows no tooltip, but names an icon-only button from its tooltip text', async () => {
+        render(button({icon: Icon.refresh(), tooltip: 'Refresh', testId: 'x'}));
+        const el = screen.getByTestId('x');
+        expect(el.getAttribute('aria-label')).toBe('Refresh');
+
+        fireEvent.mouseEnter(el);
+        fireEvent.focus(el);
+        await new Promise(resolve => setTimeout(resolve, 600));
+        expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+
+    it('closes a MenuButton menu when an item is tapped', async () => {
+        const actionFn = vi.fn();
+        render(menuButton({menuItems: [{text: 'Item A', actionFn}], testId: 'mb'}));
+        fireEvent.click(screen.getByTestId('mb'));
+        fireEvent.click(await screen.findByText('Item A'));
+        expect(actionFn).toHaveBeenCalledOnce();
+        await waitFor(() => expect(screen.queryByText('Item A')).toBeNull());
     });
 
     it('passes layout props as inline style', () => {

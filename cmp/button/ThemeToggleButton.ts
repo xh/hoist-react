@@ -6,9 +6,8 @@
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import '@xh/hoist/mobile/register';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export type ThemeToggleButtonProps = ButtonProps;
 
@@ -19,11 +18,17 @@ export const [ThemeToggleButton, themeToggleButton] = hoistCmp.withFactory<Theme
     displayName: 'ThemeToggleButton',
     model: false,
 
-    render({
-        icon = XH.darkTheme ? Icon.sun({prefix: 'fas'}) : Icon.moon(),
-        onClick = () => XH.toggleTheme(),
-        ...props
-    }) {
-        return button({icon, onClick, ...props});
+    render(props, ref) {
+        return button({
+            ref,
+            icon: XH.darkTheme ? Icon.sun({prefix: 'fas'}) : Icon.moon(),
+            tooltip: props.title
+                ? null
+                : XH.darkTheme
+                  ? 'Switch to light theme'
+                  : 'Switch to dark theme',
+            onClick: () => XH.toggleTheme(),
+            ...props
+        });
     }
 });
