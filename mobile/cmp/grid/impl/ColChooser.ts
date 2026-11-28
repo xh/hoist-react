@@ -16,14 +16,14 @@ import {
 } from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
 import {moveIndexForOrder, moveItem, stopDragKeys} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
 import type {DragEndEvent, DragOverEvent} from '@xh/hoist/kit/dnd-kit';
-import {dragDropProvider, isSortable, useSortable} from '@xh/hoist/kit/dnd-kit';
+import {dragDropProvider, isSortable, useDroppable, useSortable} from '@xh/hoist/kit/dnd-kit';
 import {button} from '@xh/hoist/mobile/cmp/button';
 import {checkboxButton} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import '@xh/hoist/mobile/register';
 import classNames from 'classnames';
 import './ColChooser.scss';
-import {isEmpty, isString, keyBy} from 'lodash';
+import {isEmpty, isString, keyBy, without} from 'lodash';
 import {ColChooserModel} from './ColChooserModel';
 
 export interface ColChooserProps extends HoistProps<ColChooserModel> {}
@@ -130,10 +130,19 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
 //------------------------
 // Implementation
 //------------------------
+// The visible list is also a drop target itself, so a column can drop into it while it's empty.
+const VISIBLE_LIST = 'xh-col-chooser-visible-list';
+
 const columnList = hoistCmp.factory({
     model: false,
     render({cols, group, className}) {
+        const droppable = useDroppable({
+            id: VISIBLE_LIST,
+            accept: 'column',
+            disabled: group !== 'visible'
+        });
         return div({
+            ref: group === 'visible' ? droppable.ref : undefined,
             className: classNames('xh-col-chooser__list', className),
             children: isEmpty(cols)
                 ? placeholderCmp('All columns have been added to the grid.')
@@ -235,14 +244,22 @@ class ColChooserLocalModel extends HoistModel {
     onDragOver = (e: DragOverEvent) => {
         e.preventDefault();
         const {source, target} = e.operation;
-        // The hidden list accepts no drops.
-        if (!source || !isSortable(target) || target.group !== 'visible') return;
+        if (!source || !target) return;
 
         const lists = this.pending ?? {
-                visible: this.model.visibleColumns.filter(it => !it.exclude).map(it => it.colId),
-                hidden: this.model.hiddenColumns.filter(it => !it.exclude).map(it => it.colId)
-            },
+            visible: this.model.visibleColumns.filter(it => !it.exclude).map(it => it.colId),
+            hidden: this.model.hiddenColumns.filter(it => !it.exclude).map(it => it.colId)
+        };
+        let next = lists;
+        if (target.id === VISIBLE_LIST) {
+            const id = String(source.id);
+            if (!lists.visible.includes(id)) {
+                next = {visible: [...lists.visible, id], hidden: without(lists.hidden, id)};
+            }
+        } else if (isSortable(target) && target.group === 'visible') {
+            // The hidden list accepts no drops.
             next = moveItem(lists, source.id, 'visible', target.id);
+        }
         if (next !== lists) this.pending = next;
     };
 
