@@ -50,9 +50,10 @@ chip({
 })
 ```
 
-There are three styles. A **filled** chip, the default, uses the intent's `-darker` step with white
-text. A **`minimal`** chip uses the intent's 15% tint with its text color. An **`outlined`** chip
-has a border in that text color and no fill. A chip with no `intent` is neutral.
+There are three styles. A **filled** chip, the default, uses the intent's `-darker` step
+(`-darkest` for warning) with white text. A **`minimal`** chip uses the intent's 15% tint with its
+text color. An **`outlined`** chip has a border in that text color and no fill. A chip with no
+`intent` is neutral.
 
 `color` takes any CSS color for categories that the intents don't cover, and takes precedence over
 `intent`. Its text and border are mixed with the theme's text color, so one value reads in both
@@ -95,8 +96,6 @@ body.xh-app {
 
 - **The text truncates, but only when the chip is constrained.** Set `maxWidth`, or place it in a
   container that limits it, and pass `title` so the full text shows on hover.
-- **Filled warning chips have the lowest contrast.** White text on the warning fill is about 4.2:1
-  in the light theme. Prefer `minimal` for warnings in small text, and add an icon.
 - **`stopPropagation` reaches React handlers and `document` listeners only.** A native listener
   added directly to an element between the chip and the React root still sees the event.
 
