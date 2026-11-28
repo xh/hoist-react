@@ -941,7 +941,7 @@ textarea.xh-text-area,
   background: var(--xh-input-bg);
   border-radius: var(--xh-input-border-radius);
   // Follow the surrounding font size (e.g. smaller in compact toolbars and grids) rather than
-  // Blueprint's fixed default.
+  // a fixed size.
   font-size: inherit;
 
   &::placeholder {
@@ -989,7 +989,7 @@ textarea.xh-text-area,
   background-color: #202b33;
 }
 
-// Style Hoist icons within input groups as Blueprint styled its own.
+// Position and style Hoist icons within input groups.
 .xh-input-group {
   .xh-icon {
     position: absolute;
@@ -1032,7 +1032,7 @@ textarea.xh-text-area,
   }
 }
 
-// Blueprint's z-index of 16 for icons within a control group.
+// Lift icons within a control group to z-index 16, matching the group's input elements.
 .xh-control-group .xh-input-group svg {
   z-index: 16;
 }

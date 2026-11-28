@@ -46,8 +46,8 @@ const TOOLTIP_OFFSET = 11;
  * A short label that appears while the pointer rests on its target, or while the target has
  * keyboard focus. Pass the target as the single child and the label as `content`.
  *
- * For a plain-text label on a button, its `tooltip` prop - a native `title` - is often enough.
- * Use this component for styled or richer content, or to show the label sooner.
+ * A desktop button takes its own `tooltip` prop, as text or a config, and needs no wrapper. For the
+ * browser's native tooltip, set `title` instead.
  */
 export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
     displayName: 'Tooltip',

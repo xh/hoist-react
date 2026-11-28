@@ -46,6 +46,7 @@
   shows the browser's context menu.
 * Fixed desktop toasts shown together on first use, such as at startup, each showing more than
   once.
+* Fixed the `DateInput` calendar changing width as it moves between months.
 
 ### ⚙️ Technical
 
@@ -69,6 +70,8 @@
 * Pressing a success, primary or warning menu item now tints it in its intent color, as danger
   items already did.
 * Compact tooltips now use a tighter 4px 8px padding.
+* Reduced the default width of desktop `DateInput` from 200px to fit its content. It now sizes to
+  its `timePrecision`, and widens for `enableClear` and `leftIcon`.
 * `--xh-popover-backdrop-bg` now applies on desktop too.
 
 ### 📚 Libraries

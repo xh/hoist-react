@@ -269,14 +269,22 @@ function rewriteSegmentOption(line) {
  */
 function scanSegmentBlock(line, state) {
     let found = false;
+    // Ignore comments, so their braces and class names do not count.
+    line = line.replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, '');
     for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '{') {
-            state.stack.push(SEGMENTED.test(state.sel));
+            // A block is a segmented control block if any selector in its list names one.
+            state.stack.push(state.listSeg || SEGMENTED.test(state.sel));
             state.sel = '';
-        } else if (ch === '}' || ch === ';' || ch === ',') {
+            state.listSeg = false;
+        } else if (ch === ',') {
+            state.listSeg ||= SEGMENTED.test(state.sel);
+            state.sel = '';
+        } else if (ch === '}' || ch === ';') {
             if (ch === '}') state.stack.pop();
             state.sel = '';
+            state.listSeg = false;
         } else {
             if (BUTTON.test(line.slice(i)) && (state.stack.includes(true) || SEGMENTED.test(state.sel))) {
                 found = true;
@@ -329,7 +337,7 @@ async function processFile(file) {
     const text = await fs.readFile(file, 'utf8');
     if (!/bp6-|--bp-|xh-segmented-control-option|xh-toolbar__separator/.test(text)) return 0;
     const lines = text.split('\n');
-    const segState = {stack: [], sel: ''};
+    const segState = {stack: [], sel: '', listSeg: false};
     let changed = 0;
     lines.forEach((original, i) => {
         if (isDoc) {

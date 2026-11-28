@@ -9,10 +9,9 @@
 // uncontrolled click popover, such as a menu, takes the active look with no code of its own. A
 // controlled popover (one passed `isOpen`) does not, and its button passes `active` itself.
 
-// `.xh-button.xh-button` repeats the class on purpose. It keeps the specificity these rules had when
-// buttons also carried Blueprint's class, so they still outrank the base rules below and any
-// component or app rules they outranked before. `.xh-app.xh-dark.xh-dark` does the same for the dark
-// theme rules, which also keyed on Blueprint's dark class.
+// `.xh-button.xh-button` repeats the class on purpose. The extra specificity lets these rules
+// outrank the base rules below and the component and app rules they need to beat.
+// `.xh-app.xh-dark.xh-dark` does the same for the dark theme rules.
 
 //-----------------------------------------------
 // Base button styles
@@ -2459,7 +2458,7 @@ a.xh-button.xh-button--disabled {
         }
       }
 
-      // Extra color:white rules added to warning to overcome (mysteriously) more specific BP styles.
+      // Extra color:white rules override the dark text the base warning rules set on each state.
       // Without these, warning buttons get incorrect dark text in light mode when active or hovered.
       &.xh-button--intent-warning {
         color: white;

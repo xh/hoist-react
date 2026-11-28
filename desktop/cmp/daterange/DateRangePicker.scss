@@ -134,7 +134,7 @@ $drp-transition-dur: 120ms;
         }
 
         // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
-        // Blueprint's minimal button rules set `box-shadow: none` on these states, hiding the
+        // the base minimal button rules set `box-shadow: none` on these states, hiding the
         // input outline in dark mode.
         &:hover {
           background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
