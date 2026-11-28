@@ -191,8 +191,8 @@
 
     // Rule line centered in the gap above each group after the first. Drawn outside the header
     // box, so a header background never touches the rule or skews the header's own padding.
-    // Leading header flagged via class, not `:first-child` - Blueprint's `animate` indicator
-    // renders as the tab list's first child.
+    // Leading header flagged via class, not `:first-child` - the `animate` indicator renders as
+    // the tab list's first child.
     &:not(.xh-tab-switcher__group-header--first) {
       margin-top: calc(2 * var(--xh-tab-switcher-vertical-group-gap));
 

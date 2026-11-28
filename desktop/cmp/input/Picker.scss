@@ -31,7 +31,7 @@
   }
 
   // Multi-select trigger text wrapper used when rendering an inline count badge.
-  // Required because the `.xh-button__text` ellipsis applies to bare text only — once we
+  // Required because the `.xh-button__text` ellipsis applies to bare text only - once we
   // nest a flex container inside, overflow handling has to move to our inner label span.
   &__multi-text {
     display: flex;
@@ -87,8 +87,8 @@
       color: var(--xh-text-color-muted);
     }
 
-    // Preserve input-style box-shadow and add subtle surface highlight on hover/active —
-    // Blueprint's minimal button rules set `box-shadow: none` on these states, hiding the
+    // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
+    // the base minimal button rules set `box-shadow: none` on these states, hiding the
     // input outline in dark mode.
     &:hover {
       background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;

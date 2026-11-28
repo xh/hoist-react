@@ -85,7 +85,7 @@
 .xh-toast__message {
   flex: 1 1 auto;
   padding: 11px;
-  // Kept as Blueprint has it - no current keyword behaves the same.
+  // Deprecated, but no current keyword behaves the same.
   // stylelint-disable-next-line declaration-property-value-keyword-no-deprecated
   word-break: break-word;
 }

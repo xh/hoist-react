@@ -68,7 +68,7 @@
 }
 
 .xh-menu-item > .xh-menu-item__text {
-  // Kept as Blueprint has it - no current keyword behaves the same.
+  // Deprecated, but no current keyword behaves the same.
   // stylelint-disable-next-line declaration-property-value-keyword-no-deprecated
   word-break: break-word;
 }
@@ -263,20 +263,6 @@
 .xh-menu-item.xh-menu-item--intent-danger.xh-menu-item--active {
   background-color: rgba(205, 66, 70, 0.2);
   color: #8e292c;
-}
-
-.xh-menu-item::before {
-  font-family: 'blueprint-icons-16', sans-serif;
-  font-size: 16px;
-  font-style: normal;
-  font-variant: normal;
-  font-weight: 400;
-  height: 16px;
-  line-height: 1;
-  width: 16px;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-font-smoothing: antialiased;
-  margin-right: 8px;
 }
 
 button.xh-menu-item {
@@ -521,7 +507,7 @@ button.xh-menu-item {
   color: #f6f7f9;
 }
 
-// Blueprint's generic rule for the ellipsis class a menu item's text carried.
+// Hold a menu item's text to one line, truncated with an ellipsis.
 .xh-menu-item__text {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -532,8 +518,8 @@ button.xh-menu-item {
 //-----------------------------------------------
 // Hoist menu styles
 //-----------------------------------------------
-// Blueprint moves the ring and shadow of a submenu onto its content, leaving side padding on the
-// popover itself as a mouse zone. Follow suit.
+// Draw a submenu's ring and shadow on its content, leaving side padding on the popover itself as a
+// mouse zone.
 .xh-menu__submenu.xh-popover__content-wrapper,
 .xh-dark .xh-menu__submenu.xh-popover__content-wrapper {
   box-shadow: none;

@@ -18,7 +18,7 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders a checkbox as a native input in a label, with Blueprint class names', () => {
+    it('renders a checkbox as a native input in a label, with Hoist control classes', () => {
         const {input} = renderBound(checkbox, true, {label: 'Active'});
         const label = input.closest('label');
         expect(input.type).toBe('checkbox');
@@ -81,6 +81,16 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
 
         fireEvent.click(a);
         expect(model.value).toBe('a');
+    });
+
+    it('commits a radio option value with its own type, and shows it checked', () => {
+        const model = boundModel(1);
+        render(radioInput({model, bind: 'value', testId: 'radios', options: [1, 2]}));
+        const [, two] = Array.from(screen.getByTestId('radios').querySelectorAll('input'));
+
+        fireEvent.click(two);
+        expect(model.value).toBe(2);
+        expect(two.checked).toBe(true);
     });
 });
 

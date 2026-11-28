@@ -216,7 +216,7 @@ class NumberInputModel extends HoistInputModel {
         if (this.commasWhileEditing) skipCommaOnDelete(ev);
     };
 
-    // BP steps the value on arrow keys without applying min/max - clamp the stepped value.
+    // The arrow keys step the value without applying min/max - clamp the stepped value.
     private clampSteppedValue() {
         const {min, max} = this.componentProps,
             val = this.toExternal(this.internalValue);
@@ -294,7 +294,7 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
         disabled: props.disabled,
         inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
         leftIcon: props.leftIcon,
-        // Lets BP parse a comma-formatted value when stepping with the arrow keys.
+        // Parses a comma-formatted value when stepping with the arrow keys.
         locale: model.commasWhileEditing ? 'en-US' : undefined,
         minorStepSize,
         majorStepSize,

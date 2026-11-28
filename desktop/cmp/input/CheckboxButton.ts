@@ -50,7 +50,7 @@ class CheckboxButtonInputModel extends HoistInputModel {
 const cmp = hoistCmp.factory<CheckboxButtonInputModel>(
     (
         {
-            // HoistInput props - exclude from passthrough to BP
+            // HoistInput props - not passed to the button
             bind,
             value,
             commitOnChange,
@@ -64,7 +64,7 @@ const cmp = hoistCmp.factory<CheckboxButtonInputModel>(
             checkedIcon,
             uncheckedIcon,
             iconSide,
-            // Remainder passed to hoist button & BP button
+            // Remainder passed to the Hoist button
             ...props
         },
         ref

@@ -404,7 +404,9 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
         className: classNames(className, compact && 'xh-icon-picker--compact'),
         isOpen: model.popoverIsOpen,
         onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        // Without a filter input to take focus, focus the menu itself so keyboard nav works.
+        // Without a filter input to take focus, focus the menu itself so keyboard nav works. The
+        // popover's own initial focus would land after this and take it, so it is turned off.
+        autoFocus: props.enableFilter === false ? false : undefined,
         onOpened: () => {
             if (props.enableFilter === false) model.menuRef.current?.focus();
         },

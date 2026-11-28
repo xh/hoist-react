@@ -330,16 +330,16 @@
   }
 
   // Not filling - shrink the tray to its options. The tray is a block-level flex container, so it
-  // spans its parent regardless; BP's fill class governs only whether the options themselves grow.
+  // spans its parent regardless; the `--fill` rules set only whether the options themselves grow.
   // Without this, an unfilled control leaves an empty run of tray to the right of its options.
   &:not(#{&}--fill) .xh-segmented-control__options {
     width: fit-content;
   }
 
   // Equal segment widths - zeroing the flex basis makes each option take an identical share of the
-  // tray. BP's flex-grow alone divides only the leftover space, leaving options at differing widths.
+  // tray. A flex-grow alone divides only the leftover space, leaving options at differing widths.
   // The min-width keeps that equal share from shrinking an option below its own label. A zero
-  // basis otherwise lets each option fall to BP's fixed 30px floor, which is unrelated to its
+  // basis otherwise lets each option fall to its fixed 30px min-width, which is unrelated to its
   // content: the horizontal padding is eaten first, then a single-word label spills past the
   // border, since it can neither wrap nor ellipsize. With labels held to one line above,
   // min-content is the full label width, not just its longest word. Options only stop sharing
@@ -419,7 +419,7 @@
   }
 
   // Disabled control, styled like other disabled inputs. Must follow the selected and intent rules
-  // above, which have equal specificity. Options disabled individually keep BP's styling.
+  // above, which have equal specificity. Options disabled individually keep the base styles.
   &.xh-input-disabled {
     &:not(.xh-segmented-control--no-tray-bg) .xh-segmented-control__options {
       background-color: var(--xh-input-disabled-bg);

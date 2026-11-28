@@ -95,5 +95,5 @@ export const overlay = hoistCmp.factory<OverlayProps>({
     }
 });
 
-/** Class for an overlay that scrolls its content, as Blueprint's `Classes.OVERLAY_SCROLL_CONTAINER`. */
+/** Class for an overlay that scrolls its content. */
 export const OVERLAY_SCROLL_CONTAINER = 'xh-overlay--scroll-container';
