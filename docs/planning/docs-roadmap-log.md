@@ -621,3 +621,8 @@
 - Added a package README for `Chip`, with a short entry in `cmp/README.md`.
 - Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
   `docs/doc-registry.json`.
+- Added a package README for `SortableList`, and the v92 upgrade notes for the removal of
+  `kit/react-beautiful-dnd`.
+- Added a short `SortableList` entry to `cmp/README.md`, and a `kit/dnd-kit` row to `kit/README.md`.
+- Indexed in `docs/README.md` (Quick Reference, Components and Upgrade Notes), the roadmap Priority
+  2 table, and `docs/doc-registry.json`.
