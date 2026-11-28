@@ -25,6 +25,7 @@ import {splitLayoutProps} from '@xh/hoist/utils/react';
 
 import {
     DND_CLICKABLE_SENSORS,
+    DND_INSTRUCTIONS,
     DND_SCROLL_ACCELERATION,
     DND_SENSORS,
     DND_TRANSITION,
@@ -314,7 +315,10 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             latest = useRef({items, keys, pendingKeys, openKeys}),
             // Stable across renders, so a list re-render leaves rows with unchanged props alone.
             actions = useRef<SortableItemActions>(null),
-            plugins = useMemo(() => dndPlugins(scrollAcceleration), [scrollAcceleration]);
+            plugins = useMemo(
+                () => dndPlugins({scrollAcceleration, instructions: INSTRUCTIONS}),
+                [scrollAcceleration]
+            );
 
         latest.current = {items, keys, pendingKeys, openKeys};
         throwIf(keys.some(isNil), 'SortableList requires a key for every item - see `itemKey`.');
@@ -544,6 +548,8 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
 //------------------
 // Implementation
 //------------------
+const INSTRUCTIONS = `${DND_INSTRUCTIONS} Alt with an arrow key moves it one place.`;
+
 const FOCUSABLE =
     'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), ' +
     'a[href], [tabindex]:not([tabindex="-1"])';
