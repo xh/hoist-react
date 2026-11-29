@@ -31,8 +31,9 @@ const XH_PAD_VAR = 'var(--xh-spacing)';
  *   - spread them onto a child component that also supports layout props, e.g. `box`/`hbox`.
  *   - set them as the `style` of a DOM element, e.g. `div({style: getLayoutProps(props)})`.
  * Never spread them onto a DOM element factory such as `div` - each becomes an HTML attribute
- * (`width="150px"`) that CSS ignores. See "Supporting Layout Props in a Custom Component" in
- * `cmp/layout/README.md` for the full checklist, including the `hasLayoutSupport` flag.
+ * (`width="150px"`) that CSS ignores. See the layout README
+ * (`cmp/layout/README.md#supporting-layout-props-in-a-custom-component`) for the full checklist,
+ * including the `hasLayoutSupport` flag.
  */
 
 /**
