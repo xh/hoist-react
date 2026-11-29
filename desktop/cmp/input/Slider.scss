@@ -161,20 +161,18 @@
   box-shadow: none;
   pointer-events: none;
 }
+// Dark handles keep the button fills of the base rules above, which read the dark button tokens.
 .xh-dark .xh-slider__handle {
-  background-color: #abb3bf;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 1px 2px rgba(17, 20, 24, 0.2);
 }
 .xh-dark .xh-slider__handle:hover {
-  background-color: #8f99a8;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 1px 2px rgba(17, 20, 24, 0.4);
 }
 .xh-dark .xh-slider__handle.xh-slider__handle--active {
-  background-color: #738091;
   box-shadow:
     inset 0 1px 1px rgba(17, 20, 24, 0.1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
