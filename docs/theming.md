@@ -225,7 +225,8 @@ set them itself if they should match.
 - **Single vars** - a few others are fixed, such as `--xh-bg-highlight-alt`.
 - **Desktop controls** - `desktop/styles/Inputs.scss`, `desktop/styles/Popover.scss`,
   `desktop/cmp/menu/Menu.scss` and `desktop/cmp/input/Slider.scss` still hold fixed colors in
-  places.
+  places. Checked switches, checkboxes and radios are not among them: they take the primary
+  intent fill on desktop and mobile.
 
 The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
 in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.

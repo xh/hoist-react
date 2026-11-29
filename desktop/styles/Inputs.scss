@@ -81,8 +81,10 @@
   border-top-left-radius: 0;
 }
 
+// Checked and indeterminate checkboxes, switches and radios take the primary fill, with its darker
+// shades on hover and press. The white check or knob reads on it in both themes.
 .xh-control input:checked ~ .xh-control__indicator {
-  background-color: #2d72d2;
+  background-color: var(--xh-intent-primary);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #111418 20%, transparent);
   color: #fff;
 }
@@ -95,7 +97,7 @@
 }
 
 .xh-control:hover input:checked ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -105,11 +107,11 @@
 }
 
 .xh-control input:not(:disabled):active:checked ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control input:disabled:checked ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
   color: color-mix(in srgb, #fff 60%, transparent);
 }
@@ -132,17 +134,17 @@
 }
 
 .xh-dark .xh-control:hover input:checked ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control input:not(:disabled):active:checked ~ .xh-control__indicator {
-  background-color: #184a90;
+  background-color: var(--xh-intent-primary-darkest);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control input:disabled:checked ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
   color: color-mix(in srgb, #fff 60%, transparent);
 }
@@ -275,7 +277,7 @@
 }
 
 .xh-control.xh-control--checkbox input:indeterminate ~ .xh-control__indicator {
-  background-color: #2d72d2;
+  background-color: var(--xh-intent-primary);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #111418 20%, transparent);
   color: #fff;
 }
@@ -288,7 +290,7 @@
 }
 
 .xh-control.xh-control--checkbox:hover input:indeterminate ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -300,11 +302,11 @@
 .xh-control.xh-control--checkbox
   input:not(:disabled):active:indeterminate
   ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
   color: color-mix(in srgb, #fff 60%, transparent);
 }
@@ -327,7 +329,7 @@
 }
 
 .xh-dark .xh-control.xh-control--checkbox:hover input:indeterminate ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
@@ -335,12 +337,12 @@
   .xh-control.xh-control--checkbox
   input:not(:disabled):active:indeterminate
   ~ .xh-control__indicator {
-  background-color: #184a90;
+  background-color: var(--xh-intent-primary-darkest);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
   color: color-mix(in srgb, #fff 60%, transparent);
 }
@@ -461,20 +463,20 @@
 }
 
 .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
-  background: #2d72d2;
+  background: var(--xh-intent-primary);
   color: #fff;
 }
 
 .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
-  background: #215db0;
+  background: var(--xh-intent-primary-darker);
 }
 
 .xh-control.xh-control--switch input:checked:not(:disabled):active ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   color: color-mix(in srgb, #fff 60%, transparent);
 }
 
@@ -593,23 +595,23 @@
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
-  background: #2d72d2;
+  background: var(--xh-intent-primary);
   color: #fff;
 }
 
 .xh-dark .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
-  background: #215db0;
+  background: var(--xh-intent-primary-darker);
 }
 
 .xh-dark
   .xh-control.xh-control--switch
   input:checked:not(:disabled):active
   ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   color: rgba(171, 179, 191, 0.6);
 }
 
@@ -682,7 +684,7 @@
 
 .xh-dark .xh-control.xh-control--checkbox input:disabled:checked ~ .xh-control__indicator,
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
 }
 
 .xh-input-group {
