@@ -10,7 +10,7 @@ import type {TabSwitcherMenuContext, TabSwitcherProps} from '@xh/hoist/cmp/tab/T
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps, Side} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useContextModel, useLocalModel, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {contextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
 import {scroller} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/Scroller';
 import {ScrollerModel} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/ScrollerModel';

@@ -6,7 +6,6 @@
  */
 import type {Loadable} from '@xh/hoist/core';
 import {hoistCmp, RefreshContextModel, useContextModel} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import type {ButtonProps} from './Button';
 import {button} from './Button';

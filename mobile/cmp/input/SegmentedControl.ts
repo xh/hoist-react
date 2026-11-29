@@ -14,7 +14,7 @@ import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/mobile/register';
 import {computed} from '@xh/hoist/mobx';
 import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';

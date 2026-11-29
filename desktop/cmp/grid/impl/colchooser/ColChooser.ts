@@ -11,7 +11,7 @@ import {storeFilterField} from '@xh/hoist/cmp/store';
 import type {HoistProps, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import type {FilterTestFn} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import type {IconProps} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';

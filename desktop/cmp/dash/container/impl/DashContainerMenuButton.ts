@@ -6,7 +6,7 @@
  */
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {dashContainerContextMenu} from './DashContainerContextMenu';
 
