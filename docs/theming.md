@@ -223,8 +223,10 @@ set them itself if they should match.
   `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. A label on a
   base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark.
   Text in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
-  lightness of the intent text colors. Icons and graphics read the base. The named grays, such as
-  `--xh-gray`, are not in this list: they read ramp steps.
+  lightness of the intent text colors. Icons and graphics read the base. The utility classes match
+  the var names: `.xh-red` sets the base color, for an icon or graphic, and `.xh-red-text-color`
+  sets the text color, for text. The named grays, such as `--xh-gray`, are not in this list: they
+  read ramp steps.
 - **TreeMap heat scale** - the red to green color axis of a `TreeMap` is fixed, one scale per
   theme. Highcharts blends between its stops, so they are literal colors.
 - **File-type icons** - the `.xh-file-icon-*` classes take the brand color of each file type, so

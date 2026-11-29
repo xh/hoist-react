@@ -26,6 +26,9 @@
   `--xh-separator-label-text-transform` style a `Separator` label.
 * Added a text variant of each named color, such as `--xh-red-text-color`, that meets 4.5:1
   contrast in both themes. Use it for text. Icons and graphics keep the base color.
+* Added a utility class for the text variant of each named color, named like its var, such as
+  `.xh-red-text-color`. Use it for text. `.xh-red` and the other base classes set the base color,
+  for icons and graphics.
 
 ### 🤖 AI Docs + Tooling
 
