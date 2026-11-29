@@ -761,7 +761,7 @@ body {
   //------------------------
   --xh-input-bg: var(--xh-bg);
   --xh-input-border-radius: var(--xh-border-radius);
-  // Ring of an unchecked mobile checkbox, on the control outline step.
+  // Ring of an unchecked checkbox, and of a desktop radio, on the control outline step.
   --xh-checkbox-border-color: var(--xh-neutral-7);
   --xh-input-disabled-bg: oklch(from var(--xh-neutral-5) l c h / 0.5);
   --xh-input-disabled-text-color: oklch(from var(--xh-text-color-muted) l c h / 0.6);
