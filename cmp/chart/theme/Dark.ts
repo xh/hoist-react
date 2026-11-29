@@ -212,7 +212,14 @@ export const DarkTheme = {
             fillOpacity: 0.2
         },
         xAxis: {
-            gridLineColor: altBorderColor
+            gridLineColor: altBorderColor,
+            labels: {
+                style: {
+                    color: textColor,
+                    opacity: 1,
+                    textOutline: 'none'
+                }
+            }
         }
     },
 

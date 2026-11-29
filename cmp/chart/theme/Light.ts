@@ -192,7 +192,14 @@ export const LightTheme = {
             lineColor: '#A6C7ED'
         },
         xAxis: {
-            gridLineColor: altBorderColor
+            gridLineColor: altBorderColor,
+            labels: {
+                style: {
+                    color: textColor,
+                    opacity: 1,
+                    textOutline: 'none'
+                }
+            }
         }
     },
 
