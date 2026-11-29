@@ -242,8 +242,9 @@ body {
   --xh-intent-danger-trans1: hsla(var(--xh-intent-danger-h), var(--xh-intent-danger-s), var(--xh-intent-danger-l3), var(--xh-intent-a1));
   --xh-intent-danger-trans2: hsla(var(--xh-intent-danger-h), var(--xh-intent-danger-s), var(--xh-intent-danger-l3), var(--xh-intent-a2));
 
-  // Text and icons in an intent color use these -text variants, never a fill shade. They are darker
-  // than the fill in the light theme and lighter in the dark theme, for legibility.
+  // Text in an intent color uses these -text variants, never a fill shade. Icons and graphics use the
+  // fill. The -text variants are darker than the fill in the light theme and lighter in the dark
+  // theme, for legibility.
   --xh-intent-primary-text-color: var(--xh-intent-primary-darker);
   --xh-intent-success-text-color: var(--xh-intent-success-darker);
   --xh-intent-warning-text-color: var(--xh-intent-warning-darker);
