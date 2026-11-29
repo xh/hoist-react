@@ -9,7 +9,7 @@ import {filler, fragment, pre, table, tbody, td, th, tr} from '@xh/hoist/cmp/lay
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {dialog} from '@xh/hoist/mobile/cmp/dialog';
 import {textArea} from '@xh/hoist/mobile/cmp/input';
 import {dismissButton} from './ExceptionDialog';

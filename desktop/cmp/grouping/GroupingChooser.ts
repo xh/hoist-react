@@ -7,27 +7,18 @@
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {GroupingChooserLocalModel} from '@xh/hoist/cmp/grouping/impl/GroupingChooserLocalModel';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
-import {
-    box,
-    div,
-    filler,
-    fragment,
-    frame,
-    hframe,
-    placeholder,
-    vbox,
-    vframe
-} from '@xh/hoist/cmp/layout';
+import {box, div, filler, frame, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {Side} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import '@xh/hoist/desktop/register';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {menu, menuItem, popover} from '@xh/hoist/kit/blueprint';
+import {menu} from '@xh/hoist/desktop/cmp/menu';
 import {elemWithin, getTestId} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -119,24 +110,22 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                 // Left align editor to keep in place when button changing size when commitOnChange: true
                 position: `${popoverPosition}-left`,
                 minimal: false,
-                children: fragment(
-                    button({
-                        text: label,
-                        title: label,
-                        tabIndex: -1,
-                        className: classNames(
-                            'xh-grouping-chooser-button',
-                            styleButtonAsInput ? 'xh-grouping-chooser-button--as-input' : null
-                        ),
-                        // Input mode relies on the `--as-input` class for its chrome, so renders
-                        // minimal. Button mode renders outlined, to match the ViewManager trigger.
-                        ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
-                        active: isOpen,
-                        ...buttonProps,
-                        onClick: () => impl.toggleEditor(),
-                        testId
-                    })
-                ),
+                children: button({
+                    text: label,
+                    title: label,
+                    tabIndex: -1,
+                    className: classNames(
+                        'xh-grouping-chooser-button',
+                        styleButtonAsInput ? 'xh-grouping-chooser-button--as-input' : null
+                    ),
+                    // Input mode relies on the `--as-input` class for its chrome, so renders
+                    // minimal. Button mode renders outlined, to match the ViewManager trigger.
+                    ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
+                    active: isOpen,
+                    ...buttonProps,
+                    onClick: () => impl.toggleEditor(),
+                    testId
+                }),
                 content: popoverCmp({
                     model: impl,
                     editorTitle,
@@ -312,32 +301,25 @@ const favoritesChooser = hoistCmp.factory<GroupingChooserLocalModel>({
                 }),
                 hasFavorites
                     ? menu({
-                          children: options.map(it => favoriteMenuItem(it))
+                          menuItems: options.map(({value, label}) => ({
+                              text: label,
+                              className: 'xh-grouping-chooser__favorites__favorite',
+                              // The action commits and closes, so the menu must not close first
+                              // and commit the editor's draft.
+                              keepMenuOpen: true,
+                              actionFn: () => {
+                                  model.setPendingValue(value);
+                                  model.commitPendingValueAndClose();
+                              },
+                              rightElement: button({
+                                  icon: Icon.delete(),
+                                  intent: 'danger',
+                                  onClick: () => parentModel.removeFavorite(value)
+                              })
+                          }))
                       })
                     : placeholder('No favorites saved.')
             ]
-        });
-    }
-});
-
-const favoriteMenuItem = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, value, label}) {
-        const {parentModel} = model;
-        return menuItem({
-            text: label,
-            className: 'xh-grouping-chooser__favorites__favorite',
-            onClick: () => {
-                model.setPendingValue(value);
-                model.commitPendingValueAndClose();
-            },
-            labelElement: button({
-                icon: Icon.delete(),
-                intent: 'danger',
-                onClick: e => {
-                    parentModel.removeFavorite(value);
-                    e.stopPropagation();
-                }
-            })
         });
     }
 });

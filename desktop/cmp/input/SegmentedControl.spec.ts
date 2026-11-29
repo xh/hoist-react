@@ -7,21 +7,69 @@
 import {HoistModel} from '@xh/hoist/core';
 import type {SegmentedControlProps} from '@xh/hoist/desktop/cmp/input';
 import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render} from '@testing-library/react';
-import {beforeAll, describe, expect, it} from 'vitest';
+import {fireEvent, render, screen} from '@testing-library/react';
+import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * A two-option SegmentedControl with `toggleOnClick` stands in for a switch on desktop - On / Off,
- * Show / Hide - so any click on it must flip the value, as a switch would.
+ * How the desktop SegmentedControl shows and selects its options.
  */
-describe('SegmentedControl', () => {
+describe('SegmentedControl (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
+    const options = ['day', 'week', {value: 'month', label: 'Month', disabled: true}];
+
+    it('renders a radio group of buttons, with only the selected one pressed in', () => {
+        renderBound('week', {options});
+        const radios = screen.getAllByRole('radio');
+        expect(radios.map(it => it.textContent)).toEqual(['day', 'week', 'Month']);
+        expect(radios.map(it => it.getAttribute('aria-checked'))).toEqual([
+            'false',
+            'true',
+            'false'
+        ]);
+        expect(
+            radios.map(it => it.classList.contains('xh-segmented-control__option--selected'))
+        ).toEqual([false, true, false]);
+        expect(radios.map(it => it.tabIndex)).toEqual([-1, 0, -1]);
+        expect((radios[2] as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.getByRole('radiogroup').classList).toContain('xh-segmented-control__options');
+    });
+
+    it('selects an option on click', () => {
+        const {model} = renderBound('week', {options});
+        fireEvent.click(screen.getByText('day'));
+        expect(model.value).toBe('day');
+    });
+
+    it('moves the selection with the arrow keys, skipping disabled options and wrapping', () => {
+        const {model} = renderBound('week', {options});
+        const week = screen.getByText('week').closest('button');
+        week.focus();
+        fireEvent.keyDown(week, {key: 'ArrowRight'});
+        expect(model.value).toBe('day');
+        expect(document.activeElement).toBe(screen.getByText('day').closest('button'));
+    });
+
+    it('makes the first option tabbable when nothing is selected', () => {
+        renderBound(null, {options});
+        expect(screen.getAllByRole('radio').map(it => it.tabIndex)).toEqual([0, -1, -1]);
+    });
+
+    it('renders an icon-only option without a text element', () => {
+        renderBound(null, {options: [{value: 'a', icon: Icon.add()}]});
+        const radio = screen.getByRole('radio');
+        expect(radio.querySelector('svg')).not.toBeNull();
+        expect(radio.querySelector('.xh-segmented-control__option-text')).toBeNull();
+    });
+
+    // A two-option control with `toggleOnClick` stands in for a switch - On / Off, Show / Hide - so
+    // any click on it must flip the value, as a switch would.
     describe('toggleOnClick', () => {
         it('flips the value when the selected segment is clicked', () => {
-            const {model, el} = renderControl(true, {toggleOnClick: true});
+            const {model, el} = renderToggle(true);
 
             fireEvent.click(segment(el, 'On'));
             expect(model.value).toBe(false);
@@ -30,21 +78,21 @@ describe('SegmentedControl', () => {
         });
 
         it('selects the clicked segment when it is not selected', () => {
-            const {model, el} = renderControl(true, {toggleOnClick: true});
+            const {model, el} = renderToggle(true);
 
             fireEvent.click(segment(el, 'Off'));
             expect(model.value).toBe(false);
         });
 
         it('flips the value on a click on the tray between segments', () => {
-            const {model, el} = renderControl(false, {toggleOnClick: true});
+            const {model, el} = renderToggle(false);
 
             fireEvent.click(el);
             expect(model.value).toBe(true);
         });
 
         it('selects the clicked segment when nothing is selected yet', () => {
-            const {model, el} = renderControl(null, {toggleOnClick: true});
+            const {model, el} = renderToggle(null);
 
             fireEvent.click(segment(el, 'Off'));
             expect(model.value).toBe(false);
@@ -53,7 +101,7 @@ describe('SegmentedControl', () => {
         // jsdom doesn't turn Space or Enter into a click on a focused button, as browsers do, so
         // this checks what they rely on: the selected segment is the tab stop, and its click flips.
         it('keeps the selected segment as the only tab stop, for Space and Enter to flip', () => {
-            const {model, el} = renderControl(true, {toggleOnClick: true}),
+            const {model, el} = renderToggle(true),
                 stops = Array.from(el.querySelectorAll('button')).filter(b => b.tabIndex === 0);
 
             expect(stops).toEqual([segment(el, 'On')]);
@@ -63,43 +111,50 @@ describe('SegmentedControl', () => {
         });
 
         it('does not toggle without the prop, with three options, or when disabled', () => {
-            const plain = renderControl(true, {});
+            const plain = renderToggle(true, {toggleOnClick: false});
             fireEvent.click(segment(plain.el, 'On'));
             expect(plain.model.value).toBe(true);
 
-            const three = renderControl('a', {
-                toggleOnClick: true,
-                options: ['a', 'b', 'c']
-            });
+            const three = renderToggle('a', {options: ['a', 'b', 'c']});
             fireEvent.click(segment(three.el, 'a'));
             expect(three.model.value).toBe('a');
 
-            const disabled = renderControl(true, {toggleOnClick: true, disabled: true});
+            const disabled = renderToggle(true, {disabled: true});
             fireEvent.click(disabled.el);
             expect(disabled.model.value).toBe(true);
         });
     });
 });
 
-class ValueModel extends HoistModel {
+//------------------
+// Helpers
+//------------------
+class FormModel extends HoistModel {
     @bindable accessor value: any;
+
+    constructor(value: any) {
+        super();
+        this.value = value;
+    }
 }
 
-function renderControl(value: any, props: Partial<SegmentedControlProps>) {
-    const model = new ValueModel();
-    model.value = value;
-    const el = render(
-        segmentedControl({
-            model,
-            bind: 'value',
-            options: [
-                {value: true, label: 'On'},
-                {value: false, label: 'Off'}
-            ],
-            ...props
-        } as SegmentedControlProps)
-    ).container.querySelector<HTMLElement>('.xh-segmented-control');
+function renderBound(value: any, props: any) {
+    const model = new FormModel(value);
+    onTestFinished(() => model.destroy());
+    const {container} = render(segmentedControl({model, bind: 'value', ...props})),
+        el = container.querySelector<HTMLElement>('.xh-segmented-control');
     return {model, el};
+}
+
+function renderToggle(value: any, props: Partial<SegmentedControlProps> = {}) {
+    return renderBound(value, {
+        toggleOnClick: true,
+        options: [
+            {value: true, label: 'On'},
+            {value: false, label: 'Off'}
+        ],
+        ...props
+    });
 }
 
 function segment(el: HTMLElement, label: string): HTMLElement {

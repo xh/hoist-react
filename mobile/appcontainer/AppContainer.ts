@@ -8,7 +8,6 @@ import {AppContainerModel} from '@xh/hoist/appcontainer/AppContainerModel';
 import {errorBoundary} from '@xh/hoist/cmp/error/ErrorBoundary';
 import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
-import {cardHeaderImpl} from '@xh/hoist/mobile/cmp/card/impl/CardHeaderImpl';
 import {errorMessageImpl} from '@xh/hoist/mobile/cmp/error/impl/ErrorMessage';
 import {maskImpl} from '@xh/hoist/mobile/cmp/mask/impl/Mask';
 import {installMobileImpls} from '@xh/hoist/dynamics/mobile';
@@ -21,6 +20,7 @@ import {storeFilterFieldImpl} from '@xh/hoist/mobile/cmp/store/impl/StoreFilterF
 import {tabContainerImpl} from '@xh/hoist/mobile/cmp/tab/impl/TabContainer';
 import {zoneMapper} from '@xh/hoist/mobile/cmp/zoneGrid/impl/ZoneMapper';
 import {elementFromContent, useOnMount} from '@xh/hoist/utils/react';
+import {menu as menuImpl} from '@xh/hoist/mobile/cmp/menu/impl/Menu';
 import {isEmpty} from 'lodash';
 import {aboutDialog} from './AboutDialog';
 import {appBanner} from './AppBanner';
@@ -45,8 +45,8 @@ installMobileImpls({
     zoneMapper,
     errorMessageImpl,
     maskImpl,
-    cardHeaderImpl,
-    pdfViewerToolbarImpl
+    pdfViewerToolbarImpl,
+    menuImpl
 });
 
 /**

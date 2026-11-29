@@ -955,7 +955,7 @@ export class GridLocalModel extends HoistModel {
     };
 
     /**
-     * When a `Grid` context menu is open at the same time as a BP `Overlay2` with `enforceFocus`,
+     * When a `Grid` context menu is open at the same time as a `Dialog` with `enforceFocus`,
      * the context menu will lose focus, causing menu items not to highlight on hover. Prevent this
      * by conditionally stopping the focus event from propagating.
      */
