@@ -224,6 +224,15 @@ span.xh-popover__target-wrapper {
       .xh-popover__arrow-fill {
         fill: var(--xh-intent-#{$intent});
       }
+
+      // A link on an intent fill is white alpha, and turns white on hover, as in an intent toast.
+      a {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      a:hover {
+        color: var(--xh-white);
+      }
     }
   }
 }

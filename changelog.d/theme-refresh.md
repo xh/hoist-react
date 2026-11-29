@@ -85,6 +85,8 @@
   digit in the primary color.
 * Menu headings and vertical tab group headers now share one letter spacing and a medium weight,
   from the `--xh-caps-*` variables. So do the other small caps labels in Hoist.
+* Links in a tooltip with an intent now show white alpha and turn white on hover, as in an intent
+  toast. Before, they took the primary text color and were hard to see on the fill.
 
 ### 📚 Libraries
 
