@@ -227,10 +227,10 @@ export const DarkTheme = {
     scrollbar: {
         barBackgroundColor: scrollbarThumbColor,
         barBorderColor: scrollbarThumbColor,
-        buttonArrowColor: accentColor,
+        buttonArrowColor: textColor,
         buttonBackgroundColor: scrollbarThumbColor,
         buttonBorderColor: borderColor,
-        rifleColor: accentColor,
+        rifleColor: textColor,
         trackBackgroundColor: bg,
         trackBorderColor: borderColor
     }

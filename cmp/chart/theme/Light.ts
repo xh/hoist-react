@@ -208,10 +208,10 @@ export const LightTheme = {
     scrollbar: {
         barBackgroundColor: scrollbarThumbColor,
         barBorderColor: scrollbarBg,
-        buttonArrowColor: 'white',
+        buttonArrowColor: textColor,
         buttonBackgroundColor: scrollbarThumbColor,
         buttonBorderColor: scrollbarBg,
-        rifleColor: 'white',
+        rifleColor: textColor,
         trackBackgroundColor: scrollbarBg,
         trackBorderColor: borderColor
     }
