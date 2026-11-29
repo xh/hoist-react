@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';

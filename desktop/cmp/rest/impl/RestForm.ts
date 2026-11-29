@@ -7,7 +7,7 @@
 import {form} from '@xh/hoist/cmp/form';
 import {div, filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {recordActionBar} from '@xh/hoist/desktop/cmp/record';
 import {RestFormModel} from '@xh/hoist/desktop/cmp/rest/impl/RestFormModel';

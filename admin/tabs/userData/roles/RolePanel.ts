@@ -8,7 +8,8 @@ import {recategorizeDialog} from '@xh/hoist/admin/tabs/userData/roles/recategori
 import {grid} from '@xh/hoist/cmp/grid';
 import {filler, fragment, hframe, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button, colChooserButton} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';

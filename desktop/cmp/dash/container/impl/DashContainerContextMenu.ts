@@ -6,7 +6,7 @@
  */
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, type MenuItemLike} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {contextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ContextMenu';
 import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';

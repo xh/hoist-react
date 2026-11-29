@@ -12,6 +12,8 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
   Replace each Blueprint import with Hoist's equivalent component.
 - **Blueprint class names removed (required if your app CSS targets `bp6-*` classes)** - see
   Step 3. A codemod renames them to Hoist's `xh-*` classes.
+- **Shared buttons moved (required)** - see Step 4. `Button`, `MenuButton` and other buttons used
+  on both platforms now import from `@xh/hoist/cmp/button`.
 
 The most significant impacts are:
 
@@ -74,7 +76,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
 | `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true`. `href` and `target` keep their names |
-| `menu` | `menu` or `menuButton` from `@xh/hoist/desktop/cmp/menu`, with `MenuItem` configs |
+| `menu` | `menu` from `@xh/hoist/desktop/cmp/menu` or `menuButton` from `@xh/hoist/cmp/button`, with `MenuItem` configs |
 | `showContextMenu` | `useContextMenu` from `@xh/hoist/desktop/hooks`, or `PanelProps.contextMenu` |
 | `useHotkeys`, `HotkeyConfig` | The same names from `@xh/hoist/desktop/hooks` |
 | `OverlayToaster` | `XH.toast()` |
@@ -86,7 +88,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `textArea` | `textArea` from `@xh/hoist/desktop/cmp/input` |
 | `rangeSlider` | `slider` from `@xh/hoist/desktop/cmp/input`, with a two-number array as its value |
 | `tag` | No standalone equivalent. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
-| `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/desktop/cmp/button` and `@xh/hoist/desktop/cmp/input` |
+| `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/cmp/button` and `@xh/hoist/desktop/cmp/input` |
 | `Position.BOTTOM_LEFT` and other `Position` values | The string, e.g. `'bottom-left'`, typed as `PopoverPosition` from `@xh/hoist/cmp/popover` |
 | `PopoverInteractionKind.HOVER` and other kinds | The string, e.g. `'hover'` |
 | `Classes.*` | Your own class name - Hoist styles none of Blueprint's classes, see Step 3 |
@@ -242,7 +244,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-tab-indicator` | `xh-tab-list__indicator` |  |
 | `bp6-navbar` | `xh-appbar` |  |
 | `bp6-navbar-group` | `xh-appbar__group` | `bp6-align-left` → `xh-appbar__group--left`, `bp6-align-right` → `xh-appbar__group--right` |
-| `bp6-navbar-divider` | `xh-appbar-separator` |  |
+| `bp6-navbar-divider` | `xh-separator` | AppBar and Toolbar separators are both a shared `Separator` |
 | `bp6-overflow-list` | `xh-overflow-list` |  |
 | `bp6-overflow-list-spacer` | `xh-overflow-list__spacer` |  |
 | `bp6-dark` | `xh-dark` |  |
@@ -256,7 +258,119 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-heading` | `xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading | |
 | `bp6-button` inside `bp6-segmented-control` | `xh-segmented-control__option` | `bp6-disabled` → `xh-segmented-control__option--disabled`. Blueprint's `bp6-minimal` marked an unselected option - Hoist marks the selected one with `xh-segmented-control__option--selected` |
 
-### 4. Check the UI
+The SegmentedControl option classes Hoist rendered before, on desktop and mobile, now follow the
+same BEM names. The codemod renames these too:
+
+| Was | Now |
+|---|---|
+| `xh-segmented-control-option` | `xh-segmented-control__option` |
+| `xh-segmented-control-option--selected` | `xh-segmented-control__option--selected` |
+| `xh-segmented-control-option--{intent}` | `xh-segmented-control__option--intent-{intent}` |
+| `xh-segmented-control-option__label` | `xh-segmented-control__option-text` |
+
+Toolbar separators no longer carry `xh-toolbar__separator`. They render the shared `Separator` from
+`@xh/hoist/cmp/layout`, as AppBar separators do. Restyle them with `.xh-toolbar .xh-separator`, or
+with the `--xh-separator-*` variables. The codemod lists each use of the old class.
+
+`appBarSeparator` is deprecated. Put `'-'` in `AppBarProps.leftItems` or `rightItems`, as in a
+Toolbar's items, or use `toolbarSep`.
+
+### 4. Move to the Shared Buttons
+
+Buttons used on both platforms now live in `@xh/hoist/cmp/button`. The desktop and mobile button
+and menu packages no longer export them, so their old imports fail to build. Find them:
+
+```bash
+grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/\(button\|menu\)" src
+```
+
+Import these from `@xh/hoist/cmp/button`, with their `*Props` types:
+
+- `button`, `buttonGroup`, `splitButton` and `menuButton`
+- `feedbackButton`, `logoutButton`, `optionsButton`, `refreshButton`, `restoreDefaultsButton` and
+  `themeToggleButton`
+- `colAutosizeButton` and `expandCycleButton`
+
+Other buttons stay where they were. An import that names both kinds splits in two.
+
+Before:
+
+```typescript
+import {button, colChooserButton, refreshButton} from '@xh/hoist/desktop/cmp/button';
+import {menuButton} from '@xh/hoist/desktop/cmp/menu';
+```
+
+After:
+
+```typescript
+import {button, menuButton, refreshButton} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
+```
+
+`@xh/hoist/mobile/cmp/menu` is gone. `@xh/hoist/desktop/cmp/menu` still exports `Menu`.
+
+The shared buttons behave the same on both platforms, so mobile apps see some changes:
+
+- `logoutButton` and `restoreDefaultsButton` take the `'danger'` intent, and `refreshButton` takes
+  `'success'` with `Icon.refresh()`, as on desktop. Pass `intent` or `icon` to override.
+- `restoreDefaultsButton` is no longer minimal by default on mobile.
+- A mobile `menuButton` no longer takes a menu `title`. A `title` now sets the button's native
+  `title` attribute, as on desktop. To title the menu, start `menuItems` with a `{heading}` entry.
+- A mobile button shows no `tooltip`. Its tooltip text still names an icon-only button for
+  assistive tech.
+- A mobile button renders a native `<button>`, not a `div`. In a block container it now sizes to
+  its content, where the `div` filled the width. Give a button `width: 100%`, or put it in a
+  flex column, to fill the row. Test automation that found mobile buttons by `role="button"`
+  still works, because a native button has that role. A selector on `div.xh-button` no longer
+  matches.
+- Mobile button text sits in an `xh-button__text` span, as on desktop, and truncates with an
+  ellipsis.
+- A collapsible `Card` header shows the Card's `icon` on mobile, with its chevron as a right icon.
+
+Changes on both platforms:
+
+- A `ButtonGroup`'s `intent`, `minimal`, `outlined` and `size`, when set, apply to each `Button`
+  within it. That includes buttons rendered by wrappers such as `RecordActionButton`, but not
+  buttons in a menu or popover opened from the group.
+- `Button.defaults.minimal` is now `null`, which means the platform default: minimal on desktop,
+  standard on mobile. Set it to `true` or `false` to apply one style on both.
+- `colAutosizeButton` no longer logs an error or disables itself when the app passes its own
+  `onClick`.
+
+TypeScript changes:
+
+- Mobile `ButtonProps` extends `ButtonHTMLAttributes` and takes no model type by default, and
+  mobile `ButtonGroupProps` extends `HTMLAttributes<HTMLDivElement>`, as on desktop.
+- An interface that extends either one along with `HoistInputProps` must omit `onChange` from it,
+  as `CheckboxButton` and `ButtonGroupInput` do.
+
+### 5. Check the UI
+
+Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
+with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`,
+`--xh-button-gap` and `--xh-button-font-feature-settings`. Buttons now take the app's
+`--xh-font-feature-settings`, as inputs do.
+
+Hoist's button rules now use single classes, so app CSS that styles a button applies as written.
+Some Hoist component styles that the old rules outranked also apply now: larger `PinPad` keys,
+muted `CodeInput` toolbar buttons, tighter `DateRangePicker` step buttons, smaller action buttons
+in compact `Banner`s and a narrower mobile `TextInput` clear button.
+A rule that sets a button's `background-color` now also overrides Hoist's hover and press
+backgrounds, which used to outrank it. To keep a hover or press look, style it in the same rule:
+
+```scss
+.my-chip.xh-button {
+  background-color: var(--my-chip-bg);
+
+  &.xh-button--enabled:hover {
+    background-color: var(--my-chip-bg-hover);
+  }
+
+  &.xh-button--enabled:active {
+    background-color: var(--my-chip-bg-pressed);
+  }
+}
+```
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
@@ -272,6 +386,8 @@ After completing all steps:
 - [ ] Test automation that found buttons by title still finds them (Step 2).
 - [ ] The Blueprint class codemod report has been reviewed, and the app loads in development mode
   without the warning about Blueprint classes or variables (Step 3).
+- [ ] No imports of shared buttons from the platform button or menu packages remain, and no
+  mobile `menuButton` passes a menu `title` (Step 4).
 
 ## Reference
 

@@ -44,7 +44,7 @@ export const menu = hoistCmp.factory({
     model: false,
     className: 'xh-menu',
 
-    render({menuItems, context, onDismiss, title, ...props}, ref) {
+    render({menuItems, context, onDismiss, ...props}, ref) {
         const impl = useLocalModel(MenuLocalModel),
             items = impl.parseMenuItems(menuItems, context, onDismiss);
 
@@ -55,17 +55,10 @@ export const menu = hoistCmp.factory({
         return vbox({
             ref,
             ...props,
-            children: [
-                div({
-                    omit: !title,
-                    className: 'xh-menu__title',
-                    children: title
-                }),
-                vbox({
-                    className: 'xh-menu__list',
-                    children: items
-                })
-            ]
+            children: vbox({
+                className: 'xh-menu__list',
+                children: items
+            })
         });
     }
 });

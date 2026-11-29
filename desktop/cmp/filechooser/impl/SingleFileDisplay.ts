@@ -1,6 +1,6 @@
 import {div, placeholder} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {FileChooserModel} from '../FileChooserModel';
 import {Icon} from '@xh/hoist/icon';
 import {filesize} from 'filesize';

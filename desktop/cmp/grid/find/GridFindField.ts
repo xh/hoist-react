@@ -9,7 +9,7 @@ import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {LayoutProps} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {TextInputProps} from '@xh/hoist/desktop/cmp/input';
 import {textInput} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';

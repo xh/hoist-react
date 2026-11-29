@@ -13,7 +13,7 @@ import {createViewMenuItems} from '@xh/hoist/desktop/cmp/dash/canvas/impl/utils'
 import {parseMenuItems} from '@xh/hoist/desktop/cmp/menu/impl/MenuItems';
 import {elementFromContent, useOnResize} from '@xh/hoist/utils/react';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '../../../button';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '../../../panel';
 import {DashCanvasViewModel} from '../DashCanvasViewModel';
 import {errorBoundary} from '@xh/hoist/cmp/error/ErrorBoundary';

@@ -27,6 +27,7 @@ import {
     useInteractions,
     useMergeRefs
 } from '@floating-ui/react';
+import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {reaction} from '@xh/hoist/mobx';
 import {TEST_ID} from '@xh/hoist/utils/js';
@@ -34,6 +35,7 @@ import {elementFromContent, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isEmpty, isFunction, isNil, isString} from 'lodash';
 import type {
+    FocusEvent,
     HTMLAttributes,
     KeyboardEvent,
     MouseEvent,
@@ -239,6 +241,9 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // `onFloatingKeyDown` handles Escape, so it can stop propagation to any enclosing
                 // overlay and close only the innermost popover per keystroke.
                 escapeKey: false,
+                // With a backdrop, close on the click it receives, so the press cannot reach what
+                // lies beneath, and a right-click reaches the backdrop's `onContextMenu`.
+                outsidePressEvent: hasBackdrop ? 'click' : 'pointerdown',
                 outsidePress:
                     interactionKind === 'click'
                         ? (e: globalThis.MouseEvent) =>
@@ -304,18 +309,32 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         //------------------------
         // Lifecycle callbacks
         //------------------------
-        const wasOpen = useRef(false);
+        // The portal mounts the popup a render after `open` turns true, so wait for its element.
+        const wasOpen = useRef(false),
+            lastFloatingEl = useRef<HTMLElement>(null),
+            floatingEl = floating.elements.floating as HTMLElement,
+            hasFocus = useRef(false);
         useEffect(() => {
-            const el = refs.floating.current as HTMLElement;
-            if (open && !wasOpen.current) {
-                onOpening?.(el);
-                onOpened?.(el);
+            if (open && floatingEl && !wasOpen.current) {
+                wasOpen.current = true;
+                lastFloatingEl.current = floatingEl;
+                onOpening?.(floatingEl);
+                onOpened?.(floatingEl);
             } else if (!open && wasOpen.current) {
-                onClosing?.(el);
-                onClosed?.(el);
+                wasOpen.current = false;
+                // Focus inside a popover is lost to the page when it unmounts, however it closed.
+                // Return it to the target, so keyboard users keep their place.
+                if (hasFocus.current) {
+                    hasFocus.current = false;
+                    const {activeElement} = document;
+                    if (!activeElement || activeElement === document.body) {
+                        focusTarget(targetEl.current);
+                    }
+                }
+                onClosing?.(lastFloatingEl.current);
+                onClosed?.(lastFloatingEl.current);
             }
-            wasOpen.current = open;
-        }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+        }, [open, floatingEl]); // eslint-disable-line react-hooks/exhaustive-deps
 
         //------------------------
         // Render
@@ -373,7 +392,14 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                     ref: refs.setFloating,
                     className: 'xh-popover__floating',
                     style: floatingStyles,
-                    ...getFloatingProps({onKeyDown: onFloatingKeyDown, onClick: onFloatingClick}),
+                    ...getFloatingProps({
+                        onKeyDown: onFloatingKeyDown,
+                        onClick: onFloatingClick,
+                        onFocus: () => (hasFocus.current = true),
+                        onBlur: (e: FocusEvent) => {
+                            hasFocus.current = e.currentTarget.contains(e.relatedTarget as Node);
+                        }
+                    }),
                     ...floatingHoverHandlers
                 },
                 h(
@@ -394,7 +420,13 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                     minimal
                         ? null
                         : popoverArrow(arrowRef, floating.placement, middlewareData.arrow),
-                    h('div', {className: 'xh-popover__content'}, content)
+                    // Buttons in popover content keep their own look, not that of a group the
+                    // target sits in.
+                    h(
+                        'div',
+                        {className: 'xh-popover__content'},
+                        h(ButtonGroupContext.Provider, {value: null}, content)
+                    )
                 )
             );
 

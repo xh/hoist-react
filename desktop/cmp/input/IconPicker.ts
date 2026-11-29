@@ -11,8 +11,8 @@ import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
@@ -404,7 +404,9 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
         className: classNames(className, compact && 'xh-icon-picker--compact'),
         isOpen: model.popoverIsOpen,
         onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        // Without a filter input to take focus, focus the menu itself so keyboard nav works.
+        // Without a filter input to take focus, focus the menu itself so keyboard nav works. The
+        // popover's own initial focus would land after this and take it, so it is turned off.
+        autoFocus: props.enableFilter === false ? false : undefined,
         onOpened: () => {
             if (props.enableFilter === false) model.menuRef.current?.focus();
         },

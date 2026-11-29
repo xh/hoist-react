@@ -24,7 +24,7 @@ import {getRelativeTimestamp, relativeTimestamp} from '@xh/hoist/cmp/relativetim
 import {popover} from '@xh/hoist/cmp/popover';
 import {creates, hoistCmp, type MenuItem, type PlainObject, XH} from '@xh/hoist/core';
 import {appBanner} from '@xh/hoist/desktop/appcontainer/AppBanner';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {
     iconPicker,

@@ -20,8 +20,8 @@ import {
 import {popover} from '@xh/hoist/cmp/popover';
 import type {Side} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import '@xh/hoist/desktop/register';
@@ -409,6 +409,9 @@ const favoritesChooser = hoistCmp.factory<GroupingChooserLocalModel>({
                           menuItems: options.map(({value, label}) => ({
                               text: label,
                               className: 'xh-grouping-chooser__favorites__favorite',
+                              // The action commits and closes, so the menu must not close first
+                              // and commit the editor's draft.
+                              keepMenuOpen: true,
                               actionFn: () => {
                                   model.setPendingValue(value);
                                   model.commitPendingValueAndClose();

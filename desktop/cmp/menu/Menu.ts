@@ -13,8 +13,8 @@ import {
 } from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {TEST_ID} from '@xh/hoist/utils/js';
+import {swallowContextMenu} from '@xh/hoist/cmp/menu/impl/Menus';
 import {isEmpty} from 'lodash';
-import type {MouseEvent} from 'react';
 import {menuList} from './impl/MenuImpl';
 import {MENU_DEFAULTS, type MenuDefaults, parseMenuItems} from './impl/MenuItems';
 
@@ -57,14 +57,3 @@ export const [Menu, menu] = hoistCmp.withFactory<MenuProps, MenuDefaults>({
 });
 
 export type {MenuDefaults};
-
-/**
- * A right-click on a menu should not reach a context menu on the component beneath. The popover
- * renders in a portal, but React events still bubble up the tree. The browser's own menu shows only
- * for a link, so a user can open it in a new tab or window.
- * @internal
- */
-export function swallowContextMenu(e: MouseEvent) {
-    e.stopPropagation();
-    if (!(e.target as Element).closest?.('a[href]')) e.preventDefault();
-}

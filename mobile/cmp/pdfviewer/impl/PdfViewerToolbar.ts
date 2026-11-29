@@ -12,7 +12,7 @@ import type {PdfViewerToolbarItem} from '@xh/hoist/cmp/pdfviewer/Types';
 import type {HoistModel} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select, textInput} from '@xh/hoist/mobile/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/mobile/cmp/toolbar';
 import '@xh/hoist/mobile/register';
