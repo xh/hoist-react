@@ -53,6 +53,9 @@
   outline colors, and checked controls take the primary fill.
 * Slider and progress bar tracks and the track of an unchecked switch now read ramp step 6, so
   they show clearly on any surface. `--xh-switch-track-bg` sets the switch track.
+* The lockout panel now takes the danger intent fill, not the named red.
+* On mobile, `--xh-viewport-bg` now fills only the safe-area padding. The area inside it takes
+  `--xh-bg`, so loading and lockout screens follow the theme.
 * A `FormField` label keeps its color when the field is invalid. The required marker, the outline
   and the message show the error. A `FormFieldSet` shows a problem in its header and keeps a
   neutral border.
