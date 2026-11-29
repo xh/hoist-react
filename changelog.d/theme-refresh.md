@@ -4,6 +4,8 @@
   Each intent is now one fill color in `--xh-intent-<name>`, and Hoist derives its other shades
   from that fill. An app that set the removed variables sets the fill for each theme - see Step 5
   of the upgrade notes.
+* Removed the `--xh-input-disabled-checkmark-svg` CSS variable. A disabled checked checkbox now
+  shows the faded primary fill, like a switch or radio.
 * Removed the `mc()`, `mc-muted()` and `mc-trans()` SCSS functions and the `sass-material-colors`
   dependency. An app whose SCSS calls them replaces each call with a color or a Hoist theme var, or
   adds the package itself - see Step 6 of the upgrade notes.

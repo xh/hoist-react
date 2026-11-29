@@ -15,8 +15,6 @@ import type {ReactNode} from 'react';
 import {useEffect} from 'react';
 import {control} from './impl/Control';
 
-import './Checkbox.scss';
-
 export interface CheckboxProps extends HoistProps, HoistInputProps, StyleProps {
     value?: boolean;
 
