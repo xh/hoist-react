@@ -217,12 +217,11 @@ set them itself if they should match.
 - **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
   Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. The two
   bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and `-dark` variants derive from the
-  base, and so do `--xh-text-color-accent`, `--xh-grid-cell-changed-bg` and the PDF viewer
-  highlights. A label on a base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark. Text
+  base, and so do `--xh-text-color-accent`, `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg`
+  and the PDF viewer highlights. A label on a base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark. Text
   in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
   lightness of the intent text colors. Icons and graphics read the base. The named grays, such as
   `--xh-gray`, are not in this list: they read ramp steps.
-- **Single vars** - a few others are fixed, such as `--xh-bg-highlight-alt`.
 - **Desktop controls** - `desktop/styles/Inputs.scss`, `desktop/styles/Popover.scss`,
   `desktop/cmp/menu/Menu.scss` and `desktop/cmp/input/Slider.scss` still hold fixed colors in
   places. Checked switches, checkboxes and radios are not among them: they take the primary

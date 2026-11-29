@@ -52,7 +52,7 @@
   the lightness of the intent fills in both themes, so a white label on them meets 4.5:1. Their
   `-muted`, `-light` and `-dark` variants derive from the base color. The named grays, such as
   `--xh-gray`, now read the neutral ramp. `--xh-text-color-accent` now meets 4.5:1 contrast in
-  both themes.
+  both themes. The search match fill, `--xh-bg-highlight-alt`, now derives from `--xh-yellow`.
 * Mobile app bars, toolbars, panel titles, buttons and tab labels now use the same theme colors as
   desktop, in place of fixed blue-grey colors. Mobile inputs and checkboxes take the desktop
   outline colors, and checked controls take the primary fill.
