@@ -322,8 +322,24 @@ body {
   --xh-button-border-radius: var(--xh-border-radius);
   --xh-button-disabled-opacity: 0.4;
   --xh-button-font-family: var(--xh-font-family);
+  --xh-button-font-feature-settings: var(--xh-font-feature-settings);
   --xh-button-font-size: var(--xh-font-size);
   --xh-button-text-color: var(--xh-text-color);
+
+  // Buttons - sizes. Each `ButtonProps.size` swaps in its own height, padding and font size.
+  --xh-button-gap: 8px;
+  --xh-button-height: 30px;
+  --xh-button-min-width: 30px;
+  --xh-button-padding: var(--xh-spacing-half) var(--xh-spacing);
+  --xh-button-minimal-padding: var(--xh-spacing-half);
+  --xh-button-compact-height: 24px;
+  --xh-button-compact-padding: 2px 8px;
+  --xh-button-compact-minimal-padding: 2px 4px;
+  --xh-button-compact-font-size: var(--xh-font-size-small-relative);
+  --xh-button-large-height: 38px;
+  --xh-button-large-padding: 8px 16px;
+  --xh-button-large-minimal-padding: 8px 10px;
+  --xh-button-large-font-size: var(--xh-font-size-large-relative);
 
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
@@ -354,6 +370,15 @@ body {
     // the 44px toolbar/touch-target max, which reads as oversized for XH's denser style. Toolbars
     // derive their own slightly smaller button height from the bar size (see Toolbar.scss).
     --xh-button-height: 40px;
+    --xh-button-min-width: auto;
+    --xh-button-padding: 4px 10px;
+    --xh-button-minimal-padding: 4px 10px;
+    --xh-button-compact-height: 32px;
+    --xh-button-compact-padding: 2px 8px;
+    --xh-button-compact-minimal-padding: 2px 8px;
+    --xh-button-large-height: 48px;
+    --xh-button-large-padding: 6px 16px;
+    --xh-button-large-minimal-padding: 6px 16px;
     // Slightly rounder corners to suit the taller mobile button (the desktop default is tighter).
     --xh-button-border-radius: 8px;
 
@@ -435,14 +460,28 @@ body {
   --xh-menu-bg: var(--xh-bg);
   --xh-menu-border: var(--xh-border-solid);
   --xh-menu-item-font-size: var(--xh-font-size);
+  --xh-menu-item-font-weight: 400;
   // Highlight applied on hover for desktop, press for mobile.
   --xh-menu-item-highlight-bg: var(--xh-grid-row-hover-bg);
   --xh-menu-item-text-color: var(--xh-text-color);
-  // Non-interactive section headings within a menu - see MenuHeading.
+  // Non-interactive section headings within a menu - see MenuHeading. Defaults render a small,
+  // muted, uppercase label that reads as a section marker rather than an item.
+  --xh-menu-heading-bg: transparent;
   --xh-menu-heading-border: var(--xh-menu-border);
-  --xh-menu-heading-font-size: var(--xh-font-size);
+  --xh-menu-heading-font-size: var(--xh-font-size-small);
   --xh-menu-heading-font-weight: 600;
-  --xh-menu-heading-text-color: var(--xh-text-color);
+  --xh-menu-heading-letter-spacing: normal;
+  --xh-menu-heading-padding-bottom: var(--xh-spacing-half);
+  // Space above a heading that follows other items. A heading that leads its menu omits it.
+  --xh-menu-heading-padding-top: var(--xh-spacing);
+  // Stronger than `--xh-text-color-muted` in both themes, to keep the small label legible on the
+  // menu bg and distinct from disabled items.
+  --xh-menu-heading-text-color: var(--xh-blue-gray);
+  --xh-menu-heading-text-transform: uppercase;
+
+  &:where(.xh-dark) {
+    --xh-menu-heading-text-color: #{mc('blue-grey', '200')};
+  }
 
   &:where(.xh-mobile) {
     --xh-menu-item-height: 40px;
@@ -700,7 +739,7 @@ body {
   //------------------------
   --xh-input-bg: var(--xh-bg);
   --xh-input-border-radius: var(--xh-border-radius);
-  --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);  // This and below currently matched from Blueprint defaults
+  --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);
   --xh-input-disabled-text-color: rgba(92, 112, 128, 0.5);
   --xh-input-font-family: var(--xh-font-family);
   --xh-input-font-feature-settings: var(--xh-font-feature-settings);
@@ -710,7 +749,7 @@ body {
 
   &:where(.xh-dark) {
     --xh-input-bg: rgba(0, 0, 0, 0.3); // Allow some blending w/backgrounds - e.g. in dialog.
-    --xh-input-disabled-bg: rgba(57, 75, 89, 0.5); // This and below currently matched from Blueprint defaults
+    --xh-input-disabled-bg: rgba(57, 75, 89, 0.5);
     --xh-input-disabled-text-color: rgba(191, 204, 214, 0.5);
     --xh-input-disabled-checkmark-svg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 5c-.28 0-.53.11-.71.29L7 9.59l-2.29-2.3a1.003 1.003 0 00-1.42 1.42l3 3c.18.18.43.29.71.29s.53-.11.71-.29l5-5A1.003 1.003 0 0012 5z' fill='rgba(191, 204, 214, 0.5)'/%3e%3c/svg%3e");
   }
@@ -888,7 +927,7 @@ body {
   --xh-popup-title-bg: var(--xh-title-bg);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Desktop dialog titles match Blueprint's semi-bold heading.
+  // Desktop dialog titles use a semi-bold heading weight.
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
@@ -906,6 +945,8 @@ body {
   // theme, where the drop shadow does most of the work, and lighter in dark theme, where a drop
   // shadow alone does not read.
   --xh-popover-arrow-color: var(--xh-popover-border-color);
+  // Dims the page behind a popover shown with `backdrop: true`.
+  --xh-popover-backdrop-bg: rgb(128, 128, 128, 0.2);
   --xh-popover-bg: var(--xh-popup-bg);
   --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 20%);
   --xh-popover-border-radius: var(--xh-popup-border-radius);
@@ -914,18 +955,16 @@ body {
   --xh-popover-box-shadow: #{0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.16)};
 
   &:where(.xh-dark) {
+    --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
     --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 45%);
     // A dark halo around the lighter border keeps it legible over light content beneath.
     --xh-popover-box-shadow: #{0 0 0 3px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.8)};
   }
 
   &:where(.xh-mobile) {
-    // Mobile popovers can show a backdrop - see the mobile `Popover` `backdrop` prop.
-    --xh-popover-backdrop-bg: rgb(128, 128, 128, 0.2);
     --xh-popover-box-shadow: #{0 0 20px rgba(0, 0, 0, 0.4)};
 
     &:where(.xh-dark) {
-      --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
       --xh-popover-box-shadow: #{0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7)};
     }
   }
@@ -1225,7 +1264,7 @@ body {
   }
 
   //------------------------
-  // Tooltips (Blueprint) - follow the app theme, rather than BP's inverted light/dark colors.
+  // Tooltips - follow the app theme, rather than the inverted light/dark colors of the base styles.
   //------------------------
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);
