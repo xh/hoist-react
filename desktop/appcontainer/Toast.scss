@@ -15,9 +15,9 @@
   background-color: var(--xh-popover-bg);
   border-radius: 4px;
   box-shadow:
-    inset 0 0 0 1px rgba(17, 20, 24, 0.2),
-    0 2px 4px rgba(17, 20, 24, 0.2),
-    0 8px 24px rgba(17, 20, 24, 0.2);
+    inset 0 0 0 1px rgb(17 20 24 / 0.2),
+    0 2px 4px rgb(17 20 24 / 0.2),
+    0 8px 24px rgb(17 20 24 / 0.2);
   color: var(--xh-text-color);
   display: flex;
   margin: 20px 0 0;

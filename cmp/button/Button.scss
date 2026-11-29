@@ -28,8 +28,8 @@
 .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418);
-  --_shadow: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 10%, transparent);
-  --_shadow-hover: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 20%, transparent);
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.1);
+  --_shadow-hover: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
   --_shadow-pressed: var(--_shadow-hover);
   --_shadow-active: var(--xh-button-active-box-shadow);
 }
@@ -37,9 +37,9 @@
 .xh-dark .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent);
-  --_shadow: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 20%, transparent);
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
   --_shadow-hover: var(--_shadow);
-  --_shadow-pressed: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 40%, transparent);
+  --_shadow-pressed: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.4);
 
   &.xh-button--intent-none {
     --_shadow-hover: var(--_shadow-pressed);

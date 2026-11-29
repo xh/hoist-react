@@ -150,7 +150,7 @@
           background-color: var(--xh-bg);
           border: 1px solid var(--xh-border-color);
           border-radius: 0.15em;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 1px 3px rgb(17 20 24 / 0.15);
           transform: rotate(calc((var(--card-i) - (var(--card-n) - 1) / 2) * var(--card-angle)));
           transform-origin: 50% 150%;
 

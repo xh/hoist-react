@@ -229,7 +229,7 @@ body {
   //---------
   --xh-appbar-bg: var(--xh-bg-alt);
   --xh-appbar-border-color: transparent;
-  --xh-appbar-box-shadow: #{0 0 0 1px rgb(17 20 24 / 10%), 0 1px 1px rgb(17 20 24 / 20%)};
+  --xh-appbar-box-shadow: #{0 0 0 1px rgb(17 20 24 / 0.1), 0 1px 1px rgb(17 20 24 / 0.2)};
   --xh-appbar-text-color: var(--xh-text-color);
   --xh-appbar-height: 42px;
   --xh-appbar-title-text-color: var(--xh-neutral-9);
@@ -343,7 +343,7 @@ body {
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
   --xh-button-active-text-color: var(--xh-button-text-color);
-  --xh-button-active-box-shadow: #{inset 0 0 0 1px rgba(16, 22, 26, 0.2), inset 0 1px 2px rgba(16, 22, 26, 0.2)};
+  --xh-button-active-box-shadow: #{inset 0 0 0 1px rgb(17 20 24 / 0.2), inset 0 1px 2px rgb(17 20 24 / 0.2)};
 
   &:where(.xh-dark) {
     --xh-button-bg: oklch(0.342 calc(0.017 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -893,13 +893,13 @@ body {
   // PDF Viewer
   //------------------------
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
-  --xh-pdf-viewer-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  --xh-pdf-viewer-page-shadow: 0 1px 4px rgb(17 20 24 / 0.25);
   --xh-pdf-viewer-page-gap: 10px;
   --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
   --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
 
   &:where(.xh-dark) {
-    --xh-pdf-viewer-page-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    --xh-pdf-viewer-page-shadow: 0 1px 6px rgb(17 20 24 / 0.6);
   }
 
 
@@ -977,20 +977,20 @@ body {
   --xh-popover-border-radius: var(--xh-popup-border-radius);
   --xh-popover-border-width: var(--xh-popup-border-width);
   // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it.
-  --xh-popover-box-shadow: #{0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.16)};
+  --xh-popover-box-shadow: #{0 2px 4px rgb(17 20 24 / 0.08), 0 8px 24px rgb(17 20 24 / 0.16)};
 
   &:where(.xh-dark) {
     --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
     --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 45%);
     // A dark halo around the lighter border keeps it legible over light content beneath.
-    --xh-popover-box-shadow: #{0 0 0 3px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.8)};
+    --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 12px 32px rgb(17 20 24 / 0.8)};
   }
 
   &:where(.xh-mobile) {
-    --xh-popover-box-shadow: #{0 0 20px rgba(0, 0, 0, 0.4)};
+    --xh-popover-box-shadow: #{0 0 20px rgb(17 20 24 / 0.4)};
 
     &:where(.xh-dark) {
-      --xh-popover-box-shadow: #{0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7)};
+      --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 0 20px rgb(17 20 24 / 0.7)};
     }
   }
 
@@ -1276,7 +1276,7 @@ body {
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);
   --xh-tooltip-border-radius: var(--xh-border-radius);
-  --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15))};
+  --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.15))};
   --xh-tooltip-font-size: calc(var(--xh-font-size) * 0.9);
   --xh-tooltip-max-width: 400px;
   --xh-tooltip-padding: 6px 10px;
@@ -1285,7 +1285,7 @@ body {
   // Dark theme sets tooltips on the alt background, a step lighter than the page.
   &:where(.xh-dark) {
     --xh-tooltip-bg: var(--xh-bg-alt);
-    --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5))};
+    --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.5))};
   }
 
   //------------------------
