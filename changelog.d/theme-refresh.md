@@ -37,11 +37,14 @@
   text and outline colors from the theme. Before, they used fixed grays kept from Blueprint.
 * Toasts with an intent now take the Hoist intent colors, not fixed colors.
 * Rebuilt the named colors, such as `--xh-blue`, `--xh-red` and `--xh-orange`, as one palette with
-  one lightness per theme, so they match each other and the intents. Their `-muted`, `-light` and
-  `-dark` variants derive from the base color. The named grays, such as `--xh-gray`, now read the
-  neutral ramp. `--xh-text-color-accent` now meets 4.5:1 contrast in both themes.
+  the lightness of the intent fills in both themes, so a white label on them meets 4.5:1. Their
+  `-muted`, `-light` and `-dark` variants derive from the base color. The named grays, such as
+  `--xh-gray`, now read the neutral ramp. `--xh-text-color-accent` now meets 4.5:1 contrast in
+  both themes.
 * Mobile app bars, toolbars, panel titles, buttons and tab labels now use the same theme colors as
-  desktop, in place of fixed blue-grey colors.
+  desktop, in place of fixed blue-grey colors. Mobile inputs and checkboxes take the desktop
+  outline colors, and checked controls take the primary fill.
+* Slider and progress bar tracks now read ramp step 6, so they show clearly on any surface.
 * A `FormField` label keeps its color when the field is invalid. The required marker, the outline
   and the message show the error. A `FormFieldSet` shows a problem in its header and keeps a
   neutral border.

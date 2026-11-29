@@ -114,6 +114,7 @@ a fill, a ramp step or a text var.
   `--xh-bg-alt`.
 - Intent text (`--xh-intent-<name>-text-color`): 4.5:1 on `--xh-bg`.
 - A white label on an intent fill: 4.5:1. The one exception is the light `warning` fill, at 4.2:1.
+- A white label on a named base or `-muted` color, such as a version bar: 4.5:1.
 - The focus ring (`--xh-focus-outline-color`): 3:1 on `--xh-bg` and `--xh-bg-alt`.
 
 Intent text and the focus ring take a fixed lightness from their source: `-text-color` from its
@@ -205,10 +206,11 @@ set them itself if they should match.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
 - **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
-  Each base color has lightness 0.54 in light and 0.62 in dark, at chroma 0.16. Yellow sits at
-  0.8. The `-muted`, `-light` and `-dark` variants derive from the base, and so do
-  `--xh-text-color-accent`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. The named
-  grays, such as `--xh-gray`, are not in this list: they read ramp steps.
+  Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. Yellow
+  sits at 0.8. The `-muted`, `-light` and `-dark` variants derive from the base, and so do
+  `--xh-text-color-accent`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. A label on
+  a base, `-muted` or `-dark` color is white. A label on yellow or a `-light` color is dark. The
+  named grays, such as `--xh-gray`, are not in this list: they read ramp steps.
 - **Single vars** - a few others are fixed, such as `--xh-bg-highlight-alt`.
 - **Desktop controls** - `desktop/styles/Inputs.scss`, `desktop/styles/Popover.scss`,
   `desktop/cmp/menu/Menu.scss` and `desktop/cmp/input/Slider.scss` still hold fixed colors in
