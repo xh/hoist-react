@@ -390,7 +390,7 @@ when it does the job. The table lists every class:
 
 | Category | Classes | Effect |
 |----------|---------|--------|
-| **Text colors** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue`, `.xh-blue-dark`, `.xh-blue-light`, `.xh-blue-muted`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-green`, `.xh-green-muted`, `.xh-orange`, `.xh-orange-muted`, `.xh-red`, `.xh-red-muted`, `.xh-yellow`, `.xh-yellow-light`, `.xh-transparent` | Text color from the matching `--xh-*` var |
+| **Text colors** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue`, `.xh-blue-dark`, `.xh-blue-light`, `.xh-blue-muted`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-green`, `.xh-green-muted`, `.xh-orange`, `.xh-orange-muted`, `.xh-red`, `.xh-red-muted`, `.xh-yellow`, `.xh-yellow-light`, `.xh-transparent` | The matching `--xh-*` var as the color. A named color is a fill shade, so for text in a named color read `--xh-<hue>-text-color`. |
 | **Theme text** | `.xh-text-color`, `.xh-text-color-accent`, `.xh-text-color-muted` | Theme text colors |
 | **Intents** | `.xh-intent-primary`, `.xh-intent-success`, `.xh-intent-warning`, `.xh-intent-danger` | Intent fill as the color, for icons. Intent text reads `--xh-intent-*-text-color`. |
 | **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with white text |
