@@ -211,13 +211,12 @@ body.xh-app {
   .xh-pad-none { padding: 0; }
 }
 
-// Lightly patterned background with light and dark theme variants.
+// Lightly patterned background: 20px squares in the alt surface color, with a 1px gap that shows
+// the background behind. A conic gradient draws each square, so it reads the theme var. It stays a
+// background image, so an app that sets its own `background-image` on the class replaces it.
 .xh-tiled-bg {
-  background-image: helpers.inline-svg('<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"><rect x="0" y="0" width="20" height="20" style="fill: #F5F5F5;" /></svg>');
-
-  .xh-dark & {
-    background-image: helpers.inline-svg('<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"><rect x="0" y="0" width="20" height="20" style="fill: #212121;" /></svg>');
-  }
+  background-image: conic-gradient(at 20px 20px, transparent 270deg, var(--xh-bg-alt) 0);
+  background-size: 21px 21px;
 }
 
 .xh-popup {
