@@ -100,11 +100,7 @@ a:hover {
 :focus {
   outline-offset: 2px;
   -moz-outline-radius: 6px;
-  outline: 2px solid #215db0c0;
-}
-
-.xh-dark :focus {
-  outline-color: #8abbffc0;
+  outline: 2px solid var(--xh-focus-outline-color);
 }
 
 .xh-focus-disabled :focus {

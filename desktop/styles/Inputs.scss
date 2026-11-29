@@ -256,13 +256,9 @@
 }
 
 .xh-control input:focus ~ .xh-control__indicator {
-  outline: rgba(33, 93, 176, 0.752) solid 2px;
+  outline: var(--xh-focus-outline-color) solid 2px;
   outline-offset: 2px;
   -moz-outline-radius: 6px;
-}
-
-.xh-dark .xh-control input:focus ~ .xh-control__indicator {
-  outline-color: rgba(138, 187, 255, 0.752);
 }
 
 .xh-control.xh-control--align-right .xh-control__indicator {
@@ -788,8 +784,8 @@
   border: none;
   border-radius: 4px;
   box-shadow:
-    inset 0 0 0 0 oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0),
-    0 0 0 0 oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0),
+    inset 0 0 0 0 transparent,
+    0 0 0 0 transparent,
     inset 0 0 0 1px oklch(from #111418 l c h/0.2),
     inset 0 1px 1px oklch(from #111418 l c h/0.3);
   color: var(--xh-base-text-color);
@@ -805,8 +801,8 @@
 
 :is(.xh-input-group__input, .xh-text-area):focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color),
     inset 0 1px 1px oklch(from #111418 l c h/0.2);
 }
 
@@ -822,8 +818,8 @@
 
 :is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color),
     inset 0 0 0 1px oklch(from #111418 l c h/0.2),
     inset 0 1px 1px oklch(from #111418 l c h/0.3);
 }
@@ -853,8 +849,8 @@
 .xh-dark :is(.xh-input-group__input, .xh-text-area) {
   background: oklch(from #111418 l c h/0.3);
   box-shadow:
-    inset 0 0 0 0 oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0),
-    0 0 0 0 oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0),
+    inset 0 0 0 0 transparent,
+    0 0 0 0 transparent,
     inset 0 0 0 1px oklch(from #fff l c h/0.2),
     inset 0 -1px 1px 0 oklch(from #fff l c h/0.3);
   color: oklch(from var(--xh-base-text-color) calc(l + 0.239) calc(c - 0.011) h);
@@ -862,8 +858,8 @@
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area):focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly] {
@@ -872,8 +868,8 @@
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area):disabled {
