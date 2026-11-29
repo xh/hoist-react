@@ -94,3 +94,23 @@ export function nextExpandStepTitle(gridModel: GridModel): string {
     const label = resolvedLevelLabels?.[level];
     return label ? `Expand to ${label}` : 'Expand one level';
 }
+
+/**
+ * Wrap an icon's HTML as an ag-Grid icon function that returns a clone of one parsed element.
+ *
+ * ag-Grid parses a string icon into a new element each time it renders one, and the group cell
+ * renderer builds its expand and collapse icons for every group row. A function that returns an
+ * element is used as is, so this parses the HTML only once.
+ * @internal
+ */
+export function agIcon(html: string): () => Node {
+    let el: Node = null;
+    return () => {
+        if (!el) {
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            el = template.content.firstChild;
+        }
+        return el.cloneNode(true);
+    };
+}
