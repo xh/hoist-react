@@ -77,7 +77,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
 | `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true`. `href` and `target` keep their names |
 | `menu` | `menu` from `@xh/hoist/desktop/cmp/menu` or `menuButton` from `@xh/hoist/cmp/button`, with `MenuItem` configs |
-| `showContextMenu` | `useContextMenu` from `@xh/hoist/desktop/hooks`, or `PanelProps.contextMenu` |
+| `showContextMenu` | `showContextMenu` from `@xh/hoist/desktop/cmp/contextmenu`. For a right-click menu on a component, `useContextMenu` from `@xh/hoist/desktop/hooks` or `PanelProps.contextMenu` |
 | `useHotkeys`, `HotkeyConfig` | The same names from `@xh/hoist/desktop/hooks` |
 | `OverlayToaster` | `XH.toast()` |
 | `alert` | `XH.message()`, `XH.alert()` or `XH.confirm()` |

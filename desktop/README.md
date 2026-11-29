@@ -506,6 +506,21 @@ const MyComponent = hoistCmp({
 });
 ```
 
+Where the hook does not fit, call `showContextMenu` from an event handler - to leave some
+right-clicks to the browser, say, or to open a menu at the pointer from a click:
+
+```typescript
+import {contextMenu, showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
+
+div({
+    onContextMenu: e => {
+        if (e.altKey) return;
+        e.preventDefault();
+        showContextMenu(contextMenu({menuItems}), {left: e.clientX, top: e.clientY});
+    }
+});
+```
+
 ### useHotkeys
 
 Registers keyboard shortcuts:
