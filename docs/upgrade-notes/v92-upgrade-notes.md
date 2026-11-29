@@ -275,7 +275,7 @@ with the `--xh-separator-*` variables. The codemod lists each use of the old cla
 `appBarSeparator` is deprecated. Put `'-'` in `AppBarProps.leftItems` or `rightItems`, as in a
 Toolbar's items, or use `toolbarSep`.
 
-### 4. Update Button and MenuButton Imports
+### 4. Move to the Shared Buttons
 
 Buttons used on both platforms now live in `@xh/hoist/cmp/button`. The desktop and mobile button
 and menu packages no longer export them, so their old imports fail to build. Find them:
@@ -323,10 +323,38 @@ The shared buttons behave the same on both platforms, so mobile apps see some ch
   flex column, to fill the row. Test automation that found mobile buttons by `role="button"`
   still works, because a native button has that role. A selector on `div.xh-button` no longer
   matches.
+- Mobile button text sits in an `xh-button__text` span, as on desktop, and truncates with an
+  ellipsis.
+- A collapsible `Card` header shows the Card's `icon` on mobile, with its chevron as a right icon.
+
+Changes on both platforms:
+
+- A `ButtonGroup`'s `intent`, `minimal`, `outlined` and `size`, when set, apply to each `Button`
+  within it. That includes buttons rendered by wrappers such as `RecordActionButton`, but not
+  buttons in a menu or popover opened from the group.
+- `Button.defaults.minimal` is now `null`, which means the platform default: minimal on desktop,
+  standard on mobile. Set it to `true` or `false` to apply one style on both.
+- `colAutosizeButton` no longer logs an error or disables itself when the app passes its own
+  `onClick`.
+
+TypeScript changes:
+
+- Mobile `ButtonProps` extends `ButtonHTMLAttributes` and takes no model type by default, and
+  mobile `ButtonGroupProps` extends `HTMLAttributes<HTMLDivElement>`, as on desktop.
+- An interface that extends either one along with `HoistInputProps` must omit `onChange` from it,
+  as `CheckboxButton` and `ButtonGroupInput` do.
 
 ### 5. Check the UI
 
+Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
+with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`,
+`--xh-button-gap` and `--xh-button-font-feature-settings`. Buttons now take the app's
+`--xh-font-feature-settings`, as inputs do.
+
 Hoist's button rules now use single classes, so app CSS that styles a button applies as written.
+Some Hoist component styles that the old rules outranked also apply now: larger `PinPad` keys,
+muted `CodeInput` toolbar buttons, tighter `DateRangePicker` step buttons, smaller action buttons
+in compact `Banner`s and a narrower mobile `TextInput` clear button.
 A rule that sets a button's `background-color` now also overrides Hoist's hover and press
 backgrounds, which used to outrank it. To keep a hover or press look, style it in the same rule:
 
