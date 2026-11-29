@@ -224,6 +224,13 @@
     flex: 0 1 auto;
   }
 
+  // Draw the theme's focus ring inside the button, so a toolbar or group that clips its overflow
+  // does not cut it off.
+  .xh-app:not(.xh-mobile) &:focus {
+    outline: var(--xh-focus-outline);
+    outline-offset: var(--xh-focus-outline-offset);
+  }
+
   // Hoist shows focus outlines only after a Tab key press (see `installFocusStyle()`). Always
   // show one on a button that took focus on mount, so it is clear that it has focus.
   &--autofocus-enabled:focus {
