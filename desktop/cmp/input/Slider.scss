@@ -45,24 +45,6 @@
   border-radius: 4px;
   overflow: hidden;
 }
-.xh-slider__progress {
-  background: rgba(95, 107, 124, 0.2);
-}
-.xh-dark .xh-slider__progress {
-  background: rgba(17, 20, 24, 0.5);
-}
-.xh-slider__progress.xh-slider__progress--intent-primary {
-  background-color: #2d72d2;
-}
-.xh-slider__progress.xh-slider__progress--intent-success {
-  background-color: #238551;
-}
-.xh-slider__progress.xh-slider__progress--intent-warning {
-  background-color: #c87619;
-}
-.xh-slider__progress.xh-slider__progress--intent-danger {
-  background-color: #cd4246;
-}
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-slider__progress {
     background: ButtonText;
@@ -289,15 +271,14 @@
   padding-top: 2px;
   padding-bottom: 2px;
 
-  // The filled part, in the themeable Hoist intent colors rather than the fixed base colors.
+  // The filled part, in the intent fill.
   @each $intent in (primary, success, warning, danger) {
     .xh-slider__progress.xh-slider__progress--intent-#{$intent} {
       background: var(--xh-intent-#{$intent});
     }
   }
 
-  // The empty part of the track. The base dark theme color for it does not show against the
-  // Hoist dark background. A filled part carries an intent class and keeps its color.
+  // The empty part of the track. A filled part carries an intent class and keeps its color.
   .xh-slider__progress:not([class*='xh-slider__progress--intent-']) {
     background: var(--xh-slider-track-bg);
   }
