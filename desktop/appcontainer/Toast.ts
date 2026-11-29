@@ -7,7 +7,7 @@
 import {ToastModel} from '@xh/hoist/appcontainer/ToastModel';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import classNames from 'classnames';
 import {useEffect, useState} from 'react';

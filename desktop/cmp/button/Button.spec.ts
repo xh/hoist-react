@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {button, buttonGroup, refreshButton} from '@xh/hoist/desktop/cmp/button';
+import {button, buttonGroup, refreshButton} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
@@ -191,6 +191,13 @@ describe('Button', () => {
         expect(el.style.width).toBe('120px');
         expect(el.getAttribute('aria-label')).toBe('Go now');
         expect(ref.current).toBe(el);
+    });
+
+    it('keeps a type and aria-disabled set by the app', () => {
+        render(button({text: 'Save', type: 'submit', 'aria-disabled': true} as any));
+        const el = screen.getByRole('button');
+        expect(el.getAttribute('type')).toBe('submit');
+        expect(el.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('groups buttons in a div with Hoist group classes', () => {

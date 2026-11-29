@@ -10,7 +10,6 @@ import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
 import {changelogDialog} from '@xh/hoist/desktop/appcontainer/ChangelogDialog';
-import {cardHeaderImpl} from '@xh/hoist/desktop/cmp/card/impl/CardHeaderImpl';
 import {statCardInfoImpl} from '@xh/hoist/desktop/cmp/statcard/impl/StatCardInfoImpl';
 import {dockContainerImpl} from '@xh/hoist/desktop/cmp/dock/impl/DockContainer';
 import {errorMessageImpl} from '@xh/hoist/desktop/cmp/error/impl/ErrorMessage';
@@ -35,6 +34,7 @@ import {DynamicTabSwitcherModel, installDesktopImpls} from '@xh/hoist/dynamics/d
 import {inspectorPanel} from '@xh/hoist/inspector/InspectorPanel';
 import {consumeEvent} from '@xh/hoist/utils/js';
 import {elementFromContent, useOnMount} from '@xh/hoist/utils/react';
+import {menu as menuImpl} from '@xh/hoist/desktop/cmp/menu';
 import {isEmpty} from 'lodash';
 import type {ReactElement} from 'react';
 import {aboutDialog} from './AboutDialog';
@@ -71,10 +71,10 @@ installDesktopImpls({
     errorMessageImpl,
     maskImpl,
     DynamicTabSwitcherModel,
-    cardHeaderImpl,
     statCardInfoImpl,
     pdfViewerToolbarImpl,
-    sparklineTooltipImpl
+    sparklineTooltipImpl,
+    menuImpl
 });
 
 // Show focus outlines only to keyboard users, once per page.

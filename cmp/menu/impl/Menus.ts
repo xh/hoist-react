@@ -89,3 +89,14 @@ export function stopRightElementControlEvent(e: {
     const control = (e.target as Element).closest?.(RIGHT_ELEMENT_CONTROLS);
     if (control && (e.currentTarget as Element).contains(control)) e.stopPropagation();
 }
+
+/**
+ * A right-click on a menu or its button should neither show the browser menu nor reach a context
+ * menu on the component beneath. A popover renders in a portal, but React events still bubble up
+ * the tree.
+ * @internal
+ */
+export function swallowContextMenu(e: {preventDefault: () => void; stopPropagation: () => void}) {
+    e.preventDefault();
+    e.stopPropagation();
+}

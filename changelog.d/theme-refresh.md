@@ -2,7 +2,7 @@
 
 * Removed the `--xh-intent-*-h`, `--xh-intent-*-s` and `--xh-intent-*-l1` to `-l5` CSS variables.
   Each intent is now one fill color in `--xh-intent-<name>`, and Hoist derives its other shades
-  from that fill. An app that set the removed variables sets the fill for each theme - see Step 4
+  from that fill. An app that set the removed variables sets the fill for each theme - see Step 5
   of the upgrade notes.
 
 ### 🎁 New Features

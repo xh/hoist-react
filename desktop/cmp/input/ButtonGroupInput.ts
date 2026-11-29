@@ -8,8 +8,8 @@ import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import type {HoistModel, Intent} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {Button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
+import {Button, buttonGroup} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
@@ -159,7 +159,8 @@ const cmp = hoistCmp.factory<ButtonGroupInputModel>(({model, className, ...props
     return buttonGroup({
         ...(buttonGroupProps as ButtonGroupProps),
         children: buttons,
-        minimal: withDefault(minimal, outlined, false),
+        minimal: withDefault(minimal, false),
+        outlined: withDefault(outlined, false),
         ...getLayoutProps(props),
         onBlur: model.onBlur,
         onFocus: model.onFocus,
