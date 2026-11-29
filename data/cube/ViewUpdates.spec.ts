@@ -6,15 +6,17 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {
+    type AggregationContext,
     Aggregator,
     Cube,
     type QueryConfig,
     Store,
     type View,
+    type ViewRow,
     type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {pick, sortBy} from 'lodash';
+import {pick, sortBy, sumBy} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -149,6 +151,34 @@ describe('View', () => {
             expect(rowAt(view).qty).toBe(2 * 48);
             expect(rowAt(view, 'US', 'Tech').qty).toBe(2 * 12);
             expectInPlaceUpdate(view);
+        });
+
+        it('aggregates each update with a fresh AggregationContext', async () => {
+            // Fixed in 92.0.0 (#5060) - an in-place update aggregated with the prior pass's context.
+            const aggregator = new ContextTrackingAggregator(),
+                cube = autoDestroy(
+                    new Cube({
+                        fields: [
+                            {name: 'region', isDimension: true},
+                            {name: 'sector', isDimension: true},
+                            {name: 'qty', type: 'int', aggregator}
+                        ],
+                        data: [
+                            {id: 1, region: 'US', sector: 'Tech', qty: 1},
+                            {id: 2, region: 'EU', sector: 'Tech', qty: 2}
+                        ]
+                    })
+                ),
+                view = connectView(cube),
+                loadContexts = [...aggregator.contexts];
+
+            aggregator.contexts.clear();
+            await cube.updateDataAsync([{id: 1, region: 'US', sector: 'Tech', qty: 5}]);
+            const updateContexts = [...aggregator.contexts];
+
+            expectInPlaceUpdate(view);
+            expect(updateContexts).toHaveLength(1);
+            expect(loadContexts).not.toContain(updateContexts[0]);
         });
 
         it('applies edits made via modifyRecordsAsync', async () => {
@@ -343,6 +373,16 @@ function createCube(data: PlainObject[]): Cube {
             data
         })
     );
+}
+
+/** Sums a field, noting each context it aggregates with. */
+class ContextTrackingAggregator extends Aggregator {
+    contexts = new Set<AggregationContext>();
+
+    override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
+        this.contexts.add(context);
+        return sumBy(rows, it => it.data[fieldName]);
+    }
 }
 
 function connectView(cube: Cube, query: QueryConfig = QUERY): View {

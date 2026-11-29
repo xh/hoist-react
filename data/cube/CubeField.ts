@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-import type {PlainObject} from '@xh/hoist/core';
+import {type PlainObject, XH} from '@xh/hoist/core';
 import type {AggregationContext, FieldSpec} from '@xh/hoist/data';
 import {
     Aggregator,
@@ -17,7 +17,6 @@ import {
     MaxAggregator,
     MedianAggregator,
     MinAggregator,
-    NullAggregator,
     SeriesSumAggregator,
     SingleAggregator,
     SumAggregator,
@@ -30,6 +29,9 @@ import {isString} from 'lodash';
 export interface CubeFieldSpec extends FieldSpec {
     /**
      * Instance of a Hoist Cube {@link Aggregator} or string token alias for one.
+     *
+     * Leave unset for a field that should not be aggregated - its value is null on parent rows.
+     * `'NULL'` does the same where a value is needed, e.g. to override a default aggregator.
      *
      * A field is never aggregated at or below the level at which it is applied as a dimension -
      * rows there publish the dimension value. Rows above aggregate over those published values,
@@ -112,7 +114,6 @@ export class CubeField extends Field {
     static maxAggregator = new MaxAggregator();
     static medianAggregator = new MedianAggregator();
     static minAggregator = new MinAggregator();
-    static nullAggregator = new NullAggregator();
     static seriesSumAggregator = new SeriesSumAggregator();
     static singleAggregator = new SingleAggregator();
     static sumAggregator = new SumAggregator();
@@ -159,7 +160,7 @@ export class CubeField extends Field {
                 case 'MIN':
                     return CubeField.minAggregator;
                 case 'NULL':
-                    return CubeField.nullAggregator;
+                    return null;
                 case 'SERIES_SUM':
                     return CubeField.seriesSumAggregator;
                 case 'SINGLE':
@@ -172,6 +173,8 @@ export class CubeField extends Field {
                     return CubeField.suppliedAggregator;
                 case 'UNIQUE':
                     return CubeField.uniqueAggregator;
+                default:
+                    throw XH.exception(`Unknown aggregator '${val}' for CubeField '${this.name}'.`);
             }
         }
         if (val instanceof Aggregator) return val;
