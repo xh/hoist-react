@@ -882,6 +882,9 @@ body {
   --xh-loading-indicator-spinner-color: var(--xh-loading-indicator-text-color);
 
   &:where(.xh-dark) {
+    // Light text fades less than dark text under a mask of the same alpha, so dark takes a
+    // stronger one to read as loading.
+    --xh-mask-bg: oklch(from var(--xh-bg) l c h / 0.7);
     --xh-loading-indicator-bg: var(--xh-neutral-5);
   }
 

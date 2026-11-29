@@ -71,6 +71,7 @@
 * The focus ring is now a solid 2px ring in one blue that meets 3:1 contrast in both themes.
 * Desktop focus outlines, links, text selection, disabled inputs, menus, toggles, sliders, tabs,
   backdrops and loading masks now take their colors from the theme, not fixed Blueprint colors.
+  The dark loading mask is stronger, so a masked panel reads as loading.
 * The `highlights` and `colors` tree styles now fill expanded parent rows only. The `highlights`
   style takes its fill from `--xh-grid-tree-group-bg`.
 * `DashCanvas` widget headers are a light gray bar in the light theme and match panel titles in
