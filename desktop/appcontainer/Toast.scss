@@ -10,12 +10,16 @@
 //-----------------------------------------------
 .xh-toast {
   align-items: flex-start;
-  background-color: #ffffff;
+  // A toast with no intent sits on the popover surface with body text. Intent toasts below set a
+  // white label on the intent fill.
+  background-color: var(--xh-popover-bg);
   border-radius: 4px;
+  // Shadow: dark alpha reads on any surface.
   box-shadow:
-    inset 0 0 0 1px rgba(17, 20, 24, 0.2),
-    0 2px 4px rgba(17, 20, 24, 0.2),
-    0 8px 24px rgba(17, 20, 24, 0.2);
+    inset 0 0 0 1px rgb(17 20 24 / 0.2),
+    0 2px 4px rgb(17 20 24 / 0.2),
+    0 8px 24px rgb(17 20 24 / 0.2);
+  color: var(--xh-text-color);
   display: flex;
   margin: 20px 0 0;
   max-width: min(500px, 100%);
@@ -29,13 +33,7 @@
   padding-left: 0;
 }
 .xh-dark .xh-toast {
-  background-color: #383e47;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 20px 25px -5px rgba(0, 0, 0, 0.3),
-    inset 0 0 0.5px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.08),
-    0 10px 30px -5px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--xh-popover-box-shadow);
 }
 .xh-toast:is(
     .xh-toast--intent-primary,
@@ -44,6 +42,7 @@
     .xh-toast--intent-danger
   )
   a {
+  // A link on an intent fill is white alpha, and turns white on hover.
   color: rgba(255, 255, 255, 0.7);
 }
 .xh-toast:is(
@@ -53,84 +52,36 @@
     .xh-toast--intent-danger
   )
   a:hover {
-  color: #ffffff;
+  color: var(--xh-white);
 }
-.xh-toast.xh-toast--intent-primary {
-  background-color: #2d72d2;
-  color: #ffffff;
+// Intent toasts take the Hoist intent colors, with a white label as on a standard button.
+@each $intent in (primary, success, warning, danger) {
+  .xh-toast.xh-toast--intent-#{$intent} {
+    background-color: var(--xh-intent-#{$intent});
+    color: var(--xh-white);
+
+    .xh-button {
+      background-color: var(--xh-intent-#{$intent}) !important;
+      color: var(--xh-white) !important;
+
+      &:hover {
+        background-color: var(--xh-intent-#{$intent}-darker) !important;
+        color: var(--xh-white) !important;
+      }
+
+      &:active {
+        background-color: var(--xh-intent-#{$intent}-darkest) !important;
+        color: var(--xh-white) !important;
+      }
+
+      // White alpha focus ring, which reads on any intent fill.
+      &:focus {
+        outline-color: rgba(255, 255, 255, 0.75);
+      }
+    }
+  }
 }
-.xh-toast.xh-toast--intent-primary .xh-button {
-  background-color: #2d72d2 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-primary .xh-button:hover {
-  background-color: #215db0 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-primary .xh-button:active {
-  background-color: #184a90 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-primary .xh-button:focus {
-  outline-color: rgba(255, 255, 255, 0.75);
-}
-.xh-toast.xh-toast--intent-success {
-  background-color: #238551;
-  color: #ffffff;
-}
-.xh-toast.xh-toast--intent-success .xh-button {
-  background-color: #238551 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-success .xh-button:hover {
-  background-color: #1c6e42 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-success .xh-button:active {
-  background-color: #165a36 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-success .xh-button:focus {
-  outline-color: rgba(255, 255, 255, 0.75);
-}
-.xh-toast.xh-toast--intent-warning {
-  background-color: #fbb360;
-  color: #1c2127;
-}
-.xh-toast.xh-toast--intent-warning .xh-button {
-  background-color: #fbb360 !important;
-  color: #1c2127 !important;
-}
-.xh-toast.xh-toast--intent-warning .xh-button:hover {
-  background-color: #ec9a3c !important;
-  color: #1c2127 !important;
-}
-.xh-toast.xh-toast--intent-warning .xh-button:active {
-  background-color: #c87619 !important;
-  color: #1c2127 !important;
-}
-.xh-toast.xh-toast--intent-warning .xh-button:focus {
-  outline-color: rgba(28, 33, 39, 0.75);
-}
-.xh-toast.xh-toast--intent-danger {
-  background-color: #cd4246;
-  color: #ffffff;
-}
-.xh-toast.xh-toast--intent-danger .xh-button {
-  background-color: #cd4246 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-danger .xh-button:hover {
-  background-color: #ac2f33 !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-danger .xh-button:active {
-  background-color: #8e292c !important;
-  color: #ffffff !important;
-}
-.xh-toast.xh-toast--intent-danger .xh-button:focus {
-  outline-color: rgba(255, 255, 255, 0.75);
-}
+
 .xh-toast__message {
   flex: 1 1 auto;
   padding: 11px;
@@ -189,7 +140,6 @@
   }
 
   .xh-toast {
-    color: white !important;
     padding-left: var(--xh-spacing-half);
 
     &__title {
@@ -222,7 +172,7 @@
     // High level of specificity here required to override the base button styles
     &.xh-toast .xh-button {
       background: none !important;
-      color: white !important;
+      color: inherit !important;
     }
   }
 }

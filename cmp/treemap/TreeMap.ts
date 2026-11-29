@@ -309,6 +309,8 @@ class TreeMapLocalModel extends HoistModel {
             colorAxis: {
                 min: 0,
                 max: 1,
+                // A fixed red to green heat scale for each theme. Highcharts blends between the
+                // stops, so they are literal colors, not theme vars.
                 stops: [
                     [0, darkTheme ? '#CC0000' : '#640000'], // Max negative
                     [0.4, darkTheme ? '#0E0909' : '#f7f2f2'], // Min negative

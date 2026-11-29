@@ -35,13 +35,21 @@
       // the base minimal button rules set `box-shadow: none` on these states, hiding the
       // input outline in dark mode.
       &:hover {
-        background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--xh-input-bg) 94%,
+          var(--xh-text-color-muted)
+        ) !important;
         box-shadow: var(--xh-form-field-box-shadow) !important;
       }
 
       &:active,
       &.xh-popover__target--active {
-        background-color: color-mix(in srgb, var(--xh-input-bg) 88%, gray) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--xh-input-bg) 88%,
+          var(--xh-text-color-muted)
+        ) !important;
         box-shadow: var(--xh-form-field-box-shadow) !important;
       }
     }
@@ -125,7 +133,8 @@
 
     &--dragging {
       border: var(--xh-border-solid);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      // Shadow: dark alpha reads on any surface.
+      box-shadow: 0 2px 5px rgb(17 20 24 / 0.1);
     }
   }
 
