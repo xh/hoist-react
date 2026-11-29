@@ -96,11 +96,8 @@ export function nextExpandStepTitle(gridModel: GridModel): string {
 }
 
 /**
- * Wrap an icon's HTML as an ag-Grid icon function that returns a clone of one parsed element.
- *
- * ag-Grid parses a string icon into a new element each time it renders one, and the group cell
- * renderer builds its expand and collapse icons for every group row. A function that returns an
- * element is used as is, so this parses the HTML only once.
+ * Wrap an icon's HTML for ag-Grid's `icons` option. The HTML is parsed once, and each call returns
+ * a clone - the efficient way to supply icons that ag-Grid renders on every row.
  * @internal
  */
 export function agIcon(html: string): () => Node {
