@@ -10,12 +10,15 @@
 //-----------------------------------------------
 .xh-toast {
   align-items: flex-start;
+  // A toast with no intent sits on the popover surface with body text. Intent toasts below set a
+  // white label on the intent fill.
   background-color: var(--xh-popover-bg);
   border-radius: 4px;
   box-shadow:
     inset 0 0 0 1px rgba(17, 20, 24, 0.2),
     0 2px 4px rgba(17, 20, 24, 0.2),
     0 8px 24px rgba(17, 20, 24, 0.2);
+  color: var(--xh-text-color);
   display: flex;
   margin: 20px 0 0;
   max-width: min(500px, 100%);
@@ -134,7 +137,6 @@
   }
 
   .xh-toast {
-    color: white !important;
     padding-left: var(--xh-spacing-half);
 
     &__title {
@@ -167,7 +169,7 @@
     // High level of specificity here required to override the base button styles
     &.xh-toast .xh-button {
       background: none !important;
-      color: white !important;
+      color: inherit !important;
     }
   }
 }

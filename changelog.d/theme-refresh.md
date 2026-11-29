@@ -46,7 +46,8 @@
 * Desktop buttons, segmented controls, sliders, popovers and inputs now take their text, disabled
   text and outline colors from the theme. Before, they used fixed grays kept from Blueprint.
   Checked switches, checkboxes and radios take the primary fill.
-* Toasts with an intent now take the Hoist intent colors, not fixed colors.
+* Toasts with an intent now take the Hoist intent colors, not fixed colors. A desktop toast with
+  no intent now shows body text on the popover surface, not white text on white.
 * Rebuilt the named colors, such as `--xh-blue`, `--xh-red` and `--xh-orange`, as one palette with
   the lightness of the intent fills in both themes, so a white label on them meets 4.5:1. Their
   `-muted`, `-light` and `-dark` variants derive from the base color. The named grays, such as
