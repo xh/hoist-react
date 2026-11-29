@@ -5,25 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-@use "sass:color";
-@import 'sass-material-colors/sass/sass-material-colors';
-
-// Functions to fetch Google material design colors (https://material.io/color/)
-// While not strictly following any material design conventions within Hoist, using these color
-// helps to keep things more consistent and harmonious (vs. choosing "arbitrary" color vals).
-//noinspection CssInvalidFunction
-@function mc($color-name, $color-variant) {
-  @return material-color($color-name, $color-variant);
-}
-
-@function mc-muted($color-name, $color-variant, $desat-amount:30%, $lighten-amount:10%) {
-  @return color.adjust(color.adjust(mc($color-name, $color-variant), $saturation: -1 * $desat-amount), $lightness: $lighten-amount);
-}
-
-@function mc-trans($color-name, $color-variant, $amount: 0.5) {
-  @return color.adjust(mc($color-name, $color-variant), $alpha: -1 * $amount);
-}
-
 // All defaults are declared on `body`, with theme and platform variants wrapped in `:where()` so
 // that every declaration below - including nested `.xh-mobile.xh-dark` variants - carries the
 // specificity of a bare `body` selector. An app override on `body.xh-app` therefore wins in every
@@ -33,34 +14,52 @@ body {
   //------------------------
   // Core Colors
   //------------------------
-  --xh-black: #{mc('grey', '900')};
-  --xh-blue: #{mc('blue', '700')};
-  --xh-blue-muted: #{mc-muted('blue', '800', 40%)};
-  --xh-blue-dark: #{mc('light-blue', '900')};
-  --xh-blue-light: #{mc('light-blue', '600')};
-  --xh-blue-gray: #{mc('blue-grey', '600')};
-  --xh-blue-gray-light: #{mc('blue-grey', '50')};
-  --xh-blue-gray-dark: #{mc('blue-grey', '900')};
-  --xh-gray: #{mc('grey', '500')};
-  --xh-gray-dark: #{mc('grey', '800')};
-  --xh-gray-light: #{mc('grey', '100')};
-  --xh-green: #{mc('green', '800')};
-  --xh-green-muted: #{mc-muted('green', '700')};
-  --xh-orange: #{mc('orange', '800')};
-  --xh-orange-muted: #{mc-muted('orange', '800')};
-  --xh-purple: #{mc('purple', '800')};
-  --xh-red: #{mc('red', '900')};
-  --xh-red-muted: #{mc-muted('red', '900', 40%, 20%)};
+  // A small named palette for identity colors, such as status icons and environment bars. Each base
+  // color has OKLCH lightness 0.54 in light and 0.62 in dark, and chroma 0.16 (0.14 for the light
+  // orange, the most sRGB holds). Yellow is 0.8 in both themes, since it only reads as yellow when
+  // light. Each variant derives from its base:
+  //   -muted - half the chroma.
+  //   -light - lightness plus 0.12.
+  //   -dark  - lightness minus 0.1.
+  // The palette does not read the intents, so an app that re-colors an intent leaves it as is. The
+  // named grays read the neutral ramp.
+  --xh-blue: oklch(0.54 0.16 253);
+  --xh-green: oklch(0.54 0.16 145);
+  --xh-orange: oklch(0.54 0.14 50);
+  --xh-purple: oklch(0.54 0.16 308);
+  --xh-red: oklch(0.54 0.16 27);
+  --xh-yellow: oklch(0.8 0.16 75);
+  --xh-blue-dark: oklch(from var(--xh-blue) calc(l - 0.1) c h);
+  --xh-blue-light: oklch(from var(--xh-blue) calc(l + 0.12) c h);
+  --xh-blue-muted: oklch(from var(--xh-blue) l calc(c * 0.5) h);
+  --xh-green-muted: oklch(from var(--xh-green) l calc(c * 0.5) h);
+  --xh-orange-muted: oklch(from var(--xh-orange) l calc(c * 0.5) h);
+  --xh-red-muted: oklch(from var(--xh-red) l calc(c * 0.5) h);
+  --xh-yellow-light: oklch(from var(--xh-yellow) calc(l + 0.12) c h);
+
+  --xh-black: var(--xh-neutral-11);
+  --xh-blue-gray: var(--xh-neutral-8);
+  --xh-blue-gray-dark: var(--xh-neutral-10);
+  --xh-blue-gray-light: var(--xh-neutral-2);
+  --xh-gray: var(--xh-neutral-7);
+  --xh-gray-dark: var(--xh-neutral-10);
+  --xh-gray-light: var(--xh-neutral-2);
   --xh-white: hsl(0, 0%, 100%);
-  --xh-yellow: #{mc('yellow', '800')};
-  --xh-yellow-light: #{mc('yellow', '50')};
 
   &:where(.xh-dark) {
-    --xh-black: hsl(202, 17%, 9%);
-    --xh-gray-dark: #{mc('grey', '900')};
-    --xh-green: hsl(120, 100%, 40%);
-    --xh-green-muted: #{mc-muted('green', '800', 20%, 5%)};
-    --xh-red: hsl(357, 100%, 65%);
+    --xh-blue: oklch(0.62 0.16 253);
+    --xh-green: oklch(0.62 0.16 145);
+    --xh-orange: oklch(0.62 0.16 50);
+    --xh-purple: oklch(0.62 0.16 308);
+    --xh-red: oklch(0.62 0.16 27);
+
+    --xh-black: var(--xh-neutral-0);
+    --xh-blue-gray: var(--xh-neutral-7);
+    --xh-blue-gray-dark: var(--xh-neutral-4);
+    --xh-blue-gray-light: var(--xh-neutral-10);
+    --xh-gray: var(--xh-neutral-8);
+    --xh-gray-dark: var(--xh-neutral-4);
+    --xh-gray-light: var(--xh-neutral-10);
   }
 
   &:where(.xh-mobile) {
@@ -229,14 +228,8 @@ body {
   }
 
   &:where(.xh-mobile) {
-    --xh-appbar-bg: #{mc('blue-grey', '600')};
-    --xh-appbar-text-color: #{mc('blue-grey', '50')};
     --xh-appbar-title-text-color: var(--xh-appbar-text-color);
     --xh-appbar-title-font-size: 19px;
-
-    &:where(.xh-dark) {
-      --xh-appbar-bg: #{mc('blue-grey', '700')};
-    }
   }
 
 
@@ -353,10 +346,6 @@ body {
   }
 
   &:where(.xh-mobile) {
-    --xh-button-active-bg: #{color.mix(mc('blue-grey', '400'), mc('light-blue', '600'), 60%)};
-    --xh-button-active-text-color: white;
-    --xh-button-bg: #{mc('blue-grey', '600')};
-    --xh-button-text-color: white;
     // Default to a comfortable touch height for buttons in body content - a bit more compact than
     // the 44px toolbar/touch-target max, which reads as oversized for XH's denser style. Toolbars
     // derive their own slightly smaller button height from the bar size (see Toolbar.scss).
@@ -375,16 +364,8 @@ body {
 
     // Light theme pressed bg for 'minimal' / 'outlined'
     --xh-button-bg-darker: var(--xh-intent-neutral-darkest);
-    // Light theme pressed bg for 'standard'
-    --xh-button-bg-darkest: #{mc('blue-grey', '800')};
     // Dark theme pressed bg for 'minimal' / 'outlined'
     --xh-button-bg-lighter: var(--xh-intent-neutral-lightest);
-    // Dark theme pressed bg for 'standard'
-    --xh-button-bg-lightest: #{mc('blue-grey', '400')};
-
-    &:where(.xh-dark) {
-      --xh-button-active-bg: #{color.mix(mc('blue-grey', '800'), mc('light-blue', '600'), 50%)};
-    }
   }
 
   //------------------------
@@ -631,7 +612,7 @@ body {
   --xh-slider-track-bg: rgba(95, 107, 124, 0.2);
 
   &:where(.xh-dark) {
-    --xh-slider-track-bg: #{mc('blue-grey', '700')};
+    --xh-slider-track-bg: var(--xh-neutral-0);
   }
 
 
@@ -643,7 +624,7 @@ body {
   --xh-grid-bg: var(--xh-bg);
   --xh-grid-border-color: var(--xh-neutral-4);
   --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
-  --xh-grid-cell-changed-bg: #{mc-trans('yellow', '400', 0.6)};
+  --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
   --xh-grid-cell-padding-inline: 11px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
@@ -725,7 +706,7 @@ body {
     --xh-grid-row-hover-bg: oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-odd-row-bg: var(--xh-neutral-2);
     --xh-grid-border-color: var(--xh-neutral-3);
-    --xh-grid-cell-changed-bg: #{mc-trans('orange', '800', 0.8)};
+    --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
     --xh-grid-group-bg: oklch(calc(0.28 + var(--xh-neutral-depth)) calc(0.024 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-grid-group-border-color: var(--xh-neutral-6);
     --xh-grid-tree-group-bg: oklch(calc(0.23 + var(--xh-neutral-depth)) 0.03 245);
@@ -778,7 +759,7 @@ body {
 
   &:where(.xh-dark) {
     // Tray bg follows --xh-bg-alt in both themes - no dark-mode override needed.
-    --xh-segmented-control-selected-bg: #{mc('blue-grey', '700')};
+    --xh-segmented-control-selected-bg: var(--xh-button-active-bg);
     --xh-input-placeholder-text-color: oklch(0.64 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   }
 
@@ -877,8 +858,8 @@ body {
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
   --xh-pdf-viewer-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   --xh-pdf-viewer-page-gap: 10px;
-  --xh-pdf-viewer-highlight-bg: #{mc-trans('amber', '400', 0.4)};
-  --xh-pdf-viewer-highlight-selected-bg: #{mc-trans('orange', '700', 0.5)};
+  --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
+  --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
 
   &:where(.xh-dark) {
     --xh-pdf-viewer-page-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
@@ -917,16 +898,6 @@ body {
   --xh-panel-title-intent-text-color: white;
   --xh-panel-title-intent-button-hover-bg: rgba(255, 255, 255, 0.15);
   --xh-panel-title-intent-button-active-bg: rgba(255, 255, 255, 0.25);
-
-  &:where(.xh-mobile) {
-    --xh-panel-title-bg: #{mc('blue-grey', '100')};
-    --xh-panel-title-text-color: #{mc('blue-grey', '800')};
-
-    &:where(.xh-dark) {
-      --xh-panel-title-bg: #{mc('blue-grey', '900')};
-      --xh-panel-title-text-color: #{mc('blue-grey', '50')};
-    }
-  }
 
   &:where(.xh-dark) {
     --xh-panel-title-border-color: var(--xh-bg);
@@ -1028,7 +999,7 @@ body {
   --xh-panel-splitter-hit-size: 8px;
   --xh-panel-splitter-hover-delay: 250ms;
   --xh-panel-splitter-button-bg: var(--xh-bg);
-  --xh-panel-splitter-button-border-color: #{mc('blue-grey', '200')};
+  --xh-panel-splitter-button-border-color: var(--xh-border-color);
   --xh-panel-splitter-button-icon-color: var(--xh-text-color);
   --xh-panel-collapsed-strip-size: 20px;
   --xh-panel-collapsed-strip-bg: var(--xh-neutral-2);
@@ -1040,7 +1011,6 @@ body {
   }
 
   &:where(.xh-dark) {
-    --xh-panel-splitter-button-border-color: #{mc('blue-grey', '700')};
     --xh-panel-splitter-button-icon-color: var(--xh-neutral-9);
     --xh-panel-collapsed-strip-bg: var(--xh-neutral-3);
     --xh-panel-collapsed-strip-icon-color: var(--xh-neutral-8);
@@ -1112,11 +1082,7 @@ body {
   //------------------------
   // Spinner
   //------------------------
-  --xh-spinner-color: #{mc('blue-grey', '400')};
-
-  &:where(.xh-dark) {
-    --xh-spinner-color: var(--xh-blue-gray);
-  }
+  --xh-spinner-color: var(--xh-neutral-7);
 
   //------------------------
   // Stat Cards
@@ -1208,7 +1174,6 @@ body {
 
   // Declared after the dark block so it also applies in the mobile dark theme.
   &:where(.xh-mobile) {
-    --xh-tab-active-text-color: var(--xh-accent-color);
     --xh-tab-font-size: var(--xh-button-font-size);
   }
 
@@ -1219,7 +1184,7 @@ body {
   // Primary text color for the application.
   --xh-text-color: var(--xh-neutral-10);
   // Accent text color for emphasis and branding.
-  --xh-text-color-accent: var(--xh-orange);
+  --xh-text-color-accent: oklch(from var(--xh-orange) 0.48 c h);
   // Text color for headings. Defaults to `--xh-text-color`.
   --xh-text-color-headings: var(--xh-text-color);
   // Text color for highlighted/emphasized content.
@@ -1228,7 +1193,7 @@ body {
   --xh-text-color-muted: var(--xh-neutral-8);
 
   &:where(.xh-dark) {
-    --xh-text-color-accent: var(--xh-orange);
+    --xh-text-color-accent: oklch(from var(--xh-orange) 0.76 c h);
   }
 
 
@@ -1273,10 +1238,6 @@ body {
   &:where(.xh-mobile) {
     // Larger toolbars on mobile to account for relatively larger inputs that can be nested within them.
     --xh-toolbar-min-size: 44px;
-
-    &:where(.xh-dark) {
-      --xh-toolbar-bg: #{mc('blue-grey', '900')};
-    }
   }
 
   //------------------------
@@ -1312,7 +1273,7 @@ body {
   //------------------------
   // DashCanvas
   //------------------------
-  --xh-dash-canvas-grid-cell-color: #{mc-muted('blue-grey', '50', 0%, 4%)};
+  --xh-dash-canvas-grid-cell-color: var(--xh-neutral-1);
   --xh-dash-canvas-widget-title-bg: oklch(0.92 calc(0.007 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-dash-canvas-widget-title-text-color: oklch(0.38 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
 
