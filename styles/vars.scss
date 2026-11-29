@@ -57,11 +57,13 @@ body {
     --xh-gray-light: var(--xh-neutral-10);
   }
 
-  // Fill of a checked checkbox or switch and outline of a selected item on mobile. The primary fill,
-  // as on desktop's checked controls, so a white check on it meets 3:1 in both themes.
+  // Outline of a selected item, such as the active PinPad digit. The primary fill.
+  --xh-list-select-color: var(--xh-intent-primary);
+
+  // Fill of a checked checkbox or switch on mobile. The primary fill, as on desktop's checked
+  // controls, so a white check on it meets 3:1 in both themes.
   &:where(.xh-mobile) {
     --xh-accent-color: var(--xh-intent-primary);
-    --xh-list-select-color: var(--xh-intent-primary);
   }
 
   //-------------------------------
