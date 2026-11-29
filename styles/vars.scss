@@ -763,8 +763,8 @@ body {
   --xh-input-border-radius: var(--xh-border-radius);
   // Ring of an unchecked mobile checkbox, on the control outline step.
   --xh-checkbox-border-color: var(--xh-neutral-7);
-  --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);
-  --xh-input-disabled-text-color: rgba(92, 112, 128, 0.5);
+  --xh-input-disabled-bg: oklch(from var(--xh-neutral-5) l c h / 0.5);
+  --xh-input-disabled-text-color: oklch(from var(--xh-text-color-muted) l c h / 0.6);
   --xh-input-font-family: var(--xh-font-family);
   --xh-input-font-feature-settings: var(--xh-font-feature-settings);
   --xh-input-text-color: var(--xh-text-color);
@@ -772,8 +772,6 @@ body {
 
   &:where(.xh-dark) {
     --xh-input-bg: rgba(0, 0, 0, 0.3); // Allow some blending w/backgrounds - e.g. in dialog.
-    --xh-input-disabled-bg: rgba(57, 75, 89, 0.5);
-    --xh-input-disabled-text-color: rgba(191, 204, 214, 0.5);
   }
 
   //------------------------

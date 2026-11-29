@@ -829,7 +829,7 @@
 }
 
 :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: oklch(from #8f99a8 calc(l + 0.2) calc(c - 0.015) h/0.5);
+  background: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
@@ -877,7 +877,7 @@
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: oklch(from #404854 l c h/0.5);
+  background: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
 }

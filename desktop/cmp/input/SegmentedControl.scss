@@ -82,7 +82,7 @@
 
 .xh-segmented-control__option.xh-segmented-control__option:disabled,
 .xh-segmented-control__option.xh-segmented-control__option.xh-segmented-control__option--disabled {
-  background-color: color-mix(in srgb, #8f99a8 20%, transparent);
+  background-color: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
@@ -131,7 +131,7 @@
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:disabled,
 .xh-dark
   .xh-segmented-control__option.xh-segmented-control__option.xh-segmented-control__option--disabled {
-  background-color: color-mix(in srgb, #8f99a8 4%, transparent);
+  background-color: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
 }
