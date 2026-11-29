@@ -22,6 +22,8 @@ body {
   //   -muted - half the chroma. Takes a white label.
   //   -light - lightness plus 0.12. Takes a dark label.
   //   -dark  - lightness minus 0.1. Takes a white label.
+  //   -text-color - text in the color, at the lightness of the intent text colors. Icons and
+  //                 graphics use the base.
   // The palette does not read the intents, so an app that re-colors an intent leaves it as is. The
   // named grays read the neutral ramp.
   --xh-blue: oklch(0.54 0.16 253);
@@ -37,6 +39,12 @@ body {
   --xh-orange-muted: oklch(from var(--xh-orange) l calc(c * 0.5) h);
   --xh-red-muted: oklch(from var(--xh-red) l calc(c * 0.5) h);
   --xh-yellow-light: oklch(from var(--xh-yellow) calc(l + 0.12) c h);
+  --xh-blue-text-color: oklch(from var(--xh-blue) 0.48 c h);
+  --xh-green-text-color: oklch(from var(--xh-green) 0.48 c h);
+  --xh-orange-text-color: oklch(from var(--xh-orange) 0.48 c h);
+  --xh-purple-text-color: oklch(from var(--xh-purple) 0.48 c h);
+  --xh-red-text-color: oklch(from var(--xh-red) 0.48 c h);
+  --xh-yellow-text-color: oklch(from var(--xh-yellow) 0.48 c h);
 
   --xh-black: var(--xh-neutral-11);
   --xh-blue-gray: var(--xh-neutral-8);
@@ -48,6 +56,13 @@ body {
   --xh-white: hsl(0, 0%, 100%);
 
   &:where(.xh-dark) {
+    --xh-blue-text-color: oklch(from var(--xh-blue) 0.76 c h);
+    --xh-green-text-color: oklch(from var(--xh-green) 0.76 c h);
+    --xh-orange-text-color: oklch(from var(--xh-orange) 0.76 c h);
+    --xh-purple-text-color: oklch(from var(--xh-purple) 0.76 c h);
+    --xh-red-text-color: oklch(from var(--xh-red) 0.76 c h);
+    --xh-yellow-text-color: oklch(from var(--xh-yellow) 0.76 c h);
+
     --xh-black: var(--xh-neutral-0);
     --xh-blue-gray: var(--xh-neutral-7);
     --xh-blue-gray-dark: var(--xh-neutral-4);
@@ -219,7 +234,7 @@ body {
   --xh-appbar-height: 42px;
   --xh-appbar-title-text-color: var(--xh-neutral-9);
   --xh-appbar-title-font-size: calc(var(--xh-font-size) * 1.9);
-  --xh-appbar-user-profile-hover-color: var(--xh-orange);
+  --xh-appbar-user-profile-hover-color: var(--xh-orange-text-color);
 
   &:where(.xh-dark) {
     --xh-appbar-border-color: var(--xh-neutral-5);
@@ -1188,17 +1203,13 @@ body {
   // Primary text color for the application.
   --xh-text-color: var(--xh-neutral-10);
   // Accent text color for emphasis and branding.
-  --xh-text-color-accent: oklch(from var(--xh-orange) 0.48 c h);
+  --xh-text-color-accent: var(--xh-orange-text-color);
   // Text color for headings. Defaults to `--xh-text-color`.
   --xh-text-color-headings: var(--xh-text-color);
   // Text color for highlighted/emphasized content.
   --xh-text-color-highlight: var(--xh-neutral-11);
   // Muted/secondary text color for labels, placeholders, and de-emphasized content.
   --xh-text-color-muted: var(--xh-neutral-8);
-
-  &:where(.xh-dark) {
-    --xh-text-color-accent: oklch(from var(--xh-orange) 0.76 c h);
-  }
 
 
   //------------------------------

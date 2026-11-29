@@ -20,6 +20,8 @@
   transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
   set form labels in caps with two vars. `--xh-separator-label-font-weight` and
   `--xh-separator-label-text-transform` style a `Separator` label.
+* Added a text variant of each named color, such as `--xh-red-text-color`, that meets 4.5:1
+  contrast in both themes. Use it for text. Icons and graphics keep the base color.
 
 ### 🤖 AI Docs + Tooling
 
