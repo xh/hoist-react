@@ -78,7 +78,6 @@ export const [SplitButton, splitButton] = hoistCmp.withFactory<SplitButtonProps>
         ] = splitLayoutProps(props);
 
         const isMobile = XH.isMobileApp,
-            styleProps = {intent, minimal, outlined, disabled},
             label = isString(rest.text) ? `More ${rest.text} options` : 'More options';
 
         return buttonGroup({
@@ -92,13 +91,13 @@ export const [SplitButton, splitButton] = hoistCmp.withFactory<SplitButtonProps>
             ...layoutProps,
             children: [
                 button({
-                    ...styleProps,
+                    disabled,
                     ...rest,
                     className: 'xh-split-button__button',
                     testId: getTestId(testId, 'button')
                 }),
                 menuButton({
-                    ...styleProps,
+                    disabled,
                     icon: Icon.chevronDown(),
                     menuItems,
                     context,
