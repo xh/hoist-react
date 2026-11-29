@@ -19,8 +19,17 @@ Theme colors come in three families:
   `--xh-intent-<name>`. Hoist derives the other shades of an intent from its fill.
 
 Hoist writes these colors in OKLCH. Its lightness number tracks perceived lightness, so a re-tint
-that keeps each lightness also keeps the contrast between colors. A few colors sit outside the
-three families - see [Colors Outside the System](#colors-outside-the-system).
+that keeps each lightness also keeps the contrast between colors.
+
+Which color to reach for:
+
+- A surface, border or text: a theme role such as `--xh-bg` or `--xh-text-color-muted`.
+- Meaning, such as an error or a primary action: an intent.
+- Decoration with no meaning, such as a tag color: a named color such as `--xh-blue`.
+- A chart series: `--xh-chart-color-1` to `-10`.
+
+Do not use a named color or a chart color to show status. The named and chart colors sit outside
+the three families - see [Colors Outside the System](#colors-outside-the-system).
 
 ## The Neutral Ramp
 
