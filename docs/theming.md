@@ -2,12 +2,14 @@
 
 Hoist's light and dark themes come from a small set of color roles, declared as CSS variables in
 `styles/vars.scss`. This doc is for two readers: an app developer who wants to use or re-skin the
-theme, and a maintainer or agent who changes Hoist's own styles. For how `--xh-*` variables,
-override selectors and names work in general, see [`/styles/`](../styles/README.md).
+theme, and a maintainer or agent who changes Hoist's own styles.
+
+It covers color only. The dark theme is the `xh-dark` class on `body`. For how that class,
+`--xh-*` variables, override selectors and names work, see [`/styles/`](../styles/README.md).
 
 ## The Color Model
 
-Every color in a Hoist theme belongs to one of three families:
+Theme colors come in three families:
 
 - **Neutral ramp** - twelve gray steps, `--xh-neutral-0` to `--xh-neutral-11`, for surfaces,
   borders and text. Two seeds, `--xh-neutral-hue` and `--xh-neutral-tint`, drive every step.
@@ -28,7 +30,7 @@ one step higher. L is the OKLCH lightness of the step.
 | Step | Light job                           | Light L | Dark job                            | Dark L |
 |------|-------------------------------------|---------|-------------------------------------|--------|
 | 0    | Page                                | 1       | Sunken: tracks, wells               | 0.135  |
-| 1    | Stripe, subtle fill                 | 0.985   | App background                      | 0.17   |
+| 1    | Stripe, subtle fill                 | 0.985   | Page                                | 0.17   |
 | 2    | Chrome: toolbars, app bar, sidebars | 0.968   | Stripe                              | 0.195  |
 | 3    | Hover fill, tracks                  | 0.94    | Chrome: toolbars, app bar, sidebars | 0.225  |
 | 4    | Hairlines                           | 0.915   | Raised, hover fill                  | 0.265  |
@@ -48,11 +50,11 @@ Three seeds drive the ramp:
 | `--xh-neutral-tint`   | 1                       | Multiplier on the chroma of every step. 0 gives a pure gray.   |
 | `--xh-neutral-depth`  | 0, dark theme only      | Lightness added to dark steps 0 to 7. Text steps do not move.  |
 
-The dark theme sets its own hue to match the selection blue. `--xh-neutral-depth` also lifts some
-dark fills that sit on the surfaces, such as `--xh-bg-highlight`. The theme text and border vars
-read fixed steps: `--xh-text-color` reads step 10,
-`--xh-text-color-muted` step 8, `--xh-text-color-highlight` step 11 and `--xh-border-color`
-step 5.
+The dark theme sets its own hue, to match the selection blue. `--xh-neutral-depth` also lifts the
+dark fills that sit on a surface, such as `--xh-bg-highlight`.
+
+The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8,
+`--xh-text-color-highlight` step 11 and `--xh-border-color` step 5.
 
 **Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with
 the standard button grays, write an `oklch()` that reads `--xh-neutral-hue` and
@@ -64,13 +66,16 @@ var, such as `--xh-grid-border-color`, that `vars.scss` maps to a step.
 
 Two surface vars cover almost every background:
 
-| Var           | Light  | Dark   | Use for                                                          |
-|---------------|--------|--------|------------------------------------------------------------------|
-| `--xh-bg`     | step 0 | step 1 | Content that users read and edit: panels, grids, cards, inputs, menus, dialogs |
-| `--xh-bg-alt` | step 2 | step 3 | Chrome and canvas: toolbars, the app bar, segmented control trays, the area around content |
+| Var           | Light  | Dark   | Use for                                                      |
+|---------------|--------|--------|--------------------------------------------------------------|
+| `--xh-bg`     | step 0 | step 1 | Content: panels, grids, cards, inputs, menus, dialogs        |
+| `--xh-bg-alt` | step 2 | step 3 | Chrome and canvas: toolbars, the app bar, the area around content |
 
-On desktop, `--xh-bg-alt` equals the toolbar and app bar color in both themes. Component
-background vars read one of the two, for example `--xh-grid-bg` reads `--xh-bg` and
+Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`. On desktop,
+`--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it matches a
+toolbar beside it.
+
+Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
 app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.
 
@@ -136,8 +141,10 @@ body.xh-app {
 
 This hue applies to both themes. To keep a separate dark hue, set it again under `&.xh-dark`. To
 lift every dark surface and border together, set `--xh-neutral-depth` there too, for example to
-`0.03`. The seeds do not change the selection blue. Set `--xh-bg-highlight` and `--xh-grid-row-hover-bg` for
-each theme if those should match the new hue.
+`0.03`.
+
+The seeds do not change the selection blue. Set `--xh-bg-highlight` and
+`--xh-grid-row-hover-bg` for each theme if they should match the new hue.
 
 ### Change an Intent Color
 
@@ -198,7 +205,8 @@ set them itself if they should match.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
 - **Named colors** - `--xh-blue`, `--xh-red`, `--xh-gray` and the other core colors come from the
-  Material palette at compile time, as do the matching utility classes. `--xh-text-color-accent`
+  Material palette, as do the matching utility classes. `vars.scss` reads that palette at compile
+  time through the `mc()` SCSS helpers. Component SCSS never calls them. `--xh-text-color-accent`
   reads `--xh-orange`.
 - **Mobile chrome** - the mobile app bar, buttons and panel titles, and the dark mobile toolbar,
   use fixed Material blue-grey colors.

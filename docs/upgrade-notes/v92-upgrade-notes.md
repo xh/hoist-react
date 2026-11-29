@@ -368,7 +368,7 @@ body {
 After:
 
 ```scss
-body {
+body.xh-app {
   --xh-intent-primary: hsl(280, 60%, 35%);
 
   &.xh-dark {

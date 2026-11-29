@@ -1270,10 +1270,6 @@ body {
   --xh-toolbar-compact-min-size: 24px;
   --xh-toolbar-compact-item-height: calc(var(--xh-toolbar-compact-min-size) - 4px);
 
-  &:where(.xh-dark) {
-    --xh-toolbar-bg: var(--xh-neutral-3);
-  }
-
   &:where(.xh-mobile) {
     // Larger toolbars on mobile to account for relatively larger inputs that can be nested within them.
     --xh-toolbar-min-size: 44px;

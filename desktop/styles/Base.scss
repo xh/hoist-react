@@ -20,7 +20,7 @@ body {
   --xh-base-text-color-muted: var(--xh-text-color-muted);
   --xh-base-text-color-disabled: oklch(from var(--xh-base-text-color-muted) l c h / 0.6);
 
-  &.xh-dark {
+  &:where(.xh-dark) {
     --xh-base-surface-bg: var(--xh-neutral-2);
     --xh-base-surface-border-color: oklch(from var(--xh-neutral-11) l c h / 0.2);
     --xh-base-surface-border-color-strong: oklch(from var(--xh-neutral-11) l c h / 0.3);
