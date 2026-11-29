@@ -14,8 +14,9 @@
   now read. Two seed variables drive every step: `--xh-neutral-hue` and `--xh-neutral-tint`. An app
   can set them to re-tint its whole theme, and contrast between steps holds. The dark theme
   sets its own hue, so set the hue for both themes to change it.
-* Added CSS variables for chart colors, scrollbar shape, tree grid group fills, the panel title
-  border and the hover outline of an input (`--xh-form-field-hover-box-shadow`).
+* Added CSS variables for chart colors, scrollbar shape and hover color, the panel title border
+  and `DashCanvas` widget headers. `--xh-checkbox-border-color` sets the mobile checkbox ring and
+  `--xh-form-field-hover-box-shadow` sets the hover outline of an input.
 * Added a shared caps label style: the `.xh-caps` class and four `--xh-caps-*` variables for text
   transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
   set form labels in caps with two vars. `--xh-separator-label-font-weight` and
@@ -57,7 +58,12 @@
 * `FormField` labels are now a little smaller and heavier than the value, in a softer color.
 * Text inputs, text areas and selects show a stronger outline on hover.
 * The focus ring is now a solid 2px ring in one blue that meets 3:1 contrast in both themes.
-* The `colors` tree style now fills expanded parent rows only, as the `highlights` style does.
+* The `highlights` and `colors` tree styles now fill expanded parent rows only. The `highlights`
+  style takes its fill from `--xh-grid-tree-group-bg`.
+* `DashCanvas` widget headers are a light gray bar in the light theme and match panel titles in
+  the dark theme.
+* `--xh-list-select-color` now applies on desktop too, so the desktop `PinPad` outlines its active
+  digit in the primary color.
 * Menu headings and vertical tab group headers now share one letter spacing and a medium weight,
   from the `--xh-caps-*` variables. So do the other small caps labels in Hoist.
 
