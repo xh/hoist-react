@@ -15,12 +15,13 @@ body {
   // Core Colors
   //------------------------
   // A small named palette for identity colors, such as status icons and environment bars. Each base
-  // color has OKLCH lightness 0.54 in light and 0.62 in dark, and chroma 0.16 (0.14 for the light
-  // orange, the most sRGB holds). Yellow is 0.8 in both themes, since it only reads as yellow when
-  // light. Each variant derives from its base:
-  //   -muted - half the chroma.
-  //   -light - lightness plus 0.12.
-  //   -dark  - lightness minus 0.1.
+  // color has OKLCH lightness 0.54 and chroma 0.16 (0.14 for orange, the most sRGB holds), in both
+  // themes. That is the lightness of the intent fills, so a white label on a base color meets 4.5:1
+  // and an icon in it meets 3:1 on either theme's background. Yellow is 0.8, since it only reads as
+  // yellow when light, and takes a dark label. Each variant derives from its base:
+  //   -muted - half the chroma. Takes a white label.
+  //   -light - lightness plus 0.12. Takes a dark label.
+  //   -dark  - lightness minus 0.1. Takes a white label.
   // The palette does not read the intents, so an app that re-colors an intent leaves it as is. The
   // named grays read the neutral ramp.
   --xh-blue: oklch(0.54 0.16 253);
@@ -47,12 +48,6 @@ body {
   --xh-white: hsl(0, 0%, 100%);
 
   &:where(.xh-dark) {
-    --xh-blue: oklch(0.62 0.16 253);
-    --xh-green: oklch(0.62 0.16 145);
-    --xh-orange: oklch(0.62 0.16 50);
-    --xh-purple: oklch(0.62 0.16 308);
-    --xh-red: oklch(0.62 0.16 27);
-
     --xh-black: var(--xh-neutral-0);
     --xh-blue-gray: var(--xh-neutral-7);
     --xh-blue-gray-dark: var(--xh-neutral-4);
