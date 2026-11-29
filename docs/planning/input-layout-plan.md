@@ -82,7 +82,21 @@ A phase is done when the pass shows only the changes that phase intends.
    - Desktop: input demos, forms, grid toolbars, login, inline grid editors, DateRangePicker,
      GroupingChooser, Picker, IconPicker.
    - Mobile: input demos and forms.
-1. **Shared box.** Apply to Select, TextArea and the four triggers. Expect no desktop change.
+1. **Shared box.**
+   - 1a. One box stylesheet, `cmp/input/impl/InputBox.scss`, for rest, hover, focus and
+     disabled. It reads the `--xh-input-*` and `--xh-form-field-*` vars. Add desktop
+     `--xh-input-height` (30px). Put the hover edge under `@media (hover: hover)`. Apply to Select
+     and TextArea. Expect no desktop change.
+   - 1b. Shared "as input" trigger rules. One `.xh-button--as-input` class in the box stylesheet
+     replaces the four copies in Picker, IconPicker, DateRangePicker and GroupingChooser. Add
+     `--xh-input-hover-bg` and `--xh-input-active-bg`, with today's color-mix values. Pad with
+     `--xh-input-padding-x` and `--xh-input-icon-inset`. Win on specificity, not `!important`.
+     Each component keeps its own class only for layout. Make compact the same on all four.
+     Intended changes: triggers take the input hover edge as well as the hover fill. All four
+     get intent styling: edge, icon color and tinted hover and active fills. Define
+     `--xh-input-intent-<name>-box-shadow`, which Picker reads today but nothing defines.
+     Verify every state, compact, each intent, light and dark, and a re-tint on Toolbox
+     System > Theme.
 2. **Shared InputGroup on desktop.** Move it to `cmp/`, drop the measuring, move the box to the
    container. Switch TextInput and NumericInput. Delete the replaced Blueprint CSS in
    `Inputs.scss`. Expect no desktop change.
@@ -92,7 +106,11 @@ A phase is done when the pass shows only the changes that phase intends.
    SwitchInput and RadioInput, with mobile sizes under `.xh-mobile`.
 5. **Mobile DateInput** onto the shared InputGroup and box.
 6. **States.** One rule set for disabled, read-only, invalid, warning, info and intent on the box.
-   Simplify FormField and `HoistInput.scss`. This fixes the 1px validation shift.
+   Simplify FormField and `HoistInput.scss`. This fixes the 1px validation shift. Validation and
+   intent edges take the rest edge's single 1px shape, so a danger intent matches an invalid
+   field. Disabled differs by platform today: desktop uses a disabled fill and muted text, and
+   mobile fades the value and keeps the well and edge. Choose one from the baseline screenshots
+   with the owner before this phase.
 7. **Cleanup.** Remove overrides now covered by the system: compact toolbar, grid editors,
    GridFindField, LoginPanel, control groups, `DateInput.scss`.
 8. **Tests and docs.**
@@ -104,7 +122,7 @@ A phase is done when the pass shows only the changes that phase intends.
      moves to the box; mobile `xh-textarea` becomes `xh-text-area`; mobile inputs use a shadow
      edge.
 
-## Work already on the branch (uncommitted)
+## Work already on the branch (WIP checkpoint a7d22a7ee)
 
 - `--xh-icon-gap` replaces `--xh-button-gap` and the input icon gap. Button icons size to their
   glyph.
@@ -128,6 +146,21 @@ Phase 2 replaces some of this, notably the absolute left icon and the edge paddi
 - Right-edge right-alignment drifts up to 0.4px (`clientWidth` rounding). Phase 2 removes the
   measuring, which fixes this.
 - Autofill tint: with the box on the container, it covers only the text area. Check its shape.
+
+## After the theme refresh
+
+The theme refresh (#5056) merged before phase 0. What it changed for this plan:
+
+- The edge is one 1px inset `--xh-form-field-box-shadow`. Hover has its own stronger edge,
+  `--xh-form-field-hover-box-shadow`. Focus is a 2px inset ring. The box has a hover state.
+- `Inputs.scss` has a Blueprint layer (`--xh-base-*`, fixed 4px, 14px and 30px) under a Hoist
+  layer (`--xh-input-*`, `--xh-form-field-*`). Phase 2 folds them into one rule set.
+- Mobile draws a 1px border in the outline color. Focus recolors it. Merging onto the box gives
+  mobile the 2px focus ring, as well as the shadow edge.
+- Control styles now use the primary fill when checked, have forced-colors rules, and read
+  `--xh-checkbox-border-color` and `--xh-switch-track-bg`. Phase 4 moves them as they are.
+- Follow-up, out of scope: the `--xh-form-field-*-box-shadow` vars style the input box, not
+  FormField. Rename them in a later branch.
 
 ## Sequencing
 
