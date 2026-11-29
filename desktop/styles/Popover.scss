@@ -135,8 +135,8 @@ span.xh-popover__target-wrapper {
 //-----------------------------------------------
 // Popovers read the `--xh-popover-*` variables. The popover border is an outset box-shadow ring
 // rather than a CSS border, so it takes no layout space and the arrow can overlap it. The drop
-// shadow is a separate layer. Selectors match the dark variants in the base styles above, which
-// would otherwise outrank these rules in dark theme.
+// shadow is a separate layer. Overrides of these rules, such as the submenu rules in Menu.scss,
+// repeat the `.xh-dark` selector to match its specificity.
 .xh-popover__content-wrapper,
 .xh-dark .xh-popover__content-wrapper {
   border-radius: var(--xh-popover-border-radius);
@@ -171,11 +171,9 @@ span.xh-popover__target-wrapper {
   }
 }
 
-// The base tooltip rules invert colors relative to the theme (dark tooltips in light theme and vice
-// versa), and the popover rules above also match tooltips. Style tooltips from the
-// `--xh-tooltip-*` vars instead, so they follow the theme. The doubled `.xh-tooltip.xh-popover__content-wrapper`
-// selector matches or outranks the base dark tooltip rules and the popover rules
-// above, and wins ties by coming later. Keep this block below the popover rules.
+// The popover rules above also match tooltips. Style tooltips from the `--xh-tooltip-*` vars instead.
+// The doubled `.xh-tooltip.xh-popover__content-wrapper` selector outranks the popover rules in light
+// theme and ties them in dark, where it wins by coming later. Keep this block below them.
 .xh-tooltip.xh-popover__content-wrapper {
   color: var(--xh-tooltip-text-color);
   border-radius: var(--xh-tooltip-border-radius);
@@ -208,15 +206,9 @@ span.xh-popover__target-wrapper {
     fill: var(--xh-tooltip-bg);
   }
 
-  // The base tooltip rules invert link colors - follow the theme instead. The dark rule repeats the
-  // color to outweigh the base dark tooltip rule.
   a,
   a:hover {
     color: var(--xh-intent-primary-text-color);
-
-    .xh-dark & {
-      color: var(--xh-intent-primary-text-color);
-    }
   }
 
   @each $intent in primary, success, warning, danger {
