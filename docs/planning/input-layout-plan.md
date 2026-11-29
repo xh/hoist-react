@@ -1,0 +1,138 @@
+# Input Layout Plan (branch `input-layout`)
+
+Working plan for a v92 rework of Hoist's text-like inputs. Delete this file before the branch
+merges.
+
+## Goal
+
+One input box and one input layout, shared by desktop and mobile. The platforms differ only in
+token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
+
+## Why
+
+- Desktop draws the input box on the native `<input>` and lays icons and buttons over it. JS then
+  measures those elements to pad the text (`InputGroup.ts`). This is a Blueprint-era design.
+- Mobile already draws the box on a container, with the edge elements side by side and no
+  measuring. Its four text inputs copy the same SCSS.
+- Desktop has three box implementations: InputGroup, Select's control, and four copies of a
+  "button styled as input" block (GroupingChooser, Picker, IconPicker, DateRangePicker).
+- Validation mixes 1px borders (which shift layout) and box-shadows across inputs.
+- Most desktop/mobile component pairs are copy-paste drift, not platform design. Mobile copies
+  miss props (`id`, `inputRef`, `autoFocus`) and carry bugs (a hand-rolled number parser,
+  SearchInput committing `''`).
+
+## Target
+
+- **Box.** The container draws the box: background, radius, height, and the edge as an inset
+  box-shadow in every state. Focus uses `:focus-within`. Disabled, read-only, invalid, warning,
+  info and intent are classes on the box. No state uses a border.
+- **InputGroup** moves to `cmp/input/impl/`. It renders a flex container with an optional left
+  element, the `<input>` (or custom content), and an optional right element, all in normal flow.
+  No JS measuring. A mousedown on the box outside the input focuses it, except on edge buttons.
+- **Edge layout.** Edge content sits `--xh-input-icon-inset` from the edge, with `--xh-icon-gap`
+  between items and before the text. Icons are as wide as their glyph (`--fa-width: auto`). Icon
+  buttons get a larger click area from padding offset by an equal negative margin.
+- **Tokens** (both platforms, mobile values under `.xh-mobile`): `--xh-input-height`,
+  `--xh-input-font-size`, `--xh-input-padding-x`, `--xh-input-icon-inset`, `--xh-icon-gap`.
+  Values stay as they are today. Choosing new values belongs to the density audit.
+
+## Scope
+
+**In this branch**
+
+1. Shared box styles and tokens.
+2. Shared InputGroup.
+3. Merged into `cmp/input`, re-exported from the desktop and mobile barrels:
+   - TextInput, with SearchInput kept as a thin preset (`type: 'search'`, search icon, clear
+     button).
+   - NumberInput, on desktop's model and the shared `parseNumber`.
+   - TextArea.
+   - Checkbox, SwitchInput and RadioInput, by moving `Control.ts` and its styles out of
+     `desktop/styles/Inputs.scss`.
+4. DateInput: desktop picks up the merged TextInput. Mobile DateInput moves onto the shared
+   InputGroup and box, but stays a separate component.
+5. Select (both platforms): shared box styles on its control. Structure unchanged.
+6. The four input-style triggers use the shared box. The copied blocks go.
+
+**Follow-up branches**
+
+- Select merge (about 560 copied lines, a fullscreen switch, a portal z-index conflict).
+- DateInput merge (needs `TimePicker` in `cmp/` and a popover/dialog switch).
+- CheckboxButton (trivial), ButtonGroupInput (mobile bugs), SegmentedControl (CSS work).
+- Density and typography audit (see TODOs below).
+
+## Resolved decisions
+
+- NumberInput uses desktop's model and the shared `parseNumber` on both platforms.
+- TextArea commits on Enter on both platforms. The handler does not block the newline.
+- Default widths stay platform-dependent: 200px on desktop, full width on mobile.
+- TextArea uses the class `xh-text-area` on both platforms. Mobile `xh-textarea` is a breaking
+  change.
+- Mobile inputs change from a 1px border to an inset box-shadow edge.
+- Real platform needs stay as props or defaults: `autoCapitalize`, `inputMode`, `type=search`,
+  the 16px mobile input font, default widths.
+
+## Phases
+
+Each phase ends with a scripted measurement and screenshot pass against the phase 0 baseline.
+A phase is done when the pass shows only the changes that phase intends.
+
+0. **Baseline.** Script measurements and screenshots in Toolbox for every affected page, light
+   and dark, default and compact, every state:
+   - Desktop: input demos, forms, grid toolbars, login, inline grid editors, DateRangePicker,
+     GroupingChooser, Picker, IconPicker.
+   - Mobile: input demos and forms.
+1. **Shared box.** Apply to Select, TextArea and the four triggers. Expect no desktop change.
+2. **Shared InputGroup on desktop.** Move it to `cmp/`, drop the measuring, move the box to the
+   container. Switch TextInput and NumericInput. Delete the replaced Blueprint CSS in
+   `Inputs.scss`. Expect no desktop change.
+3. **Merge TextInput, NumberInput, TextArea, SearchInput.** Mobile switches to the shared
+   components. Expect only the border-to-shadow change on mobile.
+4. **Control family.** Move `Control.ts` and its styles to `cmp/input`. Merge Checkbox,
+   SwitchInput and RadioInput, with mobile sizes under `.xh-mobile`.
+5. **Mobile DateInput** onto the shared InputGroup and box.
+6. **States.** One rule set for disabled, read-only, invalid, warning, info and intent on the box.
+   Simplify FormField and `HoistInput.scss`. This fixes the 1px validation shift.
+7. **Cleanup.** Remove overrides now covered by the system: compact toolbar, grid editors,
+   GridFindField, LoginPanel, control groups, `DateInput.scss`.
+8. **Tests and docs.**
+   - Point existing specs at the shared components and run them on both platforms
+     (`initTestAppAsync({isMobileApp: true})`). Add a spec that the input has no inline padding.
+   - Update the input READMEs.
+   - Changelog fragments: Styles, Breaking Changes.
+   - v92 upgrade notes: app CSS that styles `.xh-input-group__input` (border, background, focus)
+     moves to the box; mobile `xh-textarea` becomes `xh-text-area`; mobile inputs use a shadow
+     edge.
+
+## Work already on the branch (uncommitted)
+
+- `--xh-icon-gap` replaces `--xh-button-gap` and the input icon gap. Button icons size to their
+  glyph.
+- Input tokens `--xh-input-padding-x` and `--xh-input-icon-inset`. Icons are 1em, left and right
+  edges are symmetric.
+- Select, GroupingChooser and DateInput follow the edge layout. DateInput's default width uses
+  the tokens.
+- Old Blueprint icon rules and their font properties removed. Compact toolbar and LoginPanel
+  overrides removed.
+- Toolbox (separate repo, uncommitted): `Demo.scss` drops the affix padding the old layout needed.
+
+Phase 2 replaces some of this, notably the absolute left icon and the edge padding math.
+
+## TODOs for the density audit
+
+- Side padding differs across controls: inputs 8px; standard buttons 10px; minimal and outlined
+  buttons 5px (plus 1px border); compact-size buttons 8px or 4px; large buttons 16px or 10px;
+  compact toolbar buttons 5px.
+- Compact inputs inset icons 4px but text 8px.
+- GroupingChooser shifts 2px between its input and button modes because of the above.
+- Right-edge right-alignment drifts up to 0.4px (`clientWidth` rounding). Phase 2 removes the
+  measuring, which fixes this.
+- Autofill tint: with the box on the container, it covers only the text area. Check its shape.
+
+## Sequencing
+
+- Hold until the theme-refresh branch merges to `develop`. It changes the shared stylesheets
+  heavily (mostly color).
+- Then merge `develop` into `input-layout` and resolve conflicts in `styles/vars.scss`,
+  `desktop/styles/Inputs.scss` and the input SCSS.
+- Re-take the phase 0 baseline after that merge, not before.

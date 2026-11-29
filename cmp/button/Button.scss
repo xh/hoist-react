@@ -153,7 +153,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: var(--xh-button-gap);
+  gap: var(--xh-icon-gap);
   box-sizing: border-box;
   min-width: var(--xh-button-min-width);
   min-height: var(--xh-button-height);
@@ -173,6 +173,11 @@
 
   > * {
     flex: 0 0 auto;
+  }
+
+  // As wide as the glyph, not FA's default 1.25em, so the gap is the visible space.
+  > .xh-icon {
+    --fa-width: auto;
   }
 
   &:empty {

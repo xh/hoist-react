@@ -11,15 +11,24 @@
       background-color: var(--xh-input-bg) !important;
       border: none;
       box-shadow: var(--xh-form-field-box-shadow);
-      display: inline;
-      overflow: hidden;
-      padding-left: var(--xh-spacing) !important;
-      padding-right: var(--xh-spacing) !important;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      // Place the icon and label as an input places its left icon and text.
+      justify-content: flex-start;
+      padding-left: var(--xh-input-padding-x) !important;
+      padding-right: var(--xh-input-padding-x) !important;
+
+      &:has(> .xh-icon) {
+        padding-left: var(--xh-input-icon-inset) !important;
+      }
 
       & > .xh-icon {
         color: var(--xh-text-color-muted);
+      }
+
+      // Truncate a long label with an ellipsis, inside the flex row.
+      & > .xh-button__text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       // Preserve input-style box-shadow and add subtle surface highlight on hover/active —

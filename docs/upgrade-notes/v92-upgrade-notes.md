@@ -347,9 +347,10 @@ TypeScript changes:
 ### 5. Check the UI
 
 Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
-with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`,
-`--xh-button-gap` and `--xh-button-font-feature-settings`. Buttons now take the app's
-`--xh-font-feature-settings`, as inputs do.
+with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding` and
+`--xh-button-font-feature-settings`. `--xh-icon-gap` sets the space between a button's icon and
+text, and the same space in inputs. Buttons now take the app's `--xh-font-feature-settings`, as
+inputs do.
 
 Hoist's button rules now use single classes, so app CSS that styles a button applies as written.
 Some Hoist component styles that the old rules outranked also apply now: larger `PinPad` keys,

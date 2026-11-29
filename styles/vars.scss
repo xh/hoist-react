@@ -309,6 +309,10 @@ body {
   // Border Radius (buttons, panels)
   --xh-border-radius: 4px;
 
+  // Space between an icon and the text or icon beside it, in buttons and inputs. Icons there are
+  // sized to their text (1em), so this is the visible space.
+  --xh-icon-gap: 6px;
+
 
   //------------------------
   // Buttons
@@ -327,7 +331,6 @@ body {
   --xh-button-text-color: var(--xh-text-color);
 
   // Buttons - sizes. Each `ButtonProps.size` swaps in its own height, padding and font size.
-  --xh-button-gap: 8px;
   --xh-button-height: 30px;
   --xh-button-min-width: 30px;
   --xh-button-padding: var(--xh-spacing-half) var(--xh-spacing);
@@ -739,6 +742,10 @@ body {
   //------------------------
   --xh-input-bg: var(--xh-bg);
   --xh-input-border-radius: var(--xh-border-radius);
+  // Text inset from each edge. Icons at either edge sit `--xh-input-icon-inset` in, with
+  // `--xh-icon-gap` between them and the text.
+  --xh-input-padding-x: 8px;
+  --xh-input-icon-inset: var(--xh-input-padding-x);
   --xh-input-disabled-bg: rgba(206, 217, 224, 0.5);
   --xh-input-disabled-text-color: rgba(92, 112, 128, 0.5);
   --xh-input-font-family: var(--xh-font-family);

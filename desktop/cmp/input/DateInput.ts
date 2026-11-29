@@ -7,7 +7,7 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
-import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, LayoutProps, PlainObject, Some} from '@xh/hoist/core';
@@ -415,13 +415,14 @@ class DateInputModel extends HoistInputModel {
 }
 
 /**
- * Default width that fits the default format for the precision, plus any clear button and icon.
- * Rounded up to a multiple of 10px, to match other inputs' defaults.
+ * Default width that fits the default format for the precision and the picker icon, plus any clear
+ * button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`, so the width follows
+ * the input's font size and spacing. Rounded up to a multiple of 10px, to match other inputs.
  */
-function defaultWidth(timePrecision: 'second' | 'minute', props: DateInputProps): number {
+function defaultWidth(timePrecision: 'second' | 'minute', props: DateInputProps): number | string {
     const base = timePrecision === 'second' ? 200 : timePrecision === 'minute' ? 180 : 140,
-        width = base + (props.enableClear ? 24 : 0) + (props.leftIcon ? 22 : 0);
-    return Math.ceil(width / 10) * 10;
+        icons = (props.enableClear ? 1 : 0) + (props.leftIcon ? 1 : 0);
+    return icons ? `round(up, ${base}px + ${icons} * (1em + var(--xh-icon-gap)), 10px)` : base;
 }
 
 const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
@@ -556,8 +557,7 @@ const pickerPopover = hoistCmp.factory<DateInputProps & {model: DateInputModel}>
 
 const rightIcons = hoistCmp.factory<DateInputModel>({
     render({model, disabled, enableTextInput, enablePicker, ...props}) {
-        const buttonLayoutProps = {padding: 0, margin: 0, height: '100%'},
-            enableClear = props.enableClear ?? false,
+        const enableClear = props.enableClear ?? false,
             isClearable = model.internalValue !== null,
             icons = [];
 
@@ -569,8 +569,7 @@ const rightIcons = hoistCmp.factory<DateInputModel>({
                     icon: Icon.cross(),
                     tabIndex: -1,
                     onClick: model.onClearBtnClick,
-                    testId: getTestId(props, 'clear'),
-                    ...buttonLayoutProps
+                    testId: getTestId(props, 'clear')
                 })
             );
         }
@@ -585,12 +584,11 @@ const rightIcons = hoistCmp.factory<DateInputModel>({
                 onClick: enablePicker && !disabled ? model.onOpenPopoverClick : null,
                 testId: getTestId(props, 'picker'),
                 disabled,
-                ref: model.buttonRef,
-                ...buttonLayoutProps
+                ref: model.buttonRef
             })
         );
         if (rightElement) icons.push(rightElement);
 
-        return hbox({height: '100%', paddingRight: 3, children: icons, omit: isEmpty(icons)});
+        return isEmpty(icons) ? null : fragment(...icons);
     }
 });
