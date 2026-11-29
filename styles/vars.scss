@@ -778,7 +778,8 @@ body {
   --xh-input-placeholder-text-color: var(--xh-neutral-7);
 
   &:where(.xh-dark) {
-    --xh-input-bg: rgba(0, 0, 0, 0.3); // Allow some blending w/backgrounds - e.g. in dialog.
+    // The sunken step, part transparent so an input still blends with its surface, e.g. in a dialog.
+    --xh-input-bg: oklch(from var(--xh-neutral-0) l c h / 0.7);
   }
 
   //------------------------
