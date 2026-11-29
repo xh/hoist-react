@@ -241,14 +241,14 @@ export class MemoryMonitorModel extends BaseInstanceModel {
                     {
                         name: 'Heap Max',
                         data: maxSeries,
-                        color: '#ef6c00',
+                        color: 'var(--xh-chart-color-2)',
                         step: true,
                         yAxis: 1
                     },
                     {
                         name: 'Heap Total',
                         data: totalSeries,
-                        color: '#1976d2',
+                        color: 'var(--xh-chart-color-3)',
                         step: true,
                         yAxis: 1
                     },
@@ -256,7 +256,7 @@ export class MemoryMonitorModel extends BaseInstanceModel {
                         name: 'Heap Used',
                         type: 'area',
                         data: usedSeries,
-                        color: '#bd7c7c',
+                        color: 'var(--xh-neg-val-color)',
                         fillOpacity: 0.3,
                         lineWidth: 1,
                         yAxis: 1

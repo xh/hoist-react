@@ -14,6 +14,7 @@ const bg = 'var(--xh-bg)',
     textColor = 'var(--xh-text-color)',
     textColorMuted = 'var(--xh-text-color-muted)',
     accentColor = 'var(--xh-blue-light)',
+    scrollbarThumbColor = 'var(--xh-scrollbar-thumb-color)',
     seriesColors = range(1, 11).map(i => `var(--xh-chart-color-${i})`);
 
 // Font-related vars.
@@ -200,15 +201,15 @@ export const DarkTheme = {
 
     navigator: {
         handles: {
-            backgroundColor: '#666',
+            backgroundColor: textColorMuted,
             borderColor: borderColor
         },
         outlineColor: borderColor,
         outlineWidth: 1,
         maskFill: 'rgba(255,255,255,0.1)',
         series: {
-            color: '#7798BF',
-            lineColor: '#A6C7ED',
+            color: seriesColors[0],
+            lineColor: seriesColors[0],
             fillOpacity: 0.2
         },
         xAxis: {
@@ -224,10 +225,10 @@ export const DarkTheme = {
     },
 
     scrollbar: {
-        barBackgroundColor: '#263238', // --xh-scrollbar-thumb-color
-        barBorderColor: '#263238',
+        barBackgroundColor: scrollbarThumbColor,
+        barBorderColor: scrollbarThumbColor,
         buttonArrowColor: accentColor,
-        buttonBackgroundColor: '#263238',
+        buttonBackgroundColor: scrollbarThumbColor,
         buttonBorderColor: borderColor,
         rifleColor: accentColor,
         trackBackgroundColor: bg,
