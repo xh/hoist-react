@@ -249,14 +249,15 @@ body {
   --xh-bg-alt: var(--xh-neutral-2);
   // Background highlight color for selections, hovers, and emphasis.
   --xh-bg-highlight: oklch(0.92 0.042 245);
-  // Alternate background highlight color for secondary emphasis.
+  // Alternate background highlight color for secondary emphasis, such as a search match. Body text
+  // on it meets 4.5:1 in both themes.
   --xh-bg-highlight-alt: hsl(45, 100%, 70%);
 
   &:where(.xh-dark) {
     --xh-bg: var(--xh-neutral-1);
     --xh-bg-alt: var(--xh-neutral-3);
     --xh-bg-highlight: oklch(calc(0.32 + var(--xh-neutral-depth)) 0.065 245);
-    --xh-bg-highlight-alt: hsl(45, 80%, 35%);
+    --xh-bg-highlight-alt: oklch(0.48 0.1 85);
   }
 
   //-----------------------------------------
