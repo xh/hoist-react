@@ -7,7 +7,7 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, hbox, input} from '@xh/hoist/cmp/layout';
-import type {HoistProps} from '@xh/hoist/core';
+import type {HoistProps, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import '@xh/hoist/mobile/register';
@@ -16,7 +16,7 @@ import {getLayoutProps} from '@xh/hoist/utils/react';
 import './SearchInput.scss';
 import type {Property} from 'csstype';
 
-export interface SearchInputProps extends HoistProps, HoistInputProps {
+export interface SearchInputProps extends HoistProps, HoistInputProps, LayoutProps {
     value?: string;
 
     /** True to commit on every change/keystroke, default false. */
