@@ -402,6 +402,7 @@ when it does the job. The table lists every class:
 | **Border sides** | `.xh-border-top`, `.xh-border-right`, `.xh-border-bottom`, `.xh-border-left` | Solid border on one side |
 | **Corners** | `.xh-rounded` | Rounded corners only, with no border. Use on a box with a background. |
 | **Typography** | `.xh-bold`, `.xh-font-family-headings`, `.xh-font-family-mono`, `.xh-font-size-large`, `.xh-font-size-small` | Font weight, family and size |
+| **Caps labels** | `.xh-caps` | The small uppercase label look, from the `--xh-caps-*` vars |
 | **Padding** | `.xh-pad`, `.xh-pad-half`, `.xh-pad-double`, `.xh-pad-top`, `.xh-pad-right`, `.xh-pad-bottom`, `.xh-pad-left`, `.xh-pad-lr`, `.xh-pad-tb`, `.xh-pad-none` | Padding from `--xh-spacing` |
 | **Margin** | `.xh-margin`, `.xh-margin-half`, `.xh-margin-double`, `.xh-margin-top`, `.xh-margin-right`, `.xh-margin-bottom`, `.xh-margin-left`, `.xh-margin-lr`, `.xh-margin-tb`, `.xh-margin-none` | Margin from `--xh-spacing` |
 | **Patterns** | `.xh-tiled-bg` | Lightly tiled background, with a dark theme variant |
@@ -414,6 +415,20 @@ scoped under `body.xh-app`. That scope beats a single-class component rule. The 
 When two classes set the same property, the one later in `XH.scss` wins. The `-none` classes come
 last in their groups, so `xh-pad xh-pad-none` has no padding. Classes that set different properties
 combine, so `xh-border xh-rounded` matches `xh-border-rounded`.
+
+### Caps Labels
+
+For the small uppercase label look, use the `.xh-caps` class or the four `--xh-caps-*` vars for
+text transform, letter spacing, weight and size. Never write `text-transform: uppercase` or
+`letter-spacing` by hand. Menu headings and vertical tab group headers read these vars. Form labels
+stay in sentence case. To opt them into caps:
+
+```scss
+body.xh-app {
+  --xh-form-field-label-text-transform: var(--xh-caps-text-transform);
+  --xh-form-field-label-letter-spacing: var(--xh-caps-letter-spacing);
+}
+```
 
 ## SCSS Usage in Hoist
 

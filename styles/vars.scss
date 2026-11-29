@@ -438,16 +438,16 @@ body {
   // muted, uppercase label that reads as a section marker rather than an item.
   --xh-menu-heading-bg: transparent;
   --xh-menu-heading-border: var(--xh-menu-border);
-  --xh-menu-heading-font-size: var(--xh-font-size-small);
-  --xh-menu-heading-font-weight: 600;
-  --xh-menu-heading-letter-spacing: normal;
+  --xh-menu-heading-font-size: var(--xh-caps-font-size);
+  --xh-menu-heading-font-weight: var(--xh-caps-font-weight);
+  --xh-menu-heading-letter-spacing: var(--xh-caps-letter-spacing);
   --xh-menu-heading-padding-bottom: var(--xh-spacing-half);
   // Space above a heading that follows other items. A heading that leads its menu omits it.
   --xh-menu-heading-padding-top: var(--xh-spacing);
   // Stronger than `--xh-text-color-muted` in both themes, to keep the small label legible on the
   // menu bg and distinct from disabled items.
   --xh-menu-heading-text-color: var(--xh-neutral-9);
-  --xh-menu-heading-text-transform: uppercase;
+  --xh-menu-heading-text-transform: var(--xh-caps-text-transform);
 
 
   &:where(.xh-mobile) {
@@ -520,6 +520,13 @@ body {
   --xh-font-size-large-relative: 1.2em;
   --xh-font-size-small-relative: 0.9em;
 
+  // Caps labels - one recipe for small uppercase labels, such as menu headings and tab group
+  // headers. Read these vars or apply the `.xh-caps` class rather than writing the look by hand.
+  --xh-caps-text-transform: uppercase;
+  --xh-caps-letter-spacing: 0.03em;
+  --xh-caps-font-weight: 500;
+  --xh-caps-font-size: var(--xh-font-size-small);
+
   &:where(.xh-mobile) {
     --xh-font-size: 16px;
     // Mobile inputs only. Important: keep at 16px or larger - smaller sizes make Safari auto-zoom
@@ -550,6 +557,7 @@ body {
   --xh-form-field-label-font-style: normal;
   --xh-form-field-label-font-weight: 500;
   --xh-form-field-label-text-transform: none;
+  --xh-form-field-label-letter-spacing: normal;
 
   // Label borders + padding - editable, not inline - the default case.
   --xh-form-field-label-border-bottom: none;
@@ -1162,10 +1170,10 @@ body {
   --xh-tab-switcher-vertical-group-header-bg: transparent;
   --xh-tab-switcher-vertical-group-header-border-radius: var(--xh-tab-switcher-vertical-item-border-radius);
   --xh-tab-switcher-vertical-group-header-text-color: var(--xh-text-color);
-  --xh-tab-switcher-vertical-group-header-font-size: var(--xh-font-size-small);
-  --xh-tab-switcher-vertical-group-header-font-weight: 600;
-  --xh-tab-switcher-vertical-group-header-letter-spacing: 0.05em;
-  --xh-tab-switcher-vertical-group-header-text-transform: uppercase;
+  --xh-tab-switcher-vertical-group-header-font-size: var(--xh-caps-font-size);
+  --xh-tab-switcher-vertical-group-header-font-weight: var(--xh-caps-font-weight);
+  --xh-tab-switcher-vertical-group-header-letter-spacing: var(--xh-caps-letter-spacing);
+  --xh-tab-switcher-vertical-group-header-text-transform: var(--xh-caps-text-transform);
 
   &:where(.xh-mobile) {
     --xh-tab-font-size: var(--xh-button-font-size);

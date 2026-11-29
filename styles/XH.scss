@@ -181,6 +181,12 @@ body.xh-app {
   .xh-font-family-mono { font-family: var(--xh-font-family-mono); }
   .xh-font-size-large { font-size: var(--xh-font-size-large-relative); }
   .xh-font-size-small { font-size: var(--xh-font-size-small-relative); }
+  .xh-caps {
+    font-size: var(--xh-caps-font-size);
+    font-weight: var(--xh-caps-font-weight);
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
+  }
 
   .xh-margin { margin: var(--xh-spacing); }
   .xh-margin-double { margin: var(--xh-spacing-double); }
@@ -223,6 +229,7 @@ body.xh-app {
     font-size: var(--xh-font-size-small);
     padding: var(--xh-spacing-half);
     text-align: center;
-    text-transform: uppercase;
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
   }
 }

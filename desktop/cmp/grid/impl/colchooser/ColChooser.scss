@@ -75,9 +75,9 @@
       gap: var(--xh-spacing-half);
       white-space: nowrap;
       font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
       color: var(--xh-blue-gray);
     }
 

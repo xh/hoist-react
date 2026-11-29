@@ -16,6 +16,9 @@
   sets its own hue, so set the hue for both themes to change it.
 * Added CSS variables for chart colors, scrollbar shape, tree grid group fills, the panel title
   border and the hover outline of an input (`--xh-form-field-hover-box-shadow`).
+* Added a shared caps label style: the `.xh-caps` class and four `--xh-caps-*` variables for text
+  transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
+  set form labels in caps with two vars.
 
 ### 🤖 AI Docs + Tooling
 
@@ -52,6 +55,8 @@
 * Text inputs, text areas and selects show a stronger outline on hover.
 * The focus ring is now a solid 2px ring in one blue that meets 3:1 contrast in both themes.
 * The `colors` tree style now fills expanded parent rows only, as the `highlights` style does.
+* Menu headings and vertical tab group headers now share one letter spacing and a medium weight,
+  from the `--xh-caps-*` variables. So do the other small caps labels in Hoist.
 
 ### 📚 Libraries
 

@@ -19,9 +19,9 @@ $drp-transition-dur: 120ms;
 // Uppercase header for a tab section or an input label.
 @mixin drp-micro-label {
   font-size: $drp-font-size-secondary;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--xh-caps-font-weight);
+  text-transform: var(--xh-caps-text-transform);
+  letter-spacing: var(--xh-caps-letter-spacing);
   color: var(--xh-text-color-muted);
 }
 
