@@ -102,10 +102,10 @@
     .xh-banner__action-button,
     .xh-banner__dismiss-button {
       border-color: white !important;
-      color: white !important;
+      color: var(--xh-white) !important;
 
       .xh-icon {
-        color: white !important;
+        color: var(--xh-white) !important;
       }
 
       &:hover {

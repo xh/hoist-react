@@ -25,7 +25,7 @@
     border-radius: 8px;
     // Fallback for a toast configured with `intent: null` (vs. the default of 'primary').
     background-color: var(--xh-blue-gray-dark);
-    color: white;
+    color: var(--xh-white);
     font-size: 14px;
     box-shadow: 0 2px 20px rgb(17 20 24 / 0.5);
     pointer-events: auto;
@@ -48,7 +48,7 @@
     }
 
     .xh-button {
-      --xh-text-color: white;
+      --xh-text-color: var(--xh-white);
     }
   }
 

@@ -167,7 +167,7 @@
     &:hover {
       background-color: var(--xh-panel-splitter-accent-color);
       border-color: var(--xh-panel-splitter-accent-color);
-      color: white;
+      color: var(--xh-white);
     }
   }
 
@@ -200,7 +200,7 @@
   pointer-events: none;
   border: 1px solid var(--xh-panel-splitter-snap-color);
   background-color: var(--xh-panel-splitter-snap-color);
-  color: white;
+  color: var(--xh-white);
   animation: xh-panel-splitter-snap-badge-in 120ms ease-out;
 }
 

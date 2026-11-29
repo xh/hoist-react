@@ -31,7 +31,7 @@ $half-size: 18px;
     background-color 200ms ease;
 
   &--complete {
-    color: white;
+    color: var(--xh-white);
     background-color: var(--xh-accent-color);
   }
 

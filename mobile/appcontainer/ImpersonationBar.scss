@@ -1,7 +1,7 @@
 .xh-impersonation-bar {
   align-items: center;
   background-color: var(--xh-blue-dark);
-  color: white;
+  color: var(--xh-white);
   display: flex;
   padding-left: var(--xh-spacing);
 
@@ -19,12 +19,12 @@
 
     &__single-value,
     &__input {
-      color: white;
+      color: var(--xh-white);
     }
   }
 
   .xh-button {
-    color: white !important;
+    color: var(--xh-white) !important;
     margin: var(--xh-spacing-half);
   }
 }

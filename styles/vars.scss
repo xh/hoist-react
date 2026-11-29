@@ -290,7 +290,7 @@ body {
   --xh-badge-height: 1.6em;
   --xh-badge-min-width: 15px;
   --xh-badge-padding: #{0 4px};
-  --xh-badge-text-color: white;
+  --xh-badge-text-color: var(--xh-white);
 
   //------------------------
   // Borders
@@ -932,7 +932,7 @@ body {
   --xh-panel-title-font-weight: var(--xh-title-font-weight);
   --xh-panel-title-text-color: var(--xh-title-text-color);
   // Intent headers (`Panel.headerIntent`) - text color, and minimal and outlined button fills.
-  --xh-panel-title-intent-text-color: white;
+  --xh-panel-title-intent-text-color: var(--xh-white);
   --xh-panel-title-intent-button-hover-bg: rgba(255, 255, 255, 0.15);
   --xh-panel-title-intent-button-active-bg: rgba(255, 255, 255, 0.25);
 

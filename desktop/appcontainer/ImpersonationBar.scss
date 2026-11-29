@@ -7,13 +7,13 @@
 
 .xh-impersonation-bar {
   background-color: var(--xh-intent-primary-darkest);
-  color: white;
+  color: var(--xh-white);
   padding-left: var(--xh-spacing);
   z-index: 9999;
 
   .xh-button {
     border-color: transparent !important;
-    color: white !important;
+    color: var(--xh-white) !important;
 
     &:hover {
       border-color: white !important;

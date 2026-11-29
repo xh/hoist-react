@@ -50,26 +50,26 @@
     .xh-toast--intent-danger
   )
   a:hover {
-  color: #ffffff;
+  color: var(--xh-white);
 }
 // Intent toasts take the Hoist intent colors, with a white label as on a standard button.
 @each $intent in (primary, success, warning, danger) {
   .xh-toast.xh-toast--intent-#{$intent} {
     background-color: var(--xh-intent-#{$intent});
-    color: #ffffff;
+    color: var(--xh-white);
 
     .xh-button {
       background-color: var(--xh-intent-#{$intent}) !important;
-      color: #ffffff !important;
+      color: var(--xh-white) !important;
 
       &:hover {
         background-color: var(--xh-intent-#{$intent}-darker) !important;
-        color: #ffffff !important;
+        color: var(--xh-white) !important;
       }
 
       &:active {
         background-color: var(--xh-intent-#{$intent}-darkest) !important;
-        color: #ffffff !important;
+        color: var(--xh-white) !important;
       }
 
       &:focus {

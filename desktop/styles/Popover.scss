@@ -480,7 +480,7 @@ span.xh-popover__target-wrapper {
       box-shadow: 0 0 0 1px var(--xh-intent-#{$intent});
 
       .xh-popover__content {
-        color: white;
+        color: var(--xh-white);
         background: var(--xh-intent-#{$intent});
       }
 
