@@ -61,7 +61,7 @@ export const DarkTheme = {
             }
         },
         lineColor: borderColor,
-        minorGridLineColor: '#505053',
+        minorGridLineColor: altBorderColor,
         tickColor: borderColor,
         tickLength: 5,
         title: {style: {color: textColor}}
@@ -78,7 +78,7 @@ export const DarkTheme = {
         },
         lineColor: borderColor,
         lineWidth: 1,
-        minorGridLineColor: '#505053',
+        minorGridLineColor: altBorderColor,
         tickColor: borderColor,
         tickLength: 5,
         tickWidth: 1,
@@ -98,11 +98,11 @@ export const DarkTheme = {
                 color: textColor
             },
             marker: {
-                lineColor: '#333'
+                lineColor: altBorderColor
             }
         },
         boxplot: {
-            fillColor: '#505053'
+            fillColor: altBorderColor
         },
         candlestick: {
             lineColor: textColor
