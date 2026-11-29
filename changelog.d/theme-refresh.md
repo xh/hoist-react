@@ -20,8 +20,8 @@
   Charts have new series palettes for each theme.
 * Adjusted the intent colors so that a white button label and intent-colored text meet 4.5:1
   contrast. The one exception is a warning button in the light theme, at 4.2:1.
-* Text and icons in an intent color now all read `--xh-intent-*-text-color`. Before, buttons, menu
-  items, grid menu options and the `xh-intent-*` classes each used a different shade.
+* Text in an intent color now reads `--xh-intent-*-text-color`. Before, buttons, menu items and
+  grid menu options each used a different shade. Icons with an `intent` keep the fill color.
 * Standard buttons and the neutral intent now take the hue and tint of the neutral ramp, at the
   lightness they had before. The light page background is step 0 of the ramp, which is white.
 * Desktop buttons, segmented controls, sliders, popovers and inputs now take their text, disabled

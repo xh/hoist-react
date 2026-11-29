@@ -129,7 +129,7 @@ body {
   //   -darker, -darkest   - hover and pressed fills.
   //   -lighter, -lightest - pale fills in the light theme, bright shades in the dark theme.
   //   -trans1, -trans2    - tints of the fill, at the alphas below.
-  //   -text-color         - text and icons in the intent color. Do not use a fill shade for text.
+  //   -text-color         - text in the intent color. Icons and graphics use the fill.
   --xh-intent-a1: 0.15;
   --xh-intent-a2: 0.3;
 

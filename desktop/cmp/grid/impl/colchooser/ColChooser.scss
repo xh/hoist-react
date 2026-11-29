@@ -92,6 +92,12 @@
       min-height: 0;
       padding: 0;
       font-size: var(--xh-grid-font-size);
+
+      // Match the per-row action checkboxes, which are minimal intent buttons and so take the intent
+      // text color. The Icon `intent` prop applies the fill color.
+      .xh-intent-primary {
+        color: var(--xh-intent-primary-text-color);
+      }
     }
 
     // Drop the line segment on the side the label hugs, so its placement cues the pin direction.
