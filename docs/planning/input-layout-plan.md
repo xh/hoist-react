@@ -60,6 +60,11 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - DateInput merge (needs `TimePicker` in `cmp/` and a popover/dialog switch).
 - CheckboxButton (trivial), ButtonGroupInput (mobile bugs), SegmentedControl (CSS work).
 - Density and typography audit (see TODOs below).
+- Toolbar sizing context. Replace the `.xh-toolbar--compact` overrides and the per-component
+  `compact` flags (Picker, IconPicker, IntentInput, SegmentedControl) with the `ComponentSize`
+  model. Toolbar provides a size through context, as `ButtonGroupContext` does for Button, and
+  inputs adopt it. Watch item for this branch: if a phase needs a new compact override or flag,
+  stop and raise it, because this follow-up may need to come first.
 
 ## Resolved decisions
 
