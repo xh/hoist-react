@@ -791,6 +791,9 @@ export const iconFactories = {
     squareMinus(p?: IconProps) {
         return Icon.icon({...p, faName: 'square-minus'});
     },
+    stack(p?: IconProps) {
+        return Icon.icon({...p, faName: 'layer-group'});
+    },
     star(p?: IconProps) {
         return Icon.icon({...p, faName: 'star'});
     },
