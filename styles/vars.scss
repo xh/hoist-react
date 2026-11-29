@@ -635,6 +635,13 @@ body {
   // The empty part of the track, on the ramp step for tracks. The filled part takes the color of
   // the slider's intent.
   --xh-slider-track-bg: var(--xh-neutral-6);
+  // The handle of a disabled slider. It sits one step darker than the track in the dark theme, so
+  // it still shows against it.
+  --xh-slider-handle-disabled-bg: var(--xh-neutral-6);
+
+  &:where(.xh-dark) {
+    --xh-slider-handle-disabled-bg: var(--xh-neutral-7);
+  }
 
 
   //------------------------

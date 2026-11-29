@@ -20,13 +20,9 @@
 }
 
 .xh-menu-divider {
-  border-top: 1px solid rgba(17, 20, 24, 0.15);
+  border-top: 1px solid var(--xh-border-color);
   display: block;
   margin: 4px -4px;
-}
-
-.xh-dark .xh-menu-divider {
-  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .xh-menu-item {
@@ -107,7 +103,7 @@
 }
 
 .xh-menu-item:active .xh-menu-item__label {
-  color: #1c2127;
+  color: var(--xh-menu-item-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active .xh-menu-item__label {
@@ -115,19 +111,19 @@
 }
 
 .xh-menu-item.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.1);
-  color: #215db0;
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active::before,
 .xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
-  color: #215db0;
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: rgba(35, 133, 81, 0.1);
-  color: #1c6e42;
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
@@ -137,8 +133,8 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: rgba(200, 118, 25, 0.1);
-  color: #935610;
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
@@ -148,8 +144,8 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: rgba(205, 66, 70, 0.1);
-  color: #ac2f33;
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
@@ -166,7 +162,7 @@
 
 .xh-menu-item.xh-menu-item--disabled {
   background-color: inherit !important;
-  color: rgba(95, 107, 124, 0.6) !important;
+  color: var(--xh-base-text-color-disabled) !important;
   cursor: not-allowed !important;
   outline: none !important;
 }
@@ -174,11 +170,11 @@
 .xh-menu-item.xh-menu-item--disabled::before,
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__submenu-icon {
-  color: rgba(95, 107, 124, 0.6) !important;
+  color: var(--xh-base-text-color-disabled) !important;
 }
 
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__label {
-  color: rgba(95, 107, 124, 0.6) !important;
+  color: var(--xh-base-text-color-disabled) !important;
 }
 
 .xh-menu-item.xh-menu-item--intent-primary {
@@ -273,12 +269,8 @@ button.xh-menu-item {
 }
 
 .xh-menu-header {
-  border-top: 1px solid rgba(17, 20, 24, 0.15);
+  border-top: 1px solid var(--xh-border-color);
   margin: 4px -4px;
-}
-
-.xh-dark .xh-menu-header {
-  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .xh-menu-header {
@@ -341,23 +333,23 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item:active .xh-menu-item__label {
-  color: #f6f7f9;
+  color: var(--xh-menu-item-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.2);
-  color: #8abbff;
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active::before,
 .xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
-  color: #8abbff;
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: rgba(35, 133, 81, 0.2);
-  color: #72ca9b;
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
@@ -369,8 +361,8 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: rgba(200, 118, 25, 0.2);
-  color: #fbb360;
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
@@ -382,8 +374,8 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: rgba(205, 66, 70, 0.2);
-  color: #fa999c;
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
@@ -398,20 +390,6 @@ button.xh-menu-item {
   .xh-dark .xh-menu-item.xh-menu-item--active {
     background-color: highlight;
   }
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled {
-  color: rgba(171, 179, 191, 0.6) !important;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled::before,
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__icon,
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__submenu-icon {
-  color: rgba(171, 179, 191, 0.6) !important;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__label {
-  color: rgba(171, 179, 191, 0.6) !important;
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary {
@@ -496,11 +474,6 @@ button.xh-menu-item {
 .xh-dark .xh-menu-item.xh-menu-item--intent-danger.xh-menu-item--active {
   background-color: rgba(205, 66, 70, 0.3);
   color: #ffa1a4;
-}
-
-.xh-dark .xh-menu-divider,
-.xh-dark .xh-menu-header {
-  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .xh-dark .xh-menu-header > h6 {
@@ -630,10 +603,6 @@ button.xh-menu-item {
   .xh-menu-item--submenu > .xh-popover__target-wrapper {
     display: block;
   }
-}
-
-.xh-dark .xh-menu-divider {
-  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 // A menu that fills a popover, such as a context menu or a `MenuButton` menu, takes its frame from

@@ -147,14 +147,14 @@
 }
 
 .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover {
-  background-color: color-mix(in srgb, #404854 8%, transparent);
+  background-color: var(--xh-button-bg-darker);
   box-shadow: none;
   color: var(--xh-base-text-color);
   text-decoration: none;
 }
 
 .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
-  background-color: color-mix(in srgb, #383e47 16%, transparent);
+  background-color: var(--xh-button-bg-darkest);
   box-shadow: none;
   color: var(--xh-base-text-color);
 }
@@ -181,11 +181,11 @@
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover {
-  background-color: color-mix(in srgb, #5f6b7c 24%, transparent);
+  background-color: var(--xh-button-bg-darker);
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
-  background-color: color-mix(in srgb, #5f6b7c 49%, transparent);
+  background-color: var(--xh-button-bg-lighter);
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled,
