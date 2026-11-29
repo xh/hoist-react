@@ -1131,7 +1131,7 @@ body {
   // Tabs
   //------------------------
   --xh-tab-text-color: var(--xh-text-color);
-  --xh-tab-active-text-color: var(--xh-intent-primary);
+  --xh-tab-active-text-color: var(--xh-intent-primary-text-color);
   --xh-tab-disabled-text-color: var(--xh-text-color-muted);
   --xh-tab-font-family: var(--xh-font-family);
   --xh-tab-font-size: var(--xh-font-size);
@@ -1165,11 +1165,6 @@ body {
   --xh-tab-switcher-vertical-group-header-letter-spacing: 0.05em;
   --xh-tab-switcher-vertical-group-header-text-transform: uppercase;
 
-  &:where(.xh-dark) {
-    --xh-tab-active-text-color: var(--xh-intent-primary-lighter);
-  }
-
-  // Declared after the dark block so it also applies in the mobile dark theme.
   &:where(.xh-mobile) {
     --xh-tab-font-size: var(--xh-button-font-size);
   }
