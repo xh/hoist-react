@@ -17,8 +17,9 @@
   can set them to re-tint its whole theme, and contrast between steps holds. The dark theme
   sets its own hue, so set the hue for both themes to change it.
 * Added CSS variables for chart colors, scrollbar shape and hover color, the panel title border
-  and `DashCanvas` widget headers. `--xh-checkbox-border-color` sets the mobile checkbox ring and
-  `--xh-form-field-hover-box-shadow` sets the hover outline of an input.
+  and `DashCanvas` widget headers. `--xh-checkbox-border-color` sets the checkbox and desktop
+  radio ring, `--xh-slider-handle-disabled-bg` the handle of a disabled slider and
+  `--xh-form-field-hover-box-shadow` the hover outline of an input.
 * Added a shared caps label style: the `.xh-caps` class and four `--xh-caps-*` variables for text
   transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
   set form labels in caps with two vars. `--xh-separator-label-font-weight` and
@@ -67,6 +68,8 @@
 * `FormField` labels are now a little smaller and heavier than the value, in a softer color.
 * Text inputs, text areas and selects show a stronger outline on hover.
 * The focus ring is now a solid 2px ring in one blue that meets 3:1 contrast in both themes.
+* Desktop focus outlines, links, text selection, disabled inputs, menus, toggles, sliders, tabs,
+  backdrops and loading masks now take their colors from the theme, not fixed Blueprint colors.
 * The `highlights` and `colors` tree styles now fill expanded parent rows only. The `highlights`
   style takes its fill from `--xh-grid-tree-group-bg`.
 * `DashCanvas` widget headers are a light gray bar in the light theme and match panel titles in
