@@ -96,7 +96,7 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
 
             return div({
                 className: 'xh-grid-header-expand-collapse-icon',
-                title: isDesktop ? model.expandCollapseTitle : null,
+                title: XH.isDesktop ? model.expandCollapseTitle : null,
                 children: model.showsExpanded
                     ? Icon.groupRowExpanded({prefix: 'fal'})
                     : Icon.groupRowCollapsed({prefix: 'fal'}),
