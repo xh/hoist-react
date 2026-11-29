@@ -51,7 +51,8 @@
 * Mobile app bars, toolbars, panel titles, buttons and tab labels now use the same theme colors as
   desktop, in place of fixed blue-grey colors. Mobile inputs and checkboxes take the desktop
   outline colors, and checked controls take the primary fill.
-* Slider and progress bar tracks now read ramp step 6, so they show clearly on any surface.
+* Slider and progress bar tracks and the track of an unchecked switch now read ramp step 6, so
+  they show clearly on any surface. `--xh-switch-track-bg` sets the switch track.
 * A `FormField` label keeps its color when the field is invalid. The required marker, the outline
   and the message show the error. A `FormFieldSet` shows a problem in its header and keeps a
   neutral border.

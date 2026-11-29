@@ -435,17 +435,19 @@
   }
 }
 
+// The unchecked track reads the theme track color, and moves toward the text color on hover and
+// press, so it darkens in light and lightens in dark.
 .xh-control.xh-control--switch input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 30%, transparent);
+  background: var(--xh-switch-track-bg);
   color: #1c2127;
 }
 
 .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 40%, transparent);
+  background: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 10%);
 }
 
 .xh-control.xh-control--switch input:not(:disabled):active ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 50%, transparent);
+  background: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 20%);
 }
 
 .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator {
@@ -577,16 +579,7 @@
 }
 
 .xh-dark .xh-control.xh-control--switch input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 30%, transparent);
   color: #f6f7f9;
-}
-
-.xh-dark .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 40%, transparent);
-}
-
-.xh-dark .xh-control.xh-control--switch input:not(:disabled):active ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 50%, transparent);
 }
 
 .xh-dark .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator {
@@ -987,10 +980,6 @@ textarea.xh-text-area,
 
 .xh-dark .xh-control.xh-control--switch input ~ .xh-control__indicator {
   box-shadow: var(--xh-form-field-box-shadow) !important;
-}
-
-.xh-dark .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background-color: #202b33;
 }
 
 // Position and style Hoist icons within input groups.

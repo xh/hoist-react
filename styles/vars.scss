@@ -637,6 +637,14 @@ body {
 
 
   //------------------------
+  // Switches
+  //------------------------
+  // The track of an unchecked switch, on the ramp step for tracks. A checked switch takes the
+  // primary fill.
+  --xh-switch-track-bg: var(--xh-neutral-6);
+
+
+  //------------------------
   // Grids
   //------------------------
   --xh-grid-row-hover-bg: oklch(0.943 0.015 240);
