@@ -29,13 +29,13 @@ one step higher. L is the OKLCH lightness of the step.
 
 | Step | Light job                           | Light L | Dark job                            | Dark L |
 |------|-------------------------------------|---------|-------------------------------------|--------|
-| 0    | Page                                | 1       | Sunken: tracks, wells               | 0.135  |
+| 0    | Page                                | 1       | Sunken: wells                       | 0.135  |
 | 1    | Stripe, subtle fill                 | 0.985   | Page                                | 0.17   |
 | 2    | Chrome: toolbars, app bar, sidebars | 0.968   | Stripe                              | 0.195  |
-| 3    | Hover fill, tracks                  | 0.94    | Chrome: toolbars, app bar, sidebars | 0.225  |
+| 3    | Hover fill                          | 0.94    | Chrome: toolbars, app bar, sidebars | 0.225  |
 | 4    | Hairlines                           | 0.915   | Raised, hover fill                  | 0.265  |
 | 5    | Quiet border                        | 0.87    | Hairlines                           | 0.31   |
-| 6    | Defined border                      | 0.8     | Border                              | 0.37   |
+| 6    | Defined border, tracks              | 0.8     | Border, tracks                      | 0.37   |
 | 7    | Control outline                     | 0.63    | Control outline                     | 0.53   |
 | 8    | Muted text                          | 0.53    | Muted text                          | 0.72   |
 | 9    | Secondary text                      | 0.45    | Secondary text                      | 0.8    |

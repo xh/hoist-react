@@ -87,10 +87,10 @@ body {
   --xh-neutral-0: oklch(1 0 var(--xh-neutral-hue)); // page
   --xh-neutral-1: oklch(0.985 calc(0.002 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // stripe, subtle fill
   --xh-neutral-2: oklch(0.968 calc(0.004 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // chrome: toolbars, app bar, sidebars
-  --xh-neutral-3: oklch(0.94 calc(0.006 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hover fill, tracks
+  --xh-neutral-3: oklch(0.94 calc(0.006 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hover fill
   --xh-neutral-4: oklch(0.915 calc(0.007 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hairlines
   --xh-neutral-5: oklch(0.87 calc(0.009 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // quiet border
-  --xh-neutral-6: oklch(0.8 calc(0.012 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // defined border
+  --xh-neutral-6: oklch(0.8 calc(0.012 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // defined border, tracks
   --xh-neutral-7: oklch(0.63 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
   --xh-neutral-8: oklch(0.53 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
   --xh-neutral-9: oklch(0.45 calc(0.025 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
@@ -101,13 +101,13 @@ body {
     // Lightness added to every dark surface and border step. Text steps do not move.
     --xh-neutral-depth: 0;
     --xh-neutral-hue: 245;
-    --xh-neutral-0: oklch(calc(0.135 + var(--xh-neutral-depth)) calc(0.008 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // sunken: tracks, wells
+    --xh-neutral-0: oklch(calc(0.135 + var(--xh-neutral-depth)) calc(0.008 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // sunken: wells
     --xh-neutral-1: oklch(calc(0.17 + var(--xh-neutral-depth)) calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // app background
     --xh-neutral-2: oklch(calc(0.195 + var(--xh-neutral-depth)) calc(0.011 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // stripe
     --xh-neutral-3: oklch(calc(0.225 + var(--xh-neutral-depth)) calc(0.013 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // chrome: toolbars, app bar, sidebars
     --xh-neutral-4: oklch(calc(0.265 + var(--xh-neutral-depth)) calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // raised, hover fill
     --xh-neutral-5: oklch(calc(0.31 + var(--xh-neutral-depth)) calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hairlines
-    --xh-neutral-6: oklch(calc(0.37 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // border
+    --xh-neutral-6: oklch(calc(0.37 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // border, tracks
     --xh-neutral-7: oklch(calc(0.53 + var(--xh-neutral-depth)) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
     --xh-neutral-8: oklch(0.72 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
     --xh-neutral-9: oklch(0.8 calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
@@ -603,12 +603,9 @@ body {
   // Sliders
   //------------------------
   --xh-slider-handle-focused-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-focused-border-color), 0 0 0 1px var(--xh-form-field-focused-border-color)};
-  // The empty part of the track. The filled part takes the color of the slider's intent.
-  --xh-slider-track-bg: rgba(95, 107, 124, 0.2);
-
-  &:where(.xh-dark) {
-    --xh-slider-track-bg: var(--xh-neutral-0);
-  }
+  // The empty part of the track, on the ramp step for tracks. The filled part takes the color of
+  // the slider's intent.
+  --xh-slider-track-bg: var(--xh-neutral-6);
 
 
   //------------------------
@@ -967,7 +964,7 @@ body {
   --xh-progress-bar-success-color: var(--xh-intent-success);
   --xh-progress-bar-target-bg: var(--xh-text-color);
   --xh-progress-bar-target-width: 2px;
-  --xh-progress-bar-track-bg: var(--xh-border-color);
+  --xh-progress-bar-track-bg: var(--xh-neutral-6);
   --xh-progress-bar-value-text-color: var(--xh-text-color);
   --xh-progress-bar-warning-color: var(--xh-intent-warning);
 
