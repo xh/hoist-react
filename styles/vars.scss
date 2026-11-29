@@ -251,7 +251,7 @@ body {
   // Backdrop mask - overlay shown behind modal dialogs
   //---------------------------------------------------
   // Light mode uses neutral gray + higher opacity for stronger masking relative to `--xh-mask-bg`.
-  --xh-backdrop-bg: rgb(128, 128, 128, 0.6);
+  --xh-backdrop-bg: oklch(from var(--xh-neutral-7) l c h / 0.6);
 
   &:where(.xh-dark) {
     // Dark mode applies higher opacity only.
@@ -864,7 +864,7 @@ body {
   //------------------------
   // Mask + LoadingIndicator
   //------------------------
-  --xh-mask-bg: rgba(255, 255, 255, 0.4);
+  --xh-mask-bg: oklch(from var(--xh-bg) l c h / 0.4);
   --xh-mask-text-bg: var(--xh-bg-alt);
   --xh-mask-text-border: var(--xh-border-solid);
   --xh-mask-text-color: var(--xh-text-color);
@@ -874,7 +874,6 @@ body {
   --xh-loading-indicator-spinner-color: var(--xh-loading-indicator-text-color);
 
   &:where(.xh-dark) {
-    --xh-mask-bg: rgba(0, 0, 0, 0.4);
     --xh-loading-indicator-bg: var(--xh-neutral-5);
   }
 
@@ -961,7 +960,7 @@ body {
   // shadow alone does not read.
   --xh-popover-arrow-color: var(--xh-popover-border-color);
   // Dims the page behind a popover shown with `backdrop: true`.
-  --xh-popover-backdrop-bg: rgb(128, 128, 128, 0.2);
+  --xh-popover-backdrop-bg: oklch(from var(--xh-neutral-7) l c h / 0.2);
   --xh-popover-bg: var(--xh-popup-bg);
   --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 20%);
   --xh-popover-border-radius: var(--xh-popup-border-radius);

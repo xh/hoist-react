@@ -464,13 +464,14 @@ span.xh-popover__target-wrapper {
     fill: var(--xh-tooltip-bg);
   }
 
-  // The base tooltip rules invert link colors - follow the theme instead.
+  // The base tooltip rules invert link colors - follow the theme instead. The dark rule repeats the
+  // color to outweigh the base dark tooltip rule.
   a,
   a:hover {
-    color: #215db0;
+    color: var(--xh-intent-primary-text-color);
 
     .xh-dark & {
-      color: #8abbff;
+      color: var(--xh-intent-primary-text-color);
     }
   }
 

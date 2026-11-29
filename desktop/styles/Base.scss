@@ -63,12 +63,12 @@ strong {
 }
 
 ::selection {
-  background: #7dbcff99;
+  background: oklch(from var(--xh-intent-primary) l c h / 0.35);
 }
 
 a,
 a:hover {
-  color: #215db0;
+  color: var(--xh-intent-primary-text-color);
 }
 
 a code {
@@ -86,11 +86,6 @@ a:hover {
 
 .xh-dark {
   color: var(--xh-base-text-color);
-}
-
-.xh-dark a,
-.xh-dark a:hover {
-  color: #8abbff;
 }
 
 .xh-dark a code {
@@ -171,8 +166,8 @@ form {
 
 .react-grid-item > .react-resizable-handle:after {
   content: '';
-  border-bottom: 2px solid #0006;
-  border-right: 2px solid #0006;
+  border-bottom: 2px solid var(--xh-base-text-color-muted);
+  border-right: 2px solid var(--xh-base-text-color-muted);
   width: 5px;
   height: 5px;
   position: absolute;
