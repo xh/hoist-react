@@ -52,7 +52,6 @@
 }
 
 .xh-segmented-control__option.xh-segmented-control__option {
-  background-color: color-mix(in srgb, #5f6b7c 5%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 10%, transparent);
@@ -61,14 +60,12 @@
 
 .xh-segmented-control__option.xh-segmented-control__option:hover {
   background-clip: padding-box;
-  background-color: color-mix(in srgb, #404854 9%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
 }
 
 .xh-segmented-control__option.xh-segmented-control__option:active {
-  background-color: color-mix(in srgb, #383e47 16%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
@@ -102,27 +99,18 @@
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option {
-  background-color: color-mix(in srgb, #5f6b7c 40%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
-  color: #fff;
-}
-
-.xh-dark .xh-segmented-control__option.xh-segmented-control__option:hover,
-.xh-dark .xh-segmented-control__option.xh-segmented-control__option:active {
-  color: color-mix(in srgb, #404854 4%, #fff);
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:hover {
-  background-color: color-mix(in srgb, #404854 42%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 40%, transparent);
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:active {
-  background-color: color-mix(in srgb, #383e47 30%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 40%, transparent);
@@ -176,7 +164,6 @@
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover,
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
   box-shadow: none;
-  color: #fff;
   background: none;
 }
 
@@ -209,7 +196,6 @@
 
 .xh-segmented-control__options {
   border-radius: 4px;
-  background-color: #f6f7f9;
   gap: 2px;
   padding: 2px;
   display: flex;
@@ -221,47 +207,6 @@
 
 .xh-segmented-control__options:is(.xh-segmented-control--fill > *) > .xh-segmented-control__option {
   flex-grow: 1;
-}
-
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(
-    :not(.xh-segmented-control__option--selected)
-  ).xh-segmented-control__option {
-  background-color: #fff;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(
-    :not(.xh-segmented-control__option--selected)
-  ).xh-segmented-control__option {
-  background-color: #404854;
-}
-
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected) {
-  color: #5f6b7c;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected) {
-  color: #abb3bf;
-}
-
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
-  color: #5f6b7c99;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
-  color: #abb3bf99;
-}
-
-.xh-dark .xh-segmented-control__options {
-  background-color: #252a31;
 }
 
 //-----------------------------------------------
@@ -320,6 +265,11 @@
           }
         }
       }
+    }
+
+    // An unselected option disabled on its own fades, with or without an intent.
+    > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
+      color: var(--xh-base-text-color-disabled);
     }
   }
 
