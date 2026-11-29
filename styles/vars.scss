@@ -1047,6 +1047,8 @@ body {
   --xh-separator-border-color: var(--xh-border-color);
   --xh-separator-label-text-color: var(--xh-neutral-9);
   --xh-separator-label-font-size: var(--xh-font-size-small-relative);
+  --xh-separator-label-font-weight: normal;
+  --xh-separator-label-text-transform: none;
   // Gap between a label and the rule on each side of it.
   --xh-separator-label-gap: var(--xh-spacing);
   --xh-separator-margin: 0;

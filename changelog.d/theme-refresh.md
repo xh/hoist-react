@@ -18,7 +18,8 @@
   border and the hover outline of an input (`--xh-form-field-hover-box-shadow`).
 * Added a shared caps label style: the `.xh-caps` class and four `--xh-caps-*` variables for text
   transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
-  set form labels in caps with two vars.
+  set form labels in caps with two vars. `--xh-separator-label-font-weight` and
+  `--xh-separator-label-text-transform` style a `Separator` label.
 
 ### 🤖 AI Docs + Tooling
 
