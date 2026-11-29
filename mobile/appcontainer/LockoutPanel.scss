@@ -1,7 +1,7 @@
 .xh-lockout-panel {
   margin: 40px;
   padding: var(--xh-spacing-double);
-  background-color: var(--xh-red);
+  background-color: var(--xh-intent-danger);
   color: white;
   text-align: center;
   line-height: 1.6;
@@ -11,8 +11,8 @@
   .xh-button {
     // The shared Button is a block-level flex box sized to its content. Center it like the text.
     margin-inline: auto;
-    background-color: var(--xh-red-muted) !important;
-    // The muted fill is close to the panel color, so edge the button in white.
+    background-color: var(--xh-intent-danger-darker) !important;
+    // The darker fill is close to the panel color, so edge the button in white.
     box-shadow: inset 0 0 0 1px white !important;
     color: white !important;
   }
