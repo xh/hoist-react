@@ -86,7 +86,7 @@
 .xh-control input:checked ~ .xh-control__indicator {
   background-color: var(--xh-intent-primary);
   box-shadow: inset 0 0 0 1px rgb(17 20 24 / 0.2);
-  color: #fff;
+  color: var(--xh-white);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -113,7 +113,7 @@
 .xh-control input:disabled:checked ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -146,7 +146,7 @@
 .xh-dark .xh-control input:disabled:checked ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control:not(.xh-control--align-right) {
@@ -275,7 +275,7 @@
 .xh-control.xh-control--checkbox input:indeterminate ~ .xh-control__indicator {
   background-color: var(--xh-intent-primary);
   box-shadow: inset 0 0 0 1px rgb(17 20 24 / 0.2);
-  color: #fff;
+  color: var(--xh-white);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -304,7 +304,7 @@
 .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -340,7 +340,7 @@
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control.xh-control--checkbox .xh-control__indicator {
@@ -348,7 +348,7 @@
 }
 
 .xh-control.xh-control--checkbox input:checked ~ .xh-control__indicator::before {
-  background-color: #fff;
+  background-color: var(--xh-white);
   -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e");
   -webkit-mask-position: center;
@@ -360,7 +360,7 @@
 }
 
 .xh-control.xh-control--checkbox input:indeterminate ~ .xh-control__indicator::before {
-  background-color: #fff;
+  background-color: var(--xh-white);
   -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
   -webkit-mask-position: center;
@@ -400,7 +400,7 @@
 }
 
 .xh-control.xh-control--radio input:checked ~ .xh-control__indicator::before {
-  background-image: radial-gradient(#fff, #fff 28%, transparent 32%);
+  background-image: radial-gradient(var(--xh-white), var(--xh-white) 28%, transparent 32%);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -454,13 +454,13 @@
 }
 
 .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 80%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 80%, transparent);
   box-shadow: none;
 }
 
 .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
   background: var(--xh-intent-primary);
-  color: #fff;
+  color: var(--xh-white);
 }
 
 .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
@@ -473,11 +473,11 @@
 
 .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 50%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 50%, transparent);
   box-shadow: none;
 }
 
@@ -547,7 +547,7 @@
 }
 
 .xh-control.xh-control--switch .xh-control__indicator::before {
-  background: #fff;
+  background: var(--xh-white);
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
   height: calc(1em - 4px);
@@ -586,13 +586,13 @@
 }
 
 .xh-dark .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 80%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 80%, transparent);
   box-shadow: none;
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
   background: var(--xh-intent-primary);
-  color: #fff;
+  color: var(--xh-white);
 }
 
 .xh-dark .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
@@ -612,7 +612,7 @@
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 50%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 50%, transparent);
   box-shadow: none;
 }
 

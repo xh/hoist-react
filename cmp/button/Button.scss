@@ -104,8 +104,8 @@
     --_bg-hover: var(--xh-intent-#{$intent}-darker);
     --_bg-pressed: var(--xh-intent-#{$intent}-darkest);
     --_bg-active: var(--_bg-pressed);
-    --_fg: white;
-    --_fg-active: white;
+    --_fg: var(--xh-white);
+    --_fg-active: var(--xh-white);
     --_border-color: var(--xh-intent-#{$intent});
 
     // Active takes the lighter tint, so the intent label keeps 4.5:1 on it, and an inset edge to

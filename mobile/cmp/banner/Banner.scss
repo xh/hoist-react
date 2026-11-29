@@ -101,7 +101,7 @@
   &--filled:not(&--none) {
     .xh-banner__action-button,
     .xh-banner__dismiss-button {
-      border-color: white !important;
+      border-color: var(--xh-white) !important;
       color: var(--xh-white) !important;
 
       .xh-icon {
