@@ -79,7 +79,8 @@ html {
 
   &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box) {
     font-size: var(--xh-input-font-size);
-    border: var(--xh-border-solid);
+    // The outline color of a desktop input.
+    border: var(--xh-border-width) solid var(--xh-form-field-box-shadow-color-top);
     border-radius: var(--xh-input-border-radius);
 
     &:not(.xh-input--invalid):not(.xh-input--warning):not(.xh-input--info):focus-within {
