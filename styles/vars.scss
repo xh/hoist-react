@@ -255,9 +255,9 @@ body {
   //-----------------------------------------
   // Background (app / components in general)
   //-----------------------------------------
-  // Primary background color for the application and component chrome.
+  // Base surface, where content sits: panels, grids, cards, inputs and menus.
   --xh-bg: var(--xh-neutral-0);
-  // Secondary/alternate background for sidebars, toolbars, and header areas.
+  // Alt surface for chrome and canvas: toolbars, the app bar and sidebars.
   --xh-bg-alt: var(--xh-neutral-2);
   // Background highlight color for selections, hovers, and emphasis.
   --xh-bg-highlight: oklch(0.92 0.042 245);

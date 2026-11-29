@@ -14,6 +14,12 @@
 * Added CSS variables for chart colors, scrollbar shape, tree grid group fills, the panel title
   border and the hover outline of an input (`--xh-form-field-hover-box-shadow`).
 
+### 🤖 AI Docs + Tooling
+
+* Added a Theming concept doc, `docs/theming.md`. It covers the neutral ramp, surfaces, intent
+  colors, contrast rules and recipes to re-skin a theme. The intent section of the styles README
+  moved there.
+
 ### ✨ Styles
 
 * Refreshed the light and dark themes. Surfaces, borders and text now come from the neutral ramp.
