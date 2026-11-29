@@ -53,6 +53,9 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
    InputGroup and box, but stays a separate component.
 5. Select (both platforms): shared box styles on its control. Structure unchanged.
 6. The four input-style triggers use the shared box. The copied blocks go.
+7. Input size. Inputs take `size: ComponentSize`, and Toolbar provides a size through context, as
+   `ButtonGroupContext` does for Button. This replaces the `.xh-toolbar--compact` input overrides
+   and the per-component `compact` flags.
 
 **Follow-up branches**
 
@@ -60,11 +63,8 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - DateInput merge (needs `TimePicker` in `cmp/` and a popover/dialog switch).
 - CheckboxButton (trivial), ButtonGroupInput (mobile bugs), SegmentedControl (CSS work).
 - Density and typography audit (see TODOs below).
-- Toolbar sizing context. Replace the `.xh-toolbar--compact` overrides and the per-component
-  `compact` flags (Picker, IconPicker, IntentInput, SegmentedControl) with the `ComponentSize`
-  model. Toolbar provides a size through context, as `ButtonGroupContext` does for Button, and
-  inputs adopt it. Watch item for this branch: if a phase needs a new compact override or flag,
-  stop and raise it, because this follow-up may need to come first.
+- `size` for the controls outside this branch: IntentInput, SegmentedControl, Slider and the
+  other inputs listed above, as each one is reworked.
 
 ## Resolved decisions
 
@@ -76,6 +76,10 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - Mobile inputs change from a 1px border to an inset box-shadow edge.
 - Real platform needs stay as props or defaults: `autoCapitalize`, `inputMode`, `type=search`,
   the 16px mobile input font, default widths.
+- Size follows the `ComponentSize` model, not `compact` flags. An input's compact size reads
+  input tokens, not Button's compact values. A shipped `compact` flag (Picker, IconPicker) is a
+  breaking change, softened by a deprecation that converts `compact: true` to `size: 'compact'`.
+  No new `compact` flags.
 
 ## Phases
 
@@ -96,8 +100,9 @@ A phase is done when the pass shows only the changes that phase intends.
      replaces the four copies in Picker, IconPicker, DateRangePicker and GroupingChooser. Add
      `--xh-input-hover-bg` and `--xh-input-active-bg`, with today's color-mix values. Pad with
      `--xh-input-padding-x` and `--xh-input-icon-inset`. Win on specificity, not `!important`.
-     Each component keeps its own class only for layout. Make compact the same on all four.
-     Intended changes: triggers take the input hover edge as well as the hover fill. All four
+     Each component keeps its own class only for layout. All four take `size`, which maps to a
+     compact variant of the shared class at today's compact values. Picker and IconPicker
+     deprecate `compact` and convert it to `size: 'compact'`. Intended changes: triggers take the input hover edge as well as the hover fill. All four
      get intent styling: edge, icon color and tinted hover and active fills. Define
      `--xh-input-intent-<name>-box-shadow`, which Picker reads today but nothing defines.
      Verify every state, compact, each intent, light and dark, and a re-tint on Toolbox
@@ -116,16 +121,24 @@ A phase is done when the pass shows only the changes that phase intends.
    field. Disabled differs by platform today: desktop uses a disabled fill and muted text, and
    mobile fades the value and keeps the well and edge. Choose one from the baseline screenshots
    with the owner before this phase.
-7. **Cleanup.** Remove overrides now covered by the system: compact toolbar, grid editors,
-   GridFindField, LoginPanel, control groups, `DateInput.scss`.
-8. **Tests and docs.**
+7. **Input size.** The box takes a size class, with compact and large input tokens set to
+   today's values. All inputs in scope take `size: ComponentSize`. Toolbar provides a size
+   through context, as `ButtonGroupContext` does for Button. A compact toolbar provides
+   `'compact'`, and an explicit `size` prop wins. Expect no change: a compact toolbar must
+   measure as it does in the baseline.
+8. **Cleanup.** Remove overrides now covered by the system: compact toolbar (now replaced by the
+   size context), grid editors, GridFindField, LoginPanel, control groups, `DateInput.scss`.
+9. **Tests and docs.**
    - Point existing specs at the shared components and run them on both platforms
      (`initTestAppAsync({isMobileApp: true})`). Add a spec that the input has no inline padding.
    - Update the input READMEs.
    - Changelog fragments: Styles, Breaking Changes.
    - v92 upgrade notes: app CSS that styles `.xh-input-group__input` (border, background, focus)
      moves to the box; mobile `xh-textarea` becomes `xh-text-area`; mobile inputs use a shadow
-     edge.
+     edge; Picker and IconPicker `compact` becomes `size: 'compact'`; inputs in a compact
+     toolbar size from its context.
+   - Specs: the toolbar size context, an explicit `size` winning over it, and the deprecated
+     `compact` conversion.
 
 ## Work already on the branch (WIP checkpoint a7d22a7ee)
 
