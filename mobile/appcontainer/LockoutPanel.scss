@@ -5,8 +5,12 @@
   color: white;
   text-align: center;
   line-height: 1.6;
+  // Let a long role name wrap, so the panel does not overflow a narrow screen.
+  overflow-wrap: anywhere;
 
   .xh-button {
+    // The shared Button is a block-level flex box sized to its content. Center it like the text.
+    margin-inline: auto;
     background-color: var(--xh-red-muted) !important;
     // The muted fill is close to the panel color, so edge the button in white.
     box-shadow: inset 0 0 0 1px white !important;
