@@ -679,12 +679,12 @@ body {
   --xh-grid-total-row-bg: var(--xh-grid-tree-group-bg);
   --xh-grid-header-bg: var(--xh-grid-bg);
   // One hue per tree level: a category tint, not a theme color.
-  --xh-grid-tree-group-level-0-bg: hsl(205, 80%, 95%);
-  --xh-grid-tree-group-level-1-bg: hsl(125, 80%, 95%);
-  --xh-grid-tree-group-level-2-bg: hsl(55, 80%, 95%);
-  --xh-grid-tree-group-level-3-bg: hsl(30, 80%, 95%);
-  --xh-grid-tree-group-level-4-bg: hsl(250, 50%, 95%);
-  --xh-grid-tree-group-level-5-bg: hsl(330, 50%, 95%);
+  --xh-grid-tree-group-level-0-bg: oklch(0.96 0.017 239);
+  --xh-grid-tree-group-level-1-bg: oklch(0.972 0.033 148);
+  --xh-grid-tree-group-level-2-bg: oklch(0.984 0.025 103);
+  --xh-grid-tree-group-level-3-bg: oklch(0.967 0.017 68);
+  --xh-grid-tree-group-level-4-bg: oklch(0.948 0.017 293);
+  --xh-grid-tree-group-level-5-bg: oklch(0.955 0.016 346);
   --xh-grid-tree-group-level-6-bg: var(--xh-grid-tree-group-level-0-bg);
   --xh-grid-tree-group-level-7-bg: var(--xh-grid-tree-group-level-1-bg);
   --xh-grid-tree-group-level-8-bg: var(--xh-grid-tree-group-level-2-bg);
