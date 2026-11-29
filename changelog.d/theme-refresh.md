@@ -56,6 +56,8 @@
 * The lockout panel now takes the danger intent fill, not the named red.
 * On mobile, `--xh-viewport-bg` now fills only the safe-area padding. The area inside it takes
   `--xh-bg`, so loading and lockout screens follow the theme.
+* Mobile buttons now have a 44px minimum width, so a short label is easy to tap. Compact
+  buttons keep their 32px minimum.
 * A `FormField` label keeps its color when the field is invalid. The required marker, the outline
   and the message show the error. A `FormFieldSet` shows a problem in its header and keeps a
   neutral border.
