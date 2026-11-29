@@ -8,6 +8,8 @@
 //-----------------------------------------------
 // Base slider styles
 //-----------------------------------------------
+// Handle rings and shadows use fixed dark alpha, as standard buttons do, so they read on any
+// surface. Dark handles add a white-alpha ring.
 .xh-slider__body {
   height: 40px;
   min-width: 150px;

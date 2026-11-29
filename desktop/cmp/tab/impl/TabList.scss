@@ -29,6 +29,7 @@
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab[aria-selected='true'] {
     background-color: highlight;
+    // Forced colors: dark text on the system highlight.
     color: #111418;
   }
 }

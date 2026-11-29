@@ -14,6 +14,7 @@
   // white label on the intent fill.
   background-color: var(--xh-popover-bg);
   border-radius: 4px;
+  // Shadow: dark alpha reads on any surface.
   box-shadow:
     inset 0 0 0 1px rgb(17 20 24 / 0.2),
     0 2px 4px rgb(17 20 24 / 0.2),
@@ -41,6 +42,7 @@
     .xh-toast--intent-danger
   )
   a {
+  // A link on an intent fill is white alpha, and turns white on hover.
   color: rgba(255, 255, 255, 0.7);
 }
 .xh-toast:is(
@@ -72,6 +74,7 @@
         color: var(--xh-white) !important;
       }
 
+      // White alpha focus ring, which reads on any intent fill.
       &:focus {
         outline-color: rgba(255, 255, 255, 0.75);
       }

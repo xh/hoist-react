@@ -158,6 +158,7 @@
     background: var(--xh-bg);
     border: var(--xh-border-solid);
     color: var(--xh-text-color);
+    // Shadow: dark alpha reads on any surface.
     box-shadow: 0 0 10px rgb(17 20 24 / 0.3);
   }
 

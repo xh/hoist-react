@@ -82,7 +82,8 @@
 }
 
 // Checked and indeterminate checkboxes, switches and radios take the primary fill, with its darker
-// shades on hover and press. The white check or knob reads on it in both themes.
+// shades on hover and press. The white check or knob reads on it in both themes. The edge ring
+// uses fixed alpha: dark in light, white in dark.
 .xh-control input:checked ~ .xh-control__indicator {
   background-color: var(--xh-intent-primary);
   box-shadow: inset 0 0 0 1px rgb(17 20 24 / 0.2);
@@ -347,6 +348,8 @@
   border-radius: 4px;
 }
 
+// The mask paths draw the check and dash shapes. Only their alpha is used, so their fill color does
+// not matter.
 .xh-control.xh-control--checkbox input:checked ~ .xh-control__indicator::before {
   background-color: var(--xh-white);
   -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e");
@@ -375,6 +378,7 @@
   opacity: 0.5;
 }
 
+// Forced colors: a dark check and dash on the system highlight fill.
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-control.xh-control--checkbox input:checked:not(:disabled) ~ .xh-control__indicator::before {
     background-color: #111418;
@@ -549,6 +553,7 @@
 .xh-control.xh-control--switch .xh-control__indicator::before {
   background: var(--xh-white);
   border-radius: 50%;
+  // Shadow: dark alpha reads on any surface.
   box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
   height: calc(1em - 4px);
   left: 2px;
@@ -783,6 +788,7 @@
   background: var(--xh-base-surface-bg);
   border: none;
   border-radius: 4px;
+  // The inset top shade uses fixed alpha: dark in light, white in dark.
   box-shadow:
     inset 0 0 0 0 transparent,
     0 0 0 0 transparent,

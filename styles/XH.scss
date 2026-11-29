@@ -136,7 +136,7 @@ body.xh-app {
   .xh-neg-val { color: var(--xh-neg-val-color); }
   .xh-neutral-val { color: var(--xh-neutral-val-color); }
 
-  // File Icons
+  // File Icons - the brand color of each file type, kept fixed so the type is recognized.
   .xh-file-icon-excel { color: #0e7b41; }
   .xh-file-icon-mail { color: #1077d4; }
   .xh-file-icon-pdf { color: #b31c21; }

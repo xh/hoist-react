@@ -8,6 +8,8 @@
 //-----------------------------------------------
 // Base segmented control styles
 //-----------------------------------------------
+// Option rings and shadows mix in fixed dark alpha, as standard buttons do, so they read on any
+// surface.
 .xh-segmented-control__option {
   flex-direction: row;
   display: inline-flex;

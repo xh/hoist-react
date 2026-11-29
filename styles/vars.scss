@@ -53,6 +53,7 @@ body {
   --xh-gray: var(--xh-neutral-7);
   --xh-gray-dark: var(--xh-neutral-10);
   --xh-gray-light: var(--xh-neutral-2);
+  // A label on a fill is white in both themes - see Contrast Rules in theming.md.
   --xh-white: hsl(0, 0%, 100%);
 
   &:where(.xh-dark) {
@@ -229,6 +230,7 @@ body {
   //---------
   --xh-appbar-bg: var(--xh-bg-alt);
   --xh-appbar-border-color: transparent;
+  // Shadow: dark alpha reads on any surface.
   --xh-appbar-box-shadow: #{0 0 0 1px rgb(17 20 24 / 0.1), 0 1px 1px rgb(17 20 24 / 0.2)};
   --xh-appbar-text-color: var(--xh-text-color);
   --xh-appbar-height: 42px;
@@ -254,7 +256,7 @@ body {
   --xh-backdrop-bg: oklch(from var(--xh-neutral-7) l c h / 0.6);
 
   &:where(.xh-dark) {
-    // Dark mode applies higher opacity only.
+    // Black scrim: dims content without a tint.
     --xh-backdrop-bg: rgb(0, 0, 0, 0.6);
   }
 
@@ -266,7 +268,8 @@ body {
   --xh-bg: var(--xh-neutral-0);
   // Alt surface for chrome and canvas: toolbars, the app bar and sidebars.
   --xh-bg-alt: var(--xh-neutral-2);
-  // Background highlight color for selections, hovers, and emphasis.
+  // Background highlight color for selections, hovers, and emphasis. Like the other selection
+  // blues, it is a fixed hue near 245 that the neutral seeds do not change.
   --xh-bg-highlight: oklch(0.92 0.042 245);
   // Alternate background highlight color for secondary emphasis, such as a search match. Derives
   // from the named yellow. Body text on it meets 4.5:1 in both themes (9.3:1 light, 5.6:1 dark).
@@ -343,6 +346,7 @@ body {
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
   --xh-button-active-text-color: var(--xh-button-text-color);
+  // Shadow: dark alpha reads on any surface.
   --xh-button-active-box-shadow: #{inset 0 0 0 1px rgb(17 20 24 / 0.2), inset 0 1px 2px rgb(17 20 24 / 0.2)};
 
   &:where(.xh-dark) {
@@ -476,7 +480,8 @@ body {
   //------------------------
   --xh-chart-font-family: var(--xh-font-family);
 
-  // Series colors, assigned to chart series in order.
+  // Series colors, assigned to chart series in order. A fixed categorical palette for each theme.
+  // Colors 9 and 10 repeat 1 and 2.
   --xh-chart-color-1: #257de0;
   --xh-chart-color-2: #f47230;
   --xh-chart-color-3: #00b894;
@@ -655,6 +660,7 @@ body {
   //------------------------
   // Grids
   //------------------------
+  // Row hover and tree group fills are selection blues: fixed hues that the seeds do not change.
   --xh-grid-row-hover-bg: oklch(0.943 0.015 240);
   --xh-grid-odd-row-bg: oklch(0.97 calc(0.003 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-bg: var(--xh-bg);
@@ -672,6 +678,7 @@ body {
   --xh-grid-tree-group-border-color: var(--xh-grid-row-selected-bg);
   --xh-grid-total-row-bg: var(--xh-grid-tree-group-bg);
   --xh-grid-header-bg: var(--xh-grid-bg);
+  // One hue per tree level: a category tint, not a theme color.
   --xh-grid-tree-group-level-0-bg: hsl(205, 80%, 95%);
   --xh-grid-tree-group-level-1-bg: hsl(125, 80%, 95%);
   --xh-grid-tree-group-level-2-bg: hsl(55, 80%, 95%);
@@ -747,6 +754,7 @@ body {
     --xh-grid-group-border-color: var(--xh-neutral-6);
     --xh-grid-tree-group-bg: oklch(calc(0.23 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-total-row-bg: var(--xh-grid-tree-group-bg);
+    // One hue per tree level, as in light.
     --xh-grid-tree-group-level-0-bg: oklch(calc(0.25 + var(--xh-neutral-depth)) 0.04 235);
     --xh-grid-tree-group-level-1-bg: oklch(calc(0.25 + var(--xh-neutral-depth)) 0.04 275);
     --xh-grid-tree-group-level-2-bg: oklch(calc(0.25 + var(--xh-neutral-depth)) 0.04 320);
@@ -893,6 +901,7 @@ body {
   // PDF Viewer
   //------------------------
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
+  // Shadow: dark alpha reads on any surface.
   --xh-pdf-viewer-page-shadow: 0 1px 4px rgb(17 20 24 / 0.25);
   --xh-pdf-viewer-page-gap: 10px;
   --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
@@ -933,6 +942,7 @@ body {
   --xh-panel-title-text-color: var(--xh-title-text-color);
   // Intent headers (`Panel.headerIntent`) - text color, and minimal and outlined button fills.
   --xh-panel-title-intent-text-color: var(--xh-white);
+  // White washes, which read on any intent fill.
   --xh-panel-title-intent-button-hover-bg: rgba(255, 255, 255, 0.15);
   --xh-panel-title-intent-button-active-bg: rgba(255, 255, 255, 0.25);
 
@@ -976,10 +986,12 @@ body {
   --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 20%);
   --xh-popover-border-radius: var(--xh-popup-border-radius);
   --xh-popover-border-width: var(--xh-popup-border-width);
-  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it.
+  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it. Dark alpha
+  // reads on any surface.
   --xh-popover-box-shadow: #{0 2px 4px rgb(17 20 24 / 0.08), 0 8px 24px rgb(17 20 24 / 0.16)};
 
   &:where(.xh-dark) {
+    // Black scrim: dims content without a tint.
     --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
     --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 45%);
     // A dark halo around the lighter border keeps it legible over light content beneath.
@@ -1271,11 +1283,12 @@ body {
   }
 
   //------------------------
-  // Tooltips - follow the app theme, rather than the inverted light/dark colors of the base styles.
+  // Tooltips - follow the app theme.
   //------------------------
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);
   --xh-tooltip-border-radius: var(--xh-border-radius);
+  // Shadow: dark alpha reads on any surface.
   --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.15))};
   --xh-tooltip-font-size: calc(var(--xh-font-size) * 0.9);
   --xh-tooltip-max-width: 400px;

@@ -25,6 +25,7 @@
   --_shadow-active: var(--_shadow);
 }
 
+// Standard button ring and shadow darken with fixed dark alpha, which reads on any surface.
 .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418);

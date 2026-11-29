@@ -20,6 +20,7 @@
   flex-direction: column;
   width: 64px;
   height: 36px;
+  // Black alpha hairline, which reads on either preview fill.
   border: 1px solid rgba(0, 0, 0, 0.18);
   border-radius: 5px;
   overflow: hidden;
@@ -32,6 +33,7 @@
     padding: 0 4px;
   }
 
+  // Window controls in the preview chrome, in their usual red, yellow and green.
   &__dot {
     width: 3px;
     height: 3px;
