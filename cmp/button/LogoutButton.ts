@@ -6,9 +6,8 @@
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import '@xh/hoist/mobile/register';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export type LogoutButtonProps = ButtonProps;
 
@@ -22,8 +21,15 @@ export const [LogoutButton, logoutButton] = hoistCmp.withFactory<LogoutButtonPro
     displayName: 'LogoutButton',
     model: false,
 
-    render({icon = Icon.logout(), onClick = () => XH.logoutAsync(), ...props}) {
+    render(props, ref) {
         if (!XH.appSpec.enableLogout) return null;
-        return button({icon, onClick, ...props});
+        return button({
+            ref,
+            icon: Icon.logout(),
+            tooltip: props.title ? null : 'Logout',
+            intent: 'danger',
+            onClick: () => XH.logoutAsync(),
+            ...props
+        });
     }
 });

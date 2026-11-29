@@ -7,7 +7,7 @@
 import {hframe} from '@xh/hoist/cmp/layout';
 import {portalContainerProvider} from '@xh/hoist/cmp/popover/impl/PortalContainerProvider';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {InspectorModel} from '@xh/hoist/inspector/InspectorModel';

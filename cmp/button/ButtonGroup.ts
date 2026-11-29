@@ -5,20 +5,24 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {
+    ComponentSize,
     DomAttrsProps,
     HoistModel,
     HoistProps,
+    Intent,
     LayoutProps,
     StyleProps,
     TestSupportProps
 } from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
+import {omitBy, isNil} from 'lodash';
 import type {HTMLAttributes} from 'react';
-import {createElement} from 'react';
+import {createElement, useMemo} from 'react';
+import './Button.scss';
+import {ButtonGroupContext} from './impl/ButtonGroupContext';
 
 export interface ButtonGroupProps<M extends HoistModel = null>
     extends
@@ -31,11 +35,17 @@ export interface ButtonGroupProps<M extends HoistModel = null>
     /** True to have all buttons fill available width equally. */
     fill?: boolean;
 
-    /** True to render each button with minimal surrounding chrome (default false). */
+    /** Intent for each button in the group, in place of its own. */
+    intent?: Intent;
+
+    /** True to render each button with minimal surrounding chrome. */
     minimal?: boolean;
 
-    /** True to render each button with an outline (default false). */
+    /** True to render each button with an outline. */
     outlined?: boolean;
+
+    /** Size of each button in the group. */
+    size?: ComponentSize;
 
     /** True to render in a vertical orientation. */
     vertical?: boolean;
@@ -44,6 +54,10 @@ export interface ButtonGroupProps<M extends HoistModel = null>
 /**
  * Joins adjacent buttons into a single control, with LayoutSupport. Relays any other native `<div>`
  * attributes and event handlers to the underlying element.
+ *
+ * The group's `intent`, `minimal`, `outlined` and `size`, when set, apply to each Button within
+ * it, in place of the Button's own. That includes Buttons rendered by wrappers such as
+ * RefreshButton, but not those in a menu or popover opened from the group.
  */
 export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>({
     displayName: 'ButtonGroup',
@@ -53,16 +67,32 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
     render(props, ref) {
         const [
             layoutProps,
-            {className, fill, minimal, outlined, vertical, style, testId, domAttrs, ...rest}
+            {
+                children,
+                className,
+                fill,
+                intent,
+                minimal,
+                outlined,
+                size,
+                vertical,
+                style,
+                testId,
+                domAttrs,
+                ...rest
+            }
         ] = splitLayoutProps(props);
 
+        const groupButtonProps = useMemo(
+            () => omitBy({intent, minimal, outlined, size}, isNil),
+            [intent, minimal, outlined, size]
+        );
+
         return createElement('div', {
+            role: 'group',
             [TEST_ID]: testId,
             ...domAttrs,
-            style: {
-                ...style,
-                ...layoutProps
-            },
+            style: {...style, ...layoutProps},
             ref,
             ...rest,
             className: classNames(
@@ -72,7 +102,13 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
                     'xh-button-group--outlined': outlined,
                     'xh-button-group--vertical': vertical
                 },
+                size && size !== 'standard' ? `xh-button-group--${size}` : null,
                 className
+            ),
+            children: createElement(
+                ButtonGroupContext.Provider,
+                {value: groupButtonProps},
+                children
             )
         });
     }

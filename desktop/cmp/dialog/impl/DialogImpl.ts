@@ -14,7 +14,7 @@ import {
     useFloatingParentNodeId
 } from '@floating-ui/react';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {usePortalContainer} from '@xh/hoist/utils/react';

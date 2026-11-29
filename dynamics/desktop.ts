@@ -33,10 +33,10 @@ export let useContextMenu = null;
 export let errorMessageImpl = null;
 export let maskImpl = null;
 export let DynamicTabSwitcherModel = null;
-export let cardHeaderImpl = null;
 export let statCardInfoImpl = null;
 export let pdfViewerToolbarImpl = null;
 export let sparklineTooltipImpl = null;
+export let menuImpl = null;
 /**
  * Provide implementations of functions and classes exported in this file.
  *
@@ -61,8 +61,8 @@ export function installDesktopImpls(impls) {
     errorMessageImpl = impls.errorMessageImpl;
     maskImpl = impls.maskImpl;
     DynamicTabSwitcherModel = impls.DynamicTabSwitcherModel;
-    cardHeaderImpl = impls.cardHeaderImpl;
     statCardInfoImpl = impls.statCardInfoImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
     sparklineTooltipImpl = impls.sparklineTooltipImpl;
+    menuImpl = impls.menuImpl;
 }

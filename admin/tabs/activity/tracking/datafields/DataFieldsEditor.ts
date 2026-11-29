@@ -11,7 +11,7 @@ import {br, filler, hbox, hspacer, placeholder, span, vspacer} from '@xh/hoist/c
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {FieldType} from '@xh/hoist/data';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {checkbox, select, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';

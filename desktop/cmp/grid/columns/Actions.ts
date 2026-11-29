@@ -6,7 +6,7 @@
  */
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import {RecordAction} from '@xh/hoist/data';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {getTestId, throwIf} from '@xh/hoist/utils/js';
 import classNames from 'classnames';

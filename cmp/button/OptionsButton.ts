@@ -6,22 +6,27 @@
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import '@xh/hoist/mobile/register';
+import type {ButtonProps} from './Button';
+import {button} from './Button';
 
 export type OptionsButtonProps = ButtonProps;
 
 /**
  * Convenience Button preconfigured for use as a trigger for opening the XH options dialog.
  *
- * Can be provided an onClick handler, otherwise will use default action provided by framework.
+ * Can be provided an onClick handler, otherwise will call default framework handler.
  */
 export const [OptionsButton, optionsButton] = hoistCmp.withFactory<OptionsButtonProps>({
     displayName: 'OptionsButton',
     model: false,
 
-    render({icon = Icon.gear(), onClick = () => XH.showOptionsDialog(), ...props}) {
-        return button({icon, onClick, ...props});
+    render(props, ref) {
+        return button({
+            ref,
+            icon: Icon.gear(),
+            tooltip: props.title ? null : 'Options',
+            onClick: () => XH.showOptionsDialog(),
+            ...props
+        });
     }
 });

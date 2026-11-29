@@ -12,7 +12,7 @@ import {filler, fragment, hframe, placeholder, vframe} from '@xh/hoist/cmp/layou
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {hoistCmp, useContextModel, uses} from '@xh/hoist/core';
-import {button, refreshButton} from '@xh/hoist/desktop/cmp/button';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

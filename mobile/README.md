@@ -25,10 +25,10 @@ the cross-platform package.
     ├── Input components (Select, DateInput, NumberInput, etc.)
     ├── Navigator (page-based navigation with pull-to-refresh)
     ├── Panel, DialogPanel, Header/AppBar, Toolbar
-    ├── Button (+ grid sub-buttons: ColChooser, ColAutosize, ExpandCollapse)
-    ├── Dialog, Popover, MenuButton
+    ├── Buttons (mobile-only: NavigatorBack, ColChooser, ExpandCollapse, ExpandToLevel, ZoneMapper)
+    ├── Dialog
     ├── Grid/Tab implementations, PinPad
-    ├── Card, Mask, Error display
+    ├── Mask, Error display
     └── Form, Grouping, Store filter, ZoneGrid mapper
 ```
 
@@ -42,6 +42,7 @@ Mobile components extend cross-platform models and components:
 | TabContainerModel | TabContainer with swipeable tabs |
 | FormModel, FieldModel | FormField with mobile inputs |
 | Store, StoreFilterField | SearchInput for filtering |
+| Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons | Shared as-is - see [`/cmp/button/`](../cmp/button/README.md) |
 
 **Example:** Grid uses `GridModel` from `/cmp/grid/` but renders with mobile-appropriate
 selection behavior (disabled by default) and touch-optimized scrolling.
@@ -201,6 +202,7 @@ useful for detail views or modal editing workflows.
 Page/panel header with title and action buttons:
 
 ```typescript
+import {menuButton} from '@xh/hoist/cmp/button';
 import {appBar} from '@xh/hoist/mobile/cmp/header';
 
 appBar({
@@ -215,10 +217,12 @@ via `hideBackButton`, `hideRefreshButton`, and `hideAppMenuButton` props.
 
 ### Button (`/cmp/button/`)
 
-Mobile buttons with touch-optimized hit areas:
+`Button`, `MenuButton`, `SplitButton`, `RefreshButton` and the other buttons used on both
+platforms live in [`/cmp/button/`](../cmp/button/README.md). This package holds the mobile-only
+buttons, such as `NavigatorBackButton` and the mobile grid buttons.
 
 ```typescript
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 button({text: 'Save', onClick: save})
 button({icon: Icon.menu(), minimal: true})
@@ -275,12 +279,13 @@ dialog({
 })
 ```
 
-### MenuButton (`/cmp/menu/`)
+### MenuButton
 
-Button that opens a mobile action menu/popover:
+`MenuButton` is shared with desktop, in [`/cmp/button/`](../cmp/button/README.md). On mobile, it
+opens its menu in a popover over a backdrop:
 
 ```typescript
-import {menuButton} from '@xh/hoist/mobile/cmp/menu';
+import {menuButton} from '@xh/hoist/cmp/button';
 
 menuButton({
     icon: Icon.ellipsisV(),
@@ -313,9 +318,8 @@ popover({
 | Sub-package | Description |
 |-------------|-------------|
 | `/appOption/` | App-wide configuration options (theme, sizing mode, auto-refresh) |
-| `/button/grid/` | Grid action buttons: `colAutosizeButton`, `colChooserButton`, `expandCollapseButton`, `expandCycleButton`, `expandToLevelButton` |
+| `/button/grid/` | Mobile grid buttons: `colChooserButton`, `expandCollapseButton`, `expandToLevelButton`. `colAutosizeButton` and `expandCycleButton` are shared, in `/cmp/button/` |
 | `/button/zoneGrid/` | `zoneMapperButton` for ZoneGrid column configuration |
-| `/card/` | Card header implementation |
 | `/error/` | Error message display |
 | `/form/` | FormField wrapper for mobile inputs |
 | `/grid/` | Mobile grid with column chooser |
