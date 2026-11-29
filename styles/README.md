@@ -275,15 +275,14 @@ the `.xh-dark &` selector pattern:
 ### Mobile Variants
 
 Several variables also have `&:where(.xh-mobile)` overrides with platform-specific defaults, for
-example larger font sizes, taller toolbars, and different AppBar colors. These combine with the
-dark theme:
+example larger font sizes and taller toolbars. These combine with the dark theme:
 
 ```scss
 &:where(.xh-mobile) {
     --xh-font-size: 16px;
 
     &:where(.xh-dark) {
-        --xh-appbar-bg: #{mc('blue-grey', '700')};
+        --xh-popover-box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7);
     }
 }
 ```
@@ -426,8 +425,8 @@ Hoist uses a limited subset of SCSS features on purpose:
 |---------|-------|---------|
 | **Nesting** | Extensively - for BEM selectors and scoping | `&__header { ... }` |
 | **`&` parent selector** | Core to BEM pattern | `&--collapsed`, `&__content` |
-| **`@use` / `@import`** | Module imports | `@use 'vars';`, `@use 'sass:color';` |
-| **Functions** | Color manipulation in `vars.scss` | `mc()`, `mc-muted()`, `mc-trans()` |
+| **`@use` / `@import`** | Module imports | `@use 'vars';`, `@use 'sass:math';` |
+| **Functions** | Rare, for string helpers | `inline-svg()` in `helpers.scss` |
 | **`@mixin` / `@include`** | Sparingly, for reusable patterns | Grid border mixins |
 | **`@for` loops** | Rare, for generating depth-based styles | Tree grid row-level backgrounds |
 | **`calc()`** | Frequently, with CSS vars | `calc(var(--xh-spacing) * 2)` |

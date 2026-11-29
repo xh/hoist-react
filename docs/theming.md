@@ -71,9 +71,9 @@ Two surface vars cover almost every background:
 | `--xh-bg`     | step 0 | step 1 | Content: panels, grids, cards, inputs, menus, dialogs        |
 | `--xh-bg-alt` | step 2 | step 3 | Chrome and canvas: toolbars, the app bar, the area around content |
 
-Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`. On desktop,
-`--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it matches a
-toolbar beside it.
+Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`. On desktop and
+mobile, `--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it
+matches a toolbar beside it.
 
 Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
@@ -204,14 +204,12 @@ set them itself if they should match.
   `--xh-grid-tree-group-bg` use fixed OKLCH hues near 245.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
-- **Named colors** - `--xh-blue`, `--xh-red`, `--xh-gray` and the other core colors come from the
-  Material palette, as do the matching utility classes. `vars.scss` reads that palette at compile
-  time through the `mc()` SCSS helpers. Component SCSS never calls them. `--xh-text-color-accent`
-  reads `--xh-orange`.
-- **Mobile chrome** - the mobile app bar, buttons and panel titles, and the dark mobile toolbar,
-  use fixed Material blue-grey colors.
-- **Single vars** - a few others are fixed, such as `--xh-bg-highlight-alt`,
-  `--xh-grid-cell-changed-bg`, the PDF viewer highlights and the dark slider track.
+- **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
+  Each base color has lightness 0.54 in light and 0.62 in dark, at chroma 0.16. Yellow sits at
+  0.8. The `-muted`, `-light` and `-dark` variants derive from the base, and so do
+  `--xh-text-color-accent`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. The named
+  grays, such as `--xh-gray`, are not in this list: they read ramp steps.
+- **Single vars** - a few others are fixed, such as `--xh-bg-highlight-alt`.
 - **Desktop controls** - `desktop/styles/Inputs.scss`, `desktop/styles/Popover.scss`,
   `desktop/cmp/menu/Menu.scss` and `desktop/cmp/input/Slider.scss` still hold fixed colors in
   places.

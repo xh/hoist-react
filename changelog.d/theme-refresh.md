@@ -4,6 +4,9 @@
   Each intent is now one fill color in `--xh-intent-<name>`, and Hoist derives its other shades
   from that fill. An app that set the removed variables sets the fill for each theme - see Step 5
   of the upgrade notes.
+* Removed the `mc()`, `mc-muted()` and `mc-trans()` SCSS functions and the `sass-material-colors`
+  dependency. An app whose SCSS calls them replaces each call with a color or a Hoist theme var, or
+  adds the package itself - see Step 6 of the upgrade notes.
 
 ### 🎁 New Features
 
@@ -33,6 +36,12 @@
 * Desktop buttons, segmented controls, sliders, popovers and inputs now take their text, disabled
   text and outline colors from the theme. Before, they used fixed grays kept from Blueprint.
 * Toasts with an intent now take the Hoist intent colors, not fixed colors.
+* Rebuilt the named colors, such as `--xh-blue`, `--xh-red` and `--xh-orange`, as one palette with
+  one lightness per theme, so they match each other and the intents. Their `-muted`, `-light` and
+  `-dark` variants derive from the base color. The named grays, such as `--xh-gray`, now read the
+  neutral ramp. `--xh-text-color-accent` now meets 4.5:1 contrast in both themes.
+* Mobile app bars, toolbars, panel titles, buttons and tab labels now use the same theme colors as
+  desktop, in place of fixed blue-grey colors.
 * A `FormField` label keeps its color when the field is invalid. The required marker, the outline
   and the message show the error. A `FormFieldSet` shows a problem in its header and keeps a
   neutral border.
@@ -40,3 +49,7 @@
 * Text inputs, text areas and selects show a stronger outline on hover.
 * The focus ring is now a solid 2px ring in one blue that meets 3:1 contrast in both themes.
 * The `colors` tree style now fills expanded parent rows only, as the `highlights` style does.
+
+### 📚 Libraries
+
+* sass-material-colors `removed`
