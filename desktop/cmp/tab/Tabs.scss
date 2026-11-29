@@ -51,9 +51,11 @@
     }
   }
 
-  // Active/hover color override
+  // Active/hover color override, on the tab so its icon matches the label.
   .xh-tab-list__tab[aria-selected='true'],
   .xh-tab-list__tab:not([aria-disabled='true']):hover {
+    color: var(--xh-tab-active-text-color);
+
     .xh-tab-switcher__tab {
       color: var(--xh-tab-active-text-color);
     }

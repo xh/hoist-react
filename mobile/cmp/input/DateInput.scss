@@ -19,7 +19,7 @@
     text-overflow: ellipsis;
 
     &--disabled {
-      color: var(--xh-text-color-muted);
+      opacity: 0.5;
     }
   }
 
