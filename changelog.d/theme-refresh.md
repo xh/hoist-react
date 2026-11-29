@@ -7,8 +7,8 @@
 * Removed the `--xh-input-disabled-checkmark-svg` CSS variable. A disabled checked checkbox now
   shows the faded primary fill, like a switch or radio.
 * Removed the `mc()`, `mc-muted()` and `mc-trans()` SCSS functions and the `sass-material-colors`
-  dependency. An app whose SCSS calls them replaces each call with a color or a Hoist theme var, or
-  adds the package itself - see Step 6 of the upgrade notes.
+  dependency. An app whose SCSS calls them should replace each call with a Hoist theme var - see
+  Step 6 of the upgrade notes.
 
 ### 🎁 New Features
 

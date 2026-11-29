@@ -387,11 +387,14 @@ Skip this step if your app SCSS calls none of `mc()`, `mc-muted()` or `mc-trans(
 import `sass-material-colors`.
 
 Hoist no longer defines these functions or depends on `sass-material-colors`, so a call or an
-import that relied on Hoist fails to compile. Fix each one in either of two ways:
+import that relied on Hoist fails to compile.
 
-- Replace the call with a color, or with a Hoist theme var such as `var(--xh-blue)` or
-  `var(--xh-neutral-7)`.
-- Add `sass-material-colors` to your app's own dependencies and define the functions you use.
+Replace each call with a Hoist theme var, such as `var(--xh-blue)` or `var(--xh-text-color-muted)`.
+Use a fixed color only where no theme var fits. This is the strongly preferred fix: theme vars
+follow the light and dark themes and any re-tint, and Material colors do not.
+
+As a last resort, add `sass-material-colors` to your app's own dependencies and define the functions
+you use. Treat this as a stopgap. Those colors will not match the Hoist themes.
 
 ### 7. Check the UI
 
