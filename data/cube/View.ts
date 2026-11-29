@@ -694,7 +694,7 @@ export class View
             dimName = dim.name,
             groups = groupBy(records, it => it.data[dimName]);
 
-        // Bucket rows share the level of the aggregate row above them - see `_appliedDimNames`.
+        // Bucket rows share the level of the aggregate row above them - see `buildIndices`.
         // Note this object is mutated as we move across groups - rows must clone to retain it.
         const groupDepth = depth + 1,
             groupDimensions = {...appliedDimensions};

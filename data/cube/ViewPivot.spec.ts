@@ -5,7 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {Cube, type QueryConfig, type View, type ViewRowData} from '@xh/hoist/data';
+import {
+    type AggregationContext,
+    Aggregator,
+    Cube,
+    type QueryConfig,
+    type View,
+    type ViewRow,
+    type ViewRowData
+} from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {pick, sortBy, sumBy} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
@@ -278,6 +286,45 @@ describe('View', () => {
             ).toThrow('cannot be both a grouping and a pivot dimension');
         });
     });
+
+    describe('aggregation context', () => {
+        it('gives an aggregator the dimensions and pivot path of each row and cell', () => {
+            const {view} = createKeyView({
+                pivot: {dimensions: ['sector', 'book'], measures: ['key']}
+            });
+
+            expect(pick(rowAt(view, 'US'), 'key', 'Tech>>key', 'Tech>>A>>key')).toEqual({
+                key: 'region=US @ -',
+                'Tech>>key': 'region=US,sector=Tech @ Tech',
+                'Tech>>A>>key': 'book=A,region=US,sector=Tech @ Tech>>A'
+            });
+            expect(pick(rowAt(view), 'key', 'Energy>>key')).toEqual({
+                key: ' @ -',
+                'Energy>>key': 'sector=Energy @ Energy'
+            });
+        });
+
+        it('gives the same context to an update applied in place', async () => {
+            const {aggregator, cube, view} = createKeyView({
+                pivot: {dimensions: ['sector'], measures: ['key']}
+            });
+
+            aggregator.calls = 0;
+            await cube.updateDataAsync([trade(1, 'US', 'Tech', 'A', 11)]);
+
+            expect(view.diagnostics.update.last.type).toBe('dataOnly');
+            expect(aggregator.calls).toBeGreaterThan(0);
+            expect(rowAt(view, 'US')['Tech>>key']).toBe('region=US,sector=Tech @ Tech');
+        });
+
+        it('rejects reads outside a call to aggregate or replace', () => {
+            const {aggregator} = createKeyView();
+            expect(() => aggregator.lastContext.getAppliedDimensions()).toThrow(
+                'available only within a call to aggregate() or replace()'
+            );
+            expect(() => aggregator.lastContext.pivotPath).toThrow('available only within');
+        });
+    });
 });
 
 //------------------
@@ -316,6 +363,53 @@ function createCube(data: PlainObject[]): Cube {
             data
         })
     );
+}
+
+/**
+ * Publishes the applied dimensions and pivot path its context reports, as a key an app might use
+ * to look up a value aggregated on the server. Reads `qty` so a tick re-aggregates it in place.
+ */
+class DimensionKeyAggregator extends Aggregator {
+    calls = 0;
+    lastContext: AggregationContext;
+
+    override get dependsOn() {
+        return ['qty'];
+    }
+
+    override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
+        this.calls++;
+        this.lastContext = context;
+        const dims = context.getAppliedDimensions(),
+            dimsKey = sortBy(Object.keys(dims))
+                .map(name => `${name}=${dims[name]}`)
+                .join(',');
+        return `${dimsKey} @ ${context.pivotPath?.key ?? '-'}`;
+    }
+}
+
+/** A connected View over TRADES grouped by region, with a `key` field per DimensionKeyAggregator. */
+function createKeyView(overrides: Partial<QueryConfig> = {}) {
+    const aggregator = new DimensionKeyAggregator(),
+        cube = autoDestroy(
+            new Cube({
+                fields: [
+                    {name: 'region', isDimension: true},
+                    {name: 'sector', isDimension: true},
+                    {name: 'book', isDimension: true},
+                    {name: 'qty', type: 'int'},
+                    {name: 'key', aggregator}
+                ],
+                data: TRADES
+            })
+        ),
+        view = autoDestroy(
+            cube.createView({
+                query: {dimensions: ['region'], includeRoot: true, ...overrides},
+                connect: true
+            })
+        );
+    return {aggregator, cube, view};
 }
 
 function pivotView(cube: Cube, overrides: Partial<QueryConfig> = {}): View {
