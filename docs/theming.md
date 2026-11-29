@@ -67,7 +67,8 @@ The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-colo
 
 **Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with
 the standard button grays, write an `oklch()` that reads `--xh-neutral-hue` and
-`--xh-neutral-tint`, so the color still follows the seeds. Never write a fixed gray. Only
+`--xh-neutral-tint`, so the color still follows the seeds. Never write a fixed gray, except in
+the cases that [Literal Colors in Hoist Styles](#literal-colors-in-hoist-styles) lists. Only
 `vars.scss` and `desktop/styles/Base.scss` read steps directly. Component SCSS reads a component
 var, such as `--xh-grid-border-color`, that `vars.scss` maps to a step.
 
@@ -213,19 +214,41 @@ set them itself if they should match.
 - **Selection blue** - `--xh-bg-highlight`, `--xh-grid-row-hover-bg` and
   `--xh-grid-tree-group-bg` use fixed OKLCH hues near 245.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
+  Colors 9 and 10 repeat 1 and 2.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
 - **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
   Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. The two
-  bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and `-dark` variants derive from the
-  base, and so do `--xh-text-color-accent`, `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg`
-  and the PDF viewer highlights. A label on a base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark. Text
-  in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
+  bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and
+  `-dark` variants derive from the base, and so do `--xh-text-color-accent`,
+  `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. A label on a
+  base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark.
+  Text in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
   lightness of the intent text colors. Icons and graphics read the base. The named grays, such as
   `--xh-gray`, are not in this list: they read ramp steps.
-- **Desktop controls** - `desktop/styles/Inputs.scss`, `desktop/styles/Popover.scss`,
-  `desktop/cmp/menu/Menu.scss` and `desktop/cmp/input/Slider.scss` still hold fixed colors in
-  places. Checked switches, checkboxes and radios are not among them: they take the primary
-  intent fill on desktop and mobile.
+- **TreeMap heat scale** - the red to green color axis of a `TreeMap` is fixed, one scale per
+  theme. Highcharts blends between its stops, so they are literal colors.
+- **File-type icons** - the `.xh-file-icon-*` classes take the brand color of each file type, so
+  a user can recognize the type.
+- **Test version bar** - the version bar of a test environment is a fixed teal, so it reads the
+  same in every app. The other environments use named colors.
+- **Mobile safe areas** - `--xh-viewport-bg` is black in both themes, so the areas of a phone
+  screen that an app cannot reach read as off.
+
+### Literal Colors in Hoist Styles
+
+A Hoist stylesheet writes a literal color only in the cases below. Each one has a comment that
+gives its reason. These are the only exceptions to the rule against a fixed gray.
+
+- **Shadows** - dark alpha in one tone, `rgb(17 20 24 / <alpha>)`, reads on any surface.
+- **Scrims** - the dark theme backdrops are black alpha, which dims content without a tint.
+- **Edges on a fill** - rings, hairlines and inset shading use fixed alpha: dark in light and
+  white in dark. They read on any fill below them.
+- **White on a fill** - a label, check or knob on an intent or named color fill reads
+  `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill stay literal,
+  because they read on any intent color.
+- **Forced colors** - rules for high-contrast mode draw dark text and glyphs on the system
+  highlight.
+- **Mask shapes** - the fill of an SVG mask path is a placeholder. A mask uses only its alpha.
 
 The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
 in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.
