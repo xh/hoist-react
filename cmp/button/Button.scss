@@ -443,29 +443,32 @@
 }
 
 // Mobile groups fill their row, round the outer corners of every button, and space their buttons
-// apart rather than join their edges.
+// apart rather than join their edges. A split button reads as one control, so its halves stay
+// joined. A mobile popover puts an outer element around its target wrapper.
 .xh-mobile .xh-button-group {
   display: flex;
 
   > .xh-button,
-  > .xh-popover__target-wrapper > .xh-button {
+  > .xh-popover > .xh-popover__target-wrapper > .xh-button {
     flex-shrink: 1;
     border-radius: var(--xh-button-border-radius);
   }
 
   &:not(.xh-button-group--vertical) {
     > .xh-button:not(:first-child),
-    > :not(:first-child) > .xh-button {
+    > :not(:first-child) > .xh-button,
+    > :not(:first-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
 
     > .xh-button:not(:last-child),
-    > :not(:last-child) > .xh-button {
+    > :not(:last-child) > .xh-button,
+    > :not(:last-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
 
-      &:not(.xh-button--outlined) {
+      &:not(.xh-button--outlined, .xh-split-button__button) {
         margin-right: 1px;
       }
     }
@@ -473,13 +476,15 @@
 
   &.xh-button-group--vertical {
     > .xh-button:not(:first-child),
-    > :not(:first-child) > .xh-button {
+    > :not(:first-child) > .xh-button,
+    > :not(:first-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
 
     > .xh-button:not(:last-child),
-    > :not(:last-child) > .xh-button {
+    > :not(:last-child) > .xh-button,
+    > :not(:last-child) > .xh-popover__target-wrapper > .xh-button {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
 
