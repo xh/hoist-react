@@ -15,11 +15,11 @@ body {
   // Core Colors
   //------------------------
   // A small named palette for identity colors, such as status icons and environment bars. Each base
-  // color has OKLCH lightness 0.54 and chroma 0.16 (0.14 for orange, the most sRGB holds), in both
-  // themes. That is the lightness of the intent fills, so a white label on a base color meets 4.5:1
-  // and an icon in it meets 3:1 on either theme's background. Yellow is 0.8, since it only reads as
-  // yellow when light, and takes a dark label. Each variant derives from its base:
-  //   -muted - half the chroma. Takes a white label.
+  // color has OKLCH lightness 0.54 and chroma 0.16, in both themes. That is the lightness of the
+  // intent fills, so a white label on a base color meets 4.5:1 and an icon in it meets 3:1 on
+  // either theme's background. Orange (0.68) and yellow (0.8) are the two bright hues: they only
+  // read as orange and yellow when light, and take a dark label. Each variant derives from its base:
+  //   -muted - half the chroma, at lightness 0.54. Takes a white label.
   //   -light - lightness plus 0.12. Takes a dark label.
   //   -dark  - lightness minus 0.1. Takes a white label.
   //   -text-color - text in the color, at the lightness of the intent text colors. Icons and
@@ -28,16 +28,16 @@ body {
   // named grays read the neutral ramp.
   --xh-blue: oklch(0.54 0.16 253);
   --xh-green: oklch(0.54 0.16 145);
-  --xh-orange: oklch(0.54 0.14 50);
+  --xh-orange: oklch(0.68 0.17 52);
   --xh-purple: oklch(0.54 0.16 308);
   --xh-red: oklch(0.54 0.16 27);
   --xh-yellow: oklch(0.8 0.16 75);
   --xh-blue-dark: oklch(from var(--xh-blue) calc(l - 0.1) c h);
   --xh-blue-light: oklch(from var(--xh-blue) calc(l + 0.12) c h);
-  --xh-blue-muted: oklch(from var(--xh-blue) l calc(c * 0.5) h);
-  --xh-green-muted: oklch(from var(--xh-green) l calc(c * 0.5) h);
-  --xh-orange-muted: oklch(from var(--xh-orange) l calc(c * 0.5) h);
-  --xh-red-muted: oklch(from var(--xh-red) l calc(c * 0.5) h);
+  --xh-blue-muted: oklch(from var(--xh-blue) 0.54 calc(c * 0.5) h);
+  --xh-green-muted: oklch(from var(--xh-green) 0.54 calc(c * 0.5) h);
+  --xh-orange-muted: oklch(from var(--xh-orange) 0.54 calc(c * 0.5) h);
+  --xh-red-muted: oklch(from var(--xh-red) 0.54 calc(c * 0.5) h);
   --xh-yellow-light: oklch(from var(--xh-yellow) calc(l + 0.12) c h);
   --xh-blue-text-color: oklch(from var(--xh-blue) 0.48 c h);
   --xh-green-text-color: oklch(from var(--xh-green) 0.48 c h);

@@ -215,10 +215,10 @@ set them itself if they should match.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
 - **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
-  Each base color has lightness 0.54 in both themes, at chroma 0.16 (0.14 for orange), like the
-  intent fills. Yellow sits at 0.8. The `-muted`, `-light` and `-dark` variants derive from the
+  Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. The two
+  bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and `-dark` variants derive from the
   base, and so do `--xh-text-color-accent`, `--xh-grid-cell-changed-bg` and the PDF viewer
-  highlights. A label on a base, `-muted` or `-dark` color is white. A label on yellow or a `-light` color is dark. Text
+  highlights. A label on a base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark. Text
   in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
   lightness of the intent text colors. Icons and graphics read the base. The named grays, such as
   `--xh-gray`, are not in this list: they read ramp steps.
