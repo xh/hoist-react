@@ -11,7 +11,7 @@ import type {
     SegmentedControlOption
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {div} from '@xh/hoist/cmp/layout';
+import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
@@ -21,7 +21,7 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
-import {createElement as h, useRef} from 'react';
+import {useRef} from 'react';
 import './SegmentedControl.scss';
 
 export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
@@ -292,16 +292,13 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
             next.focus();
         };
 
-        return h(
-            'div',
-            {
-                ...rest,
-                ref: groupRef,
-                role: 'radiogroup',
-                onKeyDown,
-                className: 'xh-segmented-control__options'
-            },
-            ...options.map(
+        return div({
+            ...rest,
+            ref: groupRef,
+            role: 'radiogroup',
+            onKeyDown,
+            className: 'xh-segmented-control__options',
+            children: options.map(
                 (
                     {value: optValue, label, icon, disabled: optDisabled, className, ...attrs},
                     idx
@@ -309,36 +306,35 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
                     const isSelected = optValue === value,
                         isDisabled = optDisabled || disabled,
                         text = label ?? optValue;
-                    return h(
-                        'button',
-                        {
-                            ...attrs,
-                            key: optValue,
-                            type: 'button',
-                            role: 'radio',
-                            'aria-checked': isSelected,
-                            tabIndex:
-                                !isDisabled && (isSelected || (idx === 0 && !isAnySelected))
-                                    ? 0
-                                    : -1,
-                            disabled: isDisabled,
-                            className: classNames(
-                                'xh-segmented-control__option',
-                                {
-                                    'xh-segmented-control__option--disabled': isDisabled,
-                                    'xh-segmented-control__option--selected': isSelected
-                                },
-                                className
-                            ),
-                            onClick: () => onValueChange(optValue)
-                        },
-                        icon ?? null,
-                        text == null || text === ''
-                            ? null
-                            : h('span', {className: 'xh-segmented-control__option-text'}, text)
-                    );
+                    return htmlButton({
+                        ...attrs,
+                        key: optValue,
+                        type: 'button',
+                        role: 'radio',
+                        'aria-checked': isSelected,
+                        tabIndex:
+                            !isDisabled && (isSelected || (idx === 0 && !isAnySelected)) ? 0 : -1,
+                        disabled: isDisabled,
+                        className: classNames(
+                            'xh-segmented-control__option',
+                            {
+                                'xh-segmented-control__option--disabled': isDisabled,
+                                'xh-segmented-control__option--selected': isSelected
+                            },
+                            className
+                        ),
+                        onClick: () => onValueChange(optValue),
+                        children: [
+                            icon ?? null,
+                            span({
+                                omit: text == null || text === '',
+                                className: 'xh-segmented-control__option-text',
+                                children: text
+                            })
+                        ]
+                    });
                 }
             )
-        );
+        });
     }
 });

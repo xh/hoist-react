@@ -5,8 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {Placement} from '@floating-ui/react';
+import {div, path, svg} from '@xh/hoist/cmp/layout';
 import type {ReactElement, RefObject} from 'react';
-import {createElement as h} from 'react';
 
 /** Size of the arrow's SVG box. The popover sits half this far from its target. */
 export const POPOVER_ARROW_SIZE = 30;
@@ -32,34 +32,27 @@ export function popoverArrow(
             {top: {bottom: inset}, left: {right: inset}, bottom: {top: inset}}[side] ??
             ({left: inset} as const);
 
-    return h(
-        'div',
-        {
-            ref,
-            'aria-hidden': true,
-            className: 'xh-popover__arrow',
-            style: {
-                position: 'absolute',
-                width: POPOVER_ARROW_SIZE,
-                height: POPOVER_ARROW_SIZE,
-                left: coords?.x,
-                top: coords?.y,
-                ...sideStyle
-            }
+    return div({
+        ref,
+        'aria-hidden': true,
+        className: 'xh-popover__arrow',
+        style: {
+            position: 'absolute',
+            width: POPOVER_ARROW_SIZE,
+            height: POPOVER_ARROW_SIZE,
+            left: coords?.x,
+            top: coords?.y,
+            ...sideStyle
         },
-        h(
-            'svg',
-            {
-                width: POPOVER_ARROW_SIZE,
-                height: POPOVER_ARROW_SIZE,
-                viewBox: `0 0 ${POPOVER_ARROW_SIZE} ${POPOVER_ARROW_SIZE}`,
-                style: {display: 'block', transform: `rotate(${angle}deg)`}
-            },
-            h('path', {
-                className: 'xh-popover__arrow-border',
-                d: BORDER_PATH
-            }),
-            h('path', {className: 'xh-popover__arrow-fill', d: FILL_PATH})
-        )
-    );
+        children: svg({
+            width: POPOVER_ARROW_SIZE,
+            height: POPOVER_ARROW_SIZE,
+            viewBox: `0 0 ${POPOVER_ARROW_SIZE} ${POPOVER_ARROW_SIZE}`,
+            style: {display: 'block', transform: `rotate(${angle}deg)`},
+            children: [
+                path({className: 'xh-popover__arrow-border', d: BORDER_PATH}),
+                path({className: 'xh-popover__arrow-fill', d: FILL_PATH})
+            ]
+        })
+    });
 }
