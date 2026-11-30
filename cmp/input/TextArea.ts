@@ -4,12 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textarea} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Ref} from 'react';
-import {createElement} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
@@ -86,12 +86,12 @@ class TextAreaInputModel extends HoistInputModel {
 const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, ref) => {
     const {width, height, flex, ...layoutProps} = getLayoutProps(props);
 
-    const textareaProps = {
+    return textarea({
         value: model.renderValue || '',
 
         autoFocus: props.autoFocus,
         disabled: props.disabled,
-        inputRef: useComposedRefs(model.inputRef as Ref<HTMLTextAreaElement>, props.inputRef),
+        ref: useComposedRefs(model.inputRef as Ref<HTMLTextAreaElement>, props.inputRef),
         placeholder: props.placeholder,
         spellCheck: withDefault(props.spellCheck, false),
         tabIndex: props.tabIndex,
@@ -111,12 +111,5 @@ const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, 
         onChange: model.onChange,
         onFocus: model.onFocus,
         onKeyDown: model.onKeyDown
-    };
-
-    const {inputRef, ...rest} = textareaProps;
-    return createElement('textarea', {
-        ...rest,
-        ref: inputRef,
-        className
     });
 });
