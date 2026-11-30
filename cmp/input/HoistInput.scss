@@ -16,15 +16,18 @@
 .xh-input {
   // A validation state sets the input's edge and focus ring here, on the root. Every input box
   // reads them: InputGroup, TextArea, Select, the trigger inputs and the control indicators. The
+  // triggers' outline and the controls' ring take the focus color. The
   // edge is an inset shadow, so a state never moves the content. Each root resets them, so a
   // nested input does not take its parent's state.
   --_input-edge: initial;
   --_input-focus: initial;
+  --_input-focus-color: initial;
 
   @each $state in (invalid, warning, info) {
     &.xh-input--#{$state} {
       --_input-edge: var(--xh-form-field-#{$state}-box-shadow);
       --_input-focus: inset 0 0 0 2px var(--xh-form-field-#{$state}-border-color);
+      --_input-focus-color: var(--xh-form-field-#{$state}-border-color);
     }
   }
 

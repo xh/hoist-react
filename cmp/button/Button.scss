@@ -311,7 +311,8 @@
   --_bg-hover: var(--xh-input-hover-bg);
   --_bg-pressed: var(--xh-input-active-bg);
   --_bg-active: var(--xh-input-active-bg);
-  // A validation state on the input root sets `--_input-edge`. See HoistInput.scss.
+  // A validation state on the input root sets `--_input-edge` and `--_input-focus-color`. See
+  // HoistInput.scss.
   --_shadow: var(--_input-edge, var(--xh-form-field-box-shadow));
   --_shadow-hover: var(--_input-edge, var(--xh-form-field-hover-box-shadow));
   --_shadow-pressed: var(--_shadow-hover);
@@ -363,6 +364,10 @@
         color: var(--xh-intent-#{$intent}-text-color);
       }
     }
+  }
+
+  &:focus {
+    outline-color: var(--_input-focus-color, var(--xh-focus-outline-color));
   }
 
   // A disabled input keeps its edge, and takes the disabled fill and text, as other inputs do.

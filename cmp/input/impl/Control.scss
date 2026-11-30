@@ -223,7 +223,7 @@
 // shows no ring.
 :where(body:not(.xh-mobile)) .xh-control__input:focus ~ .xh-control__indicator,
 :where(.xh-mobile) .xh-control__input:focus-visible ~ .xh-control__indicator {
-  outline: 1px solid var(--xh-form-field-focused-border-color);
+  outline: 1px solid var(--_input-focus-color, var(--xh-form-field-focused-border-color));
   outline-offset: 1px;
 }
 

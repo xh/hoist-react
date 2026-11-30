@@ -611,27 +611,26 @@ body {
   --xh-form-field-info-border: #{(var(--xh-form-field-info-border-width) solid var(--xh-form-field-info-border-color))};
   --xh-form-field-info-border-color: var(--xh-intent-primary-text-color);
   --xh-form-field-info-border-width: 1px;
-  --xh-form-field-info-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-info-border-color), inset 0 1px 1px var(--xh-form-field-info-border-color)};
+  --xh-form-field-info-box-shadow: #{inset 0 0 0 var(--xh-form-field-info-border-width) var(--xh-form-field-info-border-color)};
   --xh-form-field-info-text-color: var(--xh-intent-primary-text-color);
 
   --xh-form-field-invalid-border: #{(var(--xh-form-field-invalid-border-width) solid var(--xh-form-field-invalid-border-color))};
   --xh-form-field-invalid-border-color: var(--xh-intent-danger-text-color);
   --xh-form-field-invalid-border-width: 1px;
-  --xh-form-field-invalid-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-invalid-border-color), inset 0 1px 1px var(--xh-form-field-invalid-border-color)};
+  --xh-form-field-invalid-box-shadow: #{inset 0 0 0 var(--xh-form-field-invalid-border-width) var(--xh-form-field-invalid-border-color)};
   --xh-form-field-invalid-text-color: var(--xh-intent-danger-text-color);
 
   --xh-form-field-warning-border: #{(var(--xh-form-field-warning-border-width) solid var(--xh-form-field-warning-border-color))};
   --xh-form-field-warning-border-color: var(--xh-intent-warning-text-color);
   --xh-form-field-warning-border-width: 1px;
-  --xh-form-field-warning-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-warning-border-color), inset 0 1px 1px var(--xh-form-field-warning-border-color)};
+  --xh-form-field-warning-box-shadow: #{inset 0 0 0 var(--xh-form-field-warning-border-width) var(--xh-form-field-warning-border-color)};
   --xh-form-field-warning-text-color: var(--xh-intent-warning-text-color);
 
-  // Input intent indicators — reusable box-shadows for input-styled components with intent.
-  // Follows the same inset box-shadow pattern as form field validation states.
-  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 1px var(--xh-intent-primary-text-color), inset 0 1px 1px var(--xh-intent-primary-text-color)};
-  --xh-input-intent-success-box-shadow: #{inset 0 0 0 1px var(--xh-intent-success-text-color), inset 0 1px 1px var(--xh-intent-success-text-color)};
-  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 1px var(--xh-intent-warning-text-color), inset 0 1px 1px var(--xh-intent-warning-text-color)};
-  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 1px var(--xh-intent-danger-text-color), inset 0 1px 1px var(--xh-intent-danger-text-color)};
+  // Input intent edges, the same single inset edge as the validation states.
+  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 1px var(--xh-intent-primary-text-color)};
+  --xh-input-intent-success-box-shadow: #{inset 0 0 0 1px var(--xh-intent-success-text-color)};
+  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 1px var(--xh-intent-warning-text-color)};
+  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 1px var(--xh-intent-danger-text-color)};
 
   &:where(.xh-dark) {
     --xh-form-field-box-shadow-color-top: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
