@@ -15,7 +15,7 @@
 // The state selectors sit in `:where()`, so rest, focus and disabled weigh the same as the rule
 // that includes the mixin, and a host can override the box at that weight. Hover keeps its weight,
 // so it shows over a host's plain override, as it does on every input.
-@mixin box($focused, $disabled) {
+@mixin input-box($focused, $disabled) {
   background: var(--xh-input-bg);
   border-radius: var(--xh-input-border-radius);
 

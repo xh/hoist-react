@@ -866,7 +866,7 @@ textarea:is(.xh-input-group__input, .xh-text-area) {
 .xh-dark :is(.xh-input-group__input, .xh-text-area),
 textarea.xh-text-area,
 .xh-dark textarea.xh-text-area {
-  @include InputBox.box(':focus', ':disabled');
+  @include InputBox.input-box(':focus', ':disabled');
 
   color: var(--xh-input-text-color);
   // Follow the surrounding font size (e.g. smaller in compact toolbars and grids) rather than

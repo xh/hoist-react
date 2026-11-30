@@ -24,7 +24,10 @@
   // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
   .xh-select {
     &__control {
-      @include InputBox.box('.xh-select__control--is-focused', '.xh-select__control--is-disabled');
+      @include InputBox.input-box(
+        '.xh-select__control--is-focused',
+        '.xh-select__control--is-disabled'
+      );
 
       border: none;
       min-height: 30px;
