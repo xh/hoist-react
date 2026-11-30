@@ -55,7 +55,21 @@
       flex-direction: column;
       align-items: stretch;
 
-      > :is(.xh-text-area, .xh-code-input__outer-wrapper) {
+      // A minimal field's tooltip target sits between the slot and the input, so it fills the
+      // slot too. It is a row, so a read-only display stretches to its height, or a column for a
+      // multi-line input, so that input can grow.
+      > div.xh-popover__target-wrapper {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
+
+        &:has(> :is(.xh-text-area, .xh-code-input__outer-wrapper)) {
+          flex-direction: column;
+        }
+      }
+
+      > :is(.xh-text-area, .xh-code-input__outer-wrapper),
+      > div.xh-popover__target-wrapper > :is(.xh-text-area, .xh-code-input__outer-wrapper) {
         flex: 1 1 auto;
       }
     }
