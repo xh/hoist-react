@@ -69,6 +69,12 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - Label gap on a control with no label. A checkbox, switch or radio pads past its indicator by
   `--xh-control-label-gap` even with no label, so it sits off center in a centered cell, such as
   mobile ZoneMapper's checkbox columns. Pad only when a label is present.
+- Interim re-exports. The desktop and mobile input barrels re-export the shared inputs only
+  until @xh/hoist-chat-kit imports them from `@xh/hoist/cmp/input` (its `shared-input-imports`
+  branch). Remove them before v92 ships.
+- Mobile input border. `mobile/appcontainer/AppContainer.scss` still draws the 1px border of
+  inputs that do not use the shared box: SegmentedControl, CheckboxButton and ButtonGroupInput.
+  It goes when they move onto the box.
 - CodeInput box. The CodeMirror editor draws no edge, so it can look unfinished beside other
   inputs. Decide whether it takes the input box, or a lighter frame, since it is a different
   kind of input. It may have reasons to stay frameless, for example when it fills a panel.
