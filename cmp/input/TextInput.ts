@@ -6,7 +6,7 @@
  */
 import {button} from '@xh/hoist/cmp/button';
 import {div} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
@@ -18,10 +18,17 @@ import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
 import {inputGroup} from './impl/InputGroup';
+import {useInputSize} from './impl/InputSize';
 
 export interface TextInputProps
     extends HoistProps, HoistInputProps, PasswordManagerSupportProps, LayoutProps, StyleProps {
     value?: string;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 
     /**
      *  HTML `autocapitalize` attribute to set on underlying <input> element.
@@ -107,7 +114,7 @@ export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',
     className: 'xh-text-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, TextInputModel);
+        return useHoistInputModel(cmp, props, ref, TextInputModel, useInputSize(props.size));
     }
 });
 (TextInput as any).hasLayoutSupport = true;

@@ -98,11 +98,13 @@
 
   &__left-element,
   &__right-element {
+    // Buttons take the input's font, so their icons size with the input.
     .xh-button {
       @include InputBox.edge-control;
 
       min-width: 0;
       min-height: 0;
+      font-size: inherit;
     }
 
     // Text buttons fill the box height, less a small margin, so they sit inside its edge.

@@ -6,6 +6,7 @@
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
+import {useInputSize} from './impl/InputSize';
 import type {TextInputProps} from './TextInput';
 import {textInput} from './TextInput';
 
@@ -27,6 +28,8 @@ export const [SearchInput, searchInput] = hoistCmp.withFactory<SearchInputProps>
             leftIcon: Icon.search(),
             enableClear: true,
             ...props,
+            // Resolved here and passed on, so the TextInput takes this input's size.
+            size: useInputSize(props.size).size,
             // The native search type gives mobile keyboards a search key. Desktop keeps a text
             // input, as a native search input clears itself on Escape.
             type: XH.isMobileApp ? 'search' : 'text',
