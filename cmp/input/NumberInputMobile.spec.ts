@@ -12,17 +12,40 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * The mobile NumberInput renders a native text input with a numeric keyboard, and parses what the
- * user types on commit. These guard the parsing, formatting and range checks apps rely on.
+ * The shared NumberInput in a mobile app renders a native text input with a numeric keyboard, and
+ * parses what the user types on commit. These guard the parsing, formatting and range checks apps
+ * rely on. NumberInput.spec.ts covers the desktop app.
  */
 describe('NumberInput (mobile)', () => {
     beforeAll(() => initTestAppAsync({isMobileApp: true}));
 
-    it('renders a text input with a decimal keyboard', () => {
+    it('renders a text input with a decimal keyboard, in the shared input box', () => {
         const {input} = renderInput(5);
         expect(input.type).toBe('text');
         expect(input.getAttribute('inputmode')).toBe('decimal');
         expect(input.value).toBe('5');
+        expect(input.parentElement.classList).toContain('xh-input-group');
+    });
+
+    it('fills its parent by default, with no inline width', () => {
+        const {input} = renderInput(5);
+        expect(input.parentElement.style.width).toBe('');
+    });
+
+    // Fixed in v92: the mobile copy parsed shorthand units by multiplying, which left float
+    // artifacts when precision was unrestricted.
+    it('expands shorthand units without float artifacts', () => {
+        const {input, model} = renderInput(null, {enableShorthandUnits: true, precision: null});
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: '8.2m'}});
+        fireEvent.blur(input);
+        expect(model.value).toBe(8200000);
+    });
+
+    // Fixed in v92: the mobile copy ignored `id`.
+    it('applies id to the input', () => {
+        const {input} = renderInput(5, {id: 'qty-input'});
+        expect(input.id).toBe('qty-input');
     });
 
     it('commits the parsed number on blur, ignoring commas', () => {

@@ -9,10 +9,12 @@ export * from './ButtonGroupInput';
 export * from './Checkbox';
 export * from './CheckboxButton';
 export * from './DateInput';
-export * from './NumberInput';
-export * from './SearchInput';
 export * from './SegmentedControl';
 export * from './Select';
 export * from './SwitchInput';
-export * from './TextInput';
-export * from './TextArea';
+
+// Shared components, also exported from @xh/hoist/cmp/input.
+export * from '@xh/hoist/cmp/input/NumberInput';
+export * from '@xh/hoist/cmp/input/SearchInput';
+export * from '@xh/hoist/cmp/input/TextArea';
+export * from '@xh/hoist/cmp/input/TextInput';

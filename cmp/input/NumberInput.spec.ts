@@ -12,7 +12,8 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop NumberInput edits, steps and commits numbers.
+ * How the shared NumberInput edits, steps and commits numbers in a desktop app.
+ * NumberInputMobile.spec.ts covers the mobile defaults.
  */
 describe('NumberInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
@@ -22,6 +23,7 @@ describe('NumberInput (desktop)', () => {
         expect(input.type).toBe('text');
         expect(input.classList).toContain('xh-input-group__input');
         expect(input.closest('.xh-numeric-input').classList).toContain('xh-number-input');
+        expect(input.getAttribute('inputmode')).toBeNull();
     });
 
     it('commits typed digits on Enter', () => {

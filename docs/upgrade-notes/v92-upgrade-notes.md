@@ -451,6 +451,28 @@ Move app CSS that styles the box from the input to the group:
 }
 ```
 
+Mobile `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `DateInput` and `Select` draw the
+same input box, with an inset shadow edge in place of the 1px border. Remove app CSS that adds a
+border to these inputs, or the edge shows twice. Style the box on `.xh-input-group`. Mobile
+`TextArea` uses the class `xh-text-area` in place of `xh-textarea`, and its `<textarea>` is the
+root element:
+
+```scss
+// Before
+.my-notes .xh-textarea textarea {
+  padding: 12px;
+}
+
+// After
+.my-notes .xh-text-area {
+  padding: 12px;
+}
+```
+
+`TextInput`, `NumberInput`, `TextArea` and `SearchInput` are now shared by both platforms, and
+imports from either platform package still work. On mobile, `SearchInput` shows a clear button by
+default, and `TextArea` commits on Enter.
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 

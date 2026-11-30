@@ -59,6 +59,12 @@
       opacity: 1;
     }
 
+    // The browser's own search clear control and icon. Hoist inputs show their own.
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      display: none;
+    }
+
     // Chrome paints an autofilled input with an opaque tint, which would cover the box edge and
     // focus ring. Hold the tint off the input and show it on the box instead.
     &:autofill {
@@ -151,5 +157,15 @@
   .xh-input-group__input:disabled {
     opacity: 1;
     -webkit-text-fill-color: var(--xh-input-disabled-text-color);
+  }
+}
+
+// NumberInput's root takes its layout, and its box fills the root.
+.xh-numeric-input {
+  display: flex;
+
+  > .xh-input-group {
+    flex: 1;
+    min-width: 0;
   }
 }

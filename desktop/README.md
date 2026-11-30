@@ -96,13 +96,15 @@ containers are the rare exception.
 
 ### Input Components (`/cmp/input/`)
 
-Desktop form inputs:
+Desktop form inputs. `TextInput`, `TextArea`, `NumberInput` and `SearchInput` are shared with
+mobile. They live in [`/cmp/input/`](../cmp/input/README.md), and this package re-exports them.
 
 | Component | Description |
 |-----------|-------------|
 | `TextInput` | Single-line text entry |
 | `TextArea` | Multi-line text entry |
 | `NumberInput` | Numeric input with increment/decrement |
+| `SearchInput` | `TextInput` preset with a search icon and clear button |
 | `DateInput` | Date picker with calendar popup |
 | `Select` | Dropdown/autocomplete selection |
 | `Picker` | Popover-based option picker for space-constrained areas |

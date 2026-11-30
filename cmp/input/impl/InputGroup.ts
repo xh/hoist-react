@@ -19,6 +19,12 @@ import {createElement as h, useRef} from 'react';
 import './InputGroup.scss';
 
 export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
+    /**
+     * Content in place of the native `<input>`, such as a read-only display. Give it the class
+     * `xh-input-group__input` to lay it out as the input, and to show the focus ring on its focus.
+     */
+    children?: ReactNode;
+
     /** Ref to the native `<input>`. */
     inputRef?: Ref<HTMLInputElement>;
 
@@ -47,8 +53,9 @@ export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
 const INTERACTIVE = 'button, a, input, select, textarea, [role=button], [tabindex]';
 
 /**
- * The input box: a native text input with optional elements at either end. The box, the elements
- * and the input sit side by side in normal flow, so the text never runs under an element.
+ * The input box: a native text input, or custom content, with optional elements at either end.
+ * The box, the elements and the input sit side by side in normal flow, so the text never runs
+ * under an element.
  * @internal
  */
 export const inputGroup = hoistCmp.factory<InputGroupProps>({
@@ -58,6 +65,7 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
 
     render(props) {
         const {
+                children,
                 disabled,
                 groupClassName,
                 groupStyle,
@@ -98,15 +106,16 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
                 onMouseDown
             },
             left != null ? h('span', {className: 'xh-input-group__left-element'}, left) : null,
-            h('input', {
-                type: 'text',
-                ...inputProps,
-                disabled,
-                readOnly,
-                'aria-disabled': disabled,
-                className: 'xh-input-group__input',
-                ref
-            }),
+            children ??
+                h('input', {
+                    type: 'text',
+                    ...inputProps,
+                    disabled,
+                    readOnly,
+                    'aria-disabled': disabled,
+                    className: 'xh-input-group__input',
+                    ref
+                }),
             rightElement != null
                 ? h('span', {className: 'xh-input-group__right-element'}, rightElement)
                 : null

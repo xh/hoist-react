@@ -44,7 +44,7 @@ import type {HoistProps, LayoutProps, PlainObject} from '@xh/hoist/core';
 import {hoistCmp, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {textInput} from '@xh/hoist/desktop/cmp/input/TextInput';
+import {textInput} from '@xh/hoist/cmp/input';
 import {modalSupport} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupport';
 import {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupportModel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';

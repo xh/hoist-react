@@ -138,20 +138,22 @@ The Navigator supports swipe-back gestures for backward navigation.
 
 ### Input Components (`/cmp/input/`)
 
-Mobile form inputs with touch-optimized styling:
+Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput` and
+`SearchInput` are shared with desktop. They live in [`/cmp/input/`](../cmp/input/README.md), and
+this package re-exports them. In a mobile app they fill their parent's width by default.
 
 | Component | Description |
 |-----------|-------------|
 | `TextInput` | Single-line text entry |
 | `TextArea` | Multi-line text entry |
-| `NumberInput` | Numeric input optimized for touch |
+| `NumberInput` | Numeric input with a decimal keyboard |
 | `DateInput` | Date picker with native mobile controls |
 | `Select` | Selection with mobile-friendly picker. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
 | `Checkbox` | Checkbox control |
 | `CheckboxButton` | Button-style checkbox |
 | `SwitchInput` | Toggle switch |
 | `ButtonGroupInput` | Segmented button selection |
-| `SearchInput` | Search field with clear button |
+| `SearchInput` | `TextInput` preset with a search icon and clear button |
 | `Label` | Form label |
 
 ```typescript

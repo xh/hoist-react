@@ -1,0 +1,69 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+@use 'impl/InputBox';
+
+// The textarea draws its own input box.
+textarea.xh-text-area {
+  @include InputBox.input-box(':focus', ':disabled');
+
+  appearance: none;
+  max-width: 100%;
+  height: auto;
+  padding: var(--xh-input-padding-x);
+  border: none;
+  outline: none;
+  color: var(--xh-input-text-color);
+  font-family: var(--xh-font-family);
+  // Follow the surrounding font size, as in compact toolbars and grids.
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  vertical-align: middle;
+  // Hoist manages the size, so the browser's resize handle is hidden.
+  resize: none;
+  transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
+
+  &::placeholder {
+    color: var(--xh-input-placeholder-text-color);
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--xh-input-disabled-text-color);
+    cursor: not-allowed;
+
+    &::placeholder {
+      color: var(--xh-input-disabled-text-color);
+    }
+  }
+
+  &.xh-input--invalid {
+    border: var(--xh-form-field-invalid-border);
+  }
+
+  &.xh-input--warning {
+    border: var(--xh-form-field-warning-border);
+  }
+
+  &.xh-input--info {
+    border: var(--xh-form-field-info-border);
+  }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  textarea.xh-text-area {
+    border: 1px solid buttonborder;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  textarea.xh-text-area:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: var(--xh-input-disabled-text-color);
+  }
+}

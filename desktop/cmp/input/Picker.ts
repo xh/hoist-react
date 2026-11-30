@@ -7,7 +7,7 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
-import {textInput} from './TextInput';
+import {textInput} from '@xh/hoist/cmp/input';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {
     ComponentSize,

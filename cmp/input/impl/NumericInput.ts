@@ -8,7 +8,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import type {ChangeEvent, CSSProperties, KeyboardEvent, ReactElement, ReactNode, Ref} from 'react';
 import {createElement as h, useId, useRef} from 'react';
-import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
+import {inputGroup} from './InputGroup';
 
 export interface NumericInputProps {
     /** The value shown, as text. */
@@ -34,6 +34,7 @@ export interface NumericInputProps {
 
     className?: string;
     style?: CSSProperties;
+    /** Layout styles for the root, which the box fills. */
     groupStyle?: CSSProperties;
     disabled?: boolean;
     readOnly?: boolean;
@@ -58,6 +59,7 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
         const {
                 allowNumericCharactersOnly = true,
                 className,
+                groupStyle,
                 locale,
                 majorStepSize: majorProp,
                 minorStepSize,
@@ -109,7 +111,11 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
 
         return h(
             'div',
-            {className: classNames('xh-control-group', 'xh-numeric-input', className)},
+            // The root takes the layout, so `flex` and `width` size it in a row. The box fills it.
+            {
+                className: classNames('xh-control-group', 'xh-numeric-input', className),
+                style: groupStyle
+            },
             inputGroup({
                 autoComplete: 'off',
                 id,

@@ -13,8 +13,8 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop TextInput and TextArea render and commit values. Forms, filters and dialogs
- * across desktop bind to them.
+ * How the shared TextInput and TextArea render and commit values in a desktop app. Forms, filters
+ * and dialogs across desktop bind to them. TextInputMobile.spec.ts covers the mobile defaults.
  */
 describe('TextInput and TextArea (desktop)', () => {
     beforeAll(() => initTestAppAsync());
@@ -79,15 +79,31 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.classList).toContain('xh-input-group--disabled');
     });
 
+    it('takes a 200px default width, and an explicit width over it', () => {
+        const {input} = renderBound(textInput, 'a');
+        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('200px');
+
+        const {input: other} = renderBound(textInput, 'a', {width: 120, testId: 'other'});
+        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
     it('renders a native textarea with Hoist control classes, committing on Enter', () => {
         const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');
         expect(input.classList).toContain('xh-text-area');
-        expect(input.classList).toContain('xh-text-area');
+        expect(input.style.width).toBe('300px');
 
         fireEvent.change(input, {target: {value: 'two'}});
-        fireEvent.keyDown(input, {key: 'Enter'});
+        // The keydown is not cancelled, so the browser still types the new line.
+        expect(fireEvent.keyDown(input, {key: 'Enter'})).toBe(true);
         expect(model.value).toBe('two');
+    });
+
+    it('does not commit a textarea on Shift + Enter', () => {
+        const {input, model} = renderBound(textArea, 'one');
+        fireEvent.change(input, {target: {value: 'two'}});
+        fireEvent.keyDown(input, {key: 'Enter', shiftKey: true});
+        expect(model.value).toBe('one');
     });
 });
 
@@ -107,6 +123,6 @@ function renderBound(factory, value: string, props: any = {}) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
     render(factory({model, bind: 'value', testId: 'input', ...props}));
-    const input = screen.getByTestId('input') as HTMLInputElement;
+    const input = screen.getByTestId(props.testId ?? 'input') as HTMLInputElement;
     return {input, model};
 }
