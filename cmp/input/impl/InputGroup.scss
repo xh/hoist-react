@@ -109,19 +109,20 @@
       color: var(--xh-text-color-muted);
     }
 
-    // Text buttons fill the box height, less a small margin, so they sit inside its edge.
-    .xh-button:has(> .xh-button__text) {
-      min-height: 0;
-      align-self: stretch;
-      margin-block: 3px;
-    }
-
-    // Icon buttons lay out at their icon's size, with a larger click area that overlaps the gap.
-    .xh-button:not(:has(> .xh-button__text)) {
+    // Buttons lay out at their content's size, with a click area that overlaps the gap, so the
+    // gap is the visible space between them and the text. Text buttons fill the box height, less
+    // a small margin, so they sit inside its edge.
+    .xh-button {
       min-width: 0;
       min-height: 0;
       margin: calc(var(--xh-icon-gap) / -2);
       padding: calc(var(--xh-icon-gap) / 2);
+    }
+
+    .xh-button:has(> .xh-button__text) {
+      align-self: stretch;
+      margin-block: 3px;
+      padding-block: 0;
     }
   }
 
