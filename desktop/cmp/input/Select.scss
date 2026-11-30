@@ -33,7 +33,6 @@
         '.xh-select__control--is-disabled'
       );
 
-      min-height: 30px;
       // Set its own text layout, so a parent's line height or alignment does not reach the value.
       line-height: normal;
       text-align: start;
@@ -170,13 +169,23 @@
   }
 }
 
-// Ensure multi-value selects don't overflow vertically in the toolbar
-.xh-toolbar {
-  .xh-select {
-    &__value-container--is-multi {
-      height: 28px;
-      overflow-y: auto !important;
-      line-height: 1.2; // Ensure the line-height does not cause the scrollbar to appear
+// A compact multi-value select's chips drop their block margin and most of their padding, to fit
+// its height.
+.xh-select.xh-input--compact {
+  .xh-select__multi-value {
+    margin-block: 0;
+
+    &__label {
+      padding-block: 2px 0;
     }
   }
+}
+
+// In a toolbar, a multi-value select scrolls its chips within the input height, so it does not
+// grow the bar.
+.xh-toolbar .xh-select__value-container--is-multi {
+  max-height: var(--xh-input-height);
+  overflow-y: auto !important;
+  // Ensure the line-height does not cause the scrollbar to appear
+  line-height: 1.2;
 }

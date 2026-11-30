@@ -7,10 +7,25 @@
 
 @use 'InputBox';
 
-// The inside of a react-select control, on either platform: the value lays out as an input's text,
-// with the left icon, clear button and dropdown icon as edge elements beside it. Include it in the
-// rule whose `&` is the `.xh-select` class prefix.
+// The inside of a react-select control, on either platform: its height, and the value laid out as
+// an input's text, with the left icon, clear button and dropdown icon as edge elements beside it.
+// Include it in the rule whose `&` is the `.xh-select` class prefix.
 @mixin select-edges {
+  // The control is at least the input height. Its value and input drop react-select's block padding
+  // and margin, so the value fits the height at every size, centered in the control.
+  &__control {
+    min-height: var(--xh-input-height);
+  }
+
+  &__value-container {
+    padding-block: 0;
+  }
+
+  &__input-container {
+    margin-block: 0;
+    padding-block: 0;
+  }
+
   &__control__left-icon {
     @include InputBox.edge-element(left);
 

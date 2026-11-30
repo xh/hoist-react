@@ -6,10 +6,12 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {box, div, fragment, hbox, span} from '@xh/hoist/cmp/layout';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {
     Awaitable,
+    ComponentSize,
     HoistProps,
     LayoutProps,
     PlainObject,
@@ -204,6 +206,12 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
     /** True to select contents when control receives focus. */
     selectOnFocus?: boolean;
 
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
+
     /** Field on provided options for sourcing each option's value (default `value`). */
     valueField?: string;
 
@@ -239,7 +247,7 @@ export const [Select, select] = hoistCmp.withFactory<SelectProps>({
     displayName: 'Select',
     className: 'xh-select',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SelectInputModel);
+        return useHoistInputModel(cmp, props, ref, SelectInputModel, useInputSize(props.size));
     }
 });
 (Select as any).hasLayoutSupport = true;
