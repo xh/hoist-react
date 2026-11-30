@@ -4,14 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {TextInputProps} from '@xh/hoist/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {LayoutProps} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
-import type {TextInputProps} from '@xh/hoist/desktop/cmp/input';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {consumeEvent} from '@xh/hoist/utils/js';

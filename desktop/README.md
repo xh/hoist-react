@@ -97,8 +97,8 @@ containers are the rare exception.
 ### Input Components (`/cmp/input/`)
 
 Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Checkbox`,
-`SwitchInput` and `RadioInput` are shared with mobile. They live in
-[`/cmp/input/`](../cmp/input/README.md), and this package re-exports them.
+`SwitchInput` and `RadioInput` are shared with mobile. Import them from
+[`/cmp/input/`](../cmp/input/README.md). This package does not export them.
 
 | Component | Description |
 |-----------|-------------|
@@ -122,7 +122,8 @@ Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Che
 | `JsonInput` | JSON editor with validation |
 
 ```typescript
-import {textInput, select, dateInput} from '@xh/hoist/desktop/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
+import {select, dateInput} from '@xh/hoist/desktop/cmp/input';
 
 formField({
     field: 'name',
@@ -569,7 +570,8 @@ const userListPanel = hoistCmp.factory({
 ```typescript
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput, select, dateInput} from '@xh/hoist/desktop/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
+import {select, dateInput} from '@xh/hoist/desktop/cmp/input';
 
 form({
     model: formModel,

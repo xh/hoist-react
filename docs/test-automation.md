@@ -351,7 +351,8 @@ panel({
 
 ```typescript
 import {form, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, select, textArea} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textArea} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 
 form({
     model: formModel,

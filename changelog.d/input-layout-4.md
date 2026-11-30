@@ -1,5 +1,7 @@
 ### 💥 Breaking Changes
 
+* Import `Checkbox`, `SwitchInput` and `RadioInput` from `@xh/hoist/cmp/input`. The desktop and
+  mobile input packages no longer export them.
 * Mobile `Checkbox` and `SwitchInput` render the desktop markup: a `label.xh-control` that holds
   the native `.xh-control__input` and the drawn `.xh-control__indicator`. Their `__input`,
   `__checkmark`, `__toggle` and `__handle` element classes are gone. Size them with the
@@ -8,7 +10,7 @@
 ### 🎁 New Features
 
 * `Checkbox`, `SwitchInput` and `RadioInput` are now shared by desktop and mobile, and exported
-  from `@xh/hoist/cmp/input`. The platform packages re-export them.
+  from `@xh/hoist/cmp/input`.
 * Added `RadioInput` to mobile.
 * Mobile `Checkbox` and `SwitchInput` gained the desktop props they lacked: `label`, `labelSide`,
   `inline` and `id`. Mobile `Checkbox` also takes `autoFocus` and `displayUnsetState`.

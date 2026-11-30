@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {TextInputModel} from '@xh/hoist/cmp/input';
 import type {Column, GridLikeModel, GridModel} from '@xh/hoist/cmp/grid';
 import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
@@ -11,7 +12,6 @@ import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import {HoistModel} from '@xh/hoist/core';
 import type {FilterMatchMode, StoreRecord} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
-import type {TextInputModel} from '@xh/hoist/desktop/cmp/input';
 import {action, bindable, computed, observableRef, compareStructural} from '@xh/hoist/mobx';
 import {stripTags} from '@xh/hoist/utils/js';
 import {createObservableRef} from '@xh/hoist/utils/react';

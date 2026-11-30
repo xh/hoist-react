@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import type {HoistInputProps, TextInputModel} from '@xh/hoist/cmp/input';
+import {HoistInputModel, textInput, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
 import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
@@ -13,8 +13,6 @@ import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, LayoutProps, PlainObject, Some} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import type {TextInputModel} from '@xh/hoist/desktop/cmp/input';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';
 import {fmtDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';

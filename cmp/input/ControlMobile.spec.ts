@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {checkbox, radioInput, switchInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
-import {checkbox, radioInput, switchInput} from '@xh/hoist/mobile/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';

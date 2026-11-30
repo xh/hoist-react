@@ -12,8 +12,9 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
   Replace each Blueprint import with Hoist's equivalent component.
 - **Blueprint class names removed (required if your app CSS targets `bp6-*` classes)** - see
   Step 3. A codemod renames them to Hoist's `xh-*` classes.
-- **Shared buttons moved (required)** - see Step 4. `Button`, `MenuButton` and other buttons used
-  on both platforms now import from `@xh/hoist/cmp/button`.
+- **Shared buttons and inputs moved (required)** - see Step 4. `Button`, `MenuButton` and other
+  buttons used on both platforms now import from `@xh/hoist/cmp/button`. Shared inputs, such as
+  `TextInput` and `Checkbox`, import from `@xh/hoist/cmp/input`.
 - **Intent color variables changed (required if your app CSS sets `--xh-intent-*-h/-s/-l*`)** - see
   Step 5. Set one fill color for each intent.
 - **Material color functions removed (required if your app SCSS calls `mc()`)** - see Step 6.
@@ -278,7 +279,7 @@ with the `--xh-separator-*` variables. The codemod lists each use of the old cla
 `appBarSeparator` is deprecated. Put `'-'` in `AppBarProps.leftItems` or `rightItems`, as in a
 Toolbar's items, or use `toolbarSep`.
 
-### 4. Move to the Shared Buttons
+### 4. Move to the Shared Buttons and Inputs
 
 Buttons used on both platforms now live in `@xh/hoist/cmp/button`. The desktop and mobile button
 and menu packages no longer export them, so their old imports fail to build. Find them:
@@ -311,6 +312,28 @@ import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 ```
 
 `@xh/hoist/mobile/cmp/menu` is gone. `@xh/hoist/desktop/cmp/menu` still exports `Menu`.
+
+`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput`
+are shared the same way. Import them from
+`@xh/hoist/cmp/input`, with their `*Props` types. The desktop and mobile input packages no longer
+export them. Find them:
+
+```bash
+grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/input" src
+```
+
+Before:
+
+```typescript
+import {select, textInput} from '@xh/hoist/desktop/cmp/input';
+```
+
+After:
+
+```typescript
+import {textInput} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+```
 
 The shared buttons behave the same on both platforms, so mobile apps see some changes:
 
