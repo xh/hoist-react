@@ -73,7 +73,7 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 
 - NumberInput uses desktop's model and the shared `parseNumber` on both platforms.
 - TextArea commits on Enter on both platforms. The handler does not block the newline.
-- Default widths stay platform-dependent: 200px on desktop, full width on mobile.
+- Default widths: see PR 5. Inputs fill by default on both platforms, and rows set a finite width.
 - TextArea uses the class `xh-text-area` on both platforms. Mobile `xh-textarea` is a breaking
   change.
 - Mobile inputs change from a 1px border to an inset box-shadow edge.
@@ -171,15 +171,16 @@ Phase 2 replaces some of this, notably the absolute left icon and the edge paddi
 
 The Hosts lab found these on today's code. They are not regressions. Each goes to a phase:
 
-- Phase 2: Select grows with the parent's font size and line height (35px at 18px, 38px at
-  line-height 2), and its value follows the parent's `text-align`. The box sets its own height
-  and line height, and resets `text-align`.
+- Phase 2: Select grows with the parent's line height (38px at line-height 2), and its value
+  follows the parent's `text-align`. Its control sets its own line height and alignment.
+- Select merge follow-up: Select grows with a larger parent font (35px at 18px), because its
+  height comes from its content. A fixed height needs care for multi-select tags.
 - Phase 6: Picker shows no invalid, warning or info state.
 - Phase 7: a compact panel header is 28px tall, and the 30px inputs and buttons in it stick out
   1px above and below.
 - Phase 7: Picker keeps a 13px font in an 18px or 11px parent, while the other inputs take the
   parent's size. The size tokens set the font, so both follow one rule.
-- Width PR: `flex` and `minWidth` do nothing on NumberInput, Picker and DateInput. DateInput does
+- PR 5 (width): `flex` and `minWidth` do nothing on NumberInput, Picker and DateInput. DateInput does
   not fill a FormField. TextArea drops from 100px to 49px in a FormField. Inputs are inline-block,
   flex or inline, so they sit differently in running text and follow the parent's `text-align`.
   A stretching vbox stretches nothing, because every input has a fixed default width.
@@ -226,15 +227,28 @@ to every PR, not only the last. No big-bang branch.
 3. **PR 3 - mobile text inputs.** Phases 3 and 5: the merged TextInput, NumberInput, TextArea and
    SearchInput, and mobile DateInput on the shared box.
 4. **PR 4 - controls.** Phase 4.
-5. **PR 5 - states.** Phase 6.
-6. **PR 6 - input size.** Phases 7 and 8: `size` on all inputs, the toolbar size context, and the
-   cleanup it allows.
+5. **PR 5 - input width and FormField layout.** The approved width proposal
+   (`input-width-proposal.md` in the harness reports):
+   - An input's root is its one sized element. Every inner layer fills it.
+   - The default width moves from JS to CSS, as `--xh-input-width` on the root. An explicit
+     `width` or `flex` still wins.
+   - Inputs fill their parent by default, on both platforms. This replaces the resolved decision
+     to keep platform-dependent default widths.
+   - A toolbar and a panel header's items set `--xh-input-width` to a finite token, so an input
+     there does not take the whole row. The token stays 200px. The density audit may change it.
+   - A bare `hbox` sets nothing. An input there with no width fills, and the upgrade notes name
+     that pattern.
+   - DateInput keeps its format-based width in a row. FormField becomes plain layout.
+6. **PR 6 - states.** Phase 6, on the simpler FormField.
+7. **PR 7 - input size.** Phases 7 and 8: `size` on all inputs, the toolbar and panel header size
+   context, and the cleanup it allows. It shares the row-context mechanism with PR 5.
 
-Input width and FormField layout (`input-width-proposal.md` in the harness reports) is its own
-PR, after PR 2 puts the box on the container. It is not decided, and it is not folded into these.
+Width comes after PRs 3 and 4, so it changes one shared copy of each input, not a desktop and a
+mobile copy. It comes before states and size, which then build on the simpler FormField and the
+row context.
 
-Each PR after the first branches from `develop` once the one before it merges. Its first step is
-a fresh baseline. This plan stays in `docs/planning/` until the last PR, which deletes it.
+The PRs stack: each branches from the one before it and opens as a draft. Its first step is a
+fresh baseline. This plan stays in `docs/planning/` until the last PR, which deletes it.
 
 ## Sequencing
 
