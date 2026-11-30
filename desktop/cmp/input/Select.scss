@@ -5,6 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../../cmp/input/impl/InputBox';
+
 // Host div for Select option menu portal.
 #xh-select-input-portal {
   z-index: 999;
@@ -22,26 +24,13 @@
   // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
   .xh-select {
     &__control {
-      background: var(--xh-input-bg);
+      @include InputBox.box('.xh-select__control--is-focused', '.xh-select__control--is-disabled');
+
       border: none;
-      border-radius: var(--xh-input-border-radius);
-      box-shadow: var(--xh-form-field-box-shadow);
       min-height: 30px;
 
-      &--is-disabled {
-        background-color: var(--xh-input-disabled-bg);
-
-        .xh-select__placeholder {
-          color: var(--xh-input-disabled-text-color);
-        }
-      }
-
-      &:hover:not(.xh-select__control--is-focused, .xh-select__control--is-disabled) {
-        box-shadow: var(--xh-form-field-hover-box-shadow);
-      }
-
-      &--is-focused {
-        box-shadow: var(--xh-form-field-focused-box-shadow);
+      &--is-disabled .xh-select__placeholder {
+        color: var(--xh-input-disabled-text-color);
       }
 
       // Placed as other inputs place a left icon.
