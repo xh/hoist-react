@@ -8,10 +8,14 @@
 .xh-date-input__wrapper {
   .xh-date-input {
     // Style input in picker-only mode
+    // The text input is disabled, but the box keeps the enabled fill and text.
     &--picker-only {
+      .xh-input-group {
+        background-color: var(--xh-input-bg);
+      }
+
       input {
         color: var(--xh-input-text-color) !important;
-        background-color: var(--xh-input-bg) !important;
         cursor: pointer !important;
       }
 

@@ -27,6 +27,11 @@
     cursor: not-allowed;
   }
 
+  // Autofill tints the box, in the selection color. See the input's `:autofill` rule below.
+  &:has(> .xh-input-group__input:autofill) {
+    background-color: var(--xh-bg-highlight);
+  }
+
   &--round,
   &--round .xh-button {
     border-radius: calc(var(--xh-input-height) / 2);
@@ -34,7 +39,10 @@
 
   &__input {
     appearance: none;
-    flex: 1;
+    // A percentage width keeps the native input's own width when the box sizes to its content,
+    // yet lets the box shrink below it in a narrow row. The input then shrinks beside the edges.
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     margin: 0;
     padding: 0 var(--xh-input-padding-x);
@@ -49,6 +57,12 @@
     &::placeholder {
       color: var(--xh-input-placeholder-text-color);
       opacity: 1;
+    }
+
+    // Chrome paints an autofilled input with an opaque tint, which would cover the box edge and
+    // focus ring. Hold the tint off the input and show it on the box instead.
+    &:autofill {
+      transition: background-color 0s 600000s;
     }
 
     &:disabled {

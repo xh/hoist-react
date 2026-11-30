@@ -77,11 +77,6 @@
   z-index: 3;
 }
 
-.xh-control-group .xh-numeric-input:not(:first-child) .xh-input-group {
-  border-bottom-left-radius: 0;
-  border-top-left-radius: 0;
-}
-
 // Checked and indeterminate checkboxes, switches and radios take the primary fill, with its darker
 // shades on hover and press. The white check or knob reads on it in both themes. The edge ring
 // uses fixed alpha: dark in light, white in dark.

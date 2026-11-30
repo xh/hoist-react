@@ -433,6 +433,24 @@ may no longer need it.
 
 `Picker.compact` and `IconPicker.compact` are deprecated. Use `size: 'compact'` instead.
 
+Desktop `TextInput` and `NumberInput` draw their box on `.xh-input-group`, the element that holds
+the native input and any icons or buttons at its edges. The native input inside is transparent.
+Move app CSS that styles the box from the input to the group:
+
+```scss
+// Before
+.my-form .xh-input-group__input {
+  border-radius: 0;
+  height: 36px;
+}
+
+// After
+.my-form .xh-input-group {
+  --xh-input-height: 36px;
+  border-radius: 0;
+}
+```
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 

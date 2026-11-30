@@ -44,6 +44,8 @@ export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
     style?: CSSProperties;
 }
 
+const INTERACTIVE = 'button, a, input, select, textarea, [role=button], [tabindex]';
+
 /**
  * The input box: a native text input with optional elements at either end. The box, the elements
  * and the input sit side by side in normal flow, so the text never runs under an element.
@@ -71,12 +73,15 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
             ref = useComposedRefs(ownRef, inputRef),
             left = leftElement ?? leftIcon;
 
-        // A press on the box outside the input focuses the input, as a press on the input would.
-        // Presses on a button at either edge keep their own behavior.
-        const onMouseDown = (e: MouseEvent) => {
+        // A primary press on the box outside the input focuses the input, as a press on the input
+        // would. Presses on interactive content at either edge keep their own behavior, as do
+        // presses that bubble up from a portal, such as an edge element's popover.
+        const onMouseDown = (e: MouseEvent<HTMLElement>) => {
             const input = ownRef.current,
                 target = e.target as HTMLElement;
-            if (!input || target === input || target.closest('button')) return;
+            if (!input || disabled || e.button !== 0 || target === input) return;
+            const interactive = target.closest(INTERACTIVE);
+            if (!e.currentTarget.contains(target) || e.currentTarget.contains(interactive)) return;
             e.preventDefault();
             input.focus();
         };
