@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 import {clock} from '@xh/hoist/cmp/clock';
 import {grid} from '@xh/hoist/cmp/grid';
 import {filler, fragment, hspacer, label, placeholder} from '@xh/hoist/cmp/layout';
@@ -12,7 +13,7 @@ import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {modalToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {numberInput, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

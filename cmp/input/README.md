@@ -8,8 +8,8 @@ value binding, change/commit lifecycle, focus management, and validation display
 
 It also holds the text inputs that both platforms share: `TextInput`, `TextArea`, `NumberInput`
 and `SearchInput`. Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/`
-extend the same base classes to provide components like Select and DateInput. The platform
-packages re-export the shared inputs, so imports from either platform barrel keep working.
+extend the same base classes to provide components like Select and DateInput. Import the shared
+text inputs from `@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
 

@@ -139,8 +139,8 @@ The Navigator supports swipe-back gestures for backward navigation.
 ### Input Components (`/cmp/input/`)
 
 Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput` and
-`SearchInput` are shared with desktop. They live in [`/cmp/input/`](../cmp/input/README.md), and
-this package re-exports them. In a mobile app they fill their parent's width by default.
+`SearchInput` are shared with desktop. Import them from [`/cmp/input/`](../cmp/input/README.md). This
+package does not export them. In a mobile app they fill their parent's width by default.
 
 | Component | Description |
 |-----------|-------------|
@@ -157,7 +157,8 @@ this package re-exports them. In a mobile app they fill their parent's width by 
 | `Label` | Form label |
 
 ```typescript
-import {textInput, select, searchInput} from '@xh/hoist/mobile/cmp/input';
+import {searchInput, textInput} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
 
 formField({
     field: 'name',
@@ -381,7 +382,7 @@ const appModel = new TabContainerModel({
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import {button} from '@xh/hoist/mobile/cmp/button';
-import {searchInput} from '@xh/hoist/mobile/cmp/input';
+import {searchInput} from '@xh/hoist/cmp/input';
 import {grid} from '@xh/hoist/mobile/cmp/grid';
 
 const userListPage = hoistCmp.factory({
@@ -428,7 +429,8 @@ class AppModel extends HoistModel {
 ```typescript
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {textInput, select, switchInput, numberInput} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
 
 form({
     model: formModel,
@@ -474,12 +476,12 @@ dependencies, and components that won't render correctly in a mobile context.
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {TabContainerModel} from '@xh/hoist/cmp/tab';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
 import {formField} from '@xh/hoist/mobile/cmp/form';
 
 // ❌ Don't: Import desktop components in a mobile app
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 ```
 

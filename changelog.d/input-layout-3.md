@@ -1,5 +1,7 @@
 ### 💥 Breaking Changes
 
+* Import `TextInput`, `NumberInput`, `TextArea` and `SearchInput` from `@xh/hoist/cmp/input`. The
+  desktop and mobile input packages no longer export them.
 * Mobile `TextArea` uses the class `xh-text-area`, as on desktop, in place of `xh-textarea`. It
   renders the `<textarea>` as its root element, with no wrapping `div`.
 * Mobile `TextInput`, `NumberInput` and `SearchInput` render their native input as
@@ -18,7 +20,7 @@
 
 * Mobile `NumberInput` blocks keys that cannot appear in a number, as desktop does.
 * `TextInput`, `NumberInput`, `TextArea` and `SearchInput` are now shared by desktop and mobile,
-  and exported from `@xh/hoist/cmp/input`. The platform packages re-export them.
+  and exported from `@xh/hoist/cmp/input`.
 * Mobile `TextInput`, `NumberInput` and `TextArea` gained the desktop props they lacked, such as
   `inputRef` and `autoFocus`. Mobile `TextInput` also takes `leftElement`, `rightElement` and
   `round`.
