@@ -6,7 +6,7 @@
  */
 import type {PopoverProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
-import {div, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
+import {div, h6, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {createElement, elementFactory, hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
@@ -75,8 +75,6 @@ const SubmenuContext = createContext<{close: () => void}>(null),
 /** Set by a menu list for its items - true while a typeahead search is in progress. */
 const TypeaheadContext = createContext<() => boolean>(null),
     typeaheadContextProvider = elementFactory(TypeaheadContext.Provider);
-
-const h6 = elementFactory('h6');
 
 /** Milliseconds after the last key typed before a typeahead search starts over. */
 const TYPEAHEAD_RESET_MS = 750;
