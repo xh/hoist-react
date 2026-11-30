@@ -15,7 +15,7 @@ import {GridModel} from '../GridModel';
 /**
  * How much of ag-Grid's client-side model refresh a transaction requires:
  *   'suppress' - skip the sort/filter/group/flatten stages entirely - just a row data swap and
- *                cell refresh.
+ *                cell refresh, via `RowNode.updateData()`.
  *   'delta'    - full refresh, but sort only the changed rows and merge them into the existing
  *                sorted order (ag-Grid `deltaSort`).
  *   'full'     - full refresh with a full sort.
@@ -31,6 +31,9 @@ type RefreshMode = 'suppress' | 'delta' | 'full';
  * producing transaction supplied them (e.g. cube View streaming updates), or from comparing
  * sorted field values record-by-record against the prior RecordSet otherwise. Smaller
  * transactions that miss that bar sort via ag-Grid `deltaSort`; the rest run a full sort.
+ *
+ * Suppressed updates are written to row nodes directly - ag-Grid's suppressed transactions force a
+ * full regroup on the next refresh. Grids with ag-Grid aggregation still need that regroup.
  *
  * Update-only transactions that would require a re-sort are also applied suppressed - cell
  * values update immediately while row order goes briefly stale - and the touched rows
@@ -54,6 +57,9 @@ export class GridTransactionManager extends HoistBase {
     // Cached provable sort paths - undefined = stale, null = sort not provably value-based.
     private _sortPaths: Array<Some<string>> | null | undefined;
 
+    // Cached ag-Grid aggregation state - undefined = stale.
+    private _agAggregating: boolean | undefined;
+
     constructor(model: GridModel) {
         super();
         this.model = model;
@@ -65,7 +71,7 @@ export class GridTransactionManager extends HoistBase {
 
         this.addReaction({
             track: () => [model.sortBy, model.columns],
-            run: () => (this._sortPaths = undefined)
+            run: () => (this._sortPaths = this._agAggregating = undefined)
         });
     }
 
@@ -73,6 +79,11 @@ export class GridTransactionManager extends HoistBase {
         const {agApi} = this.model,
             mode = this.getRefreshMode(transaction, prevRs, newRs),
             suppress = mode === 'suppress';
+
+        if (suppress && !this.isAgAggregating) {
+            transaction.update.forEach(rec => agApi.getRowNode(rec.agId)?.updateData(rec));
+            return;
+        }
 
         agApi.updateGridOptions({
             suppressModelUpdateAfterUpdateTransaction: suppress,
@@ -185,6 +196,14 @@ export class GridTransactionManager extends HoistBase {
     // flag's doc for the cost model.
     private get deltaSortRatio(): number {
         return (this.model.experimental.deltaSortRatio ?? 50) / 100;
+    }
+
+    // True if ag-Grid aggregation is active. Cached until sortBy or columns change.
+    private get isAgAggregating(): boolean {
+        if (this._agAggregating === undefined) {
+            this._agAggregating = !!this.model.agApi.getColumns()?.some(c => c.isValueActive());
+        }
+        return this._agAggregating;
     }
 
     private get deferredSortFactor(): number {

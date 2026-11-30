@@ -504,7 +504,13 @@ Both `Column` and `ColumnGroup` support an `agOptions` property for direct ag-Gr
 ```
 
 `GridModel` does not expose a top-level `agOptions`, but the underlying `AgGridModel` is accessible
-for advanced use cases.
+for advanced use cases. Grid-wide ag-Grid options go in the `agOptions` prop of the `grid()`
+component.
+
+`Grid` writes a Store update straight to ag-Grid's row nodes if it changes only row values and
+cannot change row order or tree structure. These updates do not fire ag-Grid's `rowDataUpdated`
+event, so react to Store changes instead. An `aggFunc` set through `agOptions` turns this off, so
+ag-Grid keeps its aggregates current.
 
 ### Custom Comparators
 

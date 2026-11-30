@@ -5,9 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {AgGrid} from '@xh/hoist/cmp/ag-grid';
-import {grid, type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
+import {grid, type GridConfig, GridModel, type GridProps} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 import {numberTextRenderer} from '@xh/hoist/format';
+import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {installAgGridForTests} from '@xh/hoist/test-support/agGrid';
 import {act, render, waitFor} from '@testing-library/react';
@@ -130,6 +131,37 @@ describe('Grid', () => {
         await waitFor(() => expect(agHidden('name')).toBe(false));
     });
 
+    // A suppressed ag-Grid transaction would flag the next refresh of any kind to regroup.
+    it('writes value-only updates to the row nodes, without a model refresh', async () => {
+        const warn = vi.spyOn(console, 'warn'),
+            {gridModel, container, onRowDataUpdated} = await renderWithRowDataUpdatedAsync(),
+            {agApi, store} = gridModel;
+        expect(warn.mock.calls.flat().join()).toContain('onRowDataUpdated');
+
+        store.modifyRecords({id: 1, qty: 5});
+        await waitFor(() => expect(qtyText(container, 'ag_1')).toBe('5'));
+        expect(agApi.getRowNode('ag_1').data).toBe(store.getById(1));
+
+        // ag-Grid delivers the event on a timeout - one more lets any event from the update land.
+        await wait();
+        expect(onRowDataUpdated).not.toHaveBeenCalled();
+
+        // An add still fires it, showing the spy is live.
+        store.addRecords({id: 3, name: 'Gamma', qty: 3});
+        await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalledOnce());
+    });
+
+    it('refreshes the model for value-only updates while ag-Grid aggregation is active', async () => {
+        const {gridModel, container, onRowDataUpdated} = await renderWithRowDataUpdatedAsync(),
+            {agApi, store} = gridModel;
+        // Stands in for an Enterprise aggFunc - community ag-Grid never activates aggregation.
+        vi.spyOn(agApi.getColumn('qty'), 'isValueActive').mockReturnValue(true);
+
+        store.modifyRecords({id: 1, qty: 5});
+        await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalledOnce());
+        expect(qtyText(container, 'ag_1')).toBe('5');
+    });
+
     it('renders columns without a renderer as plain text, and others through the wrapper', async () => {
         const {container} = await renderGridAsync({
                 columns: [{field: 'name'}, {field: 'qty', renderer: v => `${v}!`}]
@@ -222,18 +254,32 @@ function stubAgGrouping(agApi: GridApi) {
     });
 }
 
+function qtyText(container: HTMLElement, rowId: string) {
+    return container.querySelectorAll(`.ag-row[row-id="${rowId}"] .ag-cell`)[1]?.textContent;
+}
+
+// Renders a grid with an `onRowDataUpdated` spy, cleared of the initial load's call.
+async function renderWithRowDataUpdatedAsync() {
+    const onRowDataUpdated = vi.fn(),
+        rendered = await renderGridAsync({}, undefined, {onRowDataUpdated});
+    await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalled());
+    onRowDataUpdated.mockClear();
+    return {...rendered, onRowDataUpdated};
+}
+
 async function renderGridAsync(
     config: GridConfig = {},
     data: PlainObject[] = [
         {id: 1, name: 'Alpha', qty: 1},
         {id: 2, name: 'Beta', qty: 2}
-    ]
+    ],
+    agOptions: GridProps['agOptions'] = {}
 ) {
     const gridModel = new GridModel({columns: [{field: 'name'}, {field: 'qty'}], ...config});
     onTestFinished(() => gridModel.destroy());
     gridModel.loadData(data);
 
-    const {container} = render(grid({model: gridModel, width: 600, height: 400}));
+    const {container} = render(grid({model: gridModel, width: 600, height: 400, agOptions}));
     await waitFor(() => expect(container.querySelectorAll('.ag-row')).toHaveLength(2));
     return {gridModel, container, frame: container.querySelector('.xh-ag-grid') as HTMLElement};
 }
