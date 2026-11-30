@@ -473,6 +473,7 @@ const ROW_TOOLTIP_LOCATIONS: ITooltipParams['location'][] = [
     'cell',
     'cellEditor',
     'cellFormula',
+    'fullRowEditor',
     'fullWidthRow'
 ];
 

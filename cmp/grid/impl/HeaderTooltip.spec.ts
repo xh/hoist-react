@@ -21,6 +21,12 @@ describe('useDefaultHeaderTooltip', () => {
         ['a headerTooltip', {headerTooltip: 'Custom'}, false],
         ['a null headerTooltip', {headerTooltip: null}, false],
         ['an agOptions.headerTooltip', {agOptions: {headerTooltip: false}}, false],
+        [
+            'an agOptions.headerTooltipValueGetter',
+            {agOptions: {headerTooltipValueGetter: () => 'Custom'}},
+            false
+        ],
+        ['an agOptions.tooltipComponent', {agOptions: {tooltipComponent: () => null}}, false],
         ['browser tooltips', {}, true]
     ])('leaves the tooltip to ag-Grid for %s', (_, owner, browserTooltips) => {
         const {setTooltip} = renderHeader({owner, browserTooltips, description: 'Desc'});

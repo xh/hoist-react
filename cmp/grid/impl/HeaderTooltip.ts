@@ -23,9 +23,7 @@ export interface HeaderTooltipContent {
 
 /**
  * Give ag-Grid the default tooltip for the header of a Column or ColumnGroup with no tooltip of its
- * own. A header that has one - via `headerTooltip` or `agOptions` - leaves it to ag-Grid, which
- * reads it from the colDef. So does a grid with ag-Grid's `enableBrowserTooltips` option, which
- * shows tooltips as a native `title` attribute that can only hold a string.
+ * own. A header that has one - via `headerTooltip` or `agOptions` - leaves it to ag-Grid.
  *
  * A description always shows, under the full name. Without one, the full name shows only when the
  * header hides it - an abbreviated, icon, or truncated label. A blank label shows nothing.
@@ -50,11 +48,14 @@ export function useDefaultHeaderTooltip({
     description: string;
 }) {
     useEffect(() => {
+        const agOptions = owner?.agOptions;
         if (
             !owner ||
             !name ||
             !isUndefined(owner.headerTooltip) ||
-            !isUndefined(owner.agOptions?.headerTooltip) ||
+            !isUndefined(agOptions?.headerTooltip) ||
+            agOptions?.headerTooltipValueGetter ||
+            agOptions?.tooltipComponent ||
             api.getGridOption('enableBrowserTooltips')
         ) {
             return;
