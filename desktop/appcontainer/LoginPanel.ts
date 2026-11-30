@@ -59,6 +59,7 @@ export const loginPanel = hoistCmp.factory({
                                     autoFocus: true,
                                     commitOnChange: true,
                                     onKeyDown,
+                                    size: 'large',
                                     testId: 'xh-login-username'
                                 })
                             }),
@@ -72,6 +73,7 @@ export const loginPanel = hoistCmp.factory({
                                     enablePasswordManagers: true,
                                     commitOnChange: true,
                                     onKeyDown,
+                                    size: 'large',
                                     testId: 'xh-login-password'
                                 })
                             }),
@@ -91,6 +93,7 @@ export const loginPanel = hoistCmp.factory({
                                 text: loginInProgress ? 'Logging in...' : 'Login',
                                 intent: 'primary',
                                 minimal: false,
+                                size: 'large',
                                 onClick: () => model.submitAsync(),
                                 testId: 'xh-login-btn'
                             })

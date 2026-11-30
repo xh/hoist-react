@@ -49,11 +49,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  // Taller than the desktop default.
-  .xh-text-input {
-    --xh-input-height: 36px;
-  }
-
   &__warning,
   &__message {
     text-align: center;
@@ -73,7 +68,6 @@
 
   &__submit {
     width: 100%;
-    height: 36px;
     margin-top: var(--xh-spacing);
   }
 }
