@@ -89,9 +89,9 @@ export interface FormFieldProps extends BaseFormFieldProps {
  * HoistInput and passing all props along to it.   At the very least, all custom inputs
  * must accept 'model' and 'bind' props in order to show and edit data.
  *
- * FormFields can be sized and otherwise customized via standard layout props. They will
- * adjust their child inputs to fill their available space (if appropriate given the input type),
- * so the recommended approach is to specify any sizing on the FormField (as opposed to the input).
+ * FormFields take the standard layout props. Text inputs, selects, pickers and other inputs that
+ * fill their parent fill the field. Size the field with its own layout props, and set `width` on
+ * the input only to make it narrower than the field.
  */
 export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     displayName: 'FormField',
@@ -202,7 +202,6 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       childId,
                       disabled,
                       displayNotValid: severityToDisplay === 'error',
@@ -219,8 +218,10 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     severityToDisplay && `xh-input--${severityToDisplay}`,
                     displayInvalid && 'xh-input--invalid'
                 ),
+                // An input that fills the field needs a block target to fill. Other inputs, and an
+                // input with its own width, keep their size, and the tooltip stays beside them.
                 targetTagName:
-                    !blockChildren.includes(childElementName) || childWidth ? 'span' : 'div',
+                    fillChildren.includes(childElementName) && childWidth == null ? 'div' : 'span',
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
@@ -317,7 +318,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
     render({
         model,
         child,
-        childIsSizeable,
         childId,
         disabled,
         displayNotValid,
@@ -336,20 +336,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId: props.testId ?? testId
         };
-
-        // If a sizeable child input doesn't specify its own dimensions,
-        // the input should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if (childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-                overrides.flex = 1;
-            }
-
-            if (isUndefined(props.height)) {
-                overrides.height = null;
-            }
-        }
 
         if (displayNotValid && leftErrorIcon) {
             overrides.leftIcon = Icon.warningCircle();
@@ -386,7 +372,20 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     return span(value?.toString());
 }
 
-const blockChildren = ['CodeInput', 'JsonInput', 'SearchInput', 'Select', 'TextInput'];
+// Inputs that fill the field by default, from `--xh-input-width`.
+const fillChildren = [
+    'CodeInput',
+    'DateInput',
+    'IconPicker',
+    'JsonInput',
+    'NumberInput',
+    'Picker',
+    'SearchInput',
+    'Select',
+    'Slider',
+    'TextArea',
+    'TextInput'
+];
 
 function getValidChild(children) {
     const count = Children.count(children);

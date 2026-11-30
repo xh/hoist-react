@@ -47,28 +47,16 @@
       display: block;
     }
 
-    // Used for sizeable children that should fill the FormField
+    // Used for sizeable children. Inputs fill it from `--xh-input-width`, and a multi-line input
+    // grows to fill a field taller than its own height.
     &--flex {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: stretch;
 
-      .xh-input {
-        .xh-input-group {
-          width: 100%;
-        }
-
-        &.xh-popover__target-wrapper,
-        .xh-popover__target-wrapper {
-          display: flex;
-          flex: 1;
-        }
-      }
-
-      .xh-popover__target-wrapper > .xh-control-group {
-        display: flex;
-        flex: 1;
+      > :is(.xh-text-area, .xh-code-input__outer-wrapper) {
+        flex: 1 1 auto;
       }
     }
 
