@@ -218,10 +218,9 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     severityToDisplay && `xh-input--${severityToDisplay}`,
                     displayInvalid && 'xh-input--invalid'
                 ),
-                // An input that fills the field needs a block target to fill. Other inputs, and an
-                // input with its own width, keep their size, and the tooltip stays beside them.
-                targetTagName:
-                    fillChildren.includes(childElementName) && childWidth == null ? 'div' : 'span',
+                // A sizeable input needs a block target to fill the field. Other inputs, and an input
+                // with its own width, keep their size, and the tooltip stays beside them.
+                targetTagName: childIsSizeable && childWidth == null ? 'div' : 'span',
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
@@ -371,21 +370,6 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     // Otherwise just fall back to string rendering
     return span(value?.toString());
 }
-
-// Inputs that fill the field by default, from `--xh-input-width`.
-const fillChildren = [
-    'CodeInput',
-    'DateInput',
-    'IconPicker',
-    'JsonInput',
-    'NumberInput',
-    'Picker',
-    'SearchInput',
-    'Select',
-    'Slider',
-    'TextArea',
-    'TextInput'
-];
 
 function getValidChild(children) {
     const count = Children.count(children);
