@@ -26,16 +26,6 @@
 .xh-popover__content-overlay:focus {
   outline: none;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-popover__content-wrapper .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-popover__content-wrapper {
-    border: 1px solid buttonborder;
-  }
-}
 .xh-popover__content-wrapper {
   transform: scale(1);
 }
@@ -57,22 +47,6 @@
 .xh-popover__content-wrapper.xh-popover__content-wrapper--match-target-width {
   width: 100%;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-popover__content-wrapper .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-popover__content-wrapper {
-    border: 1px solid buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-popover__content-wrapper {
-    border: 1px solid buttonborder;
-    box-shadow: none;
-  }
-}
 .xh-popover__floating {
   opacity: 1;
 }
@@ -85,16 +59,6 @@
 }
 span.xh-popover__target-wrapper {
   display: inline-block;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip {
-    border: 1px solid buttonborder;
-  }
 }
 .xh-tooltip {
   transform: scale(1);
@@ -109,25 +73,8 @@ span.xh-popover__target-wrapper {
   line-height: 1rem;
   padding: 4px 8px;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tooltip .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tooltip {
-    border: 1px solid buttonborder;
-  }
-}
 .xh-dark .xh-tooltip a code {
   color: inherit;
-}
-@each $intent in primary, success, warning, danger {
-  @media (forced-colors: active) and (prefers-color-scheme: dark) {
-    .xh-tooltip.xh-tooltip--intent-#{$intent} .xh-popover__arrow-fill {
-      fill: buttonborder;
-    }
-  }
 }
 
 //-----------------------------------------------
@@ -241,4 +188,15 @@ span.xh-popover__target-wrapper {
 // tighter padding.
 .xh-tooltip .xh-popover__content {
   padding: var(--xh-tooltip-padding);
+}
+
+//-----------------------------------------------
+// Forced colors
+//-----------------------------------------------
+// Forced colors drop the box-shadow ring that draws the popover and tooltip edge, so draw a border
+// instead. The mode recolors the SVG arrow on its own.
+@media (forced-colors: active) {
+  .xh-popover__content-wrapper {
+    border: 1px solid ButtonBorder;
+  }
 }
