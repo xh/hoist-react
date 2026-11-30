@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import type {ColumnCellClassRuleFn} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 
 /**
@@ -28,8 +29,10 @@ export function createRenderer<V = any, C = PlainObject, R = any>(
  * A renderer that always returns a string, for use as a grid `Column.textRenderer`.
  *
  * Styling that the markup-returning renderers apply inline (e.g. `colorSpec`, ledger alignment)
- * is carried as `cellClassRules`, which the grid applies to the cell by value.
+ * is carried as `cellClassRules`, which the grid applies to the cell by value. Rules get ag-Grid's
+ * cell params, with the record as `data`, but not the `GridModel` or `Column`. ag-Grid re-runs
+ * them only when it refreshes the cell, so a rule that reads other state can go stale.
  */
 export type TextRenderer<V = any> = ((v: V, ...rest: any[]) => string) & {
-    cellClassRules?: Record<string, (params: {value: any}) => boolean>;
+    cellClassRules?: Record<string, ColumnCellClassRuleFn>;
 };

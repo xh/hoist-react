@@ -77,7 +77,7 @@ const inputField = hoistCmp.factory<CustomRowModel>(({model}) => {
     if (usesMultiValueInput(fieldSpec, op as FieldFilterOperator)) {
         return select({
             ...props,
-            options: fieldSpec.values,
+            options: fieldSpec.inputProps?.options ?? fieldSpec.values,
             enableCreate: !fieldSpec.forceSelection,
             enableMulti: true,
             hideDropdownIndicator: true,
