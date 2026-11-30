@@ -125,6 +125,17 @@ describe('fmtNumber', () => {
         ] as const)('formats %s with %o as "%s"', (v, opts, expected) => {
             expect(fmtNumber(v, opts)).toBe(expected);
         });
+
+        it.each([
+            [999, 0, '999'],
+            [1000, 0, '1,000'],
+            [123456.5, 1, '123,456.5'],
+            [1234567, 0, '1,234,567'],
+            [999999.5, 0, '1,000,000'],
+            [-12345678.9, 1, '-12,345,678.9']
+        ] as const)('groups %s with precision %s as "%s"', (v, precision, expected) => {
+            expect(fmtNumber(v, {precision})).toBe(expected);
+        });
     });
 
     describe('rounding', () => {
