@@ -873,6 +873,8 @@ body {
   &:where(.xh-mobile) {
     --xh-input-padding-x: var(--xh-spacing);
     --xh-input-icon-inset: var(--xh-spacing);
+    // Scaled to the larger mobile font.
+    --xh-input-natural-width: 200px;
   }
 
   &:where(.xh-dark) {
