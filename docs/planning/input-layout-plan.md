@@ -87,8 +87,8 @@ It also fixes these Hosts findings:
   and a danger intent matches an invalid field.
 - Picker and the other triggers gain the invalid, warning and info states they lack today.
 - Simplify FormField's and `HoistInput.scss`'s validation rules.
-- **Decision needed first:** one disabled look for both platforms. Desktop uses a disabled fill
-  and muted text. Mobile keeps the fill and fades the value. Compare them in the lab screenshots.
+- **Disabled look, decided:** the desktop look on both platforms, a disabled fill and muted text.
+  Mobile drops its faded value, and a disabled Picker gains the fill it lacks today.
 
 ## PR 7: input size and row context
 
