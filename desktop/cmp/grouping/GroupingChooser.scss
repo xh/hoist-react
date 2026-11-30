@@ -63,6 +63,8 @@
 
     &__select {
       flex: 1;
+      // Let the row shrink the select below its natural width, so the remove button stays in view.
+      min-width: 0;
 
       .xh-select__control {
         cursor: pointer;
