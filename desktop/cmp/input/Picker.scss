@@ -70,15 +70,6 @@
     font-size: 10px;
   }
 
-  // Compact mode - trigger button matches compact toolbar button sizing.
-  // .xh-button qualifier needed to beat `.xh-app .xh-button.xh-button` font-size (0,3,0).
-  &--compact &__trigger.xh-button {
-    min-height: var(--xh-toolbar-compact-item-height);
-    max-height: var(--xh-toolbar-compact-item-height);
-    font-size: var(--xh-toolbar-compact-font-size);
-    padding: 3px var(--xh-spacing-half);
-  }
-
   &__popover.xh-popover__content-wrapper {
     .xh-popover__content {
       padding: 0;

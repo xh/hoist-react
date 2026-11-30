@@ -6,6 +6,7 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {textInput} from '@xh/hoist/cmp/input';
 import {popover} from '@xh/hoist/cmp/popover';
@@ -127,9 +128,10 @@ export interface PickerProps extends HoistProps, HoistInputProps, LayoutProps, S
     compact?: boolean;
 
     /**
-     * Size of the trigger and its popover. `compact` matches a compact toolbar. Default `standard`.
+     * Size of the trigger and its popover. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`. A compact popover has shorter options.
      */
-    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+    size?: ComponentSize;
 
     /**
      * Props forwarded to the trigger button. Use this to customize the button's appearance,
@@ -233,8 +235,8 @@ export const [Picker, picker] = hoistCmp.withFactory<PickerProps, PickerDefaults
             msg: "Use size: 'compact' instead.",
             source: 'Picker'
         });
-        if (props.compact && !props.size) props = {...props, size: 'compact'};
-        return useHoistInputModel(cmp, props, ref, PickerModel);
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, PickerModel, size);
     }
 });
 (Picker as any).hasLayoutSupport = true;
@@ -484,7 +486,8 @@ const triggerButton = hoistCmp.factory<PickerModel>(({model, props, nothingSelec
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
-        size: props.size,
+        // Drawn as an input, the trigger takes its size from the input tokens.
+        size: styleAsInput ? null : props.size,
         ...btnProps,
         ref,
         className: classNames(

@@ -6,6 +6,7 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, filler, hbox, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
@@ -72,9 +73,10 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
     showName?: boolean;
 
     /**
-     * Size of the trigger and its popover. `compact` matches a compact toolbar. Default `standard`.
+     * Size of the trigger and its popover. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`. A compact popover has smaller cells.
      */
-    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+    size?: ComponentSize;
 
     /** True (default) to style trigger button background and borders to match inputs. */
     styleButtonAsInput?: boolean;
@@ -111,7 +113,7 @@ export const [IconPicker, iconPicker] = hoistCmp.withFactory<IconPickerProps>({
     displayName: 'IconPicker',
     className: 'xh-icon-picker',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, IconPickerModel);
+        return useHoistInputModel(cmp, props, ref, IconPickerModel, useInputSize(props.size));
     }
 });
 (IconPicker as any).hasLayoutSupport = true;
@@ -220,8 +222,14 @@ class IconPickerModel extends HoistInputModel {
         return this.componentProps.maxMenuHeight ?? 260;
     }
 
+    /**
+     * The resolved size, which can come from a toolbar or panel header and not the props. The
+     * component sets it on each render.
+     */
+    size: ComponentSize = 'standard';
+
     get cellSize(): number {
-        return this.componentProps.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
+        return this.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
     }
 
     /** Height of one grid row, including the gap below it. */
@@ -401,6 +409,7 @@ function withSearchText(option: Omit<IconOption, 'searchText'>): IconOption {
 //---------------------------------------------
 const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref) => {
     const compact = props.size === 'compact';
+    model.size = props.size;
 
     // The root takes the layout props and `style`. The popover target and the trigger fill it.
     return div({
@@ -447,7 +456,8 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
-        size: props.size,
+        // Drawn as an input, the trigger takes its size from the input tokens.
+        size: styleAsInput ? null : props.size,
         ...btnProps,
         ref,
         className: classNames(
