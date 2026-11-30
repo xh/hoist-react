@@ -175,8 +175,9 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Form Field, Input, Loading Indicator, Mask, Menu, Popover,
-  Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and Viewport.
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+  Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
+  Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
 * Panel, including Panel Splitter and Collapsed Strip.
 * Resizable Splitter, which `DashContainer` and `SplitTreeMap` use.

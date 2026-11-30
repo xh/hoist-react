@@ -138,9 +138,10 @@ The Navigator supports swipe-back gestures for backward navigation.
 
 ### Input Components (`/cmp/input/`)
 
-Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput` and
-`SearchInput` are shared with desktop. They live in [`/cmp/input/`](../cmp/input/README.md), and
-this package re-exports them. In a mobile app they fill their parent's width by default.
+Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput`,
+`SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput` are shared with desktop. They live in
+[`/cmp/input/`](../cmp/input/README.md), and this package re-exports them. In a mobile app the
+text inputs fill their parent's width by default, and the controls draw larger.
 
 | Component | Description |
 |-----------|-------------|
@@ -152,6 +153,7 @@ this package re-exports them. In a mobile app they fill their parent's width by 
 | `Checkbox` | Checkbox control |
 | `CheckboxButton` | Button-style checkbox |
 | `SwitchInput` | Toggle switch |
+| `RadioInput` | Radio button group |
 | `ButtonGroupInput` | Segmented button selection |
 | `SearchInput` | `TextInput` preset with a search icon and clear button |
 | `Label` | Form label |

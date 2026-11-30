@@ -96,8 +96,9 @@ containers are the rare exception.
 
 ### Input Components (`/cmp/input/`)
 
-Desktop form inputs. `TextInput`, `TextArea`, `NumberInput` and `SearchInput` are shared with
-mobile. They live in [`/cmp/input/`](../cmp/input/README.md), and this package re-exports them.
+Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Checkbox`,
+`SwitchInput` and `RadioInput` are shared with mobile. They live in
+[`/cmp/input/`](../cmp/input/README.md), and this package re-exports them.
 
 | Component | Description |
 |-----------|-------------|

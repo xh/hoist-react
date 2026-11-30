@@ -66,6 +66,9 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - Comma-decimal keypads. On a mobile keypad that types `,` as the decimal mark, NumberInput's
   key filter blocks the comma, so a user there cannot enter a decimal. Hoist's number parsing
   assumes `.` today.
+- Label gap on a control with no label. A checkbox, switch or radio pads past its indicator by
+  `--xh-control-label-gap` even with no label, so it sits off center in a centered cell, such as
+  mobile ZoneMapper's checkbox columns. Pad only when a label is present.
 - CodeInput box. The CodeMirror editor draws no edge, so it can look unfinished beside other
   inputs. Decide whether it takes the input box, or a lighter frame, since it is a different
   kind of input. It may have reasons to stay frameless, for example when it fills a panel.

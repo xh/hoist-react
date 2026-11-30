@@ -6,15 +6,16 @@
  */
 export * from './Label';
 export * from './ButtonGroupInput';
-export * from './Checkbox';
 export * from './CheckboxButton';
 export * from './DateInput';
 export * from './SegmentedControl';
 export * from './Select';
-export * from './SwitchInput';
 
 // Shared components, also exported from @xh/hoist/cmp/input.
+export * from '@xh/hoist/cmp/input/Checkbox';
 export * from '@xh/hoist/cmp/input/NumberInput';
+export * from '@xh/hoist/cmp/input/RadioInput';
 export * from '@xh/hoist/cmp/input/SearchInput';
+export * from '@xh/hoist/cmp/input/SwitchInput';
 export * from '@xh/hoist/cmp/input/TextArea';
 export * from '@xh/hoist/cmp/input/TextInput';

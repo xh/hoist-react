@@ -473,6 +473,27 @@ root element:
 imports from either platform package still work. On mobile, `SearchInput` shows a clear button by
 default, and `TextArea` commits on Enter.
 
+`Checkbox`, `SwitchInput` and `RadioInput` are shared too, and mobile gains `RadioInput`. Mobile
+`Checkbox` and `SwitchInput` render the desktop markup, a `label.xh-control` with an
+`.xh-control__indicator`. Move app CSS from their old `__input`, `__checkmark`, `__toggle` and
+`__handle` classes, or set the `--xh-control-*` and `--xh-switch-*` vars:
+
+```scss
+// Before
+.my-form .xh-check-box__checkmark {
+  width: 24px;
+  height: 24px;
+}
+
+// After
+.my-form {
+  --xh-control-indicator-size: 24px;
+}
+```
+
+Hoist's control rules no longer use `!important` or long selectors, so app CSS that styles
+`.xh-control__indicator` now applies as written. Check that it still looks right.
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 

@@ -77,7 +77,7 @@ html {
     }
   }
 
-  &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box) {
+  &:not(.xh-input-label, .xh-button-group, .xh-switch-input, .xh-check-box, .xh-radio-input) {
     font-size: var(--xh-input-font-size);
 
     // A 1px border is the edge of an input that does not draw the shared input box.

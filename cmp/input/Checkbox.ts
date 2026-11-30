@@ -4,15 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import type {HoistProps, HSide, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {isNil} from 'lodash';
 import type {ReactNode} from 'react';
 import {useEffect} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
 
 export interface CheckboxProps extends HoistProps, HoistInputProps, StyleProps {
@@ -41,8 +40,10 @@ export interface CheckboxProps extends HoistProps, HoistInputProps, StyleProps {
 }
 
 /**
- * Checkbox control for boolean values.
- * Renders null with an "indeterminate" [-] display.
+ * Checkbox control for boolean values. Renders null as unchecked, or as an indeterminate [-]
+ * state with `displayUnsetState`.
+ *
+ * Shared by desktop and mobile. Mobile apps draw a larger, round checkbox.
  */
 export const [Checkbox, checkbox] = hoistCmp.withFactory<CheckboxProps>({
     displayName: 'Checkbox',

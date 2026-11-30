@@ -76,8 +76,8 @@ body {
   // Outline of a selected item, such as the active PinPad digit. The primary fill.
   --xh-list-select-color: var(--xh-intent-primary);
 
-  // Fill of a checked checkbox or switch on mobile. The primary fill, as on desktop's checked
-  // controls, so a white check on it meets 3:1 in both themes.
+  // Accent color on mobile, e.g. the pull-to-refresh indicator. The primary fill, so white on it
+  // meets 3:1 in both themes.
   &:where(.xh-mobile) {
     --xh-accent-color: var(--xh-intent-primary);
   }
@@ -656,11 +656,40 @@ body {
 
 
   //------------------------
-  // Switches
+  // Checkboxes, Radios and Switches
   //------------------------
+  // Size of a checkbox or radio indicator, and the space between any indicator and its label.
+  // A negative top margin lifts the indicator to line up with the label text.
+  --xh-control-indicator-size: 16px;
+  --xh-control-indicator-margin-top: -3px;
+  --xh-control-label-gap: 8px;
+  --xh-checkbox-border-radius: 4px;
   // The track of an unchecked switch, on the ramp step for tracks. A checked switch takes the
   // primary fill.
   --xh-switch-track-bg: var(--xh-neutral-6);
+  --xh-switch-track-box-shadow: none;
+  --xh-switch-track-height: 16px;
+  --xh-switch-track-width: 28px;
+  // Shadow: dark alpha reads on any track.
+  --xh-switch-knob-box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
+  --xh-switch-knob-size: 12px;
+
+  &:where(.xh-dark) {
+    --xh-switch-track-box-shadow: var(--xh-form-field-box-shadow);
+  }
+
+  // Mobile draws a larger, round checkbox and a larger switch, with no edge on the track or knob.
+  &:where(.xh-mobile) {
+    --xh-control-indicator-size: 20px;
+    --xh-control-indicator-margin-top: 0px;
+    --xh-control-label-gap: var(--xh-spacing);
+    --xh-checkbox-border-radius: 50%;
+    --xh-switch-track-box-shadow: none;
+    --xh-switch-track-height: 24px;
+    --xh-switch-track-width: 40px;
+    --xh-switch-knob-box-shadow: none;
+    --xh-switch-knob-size: 18px;
+  }
 
 
   //------------------------
@@ -786,7 +815,7 @@ body {
   // `--xh-icon-gap` between them and the text.
   --xh-input-padding-x: 8px;
   --xh-input-icon-inset: var(--xh-input-padding-x);
-  // Ring of an unchecked checkbox, and of a desktop radio, on the control outline step.
+  // Ring of an unchecked checkbox or radio, on the control outline step.
   --xh-checkbox-border-color: var(--xh-neutral-7);
   --xh-input-disabled-bg: oklch(from var(--xh-neutral-5) l c h / 0.5);
   --xh-input-disabled-text-color: oklch(from var(--xh-text-color-muted) l c h / 0.6);

@@ -4,17 +4,15 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import type {HoistProps, HSide} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {filter, find, isObject} from 'lodash';
 import {createElement, useId} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
-import './RadioInput.scss';
 
 export interface RadioInputProps extends HoistProps, HoistInputProps {
     /** True to display each radio button inline with each other. */
@@ -33,7 +31,7 @@ export interface RadioOption {
     disabled?: boolean;
 }
 /**
- * An input for managing Radio Buttons.
+ * An input for managing Radio Buttons. Shared by desktop and mobile.
  */
 export const [RadioInput, radioInput] = hoistCmp.withFactory<RadioInputProps>({
     displayName: 'RadioInput',
@@ -89,7 +87,6 @@ class RadioInputModel extends HoistInputModel {
     }
 }
 
-// Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref) => {
     const {normalizedOptions, renderValue} = model,
         labelSide = withDefault(props.labelSide, 'right'),
@@ -99,6 +96,7 @@ const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref
     return createElement(
         'div',
         {
+            ref,
             role: 'radiogroup',
             [TEST_ID]: props.testId,
             ...props.domAttrs,

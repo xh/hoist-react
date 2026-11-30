@@ -7,6 +7,7 @@
 import classNames from 'classnames';
 import type {CSSProperties, InputHTMLAttributes, ReactNode, Ref} from 'react';
 import {createElement} from 'react';
+import './Control.scss';
 
 export interface ControlProps {
     /** Kind of control - its class names come from this. */
@@ -36,7 +37,7 @@ export interface ControlProps {
 
 /**
  * A native checkbox or radio input styled as a checkbox, radio button or switch, wrapped in a
- * `<label>` with its indicator and label text.
+ * `<label>` with its indicator and label text. Shared by desktop and mobile.
  * @internal
  */
 export function control({

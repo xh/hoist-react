@@ -9,11 +9,12 @@ import {checkbox, radioInput, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {createRef} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop Checkbox, SwitchInput and RadioInput render and commit values. Forms, grid
- * filters and admin panels bind to them.
+ * How the shared Checkbox, SwitchInput and RadioInput render and commit values in a desktop app.
+ * Forms, grid filters and admin panels bind to them. ControlMobile.spec.ts covers the mobile app.
  */
 describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
@@ -34,6 +35,18 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
         const {input, model} = renderBound(checkbox, false);
         fireEvent.click(input);
         expect(model.value).toBe(true);
+    });
+
+    it('toggles when its label is clicked', () => {
+        const {input, model} = renderBound(checkbox, false, {label: 'Active'});
+        fireEvent.click(input.closest('label'));
+        expect(model.value).toBe(true);
+    });
+
+    it('applies tabIndex and id to the native input', () => {
+        const {input} = renderBound(switchInput, false, {tabIndex: -1, id: 'my-switch'});
+        expect(input.tabIndex).toBe(-1);
+        expect(input.id).toBe('my-switch');
     });
 
     it('shows an unset checkbox as indeterminate when displayUnsetState is set', () => {
@@ -91,6 +104,22 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
         fireEvent.click(two);
         expect(model.value).toBe(2);
         expect(two.checked).toBe(true);
+    });
+
+    it('focuses the first enabled radio option on focus()', () => {
+        const model = boundModel('b'),
+            ref = createRef<any>();
+        render(
+            radioInput({
+                model,
+                bind: 'value',
+                ref,
+                testId: 'radios',
+                options: [{value: 'a', disabled: true}, 'b']
+            })
+        );
+        ref.current.focus();
+        expect(document.activeElement).toBe(screen.getByTestId('radios-b'));
     });
 });
 
