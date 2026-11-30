@@ -131,12 +131,10 @@ describe('Grid', () => {
         await waitFor(() => expect(agHidden('name')).toBe(false));
     });
 
-    // A suppressed ag-Grid transaction would flag the next refresh of any kind to regroup.
-    it('writes value-only updates to the row nodes, without a model refresh', async () => {
-        const warn = vi.spyOn(console, 'warn'),
-            {gridModel, container, onRowDataUpdated} = await renderWithRowDataUpdatedAsync(),
+    // A suppressed ag-Grid transaction would flag the next refresh of any kind to rebuild the tree.
+    it('writes value-only updates in tree grids to the row nodes, without a model refresh', async () => {
+        const {gridModel, container, onRowDataUpdated} = await renderTreeWithRowDataUpdatedAsync(),
             {agApi, store} = gridModel;
-        expect(warn.mock.calls.flat().join()).toContain('onRowDataUpdated');
 
         store.modifyRecords({id: 1, qty: 5});
         await waitFor(() => expect(qtyText(container, 'ag_1')).toBe('5'));
@@ -151,8 +149,16 @@ describe('Grid', () => {
         await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalledOnce());
     });
 
-    it('refreshes the model for value-only updates while ag-Grid aggregation is active', async () => {
-        const {gridModel, container, onRowDataUpdated} = await renderWithRowDataUpdatedAsync(),
+    it('applies value-only updates in flat grids as ag-Grid transactions', async () => {
+        const {gridModel, container, onRowDataUpdated} = await renderWithRowDataUpdatedAsync();
+
+        gridModel.store.modifyRecords({id: 1, qty: 5});
+        await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalledOnce());
+        expect(qtyText(container, 'ag_1')).toBe('5');
+    });
+
+    it('refreshes the model for value-only updates in tree grids with ag-Grid aggregation', async () => {
+        const {gridModel, container, onRowDataUpdated} = await renderTreeWithRowDataUpdatedAsync(),
             {agApi, store} = gridModel;
         // Stands in for an Enterprise aggFunc - community ag-Grid never activates aggregation.
         vi.spyOn(agApi.getColumn('qty'), 'isValueActive').mockReturnValue(true);
@@ -265,6 +271,14 @@ async function renderWithRowDataUpdatedAsync() {
     await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalled());
     onRowDataUpdated.mockClear();
     return {...rendered, onRowDataUpdated};
+}
+
+// Community ag-Grid cannot render tree data - flag the model only, which is all the
+// transaction manager reads.
+async function renderTreeWithRowDataUpdatedAsync() {
+    const rendered = await renderWithRowDataUpdatedAsync();
+    rendered.gridModel.treeMode = true;
+    return rendered;
 }
 
 async function renderGridAsync(

@@ -1,8 +1,8 @@
 ### 💥 Breaking Changes
 
-* `Grid` writes Store updates that change only row values to the ag-Grid row nodes directly, so
-  ag-Grid does not fire `rowDataUpdated` for them. If an app sets `agOptions.onRowDataUpdated`,
-  react to Store changes instead.
+* Tree grids write Store updates that change only row values to the ag-Grid row nodes directly,
+  so ag-Grid does not fire `rowDataUpdated` for them. If an app sets `agOptions.onRowDataUpdated`
+  on a tree grid, react to Store changes instead.
 
 ### 🐞 Bug Fixes
 

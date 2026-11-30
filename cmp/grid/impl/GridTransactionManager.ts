@@ -15,7 +15,7 @@ import {GridModel} from '../GridModel';
 /**
  * How much of ag-Grid's client-side model refresh a transaction requires:
  *   'suppress' - skip the sort/filter/group/flatten stages entirely - just a row data swap and
- *                cell refresh, via `RowNode.updateData()`.
+ *                cell refresh. Tree grids write these via `RowNode.updateData()`.
  *   'delta'    - full refresh, but sort only the changed rows and merge them into the existing
  *                sorted order (ag-Grid `deltaSort`).
  *   'full'     - full refresh with a full sort.
@@ -32,8 +32,9 @@ type RefreshMode = 'suppress' | 'delta' | 'full';
  * sorted field values record-by-record against the prior RecordSet otherwise. Smaller
  * transactions that miss that bar sort via ag-Grid `deltaSort`; the rest run a full sort.
  *
- * Suppressed updates are written to row nodes directly - ag-Grid's suppressed transactions force a
- * full regroup on the next refresh. Grids with ag-Grid aggregation still need that regroup.
+ * In tree grids, suppressed updates are written to row nodes directly - ag-Grid's suppressed
+ * transactions force a full tree rebuild on the next refresh. Tree grids with ag-Grid aggregation
+ * still need that rebuild to refresh their aggregates.
  *
  * Update-only transactions that would require a re-sort are also applied suppressed - cell
  * values update immediately while row order goes briefly stale - and the touched rows
@@ -80,7 +81,7 @@ export class GridTransactionManager extends HoistBase {
             mode = this.getRefreshMode(transaction, prevRs, newRs),
             suppress = mode === 'suppress';
 
-        if (suppress && !this.isAgAggregating) {
+        if (suppress && this.model.treeMode && !this.isAgAggregating) {
             transaction.update.forEach(rec => agApi.getRowNode(rec.agId)?.updateData(rec));
             return;
         }

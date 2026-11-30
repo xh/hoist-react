@@ -77,8 +77,8 @@ export interface GridProps<M extends GridModel = GridModel>
      * ag-Grid API. It should be used with care. Settings made here might be overwritten and/or
      * interfere with the implementation of this component and its use of the ag-Grid API.
      *
-     * Not all options are supported. In particular, `groupDefaultExpanded` is ignored, and
-     * `onRowDataUpdated` will not fire reliably.
+     * Not all options are supported. In particular, `groupDefaultExpanded` is ignored, and in
+     * tree grids `onRowDataUpdated` will not fire reliably.
      *
      * Note that changes to these options after the component's initial render will be ignored.
      */
@@ -245,8 +245,8 @@ export class GridLocalModel extends HoistModel {
             'agOptions.groupDefaultExpanded is ignored. Set GridModel.expandLevel instead.'
         );
         warnIf(
-            this.componentProps.agOptions?.onRowDataUpdated != null,
-            'agOptions.onRowDataUpdated does not fire reliably. Respond to store changes directly instead.'
+            this.model.treeMode && this.componentProps.agOptions?.onRowDataUpdated != null,
+            'agOptions.onRowDataUpdated does not fire reliably in tree grids. Respond to store changes directly instead.'
         );
         this.rowHeightSupport = new RowHeightSupport(this);
         this.transactionMgr = new GridTransactionManager(this.model);
