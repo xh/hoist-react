@@ -40,9 +40,14 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(renderTrigger({styleButtonAsInput: false})).not.toContain('xh-button--as-input');
     });
 
-    it('takes its size from the size prop', () => {
-        expect(renderTrigger({size: 'compact'})).toContain('xh-button--compact');
-        expect(renderTrigger()).not.toContain('xh-button--compact');
+    it('takes its size from the input size, not a button size', () => {
+        expect(renderTrigger({size: 'compact'})).not.toContain('xh-button--compact');
+    });
+
+    it('takes a button size when drawn as a button', () => {
+        expect(renderTrigger({size: 'compact', styleButtonAsInput: false})).toContain(
+            'xh-button--compact'
+        );
     });
 });
 
@@ -76,28 +81,31 @@ describe.each<[string, string, (props: object) => ReactElement]>([
     it('takes its default width from CSS', () => {
         expect(renderRoot().root.style.width).toBe('');
     });
+
+    it('takes the size class from the size prop', () => {
+        expect(renderRoot({size: 'compact'}).root.classList).toContain('xh-input--compact');
+        expect(renderRoot().root.className).not.toMatch(/xh-input--/);
+    });
 });
 
 describe('Picker deprecated compact flag', () => {
     beforeAll(() => initTestAppAsync());
 
-    function renderTrigger(props: object): DOMTokenList {
+    function renderRoot(props: object): DOMTokenList {
         const model = new ValueModel();
         onTestFinished(() => model.destroy());
         const {container} = render(
             picker({model, bind: 'value', options: ['Red', 'Green'], ...props})
         );
-        return container.querySelector('.xh-button').classList;
+        return container.querySelector('.xh-picker').classList;
     }
 
     it('is treated as size compact', () => {
-        expect(renderTrigger({compact: true})).toContain('xh-button--compact');
+        expect(renderRoot({compact: true})).toContain('xh-input--compact');
     });
 
     it('gives way to an explicit size', () => {
-        expect(renderTrigger({compact: true, size: 'standard'})).not.toContain(
-            'xh-button--compact'
-        );
+        expect(renderRoot({compact: true, size: 'standard'})).not.toContain('xh-input--compact');
     });
 });
 
