@@ -86,12 +86,6 @@ html {
       &.xh-input--info {
         border: var(--xh-form-field-info-border);
       }
-
-      // A disabled input fades its value. The well and edge keep their color.
-      input:disabled,
-      textarea:disabled {
-        opacity: 0.5;
-      }
     }
   }
 }

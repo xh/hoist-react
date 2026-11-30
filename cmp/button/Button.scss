@@ -311,8 +311,9 @@
   --_bg-hover: var(--xh-input-hover-bg);
   --_bg-pressed: var(--xh-input-active-bg);
   --_bg-active: var(--xh-input-active-bg);
-  --_shadow: var(--xh-form-field-box-shadow);
-  --_shadow-hover: var(--xh-form-field-hover-box-shadow);
+  // A validation state on the input root sets `--_input-edge`. See HoistInput.scss.
+  --_shadow: var(--_input-edge, var(--xh-form-field-box-shadow));
+  --_shadow-hover: var(--_input-edge, var(--xh-form-field-hover-box-shadow));
   --_shadow-pressed: var(--_shadow-hover);
   --_shadow-active: var(--_shadow);
   --_padding-x: var(--xh-input-padding-x);
@@ -334,11 +335,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  // A disabled input keeps its edge.
-  &.xh-button--disabled {
-    box-shadow: var(--_shadow);
-  }
-
   // OS contrast themes drop box-shadows, so the edge becomes a border.
   @media (forced-colors: active) {
     border: 1px solid ButtonBorder;
@@ -357,7 +353,7 @@
   // An intent colors the edge and icons, and tints the hover, pressed and open fills.
   @each $intent in (primary, success, warning, danger) {
     &.xh-button--intent-#{$intent} {
-      --_shadow: var(--xh-input-intent-#{$intent}-box-shadow);
+      --_shadow: var(--_input-edge, var(--xh-input-intent-#{$intent}-box-shadow));
       --_shadow-hover: var(--_shadow);
       --_bg-hover: var(--xh-intent-#{$intent}-trans1);
       --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
@@ -366,6 +362,20 @@
       > .xh-icon {
         color: var(--xh-intent-#{$intent}-text-color);
       }
+    }
+  }
+
+  // A disabled input keeps its edge, and takes the disabled fill and text, as other inputs do.
+  // After the intent rules, so its muted icons win.
+  &.xh-button--disabled {
+    --_bg: var(--xh-input-disabled-bg);
+
+    opacity: 1;
+    box-shadow: var(--_shadow);
+    color: var(--xh-input-disabled-text-color);
+
+    > .xh-icon {
+      color: inherit;
     }
   }
 }

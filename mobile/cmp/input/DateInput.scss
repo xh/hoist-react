@@ -12,7 +12,7 @@
     text-overflow: ellipsis;
 
     &--disabled {
-      opacity: 0.5;
+      color: var(--xh-input-disabled-text-color);
     }
   }
 

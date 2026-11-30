@@ -857,12 +857,6 @@ body {
     --xh-input-bg: oklch(from var(--xh-neutral-0) l c h / 0.7);
   }
 
-  // A disabled mobile input keeps its fill and fades its value.
-  &:where(.xh-mobile) {
-    --xh-input-disabled-bg: var(--xh-input-bg);
-    --xh-input-disabled-text-color: oklch(from var(--xh-input-text-color) l c h / 0.5);
-  }
-
   //------------------------
   // Segmented Control
   //------------------------
