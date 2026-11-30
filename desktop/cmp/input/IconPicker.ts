@@ -16,7 +16,7 @@ import {button} from '@xh/hoist/cmp/button';
 import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {apiDeprecated, getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
+import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, isEmpty, union, uniqBy} from 'lodash';
@@ -33,9 +33,6 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
 
     /** Number of icons per row in the popover grid. Defaults to 8. */
     columns?: number;
-
-    /** @deprecated Use `size: 'compact'` instead. */
-    compact?: boolean;
 
     /** True (default) to offer a "Clear" action in the popover footer. */
     enableClear?: boolean;
@@ -114,13 +111,6 @@ export const [IconPicker, iconPicker] = hoistCmp.withFactory<IconPickerProps>({
     displayName: 'IconPicker',
     className: 'xh-icon-picker',
     render(props, ref) {
-        apiDeprecated('compact', {
-            test: props.compact,
-            v: 'v94',
-            msg: "Use size: 'compact' instead.",
-            source: 'IconPicker'
-        });
-        if (props.compact && !props.size) props = {...props, size: 'compact'};
         return useHoistInputModel(cmp, props, ref, IconPickerModel);
     }
 });
@@ -231,11 +221,7 @@ class IconPickerModel extends HoistInputModel {
     }
 
     get cellSize(): number {
-        // Read the deprecated flag too: the model sees the props as given, before the component
-        // converts `compact` to `size`.
-        const {size, compact} = this.componentProps,
-            isCompact = size ? size === 'compact' : !!compact;
-        return isCompact ? COMPACT_CELL_SIZE : CELL_SIZE;
+        return this.componentProps.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
     }
 
     /** Height of one grid row, including the gap below it. */

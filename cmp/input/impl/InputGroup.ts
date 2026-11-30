@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div, input, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import {useComposedRefs} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -15,7 +16,7 @@ import type {
     ReactNode,
     Ref
 } from 'react';
-import {createElement as h, useRef} from 'react';
+import {useRef} from 'react';
 import './InputGroup.scss';
 
 export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -85,40 +86,45 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
         // would. Presses on interactive content at either edge keep their own behavior, as do
         // presses that bubble up from a portal, such as an edge element's popover.
         const onMouseDown = (e: MouseEvent<HTMLElement>) => {
-            const input = ownRef.current,
+            const inputEl = ownRef.current,
                 target = e.target as HTMLElement;
-            if (!input || disabled || e.button !== 0 || target === input) return;
+            if (!inputEl || disabled || e.button !== 0 || target === inputEl) return;
             const interactive = target.closest(INTERACTIVE);
             if (!e.currentTarget.contains(target) || e.currentTarget.contains(interactive)) return;
             e.preventDefault();
-            input.focus();
+            inputEl.focus();
         };
 
-        return h(
-            'div',
-            {
-                className: classNames('xh-input-group', groupClassName, {
-                    'xh-input-group--disabled': disabled,
-                    'xh-input-group--read-only': readOnly,
-                    'xh-input-group--round': round
+        return div({
+            className: classNames('xh-input-group', groupClassName, {
+                'xh-input-group--disabled': disabled,
+                'xh-input-group--read-only': readOnly,
+                'xh-input-group--round': round
+            }),
+            style: groupStyle,
+            onMouseDown,
+            children: [
+                span({
+                    omit: left == null,
+                    className: 'xh-input-group__left-element',
+                    children: left
                 }),
-                style: groupStyle,
-                onMouseDown
-            },
-            left != null ? h('span', {className: 'xh-input-group__left-element'}, left) : null,
-            children ??
-                h('input', {
-                    type: 'text',
-                    ...inputProps,
-                    disabled,
-                    readOnly,
-                    'aria-disabled': disabled,
-                    className: 'xh-input-group__input',
-                    ref
-                }),
-            rightElement != null
-                ? h('span', {className: 'xh-input-group__right-element'}, rightElement)
-                : null
-        );
+                children ??
+                    input({
+                        type: 'text',
+                        ...inputProps,
+                        disabled,
+                        readOnly,
+                        'aria-disabled': disabled,
+                        className: 'xh-input-group__input',
+                        ref
+                    }),
+                span({
+                    omit: rightElement == null,
+                    className: 'xh-input-group__right-element',
+                    children: rightElement
+                })
+            ]
+        });
     }
 });

@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import type {ChangeEvent, CSSProperties, KeyboardEvent, ReactElement, ReactNode, Ref} from 'react';
-import {createElement as h, useId, useRef} from 'react';
+import {useId, useRef} from 'react';
 import {inputGroup} from './InputGroup';
 
 export interface NumericInputProps {
@@ -111,14 +112,11 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
             onKeyDown?.(e);
         };
 
-        return h(
-            'div',
-            // The root takes `width` and `flex`, so they size it in a row. The box fills it.
-            {
-                className: classNames('xh-control-group', 'xh-numeric-input', className),
-                style: rootStyle
-            },
-            inputGroup({
+        // The root takes `width` and `flex`, so they size it in a row. The box fills it.
+        return div({
+            className: classNames('xh-control-group', 'xh-numeric-input', className),
+            style: rootStyle,
+            children: inputGroup({
                 autoComplete: 'off',
                 id,
                 role: allowNumericCharactersOnly ? 'spinbutton' : undefined,
@@ -129,7 +127,7 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
                 onKeyDown: onInputKeyDown,
                 onPaste: () => (pasted.current = true)
             })
-        );
+        });
     }
 });
 
