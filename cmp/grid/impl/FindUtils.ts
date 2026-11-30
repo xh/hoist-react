@@ -6,75 +6,51 @@
  */
 import type {ColumnOrGroup, GridModel} from '@xh/hoist/cmp/grid';
 import {Column} from '@xh/hoist/cmp/grid';
-import type {FilterMatchOn, Store, StoreRecord} from '@xh/hoist/data';
+import type {Store, StoreRecord} from '@xh/hoist/data';
 import {stripTags} from '@xh/hoist/utils/js';
 import {renderToStaticMarkup} from '@xh/hoist/utils/react';
-import {get, isEmpty, isFunction, isNil, toString, unescape} from 'lodash';
+import {get, isEmpty, isFunction, isNil, toString, uniq, unescape} from 'lodash';
 import {isValidElement} from 'react';
 
 /** Reads text from a record for a find or filter field to match. @internal */
-export type MatchTextGetter = (record: StoreRecord) => string;
+export type SearchTextGetter = (record: StoreRecord) => string;
 
 /**
- * Functions that read the text to match for one field of a record, per `matchOn`. A record matches
- * on the field if any of them gives matching text. Shared by `StoreFilterField` and both modes of
+ * Functions that read the text to match for one field of a record. A record matches on the field
+ * if any of them gives matching text. Shared by `StoreFilterField` and both modes of
  * `GridFindField`, so all match the same way.
  *
+ * Each searched column for the field reads its `searchValue` if set. Otherwise it reads the raw
+ * value, or for a date, the text the column shows, as a raw date does not read as one.
+ *
  * @param columns - the grid's searched columns for the field, or null if not bound to a grid.
- *      Without a grid, the raw value is matched in every mode. A field with no searched column,
- *      such as one named only in `includeFields`, matches its raw value too, as it has no text
- *      shown - except a date, which cannot match without it.
+ *      Without a grid, or with no searched column for the field, the raw value is read - except
+ *      for a date with a grid, which cannot match without a column to show it.
  * @internal
  */
-export function getMatchTextGetters(
+export function getSearchTextGetters(
     fieldName: string,
     store: Store,
-    columns: Column[],
-    matchOn: FilterMatchOn,
-    cache: CellTextCache
-): MatchTextGetter[] {
+    columns: Column[]
+): SearchTextGetter[] {
     // Use expensive get() only when needed to support dot-separated paths.
-    const raw: MatchTextGetter = fieldName.includes('.')
-        ? rec => toString(get(rec.data, fieldName))
-        : rec => toString(rec.data[fieldName]);
+    const getValue = fieldName.includes('.')
+            ? (rec: StoreRecord) => get(rec.data, fieldName)
+            : (rec: StoreRecord) => rec.data[fieldName],
+        raw: SearchTextGetter = rec => toString(getValue(rec));
     if (!columns) return [raw];
 
-    const rendered = columns.map(
-            (col): MatchTextGetter =>
-                rec =>
-                    cache.getText(col, rec)
-        ),
-        type = store.getField(fieldName)?.type;
+    const type = store.getField(fieldName)?.type,
+        isDate = type === 'date' || type === 'localDate';
+    if (isEmpty(columns)) return isDate ? [] : [raw];
 
-    // A raw date does not read as a date, so dates match on the text shown in every mode.
-    if (type === 'date' || type === 'localDate') return rendered;
-    if (matchOn === 'value' || isEmpty(rendered)) return [raw];
-    return matchOn === 'rendered' ? rendered : [raw, ...rendered];
-}
-
-/**
- * Text shown by cells, so each is rendered once. Text is kept per distinct raw value of each
- * column, as autosize does, or per record for a column whose renderer is complex - an updated
- * record is a new instance, with no text kept. A renderer that reads state outside the record can
- * leave text stale until its value or record changes.
- * @internal
- */
-export class CellTextCache {
-    private byValue = new WeakMap<Column, Map<unknown, string>>();
-    private byRecord = new WeakMap<StoreRecord, Map<Column, string>>();
-
-    getText(column: Column, record: StoreRecord): string {
-        if (!column.resolvedRenderer) return getCellText(column, record);
-
-        if (column.rendererIsComplex) {
-            const texts = getOrCreate(this.byRecord, record, () => new Map<Column, string>());
-            return getOrCreate(texts, column, () => getCellText(column, record));
-        }
-
-        const texts = getOrCreate(this.byValue, column, () => new Map<unknown, string>()),
-            value = getCellValue(column, record);
-        return getOrCreate(texts, value, () => renderCellText(column, value, record));
-    }
+    return uniq(
+        columns.map((column): SearchTextGetter => {
+            const {searchValue} = column;
+            if (searchValue) return rec => getSearchValueText(column, getValue(rec), rec);
+            return isDate ? rec => getCellText(column, rec) : raw;
+        })
+    );
 }
 
 /**
@@ -100,19 +76,24 @@ export function isHeaderMatch(
 
 /**
  * The header text shown for a column or group. Markup from an element or a function's result is
- * rendered and stripped to its text.
+ * rendered and stripped to its text. Empty if a `headerName` function throws.
  * @internal
  */
 export function getHeaderText(colOrGroup: ColumnOrGroup, gridModel: GridModel): string {
-    const {headerName} = colOrGroup,
-        value = isFunction(headerName)
+    const {headerName} = colOrGroup;
+    try {
+        // Called with no `agParams`, as no header is rendering - a function that reads them throws.
+        const value = isFunction(headerName)
             ? headerName(
                   colOrGroup instanceof Column
                       ? {column: colOrGroup, gridModel, agParams: null}
                       : {columnGroup: colOrGroup, gridModel, agParams: null}
               )
             : headerName;
-    return toText(value, false);
+        return toText(value, false);
+    } catch {
+        return '';
+    }
 }
 
 /**
@@ -122,30 +103,30 @@ export function getHeaderText(colOrGroup: ColumnOrGroup, gridModel: GridModel): 
  * @internal
  */
 export function getCellText(column: Column, record: StoreRecord): string {
-    return renderCellText(column, getCellValue(column, record), record);
+    const {gridModel, field, renderer, resolvedRenderer} = column;
+    try {
+        const value = column.getValueFn({record, field, store: record.store, column, gridModel});
+        return toText(
+            resolvedRenderer ? resolvedRenderer(value, {record, column, gridModel}) : value,
+            !!renderer
+        );
+    } catch {
+        return '';
+    }
 }
 
 //------------------------
 // Implementation
 //------------------------
-const NO_VALUE = Symbol('noValue');
-
-function getCellValue(column: Column, record: StoreRecord): unknown {
-    const {gridModel, field} = column;
+// A column's `searchValue`, read as `sortValue` is - a field name, falling back to the value, or a
+// function. Empty if the function throws.
+function getSearchValueText(column: Column, value: unknown, record: StoreRecord): string {
+    const {searchValue, gridModel} = column;
     try {
-        return column.getValueFn({record, field, store: record.store, column, gridModel});
-    } catch {
-        return NO_VALUE;
-    }
-}
-
-function renderCellText(column: Column, value: unknown, record: StoreRecord): string {
-    if (value === NO_VALUE) return '';
-    const {gridModel, renderer, resolvedRenderer} = column;
-    try {
-        return toText(
-            resolvedRenderer ? resolvedRenderer(value, {record, column, gridModel}) : value,
-            !!renderer
+        return toString(
+            isFunction(searchValue)
+                ? searchValue(value, {record, column, gridModel})
+                : (record.data[searchValue] ?? value)
         );
     } catch {
         return '';
@@ -162,13 +143,4 @@ function toText(value: unknown, isMarkup: boolean): string {
     }
     const ret = toString(value);
     return isMarkup ? unescape(stripTags(ret)) : ret;
-}
-
-function getOrCreate<K, V>(map: Map<K, V> | WeakMap<any, V>, key: K, create: () => V): V {
-    let ret = map.get(key);
-    if (ret === undefined) {
-        ret = create();
-        map.set(key, ret);
-    }
-    return ret;
 }

@@ -56,6 +56,7 @@ import type {
     ColumnTextRenderer,
     ColumnSetValueFn,
     ColumnSortSpec,
+    ColumnSearchValueFn,
     ColumnSortValueFn,
     ColumnTooltipFn
 } from '../Types';
@@ -225,6 +226,14 @@ export interface ColumnSpec {
      * to be sorted by.
      */
     sortValue?: string | ColumnSortValueFn;
+
+    /**
+     * Alternate field name to reference or function to call when producing a value for
+     * `StoreFilterField` and `GridFindField` to match a query against. By default they match the
+     * raw value of the column's field, or for a date, the text its column shows. Use this to match
+     * on something else, such as a formatted number or the display name of a code.
+     */
+    searchValue?: string | ColumnSearchValueFn;
 
     /**
      * Values to match or functions to check to determine if a value should always be sorted
@@ -537,6 +546,7 @@ export class Column {
     sortingOrder: ColumnSortSpec[];
     absSort: boolean;
     sortValue: string | ColumnSortValueFn;
+    searchValue: string | ColumnSearchValueFn;
     sortToBottom: Array<(v: unknown) => boolean>;
     comparator: ColumnComparator;
     resizable: boolean;
@@ -614,6 +624,7 @@ export class Column {
             absSort,
             sortingOrder,
             sortValue,
+            searchValue,
             sortToBottom,
             comparator,
             resizable,
@@ -715,6 +726,7 @@ export class Column {
         this.absSort = withDefault(absSort, false);
         this.sortingOrder = this.parseSortingOrder(sortingOrder);
         this.sortValue = sortValue;
+        this.searchValue = searchValue;
         this.sortToBottom = this.parseSortToBottom(sortToBottom);
         this.comparator = comparator;
 

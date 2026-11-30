@@ -4,15 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {GridModel} from '@xh/hoist/cmp/grid';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
-import {getMatchTextGetters, isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindUtils';
+import {getSearchTextGetters, isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import type {AgColumn, IRowNode} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
-import {compact, findLastIndex, isEmpty, isEqual, isNil, min, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, isNil, min, sortBy, uniq} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -41,8 +42,8 @@ type FindKey = [row: number, col: number];
  *
  * Matches run in one sequence, as in Excel, where headers are the cells of the first row: matching
  * headers first, then matching cells row by row, left to right. Columns hidden by a collapsed
- * column group are searched in their place, and a step to one expands the group. Cells match per
- * `matchOn`, on their raw value, the text they show, or either.
+ * column group are searched in their place, and a step to one expands the group. Cells match on
+ * their raw value, a column's `searchValue`, or for a date, the text shown.
  * @internal
  */
 export class GridCellFindImplModel extends BaseGridFindImplModel {
@@ -122,7 +123,6 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
                     this.includeFields,
                     this.excludeFields,
                     this.matchMode,
-                    this.matchOn,
                     this.includeHeaders
                 ],
                 run: () => this.updateMatches(false),
@@ -195,9 +195,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
             ),
             searchedIds = new Set(columns.map(it => it.colId)),
             {store} = gridModel,
-            getters = columns.map(it =>
-                getMatchTextGetters(it.field, store, [it], this.matchOn, this.textCache)
-            ),
+            getters = columns.map(it => getSearchTextGetters(it.field, store, [it])),
             records = gridModel.getSortedRecords(),
             prevActive = this.activeMatch,
             matches: FindMatch[] = [];
@@ -421,9 +419,10 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         const cell = match?.record ? {recordId: match.record.id, colId: match.colId} : null,
             headerColId = match && !match.record ? match.colId : null;
 
-        if (!isEqual(cell, gridModel._findActiveCell)) {
+        const prevCell = gridModel._findActiveCell;
+        if (!isEqual(cell, prevCell)) {
             gridModel._findActiveCell = cell;
-            this.refreshCells();
+            this.refreshCells([prevCell, cell]);
         }
         if (headerColId !== gridModel._findActiveHeader) {
             gridModel._findActiveHeader = headerColId;
@@ -432,11 +431,22 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         }
     }
 
-    // Re-apply cell classes to the rendered cells. ag-Grid renders only those in view, and
-    // re-renders a cell only if its value has changed.
-    private refreshCells() {
-        const agApi = this.innerGridModel?.agApi;
-        if (agApi && !agApi.isDestroyed()) agApi.refreshCells();
+    // Re-apply cell classes to the cells that gained or lost the mark. ag-Grid skips cells not
+    // rendered, and re-renders a cell only if its value has changed.
+    private refreshCells(cells: GridModel['_findActiveCell'][]) {
+        const gridModel = this.innerGridModel,
+            agApi = gridModel?.agApi;
+        if (!agApi || agApi.isDestroyed()) return;
+
+        cells = compact(cells);
+        const rowNodes = uniq(
+            cells.map(it => {
+                const record = gridModel.store.getById(it.recordId);
+                return record ? agApi.getRowNode(record.agId) : null;
+            })
+        ).filter(Boolean);
+        if (isEmpty(rowNodes)) return;
+        agApi.refreshCells({rowNodes, columns: uniq(cells.map(it => it.colId))});
     }
 }
 

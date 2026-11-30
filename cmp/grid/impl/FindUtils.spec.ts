@@ -6,15 +6,15 @@
  */
 import {type ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {span} from '@xh/hoist/cmp/layout';
-import {type FilterMatchOn, getFilterRegex} from '@xh/hoist/data';
+import {getFilterRegex} from '@xh/hoist/data';
 import {dateRenderer, numberRenderer} from '@xh/hoist/format';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
-import {CellTextCache, getCellText, getMatchTextGetters, isHeaderMatch} from './FindUtils';
+import {getCellText, getSearchTextGetters, isHeaderMatch} from './FindUtils';
 
 /**
  * Text matching shared by `StoreFilterField` and `GridFindField` - the text each field of a record
- * matches on per `matchOn`, the text a cell shows, and which columns a query finds by header.
+ * matches on, the text a cell shows, and which columns a query finds by header.
  */
 beforeAll(() => initTestAppAsync());
 
@@ -49,6 +49,18 @@ describe('isHeaderMatch', () => {
         expect(isHeaderMatch(gridModel, 'q3Rev', ['q3'], any('q3'))).toBe(true);
         expect(isHeaderMatch(gridModel, 'q3Cost', ['q3'], any('q3'))).toBe(true);
         expect(isHeaderMatch(gridModel, 'tradeDate', [], any('q3'))).toBe(false);
+    });
+
+    it('matches nothing for a header function that throws', () => {
+        const gridModel = createGridModel([
+            {
+                field: 'qty',
+                headerName: () => {
+                    throw new Error('boom');
+                }
+            }
+        ]);
+        expect(isHeaderMatch(gridModel, 'qty', [], any('qty'))).toBe(false);
     });
 
     it('matches nothing for an unknown column', () => {
@@ -98,103 +110,77 @@ describe('getCellText', () => {
     });
 });
 
-describe('getMatchTextGetters', () => {
+describe('getSearchTextGetters', () => {
     const qtyCol = {field: 'qty', renderer: numberRenderer({precision: 2})},
-        data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null};
+        dateCol = {field: 'tradeDate', renderer: dateRenderer()},
+        data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null, label: 'Big'};
 
-    it.each<{matchOn: FilterMatchOn; texts: string[]}>([
-        {matchOn: 'value', texts: ['1234.5']},
-        {matchOn: 'rendered', texts: ['1,234.50']},
-        {matchOn: 'all', texts: ['1234.5', '1,234.50']}
-    ])('reads the raw value, the text shown, or both, per matchOn $matchOn', ({matchOn, texts}) => {
-        expect(matchTexts('qty', [qtyCol], data, matchOn)).toEqual(texts);
+    it('reads the raw value, not the text a renderer shows', () => {
+        expect(searchTexts('qty', [qtyCol], data)).toEqual(['1234.5']);
     });
 
-    it('reads a date as the text shown, in every mode', () => {
-        const cols = [{field: 'tradeDate', renderer: dateRenderer()}];
-        expect(matchTexts('tradeDate', cols, data, 'value')).toEqual(['2026-01-15']);
-        expect(matchTexts('tradeDate', [], data, 'value')).toEqual([]);
+    it("reads a column's searchValue, given as a function or a field name", () => {
+        const fmt = (v: number) => 'USD ' + v.toFixed(2);
+        expect(searchTexts('qty', [{...qtyCol, searchValue: fmt}], data)).toEqual(['USD 1234.50']);
+        expect(searchTexts('qty', [{...qtyCol, searchValue: 'label'}], data)).toEqual(['Big']);
+    });
+
+    it('falls back to the value when a searchValue field is empty', () => {
+        expect(searchTexts('qty', [{...qtyCol, searchValue: 'note'}], data)).toEqual(['1234.5']);
+    });
+
+    it('reads each column for a field, without repeating the raw value', () => {
+        const cols = [
+            qtyCol,
+            {...qtyCol, colId: 'qty2'},
+            {...qtyCol, colId: 'qty3', searchValue: 'label'}
+        ];
+        expect(searchTexts('qty', cols, data)).toEqual(['1234.5', 'Big']);
+    });
+
+    it('reads a date as the text shown, unless its column sets a searchValue', () => {
+        expect(searchTexts('tradeDate', [dateCol], data)).toEqual(['2026-01-15']);
+        expect(searchTexts('tradeDate', [{...dateCol, searchValue: () => 'Jan'}], data)).toEqual([
+            'Jan'
+        ]);
+        expect(searchTexts('tradeDate', [], data)).toEqual([]);
     });
 
     it('reads the raw value without a grid, or without a column for the field', () => {
-        expect(matchTexts('qty', [qtyCol], data, 'rendered', false)).toEqual(['1234.5']);
-        expect(matchTexts('qty', [], data, 'rendered')).toEqual(['1234.5']);
+        expect(searchTexts('qty', [qtyCol], data, false)).toEqual(['1234.5']);
+        expect(searchTexts('qty', [], data)).toEqual(['1234.5']);
     });
 
-    it('reads a missing value as empty, so a query of "null" does not match it', () => {
-        expect(matchTexts('note', [{field: 'note'}], data, 'value')).toEqual(['']);
-    });
-});
-
-describe('CellTextCache', () => {
-    it('renders once per distinct value of a column', () => {
-        let renders = 0;
-        const gridModel = createGridModel(
-                [{field: 'qty', renderer: v => (renders++, `${v} units`)}],
-                ['qty']
-            ),
-            cache = new CellTextCache(),
-            column = gridModel.getLeafColumns()[0];
-        gridModel.loadData([
-            {id: 1, qty: 5},
-            {id: 2, qty: 5},
-            {id: 3, qty: 6}
-        ]);
-
-        const texts = gridModel.store.records.map(it => cache.getText(column, it));
-        gridModel.store.records.forEach(it => cache.getText(column, it));
-        expect(texts).toEqual(['5 units', '5 units', '6 units']);
-        expect(renders).toBe(2);
-    });
-
-    it('renders once per record for a complex renderer, which may read other fields', () => {
-        const gridModel = createGridModel(
-                [
-                    {
-                        field: 'qty',
-                        rendererIsComplex: true,
-                        renderer: (v, {record}) => `${v} ${record.data.unit}`
-                    }
-                ],
-                ['qty', 'unit']
-            ),
-            cache = new CellTextCache(),
-            column = gridModel.getLeafColumns()[0];
-        gridModel.loadData([
-            {id: 1, qty: 5, unit: 'kg'},
-            {id: 2, qty: 5, unit: 'lb'}
-        ]);
-
-        expect(gridModel.store.records.map(it => cache.getText(column, it))).toEqual([
-            '5 kg',
-            '5 lb'
-        ]);
+    it('reads a missing value, or a searchValue function that throws, as empty', () => {
+        const thrower = () => {
+            throw new Error('boom');
+        };
+        expect(searchTexts('note', [{field: 'note'}], data)).toEqual(['']);
+        expect(searchTexts('qty', [{...qtyCol, searchValue: thrower}], data)).toEqual(['']);
     });
 });
 
 //------------------
 // Helpers
 //------------------
-function matchTexts(
+function searchTexts(
     field: string,
     columns: ColumnSpec[],
     data: object,
-    matchOn: FilterMatchOn,
     withGrid = true
 ): string[] {
     const gridModel = createGridModel(columns, [
         {name: 'qty', type: 'number'},
         {name: 'tradeDate', type: 'date'},
-        'note'
+        'note',
+        'label'
     ]);
     gridModel.loadData([{id: 1, ...data}]);
     const record = gridModel.store.getById(1),
-        getters = getMatchTextGetters(
+        getters = getSearchTextGetters(
             field,
             gridModel.store,
-            withGrid ? gridModel.getLeafColumns().filter(it => it.field === field) : null,
-            matchOn,
-            new CellTextCache()
+            withGrid ? gridModel.getLeafColumns().filter(it => it.field === field) : null
         );
     return getters.map(fn => fn(record));
 }

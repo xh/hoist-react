@@ -118,26 +118,54 @@ describe('GridFindField', () => {
                 expect(cellsWithClass(container, 'xh-cell--find-active')).toEqual(['Alpha'])
             );
             expect(container.querySelector('.xh-column-header--find-active')).toBeNull();
+
+            // The outline moves to the next cell, and leaves the one before.
+            find.press('Enter');
+            await waitFor(() =>
+                expect(cellsWithClass(container, 'xh-cell--find-active')).toEqual(['Paris'])
+            );
         });
 
-        it.each([
-            {matchOn: undefined, raw: '1/1', shown: '0/0'},
-            {matchOn: 'rendered', raw: '0/0', shown: '1/1'},
-            {matchOn: 'all', raw: '1/1', shown: '1/1'}
-        ] as const)(
-            'matches raw values, or the text a renderer shows, per matchOn $matchOn',
-            async ({matchOn, raw, shown}) => {
-                const {find} = await renderAsync(
-                    {columns: [{field: 'name'}, {field: 'qty', renderer: QTY_RENDERER}]},
-                    {matchOn}
-                );
+        it('refreshes only the cells that gain or lose the outline', async () => {
+            const {gridModel, find} = await renderAsync(),
+                agApi = gridModel.agApi,
+                refreshCells = agApi.refreshCells.bind(agApi),
+                refreshed: string[] = [];
+            agApi.refreshCells = params => {
+                const rows = params?.rowNodes?.map(it => it.id) ?? ['all'],
+                    cols = params?.columns ?? ['all'];
+                refreshed.push(`${rows.join(',')} x ${cols.join(',')}`);
+                refreshCells(params);
+            };
 
-                await find.typeAsync('1234');
-                expect(find.countLabel()).toBe(raw);
-                await find.typeAsync('1,234');
-                expect(find.countLabel()).toBe(shown);
-            }
-        );
+            await find.typeAsync('a'); // The Name header - no cell changes.
+            find.press('Enter'); // Alpha
+            find.press('Enter'); // Paris, in Alpha's row
+            expect(refreshed).toEqual(['ag_1 x name', 'ag_1 x name,city']);
+        });
+
+        it('matches raw values, not the text a renderer shows', async () => {
+            const {find} = await renderAsync({
+                columns: [{field: 'name'}, {field: 'qty', renderer: QTY_RENDERER}]
+            });
+
+            await find.typeAsync('1234');
+            expect(find.countLabel()).toBe('1/1');
+            await find.typeAsync('1,234');
+            expect(find.countLabel()).toBe('0/0');
+        });
+
+        it("matches a column's searchValue in place of its raw value", async () => {
+            const {gridModel, find} = await renderAsync({
+                columns: [{field: 'name'}, {field: 'qty', searchValue: QTY_TEXT}]
+            });
+
+            await find.typeAsync('1,234');
+            expect(find.countLabel()).toBe('1/1');
+            expect(activeMatch(gridModel)).toBe('2:qty');
+            await find.typeAsync('1234');
+            expect(find.countLabel()).toBe('0/0');
+        });
 
         it('searches only the store fields of visible columns, as rows mode does', async () => {
             const {find} = await renderAsync({
@@ -290,13 +318,13 @@ describe('GridFindField', () => {
             expect(gridModel._findActiveCell).toBeNull();
         });
 
-        it('matches the text a renderer shows with matchOn rendered', async () => {
+        it("matches a column's searchValue", async () => {
             const {gridModel, find} = await renderAsync(
                 {
                     selModel: 'single',
-                    columns: [{field: 'name'}, {field: 'qty', renderer: QTY_RENDERER}]
+                    columns: [{field: 'name'}, {field: 'qty', searchValue: QTY_TEXT}]
                 },
-                {mode: undefined, matchOn: 'rendered'}
+                {mode: undefined}
             );
 
             await find.typeAsync('1,234');
@@ -338,7 +366,8 @@ const DATA: PlainObject[] = [
     {id: 3, name: 'Gamma', qty: 7, city: 'Madrid'}
 ];
 
-const QTY_RENDERER = (v: number) => `<b>${v.toLocaleString('en-US')}</b>`;
+const QTY_TEXT = (v: number) => v.toLocaleString('en-US'),
+    QTY_RENDERER = (v: number) => `<b>${QTY_TEXT(v)}</b>`;
 
 // City shows only while the group is expanded, and qty only while it is collapsed, as it starts.
 const GROUPED_COLUMNS: GridConfig['columns'] = [

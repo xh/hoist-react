@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {getMatchTextGetters} from '@xh/hoist/cmp/grid/impl/FindUtils';
+import {getSearchTextGetters} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import type {FilterMatchMode, StoreRecord} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import {action, computed, observableRef, compareStructural} from '@xh/hoist/mobx';
@@ -81,7 +81,7 @@ export class GridFindFieldImplModel extends BaseGridFindImplModel {
                 debounce: this.queryBuffer
             },
             {
-                track: () => [this.includeFields, this.excludeFields, this.matchMode, this.matchOn],
+                track: () => [this.includeFields, this.excludeFields, this.matchMode],
                 run: () => this.updateResults(),
                 equals: compareStructural
             }
@@ -131,13 +131,7 @@ export class GridFindFieldImplModel extends BaseGridFindImplModel {
             {store} = innerGridModel,
             searchCols = this.getSearchColumns(),
             valGetters = flatMap(activeFields, field =>
-                getMatchTextGetters(
-                    field,
-                    store,
-                    filter(searchCols, {field}),
-                    this.matchOn,
-                    this.textCache
-                )
+                getSearchTextGetters(field, store, filter(searchCols, {field}))
             );
 
         this.results = this.getRecords()
