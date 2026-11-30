@@ -161,6 +161,23 @@ A phase is done when the pass shows only the changes that phase intends.
 
 Phase 2 replaces some of this, notably the absolute left icon and the edge padding math.
 
+## Host findings (hosts-ref, on the phase 1 tree)
+
+The Hosts lab found these on today's code. They are not regressions. Each goes to a phase:
+
+- Phase 2: Select grows with the parent's font size and line height (35px at 18px, 38px at
+  line-height 2), and its value follows the parent's `text-align`. The box sets its own height
+  and line height, and resets `text-align`.
+- Phase 6: Picker shows no invalid, warning or info state.
+- Phase 7: Picker keeps a 13px font in an 18px or 11px parent, while the other inputs take the
+  parent's size. The size tokens set the font, so both follow one rule.
+- Width PR: `flex` and `minWidth` do nothing on NumberInput, Picker and DateInput. DateInput does
+  not fill a FormField. TextArea drops from 100px to 49px in a FormField. Inputs are inline-block,
+  flex or inline, so they sit differently in running text and follow the parent's `text-align`.
+  A stretching vbox stretches nothing, because every input has a fixed default width.
+- Follow-up, not this work: a `minimal` FormField's validation tooltip covers the field below it
+  on hover.
+
 ## TODOs for the density audit
 
 - Side padding differs across controls: inputs 8px; standard buttons 10px; minimal and outlined
