@@ -7,7 +7,7 @@
 import {useFloating, useFloatingNodeId, useFloatingParentNodeId} from '@floating-ui/react';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {inputSizeProvider} from '@xh/hoist/cmp/input/impl/InputSize';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {div, h2} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
 import {
@@ -115,9 +115,9 @@ const dialogInner = hoistCmp.factory<DialogProps>({
                 style,
                 tabIndex: -1,
                 [TEST_ID]: testId,
-                // Inputs in a dialog keep their own size, not that of a toolbar the dialog is
-                // declared in.
-                children: [header, inputSizeProvider({value: null, children})]
+                // Buttons and inputs in a dialog keep their own size, not that of a toolbar the
+                // dialog is declared in.
+                children: [header, componentSizeProvider({value: null, children})]
             });
 
             content = div({

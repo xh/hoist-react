@@ -5,18 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {ComponentSize} from '@xh/hoist/core';
-import {elementFactory, XH} from '@xh/hoist/core';
-import {createContext, useContext} from 'react';
-
-/**
- * The size a row gives the inputs in it. A compact Toolbar and a compact panel header provide
- * `'compact'`. Popover and dialog content reset it to null, so an input there keeps its own size.
- * @internal
- */
-export const InputSizeContext = createContext<ComponentSize>(null);
-
-/** @internal */
-export const inputSizeProvider = elementFactory(InputSizeContext.Provider);
+import {XH} from '@xh/hoist/core';
+import {ComponentSizeContext} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {useContext} from 'react';
 
 /** An input's resolved size, and the class that sets its size tokens on its root. */
 export interface InputSize {
@@ -36,7 +27,7 @@ export interface InputSize {
  * @internal
  */
 export function useInputSize(size: ComponentSize): InputSize {
-    const rowSize = useContext(InputSizeContext);
+    const rowSize = useContext(ComponentSizeContext);
     if (XH.isMobileApp) return {size: 'standard', className: null};
 
     const ret = size ?? rowSize ?? 'standard',

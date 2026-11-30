@@ -5,9 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import type {ComponentSize} from '@xh/hoist/core';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {inputSizeProvider} from '@xh/hoist/cmp/input/impl/InputSize';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {modalToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
@@ -94,11 +95,42 @@ export const panelHeader = hoistCmp.factory({
                 ? ['xh-panel-header--intent', `xh-panel-header--intent-${intent}`]
                 : null;
 
+        // A compact header makes the buttons and inputs in it compact.
+        const rowSize: ComponentSize = compact ? 'compact' : null;
+
         // Return a vertically oriented header if collapsed to left or right side.
         if (isCollapsedToLeftOrRight) {
-            return vbox({
-                className: classNames(className, sideCls, compactCls, collapsedCls, intentCls),
-                flex: 1,
+            return componentSizeProvider({
+                value: rowSize,
+                children: vbox({
+                    className: classNames(className, sideCls, compactCls, collapsedCls, intentCls),
+                    flex: 1,
+                    children: [
+                        displayedIcon,
+                        displayedTitle
+                            ? box({
+                                  className: titleCls,
+                                  flex: 1,
+                                  children: span({
+                                      className: `${titleCls}__inner`,
+                                      children: displayedTitle
+                                  })
+                              })
+                            : filler(),
+                        ...displayedHeaderItems
+                    ],
+                    onClick,
+                    onDoubleClick
+                })
+            });
+        }
+
+        // Return a standard horizontal header otherwise.
+        // Panel is expanded, modal, and/or collapsed to the top or bottom side.
+        return componentSizeProvider({
+            value: rowSize,
+            children: hbox({
+                className: classNames(className, compactCls, collapsedCls, intentCls),
                 children: [
                     displayedIcon,
                     displayedTitle
@@ -111,41 +143,15 @@ export const panelHeader = hoistCmp.factory({
                               })
                           })
                         : filler(),
-                    ...displayedHeaderItems
+                    hbox({
+                        className: 'xh-panel-header__items',
+                        children: displayedHeaderItems,
+                        onDoubleClick: e => e.stopPropagation()
+                    })
                 ],
                 onClick,
                 onDoubleClick
-            });
-        }
-
-        // Return a standard horizontal header otherwise.
-        // Panel is expanded, modal, and/or collapsed to the top or bottom side.
-        return hbox({
-            className: classNames(className, compactCls, collapsedCls, intentCls),
-            children: [
-                displayedIcon,
-                displayedTitle
-                    ? box({
-                          className: titleCls,
-                          flex: 1,
-                          children: span({
-                              className: `${titleCls}__inner`,
-                              children: displayedTitle
-                          })
-                      })
-                    : filler(),
-                hbox({
-                    className: 'xh-panel-header__items',
-                    // A compact header makes the inputs in its items compact.
-                    children: inputSizeProvider({
-                        value: compact ? 'compact' : null,
-                        children: displayedHeaderItems
-                    }),
-                    onDoubleClick: e => e.stopPropagation()
-                })
-            ],
-            onClick,
-            onDoubleClick
+            })
         });
     }
 });
