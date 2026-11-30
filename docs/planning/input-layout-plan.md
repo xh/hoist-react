@@ -131,7 +131,10 @@ A phase is done when the pass shows only the changes that phase intends.
 7. **Input size.** The box takes a size class, with compact and large input tokens set to
    today's values. All inputs in scope take `size: ComponentSize`. Toolbar provides a size
    through context, as `ButtonGroupContext` does for Button. A compact toolbar provides
-   `'compact'`, and an explicit `size` prop wins. Expect no change: a compact toolbar must
+   `'compact'`, and an explicit `size` prop wins. A panel header provides a size too: a compact
+   header (`compactHeader`) provides `'compact'`. Today a compact header shrinks only its own
+   height, title and icon, and its items keep the standard size. Check that standard inputs fit
+   a standard panel, dock and dialog header. Expect no change: a compact toolbar must
    measure as it does in the baseline.
 8. **Cleanup.** Remove overrides now covered by the system: compact toolbar (now replaced by the
    size context), grid editors, GridFindField, LoginPanel, control groups, `DateInput.scss`.
