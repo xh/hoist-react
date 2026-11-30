@@ -6,6 +6,7 @@
  */
 import type {TextInputProps} from '@xh/hoist/cmp/input';
 import {textInput} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {LayoutProps} from '@xh/hoist/core';
@@ -15,6 +16,7 @@ import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {consumeEvent} from '@xh/hoist/utils/js';
+import classNames from 'classnames';
 import {useComposedRefs, splitLayoutProps} from '@xh/hoist/utils/react';
 import './GridFindField.scss';
 import {GridFindFieldImplModel} from './impl/GridFindFieldImplModel';
@@ -66,13 +68,15 @@ export interface GridFindFieldProps extends TextInputProps, LayoutProps {
 export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindFieldProps>({
     displayName: 'GridFindField',
     className: 'xh-grid-find-field',
-    render({className, model, ...props}, ref) {
+    render({className, model, size, ...props}, ref) {
         let [layoutProps, restProps] = splitLayoutProps(props);
-        const impl = useLocalModel(GridFindFieldImplModel);
+        const impl = useLocalModel(GridFindFieldImplModel),
+            inputSize = useInputSize(size);
 
+        // The root takes the size class, so the controls size with the text input.
         return hbox({
             width: 240,
-            className,
+            className: classNames(className, inputSize.className),
             ...layoutProps,
             children: [
                 textInput({
@@ -103,7 +107,8 @@ export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindField
                                 break;
                         }
                     },
-                    ...restProps
+                    ...restProps,
+                    size: inputSize.size
                 }),
                 controls({impl})
             ]

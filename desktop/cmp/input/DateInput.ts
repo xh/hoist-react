@@ -7,10 +7,19 @@
 import type {HoistInputProps, TextInputModel} from '@xh/hoist/cmp/input';
 import {HoistInputModel, textInput, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
+import type {InputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {HoistProps, LayoutProps, PlainObject, Some, StyleProps} from '@xh/hoist/core';
+import type {
+    ComponentSize,
+    HoistProps,
+    LayoutProps,
+    PlainObject,
+    Some,
+    StyleProps
+} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
@@ -132,6 +141,12 @@ export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, Hoi
     showPickerOnFocus?: boolean;
 
     /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
+
+    /**
      * True to parse any dates entered via the text input with moment's "strict" mode enabled.
      * This ensures that the input entry matches the format(s) specified by `parseStrings` exactly.
      * If it does not, the input will be considered invalid and the value set to `null`.
@@ -174,7 +189,10 @@ export const [DateInput, dateInput] = hoistCmp.withFactory<DateInputProps>({
             msg: 'It has no effect. Use popoverPosition and popoverBoundary instead.',
             source: 'DateInput'
         });
-        return useHoistInputModel(cmp, props, ref, DateInputModel);
+        // The size class goes on the wrapper, which is the root, not on the text input that takes
+        // the input classes.
+        const inputSize = useInputSize(props.size);
+        return useHoistInputModel(cmp, {...props, inputSize}, ref, DateInputModel);
     }
 });
 (DateInput as any).hasLayoutSupport = true;
@@ -426,8 +444,8 @@ function naturalWidth(timePrecision: 'second' | 'minute', props: DateInputProps)
         : `${base}px`;
 }
 
-const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
-    ({model, className, ...props}, ref) => {
+const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel; inputSize: InputSize}>(
+    ({model, className, inputSize, ...props}, ref) => {
         const enablePicker = props.enablePicker ?? true,
             enableTextInput = props.enableTextInput ?? true,
             disabled = props.disabled ?? false,
@@ -437,7 +455,7 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
         // it. Its natural width fits its date format, and it takes that width in a row or in a
         // parent that sizes to its content.
         return div({
-            className: 'xh-date-input__wrapper',
+            className: classNames('xh-date-input__wrapper', inputSize.className),
             style: {
                 '--xh-input-natural-width': naturalWidth(model.timePrecision, props),
                 ...getLayoutStyle(props)
@@ -466,6 +484,7 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
                 children: div({
                     children: textInput({
                         value: model.formatDate(model.renderValue) as string,
+                        size: inputSize.size,
                         className: classNames(
                             className,
                             !enableTextInput && !disabled ? 'xh-date-input--picker-only' : null

@@ -12,18 +12,18 @@
     border-end-end-radius: 0;
   }
 
+  // The count and the two stacked buttons, sized from the input height and font.
   &__controls {
     align-items: center;
     padding: 0 var(--xh-toolbar-item-spacing);
-    font-size: var(--xh-toolbar-compact-font-size);
     background-color: var(--xh-toolbar-bg);
     border: 1px solid var(--xh-form-field-box-shadow-color-bottom);
     border-left: none;
     border-radius: 0 var(--xh-input-border-radius) var(--xh-input-border-radius) 0;
 
     .xh-button {
-      max-height: calc(var(--xh-toolbar-compact-item-height) * 0.5) !important;
-      min-height: calc(var(--xh-toolbar-compact-item-height) * 0.5) !important;
+      max-height: calc(var(--xh-input-height) * 0.5) !important;
+      min-height: calc(var(--xh-input-height) * 0.5) !important;
       min-width: var(--xh-toolbar-compact-item-height);
       max-width: var(--xh-toolbar-compact-item-height);
       margin: 0 !important;
@@ -41,6 +41,7 @@
   }
 }
 
-.xh-toolbar--compact .xh-grid-find-field__controls {
+// Compact controls draw no border.
+.xh-grid-find-field.xh-input--compact .xh-grid-find-field__controls {
   border: none;
 }
