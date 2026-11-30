@@ -89,6 +89,10 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 Each phase ends with a scripted measurement and screenshot pass against the phase 0 baseline.
 A phase is done when the pass shows only the changes that phase intends.
 
+Each phase also runs a keyboard pass against a reference taken on the PR 1 tree: tab order and
+focus indicators, Enter, Escape, arrow and Space behavior for every input, popover focus in and
+out, and grid inline editing. Keyboard handling and tab navigation must not regress.
+
 0. **Baseline.** Script measurements and screenshots in Toolbox for every affected page, light
    and dark, default and compact, every state:
    - Desktop: input demos, forms, grid toolbars, login, inline grid editors, DateRangePicker,
