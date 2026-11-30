@@ -18,7 +18,7 @@ less CSS than before, not more.
 | 2 [#5077](https://github.com/xh/hoist-react/pull/5077) | `input-layout-2` | Desktop InputGroup on the shared box | Draft, measured |
 | 3 [#5078](https://github.com/xh/hoist-react/pull/5078) | `input-layout-3` | Shared text inputs, mobile on the shared box | Draft, measured |
 | 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
-| 5 | `input-layout-5` | Input width and FormField layout | In review |
+| 5 [#5084](https://github.com/xh/hoist-react/pull/5084) | `input-layout-5` | Input width and FormField layout | Draft, measured |
 | 6 | | Validation and disabled states | Planned |
 | 7 | | Input size, with toolbar and header context | Planned |
 
