@@ -6,6 +6,7 @@
  */
 
 @use '../../../cmp/input/impl/InputBox';
+@use '../../../cmp/input/impl/SelectBox';
 
 // Host div for Select option menu portal.
 #xh-select-input-portal {
@@ -52,17 +53,7 @@
       color: var(--xh-input-text-color);
     }
 
-    &__indicators > div {
-      display: flex;
-      align-items: flex-end;
-    }
-
-    &__indicator {
-      padding: 0 8px 0 0;
-      width: 20px;
-      color: var(--xh-text-color-muted);
-      font-size: var(--xh-font-size-large);
-    }
+    @include SelectBox.select-edges;
 
     &__indicator-separator {
       background-color: var(--xh-border-color);

@@ -58,3 +58,31 @@
     }
   }
 }
+
+// Content at the left or right edge of the box: icons and buttons in a row, inset from the edge,
+// with `--xh-icon-gap` between them and before the text. Icons draw at 1em. The text beside an
+// edge element drops its own padding on that side.
+@mixin edge-element($side) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--xh-icon-gap);
+
+  @if $side == left {
+    padding: 0 var(--xh-icon-gap) 0 var(--xh-input-icon-inset);
+  } @else {
+    padding: 0 var(--xh-input-icon-inset) 0 var(--xh-icon-gap);
+  }
+
+  .xh-icon {
+    --fa-width: auto;
+    color: var(--xh-text-color-muted);
+  }
+}
+
+// A clickable item in an edge element. It lays out at its content's size, with a click area that
+// overlaps the gap, so the gap stays the visible space between it and the text.
+@mixin edge-control {
+  margin: calc(var(--xh-icon-gap) / -2);
+  padding: calc(var(--xh-icon-gap) / 2);
+}

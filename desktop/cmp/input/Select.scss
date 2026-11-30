@@ -6,6 +6,7 @@
  */
 
 @use '../../../cmp/input/impl/InputBox';
+@use '../../../cmp/input/impl/SelectBox';
 
 // Host div for Select option menu portal.
 #xh-select-input-portal {
@@ -37,38 +38,9 @@
       &--is-disabled .xh-select__placeholder {
         color: var(--xh-input-disabled-text-color);
       }
-
-      // Placed as other inputs place a left icon.
-      &__left-icon {
-        --fa-width: auto;
-        color: var(--xh-text-color-muted);
-        display: inherit;
-        margin-left: var(--xh-input-icon-inset);
-
-        + .xh-select__value-container {
-          padding-left: calc(var(--xh-icon-gap) - 2px);
-        }
-      }
     }
 
-    // react-select gives each value child a 2px side margin. Subtract it so the text keeps the
-    // same inset and gaps as other inputs.
-    &__value-container {
-      padding-left: calc(var(--xh-input-padding-x) - 2px);
-      padding-right: 0;
-    }
-
-    // Clear and dropdown icons, placed as other inputs place right icons: each padded by half
-    // the gap, inside the inset from the edge.
-    &__indicators {
-      align-items: center;
-      padding: 0 calc(var(--xh-input-icon-inset) - var(--xh-icon-gap) / 2) 0
-        calc(var(--xh-icon-gap) / 2 - 2px);
-
-      &:empty {
-        padding: 0 calc(var(--xh-input-padding-x) - 2px) 0 0;
-      }
-    }
+    @include SelectBox.select-edges;
 
     &__placeholder {
       color: var(--xh-input-placeholder-text-color);
@@ -93,15 +65,7 @@
       color: var(--xh-input-text-color);
     }
 
-    &__indicators > div {
-      display: flex;
-    }
-
     &__indicator {
-      --fa-width: auto;
-      padding: calc(var(--xh-icon-gap) / 2);
-      color: var(--xh-text-color-muted);
-
       &:hover {
         cursor: pointer;
         color: var(--xh-text-color);
