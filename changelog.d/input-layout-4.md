@@ -41,3 +41,9 @@
 * Mobile controls take the desktop look for the check mark, the disabled and pressed states and
   validation. They show a focus ring for keyboard focus only.
 * A switch inside a grid cell keeps its size, and no longer scales with the grid font.
+* Inputs support OS contrast themes (forced colors) in light and dark, with system colors only.
+  Input boxes, "as input" triggers, checkboxes, radios, switches, Slider and SegmentedControl keep
+  their edges, focus and selected states. These rules applied to dark contrast themes only before.
+* Mobile input font and disabled styles moved out of the mobile AppContainer stylesheet. A
+  disabled mobile input reads `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`, which
+  mobile sets to keep its fill and fade its value.
