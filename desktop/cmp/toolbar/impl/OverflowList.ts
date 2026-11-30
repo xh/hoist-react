@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import type {ReactNode} from 'react';
-import {createElement as h, useLayoutEffect, useRef, useState} from 'react';
+import {useLayoutEffect, useRef, useState} from 'react';
 
 export interface OverflowListProps extends HoistProps {
     items: ReactNode[];
@@ -117,17 +118,16 @@ export const overflowList = hoistCmp.factory<OverflowListProps>({
         }, []);
 
         const overflow = state.overflow.length ? overflowRenderer(state.overflow.slice()) : null;
-        return h(
-            'div',
-            {ref: listRef, className: 'xh-overflow-list'},
-            collapseFrom === 'start' ? overflow : null,
-            ...state.visible,
-            collapseFrom === 'end' ? overflow : null,
-            h('div', {
-                ref: spacerRef,
-                className: 'xh-overflow-list__spacer'
-            })
-        );
+        return div({
+            ref: listRef,
+            className: 'xh-overflow-list',
+            children: [
+                collapseFrom === 'start' ? overflow : null,
+                ...state.visible,
+                collapseFrom === 'end' ? overflow : null,
+                div({ref: spacerRef, className: 'xh-overflow-list__spacer'})
+            ]
+        });
     }
 });
 
