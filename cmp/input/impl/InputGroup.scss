@@ -108,6 +108,7 @@
 
     .xh-button:has(> .xh-button__text) {
       align-self: stretch;
+      height: auto;
       margin-block: 3px;
       padding-block: 0;
     }
