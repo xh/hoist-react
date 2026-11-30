@@ -13,10 +13,13 @@
 // a component sets, such as `.xh-select__control--is-focused`.
 
 // The state selectors sit in `:where()`, so rest, focus and disabled weigh the same as the rule
-// that includes the mixin, and a host can override the box at that weight. Hover keeps its weight,
+// that includes the mixin, and a host can override the box at that weight. A host declaration after
+// the include comes later in the output, so it also overrides the disabled state. Set the text
+// color here, not in the host, and scope a host's cursor to the enabled box. Hover keeps its weight,
 // so it shows over a host's plain override, as it does on every input.
 @mixin input-box($focused, $disabled) {
   background: var(--xh-input-bg);
+  color: var(--xh-input-text-color);
   // No border or outline, except in forced colors below. Set here, so they come before that rule.
   border: none;
   outline: none;
