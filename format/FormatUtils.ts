@@ -29,9 +29,9 @@ export function createRenderer<V = any, C = PlainObject, R = any>(
  * A renderer that always returns a string, for use as a grid `Column.textRenderer`.
  *
  * Styling that the markup-returning renderers apply inline (e.g. `colorSpec`, ledger alignment)
- * is carried as `cellClassRules`, which the grid applies to the cell by value. Rules get ag-Grid's
- * cell params, with the record as `data`, but not the `GridModel` or `Column`. ag-Grid re-runs
- * them only when it refreshes the cell, so a rule that reads other state can go stale.
+ * is carried as `cellClassRules`, which the grid applies to the cell by value. Rules should read
+ * only `value` and `data` (the record) from their params, as autosize passes no others. They get
+ * no `GridModel` or `Column`, and ag-Grid re-runs them only when it refreshes the cell.
  */
 export type TextRenderer<V = any> = ((v: V, ...rest: any[]) => string) & {
     cellClassRules?: Record<string, ColumnCellClassRuleFn>;
