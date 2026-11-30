@@ -25,8 +25,9 @@ The most significant impacts are:
   components an app imports directly from `@blueprintjs/core` also need replacing.
 - **Desktop button tooltips are no longer native `title` attributes.** Test automation that finds
   buttons by title no longer matches buttons that set `tooltip`.
-- **Inputs fill their parent by default on desktop, as on mobile.** Toolbars and panel headers keep
-  a 200px default. An input with no width in an `hbox` fills the row. See Step 7.
+- **Inputs fill their parent by default on desktop, as on mobile.** Most inputs in toolbars and
+  panel headers keep a 200px default. An input with no width in an `hbox` fills the row. See
+  Step 7.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -549,16 +550,22 @@ Inputs take their default width from CSS, as `--xh-input-width`, on both platfor
 `NumberInput`, `TextArea`, `Select`, `Picker`, `IconPicker`, `DateInput`, `Slider` and `CodeInput`
 fill their parent by default. They used fixed desktop widths of 140px to 300px.
 
-A toolbar or panel header sets `--xh-input-width` to `--xh-input-row-width`, 200px. In a toolbar or
-panel header, `DateInput` takes a width that fits its format, and `Picker` and `IconPicker` size to
-their content. An explicit `width` or `flex` prop still wins. Check these cases:
+A toolbar, its overflow menu, or a panel header sets `--xh-input-width` to
+`--xh-input-natural-width`, 200px. In those rows, `DateInput` takes a natural width that fits its date format,
+and `Picker` and `IconPicker` size to their content. A parent that sizes to its content, such as an
+unsized `FormField` in an `hbox`, also gives an input its 200px natural width. An explicit `width`
+or `flex` prop still wins. Check these cases:
+
+- On desktop, a `TextArea` or `CodeInput` in a toolbar drops from 300px to 200px, and a `Picker`
+  drops from 160px to its content width. Its menu stays at least as wide as the trigger.
+- On mobile, an input in a toolbar takes 200px, in place of its content width.
 
 - An input with no `width` in an `hbox` or another row that is not a toolbar now fills the row.
   Give it a `width`, or set `--xh-input-width` on the row.
 - An input's layout props and `style` apply to its root, the element that holds the box. App CSS
   that sizes `.xh-input-group`, the native input, or a Picker's trigger button must size the root
   instead. `Picker` and `IconPicker` apply `style` to the root, not the trigger. Style the trigger
-  with `buttonProps`.
+  with `buttonProps`. `Select`, `Slider` and `CodeInput` now take `style` too.
 - `FormField` no longer rewrites its input's `width`, `flex` and `height`. The input fills the field
   from CSS, and a `width` on the input sizes it within the field. A `TextArea` or `CodeInput` grows
   to fill a field taller than its own height.

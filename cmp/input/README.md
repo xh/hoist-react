@@ -253,18 +253,24 @@ numberInput({bind: 'qty', enableShorthandUnits: true});
 
 ## Input Width and Layout
 
-Each input has one root element that takes its layout props and `style`. The box and every other
-inner layer fill the root. Text inputs, `NumberInput`, `TextArea`, `Select`, `DateInput`,
-`Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
+Each input has one root element that takes its layout props and `style`. Layout props win over
+`style`. The box and every other inner layer fill the root. Text inputs, `NumberInput`, `TextArea`,
+`Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
 
 The root's default width comes from CSS, as `--xh-input-width`:
 
 | Context | Default width |
 |---------|---------------|
 | Anywhere, including a `FormField` | `100%`, so the input fills its parent |
-| A toolbar or panel header | `--xh-input-row-width`, 200px |
-| `DateInput` in a toolbar or panel header | A width that fits its date format |
+| A toolbar, its overflow menu, or a panel header | `--xh-input-natural-width`, 200px |
+| `DateInput` in a toolbar, a panel header, or a parent that sizes to its content | Its natural width, which fits its date format |
 | `Picker` or `IconPicker` in a toolbar or panel header | Its content, as for a button |
+| A parent that sizes to its content | `--xh-input-natural-width`, 200px |
+
+A parent that sizes to its content, such as an unsized `div` or `FormField` in an `hbox`, cannot
+resolve `100%`. The root uses CSS containment to take its natural width there, as a native input
+does, so a `Select` does not shrink to its value. Nothing sets a minimum width, so a `width` prop,
+a definite parent and a narrow row all still size the input.
 
 An explicit `width` or `flex` prop wins over the default. A bare `hbox` sets no width, so an input
 in one fills the row. Give it a `width`, or set `--xh-input-width` on the row.

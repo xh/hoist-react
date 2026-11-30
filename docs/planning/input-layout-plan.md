@@ -18,7 +18,7 @@ less CSS than before, not more.
 | 2 [#5077](https://github.com/xh/hoist-react/pull/5077) | `input-layout-2` | Desktop InputGroup on the shared box | Draft, measured |
 | 3 [#5078](https://github.com/xh/hoist-react/pull/5078) | `input-layout-3` | Shared text inputs, mobile on the shared box | Draft, measured |
 | 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
-| 5 | `input-layout-5` | Input width and FormField layout | Next |
+| 5 | `input-layout-5` | Input width and FormField layout | In review |
 | 6 | | Validation and disabled states | Planned |
 | 7 | | Input size, with toolbar and header context | Planned |
 
@@ -57,13 +57,19 @@ approved width proposal (`input-width-proposal.md` in the harness reports):
 - The default width moves from JS (`withDefault(width, 200)`) to CSS, as `--xh-input-width` on the
   root. An explicit `width` or `flex` still wins.
 - Inputs fill their parent by default on both platforms.
-- A toolbar, and a panel header's items, set `--xh-input-width` to a finite token, 200px, so an
-  input there does not take the whole row. A bare `hbox` sets nothing. The upgrade notes name
-  that pattern.
-- DateInput keeps its format-based width in a row. Pickers in a row size to their content.
-- FormField becomes plain layout: a column, or a two-column grid for an inline label, whose input
-  slot fills. `width` on a FormField sizes the field, and `width` on the input sizes the input.
-  This removes FormField's JS prop rewrite and its reach-in CSS.
+- A toolbar, its overflow menu, and a panel header set `--xh-input-width` to
+  `--xh-input-natural-width`, 200px, so an input there does not take the whole row. A bare `hbox`
+  sets nothing. The upgrade notes name that pattern.
+- Each root has a natural width through CSS containment, `--xh-input-natural-width`. A parent that
+  sizes to its content sizes an input as it would a native input, and a Select or Picker does not
+  shrink to its value. No floor overrides a set width.
+- DateInput keeps its format-based width in a row. Pickers in a row size to their content, and the
+  Picker menu is at least as wide as its trigger.
+- Every root takes `style` and its layout props through `getLayoutStyle`, and layout props win.
+- FormField becomes plain layout whose input slot fills. `width` on a FormField sizes the field,
+  and `width` on the input sizes the input. This removes FormField's JS prop rewrite and its
+  reach-in CSS. An inline field stays a flex row. The two-column grid in the width proposal is
+  deferred, as the flex row gives the same layout.
 
 It also fixes these Hosts findings:
 
@@ -96,6 +102,10 @@ It also fixes these Hosts findings:
 - It also fixes these Hosts findings: a compact panel header (28px) whose 30px inputs stick out,
   and Picker keeping a 13px font in a larger or smaller parent.
 - Widen the triggers' `size` type, now limited to `'compact' | 'standard'`, once large exists.
+- Each size sets its own `--xh-input-natural-width`, with values from the density audit.
+- Removing the compact overrides also fixes two runner invariants: compact controls put 5px, not
+  `--xh-control-label-gap`, before their label, and compact Picker and IconPicker inset their
+  text and icons 5px, not the input insets.
 
 ## Decisions
 
