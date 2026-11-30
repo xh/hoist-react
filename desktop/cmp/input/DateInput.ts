@@ -10,7 +10,7 @@ import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayP
 import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {HoistProps, LayoutProps, PlainObject, Some} from '@xh/hoist/core';
+import type {HoistProps, LayoutProps, PlainObject, Some, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
@@ -25,14 +25,14 @@ import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/uti
 import {getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {Property} from 'csstype';
-import {castArray, clone, isEmpty, trim} from 'lodash';
+import {castArray, clone, isEmpty, isUndefined, omitBy, trim} from 'lodash';
 import moment from 'moment';
-import type {ReactElement, ReactNode} from 'react';
+import type {CSSProperties, ReactElement, ReactNode} from 'react';
 import {createRef} from 'react';
 import {timePicker} from './impl/TimePicker';
 import './DateInput.scss';
 
-export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps {
+export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, HoistInputProps {
     value?: Date | LocalDate;
 
     /** True to commit eagerly whenever typed input parses to a new valid date. Default true. */
@@ -413,14 +413,17 @@ class DateInputModel extends HoistInputModel {
 }
 
 /**
- * Default width that fits the default format for the precision and the picker icon, plus any clear
- * button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`, so the width follows
- * the input's font size and spacing. Rounded up to a multiple of 10px, to match other inputs.
+ * Width in a toolbar or panel header, to fit the default format for the precision and the picker
+ * icon, plus any clear button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`,
+ * so the width follows the input's font size and spacing. Rounded up to a multiple of 10px, to
+ * match other inputs.
  */
-function defaultWidth(timePrecision: 'second' | 'minute', props: DateInputProps): number | string {
+function rowWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
     const base = timePrecision === 'second' ? 200 : timePrecision === 'minute' ? 180 : 140,
         icons = (props.enableClear ? 1 : 0) + (props.leftIcon ? 1 : 0);
-    return icons ? `round(up, ${base}px + ${icons} * (1em + var(--xh-icon-gap)), 10px)` : base;
+    return icons
+        ? `round(up, ${base}px + ${icons} * (1em + var(--xh-icon-gap)), 10px)`
+        : `${base}px`;
 }
 
 const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
@@ -428,12 +431,19 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
         const enablePicker = props.enablePicker ?? true,
             enableTextInput = props.enableTextInput ?? true,
             disabled = props.disabled ?? false,
-            isOpen = enablePicker && model.popoverOpen && !disabled,
-            layoutProps = getLayoutProps(props);
+            isOpen = enablePicker && model.popoverOpen && !disabled;
 
+        // The wrapper is the root. It takes the layout props and `style`, and the text input fills
+        // it. It fills its parent by default, and takes its row width in a toolbar or panel header.
         return div({
             className: 'xh-date-input__wrapper',
+            style: {
+                '--_row-width': rowWidth(model.timePrecision, props),
+                ...props.style,
+                ...omitBy(getLayoutProps(props), isUndefined)
+            } as CSSProperties,
             children: popover({
+                targetTagName: 'div',
                 isOpen,
                 minimal: true,
                 usePortal: true,
@@ -479,12 +489,7 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
                         inputRef: model.inputRef,
                         ref: model.textInputRef,
                         testId: getTestId(props),
-                        domAttrs: props.domAttrs,
-                        ...layoutProps,
-                        width: withDefault(
-                            layoutProps.width,
-                            defaultWidth(model.timePrecision, props)
-                        )
+                        domAttrs: props.domAttrs
                     }),
                     className: 'xh-date-input__click-target',
                     onClick: !enableTextInput && !disabled ? model.onOpenPopoverClick : null

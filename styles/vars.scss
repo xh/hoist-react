@@ -818,6 +818,11 @@ body {
   // `--xh-icon-gap` between them and the text.
   --xh-input-padding-x: 8px;
   --xh-input-icon-inset: var(--xh-input-padding-x);
+  // Default width of a text-like input, select or picker. Inputs fill their parent, except in a
+  // toolbar or panel header, which sets `--xh-input-width` to `--xh-input-row-width`. An explicit
+  // `width` or `flex` prop wins over both.
+  --xh-input-width: 100%;
+  --xh-input-row-width: 200px;
   // Ring of an unchecked checkbox or radio, on the control outline step.
   --xh-checkbox-border-color: var(--xh-neutral-7);
   --xh-input-disabled-bg: oklch(from var(--xh-neutral-5) l c h / 0.5);

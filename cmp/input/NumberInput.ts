@@ -119,7 +119,8 @@ export interface NumberInputProps
  *
  * Set the corresponding stepSize prop(s) to null to disable this feature.
  *
- * Fills the width of its parent by default in mobile apps, and takes a 200px width on desktop.
+ * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * header.
  * Mobile apps show a decimal keyboard, or a text keyboard when `enableShorthandUnits` is set.
  */
 export const [NumberInput, numberInput] = hoistCmp.withFactory<NumberInputProps>({
@@ -275,7 +276,7 @@ class NumberInputModel extends HoistInputModel {
 
 // Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, ref) => {
-    const {width, flex, ...layoutProps} = getLayoutProps(props),
+    const layoutProps = getLayoutProps(props),
         renderValue = model.formatRenderValue(model.renderValue);
 
     // Restore the caret after a reformat while editing moved it.
@@ -319,14 +320,9 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
 
         id: props.id,
         className,
-        // The root takes `style`, as other Hoist components do. An explicit `width` or `flex` prop
-        // wins over it, and the default width applies when neither sets one.
-        rootStyle: {
-            width: XH.isMobileApp ? null : 200,
-            ...props.style,
-            ...omitBy({width, flex}, isUndefined)
-        },
-        groupStyle: layoutProps,
+        // The root takes `style` and the layout props, which win over it. Its default width comes
+        // from CSS.
+        rootStyle: {...props.style, ...omitBy(layoutProps, isUndefined)},
         style: {textAlign: withDefault(props.textAlign, 'right')},
         [TEST_ID]: props.testId,
         ...getPasswordManagerAttrs(props.enablePasswordManagers),

@@ -6,6 +6,7 @@
  */
 
 @use 'InputBox';
+@use 'InputRoot';
 
 // The input box: a row of an optional left element, the native input and an optional right
 // element. Edge content sits `--xh-input-icon-inset` from the edge, with `--xh-icon-gap` between
@@ -151,14 +152,10 @@
   }
 }
 
-// NumberInput's root takes its layout, and its box fills the root.
+// TextInput and NumberInput roots take their layout props, and the box fills the root.
+.xh-text-input,
 .xh-numeric-input {
-  display: flex;
-
-  > .xh-input-group {
-    flex: 1;
-    min-width: 0;
-  }
+  @include InputRoot.input-group-root;
 }
 
 // On touch, an edge icon button gets a tap area as wide as the box is tall, extended into the

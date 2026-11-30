@@ -39,7 +39,7 @@ import {
 } from '@codemirror/view';
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {box, div, filler, fragment, frame, hbox, label, span, vbox} from '@xh/hoist/cmp/layout';
+import {box, div, filler, fragment, hbox, label, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, PlainObject} from '@xh/hoist/core';
 import {hoistCmp, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -677,7 +677,7 @@ class CodeInputModel extends HoistInputModel {
 const cmp = hoistCmp.factory<CodeInputModel>(({model, className, ...props}, ref) => {
     return box({
         className: 'xh-code-input__outer-wrapper',
-        width: 300,
+        // The default width comes from CSS.
         height: 100,
         ...getLayoutProps(props),
         children: modalSupport({
@@ -725,29 +725,24 @@ const searchInputCmp = hoistCmp.factory<CodeInputModel>(({model}) => {
         matchCount = matches.length;
 
     return fragment(
-        // Frame wrapper added due to issues with textInput not supporting all layout props as it should.
-        frame({
+        textInput({
             flex: 1,
             maxWidth: !fullScreen ? 225 : 400,
-            children: textInput({
-                width: null,
-                flex: 1,
-                model,
-                bind: 'query',
-                leftIcon: Icon.search(),
-                enableClear: true,
-                commitOnChange: true,
-                onKeyDown: e => {
-                    if (e.key !== 'Enter') return;
-                    if (!matchCount) {
-                        model.findAll();
-                    } else if (e.shiftKey) {
-                        model.findPrevious();
-                    } else {
-                        model.findNext();
-                    }
+            model,
+            bind: 'query',
+            leftIcon: Icon.search(),
+            enableClear: true,
+            commitOnChange: true,
+            onKeyDown: e => {
+                if (e.key !== 'Enter') return;
+                if (!matchCount) {
+                    model.findAll();
+                } else if (e.shiftKey) {
+                    model.findPrevious();
+                } else {
+                    model.findNext();
                 }
-            })
+            }
         }),
         label({
             className: classNames('xh-code-input__label', !fullScreen ? 'xh-no-pad' : null),

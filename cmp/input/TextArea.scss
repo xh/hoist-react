@@ -6,14 +6,16 @@
  */
 
 @use 'impl/InputBox';
+@use 'impl/InputRoot';
 
 // The textarea draws its own input box.
 textarea.xh-text-area {
   @include InputBox.input-box(':focus', ':disabled');
+  @include InputRoot.input-root;
 
+  display: block;
   appearance: none;
   max-width: 100%;
-  height: auto;
   padding: var(--xh-input-padding-x);
   color: var(--xh-input-text-color);
   font-family: var(--xh-font-family);
@@ -21,7 +23,6 @@ textarea.xh-text-area {
   font-size: inherit;
   font-weight: 400;
   line-height: inherit;
-  vertical-align: middle;
   // Hoist manages the size, so the browser's resize handle is hidden.
   resize: none;
   transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);

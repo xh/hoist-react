@@ -6,9 +6,10 @@
  */
 import {textarea} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
+import {isUndefined, omitBy} from 'lodash';
 import type {Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -44,7 +45,8 @@ export interface TextAreaProps
 /**
  * A multi-line text input. Enter commits the value, without blocking the new line it types.
  *
- * Fills the width of its parent by default in mobile apps, and takes a 300px width on desktop.
+ * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * header. Its height defaults to 100px.
  */
 export const [TextArea, textArea] = hoistCmp.withFactory<TextAreaProps>({
     displayName: 'TextArea',
@@ -84,7 +86,7 @@ class TextAreaInputModel extends HoistInputModel {
 
 // Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, ref) => {
-    const {width, height, flex, ...layoutProps} = getLayoutProps(props);
+    const {height, ...layoutProps} = getLayoutProps(props);
 
     return textarea({
         value: model.renderValue || '',
@@ -100,12 +102,11 @@ const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, 
         ...props.domAttrs,
         id: props.id,
         className,
+        // The default width comes from CSS.
         style: {
             ...props.style,
-            ...layoutProps,
-            width: withDefault(width, XH.isMobileApp ? null : 300),
-            height: withDefault(height, 100),
-            flex: withDefault(flex, null)
+            ...omitBy(layoutProps, isUndefined),
+            height: withDefault(height, 100)
         },
         onBlur: model.onBlur,
         onChange: model.onChange,

@@ -79,12 +79,21 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.classList).toContain('xh-input-group--disabled');
     });
 
-    it('takes a 200px default width, and an explicit width over it', () => {
+    it('takes its default width from CSS, and an explicit width inline', () => {
         const {input} = renderBound(textInput, 'a');
-        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('200px');
+        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('');
 
         const {input: other} = renderBound(textInput, 'a', {width: 120, testId: 'other'});
         expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
+    it('applies every layout prop to its root, not to the box', () => {
+        const {input} = renderBound(textInput, 'a', {height: 40, minWidth: 300, margin: 4}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.height).toBe('40px');
+        expect(root.style.minWidth).toBe('300px');
+        expect(root.style.margin).toBe('4px');
+        expect(input.parentElement.getAttribute('style')).toBeNull();
     });
 
     it('applies style to its root, under an explicit width', () => {
@@ -122,7 +131,8 @@ describe('TextInput and TextArea (desktop)', () => {
         const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');
         expect(input.classList).toContain('xh-text-area');
-        expect(input.style.width).toBe('300px');
+        expect(input.style.width).toBe('');
+        expect(input.style.height).toBe('100px');
 
         fireEvent.change(input, {target: {value: 'two'}});
         // The keydown is not cancelled, so the browser still types the new line.

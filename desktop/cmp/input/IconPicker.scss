@@ -5,13 +5,32 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-.xh-icon-picker {
-  display: inline-flex;
+@use '../../../cmp/input/impl/InputRoot';
 
-  // Ensure popover target stretches to fill layout width.
+// In a row, or without a name, the picker sizes to its content, as a button does.
+#{InputRoot.$row-contexts} {
+  .xh-icon-picker {
+    width: auto;
+  }
+}
+
+.xh-icon-picker.xh-icon-picker--icon-only {
+  width: auto;
+}
+
+.xh-icon-picker {
+  @include InputRoot.input-root;
+
+  // The popover target and the trigger fill the root.
   > .xh-popover__target-wrapper {
     display: flex;
     flex: 1;
+    min-width: 0;
+
+    > .xh-button {
+      flex: 1;
+      min-width: 0;
+    }
   }
 
   &__trigger {

@@ -7,7 +7,7 @@
 import {button} from '@xh/hoist/cmp/button';
 import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
@@ -100,7 +100,8 @@ export interface TextInputProps
 /**
  * A single-line text input with additional support for embedded icons/elements.
  *
- * Fills the width of its parent by default in mobile apps, and takes a 200px width on desktop.
+ * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * header.
  */
 export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',
@@ -154,7 +155,7 @@ export class TextInputModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
     ({model, className, ...props}, ref) => {
-        const {width, flex, ...layoutProps} = getLayoutProps(props);
+        const layoutProps = getLayoutProps(props);
 
         const isClearable = !isEmpty(model.internalValue);
 
@@ -182,7 +183,6 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 type: props.type,
 
                 id: props.id,
-                groupStyle: layoutProps,
                 style: {textAlign: withDefault(props.textAlign, 'left')},
                 [TEST_ID]: props.testId,
                 ...getPasswordManagerAttrs(props.enablePasswordManagers),
@@ -192,13 +192,9 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
             }),
 
             className,
-            // The root takes `style`, as other Hoist components do. An explicit `width` or `flex`
-            // prop wins over it, and the default width applies when neither sets one.
-            style: {
-                width: XH.isMobileApp ? null : 200,
-                ...props.style,
-                ...omitBy({width, flex}, isUndefined)
-            },
+            // The root takes `style` and the layout props, which win over it. Its default width
+            // comes from CSS.
+            style: {...props.style, ...omitBy(layoutProps, isUndefined)},
 
             onBlur: model.onBlur,
             onFocus: model.onFocus,

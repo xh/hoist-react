@@ -1,4 +1,9 @@
+@use '../../../cmp/input/impl/InputRoot';
+
+// The root takes the layout props, and the box fills it.
 .xh-date-input {
+  @include InputRoot.input-group-root;
+
   // Read-only display of the formatted value - tap to open the calendar picker.
   &__display {
     overflow: hidden;

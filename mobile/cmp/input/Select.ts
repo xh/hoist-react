@@ -705,7 +705,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
             children: factory(rsProps),
             className,
             ...layoutProps,
-            width: withDefault(width, null),
+            width,
             testId: props.testId,
             domAttrs: props.domAttrs,
             ref

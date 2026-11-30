@@ -44,9 +44,6 @@ export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
     /** Class name for the box. */
     groupClassName?: string;
 
-    /** Styles for the box, such as its layout. */
-    groupStyle?: CSSProperties;
-
     /** Styles for the native `<input>`. */
     style?: CSSProperties;
 }
@@ -69,7 +66,6 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
                 children,
                 disabled,
                 groupClassName,
-                groupStyle,
                 inputRef,
                 leftElement,
                 leftIcon,
@@ -101,7 +97,6 @@ export const inputGroup = hoistCmp.factory<InputGroupProps>({
                 'xh-input-group--read-only': readOnly,
                 'xh-input-group--round': round
             }),
-            style: groupStyle,
             onMouseDown,
             children: [
                 span({

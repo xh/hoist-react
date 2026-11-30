@@ -26,12 +26,13 @@ describe('NumberInput (desktop)', () => {
         expect(input.getAttribute('inputmode')).toBeNull();
     });
 
-    it('takes a 200px default width on its root, and passes height to the box', () => {
-        const {input} = renderBound(null, {height: 40}),
+    it('takes its default width from CSS, and applies every layout prop to its root', () => {
+        const {input} = renderBound(null, {height: 40, minWidth: 300}),
             root = input.closest<HTMLElement>('.xh-numeric-input');
-        expect(root.style.width).toBe('200px');
-        expect(root.style.height).toBe('');
-        expect(input.parentElement.style.height).toBe('40px');
+        expect(root.style.width).toBe('');
+        expect(root.style.height).toBe('40px');
+        expect(root.style.minWidth).toBe('300px');
+        expect(input.parentElement.getAttribute('style')).toBeNull();
     });
 
     it('applies style to its root, not to the native input', () => {

@@ -5,6 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../../cmp/input/impl/InputRoot';
+
 //-----------------------------------------------
 // Base slider styles
 //-----------------------------------------------
@@ -274,6 +276,8 @@
 }
 
 .xh-slider {
+  @include InputRoot.input-root;
+
   // The handle sits flush with the top of the slider, and the wrapper clips its content. Leave room
   // for the handle's focus ring and shadow.
   padding-top: 2px;

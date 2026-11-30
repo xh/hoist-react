@@ -156,8 +156,9 @@ const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, re
         }),
 
         ...layoutProps,
-        // The track fills the wrapper along its length - its width, or its height when vertical.
-        width: withDefault(width, 200),
+        // The track fills the wrapper along its length - its width, or its height when vertical. A
+        // horizontal slider takes its default width from CSS.
+        width: props.vertical ? withDefault(width, 200) : width,
         height: props.vertical ? withDefault(layoutProps.height, 200) : layoutProps.height,
         className,
         testId: props.testId,

@@ -1,0 +1,33 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// The root of a sized input: the one element that takes its layout props. Every inner layer fills
+// it. Its width comes from `--xh-input-width`, so a context or an app theme can set it. An explicit
+// `width` or `flex` prop is set inline on the root and wins.
+
+// Contexts that lay inputs out in a row. They set a finite input width, so an input does not take
+// the whole row.
+$row-contexts: '.xh-toolbar, .xh-panel-header';
+
+@mixin input-root {
+  display: flex;
+  width: var(--xh-input-width);
+}
+
+// A root that holds an InputGroup. The root takes the box height, and the box fills the root, so a
+// `height` prop sizes the box.
+@mixin input-group-root {
+  @include input-root;
+
+  height: var(--xh-input-height);
+
+  > .xh-input-group {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+  }
+}
