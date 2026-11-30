@@ -278,6 +278,9 @@
 .xh-slider {
   @include InputRoot.input-root;
 
+  // Less the default 20px side padding, so the slider's natural width includes it.
+  contain-intrinsic-inline-size: calc(var(--xh-input-natural-width) - 40px);
+
   // The handle sits flush with the top of the slider, and the wrapper clips its content. Leave room
   // for the handle's focus ring and shadow.
   padding-top: 2px;

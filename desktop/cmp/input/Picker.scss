@@ -8,25 +8,7 @@
 @use '../../../cmp/input/impl/InputRoot';
 
 .xh-picker {
-  @include InputRoot.input-root;
-
-  // In a row, the picker sizes to its content, as a button does.
-  @include InputRoot.in-row {
-    width: auto;
-    contain: none;
-  }
-
-  // The popover target and the trigger fill the root.
-  > .xh-popover__target-wrapper {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-
-    > .xh-button {
-      flex: 1;
-      min-width: 0;
-    }
-  }
+  @include InputRoot.trigger-root;
 
   &__trigger {
     justify-content: flex-start;

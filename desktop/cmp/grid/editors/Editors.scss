@@ -20,7 +20,9 @@
       border: none !important;
     }
 
-    // The editor fills the cell's height. It fills the width by default, and its box fills it.
+    // The editor fills the cell, which is a row, and its box fills the editor.
+    --xh-input-width: 100%;
+
     .xh-date-input__wrapper,
     .xh-inline-editor {
       height: 100%;

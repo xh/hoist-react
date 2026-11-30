@@ -434,8 +434,8 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
             isOpen = enablePicker && model.popoverOpen && !disabled;
 
         // The wrapper is the root. It takes the layout props and `style`, and the text input fills
-        // it. Its natural width fits its date format. It takes that width in a toolbar or panel
-        // header, or in a parent that sizes to its content, and fills its parent otherwise.
+        // it. Its natural width fits its date format, and it takes that width in a row or in a
+        // parent that sizes to its content.
         return div({
             className: 'xh-date-input__wrapper',
             style: {

@@ -100,8 +100,8 @@ export interface TextInputProps
 /**
  * A single-line text input with additional support for embedded icons/elements.
  *
- * Fills the width of its parent by default, or takes `--xh-input-natural-width` in a toolbar or panel
- * header.
+ * Fills a parent that stacks it, such as a FormField, and takes its natural width in a row, such as
+ * a toolbar.
  */
 export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',

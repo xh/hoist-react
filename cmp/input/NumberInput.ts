@@ -119,8 +119,8 @@ export interface NumberInputProps
  *
  * Set the corresponding stepSize prop(s) to null to disable this feature.
  *
- * Fills the width of its parent by default, or takes `--xh-input-natural-width` in a toolbar or panel
- * header.
+ * Fills a parent that stacks it, such as a FormField, and takes its natural width in a row, such as
+ * a toolbar.
  * Mobile apps show a decimal keyboard, or a text keyboard when `enableShorthandUnits` is set.
  */
 export const [NumberInput, numberInput] = hoistCmp.withFactory<NumberInputProps>({

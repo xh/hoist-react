@@ -5,16 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-@use 'impl/InputRoot';
-
-// A row context gives its inputs a finite width. A FormField's input slot fills again, so an input
-// in a FormField fills the field, in a row or not.
-#{InputRoot.$row-contexts} {
-  --xh-input-width: var(--xh-input-natural-width);
-}
-
+// A FormField's input slot fills, so an input in a FormField fills the field, in a row or not. The
+// slot can shrink below its input's natural width.
 .xh-form-field__inner {
   --xh-input-width: 100%;
+
+  min-width: 0;
 }
 
 .xh-input {

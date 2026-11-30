@@ -14,11 +14,6 @@
 
   height: var(--xh-input-height);
 
-  // In a row, the input takes its natural width, which fits its date format.
-  @include InputRoot.in-row {
-    width: var(--xh-input-natural-width);
-  }
-
   > .xh-popover__target-wrapper,
   .xh-date-input__click-target {
     display: flex;

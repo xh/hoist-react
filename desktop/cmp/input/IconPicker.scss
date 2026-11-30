@@ -8,29 +8,12 @@
 @use '../../../cmp/input/impl/InputRoot';
 
 .xh-icon-picker {
-  @include InputRoot.input-root;
+  @include InputRoot.trigger-root;
 
-  // In a row, or without a name, the picker sizes to its content, as a button does.
-  @include InputRoot.in-row {
-    width: auto;
-    contain: none;
-  }
-
+  // Without a name, the picker sizes to its icon, as an icon button does.
   &.xh-icon-picker--icon-only {
-    width: auto;
+    width: fit-content;
     contain: none;
-  }
-
-  // The popover target and the trigger fill the root.
-  > .xh-popover__target-wrapper {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-
-    > .xh-button {
-      flex: 1;
-      min-width: 0;
-    }
   }
 
   &__trigger {
