@@ -210,6 +210,10 @@ class DateInputModel extends HoistInputModel {
     textInputRef = createRef<TextInputModel>();
 
     // Prop-backed convenience getters
+    get enablePicker(): boolean {
+        return this.componentProps.enablePicker ?? true;
+    }
+
     get maxDate(): Date {
         const {maxDate} = this.componentProps;
         if (!maxDate) return moment().add(100, 'years').toDate();
@@ -299,7 +303,11 @@ class DateInputModel extends HoistInputModel {
         } else if (this.popoverOpen && ev.key === 'Escape') {
             this.popoverOpen = false;
             consumeEvent(ev);
-        } else if (!this.popoverOpen && ['ArrowUp', 'ArrowDown'].includes(ev.key)) {
+        } else if (
+            !this.popoverOpen &&
+            this.enablePicker &&
+            ['ArrowUp', 'ArrowDown'].includes(ev.key)
+        ) {
             this.popoverOpen = true;
             consumeEvent(ev);
         }
