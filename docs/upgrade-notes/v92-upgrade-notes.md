@@ -431,7 +431,7 @@ shared modifier, `xh-button--as-input`. Set its hover and open fills with `--xh-
 and color their edge and icons by intent. App CSS that used `!important` to restyle one of them
 may no longer need it.
 
-`Picker.compact` and `IconPicker.compact` are deprecated. Use `size: 'compact'` instead.
+`IconPicker.compact` is removed and `Picker.compact` is deprecated. Use `size: 'compact'` on either.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
