@@ -6,11 +6,11 @@
  */
 import {HoistModel} from '@xh/hoist/core';
 import {iconPicker, picker} from '@xh/hoist/desktop/cmp/input';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {render} from '@testing-library/react';
+import {fireEvent, render, waitFor} from '@testing-library/react';
 import type {ReactElement} from 'react';
-import {createRef} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -112,16 +112,34 @@ describe('Picker deprecated compact flag', () => {
 describe('IconPicker popover', () => {
     beforeAll(() => initTestAppAsync());
 
-    function cellSize(props: object): number {
-        const model = new ValueModel(),
-            ref = createRef<{cellSize: number}>();
+    async function cellSizeAsync(el: (model: ValueModel) => ReactElement): Promise<string> {
+        const model = new ValueModel();
         onTestFinished(() => model.destroy());
-        render(iconPicker({model, bind: 'value', ref, ...props}));
-        return ref.current.cellSize;
+        const {container, unmount} = render(el(model));
+        fireEvent.click(container.querySelector('.xh-icon-picker__trigger'));
+        const list = await waitFor(() => {
+            const ret = document.querySelector<HTMLElement>('.xh-icon-picker__grid-list');
+            expect(ret).not.toBeNull();
+            return ret;
+        });
+        const ret = list.style.getPropertyValue('--xh-icon-picker-cell-size');
+        unmount();
+        return ret;
     }
 
-    it('uses smaller cells at size compact', () => {
-        expect(cellSize({size: 'compact'})).toBeLessThan(cellSize({}));
+    it('uses smaller cells at size compact', async () => {
+        expect(
+            await cellSizeAsync(model => iconPicker({model, bind: 'value', size: 'compact'}))
+        ).toBe('24px');
+        expect(await cellSizeAsync(model => iconPicker({model, bind: 'value'}))).toBe('30px');
+    });
+
+    it('uses smaller cells in a compact toolbar', async () => {
+        expect(
+            await cellSizeAsync(model =>
+                toolbar({compact: true, children: [iconPicker({model, bind: 'value'})]})
+            )
+        ).toBe('24px');
     });
 });
 
