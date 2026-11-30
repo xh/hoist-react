@@ -1055,6 +1055,10 @@ Names follow a `--xh-{component}-{element}-{state}-{property}` grammar (e.g.
 When adding a variable to Hoist, follow the
 [naming conventions](../styles/README.md#naming-conventions) in the styles README.
 
+For a small uppercase label, use the `.xh-caps` class or the `--xh-caps-*` vars. Never write
+`text-transform: uppercase` or `letter-spacing` by hand - see
+[Caps Labels](../styles/README.md#caps-labels).
+
 ## Key Source Files
 
 These files are good references for the conventions described above:
