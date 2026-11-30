@@ -91,6 +91,11 @@ It also fixes these Hosts findings:
 
 ## PR 7: input size and row context
 
+- A grid cell is its own context, not a size. Each grid sizing mode (tiny, compact, standard,
+  large) sets the input tokens on its inline editors: the row height, the cell padding as the
+  insets, and the grid font. Editor text then matches the cell text in every mode, and
+  `ComponentSize` stays at three values. This replaces the per-mode rules in `Editors.scss`.
+
 - Inputs in scope take `size: ComponentSize`. The box takes a size class, with compact and large
   input tokens at today's values.
 - Toolbar and panel header provide a size through context, as `ButtonGroupContext` does for
@@ -109,9 +114,10 @@ It also fixes these Hosts findings:
 
 ## Decisions
 
-- **Delivery:** a stack of draft PRs, each releasable, each with its own specs, docs, changelog
-  fragment and upgrade notes. The changelog is a short overview, and details go in the v92
-  upgrade notes.
+- **Delivery:** a stack of draft PRs, each with its own specs, docs, changelog fragment and
+  upgrade notes. The changelog is a short overview, and details go in the v92 upgrade notes. The
+  whole stack merges together, after sample upgrades of real apps. A layer need not be
+  releasable alone. Add no temporary code to a layer when a later layer would remove it.
 - **Imports:** shared inputs import only from `@xh/hoist/cmp/input`, as shared buttons do from
   `cmp/button`. The platform barrels keep interim re-exports (see Follow-ups).
 - **Size model:** `size: ComponentSize`, not `compact` flags. `Picker.compact` is deprecated, and
@@ -128,6 +134,11 @@ It also fixes these Hosts findings:
 - **Platform needs stay as props or defaults:** `autoCapitalize`, `inputMode`, the mobile search
   key, and the 16px mobile font.
 - **No `createElement` aliases.** Components render with element factories.
+- **Grid inline editing:** before PR 6, a dedicated harness covers every editor in every grid
+  sizing mode: the Select and Date popovers, entry and exit paths, focus, states, clipping, and
+  editor text and height against the cell. PRs 6 and 7 are gated on it.
+- **Realistic forms:** a sizing page of designed forms, such as a trade ticket, built with plain
+  code and no width overrides, shows that the defaults yield intended proportions.
 - **Forced colors:** support OS contrast themes properly, in light and dark, with system colors
   only. A separate high-contrast app theme is its own project.
 
