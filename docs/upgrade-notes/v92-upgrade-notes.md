@@ -491,8 +491,9 @@ default, and `TextArea` commits on Enter.
 }
 ```
 
-Hoist's control rules no longer use `!important` or long selectors, so app CSS that styles
-`.xh-control__indicator` now applies as written. Check that it still looks right.
+Hoist's control rules no longer use `!important` or long selectors, except in intent panel
+headers, so app CSS that styles `.xh-control__indicator` now applies as written. Check that it
+still looks right. Set `--xh-control-checked-bg` to recolor checked controls.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.

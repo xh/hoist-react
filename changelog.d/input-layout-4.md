@@ -29,8 +29,13 @@
   `--xh-switch-track-width`, `--xh-switch-track-height`, `--xh-switch-knob-size`,
   `--xh-switch-track-box-shadow` and `--xh-switch-knob-box-shadow`. Mobile sets larger values and
   keeps its round checkbox.
-* Hoist's checkbox, switch and radio rules use low-specificity selectors with no `!important`, so
-  app CSS that styles `.xh-control` or `.xh-control__indicator` applies as written.
+* Hoist's checkbox, switch and radio rules use low-specificity selectors with no `!important`,
+  except in intent panel headers. App CSS that styles `.xh-control` or `.xh-control__indicator`
+  applies as written.
+* Added `--xh-control-checked-bg`, the fill of a checked checkbox, radio or switch. Mobile reads
+  `--xh-accent-color` for it, as before.
+* A checkbox, radio or switch with no label drops the gap after its indicator, so it centers in a
+  grid cell or a narrow column.
 * Mobile controls take the desktop look for the check mark, the disabled and pressed states and
   validation. They show a focus ring for keyboard focus only.
 * A switch inside a grid cell keeps its size, and no longer scales with the grid font.

@@ -15,12 +15,20 @@
   --_off-bg: transparent;
   --_off-hover-bg: oklch(from var(--xh-text-color-muted) l c h / 0.15);
   --_off-active-bg: oklch(from var(--xh-text-color-muted) l c h / 0.3);
+  // Gap between the indicator and its label. None without a label, so the indicator centers.
+  --_label-gap: var(--xh-control-label-gap);
+  // Fill of a checked indicator at rest, on hover, while pressed and when disabled. Hover and
+  // press darken it as the intent shades do.
+  --_on-bg: var(--xh-control-checked-bg);
+  --_on-hover-bg: oklch(from var(--_on-bg) calc(l - 0.05) c h);
+  --_on-active-bg: oklch(from var(--_on-bg) calc(l - 0.1) c h);
+  --_on-disabled-bg: color-mix(in srgb, var(--_on-bg) 50%, transparent);
   // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
   --_fill-edge: inset 0 0 0 1px rgb(17 20 24 / 0.2);
 
   position: relative;
   display: block;
-  padding-inline-start: calc(var(--_indicator-width) + var(--xh-control-label-gap));
+  padding-inline-start: calc(var(--_indicator-width) + var(--_label-gap));
   color: var(--xh-text-color);
   cursor: pointer;
   text-transform: none;
@@ -33,13 +41,17 @@
     display: inline-block;
   }
 
+  &--no-label {
+    --_label-gap: 0px;
+  }
+
   &--disabled {
     color: var(--xh-input-disabled-text-color);
     cursor: not-allowed;
   }
 
   &--align-right {
-    padding-inline: 0 calc(var(--_indicator-width) + var(--xh-control-label-gap));
+    padding-inline: 0 calc(var(--_indicator-width) + var(--_label-gap));
   }
 
   // The unchecked track moves toward the text color on hover and press, so it darkens in light
@@ -61,7 +73,8 @@
   opacity: 0;
 }
 
-// The indicator is 1em square, so a parent can scale a checkbox or radio with `font-size`.
+// The indicator is 1em square at `--xh-control-indicator-size`. Set that var to resize a checkbox
+// or radio, and the label padding follows.
 .xh-control__indicator {
   --_edge: inset 0 0 0 1px var(--xh-checkbox-border-color);
 
@@ -71,8 +84,7 @@
   width: 1em;
   height: 1em;
   margin-top: var(--xh-control-indicator-margin-top);
-  margin-inline: calc(-1 * (var(--_indicator-width) + var(--xh-control-label-gap)))
-    var(--xh-control-label-gap);
+  margin-inline: calc(-1 * (var(--_indicator-width) + var(--_label-gap))) var(--_label-gap);
   vertical-align: middle;
   font-size: var(--xh-control-indicator-size);
   background-clip: padding-box;
@@ -91,8 +103,7 @@
   .xh-control--align-right > & {
     float: inline-end;
     margin-top: 1px;
-    margin-inline: var(--xh-control-label-gap)
-      calc(-1 * (var(--_indicator-width) + var(--xh-control-label-gap)));
+    margin-inline: var(--_label-gap) calc(-1 * (var(--_indicator-width) + var(--_label-gap)));
   }
 
   .xh-control--checkbox > & {
@@ -152,23 +163,23 @@
   & ~ .xh-control__indicator {
     --_edge: var(--_fill-edge);
 
-    background-color: var(--xh-intent-primary);
+    background-color: var(--_on-bg);
   }
 
   @media (hover: hover) {
     :where(.xh-control:hover) > & ~ .xh-control__indicator {
-      background-color: var(--xh-intent-primary-darker);
+      background-color: var(--_on-hover-bg);
     }
   }
 
   &:where(:active) ~ .xh-control__indicator {
-    background-color: var(--xh-intent-primary-darkest);
+    background-color: var(--_on-active-bg);
   }
 
   &:where(:disabled) ~ .xh-control__indicator {
     --_edge: none;
 
-    background-color: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
+    background-color: var(--_on-disabled-bg);
   }
 }
 

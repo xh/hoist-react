@@ -82,8 +82,10 @@ class RadioInputModel extends HoistInputModel {
         this.enabledInputs.forEach(it => it.blur());
     }
 
+    // Focus the checked option, as a Tab into the group would, or else the first enabled one.
     override focus() {
-        this.enabledInputs[0]?.focus();
+        const inputs = this.enabledInputs;
+        (find(inputs, 'checked') ?? inputs[0])?.focus();
     }
 }
 

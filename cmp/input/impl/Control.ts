@@ -4,9 +4,9 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {input, label as labelTag, span} from '@xh/hoist/cmp/layout';
 import classNames from 'classnames';
 import type {CSSProperties, InputHTMLAttributes, ReactNode, Ref} from 'react';
-import {createElement} from 'react';
 import './Control.scss';
 
 export interface ControlProps {
@@ -51,29 +51,29 @@ export function control({
     inputRef,
     inputProps
 }: ControlProps) {
-    return createElement(
-        'label',
-        {
-            ref,
-            style,
-            className: classNames(
-                'xh-control',
-                `xh-control--${kind}`,
-                {
-                    'xh-control--disabled': inputProps.disabled,
-                    'xh-control--inline': inline,
-                    [`xh-control--align-${alignIndicator}`]: alignIndicator
-                },
-                className
-            )
-        },
-        createElement('input', {
-            ...inputProps,
-            className: 'xh-control__input',
-            ref: inputRef,
-            type: kind === 'radio' ? 'radio' : 'checkbox'
-        }),
-        createElement('span', {className: 'xh-control__indicator'}),
-        label ?? null
-    );
+    return labelTag({
+        ref,
+        style,
+        className: classNames(
+            'xh-control',
+            `xh-control--${kind}`,
+            {
+                'xh-control--disabled': inputProps.disabled,
+                'xh-control--inline': inline,
+                'xh-control--no-label': label == null,
+                [`xh-control--align-${alignIndicator}`]: alignIndicator
+            },
+            className
+        ),
+        children: [
+            input({
+                ...inputProps,
+                className: 'xh-control__input',
+                ref: inputRef,
+                type: kind === 'radio' ? 'radio' : 'checkbox'
+            }),
+            span({className: 'xh-control__indicator'}),
+            label ?? null
+        ]
+    });
 }

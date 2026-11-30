@@ -664,6 +664,8 @@ body {
   --xh-control-indicator-margin-top: -3px;
   --xh-control-label-gap: 8px;
   --xh-checkbox-border-radius: 4px;
+  // Fill of a checked checkbox, radio or switch. Hover and press darken it.
+  --xh-control-checked-bg: var(--xh-intent-primary);
   // The track of an unchecked switch, on the ramp step for tracks. A checked switch takes the
   // primary fill.
   --xh-switch-track-bg: var(--xh-neutral-6);
@@ -684,6 +686,7 @@ body {
     --xh-control-indicator-margin-top: 0px;
     --xh-control-label-gap: var(--xh-spacing);
     --xh-checkbox-border-radius: 50%;
+    --xh-control-checked-bg: var(--xh-accent-color);
     --xh-switch-track-box-shadow: none;
     --xh-switch-track-height: 24px;
     --xh-switch-track-width: 40px;

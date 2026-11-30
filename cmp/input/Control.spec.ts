@@ -121,6 +121,26 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
         ref.current.focus();
         expect(document.activeElement).toBe(screen.getByTestId('radios-b'));
     });
+
+    it('focuses the checked radio option on focus(), as a Tab into the group would', () => {
+        const model = boundModel('c'),
+            ref = createRef<any>();
+        render(radioInput({model, bind: 'value', ref, testId: 'radios', options: ['a', 'b', 'c']}));
+        ref.current.focus();
+        expect(document.activeElement).toBe(screen.getByTestId('radios-c'));
+    });
+
+    it('stays focused while focus moves between its options', () => {
+        const model = boundModel('a'),
+            ref = createRef<any>();
+        render(radioInput({model, bind: 'value', ref, testId: 'radios', options: ['a', 'b']}));
+        const a = screen.getByTestId('radios-a'),
+            b = screen.getByTestId('radios-b');
+        fireEvent.focus(a);
+        fireEvent.blur(a, {relatedTarget: b});
+        fireEvent.focus(b);
+        expect(ref.current.hasFocus).toBe(true);
+    });
 });
 
 //------------------

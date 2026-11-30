@@ -40,8 +40,9 @@
     color: var(--xh-panel-title-text-color) !important;
   }
 
-  // Ensure text color correct for checkbox and switch controls, e.g. a switch in headerItems
-  .xh-control {
+  // Ensure text color correct for checkbox and switch controls, e.g. a switch in headerItems.
+  // A disabled control keeps its own dimmed color.
+  .xh-control:not(.xh-control--disabled) {
     color: var(--xh-panel-title-text-color);
   }
 
