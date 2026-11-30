@@ -268,9 +268,11 @@ The root's width is `--xh-input-width`, `auto` by default. Each root also has a 
 | A row or a parent that sizes to its content, for a `DateInput` | Its natural width, which fits its date format |
 | A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
 
-An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Nothing sets
-a minimum width, so a `width` prop, a definite parent and a narrow row all still size the input.
-Margins work as on any block, so an input with a margin still fits its parent.
+An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
+`width: 'fit-content'` to keep an input at its natural width where it would fill, such as a
+`DateInput` in a wide form. Nothing sets a minimum width, so a `width` prop, a
+definite parent and a narrow row all still size the input. Margins work as on any block, so an
+input with a margin still fits its parent.
 
 ```typescript
 toolbar(
@@ -279,6 +281,7 @@ toolbar(
 );
 
 formField({field: 'notes', children: textArea()}); // fills the field
+formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); // its format width
 ```
 
 ## Shared Controls

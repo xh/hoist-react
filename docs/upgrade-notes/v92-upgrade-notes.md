@@ -557,6 +557,8 @@ panel header sizes to its content. An explicit `width` or `flex` prop still wins
 
 - On desktop, an input outside a form and outside a row, such as in a panel body, now fills its
   parent. Give it a `width` to keep it narrower.
+- A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
+  natural width, which fits its date format. This works on any input.
 - On desktop, a `TextArea` or `CodeInput` in a row drops from 300px to 200px. A `Picker` in a
   toolbar drops from 160px to its content width, and its menu stays at least as wide as the trigger.
 - On mobile, an input in a row takes 200px, in place of its content width. Use `flex: 1` to fill

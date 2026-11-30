@@ -175,6 +175,9 @@ It also fixes these Hosts findings:
 - **FormField:** a `minimal` field's validation tooltip covers the field below it on hover, and
   a read-only multi-value Select shows raw JSON.
 - **Grid editors:** the Select, Number and Date editors' text sits 1 to 4px off the cell text.
+- **DateInput in a FormField:** it fills the field, and `width: 'fit-content'` keeps it at its
+  format width. Revisit the default with the sample app upgrades, in case most forms want the
+  narrow date.
 - **JsonEditor:** a popup grid editor for JSON fields, deferred from PR 5. It needs the inline
   editor to focus inputs that have no native field, such as CodeInput, and a fix for a click
   inside it closing the popup. Veracity builds its own, on the same focus path.
