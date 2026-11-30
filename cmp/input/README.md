@@ -290,8 +290,8 @@ formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); //
 
 Desktop inputs come in three sizes, set with `size: 'compact' | 'standard' | 'large'`. These
 inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Checkbox`,
-`SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker` and
-`GroupingChooser`.
+`SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
+`GroupingChooser` and `GridFindField`.
 
 An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
 header items of a `Panel` with `compactHeader` make their inputs compact. An explicit `size` wins

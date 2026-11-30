@@ -2,8 +2,7 @@
 
 * Desktop inputs take a `size` of `compact`, `standard` or `large`. A compact `Toolbar` or panel
   header makes the inputs in it compact, and an explicit `size` wins. The compact toolbar no longer
-  styles its inputs, and the input natural width drops from 200px to 160px on desktop. See the v92
-  upgrade notes.
+  styles its inputs. See the v92 upgrade notes.
 
 ### 🐞 Bug Fixes
 
