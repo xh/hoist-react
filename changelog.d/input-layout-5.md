@@ -15,6 +15,11 @@
 * `Select` and `Picker` keep their width in a parent that sizes to its content, in place of
   shrinking to their value.
 
+### ⚙️ Typescript API Adjustments
+
+* `Select.rsOptions` is typed as react-select's props, so a misspelled or mistyped option is a
+  compile error.
+
 ### ✨ Styles
 
 * `--xh-input-width` sets the input width, `auto` by default. `--xh-input-natural-width` sets the
