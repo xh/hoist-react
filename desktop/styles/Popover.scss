@@ -16,7 +16,6 @@
   opacity: 1;
 }
 .xh-popover__content-overlay {
-  background-color: rgba(17, 20, 24, 0.7);
   overflow: auto;
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -26,22 +25,6 @@
 }
 .xh-popover__content-overlay:focus {
   outline: none;
-}
-.xh-popover__content-wrapper {
-  box-shadow:
-    0 0 0 1px rgba(17, 20, 24, 0.1),
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-.xh-popover__content-wrapper .xh-popover__content {
-  background: #ffffff;
-}
-.xh-popover__content-wrapper .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.1;
-}
-.xh-popover__content-wrapper .xh-popover__arrow-fill {
-  fill: #ffffff;
 }
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-popover__content-wrapper .xh-popover__arrow-fill {
@@ -74,25 +57,6 @@
 .xh-popover__content-wrapper.xh-popover__content-wrapper--match-target-width {
   width: 100%;
 }
-.xh-dark .xh-popover__content-wrapper {
-  box-shadow:
-    0 0 0 1px hsl(215, 3%, 38%),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 20px 25px -5px rgba(0, 0, 0, 0.3),
-    inset 0 0 0.5px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.08),
-    0 10px 30px -5px rgba(0, 0, 0, 0.3);
-}
-.xh-dark .xh-popover__content-wrapper .xh-popover__content {
-  background: #2f343c;
-}
-.xh-dark .xh-popover__content-wrapper .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.2;
-}
-.xh-dark .xh-popover__content-wrapper .xh-popover__arrow-fill {
-  fill: #2f343c;
-}
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-dark .xh-popover__content-wrapper .xh-popover__arrow-fill {
     fill: buttonborder;
@@ -109,9 +73,6 @@
     box-shadow: none;
   }
 }
-.xh-popover__content-overlay.xh-popover__content-overlay {
-  background: rgba(255, 255, 255, 0);
-}
 .xh-popover__floating {
   opacity: 1;
 }
@@ -125,22 +86,6 @@
 span.xh-popover__target-wrapper {
   display: inline-block;
 }
-.xh-tooltip {
-  box-shadow:
-    0 0 0 1px rgba(17, 20, 24, 0.1),
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-.xh-tooltip .xh-popover__content {
-  background: #404854;
-}
-.xh-tooltip .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.1;
-}
-.xh-tooltip .xh-popover__arrow-fill {
-  fill: #404854;
-}
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-tooltip .xh-popover__arrow-fill {
     fill: buttonborder;
@@ -154,15 +99,6 @@ span.xh-popover__target-wrapper {
 .xh-tooltip {
   transform: scale(1);
 }
-.xh-tooltip {
-  color: var(--xh-base-text-color);
-}
-.xh-tooltip a {
-  color: #8abbff;
-}
-.xh-tooltip a:hover {
-  color: #8abbff;
-}
 .xh-tooltip a code {
   color: inherit;
 }
@@ -172,21 +108,6 @@ span.xh-popover__target-wrapper {
 .xh-tooltip.xh-tooltip--compact .xh-popover__content {
   line-height: 1rem;
   padding: 4px 8px;
-}
-.xh-dark .xh-tooltip {
-  box-shadow:
-    0 2px 4px rgba(17, 20, 24, 0.4),
-    0 8px 24px rgba(17, 20, 24, 0.4);
-}
-.xh-dark .xh-tooltip .xh-popover__content {
-  background: #e5e8eb;
-}
-.xh-dark .xh-tooltip .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.2;
-}
-.xh-dark .xh-tooltip .xh-popover__arrow-fill {
-  fill: #e5e8eb;
 }
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-dark .xh-tooltip .xh-popover__arrow-fill {
@@ -198,191 +119,14 @@ span.xh-popover__target-wrapper {
     border: 1px solid buttonborder;
   }
 }
-.xh-dark .xh-tooltip a {
-  color: #215db0;
-}
-.xh-dark .xh-tooltip a:hover {
-  color: #215db0;
-}
 .xh-dark .xh-tooltip a code {
   color: inherit;
 }
-.xh-tooltip.xh-tooltip--intent-primary .xh-popover__content {
-  background: #2d72d2;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-primary .xh-popover__arrow-fill {
-  fill: #2d72d2;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-primary .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-success .xh-popover__content {
-  background: #238551;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-success .xh-popover__arrow-fill {
-  fill: #238551;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-success .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-warning .xh-popover__content {
-  background: #c87619;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-warning .xh-popover__arrow-fill {
-  fill: #c87619;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-warning .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-danger .xh-popover__content {
-  background: #cd4246;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-danger .xh-popover__arrow-fill {
-  fill: #cd4246;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-danger .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip {
-  box-shadow:
-    0 0 0 1px rgba(17, 20, 24, 0.1),
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-.xh-tooltip .xh-popover__content {
-  background: #404854;
-}
-.xh-tooltip .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.1;
-}
-.xh-tooltip .xh-popover__arrow-fill {
-  fill: #404854;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip {
-    border: 1px solid buttonborder;
-  }
-}
-.xh-tooltip {
-  transform: scale(1);
-}
-.xh-tooltip {
-  color: var(--xh-base-text-color);
-}
-.xh-tooltip a {
-  color: #8abbff;
-}
-.xh-tooltip a:hover {
-  color: #8abbff;
-}
-.xh-tooltip a code {
-  color: inherit;
-}
-.xh-tooltip .xh-popover__content {
-  padding: 8px 12px;
-}
-.xh-tooltip.xh-tooltip--compact .xh-popover__content {
-  line-height: 1rem;
-  padding: 4px 8px;
-}
-.xh-dark .xh-tooltip {
-  box-shadow:
-    0 2px 4px rgba(17, 20, 24, 0.4),
-    0 8px 24px rgba(17, 20, 24, 0.4);
-}
-.xh-dark .xh-tooltip .xh-popover__content {
-  background: #e5e8eb;
-}
-.xh-dark .xh-tooltip .xh-popover__arrow-border {
-  fill: #111418;
-  fill-opacity: 0.2;
-}
-.xh-dark .xh-tooltip .xh-popover__arrow-fill {
-  fill: #e5e8eb;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tooltip .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tooltip {
-    border: 1px solid buttonborder;
-  }
-}
-.xh-dark .xh-tooltip a {
-  color: #215db0;
-}
-.xh-dark .xh-tooltip a:hover {
-  color: #215db0;
-}
-.xh-dark .xh-tooltip a code {
-  color: inherit;
-}
-.xh-tooltip.xh-tooltip--intent-primary .xh-popover__content {
-  background: #2d72d2;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-primary .xh-popover__arrow-fill {
-  fill: #2d72d2;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-primary .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-success .xh-popover__content {
-  background: #238551;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-success .xh-popover__arrow-fill {
-  fill: #238551;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-success .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-warning .xh-popover__content {
-  background: #c87619;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-warning .xh-popover__arrow-fill {
-  fill: #c87619;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-warning .xh-popover__arrow-fill {
-    fill: buttonborder;
-  }
-}
-.xh-tooltip.xh-tooltip--intent-danger .xh-popover__content {
-  background: #cd4246;
-  color: #ffffff;
-}
-.xh-tooltip.xh-tooltip--intent-danger .xh-popover__arrow-fill {
-  fill: #cd4246;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tooltip.xh-tooltip--intent-danger .xh-popover__arrow-fill {
-    fill: buttonborder;
+@each $intent in primary, success, warning, danger {
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .xh-tooltip.xh-tooltip--intent-#{$intent} .xh-popover__arrow-fill {
+      fill: buttonborder;
+    }
   }
 }
 
@@ -391,8 +135,8 @@ span.xh-popover__target-wrapper {
 //-----------------------------------------------
 // Popovers read the `--xh-popover-*` variables. The popover border is an outset box-shadow ring
 // rather than a CSS border, so it takes no layout space and the arrow can overlap it. The drop
-// shadow is a separate layer. Selectors match the dark variants in the base styles above, which
-// would otherwise outrank these rules in dark theme.
+// shadow is a separate layer. Overrides of these rules, such as the submenu rules in Menu.scss,
+// repeat the `.xh-dark` selector to match its specificity.
 .xh-popover__content-wrapper,
 .xh-dark .xh-popover__content-wrapper {
   border-radius: var(--xh-popover-border-radius);
@@ -427,11 +171,9 @@ span.xh-popover__target-wrapper {
   }
 }
 
-// The base tooltip rules invert colors relative to the theme (dark tooltips in light theme and vice
-// versa), and the popover rules above also match tooltips. Style tooltips from the
-// `--xh-tooltip-*` vars instead, so they follow the theme. The doubled `.xh-tooltip.xh-popover__content-wrapper`
-// selector matches or outranks the base dark tooltip rules and the popover rules
-// above, and wins ties by coming later. Keep this block below the popover rules.
+// The popover rules above also match tooltips. Style tooltips from the `--xh-tooltip-*` vars instead.
+// The doubled `.xh-tooltip.xh-popover__content-wrapper` selector outranks the popover rules in light
+// theme and ties them in dark, where it wins by coming later. Keep this block below them.
 .xh-tooltip.xh-popover__content-wrapper {
   color: var(--xh-tooltip-text-color);
   border-radius: var(--xh-tooltip-border-radius);
@@ -464,14 +206,9 @@ span.xh-popover__target-wrapper {
     fill: var(--xh-tooltip-bg);
   }
 
-  // The base tooltip rules invert link colors - follow the theme instead.
   a,
   a:hover {
-    color: #215db0;
-
-    .xh-dark & {
-      color: #8abbff;
-    }
+    color: var(--xh-intent-primary-text-color);
   }
 
   @each $intent in primary, success, warning, danger {
@@ -479,13 +216,22 @@ span.xh-popover__target-wrapper {
       box-shadow: 0 0 0 1px var(--xh-intent-#{$intent});
 
       .xh-popover__content {
-        color: white;
+        color: var(--xh-white);
         background: var(--xh-intent-#{$intent});
       }
 
       .xh-popover__arrow-border,
       .xh-popover__arrow-fill {
         fill: var(--xh-intent-#{$intent});
+      }
+
+      // A link on an intent fill is white alpha, and turns white on hover, as in an intent toast.
+      a {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      a:hover {
+        color: var(--xh-white);
       }
     }
   }

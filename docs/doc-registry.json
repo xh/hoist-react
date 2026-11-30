@@ -317,7 +317,7 @@
             "mcpCategory": "package",
             "viewerCategory": "supporting",
             "description": "CSS custom properties - naming conventions, units, overrides - plus BEM naming, dark/light theming, SCSS conventions, and utility classes.",
-            "keywords": ["CSS, SCSS, styles, theme, dark mode, CSS variables, custom properties, naming conventions, spacing, units, BEM, xh- prefix, vars.scss, intent colors, utility classes, ThemeModel"]
+            "keywords": ["CSS", "SCSS", "styles", "dark theme", "CSS variables", "custom properties", "naming conventions", "spacing", "units", "BEM", "xh- prefix", "vars.scss", "utility classes"]
         },
         {
             "id": "kit/README.md",
@@ -406,6 +406,14 @@
             "viewerCategory": "concepts",
             "description": "Client-side tracing, activity tracking, metrics, and timed logging composed via the Runner chain.",
             "keywords": ["Runner", "telemetry", "observability", "tracing", "TraceService", "span", "traceparent", "sampling", "MetricsService", "metrics", "activity tracking", "CallContext", "telemetryPrefix"]
+        },
+        {
+            "id": "docs/theming.md",
+            "title": "Theming",
+            "mcpCategory": "concept",
+            "viewerCategory": "concepts",
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH"]
         },
         {
             "id": "docs/test-automation.md",
