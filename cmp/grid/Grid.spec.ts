@@ -168,6 +168,16 @@ describe('Grid', () => {
         expect(qtyText(container, 'ag_1')).toBe('5');
     });
 
+    it('refreshes the model for value-only updates in tree grids with getGroupRowAgg', async () => {
+        const {gridModel, container, onRowDataUpdated} = await renderTreeWithRowDataUpdatedAsync({
+            getGroupRowAgg: () => ({})
+        });
+
+        gridModel.store.modifyRecords({id: 1, qty: 5});
+        await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalledOnce());
+        expect(qtyText(container, 'ag_1')).toBe('5');
+    });
+
     it('renders columns without a renderer as plain text, and others through the wrapper', async () => {
         const {container} = await renderGridAsync({
                 columns: [{field: 'name'}, {field: 'qty', renderer: v => `${v}!`}]
@@ -265,9 +275,9 @@ function qtyText(container: HTMLElement, rowId: string) {
 }
 
 // Renders a grid with an `onRowDataUpdated` spy, cleared of the initial load's call.
-async function renderWithRowDataUpdatedAsync() {
+async function renderWithRowDataUpdatedAsync(agOptions: GridProps['agOptions'] = {}) {
     const onRowDataUpdated = vi.fn(),
-        rendered = await renderGridAsync({}, undefined, {onRowDataUpdated});
+        rendered = await renderGridAsync({}, undefined, {...agOptions, onRowDataUpdated});
     await waitFor(() => expect(onRowDataUpdated).toHaveBeenCalled());
     onRowDataUpdated.mockClear();
     return {...rendered, onRowDataUpdated};
@@ -275,8 +285,8 @@ async function renderWithRowDataUpdatedAsync() {
 
 // Community ag-Grid cannot render tree data - flag the model only, which is all the
 // transaction manager reads.
-async function renderTreeWithRowDataUpdatedAsync() {
-    const rendered = await renderWithRowDataUpdatedAsync();
+async function renderTreeWithRowDataUpdatedAsync(agOptions: GridProps['agOptions'] = {}) {
+    const rendered = await renderWithRowDataUpdatedAsync(agOptions);
     rendered.gridModel.treeMode = true;
     return rendered;
 }

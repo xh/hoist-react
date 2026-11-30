@@ -202,7 +202,10 @@ export class GridTransactionManager extends HoistBase {
     // True if ag-Grid aggregation is active. Cached until sortBy or columns change.
     private get isAgAggregating(): boolean {
         if (this._agAggregating === undefined) {
-            this._agAggregating = !!this.model.agApi.getColumns()?.some(c => c.isValueActive());
+            const {agApi} = this.model;
+            this._agAggregating =
+                !!agApi.getGridOption('getGroupRowAgg') ||
+                !!agApi.getColumns()?.some(c => c.isValueActive());
         }
         return this._agAggregating;
     }

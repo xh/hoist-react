@@ -516,8 +516,8 @@ component.
 
 In tree grids, `Grid` writes a Store update straight to ag-Grid's row nodes if it changes only
 row values and cannot change row order or tree structure. These updates do not fire ag-Grid's
-`rowDataUpdated` event, so react to Store changes instead. An `aggFunc` set through `agOptions`
-turns this off, so ag-Grid keeps its aggregates current.
+`rowDataUpdated` event, so react to Store changes instead. An `aggFunc` or `getGroupRowAgg` set
+through `agOptions` turns this off, so ag-Grid keeps its aggregates current.
 
 ### Custom Comparators
 
