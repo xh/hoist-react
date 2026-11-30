@@ -4,17 +4,23 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
+import {GridModel} from '@xh/hoist/cmp/grid';
+import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {checkbox, searchInput, textInput} from '@xh/hoist/cmp/input';
 import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import {HoistModel} from '@xh/hoist/core';
 import {dialog} from '@xh/hoist/desktop/cmp/dialog';
-import {dateInput, picker, select} from '@xh/hoist/desktop/cmp/input';
+import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
+import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
+import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
+import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {ReactElement, ReactNode} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
@@ -27,10 +33,17 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('Input size', () => {
     beforeAll(() => initTestAppAsync());
 
-    const model = () => {
-        const ret = new ValueModel();
+    const owned = <T extends {destroy(): void}>(ret: T): T => {
         onTestFinished(() => ret.destroy());
         return ret;
+    };
+
+    const model = () => owned(new ValueModel());
+
+    // GridFindField takes its grid from context, or as both its model and its `gridModel`.
+    const gridFinderProps = () => {
+        const gridModel = owned(new GridModel({columns: [{field: 'name'}]}));
+        return {model: gridModel, gridModel};
     };
 
     const input = (props: object = {}) =>
@@ -94,13 +107,47 @@ describe('Input size', () => {
             expect(body.className).not.toMatch(/xh-input--/);
         });
 
-        it('passes its size to a Picker, which sizes its popover from it', () => {
+        it('passes its size to a Picker, which sizes its popover from it', async () => {
             const root = renderRoot(
                 compactBar(picker({model: model(), bind: 'value', options: ['a']})),
                 '.xh-picker'
             );
             expect(root.classList).toContain('xh-input--compact');
-            expect(root.classList).toContain('xh-picker--compact');
+
+            fireEvent.click(root.querySelector('.xh-picker__trigger'));
+            await waitFor(() =>
+                expect(document.querySelector('.xh-picker__popover--compact')).not.toBeNull()
+            );
+        });
+
+        it.each<[string, string, () => ReactElement]>([
+            ['IconPicker', '.xh-icon-picker', () => iconPicker({model: model(), bind: 'value'})],
+            [
+                'DateRangePicker',
+                '.xh-date-range-picker',
+                () => dateRangePicker({model: owned(new DateRangePickerModel())})
+            ],
+            [
+                'GroupingChooser',
+                '.xh-grouping-chooser',
+                () =>
+                    groupingChooser({
+                        model: owned(
+                            new GroupingChooserModel({
+                                dimensions: ['region', 'sector'],
+                                initialValue: ['region']
+                            })
+                        )
+                    })
+            ],
+            ['GridFindField', '.xh-grid-find-field', () => gridFindField(gridFinderProps())]
+        ])('makes a %s in a compact toolbar compact', (_, selector, el) => {
+            expect(renderRoot(compactBar(el()), selector).classList).toContain('xh-input--compact');
+        });
+
+        it('passes the row size to the TextInput of a GridFindField', () => {
+            const root = renderRoot(compactBar(gridFindField(gridFinderProps())), '.xh-text-input');
+            expect(root.classList).toContain('xh-input--compact');
         });
     });
 

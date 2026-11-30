@@ -40,8 +40,15 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(renderTrigger({styleButtonAsInput: false})).not.toContain('xh-button--as-input');
     });
 
-    it('takes its size from the input size, not a button size', () => {
-        expect(renderTrigger({size: 'compact'})).not.toContain('xh-button--compact');
+    it('takes its size from the size class on its root, not a button size', () => {
+        const model = new ValueModel();
+        onTestFinished(() => model.destroy());
+        const {container} = render(
+            factory({model, bind: 'value', options: ['Red'], size: 'compact'})
+        );
+        const trigger = container.querySelector('.xh-button');
+        expect(trigger.closest('.xh-input--compact')).not.toBeNull();
+        expect(trigger.classList).not.toContain('xh-button--compact');
     });
 
     it('takes a button size when drawn as a button', () => {
