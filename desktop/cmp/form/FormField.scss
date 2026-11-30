@@ -155,10 +155,6 @@
     .xh-text-input > svg {
       color: var(--xh-form-field-invalid-text-color);
     }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-invalid-border) !important;
-    }
   }
 
   &.xh-form-field--warning:not(.xh-form-field--readonly) {
@@ -177,10 +173,6 @@
     .xh-text-input > svg {
       color: var(--xh-form-field-warning-text-color);
     }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-warning-border) !important;
-    }
   }
 
   &.xh-form-field--info:not(.xh-form-field--readonly) {
@@ -198,10 +190,6 @@
 
     .xh-text-input > svg {
       color: var(--xh-form-field-info-text-color);
-    }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-info-border) !important;
     }
   }
 }

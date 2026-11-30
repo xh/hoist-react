@@ -127,9 +127,10 @@ It also fixes these Hosts findings:
   audit. Mobile insets are 10px, and the icon gap is the shared 6px. Mobile keeps its round
   checkbox and larger switch through tokens.
 - **Triggers:** they take the input hover edge, keep their fill while open, and show intent.
-- **Width:** see PR 5. Toolbar and header items get the 200px token, and a bare `hbox` does not.
-- **NumberInput:** the shared `parseNumber` on both platforms. Its root takes `width` and `flex`,
-  and its box takes the other layout props.
+- **Width:** see PR 5. An input fills a parent that stacks it, and takes its 200px natural width in
+  any row, including a bare `hbox`.
+- **NumberInput:** the shared `parseNumber` on both platforms. Its root takes all its layout props,
+  as every input's does.
 - **TextArea** commits on Enter on both platforms, without blocking the newline. Its class is
   `xh-text-area` everywhere.
 - **Platform needs stay as props or defaults:** `autoCapitalize`, `inputMode`, the mobile search

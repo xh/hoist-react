@@ -265,7 +265,7 @@ The root's width is `--xh-input-width`, `auto` by default. Each root also has a 
 | A block, a vbox or a `FormField`, which stack the input | Fills the parent |
 | An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width, 200px |
 | A parent that sizes to its content | Its natural width, 200px |
-| Any of these, for a `DateInput` | Its natural width fits its date format |
+| A row or a parent that sizes to its content, for a `DateInput` | Its natural width, which fits its date format |
 | A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
 
 An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Nothing sets

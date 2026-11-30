@@ -563,8 +563,12 @@ panel header sizes to its content. An explicit `width` or `flex` prop still wins
   the row.
 - An input's layout props and `style` apply to its root, the element that holds the box. App CSS
   that sizes `.xh-input-group`, the native input, or a Picker's trigger button must size the root
-  instead. `Picker` and `IconPicker` apply `style` to the root, not the trigger. Style the trigger
-  with `buttonProps`. `Select`, `Slider` and `CodeInput` now take `style` too.
+  instead. `Select`, `Slider` and `CodeInput` now take `style` too.
+- `Picker` and `IconPicker` apply `style` to the root, not the trigger. Style the trigger with
+  `buttonProps`. `TextArea` applies `style` to its root, not the `<textarea>`. Style the text with
+  app CSS on `.xh-text-area__input`.
+- Controls that size to their content, such as `SegmentedControl` and `ButtonGroupInput`, no
+  longer stretch to fill a `FormField` in a toolbar. Give the control `flex: 1` to fill it.
 - `FormField` no longer rewrites its input's `width`, `flex` and `height`. The input fills the field
   from CSS, and a `width` on the input sizes it within the field. A `TextArea` or `CodeInput` grows
   to fill a field taller than its own height.
