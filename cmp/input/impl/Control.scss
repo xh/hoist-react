@@ -97,7 +97,7 @@
 
   .xh-control--align-right > & {
     float: inline-end;
-    margin-top: 1px;
+    margin-top: var(--xh-control-indicator-end-margin-top);
     margin-inline: var(--xh-control-label-gap)
       calc(-1 * (var(--_indicator-width) + var(--xh-control-label-gap)));
   }

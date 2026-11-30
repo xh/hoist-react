@@ -661,13 +661,17 @@ body {
   // A negative top margin lifts the indicator to line up with the label text.
   --xh-control-indicator-size: 16px;
   --xh-control-indicator-margin-top: -3px;
+  // Top margin of an indicator placed after its label, which floats at the end of the first line.
+  --xh-control-indicator-end-margin-top: 1px;
   --xh-control-label-gap: 8px;
   // Control sizes, set by the size class on the control's root. See the input sizes below.
   --xh-control-compact-indicator-size: 16px;
-  --xh-control-compact-indicator-margin-top: -3px;
+  --xh-control-compact-indicator-margin-top: -1px;
+  --xh-control-compact-indicator-end-margin-top: -1px;
   --xh-control-compact-label-gap: 5px;
   --xh-control-large-indicator-size: 20px;
   --xh-control-large-indicator-margin-top: -3px;
+  --xh-control-large-indicator-end-margin-top: 0px;
   --xh-control-large-label-gap: 10px;
   --xh-checkbox-border-radius: 4px;
   // Fill of a checked checkbox, radio or switch. Hover and press darken it.

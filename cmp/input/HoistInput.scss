@@ -50,6 +50,7 @@
     --xh-input-natural-width: var(--xh-input-#{$size}-natural-width);
     --xh-control-indicator-size: var(--xh-control-#{$size}-indicator-size);
     --xh-control-indicator-margin-top: var(--xh-control-#{$size}-indicator-margin-top);
+    --xh-control-indicator-end-margin-top: var(--xh-control-#{$size}-indicator-end-margin-top);
     --xh-control-label-gap: var(--xh-control-#{$size}-label-gap);
 
     font-size: var(--xh-input-#{$size}-font-size);
