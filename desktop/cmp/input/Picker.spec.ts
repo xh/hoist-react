@@ -14,8 +14,8 @@ import {createRef} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * Picker and IconPicker draw their trigger as an input and size it with `size`. The deprecated
- * `compact` flag still works, as `size: 'compact'`, until it is removed.
+ * Picker and IconPicker draw their trigger as an input and size it with `size`. Picker's
+ * deprecated `compact` flag still works, as `size: 'compact'`, until it is removed.
  */
 describe.each<[string, (props: object) => ReactElement]>([
     ['Picker', picker],
@@ -44,12 +44,25 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(renderTrigger({size: 'compact'})).toContain('xh-button--compact');
         expect(renderTrigger()).not.toContain('xh-button--compact');
     });
+});
 
-    it('treats the deprecated compact flag as size compact', () => {
+describe('Picker deprecated compact flag', () => {
+    beforeAll(() => initTestAppAsync());
+
+    function renderTrigger(props: object): DOMTokenList {
+        const model = new ValueModel();
+        onTestFinished(() => model.destroy());
+        const {container} = render(
+            picker({model, bind: 'value', options: ['Red', 'Green'], ...props})
+        );
+        return container.querySelector('.xh-button').classList;
+    }
+
+    it('is treated as size compact', () => {
         expect(renderTrigger({compact: true})).toContain('xh-button--compact');
     });
 
-    it('lets an explicit size win over the compact flag', () => {
+    it('gives way to an explicit size', () => {
         expect(renderTrigger({compact: true, size: 'standard'})).not.toContain(
             'xh-button--compact'
         );
@@ -67,10 +80,8 @@ describe('IconPicker popover', () => {
         return ref.current.cellSize;
     }
 
-    it('sizes its cells for compact from either size or the deprecated flag', () => {
-        const compact = cellSize({size: 'compact'});
-        expect(compact).toBeLessThan(cellSize({}));
-        expect(cellSize({compact: true})).toBe(compact);
+    it('uses smaller cells at size compact', () => {
+        expect(cellSize({size: 'compact'})).toBeLessThan(cellSize({}));
     });
 });
 
