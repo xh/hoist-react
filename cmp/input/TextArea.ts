@@ -8,8 +8,7 @@ import {textarea} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
-import {isUndefined, omitBy} from 'lodash';
+import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -45,7 +44,7 @@ export interface TextAreaProps
 /**
  * A multi-line text input. Enter commits the value, without blocking the new line it types.
  *
- * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * Fills the width of its parent by default, or takes `--xh-input-natural-width` in a toolbar or panel
  * header. Its height defaults to 100px.
  */
 export const [TextArea, textArea] = hoistCmp.withFactory<TextAreaProps>({
@@ -86,8 +85,6 @@ class TextAreaInputModel extends HoistInputModel {
 
 // Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, ref) => {
-    const {height, ...layoutProps} = getLayoutProps(props);
-
     return textarea({
         value: model.renderValue || '',
 
@@ -102,12 +99,8 @@ const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, 
         ...props.domAttrs,
         id: props.id,
         className,
-        // The default width comes from CSS.
-        style: {
-            ...props.style,
-            ...omitBy(layoutProps, isUndefined),
-            height: withDefault(height, 100)
-        },
+        // The default width comes from CSS, and the default height gives way to `style`.
+        style: {height: 100, ...getLayoutStyle(props)},
         onBlur: model.onBlur,
         onChange: model.onChange,
         onFocus: model.onFocus,

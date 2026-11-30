@@ -21,10 +21,9 @@ import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {Property} from 'csstype';
-import {isUndefined, omitBy} from 'lodash';
 import type {ReactElement} from 'react';
 import './DateInput.scss';
 
@@ -154,7 +153,7 @@ const cmp = hoistCmp.factory<DateInputModel>(({model, className, ...props}, ref)
         className,
         // The root takes `style` and the layout props, which win over it. Its default width comes
         // from CSS.
-        style: {...props.style, ...omitBy(getLayoutProps(props), isUndefined)},
+        style: getLayoutStyle(props),
         children: [
             inputGroup({
                 disabled: props.disabled,

@@ -7,18 +7,18 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {box} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent, LayoutProps, Some} from '@xh/hoist/core';
+import type {HoistProps, Intent, LayoutProps, Some, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {logWarn, withDefault} from '@xh/hoist/utils/js';
 import {composeRefs, getLayoutProps, useOnResize} from '@xh/hoist/utils/react';
-import {isArray, isEmpty, omit, pick} from 'lodash';
+import {isArray, isEmpty, isUndefined, omit, omitBy, pick} from 'lodash';
 import type {ReactNode} from 'react';
 import {useLayoutEffect, useRef} from 'react';
 import {sliderImpl, type SliderImplProps} from './impl/SliderImpl';
 import './Slider.scss';
 
-export interface SliderProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface SliderProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     value?: Some<number>;
 
     /** Color of the track fill. Defaults to `'primary'`. */
@@ -103,7 +103,7 @@ class SliderInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props),
+    const layoutProps = getLayoutProps(props),
         scale = getSafeScale(props),
         boxRef = useRef<HTMLElement>(null),
         // The slider places its handles once it has measured them, after this effect runs.
@@ -116,11 +116,15 @@ const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, re
 
     // Default padding, so the box does not clip the end handles and labels where they run past the
     // ends of the track. Slider.scss sets the top and bottom padding of a horizontal slider.
-    if (!layoutProps.padding && !layoutProps.paddingLeft) layoutProps.paddingLeft = 20;
-    if (!layoutProps.padding && !layoutProps.paddingRight) layoutProps.paddingRight = 20;
+    if (!layoutProps.padding && !layoutProps.paddingLeft) layoutProps.paddingLeft = '20px';
+    if (!layoutProps.padding && !layoutProps.paddingRight) layoutProps.paddingRight = '20px';
     if (props.vertical) {
-        if (!layoutProps.padding && !layoutProps.paddingTop) layoutProps.paddingTop = 12;
-        if (!layoutProps.padding && !layoutProps.paddingBottom) layoutProps.paddingBottom = 12;
+        if (!layoutProps.padding && !layoutProps.paddingTop) layoutProps.paddingTop = '12px';
+        if (!layoutProps.padding && !layoutProps.paddingBottom) layoutProps.paddingBottom = '12px';
+        // The track fills the wrapper along its height, 200px by default. A horizontal slider takes
+        // its default width from CSS.
+        layoutProps.width = withDefault(layoutProps.width, '200px');
+        layoutProps.height = withDefault(layoutProps.height, '200px');
     }
 
     // The handles hold the `slider` role, so they take the accessible name from `domAttrs`. With
@@ -155,11 +159,7 @@ const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, re
             handleHtmlProps: isRange ? {start: handleAttrs, end: handleAttrs} : handleAttrs
         }),
 
-        ...layoutProps,
-        // The track fills the wrapper along its length - its width, or its height when vertical. A
-        // horizontal slider takes its default width from CSS.
-        width: props.vertical ? withDefault(width, 200) : width,
-        height: props.vertical ? withDefault(layoutProps.height, 200) : layoutProps.height,
+        style: {...props.style, ...omitBy(layoutProps, isUndefined)},
         className,
         testId: props.testId,
         domAttrs: omit(props.domAttrs, HANDLE_NAME_ATTRS),

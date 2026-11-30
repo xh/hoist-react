@@ -7,7 +7,7 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {box, div, hbox, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, PlainObject, SelectOption} from '@xh/hoist/core';
+import type {HoistProps, LayoutProps, PlainObject, SelectOption, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {
@@ -22,14 +22,14 @@ import '@xh/hoist/mobile/register';
 import {action, bindable, observable, bindableRef} from '@xh/hoist/mobx';
 import {debouncePromise, wait} from '@xh/hoist/promise';
 import {throwIf, withDefault, mergeDeep} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutStyle} from '@xh/hoist/utils/react';
 import {escapeRegExp, isEqual, isNil, isPlainObject} from 'lodash';
 import type {ReactNode, ReactPortal} from 'react';
 import {Children} from 'react';
 import ReactDom from 'react-dom';
 import './Select.scss';
 
-export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     /**
      * Function to return a "create a new option" string prompt. Requires `allowCreate` true.
      * Passed current query input.
@@ -618,43 +618,42 @@ class SelectInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props),
-        rsProps: PlainObject = {
-            value: model.renderValue,
+    const rsProps: PlainObject = {
+        value: model.renderValue,
 
-            formatOptionLabel: model.formatOptionLabel,
-            isDisabled: props.disabled,
-            closeMenuOnSelect: props.closeMenuOnSelect,
-            hideSelectedOptions: model.hideSelectedOptions,
-            menuPlacement: withDefault(props.menuPlacement, 'auto'),
-            maxMenuHeight: props.maxMenuHeight,
-            noOptionsMessage: model.noOptionsMessageFn,
-            openMenuOnFocus: props.openMenuOnFocus || model.fullscreen,
-            placeholder: withDefault(props.placeholder, 'Select...'),
-            tabIndex: props.tabIndex,
-            menuShouldBlockScroll: true,
+        formatOptionLabel: model.formatOptionLabel,
+        isDisabled: props.disabled,
+        closeMenuOnSelect: props.closeMenuOnSelect,
+        hideSelectedOptions: model.hideSelectedOptions,
+        menuPlacement: withDefault(props.menuPlacement, 'auto'),
+        maxMenuHeight: props.maxMenuHeight,
+        noOptionsMessage: model.noOptionsMessageFn,
+        openMenuOnFocus: props.openMenuOnFocus || model.fullscreen,
+        placeholder: withDefault(props.placeholder, 'Select...'),
+        tabIndex: props.tabIndex,
+        menuShouldBlockScroll: true,
 
-            // Minimize (or hide) bulky dropdown
-            components: {
-                DropdownIndicator: model.getDropdownIndicatorCmp(),
-                IndicatorSeparator: () => null
-            },
+        // Minimize (or hide) bulky dropdown
+        components: {
+            DropdownIndicator: model.getDropdownIndicatorCmp(),
+            IndicatorSeparator: () => null
+        },
 
-            // A shared div is created lazily here as needed, appended to the body, and assigned
-            // a high z-index to ensure options menus render over dialogs or other modals.
-            menuPortalTarget: model.getOrCreatePortalDiv(),
+        // A shared div is created lazily here as needed, appended to the body, and assigned
+        // a high z-index to ensure options menus render over dialogs or other modals.
+        menuPortalTarget: model.getOrCreatePortalDiv(),
 
-            inputId: props.id,
-            classNamePrefix: 'xh-select',
-            theme: model.getThemeConfig(),
+        inputId: props.id,
+        classNamePrefix: 'xh-select',
+        theme: model.getThemeConfig(),
 
-            onBlur: model.onBlur,
-            onChange: model.onSelectChange,
-            onFocus: model.onFocus,
-            filterOption: model.filterOption,
+        onBlur: model.onBlur,
+        onChange: model.onSelectChange,
+        onFocus: model.onFocus,
+        filterOption: model.filterOption,
 
-            ref: model.reactSelectRef
-        };
+        ref: model.reactSelectRef
+    };
 
     if (model.manageInputValue) {
         rsProps.inputValue = model.inputValue || '';
@@ -704,8 +703,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
         return box({
             children: factory(rsProps),
             className,
-            ...layoutProps,
-            width,
+            style: getLayoutStyle(props),
             testId: props.testId,
             domAttrs: props.domAttrs,
             ref

@@ -10,9 +10,9 @@ import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
+import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {isEmpty, isUndefined, omitBy} from 'lodash';
+import {isEmpty} from 'lodash';
 import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -100,7 +100,7 @@ export interface TextInputProps
 /**
  * A single-line text input with additional support for embedded icons/elements.
  *
- * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * Fills the width of its parent by default, or takes `--xh-input-natural-width` in a toolbar or panel
  * header.
  */
 export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
@@ -155,8 +155,6 @@ export class TextInputModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
     ({model, className, ...props}, ref) => {
-        const layoutProps = getLayoutProps(props);
-
         const isClearable = !isEmpty(model.internalValue);
 
         return div({
@@ -194,7 +192,7 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
             className,
             // The root takes `style` and the layout props, which win over it. Its default width
             // comes from CSS.
-            style: {...props.style, ...omitBy(layoutProps, isUndefined)},
+            style: getLayoutStyle(props),
 
             onBlur: model.onBlur,
             onFocus: model.onFocus,

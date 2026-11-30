@@ -8,7 +8,14 @@ import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {box, div, fragment, hbox, span} from '@xh/hoist/cmp/layout';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import type {Awaitable, HoistProps, LayoutProps, PlainObject, SelectOption} from '@xh/hoist/core';
+import type {
+    Awaitable,
+    HoistProps,
+    LayoutProps,
+    PlainObject,
+    SelectOption,
+    StyleProps
+} from '@xh/hoist/core';
 import {createElement, hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
@@ -21,7 +28,7 @@ import {
 import {action, observable, bindableRef} from '@xh/hoist/mobx';
 import {debouncePromise, wait, waitFor} from '@xh/hoist/promise';
 import {elemWithin, getTestId, mergeDeep, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutProps, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {castArray, escapeRegExp, isEmpty, isEqual, isNil, isPlainObject, noop} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -32,7 +39,7 @@ import './Select.scss';
 
 export const MENU_PORTAL_ID = 'xh-select-input-portal';
 
-export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     /** True to focus the control on render. */
     autoFocus?: boolean;
 
@@ -799,7 +806,7 @@ class SelectInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
-    const {width, height, ...layoutProps} = getLayoutProps(props),
+    const {height} = getLayoutProps(props),
         rsProps: PlainObject = {
             value: model.renderValue,
 
@@ -906,9 +913,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
         },
         testId: props.testId,
         domAttrs: props.domAttrs,
-        ...layoutProps,
-        width,
-        height: height,
+        style: getLayoutStyle(props),
         ref
     });
 });

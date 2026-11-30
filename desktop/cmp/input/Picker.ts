@@ -31,9 +31,9 @@ import {
     TEST_ID,
     withDefault
 } from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {capitalize, castArray, isEmpty, isEqual, isPlainObject, isUndefined, omitBy} from 'lodash';
+import {capitalize, castArray, isEmpty, isEqual, isPlainObject} from 'lodash';
 import type {ReactNode} from 'react';
 import {List} from 'react-window';
 import './Picker.scss';
@@ -453,7 +453,7 @@ const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) =>
     // The root takes the layout props and `style`. The popover target and the trigger fill it.
     return div({
         className: classNames(className, compact && 'xh-picker--compact'),
-        style: {...props.style, ...omitBy(getLayoutProps(props), isUndefined)},
+        style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         children: popover({
             targetTagName: 'div',

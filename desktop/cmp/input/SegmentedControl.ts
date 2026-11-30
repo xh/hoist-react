@@ -16,7 +16,7 @@ import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
@@ -222,7 +222,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         ref,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        style: {...style, ...getLayoutProps(props)},
+        style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         ...domAttrs,
         children: segmentedControlImpl({

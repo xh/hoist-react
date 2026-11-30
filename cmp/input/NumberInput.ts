@@ -16,9 +16,9 @@ import type {NumericPrecision, Precision, ZeroPad} from '@xh/hoist/format';
 import {fmtNumber, parseNumber} from '@xh/hoist/format';
 import {wait} from '@xh/hoist/promise';
 import {TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps, useComposedRefs, useOnMount} from '@xh/hoist/utils/react';
+import {getLayoutStyle, useComposedRefs, useOnMount} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {clamp, debounce, isNaN, isNil, isNumber, isUndefined, omitBy, round} from 'lodash';
+import {clamp, debounce, isNaN, isNil, isNumber, round} from 'lodash';
 import type {KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {useLayoutEffect} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
@@ -119,7 +119,7 @@ export interface NumberInputProps
  *
  * Set the corresponding stepSize prop(s) to null to disable this feature.
  *
- * Fills the width of its parent by default, or takes `--xh-input-row-width` in a toolbar or panel
+ * Fills the width of its parent by default, or takes `--xh-input-natural-width` in a toolbar or panel
  * header.
  * Mobile apps show a decimal keyboard, or a text keyboard when `enableShorthandUnits` is set.
  */
@@ -276,8 +276,7 @@ class NumberInputModel extends HoistInputModel {
 
 // Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, ref) => {
-    const layoutProps = getLayoutProps(props),
-        renderValue = model.formatRenderValue(model.renderValue);
+    const renderValue = model.formatRenderValue(model.renderValue);
 
     // Restore the caret after a reformat while editing moved it.
     useLayoutEffect(() => {
@@ -322,7 +321,7 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
         className,
         // The root takes `style` and the layout props, which win over it. Its default width comes
         // from CSS.
-        rootStyle: {...props.style, ...omitBy(layoutProps, isUndefined)},
+        rootStyle: getLayoutStyle(props),
         style: {textAlign: withDefault(props.textAlign, 'right')},
         [TEST_ID]: props.testId,
         ...getPasswordManagerAttrs(props.enablePasswordManagers),

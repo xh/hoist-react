@@ -13,7 +13,7 @@ import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, filter, isEmpty} from 'lodash';
 import type {KeyboardEvent} from 'react';
@@ -162,7 +162,7 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
         onFocus: model.onFocus,
         onBlur: model.onBlur,
         onKeyDown: disabled ? null : model.onKeyDown,
-        style: {...rest.style, ...getLayoutProps(props)},
+        style: getLayoutStyle(props),
         [TEST_ID]: testId,
         ...domAttrs,
         children: model.options.map(intent => {

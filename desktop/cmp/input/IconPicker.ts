@@ -17,9 +17,9 @@ import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/ico
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {compact, isEmpty, isUndefined, omitBy, union, uniqBy} from 'lodash';
+import {compact, isEmpty, union, uniqBy} from 'lodash';
 import type {CSSProperties, KeyboardEvent} from 'react';
 import {useEffect} from 'react';
 import type {ListImperativeAPI, RowComponentProps} from 'react-window';
@@ -409,7 +409,7 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
             compact && 'xh-icon-picker--compact',
             !withDefault(props.showName, true) && 'xh-icon-picker--icon-only'
         ),
-        style: {...props.style, ...omitBy(getLayoutProps(props), isUndefined)},
+        style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         children: popover({
             targetTagName: 'div',
