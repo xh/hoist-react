@@ -56,13 +56,14 @@ approved width proposal (`input-width-proposal.md` in the harness reports):
 - An input's root is its one sized element, and every inner layer fills it.
 - The default width moves from JS (`withDefault(width, 200)`) to CSS, as `--xh-input-width` on the
   root. An explicit `width` or `flex` still wins.
-- Inputs fill their parent by default on both platforms.
-- A toolbar, its overflow menu, and a panel header set `--xh-input-width` to
-  `--xh-input-natural-width`, 200px, so an input there does not take the whole row. A bare `hbox`
-  sets nothing. The upgrade notes name that pattern.
-- Each root has a natural width through CSS containment, `--xh-input-natural-width`. A parent that
-  sizes to its content sizes an input as it would a native input, and a Select or Picker does not
-  shrink to its value. No floor overrides a set width.
+- `--xh-input-width` is `auto` by default, on both platforms. An input fills a parent that stacks
+  it, such as a block, a vbox or a FormField. Margins work as on any block.
+- Each root has a natural width through CSS containment, `--xh-input-natural-width` (200px). In a
+  row, such as an `hbox`, a toolbar or a panel header, or in a parent that sizes to its content,
+  the input takes that width, as a native input takes its own. A Select or Picker does not shrink
+  to its value. No floor overrides a set width. `flex: 1` fills a row.
+- A FormField slot and a grid editor cell set `--xh-input-width: 100%`, so an input fills them
+  even where they lay it out in a row.
 - DateInput keeps its format-based width in a row. Pickers in a row size to their content, and the
   Picker menu is at least as wide as its trigger.
 - Every root takes `style` and its layout props through `getLayoutStyle`, and layout props win.

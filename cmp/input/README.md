@@ -231,7 +231,7 @@ a field on first focus, so they must already be present. The mobile caveat above
 
 `TextInput`, `TextArea`, `NumberInput` and `SearchInput` render the same component on both
 platforms. Each draws the shared input box: a flex row with an optional left element, the native
-input and an optional right element. `TextArea` draws the box on the `<textarea>` itself. Mobile
+input and an optional right element. `TextArea`'s root holds a `<textarea>`, which draws the box. Mobile
 apps size the box with larger values of the input tokens, such as `--xh-input-height`.
 
 The platforms differ only in one default: on mobile, `NumberInput` sets `inputMode` to `decimal`,
@@ -257,27 +257,24 @@ Each input has one root element that takes its layout props and `style`. Layout 
 `style`. The box and every other inner layer fill the root. Text inputs, `NumberInput`, `TextArea`,
 `Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
 
-The root's default width comes from CSS, as `--xh-input-width`:
+The root's width is `--xh-input-width`, `auto` by default. Each root also has a natural width,
+`--xh-input-natural-width` (200px), through CSS containment, as a native input has one.
 
-| Context | Default width |
-|---------|---------------|
-| Anywhere, including a `FormField` | `100%`, so the input fills its parent |
-| A toolbar, its overflow menu, or a panel header | `--xh-input-natural-width`, 200px |
-| `DateInput` in a toolbar, a panel header, or a parent that sizes to its content | Its natural width, which fits its date format |
-| `Picker` or `IconPicker` in a toolbar or panel header | Its content, as for a button |
-| A parent that sizes to its content | `--xh-input-natural-width`, 200px |
+| Parent | Default width |
+|--------|---------------|
+| A block, a vbox or a `FormField`, which stack the input | Fills the parent |
+| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width, 200px |
+| A parent that sizes to its content | Its natural width, 200px |
+| Any of these, for a `DateInput` | Its natural width fits its date format |
+| A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
 
-A parent that sizes to its content, such as an unsized `div` or `FormField` in an `hbox`, cannot
-resolve `100%`. The root uses CSS containment to take its natural width there, as a native input
-does, so a `Select` does not shrink to its value. Nothing sets a minimum width, so a `width` prop,
-a definite parent and a narrow row all still size the input.
-
-An explicit `width` or `flex` prop wins over the default. A bare `hbox` sets no width, so an input
-in one fills the row. Give it a `width`, or set `--xh-input-width` on the row.
+An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Nothing sets
+a minimum width, so a `width` prop, a definite parent and a narrow row all still size the input.
+Margins work as on any block, so an input with a margin still fits its parent.
 
 ```typescript
 toolbar(
-    select({bind: 'region', options}), // 200px
+    select({bind: 'region', options}), // 200px, its natural width
     textInput({bind: 'query', flex: 1}) // takes the rest of the row
 );
 

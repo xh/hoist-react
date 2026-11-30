@@ -1,9 +1,9 @@
 ### 💥 Breaking Changes
 
 * Text inputs, `NumberInput`, `TextArea`, `Select`, `Picker`, `IconPicker`, `DateInput`, `Slider`
-  and `CodeInput` fill their parent by default on both platforms, in place of fixed desktop
-  widths. Toolbars, panel headers, and parents that size to their content give them a 200px
-  natural width. See the v92 upgrade notes.
+  and `CodeInput` take their width from CSS on both platforms, in place of fixed desktop widths.
+  An input fills a parent that stacks it, such as a `FormField`, and takes a 200px natural width
+  in a row, such as a toolbar. See the v92 upgrade notes.
 * An input's layout props and `style` apply to its root, and every inner layer fills it.
   `FormField` no longer rewrites its input's `width`, `flex` and `height`.
 
@@ -17,5 +17,5 @@
 
 ### ✨ Styles
 
-* `--xh-input-width` sets the default input width. `--xh-input-natural-width` sets the width an
-  input takes in a toolbar, a panel header, or a parent that sizes to its content.
+* `--xh-input-width` sets the input width, `auto` by default. `--xh-input-natural-width` sets the
+  width an input takes in a row or in a parent that sizes to its content.
