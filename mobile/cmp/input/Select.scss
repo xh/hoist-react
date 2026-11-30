@@ -25,12 +25,6 @@
 
   color: var(--xh-input-text-color);
 
-  @each $state in (invalid, warning, info) {
-    &.xh-input--#{$state} .xh-select__control {
-      border: var(--xh-form-field-#{$state}-border);
-    }
-  }
-
   // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
   .xh-select {
     &__control {
@@ -40,11 +34,6 @@
       );
 
       min-height: var(--xh-input-height);
-
-      // Fade the value and indicators as the other inputs fade theirs. The well keeps its color.
-      &--is-disabled > * {
-        opacity: 0.5;
-      }
     }
 
     &__placeholder {

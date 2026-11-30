@@ -24,10 +24,6 @@
   cursor: text;
   transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
 
-  &--disabled {
-    cursor: not-allowed;
-  }
-
   // Autofill tints the box, in the selection color. See the input's `:autofill` rule below.
   &:has(> .xh-input-group__input:autofill) {
     background-color: var(--xh-bg-highlight);
