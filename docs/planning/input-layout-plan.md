@@ -1,7 +1,7 @@
 # Input Layout Plan (branch `input-layout`)
 
-Working plan for a v92 rework of Hoist's text-like inputs. Delete this file before the branch
-merges.
+Working plan for a v92 rework of Hoist's text-like inputs, delivered as phased PRs. The last PR
+deletes this file.
 
 ## Goal
 
@@ -179,6 +179,28 @@ The theme refresh (#5056) merged before phase 0. What it changed for this plan:
   `--xh-checkbox-border-color` and `--xh-switch-track-bg`. Phase 4 moves them as they are.
 - Follow-up, out of scope: the `--xh-form-field-*-box-shadow` vars style the input box, not
   FormField. Rename them in a later branch.
+
+## Delivery in phased PRs
+
+Land the work as a series of PRs. Each one is mergeable and releasable on its own, adds value,
+and carries its own specs, README updates, changelog fragments and upgrade notes. Phase 9 applies
+to every PR, not only the last. No big-bang branch.
+
+1. **PR 1 - shared box and triggers.** The WIP edge layout plus phase 1: the box mixin, the shared
+   "as input" trigger rules, and `size` on the four triggers with `compact` deprecated.
+2. **PR 2 - desktop InputGroup.** Phase 2.
+3. **PR 3 - mobile text inputs.** Phases 3 and 5: the merged TextInput, NumberInput, TextArea and
+   SearchInput, and mobile DateInput on the shared box.
+4. **PR 4 - controls.** Phase 4.
+5. **PR 5 - states.** Phase 6.
+6. **PR 6 - input size.** Phases 7 and 8: `size` on all inputs, the toolbar size context, and the
+   cleanup it allows.
+
+Input width and FormField layout (`input-width-proposal.md` in the harness reports) is its own
+PR, after PR 2 puts the box on the container. It is not decided, and it is not folded into these.
+
+Each PR after the first branches from `develop` once the one before it merges. Its first step is
+a fresh baseline. This plan stays in `docs/planning/` until the last PR, which deletes it.
 
 ## Sequencing
 
