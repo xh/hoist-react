@@ -234,12 +234,8 @@ platforms. Each draws the shared input box: a flex row with an optional left ele
 input and an optional right element. `TextArea` draws the box on the `<textarea>` itself. Mobile
 apps size the box with larger values of the input tokens, such as `--xh-input-height`.
 
-The platforms differ only in a few defaults:
-
-| Default | Desktop | Mobile |
-|---------|---------|--------|
-| Width | 200px, or 300px for `TextArea` | Fills its parent |
-| `NumberInput` keyboard | - | `inputMode` `decimal`, or `text` with `enableShorthandUnits` |
+The platforms differ only in one default: on mobile, `NumberInput` sets `inputMode` to `decimal`,
+or to `text` with `enableShorthandUnits`.
 
 `SearchInput` is a `TextInput` preset: a native `search` input with a search icon and a clear
 button. Set `leftIcon` or `enableClear` to change either. Like `TextInput`, it commits a cleared
@@ -253,6 +249,33 @@ import {numberInput, searchInput} from '@xh/hoist/cmp/input';
 
 searchInput({bind: 'query', placeholder: 'Search...'});
 numberInput({bind: 'qty', enableShorthandUnits: true});
+```
+
+## Input Width and Layout
+
+Each input has one root element that takes its layout props and `style`. The box and every other
+inner layer fill the root. Text inputs, `NumberInput`, `TextArea`, `Select`, `DateInput`,
+`Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
+
+The root's default width comes from CSS, as `--xh-input-width`:
+
+| Context | Default width |
+|---------|---------------|
+| Anywhere, including a `FormField` | `100%`, so the input fills its parent |
+| A toolbar or panel header | `--xh-input-row-width`, 200px |
+| `DateInput` in a toolbar or panel header | A width that fits its date format |
+| `Picker` or `IconPicker` in a toolbar or panel header | Its content, as for a button |
+
+An explicit `width` or `flex` prop wins over the default. A bare `hbox` sets no width, so an input
+in one fills the row. Give it a `width`, or set `--xh-input-width` on the row.
+
+```typescript
+toolbar(
+    select({bind: 'region', options}), // 200px
+    textInput({bind: 'query', flex: 1}) // takes the rest of the row
+);
+
+formField({field: 'notes', children: textArea()}); // fills the field
 ```
 
 ## Shared Controls

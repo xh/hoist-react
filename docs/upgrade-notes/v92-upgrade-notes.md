@@ -25,6 +25,8 @@ The most significant impacts are:
   components an app imports directly from `@blueprintjs/core` also need replacing.
 - **Desktop button tooltips are no longer native `title` attributes.** Test automation that finds
   buttons by title no longer matches buttons that set `tooltip`.
+- **Inputs fill their parent by default on desktop, as on mobile.** Toolbars and panel headers keep
+  a 200px default. An input with no width in an `hbox` fills the row. See Step 7.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -542,6 +544,34 @@ still looks right. These vars size and color the controls:
 Mobile checkboxes and switches take the desktop check mark, disabled and pressed fills, and
 validation ring, at mobile sizes. A disabled mobile input keeps its fill and fades its value
 through `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`.
+
+Inputs take their default width from CSS, as `--xh-input-width`, on both platforms. Text inputs,
+`NumberInput`, `TextArea`, `Select`, `Picker`, `IconPicker`, `DateInput`, `Slider` and `CodeInput`
+fill their parent by default. They used fixed desktop widths of 140px to 300px.
+
+A toolbar or panel header sets `--xh-input-width` to `--xh-input-row-width`, 200px. In a toolbar or
+panel header, `DateInput` takes a width that fits its format, and `Picker` and `IconPicker` size to
+their content. An explicit `width` or `flex` prop still wins. Check these cases:
+
+- An input with no `width` in an `hbox` or another row that is not a toolbar now fills the row.
+  Give it a `width`, or set `--xh-input-width` on the row.
+- An input's layout props and `style` apply to its root, the element that holds the box. App CSS
+  that sizes `.xh-input-group`, the native input, or a Picker's trigger button must size the root
+  instead. `Picker` and `IconPicker` apply `style` to the root, not the trigger. Style the trigger
+  with `buttonProps`.
+- `FormField` no longer rewrites its input's `width`, `flex` and `height`. The input fills the field
+  from CSS, and a `width` on the input sizes it within the field. A `TextArea` or `CodeInput` grows
+  to fill a field taller than its own height.
+- `width: null`, `width: '100%'` and `flex: 1` on an input still work, but most are no longer
+  needed. Remove app CSS such as `.xh-text-input { width: 100% !important; }`.
+
+```typescript
+// Before - an input beside a label in a row, at the 200px desktop default
+hbox(label('Region'), select({bind: 'region', options}));
+
+// After - give it a width, or it fills the row
+hbox(label('Region'), select({bind: 'region', options, width: 200}));
+```
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
