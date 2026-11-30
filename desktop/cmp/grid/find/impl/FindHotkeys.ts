@@ -4,6 +4,9 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
+import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
+import {comboMatches, getKeyCombo, parseKeyCombo} from '@xh/hoist/desktop/hooks/impl/KeyCombo';
 
 /**
  * A find box that Ctrl+F (Cmd+F on Mac) can focus.
@@ -66,11 +69,15 @@ export function isOnScreen(el: Element): boolean {
 }
 
 /**
- * Register a box to take Ctrl+F. A page-wide listener is installed while any box is registered.
+ * Register a box to take Ctrl+F. While any box is registered, a page-wide listener is installed
+ * and the hotkeys dialog lists the key.
  * @internal
  */
 export function registerFindHotkeyTarget(target: FindHotkeyTarget) {
-    if (!targets.size) window.addEventListener('keydown', onKeyDown);
+    if (!targets.size) {
+        window.addEventListener('keydown', onKeyDown);
+        hotkeysRegistry.add(FIND_HOTKEYS);
+    }
     targets.add(target);
 }
 
@@ -78,25 +85,20 @@ export function registerFindHotkeyTarget(target: FindHotkeyTarget) {
 export function unregisterFindHotkeyTarget(target: FindHotkeyTarget) {
     if (!targets.delete(target) || targets.size) return;
     window.removeEventListener('keydown', onKeyDown);
+    hotkeysRegistry.remove(FIND_HOTKEYS);
 }
 
 //------------------------
 // Implementation
 //------------------------
-const targets = new Set<FindHotkeyTarget>();
+const targets = new Set<FindHotkeyTarget>(),
+    FIND_COMBO = parseKeyCombo('mod + f'),
+    FIND_HOTKEYS: HotkeyConfig[] = [{combo: 'mod + f', label: 'Find in grid', global: true}];
 
 // Listen on the window as the key bubbles up, so the focused component and any app handlers on
 // the way see Ctrl+F first. One that handles it stops the event or marks it handled.
 function onKeyDown(e: KeyboardEvent) {
-    if (e.defaultPrevented) return;
-
-    // Also check the physical key, as `key` is another letter on a non-Latin layout.
-    const isFind =
-        (e.ctrlKey || e.metaKey) &&
-        !e.altKey &&
-        !e.shiftKey &&
-        (e.key?.toLowerCase() === 'f' || e.code === 'KeyF');
-    if (!isFind) return;
+    if (e.defaultPrevented || !comboMatches(FIND_COMBO, getKeyCombo(e))) return;
 
     const target = resolveFindHotkeyTarget([...targets], document.activeElement);
     if (!target) return;

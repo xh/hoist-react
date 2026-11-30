@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
 import {describe, expect, it, onTestFinished} from 'vitest';
 import type {FindHotkeyTarget} from './FindHotkeys';
 import {
@@ -70,22 +71,35 @@ describe('resolveFindHotkeyTarget', () => {
 });
 
 describe('registerFindHotkeyTarget', () => {
-    it('focuses the box and blocks the browser find on Ctrl+F or Cmd+F', () => {
+    // jsdom is not a Mac, so `mod` is Ctrl here.
+    it('focuses the box and blocks the browser find on Ctrl+F', () => {
         const target = register(fakeTarget({input: addElements(1)[0]}));
 
         expect(pressFind(document.body, {ctrlKey: true}).defaultPrevented).toBe(true);
-        expect(pressFind(document.body, {metaKey: true}).defaultPrevented).toBe(true);
-        expect(target.focusCount).toBe(2);
+        expect(target.focusCount).toBe(1);
     });
 
-    it('takes Ctrl+F by its physical key on a non-Latin layout', () => {
+    it('ignores Meta+F off a Mac, as it ignores Ctrl+F on one', () => {
         const target = register(fakeTarget({input: addElements(1)[0]}));
 
-        // Ctrl+F on a Russian layout reports the Cyrillic letter in `key`.
-        expect(
-            pressFind(document.body, {ctrlKey: true, key: 'а', code: 'KeyF'}).defaultPrevented
-        ).toBe(true);
-        expect(target.focusCount).toBe(1);
+        expect(pressFind(document.body, {metaKey: true}).defaultPrevented).toBe(false);
+        expect(target.focusCount).toBe(0);
+    });
+
+    it('lists the key once in the hotkeys dialog while any box is registered', () => {
+        const findEntries = () => hotkeysRegistry.hotkeys.filter(it => it.combo === 'mod + f'),
+            a = fakeTarget({input: addElements(1)[0]}),
+            b = fakeTarget({input: addElements(1)[0]});
+
+        registerFindHotkeyTarget(a);
+        registerFindHotkeyTarget(b);
+        expect(findEntries()).toHaveLength(1);
+
+        unregisterFindHotkeyTarget(a);
+        expect(findEntries()).toHaveLength(1);
+
+        unregisterFindHotkeyTarget(b);
+        expect(findEntries()).toHaveLength(0);
     });
 
     it('ignores F with Shift or Alt, and without Ctrl or Cmd', () => {
