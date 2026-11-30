@@ -592,7 +592,8 @@ function buildMiddleware({
         ret.push(
             size({
                 apply({rects, elements}) {
-                    elements.floating.style.width = `${rects.reference.width}px`;
+                    const prop = matchTargetWidth === 'min' ? 'minWidth' : 'width';
+                    elements.floating.style[prop] = `${rects.reference.width}px`;
                 }
             })
         );
