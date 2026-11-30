@@ -142,12 +142,6 @@
   color: inherit;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-menu-item.xh-menu-item--active {
-    background-color: highlight;
-  }
-}
-
 .xh-menu-item.xh-menu-item--disabled {
   background-color: inherit !important;
   color: var(--xh-base-text-color-disabled) !important;
@@ -289,12 +283,6 @@ button.xh-menu-item {
   color: inherit;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-menu-item.xh-menu-item--active {
-    background-color: highlight;
-  }
-}
-
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary::before,
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__submenu-icon,
@@ -405,6 +393,22 @@ button.xh-menu-item {
 
     &.xh-menu-item--intent-danger {
       color: var(--xh-intent-danger-text-color);
+    }
+
+    // Forced colors replace the fill that marks the focused or active item, so mark it with the
+    // system highlight. A disabled item keeps the base styles' inherited background.
+    @media (forced-colors: active) {
+      &:hover,
+      &:focus,
+      &[aria-expanded='true'],
+      &.xh-menu-item--active {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+
+      &.xh-menu-item--disabled {
+        color: GrayText !important;
+      }
     }
   }
 
