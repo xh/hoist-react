@@ -23,4 +23,3 @@
   `--xh-checkbox-*` and `--xh-switch-*` vars. Mobile keeps its round checkbox and larger switch.
   Set `--xh-control-checked-bg` to recolor checked controls.
 * Inputs support OS contrast themes (forced colors) in light and dark, with system colors only.
-* A control with no label drops the gap after it, so it centers in a grid cell.

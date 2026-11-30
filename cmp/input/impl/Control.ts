@@ -60,7 +60,6 @@ export function control({
             {
                 'xh-control--disabled': inputProps.disabled,
                 'xh-control--inline': inline,
-                'xh-control--no-label': label == null,
                 [`xh-control--align-${alignIndicator}`]: alignIndicator
             },
             className
