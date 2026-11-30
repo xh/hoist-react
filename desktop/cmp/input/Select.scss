@@ -41,6 +41,10 @@
 
       &__left-icon {
         @include InputBox.edge-element(left);
+
+        + .xh-select__value-container {
+          padding-left: 0;
+        }
       }
     }
 
@@ -48,10 +52,6 @@
     // drop react-select's 2px side margin, so the text keeps the same inset as other inputs.
     &__value-container {
       padding-inline: var(--xh-input-padding-x);
-
-      .xh-select__control__left-icon + & {
-        padding-left: 0;
-      }
 
       &:has(+ .xh-select__indicators) {
         padding-right: 0;
