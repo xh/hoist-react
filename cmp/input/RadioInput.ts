@@ -4,12 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, HSide} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {filter, find, isObject} from 'lodash';
-import {createElement, useId} from 'react';
+import {useId} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
@@ -95,16 +96,13 @@ const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref
         alignIndicator = labelSide === 'left' ? 'right' : 'left',
         name = useId();
 
-    return createElement(
-        'div',
-        {
-            ref,
-            role: 'radiogroup',
-            [TEST_ID]: props.testId,
-            ...props.domAttrs,
-            className
-        },
-        ...normalizedOptions.map(opt =>
+    return div({
+        ref,
+        role: 'radiogroup',
+        [TEST_ID]: props.testId,
+        ...props.domAttrs,
+        className,
+        children: normalizedOptions.map(opt =>
             control({
                 kind: 'radio',
                 alignIndicator,
@@ -123,5 +121,5 @@ const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref
                 }
             })
         )
-    );
+    });
 });
