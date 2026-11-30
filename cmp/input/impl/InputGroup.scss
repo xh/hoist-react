@@ -86,26 +86,14 @@
 
   &__left-element,
   &__right-element {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--xh-icon-gap);
-
-    .xh-icon {
-      --fa-width: auto;
-      color: var(--xh-text-color-muted);
-    }
-
-    // Buttons lay out at their content's size, with a click area that overlaps the gap, so the
-    // gap is the visible space between them and the text. Text buttons fill the box height, less
-    // a small margin, so they sit inside its edge.
     .xh-button {
+      @include InputBox.edge-control;
+
       min-width: 0;
       min-height: 0;
-      margin: calc(var(--xh-icon-gap) / -2);
-      padding: calc(var(--xh-icon-gap) / 2);
     }
 
+    // Text buttons fill the box height, less a small margin, so they sit inside its edge.
     .xh-button:has(> .xh-button__text) {
       align-self: stretch;
       height: auto;
@@ -115,11 +103,11 @@
   }
 
   &__left-element {
-    padding: 0 var(--xh-icon-gap) 0 var(--xh-input-icon-inset);
+    @include InputBox.edge-element(left);
   }
 
   &__right-element {
-    padding: 0 var(--xh-input-icon-inset) 0 var(--xh-icon-gap);
+    @include InputBox.edge-element(right);
   }
 
   // Minimal buttons at the right edge stay muted until the input takes focus.
