@@ -175,6 +175,8 @@ The Hosts lab found these on today's code. They are not regressions. Each goes t
   line-height 2), and its value follows the parent's `text-align`. The box sets its own height
   and line height, and resets `text-align`.
 - Phase 6: Picker shows no invalid, warning or info state.
+- Phase 7: a compact panel header is 28px tall, and the 30px inputs and buttons in it stick out
+  1px above and below.
 - Phase 7: Picker keeps a 13px font in an 18px or 11px parent, while the other inputs take the
   parent's size. The size tokens set the font, so both follow one rule.
 - Width PR: `flex` and `minWidth` do nothing on NumberInput, Picker and DateInput. DateInput does
