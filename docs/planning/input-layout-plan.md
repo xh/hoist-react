@@ -20,7 +20,7 @@ less CSS than before, not more.
 | 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
 | 5 [#5084](https://github.com/xh/hoist-react/pull/5084) | `input-layout-5` | Input width and FormField layout | Draft, measured |
 | 6 [#5087](https://github.com/xh/hoist-react/pull/5087) | `input-layout-6` | Validation and disabled states | Draft, measured |
-| 7 | | Input size, with toolbar and header context | Planned |
+| 7 | `input-layout-7` | Input size, with toolbar and header context | Built, to measure |
 
 Each PR branches from the one before it. Toolbox branch `input-layout`
 ([toolbox#984](https://github.com/xh/toolbox/pull/984)) carries the demo options, the Input Lab
@@ -92,26 +92,26 @@ It also fixes these Hosts findings:
 
 ## PR 7: input size and row context
 
-- A grid cell is its own context, not a size. Each grid sizing mode (tiny, compact, standard,
-  large) sets the input tokens on its inline editors: the row height, the cell padding as the
-  insets, and the grid font. Editor text then matches the cell text in every mode, and
-  `ComponentSize` stays at three values. This replaces the per-mode rules in `Editors.scss`.
-
-- Inputs in scope take `size: ComponentSize`. The box takes a size class, with compact and large
-  input tokens at today's values.
-- Toolbar and panel header provide a size through context, as `ButtonGroupContext` does for
-  Button. A compact toolbar or a `compactHeader` provides `'compact'`, and an explicit `size`
-  wins. This shares the row-context mechanism with PR 5's width token.
-- Then remove the overrides the system now covers: the `.xh-toolbar--compact` input rules, and
-  the grid editor, GridFindField and control-group overrides. LoginPanel's 36px inputs become
-  `size: 'large'`.
-- It also fixes these Hosts findings: a compact panel header (28px) whose 30px inputs stick out,
-  and Picker keeping a 13px font in a larger or smaller parent.
-- Widen the triggers' `size` type, now limited to `'compact' | 'standard'`, once large exists.
-- Each size sets its own `--xh-input-natural-width`, with values from the density audit.
-- Removing the compact overrides also fixes two runner invariants: compact controls put 5px, not
-  `--xh-control-label-gap`, before their label, and compact Picker and IconPicker inset their
-  text and icons 5px, not the input insets.
+- **One size class.** In-scope desktop inputs take `size: ComponentSize`. `useInputSize` resolves
+  the prop, else the row's size, else standard, and puts `xh-input--compact` or `xh-input--large`
+  on the root. The class sets the input and control tokens from `--xh-input-{size}-*` and
+  `--xh-control-{size}-*`, and the font. Standard has no class, except an explicit standard input
+  in a compact row. Mobile inputs ignore `size`.
+- **Row context.** A compact toolbar and a compact header's items provide `'compact'` through
+  `InputSizeContext`. Popover and dialog content reset it. An input that wraps another passes its
+  resolved size on, as DateInput, SearchInput and GridFindField do.
+- **Triggers** size from the input tokens, and their font follows the parent. They pass `size` to
+  their Button only when drawn as a button. Their size types widen to `ComponentSize`.
+- **Select** fits the input height at every size, through one shared rule.
+- **Grid editors:** the editing cell sets the input tokens from the grid mode's cell padding,
+  font and height. This replaces the per-mode rules in `Editors.scss`.
+- **Compact header buttons** take the compact button height, 24px, to fit the 28px bar.
+- **Natural width:** 160px standard, 130px compact and 190px large on desktop. Mobile keeps 200px.
+- **Removed:** the compact toolbar's input rules, the compact trigger and step-button rules, the
+  grid editor mode blocks and LoginPanel's 36px overrides. LoginPanel takes `size: 'large'`.
+- **Fixed:** the compact header inputs that stuck out of the bar, triggers that kept 13px in
+  another font, and Escape with the grid date editor's calendar open, which also cancelled the
+  edit.
 
 ## Decisions
 
@@ -127,8 +127,8 @@ It also fixes these Hosts findings:
   audit. Mobile insets are 10px, and the icon gap is the shared 6px. Mobile keeps its round
   checkbox and larger switch through tokens.
 - **Triggers:** they take the input hover edge, keep their fill while open, and show intent.
-- **Width:** see PR 5. An input fills a parent that stacks it, and takes its 200px natural width in
-  any row, including a bare `hbox`.
+- **Width:** see PR 5. An input fills a parent that stacks it, and takes its natural width in any
+  row, including a bare `hbox`. PR 7 sets that width by size.
 - **NumberInput:** the shared `parseNumber` on both platforms. Its root takes all its layout props,
   as every input's does.
 - **TextArea** commits on Enter on both platforms, without blocking the newline. Its class is
@@ -192,4 +192,3 @@ It also fixes these Hosts findings:
 - Two compact heights: `Button` `size: 'compact'` is 24px, while compact toolbar items and
   compact triggers are 20px.
 - Mobile inputs at 36px fall short of the 44px touch target in Apple's and Material's guidance.
-- The toolbar input width token starts at 200px. Apps often set smaller widths.

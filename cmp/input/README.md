@@ -258,13 +258,15 @@ Each input has one root element that takes its layout props and `style`. Layout 
 `Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
 
 The root's width is `--xh-input-width`, `auto` by default. Each root also has a natural width,
-`--xh-input-natural-width` (200px), through CSS containment, as a native input has one.
+`--xh-input-natural-width`, through CSS containment, as a native input has one. It is 160px on
+desktop and 200px on mobile. A desktop input's size sets its own natural width. See
+[Input Size](#input-size).
 
 | Parent | Default width |
 |--------|---------------|
 | A block, a vbox or a `FormField`, which stack the input | Fills the parent |
-| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width, 200px |
-| A parent that sizes to its content | Its natural width, 200px |
+| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width |
+| A parent that sizes to its content | Its natural width |
 | A row or a parent that sizes to its content, for a `DateInput` | Its natural width, which fits its date format |
 | A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
 
@@ -276,12 +278,48 @@ input with a margin still fits its parent.
 
 ```typescript
 toolbar(
-    select({bind: 'region', options}), // 200px, its natural width
+    select({bind: 'region', options}), // 160px, its natural width on desktop
     textInput({bind: 'query', flex: 1}) // takes the rest of the row
 );
 
 formField({field: 'notes', children: textArea()}); // fills the field
 formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); // its format width
+```
+
+## Input Size
+
+Desktop inputs come in three sizes, set with `size: 'compact' | 'standard' | 'large'`. These
+inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Checkbox`,
+`SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker` and
+`GroupingChooser`.
+
+An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
+header items of a `Panel` with `compactHeader` make their inputs compact. An explicit `size` wins
+over the row. Popover and dialog content keep their own size, so a dialog opened from a compact
+toolbar shows standard inputs.
+
+The size is a class on the input's root, such as `xh-input--compact`. It sets the input tokens and
+the font from the size tokens below. A standard input has no class and takes its parent's font.
+Every part of the input reads the tokens, including the trigger buttons of `Picker` and the other
+trigger inputs.
+
+| Token | Compact | Standard | Large |
+|-------|---------|----------|-------|
+| `--xh-input-height` | 20px | 30px | 38px |
+| Font size | `--xh-font-size-small` | Inherited | `--xh-font-size-large` |
+| `--xh-input-padding-x` | 8px | 8px | 10px |
+| `--xh-input-icon-inset` | 4px | 8px | 10px |
+| `--xh-icon-gap` | 4px | 6px | 8px |
+| `--xh-input-natural-width` | 130px | 160px | 190px |
+| `--xh-control-label-gap` | 5px | 8px | 10px |
+| `--xh-control-indicator-size` | 16px | 16px | 20px |
+
+Change a size with its `--xh-input-compact-*`, `--xh-input-large-*`, `--xh-control-compact-*` or
+`--xh-control-large-*` token. Mobile inputs have one size and ignore `size`.
+
+```typescript
+toolbar({compact: true, children: [select({bind: 'region', options})]}); // compact
+textInput({bind: 'username', size: 'large'}); // large, anywhere
 ```
 
 ## Shared Controls

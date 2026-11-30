@@ -26,7 +26,10 @@ The most significant impacts are:
 - **Desktop button tooltips are no longer native `title` attributes.** Test automation that finds
   buttons by title no longer matches buttons that set `tooltip`.
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
-  or a toolbar, an input keeps a 200px width. An input in a panel body now fills it. See Step 7.
+  or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
+  fills it. See Step 7.
+- **Desktop inputs take a `size`, and a compact toolbar or header passes its size to them.** App
+  CSS that styles inputs in a compact toolbar should set the size tokens. See Step 7.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -460,6 +463,7 @@ and color their edge and icons by intent. App CSS that used `!important` to rest
 may no longer need it.
 
 `IconPicker.compact` is removed and `Picker.compact` is deprecated. Use `size: 'compact'` on either.
+A trigger's font now follows its parent, as other inputs do, in place of a fixed 13px.
 
 Desktop `TextInput` and `NumberInput` draw their box on `.xh-input-group`, the element that holds
 the native input and any icons or buttons at its edges. The native input inside is transparent.
@@ -554,7 +558,7 @@ of 140px to 300px outside a form. Now an input fills a parent that stacks it, su
 vbox or a `FormField`.
 
 In a row, such as an `hbox`, a toolbar or a panel header, an input takes its natural width,
-`--xh-input-natural-width` (200px). It also takes that width in a parent that sizes to its content.
+`--xh-input-natural-width`. It is 160px on desktop and 200px on mobile. It also takes that width in a parent that sizes to its content.
 `DateInput`'s natural width fits its date format, and a `Picker` or `IconPicker` in a toolbar or
 panel header sizes to its content. An explicit `width` or `flex` prop still wins. Check these cases:
 
@@ -562,7 +566,9 @@ panel header sizes to its content. An explicit `width` or `flex` prop still wins
   parent. Give it a `width` to keep it narrower.
 - A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
   natural width, which fits its date format. This works on any input.
-- On desktop, a `TextArea` or `CodeInput` in a row drops from 300px to 200px. A `Picker` in a
+- On desktop, an input in a row drops from 200px to 160px, or to 130px in a compact toolbar or
+  header. Give it a `width` to keep it wider. A `TextArea` or `CodeInput` in a row drops from
+  300px. A `Picker` in a
   toolbar drops from 160px to its content width, and its menu stays at least as wide as the trigger.
 - On mobile, an input in a row takes 200px, in place of its content width. Use `flex: 1` to fill
   the row.
@@ -581,7 +587,7 @@ panel header sizes to its content. An explicit `width` or `flex` prop still wins
   app CSS such as `.xh-text-input { width: 100% !important; }`.
 
 ```typescript
-// An input in a row takes its natural width, 200px. Give it flex: 1 to fill the row.
+// An input in a row takes its natural width, 160px on desktop. Give it flex: 1 to fill the row.
 toolbar(select({bind: 'region', options}), textInput({bind: 'query', flex: 1}));
 
 // An input in a panel body fills it. Give it a width to keep it narrower.
@@ -602,6 +608,31 @@ checkbox, switch and radio controls, on both platforms:
 
 `SegmentedControl`, `ButtonGroupInput`, `Slider`, `CodeInput` and `IntentInput` keep their own
 validation and disabled looks for now.
+
+Desktop inputs take a `size` of `compact`, `standard` or `large`. The text inputs, `NumberInput`,
+`TextArea`, the controls, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker` and
+`GroupingChooser` take it. An input with no `size` takes the size of a compact toolbar or a compact
+panel header that holds it, and an explicit `size` wins. Popovers and dialogs keep their inputs
+standard. Mobile inputs have one size and ignore `size`. Check these cases:
+
+- The compact toolbar no longer styles the inputs in it. App CSS that targets
+  `.xh-toolbar--compact .xh-input` or the inputs' inner classes there should set the size tokens,
+  such as `--xh-input-compact-height`, or give the input its own `size`.
+- Inputs in a compact panel header are now compact, 20px tall, to fit the 28px bar. Its buttons
+  are 24px.
+- The desktop login form draws its inputs and button at `size: 'large'`, 38px tall.
+
+```scss
+// Before
+.my-app .xh-toolbar--compact .xh-input {
+  --xh-input-height: 22px;
+}
+
+// After
+.my-app {
+  --xh-input-compact-height: 22px;
+}
+```
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
