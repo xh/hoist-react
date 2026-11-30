@@ -40,7 +40,7 @@
 
 // An input's size: a class on its root sets the input and control tokens, and the font. Every
 // part of the input reads them. A standard input has no class and takes its parent's font, except
-// for an explicit standard input in a compact or large row, which resets the font and gap.
+// for an explicit standard input in a compact or large row, which resets the font.
 @each $size in (compact, large) {
   .xh-input--#{$size} {
     --xh-input-height: var(--xh-input-#{$size}-height);
@@ -58,8 +58,6 @@
 }
 
 .xh-input--standard {
-  --xh-icon-gap: var(--xh-input-standard-icon-gap);
-
   font-size: var(--xh-font-size);
 }
 

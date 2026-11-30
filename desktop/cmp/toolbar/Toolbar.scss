@@ -79,7 +79,7 @@
     }
   }
 
-  // Compact mode
+  // Compact mode. Buttons and inputs take the compact size from the toolbar, through context.
   &--compact {
     font-size: var(--xh-toolbar-compact-font-size);
     // Tighten up padding on edges and between items.
@@ -102,20 +102,6 @@
       .xh-separator {
         width: 12px;
       }
-    }
-
-    // Compact toolbar icons and buttons. Inputs take their compact size from the toolbar, through
-    // context, and size themselves from it.
-    --xh-icon-gap: 4px;
-    --xh-button-height: var(--xh-toolbar-compact-item-height);
-    --xh-button-padding: 3px var(--xh-spacing-half);
-    --xh-button-minimal-padding: 3px var(--xh-spacing-half);
-    --xh-button-font-size: var(--xh-toolbar-compact-font-size);
-
-    // A trigger drawn as an input, and a button inside an input, take their height from the
-    // input's size.
-    button.xh-button:not(.xh-button--as-input, .xh-input-group *) {
-      max-height: var(--xh-toolbar-compact-item-height);
     }
   }
 

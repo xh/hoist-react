@@ -340,7 +340,8 @@ body {
   --xh-button-compact-height: 24px;
   --xh-button-compact-padding: 2px 8px;
   --xh-button-compact-minimal-padding: 2px 4px;
-  --xh-button-compact-font-size: var(--xh-font-size-small-relative);
+  --xh-button-compact-font-size: var(--xh-font-size-compact);
+  --xh-button-compact-icon-gap: 4px;
   --xh-button-large-height: 38px;
   --xh-button-large-padding: 8px 16px;
   --xh-button-large-minimal-padding: 8px 10px;
@@ -379,6 +380,7 @@ body {
     --xh-button-compact-height: 32px;
     --xh-button-compact-padding: 2px 8px;
     --xh-button-compact-minimal-padding: 2px 8px;
+    --xh-button-compact-icon-gap: var(--xh-icon-gap);
     --xh-button-large-height: 48px;
     --xh-button-large-padding: 6px 16px;
     --xh-button-large-minimal-padding: 6px 16px;
@@ -534,11 +536,14 @@ body {
   // OpenType font feature settings. For Hoist's default Inter font, see https://rsms.me/inter/#features.
   --xh-font-feature-settings: 'tnum';
 
-  // Base font size. The `-large` / `-small` variants scale it by their `-mult` ratios.
+  // Base font size. The `-large`, `-compact` and `-small` variants scale it by their `-mult`
+  // ratios. Compact buttons, inputs and toolbars use the `-compact` size.
   --xh-font-size: 13px;
   --xh-font-size-large-mult: 1.2;
+  --xh-font-size-compact-mult: 0.9;
   --xh-font-size-small-mult: 0.8;
   --xh-font-size-large: calc(var(--xh-font-size) * var(--xh-font-size-large-mult));
+  --xh-font-size-compact: calc(var(--xh-font-size) * var(--xh-font-size-compact-mult));
   --xh-font-size-small: calc(var(--xh-font-size) * var(--xh-font-size-small-mult));
   // Relative sizes (in em) for text scaled to its container - see the `.xh-font-size-*` classes.
   --xh-font-size-large-relative: 1.2em;
@@ -858,21 +863,20 @@ body {
   --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
 
   // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
-  // tokens above from these. Standard takes the tokens above, and inherits its font.
-  --xh-input-compact-height: 20px;
-  --xh-input-compact-font-size: var(--xh-font-size-small);
+  // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
+  // input matches a compact button's height, font and icon gap.
+  --xh-input-compact-height: var(--xh-button-compact-height);
+  --xh-input-compact-font-size: var(--xh-font-size-compact);
   --xh-input-compact-padding-x: 8px;
   --xh-input-compact-icon-inset: 4px;
-  --xh-input-compact-icon-gap: 4px;
-  --xh-input-compact-natural-width: 130px;
+  --xh-input-compact-icon-gap: var(--xh-button-compact-icon-gap);
+  --xh-input-compact-natural-width: 140px;
   --xh-input-large-height: 38px;
   --xh-input-large-font-size: var(--xh-font-size-large);
   --xh-input-large-padding-x: 10px;
   --xh-input-large-icon-inset: 10px;
   --xh-input-large-icon-gap: 8px;
   --xh-input-large-natural-width: 190px;
-  // A compact toolbar narrows `--xh-icon-gap` for its buttons. A standard input in it takes this.
-  --xh-input-standard-icon-gap: var(--xh-icon-gap);
 
   &:where(.xh-mobile) {
     --xh-input-padding-x: var(--xh-spacing);
@@ -1369,8 +1373,8 @@ body {
   --xh-toolbar-min-size: 41px;
   --xh-toolbar-separator-color: var(--xh-neutral-6);
   --xh-toolbar-text-color: var(--xh-text-color);
-  --xh-toolbar-compact-font-size: var(--xh-font-size-small);
-  --xh-toolbar-compact-min-size: 24px;
+  --xh-toolbar-compact-font-size: var(--xh-font-size-compact);
+  --xh-toolbar-compact-min-size: 28px;
   --xh-toolbar-compact-item-height: calc(var(--xh-toolbar-compact-min-size) - 4px);
 
   &:where(.xh-mobile) {

@@ -130,14 +130,15 @@
 //------------------------
 // Sizes
 //------------------------
-// A size swaps in its variables, so the rules below draw every size. A ButtonGroup passes its size
-// to each Button in it through context.
+// A size swaps in its variables, so the rules below draw every size. A ButtonGroup, a compact
+// toolbar and a compact panel header pass their size to each Button in them through context.
 .xh-button--compact {
   --xh-button-height: var(--xh-button-compact-height);
   --xh-button-min-width: var(--xh-button-compact-height);
   --xh-button-padding: var(--xh-button-compact-padding);
   --xh-button-minimal-padding: var(--xh-button-compact-minimal-padding);
   --xh-button-font-size: var(--xh-button-compact-font-size);
+  --xh-icon-gap: var(--xh-button-compact-icon-gap);
 }
 
 .xh-button--large {
