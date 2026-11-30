@@ -14,6 +14,7 @@ import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {ComponentSizeContext} from '@xh/hoist/core/impl/ComponentSizeContext';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
@@ -21,11 +22,14 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
-import {useRef} from 'react';
+import {useContext, useRef} from 'react';
 import './SegmentedControl.scss';
 
 export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+    /**
+     * True to render in a compact mode with reduced sizing for space-constrained contexts.
+     * Defaults to true in a compact toolbar or panel header.
+     */
     compact?: boolean;
 
     /**
@@ -175,7 +179,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         // Consumed by model
         options,
         // Consumed by this component
-        compact,
+        compact: compactProp,
         equalSegmentWidths = true,
         fill = true,
         intent,
@@ -188,6 +192,9 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         // Remainder passed to the segments
         ...segmentProps
     } = getNonLayoutProps(props);
+
+    const rowSize = useContext(ComponentSizeContext),
+        compact = compactProp ?? rowSize === 'compact';
 
     // 'auto' dividers track the empty state - shown only while nothing is selected.
     const dividers = showOptionDividers === 'auto' ? model.selectedKey == null : showOptionDividers;

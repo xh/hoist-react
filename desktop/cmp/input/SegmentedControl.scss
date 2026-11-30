@@ -339,10 +339,9 @@
     }
   }
 
-  // Compact mode - via the `compact` prop, or implicitly within a compact Toolbar, whose
-  // item height the standard sizing above would overflow.
-  &--compact .xh-segmented-control__options,
-  .xh-toolbar--compact & .xh-segmented-control__options {
+  // Compact mode - via the `compact` prop, which defaults to true in a compact toolbar or panel
+  // header.
+  &--compact .xh-segmented-control__options {
     padding: 0;
     gap: 0;
     height: var(--xh-toolbar-compact-item-height);

@@ -169,21 +169,9 @@
   }
 }
 
-// A compact multi-value select's chips drop their block margin and most of their padding, to fit
-// its height.
-.xh-select.xh-input--compact {
-  .xh-select__multi-value {
-    margin-block: 0;
-
-    &__label {
-      padding-block: 2px 0;
-    }
-  }
-}
-
-// In a toolbar, a multi-value select scrolls its chips within the input height, so it does not
-// grow the bar.
-.xh-toolbar .xh-select__value-container--is-multi {
+// In a toolbar, or at compact size, as in a compact panel header, a multi-value select scrolls its
+// chips within the input height, so it does not grow the row.
+:is(.xh-toolbar, .xh-select.xh-input--compact) .xh-select__value-container--is-multi {
   max-height: var(--xh-input-height);
   overflow-y: auto !important;
   // Ensure the line-height does not cause the scrollbar to appear
