@@ -305,8 +305,7 @@
 // A trigger button drawn as an input box, as Picker, IconPicker, DateRangePicker and
 // GroupingChooser draw theirs by default. Those components set this modifier. It sets the private
 // variables from the input tokens, so the rules above draw each state with the input's fill and
-// edge. Its weight beats the style, intent and theme rules above. The header rules below still
-// tint its hover and press fills.
+// edge. Its weight beats the style, intent and theme rules above.
 .xh-app .xh-button.xh-button--as-input {
   --_bg: var(--xh-input-bg);
   --_bg-hover: var(--xh-input-hover-bg);
@@ -369,7 +368,8 @@
 //------------------------
 // Header buttons
 //------------------------
-// Minimal buttons in panel, dock and dialog headers tint the header in the light theme.
+// Minimal buttons in panel, dock and dialog headers tint the header in the light theme. A trigger
+// drawn as an input keeps the input look.
 .xh-app:not(.xh-dark)
   :is(
     .xh-dialog__header,
@@ -378,14 +378,16 @@
     .xh-panel-header--right,
     .xh-panel-header--left
   )
-  .xh-button--minimal.xh-button--intent-none {
+  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: var(--xh-intent-neutral-trans1);
   --_bg-pressed: var(--xh-intent-neutral-trans2);
 }
 
 // A dialog's title bar keeps its color in the dark theme, so the standard dark hover - a darker
 // background - shows as a dark block on it. Tint with the title text color instead.
-.xh-dark .xh-dialog__header .xh-button--minimal.xh-button--intent-none {
+.xh-dark
+  .xh-dialog__header
+  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: color-mix(in srgb, currentColor 15%, transparent);
   --_bg-pressed: color-mix(in srgb, currentColor 25%, transparent);
 }
