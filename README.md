@@ -55,10 +55,11 @@ patterns and components, and it is the best starting point for new developers. S
 and the [Hoist Core README](https://github.com/xh/hoist-core) for server-side configuration.
 
 This repo uses [pnpm](https://pnpm.io). To develop hoist-react locally, run `pnpm install` to
-install its dependencies. The `packageManager` field in `package.json` pins the required pnpm
-version. You can let [corepack](https://nodejs.org/api/corepack.html) provide that version
-automatically (`corepack enable pnpm`), or use a standalone pnpm install of v10+. Applications
-consuming the published `@xh/hoist` package are free to use pnpm, yarn, or npm.
+install its dependencies. The `packageManager` field in `package.json` pins the exact pnpm
+version. Install any recent pnpm (see
+[Package manager](docs/development-environment.md#package-manager-pnpm-yarn-or-npm)), and it
+switches to the pinned version automatically. Applications consuming the published `@xh/hoist`
+package are free to use pnpm, yarn, or npm.
 
 ## Documentation
 
@@ -120,7 +121,7 @@ Hoist React builds on a set of third-party libraries that XH selected, combined,
 | MobX         | Flexible, well-balanced state management and smart reactivity                   | [mobx.js.org](https://mobx.js.org/)                 |
 | Rsbuild      | Fast Rspack-based bundler and dev server, with SWC for transpilation            | [rsbuild.rs](https://rsbuild.rs/)                   |
 | AG Grid      | High performance, feature-rich data grid                                        | [ag-grid.com](https://www.ag-grid.com/)             |
-| Blueprint    | General purpose UI toolkit for data-dense desktop webapps                       | [blueprintjs.com](https://blueprintjs.com/)         |
+| Floating UI  | Positioning for popovers, tooltips, menus and dialogs                           | [floating-ui.com](https://floating-ui.com/)         |
 | Highcharts   | Proven, well-rounded charting and visualization library                         | [highcharts.com](https://www.highcharts.com/)       |
 | RGL          | Drag-and-drop grid layout for DashCanvas dashboards                             | [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) |
 | Router5      | Flexible routing solution                                                       | [router5.js.org](https://router5.js.org/)           |

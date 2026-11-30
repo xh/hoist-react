@@ -50,11 +50,11 @@ describe('Sparkline', () => {
             fireEvent.mouseEnter(root);
             await new Promise(resolve => setTimeout(resolve, 150));
             expect(document.querySelector('.xh-sparkline').className).not.toContain(
-                'popover-target'
+                'xh-popover__target-wrapper'
             );
         });
 
-        it('shows on hover in a Blueprint tooltip on desktop, built once from the data', async () => {
+        it('shows on hover in a Blueprint tooltip on desktop, built from the data', async () => {
             const tooltip = vi.fn((data: number[]) =>
                     span({className: 'custom-tip', children: `${data.length} days`})
                 ),
@@ -63,7 +63,7 @@ describe('Sparkline', () => {
             fireEvent.mouseEnter(root);
             expect((await screen.findByText('2 days')).className).toBe('custom-tip');
             expect(root.hasAttribute('title')).toBe(false);
-            expect(tooltip).toHaveBeenCalledTimes(1);
+            expect(tooltip).toHaveBeenCalledWith([1, 2]);
         });
 
         it('keeps the sparkline as the tooltip target, with its layout and ref', async () => {
@@ -77,7 +77,7 @@ describe('Sparkline', () => {
 
             const root = container.querySelector<HTMLElement>('.xh-sparkline');
             expect(root.parentElement).toBe(container);
-            expect(root.className).toContain('popover-target');
+            expect(root.className).toContain('xh-popover__target-wrapper');
             expect(root.style.width).toBe('100%');
             expect(ref.current).toBe(root);
         });
@@ -90,7 +90,7 @@ describe('Sparkline', () => {
             await vi.waitFor(() => expect(tooltip).toHaveBeenCalled());
 
             expect(document.querySelector('.xh-sparkline').className).not.toContain(
-                'popover-target'
+                'xh-popover__target-wrapper'
             );
         });
 

@@ -11,7 +11,7 @@ import type {PdfViewerToolbarModel} from '@xh/hoist/cmp/pdfviewer/impl/PdfViewer
 import type {PdfViewerToolbarItem} from '@xh/hoist/cmp/pdfviewer/Types';
 import type {HoistModel} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {numberInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import '@xh/hoist/desktop/register';

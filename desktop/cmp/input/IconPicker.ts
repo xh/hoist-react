@@ -7,14 +7,14 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, filler, hbox, htmlButton, span} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
-import {popover} from '@xh/hoist/kit/blueprint';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
@@ -404,7 +404,9 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
         className: classNames(className, compact && 'xh-icon-picker--compact'),
         isOpen: model.popoverIsOpen,
         onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        // Without a filter input to take focus, focus the menu itself so keyboard nav works.
+        // Without a filter input to take focus, focus the menu itself so keyboard nav works. The
+        // popover's own initial focus would land after this and take it, so it is turned off.
+        autoFocus: props.enableFilter === false ? false : undefined,
         onOpened: () => {
             if (props.enableFilter === false) model.menuRef.current?.focus();
         },
@@ -416,7 +418,7 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
         ),
         children: triggerButton({model, props, ref}),
         content: iconMenu({model, props}),
-        [TEST_ID]: props.testId
+        testId: props.testId
     });
 });
 

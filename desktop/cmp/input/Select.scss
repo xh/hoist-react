@@ -36,6 +36,10 @@
         }
       }
 
+      &:hover:not(.xh-select__control--is-focused, .xh-select__control--is-disabled) {
+        box-shadow: var(--xh-form-field-hover-box-shadow);
+      }
+
       &--is-focused {
         box-shadow: var(--xh-form-field-focused-box-shadow);
       }
@@ -113,8 +117,8 @@
 
     &__tooltip {
       &__target {
-        // Required to override tooltip styling applied by Blueprint, which was breaking the
-        // react-select styles that elide overly-long values.
+        // Required to override the inline-block display the base popover styles give a tooltip
+        // target, which was breaking the react-select styles that elide overly-long values.
         display: inherit;
       }
     }

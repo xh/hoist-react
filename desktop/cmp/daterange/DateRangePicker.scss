@@ -19,9 +19,9 @@ $drp-transition-dur: 120ms;
 // Uppercase header for a tab section or an input label.
 @mixin drp-micro-label {
   font-size: $drp-font-size-secondary;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--xh-caps-font-weight);
+  text-transform: var(--xh-caps-text-transform);
+  letter-spacing: var(--xh-caps-letter-spacing);
   color: var(--xh-text-color-muted);
 }
 
@@ -72,23 +72,23 @@ $drp-transition-dur: 120ms;
     // Outer box is sized via layoutSupport - the trigger stretches to fill, beside any step buttons.
     gap: 2px;
 
-    .bp6-popover-target {
+    .xh-popover__target-wrapper {
       flex: 1;
       min-width: 0;
       display: block;
     }
 
-    &__step-btn.xh-button.bp6-button {
+    &__step-btn.xh-button.xh-button {
       flex: none;
       min-width: 24px;
       padding-left: 4px;
       padding-right: 4px;
     }
 
-    &__trigger.xh-button.bp6-button {
+    &__trigger.xh-button.xh-button {
       width: 100%;
 
-      > .bp6-button-text {
+      > .xh-button__text {
         display: flex;
         align-items: center;
         gap: 7px;
@@ -134,17 +134,25 @@ $drp-transition-dur: 120ms;
         }
 
         // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
-        // Blueprint's minimal button rules set `box-shadow: none` on these states, hiding the
+        // the base minimal button rules set `box-shadow: none` on these states, hiding the
         // input outline in dark mode.
         &:hover {
-          background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
+          background-color: color-mix(
+            in srgb,
+            var(--xh-input-bg) 94%,
+            var(--xh-text-color-muted)
+          ) !important;
           box-shadow: var(--xh-form-field-box-shadow) !important;
         }
 
         &:active,
         &.xh-button--active,
-        &.bp6-active {
-          background-color: color-mix(in srgb, var(--xh-input-bg) 88%, gray) !important;
+        &.xh-popover__target--active {
+          background-color: color-mix(
+            in srgb,
+            var(--xh-input-bg) 88%,
+            var(--xh-text-color-muted)
+          ) !important;
           box-shadow: var(--xh-form-field-box-shadow) !important;
         }
       }
@@ -177,7 +185,7 @@ $drp-transition-dur: 120ms;
       --xh-date-range-picker-accent-color: var(--xh-intent-danger);
     }
 
-    .bp6-popover-content {
+    .xh-popover__content {
       padding: 0;
     }
 
@@ -286,6 +294,11 @@ $drp-transition-dur: 120ms;
       gap: 8px;
       padding: 0 6px;
       margin-bottom: var(--xh-spacing);
+
+      // The count stepper - a small gap between its buttons and input.
+      .xh-control-group {
+        gap: 2px;
+      }
     }
 
     &__rel-prefix {
@@ -345,7 +358,7 @@ $drp-transition-dur: 120ms;
       }
     }
 
-    &__nav-btn.xh-button.bp6-button {
+    &__nav-btn.xh-button.xh-button {
       width: 24px;
       min-width: 24px;
       height: 24px;
@@ -388,8 +401,8 @@ $drp-transition-dur: 120ms;
     &__year-row.xh-button {
       margin: 14px 6px 0;
 
-      // Blueprint wraps `items` in a non-flex text span - lay them out, as the trigger does.
-      > .bp6-button-text {
+      // Button wraps `items` in a non-flex text span - lay them out, as the trigger does.
+      > .xh-button__text {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -428,7 +441,7 @@ $drp-transition-dur: 120ms;
     &__field {
       flex: 1;
 
-      .xh-date-input .bp6-input {
+      .xh-date-input :is(.xh-input-group__input, .xh-text-area) {
         font-family: var(--xh-date-range-picker-date-font-family);
       }
 

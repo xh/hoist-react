@@ -10,13 +10,13 @@ import type {MonitorTabModel} from '@xh/hoist/admin/tabs/monitor/MonitorTabModel
 import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import type {FieldSpec} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {textArea} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import type {RestGridConfig} from '@xh/hoist/desktop/cmp/rest';
 import {restGrid} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/kit/blueprint';
+import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 import {isEmpty} from 'lodash';
 import * as MCol from '../MonitorColumns';
 

@@ -10,7 +10,7 @@ import {XH, hoistCmp} from '@xh/hoist/core';
 import {vframe, div, p} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 import './SuspendPanel.scss';
 import {idlePanel} from './IdlePanel';

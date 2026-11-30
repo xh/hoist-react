@@ -9,7 +9,8 @@
         "docs/superpowers",
         "scripts",
         ".github",
-        ".claude"
+        ".claude",
+        "changelog.d"
     ],
     "excludeFiles": [
         "CHANGELOG.md",
@@ -34,7 +35,7 @@
     ],
     "previousVersions": [
         {
-            "tag": "v91.0.0"
+            "tag": "v91.2.0"
         },
         {
             "tag": "v90.1.0"

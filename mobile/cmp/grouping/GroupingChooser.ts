@@ -10,8 +10,8 @@ import {box, div, filler, hbox, placeholder, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/mobile/cmp/input';
 import '@xh/hoist/mobile/register';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
@@ -53,8 +53,8 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
             children: [
                 button({
                     className: 'xh-grouping-chooser-button',
+                    text: span(label),
                     ...buttonProps,
-                    children: span(label),
                     onClick: () => impl.toggleEditor()
                 }),
                 dialogCmp({model: impl, dialogTitle, emptyText})
