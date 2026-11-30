@@ -156,12 +156,6 @@
   }
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-input-group {
-    border: 1px solid buttonborder;
-  }
-}
-
 @supports (-webkit-touch-callout: none) {
   .xh-input-group__input:disabled {
     opacity: 1;

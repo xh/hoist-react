@@ -339,6 +339,11 @@
     box-shadow: var(--_shadow);
   }
 
+  // OS contrast themes drop box-shadows, so the edge becomes a border.
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+  }
+
   // Compact matches the height and font of a compact toolbar.
   &.xh-button--compact {
     --xh-button-height: var(--xh-toolbar-compact-item-height);

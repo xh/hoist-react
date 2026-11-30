@@ -264,62 +264,51 @@
 //------------------
 // Forced colors
 //------------------
-// System colors draw the edge, fill and knob. The check and dash are dark on the highlight fill.
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+// OS contrast themes (forced colors) drop box-shadows and replace page colors. The indicator draws
+// a border, and each state takes system colors, which suit light and dark contrast themes alike.
+@media (forced-colors: active) {
   .xh-control__indicator {
-    border: 1px solid buttonborder;
+    border: 1px solid ButtonBorder;
 
     &::before {
       margin: -1px 0 0 -1px;
     }
   }
 
-  .xh-control__input:where(:checked, [type='checkbox']:indeterminate) {
-    & ~ .xh-control__indicator {
-      background-color: highlight;
-      border-color: highlight;
-    }
-
-    :is(.xh-dark, .xh-control--switch) & ~ .xh-control__indicator {
-      border-color: buttonborder;
-    }
-
-    &:where(:disabled) ~ .xh-control__indicator {
-      background-color: graytext;
-    }
+  .xh-control__input:where(:checked, [type='checkbox']:indeterminate) ~ .xh-control__indicator {
+    background-color: Highlight;
+    border-color: Highlight;
   }
 
-  .xh-control .xh-control__input:where(:disabled) ~ .xh-control__indicator {
-    border-color: graytext;
-  }
-
-  .xh-control--checkbox
-    > .xh-control__input:where(:checked, :indeterminate):where(:enabled)
+  // The check, dash and dot, on the highlight fill.
+  .xh-control:is(.xh-control--checkbox, .xh-control--radio)
+    > .xh-control__input:where(:checked, [type='checkbox']:indeterminate)
     ~ .xh-control__indicator::before {
-    background-color: #111418;
+    background-color: HighlightText;
   }
 
-  .xh-control--radio > .xh-control__input:where(:checked) {
-    & ~ .xh-control__indicator::before {
-      width: 12px;
-      height: 12px;
-      margin: 1px 0 0 1px;
-      background: highlight;
-    }
-
-    &:where(:disabled) ~ .xh-control__indicator::before {
-      background: graytext;
-    }
+  .xh-control--radio > .xh-control__input:where(:checked) ~ .xh-control__indicator::before {
+    background-image: none;
+    border-radius: 50%;
+    transform: scale(0.4);
   }
 
+  // The knob, edged so it shows on any track.
   .xh-control--switch > .xh-control__indicator::before {
     margin-top: 1px;
-    border: 1px solid buttonborder;
+    border: 1px solid ButtonBorder;
   }
 
-  .xh-control--switch
-    > .xh-control__input:where(:disabled:not(:checked))
-    ~ .xh-control__indicator::before {
-    border-color: graytext;
+  .xh-control__input:where(:disabled) ~ .xh-control__indicator {
+    border-color: GrayText;
+
+    &::before {
+      border-color: GrayText;
+    }
+  }
+
+  .xh-control__input:where(:disabled):where(:checked, [type='checkbox']:indeterminate)
+    ~ .xh-control__indicator {
+    background-color: GrayText;
   }
 }

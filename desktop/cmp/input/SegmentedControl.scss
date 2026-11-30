@@ -73,9 +73,9 @@
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-segmented-control__option.xh-segmented-control__option:active {
-    background: highlight;
+    background: Highlight;
   }
 }
 
@@ -88,9 +88,9 @@
   outline: none;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-segmented-control__option.xh-segmented-control__option {
-    border: 1px solid buttonborder;
+    border: 1px solid ButtonBorder;
   }
 }
 
@@ -403,5 +403,14 @@
         }
       }
     }
+  }
+}
+
+// OS contrast themes (forced colors) replace the fill that marks the selected option, so it takes
+// the system highlight.
+@media (forced-colors: active) {
+  .xh-segmented-control .xh-segmented-control__option.xh-segmented-control__option--selected {
+    background: Highlight;
+    color: HighlightText;
   }
 }

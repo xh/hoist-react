@@ -38,4 +38,19 @@
   &:where(#{$disabled}) {
     background-color: var(--xh-input-disabled-bg);
   }
+
+  // OS contrast themes (forced colors) drop box-shadows, so the box draws a border and a focus
+  // outline in system colors, which suit light and dark contrast themes alike.
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+
+    &:where(#{$focused}) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    &:where(#{$disabled}) {
+      border-color: GrayText;
+    }
+  }
 }

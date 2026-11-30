@@ -55,12 +55,6 @@ textarea.xh-text-area {
   }
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  textarea.xh-text-area {
-    border: 1px solid buttonborder;
-  }
-}
-
 @supports (-webkit-touch-callout: none) {
   textarea.xh-text-area:disabled {
     opacity: 1;
