@@ -12,7 +12,7 @@ import type {
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
@@ -24,7 +24,7 @@ import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
 import {useRef} from 'react';
 import './SegmentedControl.scss';
 
-export interface SegmentedControlProps extends HoistProps, HoistInputProps {
+export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
     /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
     compact?: boolean;
 
@@ -184,6 +184,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         showOptionDividers = 'auto',
         testId,
         domAttrs,
+        style,
         // Remainder passed to the segments
         ...segmentProps
     } = getNonLayoutProps(props);
@@ -221,7 +222,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         ref,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        ...getLayoutProps(props),
+        style: {...style, ...getLayoutProps(props)},
         [TEST_ID]: props.testId,
         ...domAttrs,
         children: segmentedControlImpl({
