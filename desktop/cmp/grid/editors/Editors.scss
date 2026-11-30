@@ -112,8 +112,9 @@
   }
 }
 
-// The TextArea editor's textarea sets its own height, and a user can resize it. Its root follows.
+// The TextArea editor's textarea is at least 100px tall, and a user can resize it. Its root
+// follows, unless the app sets the editor's height, which the textarea then fills.
 .xh-textarea-editor > .xh-text-area__input {
-  height: 100px;
+  min-height: 100px;
   resize: vertical;
 }
