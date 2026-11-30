@@ -18,7 +18,7 @@ import {wait} from '@xh/hoist/promise';
 import {TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs, useOnMount} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {clamp, debounce, isNaN, isNil, isNumber, round} from 'lodash';
+import {clamp, debounce, isNaN, isNil, isNumber, isUndefined, omitBy, round} from 'lodash';
 import type {KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {useLayoutEffect} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
@@ -319,15 +319,15 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
 
         id: props.id,
         className,
+        // The root takes `style`, as other Hoist components do. An explicit `width` or `flex` prop
+        // wins over it, and the default width applies when neither sets one.
         rootStyle: {
-            width: withDefault(width, XH.isMobileApp ? null : 200),
-            flex: withDefault(flex, null)
+            width: XH.isMobileApp ? null : 200,
+            ...props.style,
+            ...omitBy({width, flex}, isUndefined)
         },
         groupStyle: layoutProps,
-        style: {
-            ...props.style,
-            textAlign: withDefault(props.textAlign, 'right')
-        },
+        style: {textAlign: withDefault(props.textAlign, 'right')},
         [TEST_ID]: props.testId,
         ...getPasswordManagerAttrs(props.enablePasswordManagers),
         ...props.domAttrs,

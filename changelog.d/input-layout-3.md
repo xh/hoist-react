@@ -4,6 +4,8 @@
   them from `@xh/hoist/cmp/input`.
 * Mobile text inputs change some markup and behavior, such as the `xh-text-area` class and a `null`
   value from an empty `SearchInput`. See the v92 upgrade notes.
+* The `style` prop of `TextInput` and `NumberInput` applies to the component's root, as in other
+  Hoist components. On desktop it used to reach the native input, and on mobile the input box.
 
 ### 🎁 New Features
 

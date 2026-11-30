@@ -87,6 +87,37 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
     });
 
+    it('applies style to its root, under an explicit width', () => {
+        const {input} = renderBound(textInput, 'a', {style: {marginTop: 4, width: 300}}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.marginTop).toBe('4px');
+        expect(root.style.width).toBe('300px');
+        expect(input.style.marginTop).toBe('');
+
+        const {input: other} = renderBound(textInput, 'a', {
+            style: {width: 300},
+            width: 120,
+            testId: 'other'
+        });
+        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
+    it('applies style.flex, and lets explicit width and flex props win over style', () => {
+        const {input} = renderBound(textInput, 'a', {style: {flex: 1}}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.flexGrow).toBe('1');
+
+        const {input: other} = renderBound(textInput, 'a', {
+            style: {flex: 1, width: 300},
+            flex: 0,
+            width: null,
+            testId: 'other'
+        });
+        const otherRoot = other.closest<HTMLElement>('.xh-text-input');
+        expect(otherRoot.style.flexGrow).toBe('0');
+        expect(otherRoot.style.width).toBe('');
+    });
+
     it('renders a native textarea with Hoist control classes, committing on Enter', () => {
         const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');

@@ -12,7 +12,7 @@ import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {isEmpty} from 'lodash';
+import {isEmpty, isUndefined, omitBy} from 'lodash';
 import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -183,10 +183,7 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
 
                 id: props.id,
                 groupStyle: layoutProps,
-                style: {
-                    ...props.style,
-                    textAlign: withDefault(props.textAlign, 'left')
-                },
+                style: {textAlign: withDefault(props.textAlign, 'left')},
                 [TEST_ID]: props.testId,
                 ...getPasswordManagerAttrs(props.enablePasswordManagers),
                 ...props.domAttrs,
@@ -195,9 +192,12 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
             }),
 
             className,
+            // The root takes `style`, as other Hoist components do. An explicit `width` or `flex`
+            // prop wins over it, and the default width applies when neither sets one.
             style: {
-                width: withDefault(width, XH.isMobileApp ? null : 200),
-                flex: withDefault(flex, null)
+                width: XH.isMobileApp ? null : 200,
+                ...props.style,
+                ...omitBy({width, flex}, isUndefined)
             },
 
             onBlur: model.onBlur,
