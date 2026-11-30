@@ -115,6 +115,11 @@
 
   // Compact mode
   &--compact {
+    // Buttons take the compact button height, to fit the bar, and keep their padding and font.
+    // A trigger drawn as an input takes its height from the input size instead.
+    --xh-button-height: var(--xh-button-compact-height);
+    --xh-button-min-width: var(--xh-button-compact-height);
+
     height: var(--xh-title-compact-height);
     font-size: var(--xh-title-compact-font-size);
     padding: 0 0 0 var(--xh-spacing-half);

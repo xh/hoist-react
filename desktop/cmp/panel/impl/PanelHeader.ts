@@ -7,6 +7,7 @@
 import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
+import {inputSizeProvider} from '@xh/hoist/cmp/input/impl/InputSize';
 import {modalToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
@@ -135,7 +136,11 @@ export const panelHeader = hoistCmp.factory({
                     : filler(),
                 hbox({
                     className: 'xh-panel-header__items',
-                    children: displayedHeaderItems,
+                    // A compact header makes the inputs in its items compact.
+                    children: inputSizeProvider({
+                        value: compact ? 'compact' : null,
+                        children: displayedHeaderItems
+                    }),
                     onDoubleClick: e => e.stopPropagation()
                 })
             ],

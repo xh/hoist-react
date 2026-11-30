@@ -24,6 +24,7 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
+import {inputSizeProvider} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import {
@@ -419,11 +420,14 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                         minimal
                             ? null
                             : popoverArrow(arrowRef, floating.placement, middlewareData.arrow),
-                        // Buttons in popover content keep their own look, not that of a group the
-                        // target sits in.
+                        // Buttons and inputs in popover content keep their own look, not that of a
+                        // group or toolbar the target sits in.
                         div({
                             className: 'xh-popover__content',
-                            children: buttonGroupContextProvider({value: null, children: content})
+                            children: buttonGroupContextProvider({
+                                value: null,
+                                children: inputSizeProvider({value: null, children: content})
+                            })
                         })
                     ]
                 })
