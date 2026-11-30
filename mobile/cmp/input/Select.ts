@@ -10,6 +10,7 @@ import {box, div, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, PlainObject, SelectOption, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
+import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
 import {
     reactAsyncCreatableSelect,
     reactAsyncSelect,
@@ -618,7 +619,7 @@ class SelectInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
-    const rsProps: PlainObject = {
+    const rsProps: ReactSelectProps<SelectOption> = {
         value: model.renderValue,
 
         formatOptionLabel: model.formatOptionLabel,
