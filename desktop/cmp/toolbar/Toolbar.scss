@@ -104,9 +104,10 @@
       }
     }
 
-    // Compact toolbar icons
+    // Compact toolbar icons and inputs
     --xh-icon-gap: 4px;
     --xh-input-icon-inset: 4px;
+    --xh-input-height: var(--xh-toolbar-compact-item-height);
 
     // Compact toolbar buttons
     --xh-button-height: var(--xh-toolbar-compact-item-height);
@@ -124,11 +125,6 @@
       min-height: var(--xh-toolbar-compact-item-height);
 
       .xh-input-group {
-        > input {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-        }
-
         // Inline input icons made lighter. The vars above place them.
         svg {
           opacity: 0.6;

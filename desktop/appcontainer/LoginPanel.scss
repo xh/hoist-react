@@ -51,11 +51,9 @@
 
   // Taller than the desktop default, with the left icon re-centered to match.
   .xh-text-input {
-    width: 100%;
+    --xh-input-height: 36px;
 
-    :is(.xh-input-group__input, .xh-text-area) {
-      height: 36px;
-    }
+    width: 100%;
   }
 
   &__warning,

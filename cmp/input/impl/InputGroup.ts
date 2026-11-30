@@ -1,0 +1,110 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {hoistCmp} from '@xh/hoist/core';
+import {useComposedRefs} from '@xh/hoist/utils/react';
+import classNames from 'classnames';
+import type {
+    CSSProperties,
+    InputHTMLAttributes,
+    MouseEvent,
+    ReactElement,
+    ReactNode,
+    Ref
+} from 'react';
+import {createElement as h, useRef} from 'react';
+import './InputGroup.scss';
+
+export interface InputGroupProps extends InputHTMLAttributes<HTMLInputElement> {
+    /** Ref to the native `<input>`. */
+    inputRef?: Ref<HTMLInputElement>;
+
+    /** Element inside the box, at its left - takes precedence over `leftIcon`. */
+    leftElement?: ReactNode;
+
+    /** Icon inside the box, at its left. */
+    leftIcon?: ReactElement;
+
+    /** Element inside the box, at its right - e.g. a clear button. */
+    rightElement?: ReactNode;
+
+    /** True for rounded ends. */
+    round?: boolean;
+
+    /** Class name for the box. */
+    groupClassName?: string;
+
+    /** Styles for the box, such as its layout. */
+    groupStyle?: CSSProperties;
+
+    /** Styles for the native `<input>`. */
+    style?: CSSProperties;
+}
+
+/**
+ * The input box: a native text input with optional elements at either end. The box, the elements
+ * and the input sit side by side in normal flow, so the text never runs under an element.
+ * @internal
+ */
+export const inputGroup = hoistCmp.factory<InputGroupProps>({
+    displayName: 'InputGroup',
+    model: false,
+    observer: false,
+
+    render(props) {
+        const {
+                disabled,
+                groupClassName,
+                groupStyle,
+                inputRef,
+                leftElement,
+                leftIcon,
+                readOnly,
+                rightElement,
+                round,
+                ...inputProps
+            } = props,
+            ownRef = useRef<HTMLInputElement>(null),
+            ref = useComposedRefs(ownRef, inputRef),
+            left = leftElement ?? leftIcon;
+
+        // A press on the box outside the input focuses the input, as a press on the input would.
+        // Presses on a button at either edge keep their own behavior.
+        const onMouseDown = (e: MouseEvent) => {
+            const input = ownRef.current,
+                target = e.target as HTMLElement;
+            if (!input || target === input || target.closest('button')) return;
+            e.preventDefault();
+            input.focus();
+        };
+
+        return h(
+            'div',
+            {
+                className: classNames('xh-input-group', groupClassName, {
+                    'xh-input-group--disabled': disabled,
+                    'xh-input-group--read-only': readOnly,
+                    'xh-input-group--round': round
+                }),
+                style: groupStyle,
+                onMouseDown
+            },
+            left != null ? h('span', {className: 'xh-input-group__left-element'}, left) : null,
+            h('input', {
+                type: 'text',
+                ...inputProps,
+                disabled,
+                readOnly,
+                'aria-disabled': disabled,
+                className: 'xh-input-group__input',
+                ref
+            }),
+            rightElement != null
+                ? h('span', {className: 'xh-input-group__right-element'}, rightElement)
+                : null
+        );
+    }
+});

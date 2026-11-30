@@ -46,11 +46,31 @@ describe('TextInput and TextArea (desktop)', () => {
             leftIcon: Icon.search(),
             enableClear: true
         });
-        const group = input.parentElement;
-        expect(group.firstElementChild.tagName).toBe('svg');
+        const left = input.parentElement.firstElementChild;
+        expect(left.classList).toContain('xh-input-group__left-element');
+        expect(left.querySelector('svg')).not.toBeNull();
 
         fireEvent.click(screen.getByTestId('input-clear-btn'));
         expect(model.value).toBeNull();
+    });
+
+    // The box lays out its edges in normal flow, so nothing pads the input to clear them.
+    it('sets no inline padding on the input', () => {
+        const {input} = renderBound(textInput, 'abc', {leftIcon: Icon.search(), enableClear: true});
+        expect(input.style.paddingLeft).toBe('');
+        expect(input.style.paddingRight).toBe('');
+    });
+
+    it('focuses the input on a press elsewhere in the box, but not on an edge button', () => {
+        const {input} = renderBound(textInput, 'abc', {leftIcon: Icon.search(), enableClear: true}),
+            group = input.parentElement;
+
+        fireEvent.mouseDown(group.querySelector('.xh-input-group__left-element'));
+        expect(document.activeElement).toBe(input);
+
+        input.blur();
+        fireEvent.mouseDown(screen.getByTestId('input-clear-btn'));
+        expect(document.activeElement).not.toBe(input);
     });
 
     it('marks the group disabled with the input', () => {

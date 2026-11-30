@@ -6,7 +6,7 @@
  */
 
 .xh-grid-find-field {
-  :is(.xh-input-group__input, .xh-text-area) {
+  .xh-input-group {
     border-radius: 3px 0 0 3px;
   }
 

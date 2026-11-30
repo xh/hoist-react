@@ -31,6 +31,9 @@
 
       border: none;
       min-height: 30px;
+      // Set its own text layout, so a parent's line height or alignment does not reach the value.
+      line-height: normal;
+      text-align: start;
 
       &--is-disabled .xh-select__placeholder {
         color: var(--xh-input-disabled-text-color);
