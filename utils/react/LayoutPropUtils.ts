@@ -81,8 +81,8 @@ export function getLayoutProps(props: PlainObject): ResolvedLayoutProps {
 
 /**
  * Return a component's `style` prop merged with its layout props, which win over it. An unset
- * layout prop leaves the style alone. Apply the result as the `style` of the component's root
- * element.
+ * layout prop leaves the style alone. Apply the result as the `style` of a component's root
+ * element, when that root is a DOM element rather than a `Box`, which applies layout props itself.
  */
 export function getLayoutStyle(props: PlainObject): CSSProperties {
     return {...props.style, ...omitBy(getLayoutProps(props), isUndefined)};
