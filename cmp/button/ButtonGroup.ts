@@ -14,15 +14,18 @@ import type {
     StyleProps,
     TestSupportProps
 } from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {div} from '@xh/hoist/cmp/layout';
+import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {omitBy, isNil} from 'lodash';
 import type {HTMLAttributes} from 'react';
-import {createElement, useMemo} from 'react';
+import {useMemo} from 'react';
 import './Button.scss';
 import {ButtonGroupContext} from './impl/ButtonGroupContext';
+
+const buttonGroupContextProvider = elementFactory(ButtonGroupContext.Provider);
 
 export interface ButtonGroupProps<M extends HoistModel = null>
     extends
@@ -88,7 +91,7 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
             [intent, minimal, outlined, size]
         );
 
-        return createElement('div', {
+        return div({
             role: 'group',
             [TEST_ID]: testId,
             ...domAttrs,
@@ -105,11 +108,7 @@ export const [ButtonGroup, buttonGroup] = hoistCmp.withFactory<ButtonGroupProps>
                 size && size !== 'standard' ? `xh-button-group--${size}` : null,
                 className
             ),
-            children: createElement(
-                ButtonGroupContext.Provider,
-                {value: groupButtonProps},
-                children
-            )
+            children: buttonGroupContextProvider({value: groupButtonProps, children})
         });
     }
 });

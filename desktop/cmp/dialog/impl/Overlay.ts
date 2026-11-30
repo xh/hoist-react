@@ -4,12 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {FloatingPortal} from '@floating-ui/react';
+import {div} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
+import {floatingPortal} from '@xh/hoist/kit/floating-ui';
 import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
-import {Children, cloneElement, createElement as h, isValidElement, useEffect, useRef} from 'react';
+import {Children, cloneElement, isValidElement, useEffect, useRef} from 'react';
 import '@xh/hoist/desktop/register';
 import {useBodyScrollLock} from './BodyScrollLock';
 import './Overlay.scss';
@@ -73,25 +74,23 @@ export const overlay = hoistCmp.factory<OverlayProps>({
                   })
                 : child;
 
-        const layer = h(
-            'div',
-            {
-                className: classNames('xh-overlay', className, {
-                    'xh-overlay--inline': !usePortal
-                }),
-                'aria-live': 'polite',
-                onKeyDown: (e: KeyboardEvent) => {
-                    if (e.key === 'Escape' && canEscapeKeyClose) {
-                        e.stopPropagation();
-                        onClose?.();
-                    }
+        const layer = div({
+            className: classNames('xh-overlay', className, {
+                'xh-overlay--inline': !usePortal
+            }),
+            'aria-live': 'polite',
+            onKeyDown: (e: KeyboardEvent) => {
+                if (e.key === 'Escape' && canEscapeKeyClose) {
+                    e.stopPropagation();
+                    onClose?.();
                 }
             },
-            hasBackdrop ? h('div', {className: 'xh-overlay__backdrop'}) : null,
-            content
-        );
+            children: [div({className: 'xh-overlay__backdrop', omit: !hasBackdrop}), content]
+        });
 
-        return usePortal ? h(FloatingPortal, {root: contextContainer ?? undefined}, layer) : layer;
+        return usePortal
+            ? floatingPortal({root: contextContainer ?? undefined, children: layer})
+            : layer;
     }
 });
 
