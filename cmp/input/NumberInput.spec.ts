@@ -34,13 +34,20 @@ describe('NumberInput (desktop)', () => {
         expect(input.parentElement.style.height).toBe('40px');
     });
 
-    it('applies style to its root, under an explicit width', () => {
+    it('applies style to its root, not to the native input', () => {
         const {input} = renderBound(null, {style: {marginTop: 4, width: 300}}),
             root = input.closest<HTMLElement>('.xh-numeric-input');
         expect(root.style.marginTop).toBe('4px');
         expect(root.style.width).toBe('300px');
         expect(input.style.marginTop).toBe('');
         expect(input.style.textAlign).toBe('right');
+    });
+
+    it('lets explicit width and flex props win over style', () => {
+        const {input} = renderBound(null, {style: {flex: 1, width: 300}, flex: 0, width: null}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.flexGrow).toBe('0');
+        expect(root.style.width).toBe('');
     });
 
     it('commits typed digits on Enter', () => {

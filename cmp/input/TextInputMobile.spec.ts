@@ -32,7 +32,14 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('');
     });
 
-    it('applies style to its root, as before, not to the native input', () => {
+    it('lets explicit width and flex props win over style', () => {
+        const {input} = renderInput('a', {style: {flex: 1, width: 300}, flex: 0, width: null}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.flexGrow).toBe('0');
+        expect(root.style.width).toBe('');
+    });
+
+    it('applies style to its root, not to the native input', () => {
         const {input} = renderInput('a', {style: {marginTop: 4}});
         expect(input.closest<HTMLElement>('.xh-text-input').style.marginTop).toBe('4px');
         expect(input.style.marginTop).toBe('');
