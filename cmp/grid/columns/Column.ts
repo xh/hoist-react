@@ -877,13 +877,15 @@ export class Column {
                     if (!editing) return false;
 
                     // Let the editor's Select handle keys (Enter/Esc/arrows) while its menu
-                    // is open, instead of having ag-grid commit or cancel the edit.
+                    // is open, instead of having ag-grid commit or cancel the edit. Let the
+                    // DateEditor's calendar take Escape while it is open, so Escape closes only
+                    // the calendar. ag-grid reads these before the input's own key handler runs.
                     const {colId} = this,
                         {agApi} = this.gridModel,
-                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any;
-                    if (editor?.componentInstance?.reactSelect?.props?.menuIsOpen) {
-                        return true;
-                    }
+                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any,
+                        input = editor?.componentInstance;
+                    if (input?.reactSelect?.props?.menuIsOpen) return true;
+                    if (event.key === 'Escape' && input?.popoverOpen) return true;
 
                     // Allow shift+enter to add newlines in certain editors
                     if (event.shiftKey && event.key === 'Enter') return true;
