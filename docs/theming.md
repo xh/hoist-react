@@ -248,8 +248,7 @@ gives its reason. These are the only exceptions to the rule against a fixed gray
 - **White on a fill** - a label, check or knob on an intent or named color fill reads
   `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill stay literal,
   because they read on any intent color.
-- **Forced colors** - rules for high-contrast mode draw dark text and glyphs on the system
-  highlight.
+- **Forced colors** - none. Rules for high-contrast mode use CSS system colors only.
 - **Mask shapes** - the fill of an SVG mask path is a placeholder. A mask uses only its alpha.
 
 The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
