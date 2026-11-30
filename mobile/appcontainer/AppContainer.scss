@@ -126,6 +126,19 @@ html {
       color: var(--xh-input-placeholder-text-color);
     }
   }
+
+  // A TextArea is its own box, so it fades its text, not the element.
+  textarea.xh-text-area:disabled {
+    --_faded: oklch(from var(--xh-input-text-color) l c h / 0.5);
+
+    opacity: 1;
+    color: var(--_faded);
+    -webkit-text-fill-color: var(--_faded);
+
+    &::placeholder {
+      color: oklch(from var(--xh-input-placeholder-text-color) l c h / 0.5);
+    }
+  }
 }
 
 //--------------------

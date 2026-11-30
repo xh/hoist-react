@@ -319,11 +319,11 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
 
         id: props.id,
         className,
-        groupStyle: {
-            ...layoutProps,
+        rootStyle: {
             width: withDefault(width, XH.isMobileApp ? null : 200),
             flex: withDefault(flex, null)
         },
+        groupStyle: layoutProps,
         style: {
             ...props.style,
             textAlign: withDefault(props.textAlign, 'right')

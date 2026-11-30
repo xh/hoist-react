@@ -34,7 +34,9 @@ export interface NumericInputProps {
 
     className?: string;
     style?: CSSProperties;
-    /** Layout styles for the root, which the box fills. */
+    /** Width and flex for the root, which the box fills. */
+    rootStyle?: CSSProperties;
+    /** Other layout styles for the box. */
     groupStyle?: CSSProperties;
     disabled?: boolean;
     readOnly?: boolean;
@@ -59,7 +61,7 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
         const {
                 allowNumericCharactersOnly = true,
                 className,
-                groupStyle,
+                rootStyle,
                 locale,
                 majorStepSize: majorProp,
                 minorStepSize,
@@ -111,10 +113,10 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
 
         return h(
             'div',
-            // The root takes the layout, so `flex` and `width` size it in a row. The box fills it.
+            // The root takes `width` and `flex`, so they size it in a row. The box fills it.
             {
                 className: classNames('xh-control-group', 'xh-numeric-input', className),
-                style: groupStyle
+                style: rootStyle
             },
             inputGroup({
                 autoComplete: 'off',

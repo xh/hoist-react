@@ -67,3 +67,9 @@ textarea.xh-text-area {
     -webkit-text-fill-color: var(--xh-input-disabled-text-color);
   }
 }
+
+// On mobile, a TextArea with no width fills its parent, margins included.
+.xh-mobile textarea.xh-text-area {
+  width: -webkit-fill-available;
+  width: stretch;
+}

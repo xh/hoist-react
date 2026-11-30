@@ -63,6 +63,9 @@ token values and a few `XH.isMobileApp` defaults, as the shared `Button` does.
 - DateInput merge (needs `TimePicker` in `cmp/` and a popover/dialog switch).
 - CheckboxButton (trivial), ButtonGroupInput (mobile bugs), SegmentedControl (CSS work).
 - Density and typography audit (see TODOs below).
+- Comma-decimal keypads. On a mobile keypad that types `,` as the decimal mark, NumberInput's
+  key filter blocks the comma, so a user there cannot enter a decimal. Hoist's number parsing
+  assumes `.` today.
 - CodeInput box. The CodeMirror editor draws no edge, so it can look unfinished beside other
   inputs. Decide whether it takes the input box, or a lighter frame, since it is a different
   kind of input. It may have reasons to stay frameless, for example when it fills a panel.

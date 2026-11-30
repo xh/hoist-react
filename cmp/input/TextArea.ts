@@ -103,7 +103,7 @@ const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, 
         style: {
             ...props.style,
             ...layoutProps,
-            width: withDefault(width, XH.isMobileApp ? '100%' : 300),
+            width: withDefault(width, XH.isMobileApp ? null : 300),
             height: withDefault(height, 100),
             flex: withDefault(flex, null)
         },

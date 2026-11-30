@@ -7,9 +7,16 @@
   `__clear-button` and `__icon` element classes are gone, as is mobile DateInput's
   `__clear-button`. Style the edge elements as `.xh-input-group__left-element` and
   `.xh-input-group__right-element`.
+* Mobile `SearchInput` reports and commits `null` for a cleared or whitespace-only entry, not `''`.
+  Check handlers that call string methods on its value.
+* The `style` prop of mobile `TextInput`, `NumberInput` and `SearchInput` styles the native input,
+  as on desktop, not the whole component. Use layout props or a class name for the box.
+* Mobile `NumberInput` and `SearchInput` fill their parent's width by default, as mobile
+  `TextInput` does. Set `width` to size one to its content.
 
 ### 🎁 New Features
 
+* Mobile `NumberInput` blocks keys that cannot appear in a number, as desktop does.
 * `TextInput`, `NumberInput`, `TextArea` and `SearchInput` are now shared by desktop and mobile,
   and exported from `@xh/hoist/cmp/input`. The platform packages re-export them.
 * Mobile `TextInput`, `NumberInput` and `TextArea` gained the desktop props they lacked, such as
@@ -20,10 +27,11 @@
 
 ### 🐞 Bug Fixes
 
-* Mobile `SearchInput` commits `null` for a cleared or whitespace-only entry, not `''`.
 * Mobile `NumberInput` parses with the shared `parseNumber`. Shorthand units no longer leave float
   artifacts, such as `8.2m` committing `8199999.999999999` with `precision: null`.
 * Mobile `TextInput`, `NumberInput` and `SearchInput` apply their `id` prop to the native input.
+* `NumberInput` takes `flex` and `minWidth` in a row on both platforms. Its layout props size its
+  box, as `TextInput`'s do.
 
 ### ✨ Styles
 

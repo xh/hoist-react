@@ -36,7 +36,7 @@ describe('SearchInput (mobile)', () => {
         expect(model.value).toBe('aapl');
     });
 
-    // Fixed in v92: the mobile copy committed '' for a cleared or whitespace-only entry.
+    // An empty search commits null, never ''.
     it('commits a cleared or whitespace-only entry as null', () => {
         const {input, model} = renderInput('ibm');
         fireEvent.focus(input);
@@ -44,9 +44,11 @@ describe('SearchInput (mobile)', () => {
         fireEvent.keyDown(input, {key: 'Enter'});
         expect(model.value).toBeNull();
 
-        fireEvent.change(input, {target: {value: '  '}});
-        fireEvent.blur(input);
-        expect(model.value).toBeNull();
+        const other = renderInput('msft', {testId: 'search2'});
+        fireEvent.focus(other.input);
+        fireEvent.change(other.input, {target: {value: '  '}});
+        fireEvent.blur(other.input);
+        expect(other.model.value).toBeNull();
     });
 
     it('clears and commits null via its clear button, which is out of the tab order', () => {
@@ -78,7 +80,8 @@ class FormModel extends HoistModel {
 function renderInput(value: string, props: any = {}) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
-    render(searchInput({model, bind: 'value', testId: 'search', ...props}));
-    const input = screen.getByTestId('search') as HTMLInputElement;
+    const testId = props.testId ?? 'search';
+    render(searchInput({model, bind: 'value', ...props, testId}));
+    const input = screen.getByTestId(testId) as HTMLInputElement;
     return {input, model};
 }

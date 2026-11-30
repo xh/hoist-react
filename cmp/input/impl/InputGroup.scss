@@ -47,8 +47,15 @@
     margin: 0;
     padding: 0 var(--xh-input-padding-x);
     border: none;
-    outline: none;
     background: transparent;
+
+    // The box draws the focus ring. Set at this weight so a global `:focus` outline loads in
+    // either order without a second ring.
+    &,
+    &:focus {
+      outline: none;
+    }
+
     color: inherit;
     // Follow the surrounding font size, as in compact toolbars and grids.
     font-size: inherit;
@@ -167,5 +174,18 @@
   > .xh-input-group {
     flex: 1;
     min-width: 0;
+  }
+}
+
+// On touch, an edge icon button gets a tap area as wide as the box is tall, extended into the
+// padding around it, so the icon keeps its place.
+.xh-mobile .xh-input-group :is(.xh-input-group__left-element, .xh-input-group__right-element) {
+  .xh-button:not(:has(> .xh-button__text)) {
+    --_tap-pad: calc((var(--xh-input-height) - 1em) / 2);
+
+    align-self: stretch;
+    height: auto;
+    margin: 0 calc(-1 * var(--_tap-pad));
+    padding: 0 var(--_tap-pad);
   }
 }

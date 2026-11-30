@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {hoistCmp} from '@xh/hoist/core';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import type {TextInputProps} from './TextInput';
 import {textInput} from './TextInput';
@@ -12,7 +12,8 @@ import {textInput} from './TextInput';
 export type SearchInputProps = Omit<TextInputProps, 'type'>;
 
 /**
- * A TextInput preset for search: a native search input with a search icon and a clear button.
+ * A TextInput preset for search, with a search icon and a clear button. On mobile it is a native
+ * search input, for the keyboard's search key.
  * Set `leftIcon` or `enableClear` to change either.
  */
 export const [SearchInput, searchInput] = hoistCmp.withFactory<SearchInputProps>({
@@ -26,7 +27,9 @@ export const [SearchInput, searchInput] = hoistCmp.withFactory<SearchInputProps>
             leftIcon: Icon.search(),
             enableClear: true,
             ...props,
-            type: 'search',
+            // The native search type gives mobile keyboards a search key. Desktop keeps a text
+            // input, as a native search input clears itself on Escape.
+            type: XH.isMobileApp ? 'search' : 'text',
             ref
         });
     }

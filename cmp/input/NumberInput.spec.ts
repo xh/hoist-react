@@ -26,6 +26,14 @@ describe('NumberInput (desktop)', () => {
         expect(input.getAttribute('inputmode')).toBeNull();
     });
 
+    it('takes a 200px default width on its root, and passes height to the box', () => {
+        const {input} = renderBound(null, {height: 40}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.width).toBe('200px');
+        expect(root.style.height).toBe('');
+        expect(input.parentElement.style.height).toBe('40px');
+    });
+
     it('commits typed digits on Enter', () => {
         const {input, model} = renderBound(null, {});
         fireEvent.focus(input);

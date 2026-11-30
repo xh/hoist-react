@@ -37,7 +37,6 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.getAttribute('autocapitalize')).toBe('none');
     });
 
-    // Fixed in v92: the mobile copy ignored `id`, `autoFocus` and `inputRef`.
     it('applies id, autoFocus and inputRef to the input', () => {
         const inputRef = createRef<HTMLInputElement>(),
             {input} = renderInput('a', {id: 'name-input', autoFocus: true, inputRef});
@@ -96,7 +95,8 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.tagName).toBe('TEXTAREA');
         expect(input.classList).toContain('xh-text-area');
         expect(input.classList).not.toContain('xh-textarea');
-        expect(input.style.width).toBe('100%');
+        // No inline width: CSS stretches it to fill, margins included.
+        expect(input.style.width).toBe('');
     });
 
     it('commits a textarea on Enter, without blocking the new line', () => {

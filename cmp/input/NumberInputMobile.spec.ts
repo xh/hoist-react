@@ -29,11 +29,10 @@ describe('NumberInput (mobile)', () => {
 
     it('fills its parent by default, with no inline width', () => {
         const {input} = renderInput(5);
-        expect(input.parentElement.style.width).toBe('');
+        expect(input.closest<HTMLElement>('.xh-numeric-input').style.width).toBe('');
     });
 
-    // Fixed in v92: the mobile copy parsed shorthand units by multiplying, which left float
-    // artifacts when precision was unrestricted.
+    // Shorthand units expand exactly, even with unrestricted precision.
     it('expands shorthand units without float artifacts', () => {
         const {input, model} = renderInput(null, {enableShorthandUnits: true, precision: null});
         fireEvent.focus(input);
@@ -42,7 +41,6 @@ describe('NumberInput (mobile)', () => {
         expect(model.value).toBe(8200000);
     });
 
-    // Fixed in v92: the mobile copy ignored `id`.
     it('applies id to the input', () => {
         const {input} = renderInput(5, {id: 'qty-input'});
         expect(input.id).toBe('qty-input');
