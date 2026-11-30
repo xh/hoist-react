@@ -197,8 +197,9 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      * Escape-hatch props passed directly to react-select. Use with care - not all props
      * in the react-select API are guaranteed to be supported by this Hoist component,
      * and providing them directly can interfere with the implementation of this class.
+     * Typed for any option type, so a custom component can type its own options.
      */
-    rsOptions?: PlainObject;
+    rsOptions?: Partial<ReactSelectProps<any>>;
 
     /** True to select contents when control receives focus. */
     selectOnFocus?: boolean;

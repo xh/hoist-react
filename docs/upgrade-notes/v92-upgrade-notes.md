@@ -371,6 +371,9 @@ TypeScript changes:
   mobile `ButtonGroupProps` extends `HTMLAttributes<HTMLDivElement>`, as on desktop.
 - An interface that extends either one along with `HoistInputProps` must omit `onChange` from it,
   as `CheckboxButton` and `ButtonGroupInput` do.
+- `Select.rsOptions` takes react-select's own props, as `ReactSelectProps` from
+  `@xh/hoist/kit/react-select`. A misspelled option or a wrong value type is now a compile error.
+  Custom components keep their own option types.
 
 ### 5. Update Intent Color Overrides
 

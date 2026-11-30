@@ -7,7 +7,7 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {box, div, hbox, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, PlainObject, SelectOption, StyleProps} from '@xh/hoist/core';
+import type {HoistProps, LayoutProps, SelectOption, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
@@ -158,8 +158,9 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      * Escape-hatch props passed directly to react-select. Use with care - not all props
      * in the react-select API are guaranteed to be supported by this Hoist component,
      * and providing them directly can interfere with the implementation of this class.
+     * Typed for any option type, so a custom component can type its own options.
      */
-    rsOptions?: PlainObject;
+    rsOptions?: Partial<ReactSelectProps<any>>;
 
     /** True to select contents when control receives focus. */
     selectOnFocus?: boolean;
