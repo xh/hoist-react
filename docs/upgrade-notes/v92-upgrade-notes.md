@@ -585,6 +585,17 @@ toolbar(select({bind: 'region', options}), textInput({bind: 'query', flex: 1}));
 panel(numberInput({bind: 'qty', width: 100}));
 ```
 
+Validation and disabled states look the same on every input, on both platforms:
+
+- An invalid, warning or info input draws an inset edge in the state color, in place of a 1px
+  border. The field keeps its size. Its focus ring takes the state color. App CSS that set
+  a validation `border` on an input should set the `--xh-form-field-invalid-box-shadow`,
+  `--xh-form-field-warning-box-shadow` or `--xh-form-field-info-box-shadow` var instead.
+- A disabled input takes `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`. Mobile
+  inputs and the Picker and IconPicker triggers used to fade their value. Mobile no longer sets
+  its own values for these vars.
+- `Picker` and `IconPicker` now show validation states, as other inputs do.
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 
