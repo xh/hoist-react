@@ -19,6 +19,7 @@ import type {
 import {createElement, hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
+import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
 import {
     reactAsyncCreatableSelect,
     reactAsyncSelect,
@@ -807,7 +808,8 @@ class SelectInputModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
     const {height} = getLayoutProps(props),
-        rsProps: PlainObject = {
+        // `leftIcon` is a Hoist prop, read back by the value container through `selectProps`.
+        rsProps: ReactSelectProps<SelectOption> & {leftIcon?: ReactElement} = {
             value: model.renderValue,
 
             autoFocus: props.autoFocus,
