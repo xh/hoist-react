@@ -84,7 +84,6 @@ export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindField
                     enableClear: true,
                     placeholder: 'Find',
                     selectOnFocus: true,
-                    width: null,
                     flex: 1,
                     onKeyDown: e => {
                         switch (e.key) {

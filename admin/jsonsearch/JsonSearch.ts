@@ -167,7 +167,6 @@ const pathField = hoistCmp.factory<JsonSearchImplModel>({
             leftIcon: Icon.search(),
             enableClear: true,
             placeholder: 'Provide a JSON Path expression to evaluate',
-            width: null,
             flex: 1,
             onKeyDown: e => {
                 if (e.key === 'Enter') model.loadMatchingDocsAsync();

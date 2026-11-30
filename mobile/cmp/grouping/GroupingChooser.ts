@@ -167,7 +167,6 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
                                 options,
                                 value: dimension,
                                 flex: 1,
-                                width: null,
                                 hideDropdownIndicator: true,
                                 onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
                             })
@@ -202,7 +201,6 @@ const addDimensionControl = hoistCmp.factory<GroupingChooserLocalModel>({
                     options,
                     placeholder: 'Add level...',
                     flex: 1,
-                    width: null,
                     hideDropdownIndicator: true,
                     hideSelectedOptionCheck: true,
                     onChange: newDim => model.addPendingDim(newDim)
