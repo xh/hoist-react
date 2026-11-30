@@ -127,12 +127,15 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(otherRoot.style.width).toBe('');
     });
 
-    it('renders a native textarea with Hoist control classes, committing on Enter', () => {
-        const {input, model} = renderBound(textArea, 'one');
+    it('renders a native textarea in a root that takes its size, committing on Enter', () => {
+        const {input, model} = renderBound(textArea, 'one', {width: 300, style: {marginTop: 4}});
         expect(input.tagName).toBe('TEXTAREA');
-        expect(input.classList).toContain('xh-text-area');
-        expect(input.style.width).toBe('');
-        expect(input.style.height).toBe('100px');
+        expect(input.classList).toContain('xh-text-area__input');
+        const root = input.closest<HTMLElement>('.xh-text-area');
+        expect(root.style.width).toBe('300px');
+        expect(root.style.height).toBe('100px');
+        expect(root.style.marginTop).toBe('4px');
+        expect(input.getAttribute('style')).toBeNull();
 
         fireEvent.change(input, {target: {value: 'two'}});
         // The keydown is not cancelled, so the browser still types the new line.

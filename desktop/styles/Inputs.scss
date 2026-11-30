@@ -27,15 +27,16 @@
 }
 
 .xh-control-group .xh-button,
-.xh-control-group :is(.xh-input-group, .xh-text-area) {
+.xh-control-group :is(.xh-input-group, .xh-text-area__input) {
   position: relative;
 }
 
-.xh-control-group :is(.xh-input-group, .xh-text-area) {
+.xh-control-group :is(.xh-input-group, .xh-text-area__input) {
   z-index: 2;
 }
 
-.xh-control-group :is(.xh-input-group:has(> .xh-input-group__input:focus), .xh-text-area:focus) {
+.xh-control-group
+  :is(.xh-input-group:has(> .xh-input-group__input:focus), .xh-text-area__input:focus) {
   z-index: 14;
 }
 
@@ -43,8 +44,8 @@
   :is(
     .xh-input-group--read-only,
     .xh-input-group--disabled,
-    .xh-text-area[readonly],
-    .xh-text-area:disabled
+    .xh-text-area__input[readonly],
+    .xh-text-area__input:disabled
   ) {
   z-index: 1;
 }

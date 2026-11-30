@@ -103,13 +103,12 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.getAttribute('aria-label')).toBe('Name');
     });
 
-    it('renders a textarea with the desktop class, filling its parent', () => {
+    it('renders a textarea in the desktop root, with its width from CSS', () => {
         const {input} = renderInput('one', {}, textArea);
         expect(input.tagName).toBe('TEXTAREA');
-        expect(input.classList).toContain('xh-text-area');
-        expect(input.classList).not.toContain('xh-textarea');
-        // No inline width: CSS stretches it to fill, margins included.
-        expect(input.style.width).toBe('');
+        expect(input.closest('.xh-text-area')).not.toBeNull();
+        expect(input.closest('.xh-textarea')).toBeNull();
+        expect(input.closest<HTMLElement>('.xh-text-area').style.width).toBe('');
     });
 
     it('commits a textarea on Enter, without blocking the new line', () => {

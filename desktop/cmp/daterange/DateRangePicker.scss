@@ -410,7 +410,7 @@ $drp-transition-dur: 120ms;
     &__field {
       flex: 1;
 
-      .xh-date-input :is(.xh-input-group__input, .xh-text-area) {
+      .xh-date-input :is(.xh-input-group__input, .xh-text-area__input) {
         font-family: var(--xh-date-range-picker-date-font-family);
       }
 
