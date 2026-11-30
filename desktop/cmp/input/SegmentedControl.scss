@@ -407,10 +407,10 @@
 }
 
 // OS contrast themes (forced colors) replace the fill that marks the selected option, so it takes
-// the system highlight.
+// the system highlight. Important, as the selected, intent and hover rules above outweigh it.
 @media (forced-colors: active) {
-  .xh-segmented-control .xh-segmented-control__option.xh-segmented-control__option--selected {
-    background: Highlight;
-    color: HighlightText;
+  .xh-segmented-control__option.xh-segmented-control__option--selected {
+    background: Highlight !important;
+    color: HighlightText !important;
   }
 }

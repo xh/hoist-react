@@ -17,6 +17,8 @@
 // so it shows over a host's plain override, as it does on every input.
 @mixin input-box($focused, $disabled) {
   background: var(--xh-input-bg);
+  // No border, except in forced colors below. Set here, so it comes before that rule.
+  border: none;
   border-radius: var(--xh-input-border-radius);
 
   &:where(:not(#{$focused})) {
