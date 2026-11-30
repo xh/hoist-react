@@ -662,6 +662,13 @@ body {
   --xh-control-indicator-size: 16px;
   --xh-control-indicator-margin-top: -3px;
   --xh-control-label-gap: 8px;
+  // Control sizes, set by the size class on the control's root. See the input sizes below.
+  --xh-control-compact-indicator-size: 16px;
+  --xh-control-compact-indicator-margin-top: -3px;
+  --xh-control-compact-label-gap: 5px;
+  --xh-control-large-indicator-size: 20px;
+  --xh-control-large-indicator-margin-top: -3px;
+  --xh-control-large-label-gap: 10px;
   --xh-checkbox-border-radius: 4px;
   // Fill of a checked checkbox, radio or switch. Hover and press darken it.
   --xh-control-checked-bg: var(--xh-intent-primary);
@@ -821,7 +828,7 @@ body {
   // block, a vbox or a FormField. In a row, such as an hbox or a toolbar, or in a parent that sizes
   // to its content, the input takes its natural width. An explicit `width` or `flex` prop wins.
   --xh-input-width: auto;
-  --xh-input-natural-width: 200px;
+  --xh-input-natural-width: 160px;
   // Width that fills a parent, less the input's margins, for contexts that fill an input in a row,
   // such as a FormField's input slot.
   --xh-input-fill-width: 100%;
@@ -845,6 +852,23 @@ body {
   // Fills of a trigger button drawn as an input, on hover and while pressed or open.
   --xh-input-hover-bg: color-mix(in srgb, var(--xh-input-bg) 94%, var(--xh-text-color-muted));
   --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
+
+  // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
+  // tokens above from these. Standard takes the tokens above, and inherits its font.
+  --xh-input-compact-height: 20px;
+  --xh-input-compact-font-size: var(--xh-font-size-small);
+  --xh-input-compact-padding-x: 8px;
+  --xh-input-compact-icon-inset: 4px;
+  --xh-input-compact-icon-gap: 4px;
+  --xh-input-compact-natural-width: 130px;
+  --xh-input-large-height: 38px;
+  --xh-input-large-font-size: var(--xh-font-size-large);
+  --xh-input-large-padding-x: 10px;
+  --xh-input-large-icon-inset: 10px;
+  --xh-input-large-icon-gap: 8px;
+  --xh-input-large-natural-width: 190px;
+  // A compact toolbar narrows `--xh-icon-gap` for its buttons. A standard input in it takes this.
+  --xh-input-standard-icon-gap: var(--xh-icon-gap);
 
   &:where(.xh-mobile) {
     --xh-input-padding-x: var(--xh-spacing);

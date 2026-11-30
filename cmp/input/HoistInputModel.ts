@@ -15,6 +15,7 @@ import {isEqual, isString} from 'lodash';
 import type {FocusEvent, ForwardedRef, ReactElement} from 'react';
 import {useImperativeHandle} from 'react';
 import './HoistInput.scss';
+import type {InputSize} from './impl/InputSize';
 
 /**
  * A Local Model supporting Input components in Hoist.  This class provides common functionality
@@ -331,12 +332,15 @@ export class HoistInputModel extends HoistModel {
  * @param props - props passed to containing component
  * @param ref - forwardRef passed to containing component
  * @param modelSpec - specify to use particular subclass of HoistInputModel
+ * @param size - the input's resolved size, from `useInputSize()`, for an input that takes `size`.
+ *      The component gets it as its `size` prop, and the root takes its class.
  */
 export function useHoistInputModel(
     component: any,
     props: DefaultHoistProps,
     ref: ForwardedRef<any>,
-    modelSpec?: HoistModelClass<HoistInputModel>
+    modelSpec?: HoistModelClass<HoistInputModel>,
+    size?: InputSize
 ): ReactElement {
     const inputModel = useLocalModel<HoistInputModel>(modelSpec ?? HoistInputModel);
 
@@ -349,10 +353,12 @@ export function useHoistInputModel(
 
     return component({
         ...props,
+        ...(size ? {size: size.size} : null),
         model: inputModel,
         ref: inputModel.domRef,
         className: classNames(
             'xh-input',
+            size?.className,
             severityToDisplay && `xh-input--${severityToDisplay}`,
             displayInvalid && 'xh-input--invalid',
             disabledClass,
