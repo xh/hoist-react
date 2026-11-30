@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import type {CSSProperties, KeyboardEvent, MouseEvent, ReactNode} from 'react';
-import {createElement as h, useLayoutEffect, useRef, useState} from 'react';
+import {useLayoutEffect, useRef, useState} from 'react';
 import './TabList.scss';
 
 const TAB_SELECTOR = '.xh-tab-list__tab';
@@ -83,28 +84,25 @@ export const tabList = hoistCmp.factory<TabListProps>({
             }
         };
 
-        return h(
-            'div',
-            {className: classNames('xh-tab-list', {'xh-tab-list--vertical': vertical})},
-            h(
-                'div',
-                {
-                    ref: listRef,
-                    role: 'tablist',
-                    className: 'xh-tab-list__tabs',
-                    onKeyDown,
-                    onKeyPress
-                },
-                animate
-                    ? h(
-                          'div',
-                          {className: 'xh-tab-list__indicator-wrapper', style: indicatorStyle},
-                          h('div', {className: 'xh-tab-list__indicator'})
-                      )
-                    : null,
-                children
-            )
-        );
+        return div({
+            className: classNames('xh-tab-list', {'xh-tab-list--vertical': vertical}),
+            children: div({
+                ref: listRef,
+                role: 'tablist',
+                className: 'xh-tab-list__tabs',
+                onKeyDown,
+                onKeyPress,
+                children: [
+                    div({
+                        omit: !animate,
+                        className: 'xh-tab-list__indicator-wrapper',
+                        style: indicatorStyle,
+                        children: div({className: 'xh-tab-list__indicator'})
+                    }),
+                    children
+                ]
+            })
+        });
     }
 });
 
@@ -130,23 +128,21 @@ export const tabTitle = hoistCmp.factory<TabTitleProps>({
     observer: false,
 
     render({parentId, id, selected, disabled, style, onSelect, onContextMenu, children}) {
-        return h(
-            'div',
-            {
-                role: 'tab',
-                id: `xh-tab-title_${parentId}_${id}`,
-                'aria-controls': `xh-tab-panel_${parentId}_${id}`,
-                'aria-disabled': !!disabled,
-                'aria-expanded': selected,
-                'aria-selected': selected,
-                'data-tab-id': id,
-                className: 'xh-tab-list__tab',
-                tabIndex: disabled ? undefined : selected ? 0 : -1,
-                style,
-                onClick: disabled ? undefined : () => onSelect(id),
-                onContextMenu
-            },
+        return div({
+            role: 'tab',
+            id: `xh-tab-title_${parentId}_${id}`,
+            'aria-controls': `xh-tab-panel_${parentId}_${id}`,
+            'aria-disabled': !!disabled,
+            'aria-expanded': selected,
+            'aria-selected': selected,
+            // Spread, as an element spec rejects a data attribute in an object literal.
+            ...{'data-tab-id': id},
+            className: 'xh-tab-list__tab',
+            tabIndex: disabled ? undefined : selected ? 0 : -1,
+            style,
+            onClick: disabled ? undefined : () => onSelect(id),
+            onContextMenu,
             children
-        );
+        });
     }
 });

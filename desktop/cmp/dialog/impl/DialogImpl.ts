@@ -4,23 +4,22 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {
-    FloatingFocusManager,
-    FloatingNode,
-    FloatingPortal,
-    FloatingTree,
-    useFloating,
-    useFloatingNodeId,
-    useFloatingParentNodeId
-} from '@floating-ui/react';
+import {useFloating, useFloatingNodeId, useFloatingParentNodeId} from '@floating-ui/react';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
+import {div, h2} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
+import {
+    floatingFocusManager,
+    floatingNode,
+    floatingPortal,
+    floatingTree
+} from '@xh/hoist/kit/floating-ui';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
-import {createElement as h, useId} from 'react';
+import {useId} from 'react';
 import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
@@ -33,7 +32,7 @@ export const dialogImpl = hoistCmp.factory<DialogProps>({
     render(props) {
         const parentId = useFloatingParentNodeId(),
             impl = dialogInner(props);
-        return parentId == null ? h(FloatingTree, null, impl) : impl;
+        return parentId == null ? floatingTree(impl) : impl;
     }
 });
 
@@ -90,67 +89,65 @@ const dialogInner = hoistCmp.factory<DialogProps>({
 
         let content = null;
         if (isOpen) {
-            const header =
-                title != null
-                    ? h(
-                          'div',
-                          {className: 'xh-dialog__header'},
-                          icon ?? null,
-                          h('h2', {id: titleId, className: 'xh-dialog__title'}, title),
-                          isCloseButtonShown
-                              ? button({
-                                    className: 'xh-dialog__close-button',
-                                    icon: Icon.close(),
-                                    'aria-label': 'Close',
-                                    onClick: e => onClose?.(e)
-                                })
-                              : null
-                      )
-                    : null;
-
-            const dialogEl = h(
-                'div',
-                {
-                    ref: refs.setFloating,
-                    role: 'dialog',
-                    'aria-modal': enforceFocus,
-                    'aria-labelledby': title != null ? titleId : undefined,
-                    className: classNames('xh-dialog', className),
-                    style,
-                    tabIndex: -1,
-                    [TEST_ID]: testId
-                },
-                header,
-                children
-            );
-
-            content = h(
-                'div',
-                {
-                    className: 'xh-dialog__overlay',
-                    onKeyDown
-                },
-                h('div', {
-                    className: 'xh-dialog__backdrop',
-                    onMouseDown: onBackdropMouseDown
-                }),
-                h(
-                    'div',
-                    {className: 'xh-dialog__container'},
-                    h(FloatingFocusManager, {
-                        context,
-                        modal: enforceFocus,
-                        initialFocus: autoFocus ? refs.floating : -1,
-                        returnFocus: shouldReturnFocusOnClose,
-                        closeOnFocusOut: false,
-                        children: dialogEl
+            const header = div({
+                omit: title == null,
+                className: 'xh-dialog__header',
+                children: [
+                    icon ?? null,
+                    h2({id: titleId, className: 'xh-dialog__title', children: title}),
+                    button({
+                        omit: !isCloseButtonShown,
+                        className: 'xh-dialog__close-button',
+                        icon: Icon.close(),
+                        'aria-label': 'Close',
+                        onClick: e => onClose?.(e)
                     })
-                )
-            );
+                ]
+            });
+
+            const dialogEl = div({
+                ref: refs.setFloating,
+                role: 'dialog',
+                'aria-modal': enforceFocus,
+                'aria-labelledby': title != null ? titleId : undefined,
+                className: classNames('xh-dialog', className),
+                style,
+                tabIndex: -1,
+                [TEST_ID]: testId,
+                children: [header, children]
+            });
+
+            content = div({
+                className: 'xh-dialog__overlay',
+                onKeyDown,
+                children: [
+                    div({
+                        className: 'xh-dialog__backdrop',
+                        onMouseDown: onBackdropMouseDown
+                    }),
+                    div({
+                        className: 'xh-dialog__container',
+                        children: floatingFocusManager({
+                            context,
+                            modal: enforceFocus,
+                            initialFocus: autoFocus ? refs.floating : -1,
+                            returnFocus: shouldReturnFocusOnClose,
+                            closeOnFocusOut: false,
+                            children: dialogEl
+                        })
+                    })
+                ]
+            });
         }
 
-        // A lazy dialog creates its portal when first opened. Otherwise it keeps an empty one.
-        const portal = isOpen || !lazy ? h(FloatingPortal, {root: portalContainer}, content) : null;
-        return h(FloatingNode, {id: nodeId}, portal);
+        return floatingNode({
+            id: nodeId,
+            // A lazy dialog creates its portal when first opened. Otherwise it keeps an empty one.
+            children: floatingPortal({
+                omit: !isOpen && lazy,
+                root: portalContainer,
+                children: content
+            })
+        });
     }
 });
