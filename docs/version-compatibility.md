@@ -170,6 +170,7 @@ taking its current major alongside a hoist-react upgrade is low-cost and always 
 
 | hoist-react | Min Dev-Utils Required | Recommended Dev-Utils | Notes |
 |---|---|---|---|
+| 92.0 | -- | 17.0 | Blueprint removed. dev-utils 17 drops the Blueprint icon stubs and requires hoist-react 92, so upgrade both together. dev-utils 16 still builds 92, but logs `Could not resolve @blueprintjs/icons`. |
 | 89.0 | -- | 16.1 | App unit tests with `@xh/hoist/test-support` compile through `configureVitest()`, added in dev-utils 16.1. Builds still work with 16.0. |
 | 88.0 | 16.0 | 16.0 | TC39 decorators, build-wide - neither side pairs with the other's syntax, so upgrade both together. |
 | 87.1 | -- | 15.0.1 | Take 15.0.1+, not 15.0.0. dev-utils 15 requires 87.1, enforced with a fail-fast build error. Apps taking v15 must also be TS-only (no `.jsx` files) and will see ESLint v10 rules. |
@@ -189,6 +190,7 @@ minor that changes a pairing. These are hard gates stated in the [hoist-dev-util
 
 | hoist-dev-utils | Min hoist-react | Min Node | Notes |
 |---|---|---|---|
+| 17.0 | 92.0 | -- | Removes the Blueprint icon stubs and the `loadAllBlueprintJsIcons` option. Builds fail fast on an earlier hoist-react, which would otherwise bundle the full Blueprint icon set. |
 | 16.6 | -- | -- | Adds changelog fragments and the `xh-changelog` command - see [Changelog Entry Format](./changelog-format.md#where-entries-go). The app changelog build keeps wrapped bullets and sub-bullets, and adds markdown entries that hoist-react releases after 91.0 render in the release notes dialog. Earlier hoist-react releases show the same notes as plain text. |
 | 16.4.2 | -- | -- | Builds and the dev server fail on `@rspack/core` 2.3.2 and 2.3.3. Apps must pin `'@rspack/core': 2.3.1` with a pnpm override in `client-app/pnpm-workspace.yaml` - see [Rspack minifier bugs](#rspack-minifier-bugs). |
 | 16.4.1 | -- | -- | Superseded by 16.4.2 - do not use. It brings in `@rspack/core` 2.3.3, which leaves Highcharts charts blank in production builds. |

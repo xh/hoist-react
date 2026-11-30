@@ -25,11 +25,12 @@
   --_shadow-active: var(--_shadow);
 }
 
+// Standard button ring and shadow darken with fixed dark alpha, which reads on any surface.
 .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418);
-  --_shadow: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 10%, transparent);
-  --_shadow-hover: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 20%, transparent);
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.1);
+  --_shadow-hover: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
   --_shadow-pressed: var(--_shadow-hover);
   --_shadow-active: var(--xh-button-active-box-shadow);
 }
@@ -37,9 +38,9 @@
 .xh-dark .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent);
-  --_shadow: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 20%, transparent);
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
   --_shadow-hover: var(--_shadow);
-  --_shadow-pressed: var(--_shadow-border), 0 1px 2px color-mix(in oklch, #111418 40%, transparent);
+  --_shadow-pressed: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.4);
 
   &.xh-button--intent-none {
     --_shadow-hover: var(--_shadow-pressed);
@@ -86,7 +87,6 @@
     --_bg: transparent;
     --_bg-pressed: var(--xh-button-bg-darker);
     --_fg: var(--xh-text-color);
-    --_border-color: var(--xh-button-bg);
   }
 }
 
@@ -105,21 +105,24 @@
     --_bg-hover: var(--xh-intent-#{$intent}-darker);
     --_bg-pressed: var(--xh-intent-#{$intent}-darkest);
     --_bg-active: var(--_bg-pressed);
-    --_fg: white;
-    --_fg-active: white;
+    --_fg: var(--xh-white);
+    --_fg-active: var(--xh-white);
     --_border-color: var(--xh-intent-#{$intent});
 
+    // Active takes the lighter tint, so the intent label keeps 4.5:1 on it, and an inset edge to
+    // set it apart from hover.
     &:is(.xh-button--minimal, .xh-button--outlined) {
       --_bg: transparent;
       --_bg-hover: var(--xh-intent-#{$intent}-trans1);
       --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
-      --_fg: var(--xh-intent-#{$intent}-darker);
+      --_bg-active: var(--xh-intent-#{$intent}-trans1);
+      --_fg: var(--xh-intent-#{$intent}-text-color);
       --_fg-active: var(--_fg);
+      --_shadow-active: inset 0 0 0 1px var(--xh-intent-#{$intent}-trans2);
     }
   }
 
   .xh-dark .xh-button--intent-#{$intent}:is(.xh-button--minimal, .xh-button--outlined) {
-    --_fg: var(--xh-intent-#{$intent}-lighter);
     --_border-color: var(--xh-intent-#{$intent}-lighter);
   }
 }
@@ -223,6 +226,13 @@
 
   &__text {
     flex: 0 1 auto;
+  }
+
+  // Draw the theme's focus ring inside the button, so a toolbar or group that clips its overflow
+  // does not cut it off.
+  .xh-app:not(.xh-mobile) &:focus {
+    outline: var(--xh-focus-outline);
+    outline-offset: var(--xh-focus-outline-offset);
   }
 
   // Hoist shows focus outlines only after a Tab key press (see `installFocusStyle()`). Always
@@ -434,29 +444,32 @@
 }
 
 // Mobile groups fill their row, round the outer corners of every button, and space their buttons
-// apart rather than join their edges.
+// apart rather than join their edges. A split button reads as one control, so its halves stay
+// joined. A mobile popover puts an outer element around its target wrapper.
 .xh-mobile .xh-button-group {
   display: flex;
 
   > .xh-button,
-  > .xh-popover__target-wrapper > .xh-button {
+  > .xh-popover > .xh-popover__target-wrapper > .xh-button {
     flex-shrink: 1;
     border-radius: var(--xh-button-border-radius);
   }
 
   &:not(.xh-button-group--vertical) {
     > .xh-button:not(:first-child),
-    > :not(:first-child) > .xh-button {
+    > :not(:first-child) > .xh-button,
+    > :not(:first-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
 
     > .xh-button:not(:last-child),
-    > :not(:last-child) > .xh-button {
+    > :not(:last-child) > .xh-button,
+    > :not(:last-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
 
-      &:not(.xh-button--outlined) {
+      &:not(.xh-button--outlined, .xh-split-button__button) {
         margin-right: 1px;
       }
     }
@@ -464,13 +477,15 @@
 
   &.xh-button-group--vertical {
     > .xh-button:not(:first-child),
-    > :not(:first-child) > .xh-button {
+    > :not(:first-child) > .xh-button,
+    > :not(:first-child) > .xh-popover__target-wrapper > .xh-button {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
 
     > .xh-button:not(:last-child),
-    > :not(:last-child) > .xh-button {
+    > :not(:last-child) > .xh-button,
+    > :not(:last-child) > .xh-popover__target-wrapper > .xh-button {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
 

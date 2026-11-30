@@ -10,9 +10,5 @@
     padding: 0 var(--xh-spacing);
     margin: 0;
     background: transparent;
-
-    &:disabled {
-      opacity: 0.5;
-    }
   }
 }

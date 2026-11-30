@@ -622,3 +622,11 @@
 - Added a short `Callout` entry to `cmp/README.md`.
 - Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
   `docs/doc-registry.json`.
+
+### 2026-11-28
+- Added a concept doc, `docs/theming.md`, for the color system behind the light and dark themes.
+  It covers the neutral ramp, surfaces, intent colors, contrast rules, app recipes and colors
+  outside the system.
+- Moved the intent color section out of `styles/README.md` and fixed its stale examples.
+- Indexed in `docs/README.md` (Quick Reference and Concepts), the roadmap Concepts table (Done),
+  and `docs/doc-registry.json`. The styles registry entry now lists its keywords as an array.

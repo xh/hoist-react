@@ -14,6 +14,9 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
   Step 3. A codemod renames them to Hoist's `xh-*` classes.
 - **Shared buttons moved (required)** - see Step 4. `Button`, `MenuButton` and other buttons used
   on both platforms now import from `@xh/hoist/cmp/button`.
+- **Intent color variables changed (required if your app CSS sets `--xh-intent-*-h/-s/-l*`)** - see
+  Step 5. Set one fill color for each intent.
+- **Material color functions removed (required if your app SCSS calls `mc()`)** - see Step 6.
 
 The most significant impacts are:
 
@@ -75,7 +78,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
-| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true` |
+| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true`. `href` and `target` keep their names |
 | `menu` | `menu` from `@xh/hoist/desktop/cmp/menu` or `menuButton` from `@xh/hoist/cmp/button`, with `MenuItem` configs |
 | `showContextMenu` | `useContextMenu` from `@xh/hoist/desktop/hooks`, or `PanelProps.contextMenu` |
 | `useHotkeys`, `HotkeyConfig` | The same names from `@xh/hoist/desktop/hooks` |
@@ -344,7 +347,56 @@ TypeScript changes:
 - An interface that extends either one along with `HoistInputProps` must omit `onChange` from it,
   as `CheckboxButton` and `ButtonGroupInput` do.
 
-### 5. Check the UI
+### 5. Update Intent Color Overrides
+
+Skip this step if your app CSS sets none of the `--xh-intent-*-h`, `--xh-intent-*-s` or
+`--xh-intent-*-l1` to `-l5` variables.
+
+Hoist removed those variables. Each intent is now one fill color per theme, in
+`--xh-intent-<name>`. Hoist derives the hover, pressed, tint and text shades from that fill, so an
+app re-colors an intent by setting one variable for each theme.
+
+Before:
+
+```scss
+body {
+  --xh-intent-primary-h: 280;
+  --xh-intent-primary-s: 60%;
+  --xh-intent-primary-l3: 35%;
+}
+```
+
+After:
+
+```scss
+body.xh-app {
+  --xh-intent-primary: hsl(280, 60%, 35%);
+
+  &.xh-dark {
+    --xh-intent-primary: hsl(280, 60%, 50%);
+  }
+}
+```
+
+Choose a fill that is dark enough for a white button label. To set a derived shade yourself,
+override it directly, for example `--xh-intent-primary-darker`.
+
+### 6. Replace Material Color Functions
+
+Skip this step if your app SCSS calls none of `mc()`, `mc-muted()` or `mc-trans()` and does not
+import `sass-material-colors`.
+
+Hoist no longer defines these functions or depends on `sass-material-colors`, so a call or an
+import that relied on Hoist fails to compile.
+
+Replace each call with a Hoist theme var, such as `var(--xh-blue)` or `var(--xh-text-color-muted)`.
+Use a fixed color only where no theme var fits. This is the strongly preferred fix: theme vars
+follow the light and dark themes and any re-tint, and Material colors do not.
+
+As a last resort, add `sass-material-colors` to your app's own dependencies and define the functions
+you use. Treat this as a stopgap. Those colors will not match the Hoist themes.
+
+### 7. Check the UI
 
 Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
 with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`,
@@ -388,6 +440,8 @@ After completing all steps:
   without the warning about Blueprint classes or variables (Step 3).
 - [ ] No imports of shared buttons from the platform button or menu packages remain, and no
   mobile `menuButton` passes a menu `title` (Step 4).
+- [ ] App CSS sets no `--xh-intent-*-h`, `-s` or `-l*` variable (Step 5).
+- [ ] App SCSS compiles with no call to `mc()`, `mc-muted()` or `mc-trans()` (Step 6).
 
 ## Reference
 

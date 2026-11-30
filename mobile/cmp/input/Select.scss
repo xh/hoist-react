@@ -25,6 +25,11 @@
       background: var(--xh-input-bg);
       border: none;
       min-height: var(--xh-input-height);
+
+      // Fade the value and indicators as the other inputs fade theirs. The well keeps its color.
+      &--is-disabled > * {
+        opacity: 0.5;
+      }
     }
 
     &__placeholder {

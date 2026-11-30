@@ -27,10 +27,20 @@
 
   &--top {
     border-bottom: var(--xh-border-solid);
+
+    // Active indicator sits on the bottom edge of the tab, adjacent to the content below.
+    .xh-tab--active {
+      box-shadow: inset 0 -3px 0 var(--xh-tab-active-indicator-color);
+    }
   }
 
   &--bottom {
     border-top: var(--xh-border-solid);
+
+    // Flip the indicator to be on top of the tab label
+    .xh-tab--active {
+      box-shadow: inset 0 3px 0 var(--xh-tab-active-indicator-color);
+    }
   }
 
   .xh-tab {
