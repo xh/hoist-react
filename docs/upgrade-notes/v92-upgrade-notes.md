@@ -28,8 +28,9 @@ The most significant impacts are:
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
   or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
   fills it. See Step 7.
-- **Desktop inputs take a `size`, and a compact toolbar or header passes its size to them.** App
-  CSS that styles inputs in a compact toolbar should set the size tokens. See Step 7.
+- **Compact toolbars and headers size their buttons and inputs.** Compact items are 24px, in a
+  28px bar. App CSS that styles buttons or inputs in a compact toolbar should set the size tokens.
+  See Step 7.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -567,7 +568,7 @@ or `flex` prop still wins. Check these cases:
   parent. Give it a `width` to keep it narrower.
 - A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
   natural width, which fits its date format. This works on any input.
-- On desktop, an input in a row drops from 200px to 160px, or to 130px in a compact toolbar or
+- On desktop, an input in a row drops from 200px to 160px, or to 140px in a compact toolbar or
   header. A `TextArea` or `CodeInput` in a row drops from 300px to 160px. Give an input a `width`
   to keep it wider. A `Picker` in a toolbar drops from 160px to its content width, and its menu
   stays at least as wide as the trigger.
@@ -612,16 +613,41 @@ validation and disabled looks for now.
 
 Desktop inputs take a `size` of `compact`, `standard` or `large`. The text inputs, `NumberInput`,
 `TextArea`, the controls, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
-`GroupingChooser` and `GridFindField` take it. An input with no `size` takes the size of a compact
-toolbar or a compact panel header that holds it, and an explicit `size` wins. Popovers and dialogs
-keep their inputs standard. Mobile inputs have one size and ignore `size`. Check these cases:
+`GroupingChooser` and `GridFindField` take it. Popovers and dialogs keep their inputs and buttons
+standard. Mobile inputs have one size and ignore `size`.
 
-- The compact toolbar no longer styles the inputs in it. App CSS that targets
-  `.xh-toolbar--compact .xh-input` or the inputs' inner classes there should set the size tokens,
-  such as `--xh-input-compact-height`, or give the input its own `size`.
-- Inputs in a compact panel header are now compact, 20px tall, to fit the 28px bar. Its buttons
-  are 24px.
+Compact toolbars and compact panel headers now size the buttons and inputs in them, through
+context. A compact item is 24px tall, with the compact font, `--xh-font-size-compact` (0.9 x the
+base font, 11.7px on desktop). A compact toolbar is 28px tall, as a compact panel header is. A
+Button takes the first size it finds: its `ButtonGroup`'s size, its own `size`, the row's size,
+then `Button.defaults.size`. An input takes its own `size`, then the row's size. Check these
+cases:
+
+- The compact toolbar no longer styles the buttons and inputs in it. App CSS that targets
+  `.xh-toolbar--compact .xh-input`, `.xh-toolbar--compact .xh-button` or the inner classes there
+  should set the compact tokens, such as `--xh-button-compact-height` or
+  `--xh-input-compact-height`, or give the component its own `size`.
+- Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
+  icons grow from 10.4px to 11.7px.
+- Buttons and inputs in a compact panel header are compact, 24px tall, and fit the 28px bar.
+- A compact `Button` uses the fixed compact font, not 0.9em of its parent's font.
+- A `Picker`, `IconPicker`, `DateRangePicker` or `GroupingChooser` drawn as a button, with
+  `styleButtonAsInput: false`, is a compact button in a compact row.
 - The desktop login form draws its inputs and button at `size: 'large'`, 38px tall.
+
+Remove sizes that an app set by hand to fit a component to a compact row. This is likely rare.
+Look for `compact: true` on a `Picker`, or `size: 'compact'` on a `Picker`, `IconPicker`,
+`DateRangePicker`, `GroupingChooser` or `Button`, inside `toolbar({compact: true})` or a panel
+with `compactHeader: true`. An explicit size still wins, so one left in place is harmless but
+redundant.
+
+```typescript
+// Before
+toolbar({compact: true, children: [picker({bind: 'region', options, compact: true})]});
+
+// After
+toolbar({compact: true, children: [picker({bind: 'region', options})]});
+```
 
 ```scss
 // Before
@@ -631,7 +657,7 @@ keep their inputs standard. Mobile inputs have one size and ignore `size`. Check
 
 // After
 .my-app {
-  --xh-input-compact-height: 22px;
+  --xh-button-compact-height: 22px;
 }
 ```
 

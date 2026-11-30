@@ -66,17 +66,24 @@ popover, such as a `MenuButton`, takes the active look while its popover is open
 
 ## Sizes
 
-`size` sets a button's height, padding and font size. A `ButtonGroup` or `SplitButton` passes its
-size on to its buttons, in place of their own or the default. In a compact `Toolbar`, a button with
-its own `size` keeps it. Each size reads CSS variables, so an app can tune them:
+`size` sets a button's height, padding and font size. A button takes the first size it finds:
+
+1. The size of a `ButtonGroup` or `SplitButton` that holds it.
+2. Its own `size`.
+3. The size of the row that holds it. A compact `Toolbar` and a compact panel header make their
+   buttons compact.
+4. `Button.defaults.size`, `standard` unless the app sets it.
+
+Each size reads CSS variables, so an app can tune them:
 
 | Size | Variables |
 |---|---|
-| `compact` | `--xh-button-compact-height`, `-padding`, `-minimal-padding`, `-font-size` |
+| `compact` | `--xh-button-compact-height`, `-padding`, `-minimal-padding`, `-font-size`, `-icon-gap` |
 | `standard` | `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`, `--xh-button-font-size` |
 | `large` | `--xh-button-large-height`, `-padding`, `-minimal-padding`, `-font-size` |
 
-A compact `Toolbar` sets the standard variables for the buttons in it, so they fit the bar.
+A compact button is 24px tall, with the compact font, `--xh-font-size-compact` (11.7px on
+desktop). Compact inputs match it. See [Input Size](../input/README.md#input-size).
 
 ## Loading
 

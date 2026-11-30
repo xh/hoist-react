@@ -294,9 +294,9 @@ inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Chec
 `GroupingChooser` and `GridFindField`.
 
 An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
-header items of a `Panel` with `compactHeader` make their inputs compact. An explicit `size` wins
-over the row. Popover and dialog content keep their own size, so a dialog opened from a compact
-toolbar shows standard inputs.
+header of a `Panel` with `compactHeader` make their inputs and buttons compact. An explicit `size`
+wins over the row. Popover and dialog content keep their own size, so a dialog opened from a
+compact toolbar shows standard inputs.
 
 The size is a class on the input's root, such as `xh-input--compact`. It sets the input tokens and
 the font from the size tokens below. A standard input has no class and takes its parent's font.
@@ -305,17 +305,19 @@ trigger inputs.
 
 | Token | Compact | Standard | Large |
 |-------|---------|----------|-------|
-| `--xh-input-height` | 20px | 30px | 38px |
-| Font size | `--xh-font-size-small` | Inherited | `--xh-font-size-large` |
+| `--xh-input-height` | 24px | 30px | 38px |
+| Font size | `--xh-font-size-compact`, 11.7px | Inherited | `--xh-font-size-large` |
 | `--xh-input-padding-x` | 8px | 8px | 10px |
 | `--xh-input-icon-inset` | 4px | 8px | 10px |
 | `--xh-icon-gap` | 4px | 6px | 8px |
-| `--xh-input-natural-width` | 130px | 160px | 190px |
+| `--xh-input-natural-width` | 140px | 160px | 190px |
 | `--xh-control-label-gap` | 5px | 8px | 10px |
 | `--xh-control-indicator-size` | 16px | 16px | 20px |
 
-Change a size with its `--xh-input-compact-*`, `--xh-input-large-*`, `--xh-control-compact-*` or
-`--xh-control-large-*` token. Mobile inputs have one size and ignore `size`.
+A compact input takes its height and icon gap from the compact button tokens, so compact buttons
+and inputs match. Change a size with its `--xh-input-compact-*`, `--xh-input-large-*`,
+`--xh-control-compact-*` or `--xh-control-large-*` token. Mobile inputs have one size and ignore
+`size`.
 
 ```typescript
 toolbar({compact: true, children: [select({bind: 'region', options})]}); // compact

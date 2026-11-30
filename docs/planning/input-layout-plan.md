@@ -97,18 +97,23 @@ It also fixes these Hosts findings:
   on the root. The class sets the input and control tokens from `--xh-input-{size}-*` and
   `--xh-control-{size}-*`, and the font. Standard has no class, except an explicit standard input
   in a compact row. Mobile inputs ignore `size`.
-- **Row context.** A compact toolbar and a compact header's items provide `'compact'` through
-  `InputSizeContext`. Popover and dialog content reset it. An input that wraps another passes its
-  resolved size on, as DateInput, SearchInput and GridFindField do.
-- **Triggers** size from the input tokens, and their font follows the parent. They pass `size` to
-  their Button only when drawn as a button. Their size types widen to `ComponentSize`.
+- **Row context.** A compact toolbar and a compact header provide `'compact'` through
+  `ComponentSizeContext`, in `core/impl`. Popover and dialog content reset it. An input that wraps
+  another passes its resolved size on, as DateInput, SearchInput and GridFindField do.
+- **Buttons read the row too.** A Button takes its group's size, else its own, else the row's,
+  else `Button.defaults.size`. SegmentedControl is compact in a compact row.
+- **One compact spec.** Compact buttons and inputs are 24px, with the compact button padding, a
+  4px icon gap and one fixed compact font, 0.9 x the base font (11.7px). Compact toolbars are
+  28px, as compact headers are.
+- **Triggers** size from the input tokens, and their font follows the parent. They pass their
+  resolved size to their Button. Their size types widen to `ComponentSize`.
 - **Select** fits the input height at every size, through one shared rule.
 - **Grid editors:** the editing cell sets the input tokens from the grid mode's cell padding,
   font and height. This replaces the per-mode rules in `Editors.scss`.
-- **Compact header buttons** take the compact button height, 24px, to fit the 28px bar.
-- **Natural width:** 160px standard, 130px compact and 190px large on desktop. Mobile keeps 200px.
-- **Removed:** the compact toolbar's input rules, the compact trigger and step-button rules, the
-  grid editor mode blocks and LoginPanel's 36px overrides. LoginPanel takes `size: 'large'`.
+- **Natural width:** 160px standard, 140px compact and 190px large on desktop. Mobile keeps 200px.
+- **Removed:** the compact toolbar's input and button rules, the compact header's button height,
+  the compact trigger, step-button and banner button rules, the grid editor mode blocks and
+  LoginPanel's 36px overrides. LoginPanel takes `size: 'large'`.
 - **Fixed:** the compact header inputs that stuck out of the bar, triggers that kept 13px in
   another font, and Escape with the grid date editor's calendar open, which also cancelled the
   edit.
@@ -189,6 +194,4 @@ It also fixes these Hosts findings:
   buttons 5px plus a 1px border, compact buttons 8px or 4px, large buttons 16px or 10px, and
   compact toolbar buttons 5px.
 - Compact inputs inset icons 4px but text 8px.
-- Two compact heights: `Button` `size: 'compact'` is 24px, while compact toolbar items and
-  compact triggers are 20px.
 - Mobile inputs at 36px fall short of the 44px touch target in Apple's and Material's guidance.
