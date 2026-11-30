@@ -161,15 +161,13 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
                             children: Icon.grip({prefix: 'fal'}),
                             ...dndProps.dragHandleProps
                         }),
-                        div({
+                        select({
                             className: 'xh-grouping-chooser__row__select',
-                            children: select({
-                                options,
-                                value: dimension,
-                                flex: 1,
-                                hideDropdownIndicator: true,
-                                onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
-                            })
+                            options,
+                            value: dimension,
+                            flex: 1,
+                            hideDropdownIndicator: true,
+                            onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
                         }),
                         button({
                             icon: Icon.delete(),
