@@ -4,8 +4,8 @@
   the native input inside it. Move app CSS that sets the border, background, box-shadow, radius
   or height of `.xh-input-group__input` to `.xh-input-group`. Set a box height with
   `--xh-input-height`.
-* The `style` prop of desktop `TextInput` and `NumberInput` styles the native input, which is
-  now transparent inside the box. Their layout props, such as `height` and `margin`, size the box.
+* The layout props of desktop `TextInput` and `NumberInput`, such as `height` and `margin`, size
+  the box.
 
 ### 🐞 Bug Fixes
 

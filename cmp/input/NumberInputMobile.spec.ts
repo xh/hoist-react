@@ -33,6 +33,12 @@ describe('NumberInput (mobile)', () => {
     });
 
     // Shorthand units expand exactly, even with unrestricted precision.
+    it('applies style to its root, as before, not to the native input', () => {
+        const {input} = renderInput(5, {style: {marginTop: 4}});
+        expect(input.closest<HTMLElement>('.xh-numeric-input').style.marginTop).toBe('4px');
+        expect(input.style.marginTop).toBe('');
+    });
+
     it('expands shorthand units without float artifacts', () => {
         const {input, model} = renderInput(null, {enableShorthandUnits: true, precision: null});
         fireEvent.focus(input);

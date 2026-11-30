@@ -457,7 +457,10 @@ may no longer need it.
 
 Desktop `TextInput` and `NumberInput` draw their box on `.xh-input-group`, the element that holds
 the native input and any icons or buttons at its edges. The native input inside is transparent.
-Move app CSS that styles the box from the input to the group:
+Their `style` prop now applies to the component's root, as on mobile and in other Hoist components,
+not to the native input. Use `textAlign` to align the text, and app CSS on
+`.xh-input-group__input` for other text styles. Move app CSS that styles the box from the input to
+the group:
 
 ```scss
 // Before
@@ -499,8 +502,6 @@ Other mobile text input changes:
   `__right-element` edges instead.
 - `SearchInput` reports and commits `null` for a cleared or whitespace-only entry, not `''`. Check
   handlers that call string methods on its value.
-- The `style` prop styles the native input, as on desktop, not the whole component. Use layout
-  props or a class name for the box.
 - `NumberInput` and `SearchInput` fill their parent's width by default, as `TextInput` does. Set
   `width` to size one to its content.
 - `NumberInput` blocks keys that cannot appear in a number, `SearchInput` shows a clear button by

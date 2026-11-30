@@ -34,6 +34,15 @@ describe('NumberInput (desktop)', () => {
         expect(input.parentElement.style.height).toBe('40px');
     });
 
+    it('applies style to its root, under an explicit width', () => {
+        const {input} = renderBound(null, {style: {marginTop: 4, width: 300}}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.marginTop).toBe('4px');
+        expect(root.style.width).toBe('300px');
+        expect(input.style.marginTop).toBe('');
+        expect(input.style.textAlign).toBe('right');
+    });
+
     it('commits typed digits on Enter', () => {
         const {input, model} = renderBound(null, {});
         fireEvent.focus(input);

@@ -32,6 +32,12 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('');
     });
 
+    it('applies style to its root, as before, not to the native input', () => {
+        const {input} = renderInput('a', {style: {marginTop: 4}});
+        expect(input.closest<HTMLElement>('.xh-text-input').style.marginTop).toBe('4px');
+        expect(input.style.marginTop).toBe('');
+    });
+
     it('passes autoCapitalize to the input', () => {
         const {input} = renderInput('a', {autoCapitalize: 'none'});
         expect(input.getAttribute('autocapitalize')).toBe('none');
