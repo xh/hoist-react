@@ -31,3 +31,29 @@
     }
   }
 }
+
+// Mobile inputs take the 16px input font, so iOS does not zoom in on focus. Their native fields
+// draw no edge of their own.
+:where(.xh-mobile) .xh-input {
+  input,
+  textarea {
+    font-family: var(--xh-font-family);
+    font-size: var(--xh-input-font-size);
+    font-weight: 400;
+    color: var(--xh-text-color);
+    border: none !important;
+    outline: none !important;
+    text-align: inherit;
+
+    &::placeholder {
+      color: var(--xh-input-placeholder-text-color);
+      opacity: 1;
+    }
+  }
+
+  &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box):not(
+      .xh-radio-input
+    ) {
+    font-size: var(--xh-input-font-size);
+  }
+}
