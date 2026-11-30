@@ -395,8 +395,7 @@ function caretIcon() {
         className: 'xh-menu-item__submenu-icon',
         'aria-hidden': true,
         children: svg({
-            // Spread, as an element spec rejects a data attribute in an object literal.
-            ...{'data-icon': 'caret-right'},
+            'data-icon': 'caret-right',
             width: 16,
             height: 16,
             viewBox: '0 0 16 16',

@@ -135,8 +135,7 @@ export const tabTitle = hoistCmp.factory<TabTitleProps>({
             'aria-disabled': !!disabled,
             'aria-expanded': selected,
             'aria-selected': selected,
-            // Spread, as an element spec rejects a data attribute in an object literal.
-            ...{'data-tab-id': id},
+            'data-tab-id': id,
             className: 'xh-tab-list__tab',
             tabIndex: disabled ? undefined : selected ? 0 : -1,
             style,
