@@ -491,9 +491,20 @@ root element:
 }
 ```
 
-`TextInput`, `NumberInput`, `TextArea` and `SearchInput` are now shared by both platforms, and
-imports from either platform package still work. On mobile, `SearchInput` shows a clear button by
-default, and `TextArea` commits on Enter.
+Other mobile text input changes:
+
+- The inner element classes are gone: `xh-text-input__input`, `__left-icon` and `__clear-button`,
+  `xh-number-input__input`, `xh-search-input__input` and `__icon`, and DateInput's
+  `__clear-button`. Style `.xh-input-group__input` and the `.xh-input-group__left-element` and
+  `__right-element` edges instead.
+- `SearchInput` reports and commits `null` for a cleared or whitespace-only entry, not `''`. Check
+  handlers that call string methods on its value.
+- The `style` prop styles the native input, as on desktop, not the whole component. Use layout
+  props or a class name for the box.
+- `NumberInput` and `SearchInput` fill their parent's width by default, as `TextInput` does. Set
+  `width` to size one to its content.
+- `NumberInput` blocks keys that cannot appear in a number, `SearchInput` shows a clear button by
+  default, and `TextArea` commits on Enter.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
