@@ -7,19 +7,17 @@
 
 @use '../../../cmp/input/impl/InputRoot';
 
-// In a row, the input takes its row width, which fits its date format.
-#{InputRoot.$row-contexts} {
-  .xh-date-input__wrapper {
-    width: var(--_row-width);
-  }
-}
-
 // The wrapper is the root. It takes the box height, and the popover target, the click target and
 // the text input fill it.
 .xh-date-input__wrapper {
   @include InputRoot.input-root;
 
   height: var(--xh-input-height);
+
+  // In a row, the input takes its natural width, which fits its date format.
+  @include InputRoot.in-row {
+    width: var(--xh-input-natural-width);
+  }
 
   > .xh-popover__target-wrapper,
   .xh-date-input__click-target {

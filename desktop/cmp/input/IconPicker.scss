@@ -7,19 +7,19 @@
 
 @use '../../../cmp/input/impl/InputRoot';
 
-// In a row, or without a name, the picker sizes to its content, as a button does.
-#{InputRoot.$row-contexts} {
-  .xh-icon-picker {
-    width: auto;
-  }
-}
-
-.xh-icon-picker.xh-icon-picker--icon-only {
-  width: auto;
-}
-
 .xh-icon-picker {
   @include InputRoot.input-root;
+
+  // In a row, or without a name, the picker sizes to its content, as a button does.
+  @include InputRoot.in-row {
+    width: auto;
+    contain: none;
+  }
+
+  &.xh-icon-picker--icon-only {
+    width: auto;
+    contain: none;
+  }
 
   // The popover target and the trigger fill the root.
   > .xh-popover__target-wrapper {

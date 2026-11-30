@@ -110,10 +110,10 @@ describe('DateInput', () => {
             expect(root.querySelector<HTMLElement>('.xh-text-input').style.minWidth).toBe('');
         });
 
-        it('fills by default, and sets a row width that fits its format', () => {
+        it('fills by default, and sets a natural width that fits its format', () => {
             const root = renderRoot({timePrecision: 'minute'});
             expect(root.style.width).toBe('');
-            expect(root.style.getPropertyValue('--_row-width')).toBe('180px');
+            expect(root.style.getPropertyValue('--xh-input-natural-width')).toBe('180px');
         });
     });
 

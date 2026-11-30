@@ -22,10 +22,10 @@ import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {Property} from 'csstype';
-import {castArray, clone, isEmpty, isUndefined, omitBy, trim} from 'lodash';
+import {castArray, clone, isEmpty, trim} from 'lodash';
 import moment from 'moment';
 import type {CSSProperties, ReactElement, ReactNode} from 'react';
 import {createRef} from 'react';
@@ -413,12 +413,12 @@ class DateInputModel extends HoistInputModel {
 }
 
 /**
- * Width in a toolbar or panel header, to fit the default format for the precision and the picker
- * icon, plus any clear button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`,
+ * Natural width, to fit the default format for the precision and the picker icon, plus any clear
+ * button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`,
  * so the width follows the input's font size and spacing. Rounded up to a multiple of 10px, to
  * match other inputs.
  */
-function rowWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
+function naturalWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
     const base = timePrecision === 'second' ? 200 : timePrecision === 'minute' ? 180 : 140,
         icons = (props.enableClear ? 1 : 0) + (props.leftIcon ? 1 : 0);
     return icons
@@ -434,13 +434,13 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
             isOpen = enablePicker && model.popoverOpen && !disabled;
 
         // The wrapper is the root. It takes the layout props and `style`, and the text input fills
-        // it. It fills its parent by default, and takes its row width in a toolbar or panel header.
+        // it. Its natural width fits its date format. It takes that width in a toolbar or panel
+        // header, or in a parent that sizes to its content, and fills its parent otherwise.
         return div({
             className: 'xh-date-input__wrapper',
             style: {
-                '--_row-width': rowWidth(model.timePrecision, props),
-                ...props.style,
-                ...omitBy(getLayoutProps(props), isUndefined)
+                '--xh-input-natural-width': naturalWidth(model.timePrecision, props),
+                ...getLayoutStyle(props)
             } as CSSProperties,
             children: popover({
                 targetTagName: 'div',

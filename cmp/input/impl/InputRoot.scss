@@ -9,13 +9,32 @@
 // it. Its width comes from `--xh-input-width`, so a context or an app theme can set it. An explicit
 // `width` or `flex` prop is set inline on the root and wins.
 
-// Contexts that lay inputs out in a row. They set a finite input width, so an input does not take
-// the whole row.
-$row-contexts: '.xh-toolbar, .xh-panel-header';
+// Contexts that lay inputs out in a row: toolbars, including their overflow menu, and panel
+// headers. They set a finite input width, so an input does not take the whole row.
+$row-contexts: '.xh-toolbar, .xh-toolbar-overflow-popover, .xh-panel-header';
 
+// Rules for an input in a row context. A FormField's input slot is not a row, so an input there
+// fills the field.
+@mixin in-row {
+  $self: &;
+
+  @at-root #{$row-contexts} {
+    #{$self}:not(.xh-form-field__inner *) {
+      @content;
+    }
+  }
+}
+
+// Containment gives the root a natural width, `--xh-input-natural-width`, in place of its content's
+// width. A parent that sizes to its content then sizes the input as it would a native input, and
+// a Select or Picker does not shrink to its value. A definite parent or a set width still wins,
+// and the root can shrink in a narrow row.
 @mixin input-root {
   display: flex;
   width: var(--xh-input-width);
+  min-width: 0;
+  contain: inline-size;
+  contain-intrinsic-inline-size: var(--xh-input-natural-width);
 }
 
 // A root that holds an InputGroup. The root takes the box height, and the box fills the root, so a
