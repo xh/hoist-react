@@ -11,7 +11,8 @@
   margin: 0;
   padding: 0;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  // Shadow: dark alpha reads on any surface.
+  box-shadow: 0 1px 3px rgb(17 20 24 / 0.25);
   font-size: 12px;
   line-height: 1;
 
@@ -167,7 +168,7 @@
     &:hover {
       background-color: var(--xh-panel-splitter-accent-color);
       border-color: var(--xh-panel-splitter-accent-color);
-      color: white;
+      color: var(--xh-white);
     }
   }
 
@@ -200,7 +201,7 @@
   pointer-events: none;
   border: 1px solid var(--xh-panel-splitter-snap-color);
   background-color: var(--xh-panel-splitter-snap-color);
-  color: white;
+  color: var(--xh-white);
   animation: xh-panel-splitter-snap-badge-in 120ms ease-out;
 }
 

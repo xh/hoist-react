@@ -16,7 +16,7 @@ import {
     reactCreatableSelect,
     reactSelect
 } from '@xh/hoist/kit/react-select';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import '@xh/hoist/mobile/register';
 import {action, bindable, observable, bindableRef} from '@xh/hoist/mobx';

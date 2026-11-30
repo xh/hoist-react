@@ -1,0 +1,244 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Desktop popover and tooltip styles. Mobile popovers take theirs from cmp/popover/Popover.scss.
+
+//-----------------------------------------------
+// Base popover and tooltip styles
+//-----------------------------------------------
+.xh-popover__content-overlay {
+  inset: 0;
+  position: fixed;
+  opacity: 1;
+}
+.xh-popover__content-overlay {
+  overflow: auto;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  z-index: 20;
+}
+.xh-popover__content-overlay:focus {
+  outline: none;
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-popover__content-wrapper .xh-popover__arrow-fill {
+    fill: buttonborder;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-popover__content-wrapper {
+    border: 1px solid buttonborder;
+  }
+}
+.xh-popover__content-wrapper {
+  transform: scale(1);
+}
+.xh-popover__content-wrapper {
+  border-radius: 4px;
+  display: inline-block;
+  z-index: 20;
+}
+.xh-popover__content-wrapper .xh-popover__content {
+  border-radius: 4px;
+  position: relative;
+}
+.xh-popover__content-wrapper.xh-popover__content-wrapper--minimal {
+  margin: 0 !important;
+}
+.xh-popover__content-wrapper.xh-popover__content-wrapper--minimal.xh-popover__content-wrapper {
+  transform: scale(1);
+}
+.xh-popover__content-wrapper.xh-popover__content-wrapper--match-target-width {
+  width: 100%;
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-dark .xh-popover__content-wrapper .xh-popover__arrow-fill {
+    fill: buttonborder;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-dark .xh-popover__content-wrapper {
+    border: 1px solid buttonborder;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-popover__content-wrapper {
+    border: 1px solid buttonborder;
+    box-shadow: none;
+  }
+}
+.xh-popover__floating {
+  opacity: 1;
+}
+.xh-popover__floating {
+  display: flex;
+  z-index: 20;
+}
+.xh-popover__floating:focus {
+  outline: none;
+}
+span.xh-popover__target-wrapper {
+  display: inline-block;
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-tooltip .xh-popover__arrow-fill {
+    fill: buttonborder;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-tooltip {
+    border: 1px solid buttonborder;
+  }
+}
+.xh-tooltip {
+  transform: scale(1);
+}
+.xh-tooltip a code {
+  color: inherit;
+}
+.xh-tooltip .xh-popover__content {
+  padding: 8px 12px;
+}
+.xh-tooltip.xh-tooltip--compact .xh-popover__content {
+  line-height: 1rem;
+  padding: 4px 8px;
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-dark .xh-tooltip .xh-popover__arrow-fill {
+    fill: buttonborder;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-dark .xh-tooltip {
+    border: 1px solid buttonborder;
+  }
+}
+.xh-dark .xh-tooltip a code {
+  color: inherit;
+}
+@each $intent in primary, success, warning, danger {
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .xh-tooltip.xh-tooltip--intent-#{$intent} .xh-popover__arrow-fill {
+      fill: buttonborder;
+    }
+  }
+}
+
+//-----------------------------------------------
+// Hoist popover and tooltip styles
+//-----------------------------------------------
+// Popovers read the `--xh-popover-*` variables. The popover border is an outset box-shadow ring
+// rather than a CSS border, so it takes no layout space and the arrow can overlap it. The drop
+// shadow is a separate layer. Overrides of these rules, such as the submenu rules in Menu.scss,
+// repeat the `.xh-dark` selector to match its specificity.
+.xh-popover__content-wrapper,
+.xh-dark .xh-popover__content-wrapper {
+  border-radius: var(--xh-popover-border-radius);
+  box-shadow:
+    0 0 0 var(--xh-popover-border-width) var(--xh-popover-border-color),
+    var(--xh-popover-box-shadow);
+
+  // Clip content to the rounded corners, so a title bar or other square-cornered child does not
+  // cover the inner curve of the border ring.
+  .xh-popover__content {
+    background: var(--xh-popover-bg);
+    border-radius: var(--xh-popover-border-radius);
+    overflow: hidden;
+  }
+
+  // The arrow fill defaults to the border color. The arrow often meets a title bar or other content
+  // that does not match the popover background. The border path is a filled shape about 1px wide,
+  // so a stroke widens it to match a thicker border.
+  .xh-popover__arrow::before {
+    box-shadow: none;
+  }
+
+  .xh-popover__arrow-border {
+    fill: var(--xh-popover-border-color);
+    fill-opacity: 1;
+    stroke: var(--xh-popover-border-color);
+    stroke-width: calc(var(--xh-popover-border-width) * 2 - 2px);
+  }
+
+  .xh-popover__arrow-fill {
+    fill: var(--xh-popover-arrow-color);
+  }
+}
+
+// The popover rules above also match tooltips. Style tooltips from the `--xh-tooltip-*` vars instead.
+// The doubled `.xh-tooltip.xh-popover__content-wrapper` selector outranks the popover rules in light
+// theme and ties them in dark, where it wins by coming later. Keep this block below them.
+.xh-tooltip.xh-popover__content-wrapper {
+  color: var(--xh-tooltip-text-color);
+  border-radius: var(--xh-tooltip-border-radius);
+  box-shadow: 0 0 0 1px var(--xh-tooltip-border-color);
+  // A filter rather than a box-shadow layer, so the shadow follows the arrow and an app can set
+  // `--xh-tooltip-shadow: none` without losing the border ring above.
+  filter: var(--xh-tooltip-shadow);
+
+  .xh-popover__content {
+    color: var(--xh-tooltip-text-color);
+    background: var(--xh-tooltip-bg);
+    border-radius: var(--xh-tooltip-border-radius);
+    font-size: var(--xh-tooltip-font-size);
+    max-width: var(--xh-tooltip-max-width);
+    overflow-wrap: break-word;
+  }
+
+  // Arrow border and fill match the tooltip border and background.
+  .xh-popover__arrow::before {
+    box-shadow: none;
+  }
+
+  .xh-popover__arrow-border {
+    fill: var(--xh-tooltip-border-color);
+    fill-opacity: 1;
+    stroke: none;
+  }
+
+  .xh-popover__arrow-fill {
+    fill: var(--xh-tooltip-bg);
+  }
+
+  a,
+  a:hover {
+    color: var(--xh-intent-primary-text-color);
+  }
+
+  @each $intent in primary, success, warning, danger {
+    &.xh-tooltip--intent-#{$intent} {
+      box-shadow: 0 0 0 1px var(--xh-intent-#{$intent});
+
+      .xh-popover__content {
+        color: var(--xh-white);
+        background: var(--xh-intent-#{$intent});
+      }
+
+      .xh-popover__arrow-border,
+      .xh-popover__arrow-fill {
+        fill: var(--xh-intent-#{$intent});
+      }
+
+      // A link on an intent fill is white alpha, and turns white on hover, as in an intent toast.
+      a {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      a:hover {
+        color: var(--xh-white);
+      }
+    }
+  }
+}
+
+// Padding set at the base styles' specificity, so that `xh-tooltip--compact` tooltips keep their
+// tighter padding.
+.xh-tooltip .xh-popover__content {
+  padding: var(--xh-tooltip-padding);
+}

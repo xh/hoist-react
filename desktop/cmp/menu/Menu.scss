@@ -1,0 +1,455 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+//-----------------------------------------------
+// Base menu styles
+//-----------------------------------------------
+.xh-menu-list {
+  border-radius: 4px;
+  list-style: none;
+  margin: 0;
+  min-width: 180px;
+  padding: 4px;
+  text-align: left;
+}
+
+.xh-menu-divider {
+  border-top: 1px solid var(--xh-border-color);
+  display: block;
+  margin: 4px -4px;
+}
+
+.xh-menu-item {
+  display: flex;
+  flex-direction: row;
+}
+
+.xh-menu-item > * {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.xh-menu-item > .xh-menu-item__text {
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+
+.xh-menu-item::before,
+.xh-menu-item > * {
+  margin-right: 8px;
+}
+
+.xh-menu-item:empty::before,
+.xh-menu-item > :last-child {
+  margin-right: 0;
+}
+
+.xh-menu-item {
+  align-items: flex-start;
+  border-radius: 4px;
+  color: inherit;
+  line-height: 22px;
+  padding: 4px 8px;
+  text-decoration: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.xh-menu-item > .xh-menu-item__text {
+  // Deprecated, but no current keyword behaves the same.
+  // stylelint-disable-next-line declaration-property-value-keyword-no-deprecated
+  word-break: break-word;
+}
+
+.xh-menu-item .xh-menu-item__icon {
+  display: flex;
+  flex-direction: column;
+  height: 22px;
+  justify-content: center;
+}
+
+// Secondary text, such as a shortcut hint, at the right of an item.
+.xh-menu-item .xh-menu-item__label {
+  color: var(--xh-text-color-muted);
+}
+
+.xh-menu-item::before,
+.xh-menu-item .xh-menu-item__submenu-icon {
+  margin-top: 3px;
+}
+
+.xh-menu-item:hover {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.xh-menu-item:active .xh-menu-item__label {
+  color: var(--xh-menu-item-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--active {
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active::before,
+.xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
+  color: var(--xh-intent-primary-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
+}
+
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-menu-item.xh-menu-item--active {
+    background-color: highlight;
+  }
+}
+
+.xh-menu-item.xh-menu-item--disabled {
+  background-color: inherit !important;
+  color: var(--xh-base-text-color-disabled) !important;
+  cursor: not-allowed !important;
+  outline: none !important;
+}
+
+.xh-menu-item.xh-menu-item--disabled::before,
+.xh-menu-item.xh-menu-item--disabled .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--disabled .xh-menu-item__submenu-icon {
+  color: var(--xh-base-text-color-disabled) !important;
+}
+
+.xh-menu-item.xh-menu-item--disabled .xh-menu-item__label {
+  color: var(--xh-base-text-color-disabled) !important;
+}
+
+.xh-menu-item.xh-menu-item--intent-primary::before,
+.xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__submenu-icon,
+.xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--intent-success::before,
+.xh-menu-item.xh-menu-item--intent-success .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--intent-success .xh-menu-item__submenu-icon,
+.xh-menu-item.xh-menu-item--intent-success .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--intent-warning::before,
+.xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__submenu-icon,
+.xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-menu-item.xh-menu-item--intent-danger::before,
+.xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__icon,
+.xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__submenu-icon,
+.xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__label {
+  color: inherit;
+}
+
+button.xh-menu-item {
+  background: none;
+  border: none;
+  text-align: left;
+  width: 100%;
+}
+
+.xh-menu-header {
+  border-top: 1px solid var(--xh-border-color);
+  margin: 4px -4px;
+}
+
+.xh-menu-header {
+  padding-left: 4px;
+}
+
+.xh-menu-header:first-of-type {
+  border-top: none;
+}
+
+.xh-menu-header > h6 {
+  font-weight: 600;
+}
+
+.xh-menu-header > h6 {
+  line-height: 17px;
+  margin: 0;
+  padding: 8px 8px 0 8px;
+}
+
+.xh-menu-header:first-of-type > h6 {
+  padding-top: 0;
+}
+
+.xh-dark .xh-menu-item {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item:hover {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item:active .xh-menu-item__label {
+  color: var(--xh-menu-item-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active {
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active::before,
+.xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
+.xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
+  color: var(--xh-intent-primary-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success .xh-menu-item__icon,
+.xh-dark
+  .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success
+  .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning .xh-menu-item__icon,
+.xh-dark
+  .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning
+  .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
+.xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger .xh-menu-item__icon,
+.xh-dark
+  .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger
+  .xh-menu-item__submenu-icon {
+  color: inherit;
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .xh-dark .xh-menu-item.xh-menu-item--active {
+    background-color: highlight;
+  }
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--intent-primary::before,
+.xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__submenu-icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--intent-success::before,
+.xh-dark .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__submenu-icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--intent-warning::before,
+.xh-dark .xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__submenu-icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__label {
+  color: inherit;
+}
+
+.xh-dark .xh-menu-item.xh-menu-item--intent-danger::before,
+.xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__submenu-icon,
+.xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__label {
+  color: inherit;
+}
+
+// Hold a menu item's text to one line, truncated with an ellipsis.
+.xh-menu-item__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+//-----------------------------------------------
+// Hoist menu styles
+//-----------------------------------------------
+// Draw a submenu's ring and shadow on its content, leaving side padding on the popover itself as a
+// mouse zone.
+.xh-menu__submenu.xh-popover__content-wrapper,
+.xh-dark .xh-menu__submenu.xh-popover__content-wrapper {
+  box-shadow: none;
+
+  > .xh-popover__content {
+    box-shadow:
+      0 0 0 var(--xh-popover-border-width) var(--xh-popover-border-color),
+      var(--xh-popover-box-shadow);
+  }
+}
+
+.xh-dark .xh-menu-list,
+.xh-menu-list {
+  background-color: var(--xh-menu-bg);
+  border: var(--xh-menu-border);
+  color: var(--xh-menu-item-text-color);
+
+  // Constrain menu height to the viewport, for menus with more items than will fit vertically.
+  // Note that this is not perfect - menus are shown relative to their target, and if a menu is
+  // in the middle of the page and forced to render above/below the target, it can still clip.
+  // The 100px offset is designed to account for menus shown from app/tab-level top/bottom toolbars.
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+
+  .xh-menu-item {
+    // Default alignment of flex-start leaves Hoist icons shifted up - could target
+    // more specifically if this is a problem in any other contexts.
+    align-items: center;
+    color: var(--xh-menu-item-text-color);
+    font-weight: var(--xh-menu-item-font-weight);
+    padding: 5px 10px;
+
+    .xh-menu-item__icon {
+      color: inherit;
+    }
+
+    // The submenu caret follows the item text color, as the item icons do, in either theme.
+    .xh-menu-item__submenu-icon {
+      color: inherit;
+
+      svg {
+        display: block;
+        fill: currentColor;
+      }
+    }
+
+    // Highlight the focused item, as keyboard focus shows no outline after mouse use. A parent
+    // item stays highlighted while its submenu is open.
+    &:hover,
+    &:focus,
+    &[aria-expanded='true'] {
+      background-color: var(--xh-menu-item-highlight-bg);
+      border-radius: 0;
+    }
+
+    &.xh-menu-item--intent-primary {
+      color: var(--xh-intent-primary-text-color);
+    }
+
+    &.xh-menu-item--intent-success {
+      color: var(--xh-intent-success-text-color);
+    }
+
+    &.xh-menu-item--intent-warning {
+      color: var(--xh-intent-warning-text-color);
+    }
+
+    &.xh-menu-item--intent-danger {
+      color: var(--xh-intent-danger-text-color);
+    }
+  }
+
+  // Section headings - see MenuHeading, rendered here as a titled menu divider. Label is
+  // aligned with the item text rather than the item icons, matching the grid context menu.
+  .xh-menu-header {
+    // The base styles put the rule above the header - Hoist moves it below, tying the label to the
+    // items it introduces and sparing a leading header a stray rule at the top of the menu.
+    border-top: none;
+    border-bottom: var(--xh-menu-heading-border);
+    background-color: var(--xh-menu-heading-bg);
+    // Negative side margins cancel the menu's own 4px padding, so the rule runs edge to edge.
+    margin: 0 -4px;
+    padding: 0;
+
+    > h6 {
+      color: var(--xh-menu-heading-text-color);
+      font-size: var(--xh-menu-heading-font-size);
+      font-weight: var(--xh-menu-heading-font-weight);
+      letter-spacing: var(--xh-menu-heading-letter-spacing);
+      line-height: normal;
+      margin: 0;
+      text-transform: var(--xh-menu-heading-text-transform);
+      // Left inset lines the label up with the item icons, not the item text.
+      padding: var(--xh-menu-heading-padding-top) 10px var(--xh-menu-heading-padding-bottom) 14px;
+    }
+
+    // A heading that leads the menu needs no space above it.
+    &:first-child > h6 {
+      padding-top: var(--xh-menu-heading-padding-bottom);
+    }
+  }
+
+  .xh-menu-item--submenu {
+    padding: 0;
+  }
+
+  // The popover target around a parent item fills the row, so the item does too.
+  .xh-menu-item--submenu > .xh-popover__target-wrapper {
+    display: block;
+  }
+}
+
+// A menu that fills a popover, such as a context menu or a `MenuButton` menu, takes its frame from
+// the popover border. Drop the menu's own border so the two do not stack.
+.xh-popover__content > .xh-menu-list {
+  border: none;
+}
