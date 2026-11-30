@@ -431,7 +431,7 @@ shared modifier, `xh-button--as-input`. Set its hover and open fills with `--xh-
 and color their edge and icons by intent. App CSS that used `!important` to restyle one of them
 may no longer need it.
 
-`Picker.compact` and `IconPicker.compact` are deprecated. Use `size: 'compact'` instead.
+`IconPicker.compact` is removed and `Picker.compact` is deprecated. Use `size: 'compact'` on either.
 
 Desktop `TextInput` and `NumberInput` draw their box on `.xh-input-group`, the element that holds
 the native input and any icons or buttons at its edges. The native input inside is transparent.

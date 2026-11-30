@@ -144,7 +144,8 @@ out, and grid inline editing. Keyboard handling and tab navigation must not regr
    `'compact'`, and an explicit `size` prop wins. A panel header provides a size too: a compact
    header (`compactHeader`) provides `'compact'`. Today a compact header shrinks only its own
    height, title and icon, and its items keep the standard size. Check that standard inputs fit
-   a standard panel, dock and dialog header. Expect no change: a compact toolbar must
+   a standard panel, dock and dialog header.
+   LoginPanel's 36px inputs (`--xh-input-height` in LoginPanel.scss) become `size: 'large'`. Expect no change: a compact toolbar must
    measure as it does in the baseline.
 8. **Cleanup.** Remove overrides now covered by the system: compact toolbar (now replaced by the
    size context), grid editors, GridFindField, LoginPanel, control groups, `DateInput.scss`.

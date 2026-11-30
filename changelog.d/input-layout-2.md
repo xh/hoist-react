@@ -7,10 +7,6 @@
 * The `style` prop of desktop `TextInput` and `NumberInput` styles the native input, which is
   now transparent inside the box. Their layout props, such as `height` and `margin`, size the box.
 
-### 🎁 New Features
-
-* A press anywhere in the box of a desktop `TextInput` or `NumberInput` focuses its input.
-
 ### 🐞 Bug Fixes
 
 * Desktop `Select` keeps its height and alignment when its parent sets a larger `line-height` or
