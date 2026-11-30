@@ -22,6 +22,12 @@
 .xh-text-area__input {
   @include InputBox.input-box(':focus', ':disabled');
 
+  // The box draws the focus ring. Set at this weight so a global `:focus` outline loads in either
+  // order without a second ring, as on InputGroup's input.
+  &:focus {
+    outline: none;
+  }
+
   flex: 1;
   min-width: 0;
   margin: 0;

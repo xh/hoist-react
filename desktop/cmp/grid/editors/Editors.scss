@@ -20,9 +20,7 @@
       border: none !important;
     }
 
-    // The editor fills the cell, which is a row, and its box fills the editor.
-    --xh-input-width: 100%;
-
+    // The editor takes the cell's width from InlineEditorModel, and fills its height.
     .xh-date-input__wrapper,
     .xh-inline-editor {
       height: 100%;
@@ -112,4 +110,10 @@
       line-height: var(--xh-grid-tiny-font-size);
     }
   }
+}
+
+// The TextArea editor's textarea sets its own height, and a user can resize it. Its root follows.
+.xh-textarea-editor > .xh-text-area__input {
+  height: 100px;
+  resize: vertical;
 }

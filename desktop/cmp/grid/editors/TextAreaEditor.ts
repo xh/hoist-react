@@ -21,15 +21,8 @@ export const [TextAreaEditor, textAreaEditor] = hoistCmp.withFactory<TextAreaEdi
     memo: false,
     observer: false,
     render(props, ref) {
-        props = {
-            ...props,
-            inputProps: {
-                style: {
-                    resize: 'vertical'
-                },
-                ...props.inputProps
-            }
-        };
+        // The root takes the textarea's height, so a user can resize the textarea. See Editors.scss.
+        props = {...props, inputProps: {height: null, ...props.inputProps}};
         return useInlineEditorModel(textArea, props, ref);
     }
 });
