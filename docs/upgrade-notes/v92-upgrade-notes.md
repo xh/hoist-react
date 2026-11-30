@@ -527,7 +527,17 @@ Other mobile text input changes:
 
 Hoist's control rules no longer use `!important` or long selectors, except in intent panel
 headers, so app CSS that styles `.xh-control__indicator` now applies as written. Check that it
-still looks right. Set `--xh-control-checked-bg` to recolor checked controls.
+still looks right. These vars size and color the controls:
+
+- `--xh-control-indicator-size`, `--xh-control-indicator-margin-top` and `--xh-control-label-gap`
+- `--xh-checkbox-border-radius`
+- `--xh-switch-track-width`, `--xh-switch-track-height`, `--xh-switch-knob-size`,
+  `--xh-switch-track-box-shadow` and `--xh-switch-knob-box-shadow`
+- `--xh-control-checked-bg`, the checked fill. Mobile reads `--xh-accent-color` for it.
+
+Mobile checkboxes and switches take the desktop check mark, disabled and pressed fills, and
+validation ring, at mobile sizes. A disabled mobile input keeps its fill and fades its value
+through `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
