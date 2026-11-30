@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {div, h4, span} from '@xh/hoist/cmp/layout';
+import {div, h4, kbd, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
@@ -18,7 +18,7 @@ import {
     parseKeyCombo
 } from '@xh/hoist/desktop/hooks/impl/KeyCombo';
 import {Icon} from '@xh/hoist/icon';
-import {createElement, type ReactNode, useEffect} from 'react';
+import {type ReactNode, useEffect} from 'react';
 import {sortBy, uniqWith} from 'lodash';
 import './HotkeysDialog.scss';
 
@@ -94,12 +94,14 @@ function keyComboTag(combo: string) {
         className: 'xh-key-combo',
         children: comboKeysForDisplay(combo).map((key, idx) => {
             const glyph = glyphFor(key.toLowerCase());
-            return createElement(
-                'kbd',
-                {key: idx, className: 'xh-key'},
-                glyph ? span({title: glyph.title, children: glyph.char}) : null,
-                DISPLAY_NAMES[key.toLowerCase()] ?? key
-            );
+            return kbd({
+                key: idx,
+                className: 'xh-key',
+                children: [
+                    glyph ? span({title: glyph.title, children: glyph.char}) : null,
+                    DISPLAY_NAMES[key.toLowerCase()] ?? key
+                ]
+            });
         })
     });
 }

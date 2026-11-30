@@ -10,6 +10,20 @@ import type {ComponentType, JSX, Key, ReactElement, ReactNode} from 'react';
 import {createElement as reactCreateElement, isValidElement} from 'react';
 import type {PlainObject, Thunkable} from './types/Types';
 
+// JSX accepts data attributes on built-in tags, but React's DOM types do not declare them. Declare
+// them so an element spec can pass one in an object literal, e.g. `div({'data-id': id})`. Merged
+// declarations must repeat React's type parameter, unused here.
+/* eslint-disable @typescript-eslint/no-unused-vars */
+declare module 'react' {
+    interface HTMLAttributes<T> {
+        [key: `data-${string}`]: string | number | boolean;
+    }
+    interface SVGAttributes<T> {
+        [key: `data-${string}`]: string | number | boolean;
+    }
+}
+/* eslint-enable @typescript-eslint/no-unused-vars */
+
 /**
  * Alternative format for specifying React Elements in render functions. This type is designed to
  * provide a well-formatted, declarative, native javascript approach to configuring Elements and
