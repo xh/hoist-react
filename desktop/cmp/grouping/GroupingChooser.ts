@@ -127,7 +127,8 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                     tabIndex: -1,
                     className: classNames(
                         'xh-grouping-chooser-button',
-                        styleButtonAsInput ? 'xh-grouping-chooser-button--as-input' : null
+                        styleButtonAsInput &&
+                            'xh-grouping-chooser-button--as-input xh-button--as-input'
                     ),
                     // Input mode relies on the `--as-input` class for its chrome, so renders
                     // minimal. Button mode renders outlined, to match the ViewManager trigger.

@@ -425,6 +425,14 @@ backgrounds, which used to outrank it. To keep a hover or press look, style it i
 }
 ```
 
+Picker, IconPicker, DateRangePicker and GroupingChooser draw their trigger as an input with one
+shared modifier, `xh-button--as-input`. Set its hover and open fills with `--xh-input-hover-bg` and
+`--xh-input-active-bg`. These triggers now show the input hover edge, keep their fill while open,
+and color their edge and icons by intent. App CSS that used `!important` to restyle one of them
+may no longer need it.
+
+`Picker.compact` and `IconPicker.compact` are deprecated. Use `size: 'compact'` instead.
+
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
 

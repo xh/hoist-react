@@ -791,6 +791,9 @@ body {
   --xh-input-font-feature-settings: var(--xh-font-feature-settings);
   --xh-input-text-color: var(--xh-text-color);
   --xh-input-placeholder-text-color: var(--xh-neutral-7);
+  // Fills of a trigger button drawn as an input, on hover and while pressed or open.
+  --xh-input-hover-bg: color-mix(in srgb, var(--xh-input-bg) 94%, var(--xh-text-color-muted));
+  --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
 
   &:where(.xh-dark) {
     // The sunken step, part transparent so an input still blends with its surface, e.g. in a dialog.

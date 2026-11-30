@@ -8,7 +8,7 @@ import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, filler, hbox, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
@@ -16,7 +16,7 @@ import {button} from '@xh/hoist/cmp/button';
 import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
+import {apiDeprecated, getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, isEmpty, union, uniqBy} from 'lodash';
@@ -34,7 +34,7 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
     /** Number of icons per row in the popover grid. Defaults to 8. */
     columns?: number;
 
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /** True (default) to offer a "Clear" action in the popover footer. */
@@ -74,6 +74,11 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
     /** True (default) to render the selected icon's name alongside its glyph on the trigger. */
     showName?: boolean;
 
+    /**
+     * Size of the trigger and its popover. `compact` matches a compact toolbar. Default `standard`.
+     */
+    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+
     /** True (default) to style trigger button background and borders to match inputs. */
     styleButtonAsInput?: boolean;
 
@@ -109,6 +114,13 @@ export const [IconPicker, iconPicker] = hoistCmp.withFactory<IconPickerProps>({
     displayName: 'IconPicker',
     className: 'xh-icon-picker',
     render(props, ref) {
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'IconPicker'
+        });
+        if (props.compact && !props.size) props = {...props, size: 'compact'};
         return useHoistInputModel(cmp, props, ref, IconPickerModel);
     }
 });
@@ -219,7 +231,11 @@ class IconPickerModel extends HoistInputModel {
     }
 
     get cellSize(): number {
-        return this.componentProps.compact ? COMPACT_CELL_SIZE : CELL_SIZE;
+        // Read the deprecated flag too: the model sees the props as given, before the component
+        // converts `compact` to `size`.
+        const {size, compact} = this.componentProps,
+            isCompact = size ? size === 'compact' : !!compact;
+        return isCompact ? COMPACT_CELL_SIZE : CELL_SIZE;
     }
 
     /** Height of one grid row, including the gap below it. */
@@ -398,7 +414,7 @@ function withSearchText(option: Omit<IconOption, 'searchText'>): IconOption {
 // Inner render component
 //---------------------------------------------
 const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref) => {
-    const compact = !!props.compact;
+    const compact = props.size === 'compact';
 
     return popover({
         className: classNames(className, compact && 'xh-icon-picker--compact'),
@@ -437,11 +453,12 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
+        size: props.size,
         ...btnProps,
         ref,
         className: classNames(
             'xh-icon-picker__trigger',
-            styleAsInput && 'xh-icon-picker__trigger--as-input',
+            styleAsInput && 'xh-icon-picker__trigger--as-input xh-button--as-input',
             !selectedOption && 'xh-icon-picker__trigger--empty',
             btnProps.className
         ),

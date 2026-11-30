@@ -15,6 +15,7 @@ import type {PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
 import {
     hoistCmp,
+    type ComponentSize,
     type HoistProps,
     type Intent,
     type LayoutProps,
@@ -81,6 +82,12 @@ export interface DateRangePickerProps
     showStepButtons?: boolean;
 
     /**
+     * Size of the trigger and step buttons. `compact` matches a compact toolbar. Default
+     * `standard`.
+     */
+    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+
+    /**
      * True (default) to style trigger button background and borders to match inputs. Set to
      * false to render an outlined button instead.
      */
@@ -117,6 +124,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
             popoverPosition = 'bottom-left',
             showRange = true,
             showStepButtons = false,
+            size,
             styleButtonAsInput = true,
             testId,
             ...props
@@ -146,6 +154,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: -1,
+                    size,
                     styleButtonAsInput,
                     testId
                 }),
@@ -163,6 +172,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                         testId,
                         intent,
                         showRange: showRange && !compact,
+                        size,
                         styleButtonAsInput,
                         buttonProps
                     }),
@@ -184,6 +194,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: 1,
+                    size,
                     styleButtonAsInput,
                     testId
                 })
@@ -196,13 +207,14 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
 // Step buttons
 //------------------
 const stepButton = hoistCmp.factory<DateRangePickerLocalModel>(
-    ({model, steps, styleButtonAsInput, testId}) => {
+    ({model, steps, size, styleButtonAsInput, testId}) => {
         const {parentModel} = model,
             back = steps < 0;
         return button({
             className: 'xh-date-range-picker__step-btn',
             icon: back ? Icon.angleLeft() : Icon.angleRight(),
             ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
+            size,
             title: back ? 'Previous period' : 'Next period',
             disabled: back ? !parentModel.canStepBack : !parentModel.canStepForward,
             testId: getTestId(testId, back ? 'step-back' : 'step-forward'),
@@ -215,7 +227,7 @@ const stepButton = hoistCmp.factory<DateRangePickerLocalModel>(
 // Trigger
 //------------------
 const trigger = hoistCmp.factory<DateRangePickerLocalModel>(
-    ({model, testId, intent, showRange, styleButtonAsInput, buttonProps}) => {
+    ({model, testId, intent, showRange, size, styleButtonAsInput, buttonProps}) => {
         const {parentModel} = model,
             {label, rangeLabel, labelNeedsDates} = parentModel,
             // Without its dates, `Custom` or `As Of` says nothing - show the dates in their place.
@@ -227,11 +239,12 @@ const trigger = hoistCmp.factory<DateRangePickerLocalModel>(
             ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
             intent,
             icon: Icon.calendar(),
+            size,
             title: `${label} | ${rangeLabel}`,
             ...buttonProps,
             className: classNames(
                 base,
-                styleButtonAsInput && `${base}--as-input`,
+                styleButtonAsInput && `${base}--as-input xh-button--as-input`,
                 buttonProps?.className
             ),
             active: model.isOpen,

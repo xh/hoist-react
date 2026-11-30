@@ -103,13 +103,20 @@ A phase is done when the pass shows only the changes that phase intends.
      Each component keeps its own class only for layout. All four take `size`, which maps to a
      compact variant of the shared class at today's compact values. Picker and IconPicker
      deprecate `compact` and convert it to `size: 'compact'`. Intended changes: triggers take the input hover edge as well as the hover fill. All four
-     get intent styling: edge, icon color and tinted hover and active fills. Define
-     `--xh-input-intent-<name>-box-shadow`, which Picker reads today but nothing defines.
+     get intent styling: edge, icon color and tinted hover and active fills, as Picker has today
+     from `--xh-input-intent-<name>-box-shadow`.
      Verify every state, compact, each intent, light and dark, and a re-tint on Toolbox
      System > Theme.
 2. **Shared InputGroup on desktop.** Move it to `cmp/`, drop the measuring, move the box to the
    container. Switch TextInput and NumericInput. Delete the replaced Blueprint CSS in
    `Inputs.scss`. Expect no desktop change.
+   Gate: before this phase, add a "Hosts" section to the Toolbox lab and measure it on the
+   phase 1 tree. It hosts inputs in reasonable but unusual parents: flex rows that fill or
+   shrink, stretch and start alignment, grid and table cells, FormField variants, dialogs and
+   headers, inherited font size, line height, alignment and `nowrap`, inline text beside a
+   label, `overflow: hidden`, a scaled parent, and crowded edges. Also measure the lab at 90%,
+   110% and 125% browser zoom. Phase 2 and every later phase must match it, or show only listed
+   changes. Fix a failure in the shared code, not with a special case for one parent.
 3. **Merge TextInput, NumberInput, TextArea, SearchInput.** Mobile switches to the shared
    components. Expect only the border-to-shadow change on mobile.
 4. **Control family.** Move `Control.ts` and its styles to `cmp/input`. Merge Checkbox,
@@ -164,6 +171,8 @@ Phase 2 replaces some of this, notably the absolute left icon and the edge paddi
 - Right-edge right-alignment drifts up to 0.4px (`clientWidth` rounding). Phase 2 removes the
   measuring, which fixes this.
 - Autofill tint: with the box on the container, it covers only the text area. Check its shape.
+- Two compact heights: `Button` `size: 'compact'` is 24px, while compact toolbar items and the
+  compact "as input" triggers are 20px. DateRangePicker's compact step buttons patch over this.
 
 ## After the theme refresh
 

@@ -83,6 +83,11 @@ $drp-transition-dur: 120ms;
       min-width: 24px;
       padding-left: 4px;
       padding-right: 4px;
+
+      // Match the height of the compact trigger beside it.
+      &.xh-button--compact {
+        --xh-button-height: var(--xh-toolbar-compact-item-height);
+      }
     }
 
     &__trigger.xh-button.xh-button {
@@ -119,42 +124,6 @@ $drp-transition-dur: 120ms;
         @include drp-date;
 
         letter-spacing: -0.2px;
-      }
-
-      // Input styling for the trigger, matching GroupingChooser and Picker.
-      &.xh-date-range-picker__trigger--as-input {
-        background-color: var(--xh-input-bg) !important;
-        border: none;
-        box-shadow: var(--xh-form-field-box-shadow);
-        padding-left: var(--xh-spacing) !important;
-        padding-right: var(--xh-spacing) !important;
-
-        > .xh-icon {
-          color: var(--xh-text-color-muted);
-        }
-
-        // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
-        // the base minimal button rules set `box-shadow: none` on these states, hiding the
-        // input outline in dark mode.
-        &:hover {
-          background-color: color-mix(
-            in srgb,
-            var(--xh-input-bg) 94%,
-            var(--xh-text-color-muted)
-          ) !important;
-          box-shadow: var(--xh-form-field-box-shadow) !important;
-        }
-
-        &:active,
-        &.xh-button--active,
-        &.xh-popover__target--active {
-          background-color: color-mix(
-            in srgb,
-            var(--xh-input-bg) 88%,
-            var(--xh-text-color-muted)
-          ) !important;
-          box-shadow: var(--xh-form-field-box-shadow) !important;
-        }
       }
     }
 
