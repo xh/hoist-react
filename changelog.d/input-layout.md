@@ -3,6 +3,10 @@
 * Added `size` to `Picker`, `IconPicker` and `DateRangePicker`. A `compact` trigger matches the
   height of a compact toolbar.
 
+### 🐞 Bug Fixes
+
+* Fixed unreadable text on a `Picker` in a panel header, which took the header's text color.
+
 ### ⚙️ Technical
 
 * Deprecated `Picker.compact` and `IconPicker.compact`. Use `size: 'compact'` instead.
