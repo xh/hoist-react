@@ -133,9 +133,8 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
         ref
     ) {
         const impl = useLocalModel(() => new DateRangePickerLocalModel(testId, TAB_SPECS)),
+            // Drawn as an input, the buttons take their height and font from the input tokens.
             inputSize = useInputSize(size),
-            // Drawn as an input, the buttons take their size from the input tokens.
-            buttonSize = styleButtonAsInput ? null : inputSize.size,
             [layoutProps] = splitLayoutProps(props),
             {singleTab} = impl,
             // A stretched trigger adapts to its measured width - a content-sized toolbar trigger
@@ -162,7 +161,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: -1,
-                    size: buttonSize,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 }),
@@ -180,7 +179,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                         testId,
                         intent,
                         showRange: showRange && !compact,
-                        size: buttonSize,
+                        size: inputSize.size,
                         styleButtonAsInput,
                         buttonProps
                     }),
@@ -202,7 +201,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: 1,
-                    size: buttonSize,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 })

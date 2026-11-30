@@ -20,6 +20,7 @@ import type {
     TestSupportProps
 } from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
+import {ComponentSizeContext} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -61,9 +62,10 @@ export interface ButtonProps<M extends HoistModel = null>
     rightIcon?: ReactElement;
 
     /**
-     * Size of the button - its height, padding and font size. Default `standard`. Set the
-     * `--xh-button-compact-*` and `--xh-button-large-*` CSS variables to tune the other sizes. A
-     * ButtonGroup's `size` applies to the buttons in it.
+     * Size of the button - its height, padding and font size. Defaults to the size of a compact
+     * toolbar or panel header that holds it, else `Button.defaults.size`, else `standard`. A
+     * ButtonGroup's `size` applies to the buttons in it, and wins over this. Set the
+     * `--xh-button-compact-*` and `--xh-button-large-*` CSS variables to tune the other sizes.
      */
     size?: ComponentSize;
 
@@ -113,7 +115,8 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
         const [layoutProps, nonLayoutProps] = splitLayoutProps(props),
             {defaults} = Button,
             isMobile = XH.isMobileApp,
-            group = useContext(ButtonGroupContext);
+            group = useContext(ButtonGroupContext),
+            rowSize = useContext(ComponentSizeContext);
 
         const {
             active,
@@ -127,7 +130,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             onClick,
             outlined: ownOutlined = defaults.outlined,
             rightIcon,
-            size: ownSize = defaults.size,
+            size: ownSize,
             style,
             text,
             title,
@@ -138,11 +141,12 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             ...rest
         } = nonLayoutProps;
 
-        // An enclosing ButtonGroup's props apply in place of this Button's own.
+        // An enclosing ButtonGroup's props apply in place of this Button's own. A Button with no
+        // size of its own takes the size of the row it sits in, such as a compact toolbar.
         const intent = group?.intent ?? ownIntent,
             minimal = group?.minimal ?? ownMinimal,
             outlined = group?.outlined ?? ownOutlined,
-            size = group?.size ?? ownSize;
+            size = group?.size ?? ownSize ?? rowSize ?? defaults.size;
 
         const isLoading = isBoolean(loading) ? loading : !!loading?.isPending,
             hasText = !isBlankNode(text) || !isBlankNode(children),

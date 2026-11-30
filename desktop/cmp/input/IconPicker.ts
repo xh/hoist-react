@@ -442,8 +442,8 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
-        // Drawn as an input, the trigger takes its size from the input tokens.
-        size: styleAsInput ? null : props.size,
+        // Drawn as an input, the trigger takes its height, font and insets from the input tokens.
+        size: props.size,
         ...btnProps,
         ref,
         className: classNames(

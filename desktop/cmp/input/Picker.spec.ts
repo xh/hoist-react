@@ -40,7 +40,7 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(renderTrigger({styleButtonAsInput: false})).not.toContain('xh-button--as-input');
     });
 
-    it('takes its size from the size class on its root, not a button size', () => {
+    it('puts its size class on the root, and passes its size to the trigger', () => {
         const model = new ValueModel();
         onTestFinished(() => model.destroy());
         const {container} = render(
@@ -48,7 +48,21 @@ describe.each<[string, (props: object) => ReactElement]>([
         );
         const trigger = container.querySelector('.xh-button');
         expect(trigger.closest('.xh-input--compact')).not.toBeNull();
-        expect(trigger.classList).not.toContain('xh-button--compact');
+        expect(trigger.classList).toContain('xh-button--compact');
+    });
+
+    it('is a compact button in a compact toolbar when drawn as a button', () => {
+        const model = new ValueModel();
+        onTestFinished(() => model.destroy());
+        const {container} = render(
+            toolbar({
+                compact: true,
+                children: [
+                    factory({model, bind: 'value', options: ['Red'], styleButtonAsInput: false})
+                ]
+            })
+        );
+        expect(container.querySelector('.xh-button').classList).toContain('xh-button--compact');
     });
 
     it('takes a button size when drawn as a button', () => {

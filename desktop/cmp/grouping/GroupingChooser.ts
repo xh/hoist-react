@@ -142,8 +142,9 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                     // Input mode relies on the `--as-input` class for its chrome, so renders
                     // minimal. Button mode renders outlined, to match the ViewManager trigger.
                     ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
-                    // Drawn as an input, the trigger takes its size from the input tokens.
-                    size: styleButtonAsInput ? null : inputSize.size,
+                    // Drawn as an input, the trigger takes its height, font and insets from the
+                    // input tokens.
+                    size: inputSize.size,
                     active: isOpen,
                     ...buttonProps,
                     onClick: () => impl.toggleEditor(),
