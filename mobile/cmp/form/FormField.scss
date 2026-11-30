@@ -10,6 +10,7 @@
     font-style: var(--xh-form-field-label-font-style);
     font-weight: var(--xh-form-field-label-font-weight);
     text-transform: var(--xh-form-field-label-text-transform);
+    letter-spacing: var(--xh-form-field-label-letter-spacing);
 
     // Borders + padding (not inline)
     border-bottom: var(--xh-form-field-label-border-bottom);
@@ -61,16 +62,9 @@
     }
   }
 
-  &--invalid .xh-form-field__label {
+  // The label keeps its own color. The required marker, outline and message carry the error.
+  &--invalid .xh-form-field__required-indicator {
     color: var(--xh-form-field-invalid-text-color);
-  }
-
-  &--warning .xh-form-field__label {
-    color: var(--xh-form-field-warning-text-color);
-  }
-
-  &--info .xh-form-field__label {
-    color: var(--xh-form-field-info-text-color);
   }
 
   &.xh-form-field--readonly {

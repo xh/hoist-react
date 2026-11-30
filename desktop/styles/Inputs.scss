@@ -81,10 +81,13 @@
   border-top-left-radius: 0;
 }
 
+// Checked and indeterminate checkboxes, switches and radios take the primary fill, with its darker
+// shades on hover and press. The white check or knob reads on it in both themes. The edge ring
+// uses fixed alpha: dark in light, white in dark.
 .xh-control input:checked ~ .xh-control__indicator {
-  background-color: #2d72d2;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #111418 20%, transparent);
-  color: #fff;
+  background-color: var(--xh-intent-primary);
+  box-shadow: inset 0 0 0 1px rgb(17 20 24 / 0.2);
+  color: var(--xh-white);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -95,7 +98,7 @@
 }
 
 .xh-control:hover input:checked ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -105,13 +108,13 @@
 }
 
 .xh-control input:not(:disabled):active:checked ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control input:disabled:checked ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -132,19 +135,19 @@
 }
 
 .xh-dark .xh-control:hover input:checked ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control input:not(:disabled):active:checked ~ .xh-control__indicator {
-  background-color: #184a90;
+  background-color: var(--xh-intent-primary-darkest);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control input:disabled:checked ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control:not(.xh-control--align-right) {
@@ -181,7 +184,7 @@
 }
 
 .xh-control.xh-control--disabled {
-  color: rgba(95, 107, 124, 0.6);
+  color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
 }
 
@@ -202,7 +205,7 @@
   background-clip: padding-box;
   background-color: transparent;
   border: none;
-  box-shadow: inset 0 0 0 1px #738091;
+  box-shadow: inset 0 0 0 1px var(--xh-checkbox-border-color);
   cursor: pointer;
   display: inline-block;
   font-size: 16px;
@@ -239,28 +242,24 @@
 }
 
 .xh-control:hover .xh-control__indicator {
-  background-color: rgba(143, 153, 168, 0.15);
+  background-color: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
 }
 
 .xh-control input:not(:disabled):active ~ .xh-control__indicator {
-  background: rgba(143, 153, 168, 0.3);
-  box-shadow: inset 0 0 0 1px #738091;
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.3);
+  box-shadow: inset 0 0 0 1px var(--xh-checkbox-border-color);
 }
 
 .xh-control input:disabled ~ .xh-control__indicator {
-  background: rgba(143, 153, 168, 0.15);
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .xh-control input:focus ~ .xh-control__indicator {
-  outline: rgba(33, 93, 176, 0.752) solid 2px;
+  outline: var(--xh-focus-outline-color) solid 2px;
   outline-offset: 2px;
   -moz-outline-radius: 6px;
-}
-
-.xh-dark .xh-control input:focus ~ .xh-control__indicator {
-  outline-color: rgba(138, 187, 255, 0.752);
 }
 
 .xh-control.xh-control--align-right .xh-control__indicator {
@@ -275,9 +274,9 @@
 }
 
 .xh-control.xh-control--checkbox input:indeterminate ~ .xh-control__indicator {
-  background-color: #2d72d2;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #111418 20%, transparent);
-  color: #fff;
+  background-color: var(--xh-intent-primary);
+  box-shadow: inset 0 0 0 1px rgb(17 20 24 / 0.2);
+  color: var(--xh-white);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -288,7 +287,7 @@
 }
 
 .xh-control.xh-control--checkbox:hover input:indeterminate ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -300,13 +299,13 @@
 .xh-control.xh-control--checkbox
   input:not(:disabled):active:indeterminate
   ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -327,7 +326,7 @@
 }
 
 .xh-dark .xh-control.xh-control--checkbox:hover input:indeterminate ~ .xh-control__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-intent-primary-darker);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
@@ -335,22 +334,24 @@
   .xh-control.xh-control--checkbox
   input:not(:disabled):active:indeterminate
   ~ .xh-control__indicator {
-  background-color: #184a90;
+  background-color: var(--xh-intent-primary-darkest);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
 }
 
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control.xh-control--checkbox .xh-control__indicator {
   border-radius: 4px;
 }
 
+// The mask paths draw the check and dash shapes. Only their alpha is used, so their fill color does
+// not matter.
 .xh-control.xh-control--checkbox input:checked ~ .xh-control__indicator::before {
-  background-color: #fff;
+  background-color: var(--xh-white);
   -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e");
   -webkit-mask-position: center;
@@ -362,7 +363,7 @@
 }
 
 .xh-control.xh-control--checkbox input:indeterminate ~ .xh-control__indicator::before {
-  background-color: #fff;
+  background-color: var(--xh-white);
   -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
   -webkit-mask-position: center;
@@ -377,6 +378,7 @@
   opacity: 0.5;
 }
 
+// Forced colors: a dark check and dash on the system highlight fill.
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .xh-control.xh-control--checkbox input:checked:not(:disabled) ~ .xh-control__indicator::before {
     background-color: #111418;
@@ -402,7 +404,7 @@
 }
 
 .xh-control.xh-control--radio input:checked ~ .xh-control__indicator::before {
-  background-image: radial-gradient(#fff, #fff 28%, transparent 32%);
+  background-image: radial-gradient(var(--xh-white), var(--xh-white) 28%, transparent 32%);
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
@@ -435,49 +437,51 @@
   }
 }
 
+// The unchecked track reads the theme track color, and moves toward the text color on hover and
+// press, so it darkens in light and lightens in dark.
 .xh-control.xh-control--switch input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 30%, transparent);
-  color: #1c2127;
+  background: var(--xh-switch-track-bg);
+  color: var(--xh-base-text-color);
 }
 
 .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 40%, transparent);
+  background: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 10%);
 }
 
 .xh-control.xh-control--switch input:not(:disabled):active ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 50%, transparent);
+  background: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 20%);
 }
 
 .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 15%, transparent);
-  color: rgba(95, 107, 124, 0.6);
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
+  color: var(--xh-base-text-color-disabled);
 }
 
 .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 80%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 80%, transparent);
   box-shadow: none;
 }
 
 .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
-  background: #2d72d2;
-  color: #fff;
+  background: var(--xh-intent-primary);
+  color: var(--xh-white);
 }
 
 .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
-  background: #215db0;
+  background: var(--xh-intent-primary-darker);
 }
 
 .xh-control.xh-control--switch input:checked:not(:disabled):active ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
-  color: color-mix(in srgb, #fff 60%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
+  color: color-mix(in srgb, var(--xh-white) 60%, transparent);
 }
 
 .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 50%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 50%, transparent);
   box-shadow: none;
 }
 
@@ -547,9 +551,10 @@
 }
 
 .xh-control.xh-control--switch .xh-control__indicator::before {
-  background: #fff;
+  background: var(--xh-white);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px color-mix(in srgb, #111418 50%, transparent);
+  // Shadow: dark alpha reads on any surface.
+  box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
   height: calc(1em - 4px);
   left: 2px;
   position: absolute;
@@ -577,51 +582,42 @@
 }
 
 .xh-dark .xh-control.xh-control--switch input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 30%, transparent);
-  color: #f6f7f9;
-}
-
-.xh-dark .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 40%, transparent);
-}
-
-.xh-dark .xh-control.xh-control--switch input:not(:disabled):active ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 50%, transparent);
+  color: var(--xh-base-text-color);
 }
 
 .xh-dark .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #8f99a8 15%, transparent);
-  color: rgba(171, 179, 191, 0.6);
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
+  color: var(--xh-base-text-color-disabled);
 }
 
 .xh-dark .xh-control.xh-control--switch input:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 80%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 80%, transparent);
   box-shadow: none;
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked ~ .xh-control__indicator {
-  background: #2d72d2;
-  color: #fff;
+  background: var(--xh-intent-primary);
+  color: var(--xh-white);
 }
 
 .xh-dark .xh-control.xh-control--switch:hover input:checked ~ .xh-control__indicator {
-  background: #215db0;
+  background: var(--xh-intent-primary-darker);
 }
 
 .xh-dark
   .xh-control.xh-control--switch
   input:checked:not(:disabled):active
   ~ .xh-control__indicator {
-  background: #184a90;
+  background: var(--xh-intent-primary-darkest);
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
-  color: rgba(171, 179, 191, 0.6);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
+  color: var(--xh-base-text-color-disabled);
 }
 
 .xh-dark .xh-control.xh-control--switch input:checked:disabled ~ .xh-control__indicator::before {
-  background: color-mix(in srgb, #fff 50%, transparent);
+  background: color-mix(in srgb, var(--xh-white) 50%, transparent);
   box-shadow: none;
 }
 
@@ -660,36 +656,36 @@
 }
 
 .xh-dark .xh-control {
-  color: #f6f7f9;
+  color: var(--xh-base-text-color);
 }
 
 .xh-dark .xh-control.xh-control--disabled {
-  color: rgba(171, 179, 191, 0.6);
+  color: var(--xh-base-text-color-disabled);
 }
 
 .xh-dark .xh-control .xh-control__indicator {
   background-color: transparent;
-  box-shadow: inset 0 0 0 1px #8f99a8;
+  box-shadow: inset 0 0 0 1px var(--xh-checkbox-border-color);
 }
 
 .xh-dark .xh-control:hover .xh-control__indicator {
-  background-color: rgba(143, 153, 168, 0.15);
+  background-color: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
 }
 
 .xh-dark .xh-control input:not(:disabled):active ~ .xh-control__indicator {
-  background: rgba(143, 153, 168, 0.3);
-  box-shadow: inset 0 0 0 1px #8f99a8;
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.3);
+  box-shadow: inset 0 0 0 1px var(--xh-checkbox-border-color);
 }
 
 .xh-dark .xh-control input:disabled ~ .xh-control__indicator {
-  background: rgba(143, 153, 168, 0.15);
+  background: oklch(from var(--xh-base-text-color-muted) l c h / 0.15);
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .xh-dark .xh-control.xh-control--checkbox input:disabled:checked ~ .xh-control__indicator,
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
-  background: color-mix(in srgb, #2d72d2 50%, transparent);
+  background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
 }
 
 .xh-input-group {
@@ -792,11 +788,12 @@
   background: var(--xh-base-surface-bg);
   border: none;
   border-radius: 4px;
+  // The inset top shade uses fixed alpha: dark in light, white in dark.
   box-shadow:
-    inset 0 0 0 0 oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0),
-    0 0 0 0 oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0),
-    inset 0 0 0 1px oklch(from #111418 l c h/0.2),
-    inset 0 1px 1px oklch(from #111418 l c h/0.3);
+    inset 0 0 0 0 transparent,
+    0 0 0 0 transparent,
+    inset 0 0 0 1px var(--xh-base-surface-border-color-strong),
+    inset 0 1px 1px rgb(17 20 24 / 0.3);
   color: var(--xh-base-text-color);
   font-size: 14px;
   font-weight: 400;
@@ -810,9 +807,9 @@
 
 :is(.xh-input-group__input, .xh-text-area):focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    inset 0 1px 1px oklch(from #111418 l c h/0.2);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color),
+    inset 0 1px 1px rgb(17 20 24 / 0.2);
 }
 
 :is(.xh-input-group__input, .xh-text-area)[type='search'] {
@@ -827,14 +824,14 @@
 
 :is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l - 0.074) calc(c - 0.018) h/0.752),
-    inset 0 0 0 1px oklch(from #111418 l c h/0.2),
-    inset 0 1px 1px oklch(from #111418 l c h/0.3);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color),
+    inset 0 0 0 1px var(--xh-base-surface-border-color-strong),
+    inset 0 1px 1px rgb(17 20 24 / 0.3);
 }
 
 :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: oklch(from #8f99a8 calc(l + 0.2) calc(c - 0.015) h/0.5);
+  background: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
@@ -856,33 +853,33 @@
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area) {
-  background: oklch(from #111418 l c h/0.3);
+  background: var(--xh-input-bg);
   box-shadow:
-    inset 0 0 0 0 oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0),
-    0 0 0 0 oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0),
-    inset 0 0 0 1px oklch(from #fff l c h/0.2),
+    inset 0 0 0 0 transparent,
+    0 0 0 0 transparent,
+    inset 0 0 0 1px var(--xh-base-surface-border-color),
     inset 0 -1px 1px 0 oklch(from #fff l c h/0.3);
   color: oklch(from var(--xh-base-text-color) calc(l + 0.239) calc(c - 0.011) h);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area):focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly] {
-  box-shadow: inset 0 0 0 1px oklch(from #111418 l c h/0.4);
+  box-shadow: inset 0 0 0 1px var(--xh-base-surface-border-color);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
   box-shadow:
-    inset 0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752),
-    0 0 0 1px oklch(from #2d72d2 calc(l + 0.224) calc(c - 0.053) h/0.752);
+    inset 0 0 0 1px var(--xh-focus-outline-color),
+    0 0 0 1px var(--xh-focus-outline-color);
 }
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: oklch(from #404854 l c h/0.5);
+  background: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
 }
@@ -957,6 +954,15 @@ textarea.xh-text-area,
   box-shadow: var(--xh-form-field-box-shadow);
 }
 
+// A stronger outline on hover shows that an input is live before it takes focus. The repeated
+// :is() gives this rule the same weight as the one above.
+:is(.xh-input-group__input, .xh-text-area):is(.xh-input-group__input, .xh-text-area):hover:not(
+    :focus,
+    :disabled
+  ) {
+  box-shadow: var(--xh-form-field-hover-box-shadow);
+}
+
 .xh-control,
 .xh-dark .xh-control {
   input:focus ~ .xh-control__indicator {
@@ -978,10 +984,6 @@ textarea.xh-text-area,
 
 .xh-dark .xh-control.xh-control--switch input ~ .xh-control__indicator {
   box-shadow: var(--xh-form-field-box-shadow) !important;
-}
-
-.xh-dark .xh-control.xh-control--switch:hover input ~ .xh-control__indicator {
-  background-color: #202b33;
 }
 
 // Position and style Hoist icons within input groups.
