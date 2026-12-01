@@ -234,6 +234,22 @@ platforms. Each draws the shared input box: a flex row with an optional left ele
 input and an optional right element. `TextArea`'s root holds a `<textarea>`, which draws the box. Mobile
 apps size the box with larger values of the input tokens, such as `--xh-input-height`.
 
+The edge of the box is an inset box-shadow, so a state change never moves the content. Restyle it
+with the color and width vars. The `-box-shadow` vars compose the shadows from them:
+
+| State | Color | Width |
+|-------|-------|-------|
+| Rest | `--xh-input-border-color` | `--xh-input-border-width` |
+| Hover | `--xh-input-hover-border-color` | `--xh-input-border-width` |
+| Focused | `--xh-input-focused-border-color` | `--xh-input-focused-border-width` |
+| Invalid | `--xh-input-invalid-border-color` | `--xh-input-invalid-border-width` |
+| Warning | `--xh-input-warning-border-color` | `--xh-input-warning-border-width` |
+| Info | `--xh-input-info-border-color` | `--xh-input-info-border-width` |
+
+A focused input with a validation state rings in the state color, at the focused width. Set these
+vars on `body.xh-app`. The shadows resolve on `body`, so a color set on a descendant does not reach
+them. To restyle one input, set its `-box-shadow` var.
+
 The platforms differ only in one default: on mobile, `NumberInput` sets `inputMode` to `decimal`,
 or to `text` with `enableShorthandUnits`.
 
@@ -386,7 +402,7 @@ switch with no edge on the track or knob:
 fill.
 
 A field with a validation result rings the indicator with the matching
-`--xh-form-field-*-box-shadow`, which takes no space. On desktop, a focused control rings its
+`--xh-input-*-box-shadow`, such as `--xh-input-invalid-box-shadow`, which takes no space. On desktop, a focused control rings its
 indicator only after the user presses Tab. On mobile, only keyboard focus shows the ring, so a
 tap shows none.
 

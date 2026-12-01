@@ -25,9 +25,14 @@
 
   @each $state in (invalid, warning, info) {
     &.xh-input--#{$state} {
-      --_input-edge: var(--xh-form-field-#{$state}-box-shadow);
-      --_input-focus: inset 0 0 0 2px var(--xh-form-field-#{$state}-border-color);
-      --_input-focus-color: var(--xh-form-field-#{$state}-border-color);
+      --_input-edge: var(--xh-input-#{$state}-box-shadow);
+      --_input-focus: inset
+        0
+        0
+        0
+        var(--xh-input-focused-border-width)
+        var(--xh-input-#{$state}-border-color);
+      --_input-focus-color: var(--xh-input-#{$state}-border-color);
     }
   }
 

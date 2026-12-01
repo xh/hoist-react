@@ -28,19 +28,19 @@
   // A validation state on the input root sets `--_input-edge` and `--_input-focus`. See
   // HoistInput.scss.
   &:where(:not(#{$focused})) {
-    box-shadow: var(--_input-edge, var(--xh-form-field-box-shadow));
+    box-shadow: var(--_input-edge, var(--xh-input-box-shadow));
   }
 
   // A stronger edge on hover shows that the input is live before it takes focus. Touch screens
   // skip it, because a hover state sticks after a tap. A validation edge stays.
   @media (hover: hover) {
     &:hover:not(#{$focused}, #{$disabled}) {
-      box-shadow: var(--_input-edge, var(--xh-form-field-hover-box-shadow));
+      box-shadow: var(--_input-edge, var(--xh-input-hover-box-shadow));
     }
   }
 
   &:where(#{$focused}) {
-    box-shadow: var(--_input-focus, var(--xh-form-field-focused-box-shadow));
+    box-shadow: var(--_input-focus, var(--xh-input-focused-box-shadow));
   }
 
   &:where(#{$disabled}) {

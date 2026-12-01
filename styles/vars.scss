@@ -575,14 +575,6 @@ body {
   --xh-form-field-margin: 0 0 var(--xh-spacing) 0;
   --xh-form-field-padding: 3px;
 
-  // Box shadow + focus border
-  --xh-form-field-box-shadow: inset 0 0 0 1px var(--xh-form-field-box-shadow-color-top);
-  --xh-form-field-box-shadow-color-bottom: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-form-field-box-shadow-color-top: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-form-field-focused-border-color: var(--xh-focus-outline-color);
-  --xh-form-field-focused-box-shadow: #{inset 0 0 0 2px var(--xh-form-field-focused-border-color)};
-  --xh-form-field-hover-box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--xh-form-field-box-shadow-color-top), var(--xh-text-color) 30%);
-
   // Label styling - common to all variants
   --xh-form-field-label-text-color: var(--xh-neutral-9);
   --xh-form-field-label-font-size: calc(var(--xh-font-size) * 0.92);
@@ -612,41 +604,17 @@ body {
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
 
-  // Validation colors + borders
-  --xh-form-field-info-border: #{(var(--xh-form-field-info-border-width) solid var(--xh-form-field-info-border-color))};
-  --xh-form-field-info-border-color: var(--xh-intent-primary-text-color);
-  --xh-form-field-info-border-width: 1px;
-  --xh-form-field-info-box-shadow: #{inset 0 0 0 var(--xh-form-field-info-border-width) var(--xh-form-field-info-border-color)};
+  // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
+  // the other input vars below.
   --xh-form-field-info-text-color: var(--xh-intent-primary-text-color);
-
-  --xh-form-field-invalid-border: #{(var(--xh-form-field-invalid-border-width) solid var(--xh-form-field-invalid-border-color))};
-  --xh-form-field-invalid-border-color: var(--xh-intent-danger-text-color);
-  --xh-form-field-invalid-border-width: 1px;
-  --xh-form-field-invalid-box-shadow: #{inset 0 0 0 var(--xh-form-field-invalid-border-width) var(--xh-form-field-invalid-border-color)};
   --xh-form-field-invalid-text-color: var(--xh-intent-danger-text-color);
-
-  --xh-form-field-warning-border: #{(var(--xh-form-field-warning-border-width) solid var(--xh-form-field-warning-border-color))};
-  --xh-form-field-warning-border-color: var(--xh-intent-warning-text-color);
-  --xh-form-field-warning-border-width: 1px;
-  --xh-form-field-warning-box-shadow: #{inset 0 0 0 var(--xh-form-field-warning-border-width) var(--xh-form-field-warning-border-color)};
   --xh-form-field-warning-text-color: var(--xh-intent-warning-text-color);
-
-  // Input intent edges, the same single inset edge as the validation states.
-  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 1px var(--xh-intent-primary-text-color)};
-  --xh-input-intent-success-box-shadow: #{inset 0 0 0 1px var(--xh-intent-success-text-color)};
-  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 1px var(--xh-intent-warning-text-color)};
-  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 1px var(--xh-intent-danger-text-color)};
-
-  &:where(.xh-dark) {
-    --xh-form-field-box-shadow-color-top: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-    --xh-form-field-box-shadow-color-bottom: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  }
 
 
   //------------------------
   // Sliders
   //------------------------
-  --xh-slider-handle-focused-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-focused-border-color), 0 0 0 1px var(--xh-form-field-focused-border-color)};
+  --xh-slider-handle-focused-box-shadow: #{inset 0 0 0 1px var(--xh-input-focused-border-color), 0 0 0 1px var(--xh-input-focused-border-color)};
   // The empty part of the track, on the ramp step for tracks. The filled part takes the color of
   // the slider's intent.
   --xh-slider-track-bg: var(--xh-neutral-6);
@@ -692,7 +660,7 @@ body {
   --xh-switch-knob-size: 12px;
 
   &:where(.xh-dark) {
-    --xh-switch-track-box-shadow: var(--xh-form-field-box-shadow);
+    --xh-switch-track-box-shadow: var(--xh-input-box-shadow);
   }
 
   // Mobile draws a larger, round checkbox and a larger switch, with no edge on the track or knob.
@@ -862,6 +830,39 @@ body {
   --xh-input-hover-bg: color-mix(in srgb, var(--xh-input-bg) 94%, var(--xh-text-color-muted));
   --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
 
+  // The edge of the input box, in each state. Set the colors and widths to restyle it. Hoist draws
+  // the edge as an inset box-shadow, so a state change never moves the content. The `-box-shadow`
+  // vars compose that shadow from the colors and widths.
+  --xh-input-border-color: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+  --xh-input-border-width: 1px;
+  --xh-input-hover-border-color: color-mix(in oklch, var(--xh-input-border-color), var(--xh-text-color) 30%);
+  --xh-input-focused-border-color: var(--xh-focus-outline-color);
+  --xh-input-focused-border-width: 2px;
+  --xh-input-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-input-border-color)};
+  --xh-input-hover-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-input-hover-border-color)};
+  --xh-input-focused-box-shadow: #{inset 0 0 0 var(--xh-input-focused-border-width) var(--xh-input-focused-border-color)};
+
+  // The validation edge. A focused input with a validation state rings in the state color, at the
+  // focused width. Inputs that draw a real border, not the input box, read the `-border` shorthand.
+  --xh-input-info-border-color: var(--xh-intent-primary-text-color);
+  --xh-input-info-border-width: var(--xh-input-border-width);
+  --xh-input-info-border: #{(var(--xh-input-info-border-width) solid var(--xh-input-info-border-color))};
+  --xh-input-info-box-shadow: #{inset 0 0 0 var(--xh-input-info-border-width) var(--xh-input-info-border-color)};
+  --xh-input-invalid-border-color: var(--xh-intent-danger-text-color);
+  --xh-input-invalid-border-width: var(--xh-input-border-width);
+  --xh-input-invalid-border: #{(var(--xh-input-invalid-border-width) solid var(--xh-input-invalid-border-color))};
+  --xh-input-invalid-box-shadow: #{inset 0 0 0 var(--xh-input-invalid-border-width) var(--xh-input-invalid-border-color)};
+  --xh-input-warning-border-color: var(--xh-intent-warning-text-color);
+  --xh-input-warning-border-width: var(--xh-input-border-width);
+  --xh-input-warning-border: #{(var(--xh-input-warning-border-width) solid var(--xh-input-warning-border-color))};
+  --xh-input-warning-box-shadow: #{inset 0 0 0 var(--xh-input-warning-border-width) var(--xh-input-warning-border-color)};
+
+  // The edge of a trigger input with an intent, such as a Picker, in the intent's text color.
+  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-primary-text-color)};
+  --xh-input-intent-success-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-success-text-color)};
+  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-warning-text-color)};
+  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-danger-text-color)};
+
   // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
   // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
   // input matches a compact button's height, font and icon gap. An edge icon's inset equals the
@@ -890,6 +891,7 @@ body {
   &:where(.xh-dark) {
     // The sunken step, part transparent so an input still blends with its surface, e.g. in a dialog.
     --xh-input-bg: oklch(from var(--xh-neutral-0) l c h / 0.7);
+    --xh-input-border-color: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   }
 
   //------------------------

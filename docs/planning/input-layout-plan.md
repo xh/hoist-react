@@ -118,6 +118,9 @@ It also fixes these Hosts findings:
 - **Removed:** the compact toolbar's input and button rules, the compact header's button height,
   the compact trigger, step-button and banner button rules, the grid editor mode blocks and
   LoginPanel's 36px overrides. LoginPanel takes `size: 'large'`.
+- **Input box vars:** the vars that draw the input's edge move from `--xh-form-field-*` to
+  `--xh-input-*`, named for the color and width an app sets. The FormField label, message and
+  layout vars keep their names.
 - **Fixed:** the compact header inputs that stuck out of the bar, triggers that kept 13px in
   another font, Escape with the grid date editor's calendar open, which also cancelled the edit,
   and the FilterChooser popover's fixed 30px offset.
@@ -190,7 +193,6 @@ It also fixes these Hosts findings:
 - **JsonEditor:** a popup grid editor for JSON fields, deferred from PR 5. It needs the inline
   editor to focus inputs that have no native field, such as CodeInput, and a fix for a click
   inside it closing the popup. Veracity builds its own, on the same focus path.
-- **Var names:** the `--xh-form-field-*-box-shadow` vars style the input box, not FormField.
 
 ## For the density audit (#5075)
 

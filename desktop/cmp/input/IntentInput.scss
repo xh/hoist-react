@@ -189,14 +189,14 @@
   }
 
   &.xh-input--invalid {
-    border: var(--xh-form-field-invalid-border);
+    border: var(--xh-input-invalid-border);
   }
 
   &.xh-input--warning {
-    border: var(--xh-form-field-warning-border);
+    border: var(--xh-input-warning-border);
   }
 
   &.xh-input--info {
-    border: var(--xh-form-field-info-border);
+    border: var(--xh-input-info-border);
   }
 }

@@ -318,8 +318,8 @@
   --_bg-active: var(--xh-input-active-bg);
   // A validation state on the input root sets `--_input-edge` and `--_input-focus-color`. See
   // HoistInput.scss.
-  --_shadow: var(--_input-edge, var(--xh-form-field-box-shadow));
-  --_shadow-hover: var(--_input-edge, var(--xh-form-field-hover-box-shadow));
+  --_shadow: var(--_input-edge, var(--xh-input-box-shadow));
+  --_shadow-hover: var(--_input-edge, var(--xh-input-hover-box-shadow));
   --_shadow-pressed: var(--_shadow-hover);
   --_shadow-active: var(--_shadow);
   --_padding-x: var(--xh-input-padding-x);
