@@ -1,0 +1,59 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// The root of a sized input: the one element that takes its layout props. Every inner layer fills
+// it. Its width is `--xh-input-width`, `auto` by default, so the input fills a parent that stacks
+// it, such as a block, a vbox or a FormField, and takes its natural width in a row, such as an
+// hbox, a toolbar or a panel header. An explicit `width` or `flex` prop is set inline and wins.
+
+// Containment gives the root its natural width, `--xh-input-natural-width`, in place of its
+// content's width, as a native input has one. A row or a parent that sizes to its content then
+// sizes the input to that width, and a Select or Picker does not shrink to its value. A definite
+// parent or a set width still wins, and the root can shrink in a narrow row.
+@mixin input-root {
+  display: flex;
+  width: var(--xh-input-width);
+  min-width: 0;
+  contain: inline-size;
+  contain-intrinsic-inline-size: var(--xh-input-natural-width);
+}
+
+// A root that holds an InputGroup. The root takes the box height, and the box fills the root, so a
+// `height` prop sizes the box.
+@mixin input-group-root {
+  @include input-root;
+
+  height: var(--xh-input-height);
+
+  > .xh-input-group {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+  }
+}
+
+// A trigger input, such as Picker: a root that holds a popover target and its trigger button, which
+// fill the root. In a toolbar or panel header, it sizes to its content, as a button does. A
+// FormField's input slot is not a row, so a trigger there fills the field.
+@mixin trigger-root {
+  @include input-root;
+
+  @at-root :is(.xh-toolbar, .xh-panel-header) #{&}:not(.xh-form-field__inner *) {
+    contain: none;
+  }
+
+  > .xh-popover__target-wrapper {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    > .xh-button {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

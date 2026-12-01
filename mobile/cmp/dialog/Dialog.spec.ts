@@ -6,7 +6,7 @@
  */
 import {span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, HoistModel, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {DialogProps} from '@xh/hoist/mobile/cmp/dialog';
 import {dialog} from '@xh/hoist/mobile/cmp/dialog';
 import {initTestAppAsync} from '@xh/hoist/test-support';

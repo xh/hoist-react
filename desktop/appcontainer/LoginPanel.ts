@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textInput} from '@xh/hoist/cmp/input';
 import {LoginPanelModel} from '@xh/hoist/appcontainer/login/LoginPanelModel';
 import {box, div, form, vbox, viewport} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import './LoginPanel.scss';
 
@@ -59,7 +59,7 @@ export const loginPanel = hoistCmp.factory({
                                     autoFocus: true,
                                     commitOnChange: true,
                                     onKeyDown,
-                                    width: null,
+                                    size: 'large',
                                     testId: 'xh-login-username'
                                 })
                             }),
@@ -73,7 +73,7 @@ export const loginPanel = hoistCmp.factory({
                                     enablePasswordManagers: true,
                                     commitOnChange: true,
                                     onKeyDown,
-                                    width: null,
+                                    size: 'large',
                                     testId: 'xh-login-password'
                                 })
                             }),
@@ -93,6 +93,7 @@ export const loginPanel = hoistCmp.factory({
                                 text: loginInProgress ? 'Logging in...' : 'Login',
                                 intent: 'primary',
                                 minimal: false,
+                                size: 'large',
                                 onClick: () => model.submitAsync(),
                                 testId: 'xh-login-btn'
                             })
