@@ -899,6 +899,8 @@ body {
   --xh-segmented-control-selected-text-color: var(--xh-text-color);
   --xh-segmented-control-border-radius: var(--xh-border-radius);
   --xh-segmented-control-padding: 3px;
+  --xh-segmented-control-compact-padding: 2px;
+  --xh-segmented-control-large-padding: 4px;
 
   &:where(.xh-dark) {
     // Tray bg follows --xh-bg-alt in both themes - no dark-mode override needed.

@@ -12,24 +12,21 @@ import type {
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {ComponentSizeContext} from '@xh/hoist/core/impl/ComponentSizeContext';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
-import {TEST_ID} from '@xh/hoist/utils/js';
+import {apiDeprecated, TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
-import {useContext, useRef} from 'react';
+import {useRef} from 'react';
 import './SegmentedControl.scss';
 
 export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
-    /**
-     * True to render in a compact mode with reduced sizing for space-constrained contexts.
-     * Defaults to true in a compact toolbar or panel header.
-     */
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /**
@@ -81,6 +78,12 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps, Layo
      * the tray offers no other cue that its options are separate and selectable.
      */
     showOptionDividers?: boolean | 'auto';
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
 }
 
 /**
@@ -96,7 +99,14 @@ export const [SegmentedControl, segmentedControl] = hoistCmp.withFactory<Segment
     displayName: 'SegmentedControl',
     className: 'xh-segmented-control',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SegmentedControlModel);
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'SegmentedControl'
+        });
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, SegmentedControlModel, size);
     }
 });
 (SegmentedControl as any).hasLayoutSupport = true;
@@ -179,7 +189,8 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         // Consumed by model
         options,
         // Consumed by this component
-        compact: compactProp,
+        compact,
+        size,
         equalSegmentWidths = true,
         fill = true,
         intent,
@@ -192,9 +203,6 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         // Remainder passed to the segments
         ...segmentProps
     } = getNonLayoutProps(props);
-
-    const rowSize = useContext(ComponentSizeContext),
-        compact = compactProp ?? rowSize === 'compact';
 
     // 'auto' dividers track the empty state - shown only while nothing is selected.
     const dividers = showOptionDividers === 'auto' ? model.selectedKey == null : showOptionDividers;
@@ -218,7 +226,6 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
     return div({
         className: classNames(
             className,
-            compact && 'xh-segmented-control--compact',
             fill && 'xh-segmented-control--fill',
             fill && equalSegmentWidths && 'xh-segmented-control--equal-widths',
             defaultIntent && `xh-segmented-control--${defaultIntent}`,
@@ -235,7 +242,6 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         children: segmentedControlImpl({
             ...segmentProps,
             fill,
-            size: compact ? 'small' : undefined,
             options: segmentOptions,
             value: model.selectedKey,
             onValueChange: model.onValueChange,
@@ -263,7 +269,6 @@ interface SegmentedControlImplProps extends HoistProps {
     disabled?: boolean;
     fill?: boolean;
     inline?: boolean;
-    size?: 'small';
     [attr: string]: any;
 }
 
@@ -276,7 +281,7 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
     model: false,
     observer: false,
 
-    render({options, value, onValueChange, disabled, fill, inline, size, ...rest}) {
+    render({options, value, onValueChange, disabled, fill, inline, ...rest}) {
         const groupRef = useRef<HTMLDivElement>(null),
             isAnySelected = options.some(it => it.value === value);
 

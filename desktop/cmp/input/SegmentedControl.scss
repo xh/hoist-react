@@ -33,7 +33,8 @@
 .xh-segmented-control__option {
   border-radius: 4px;
   cursor: pointer;
-  font-size: 14px;
+  // The control's size sets its font. See the size rules below.
+  font-size: inherit;
   padding: 4px calc(4px * 2);
   text-align: left;
   vertical-align: middle;
@@ -92,12 +93,6 @@
   .xh-segmented-control__option.xh-segmented-control__option {
     border: 1px solid ButtonBorder;
   }
-}
-
-.xh-segmented-control__option:is(.xh-segmented-control--compact *) {
-  min-height: calc(4px * 6);
-  min-width: calc(4px * 6);
-  padding: 0 calc(4px * 2);
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option {
@@ -215,21 +210,38 @@
 // Hoist segmented control styles
 //-----------------------------------------------
 .xh-segmented-control {
+  // The inset of the options in the tray, and their side padding, by size. The size class on the
+  // root sets the input height and font, which the tray and options read.
+  --_inset: var(--xh-segmented-control-padding);
+  --_option-padding-x: 8px;
+
+  &.xh-input--compact {
+    --_inset: var(--xh-segmented-control-compact-padding);
+    --_option-padding-x: var(--xh-spacing-half);
+  }
+
+  &.xh-input--large {
+    --_inset: var(--xh-segmented-control-large-padding);
+    --_option-padding-x: var(--xh-spacing);
+  }
+
   .xh-segmented-control__options {
     background-color: var(--xh-segmented-control-bg);
     border-radius: var(--xh-segmented-control-border-radius);
-    padding: var(--xh-segmented-control-padding);
-    gap: var(--xh-segmented-control-padding);
+    padding: var(--_inset);
+    gap: var(--_inset);
 
-    // Size the tray to fit within a standard toolbar without growing it - toolbar min-size less
-    // its padding and border. Border-box sizing absorbs any tray border (outlined or validation),
-    // so these do not change the overall height. Buttons stretch to fill the tray's content box.
+    // The tray is the input height. Border-box sizing absorbs any tray border (outlined or
+    // validation), so these do not change the overall height. Buttons stretch to fill the tray's
+    // content box.
     box-sizing: border-box;
-    height: calc(var(--xh-toolbar-min-size) - var(--xh-spacing-half) * 2 - 1px);
+    height: var(--xh-input-height);
 
     // Labels never wrap - buttons have a fixed height, so a second line would spill out.
     > .xh-segmented-control__option {
       min-height: 0;
+      min-width: calc(var(--xh-input-height) - 2 * var(--_inset));
+      padding: 0 var(--_option-padding-x);
       white-space: nowrap;
     }
 
@@ -319,7 +331,7 @@
     > .xh-segmented-control__option + .xh-segmented-control__option::before {
       content: '';
       position: absolute;
-      left: calc(var(--xh-segmented-control-padding) / -2);
+      left: calc(var(--_inset) / -2);
       top: 20%;
       bottom: 20%;
       width: 1px;
@@ -339,21 +351,9 @@
     }
   }
 
-  // Compact mode - via the `compact` prop, which defaults to true in a compact toolbar or panel
-  // header.
-  &--compact .xh-segmented-control__options {
-    padding: 0;
-    gap: 0;
-    height: var(--xh-toolbar-compact-item-height);
-
-    > .xh-segmented-control__option {
-      font-size: var(--xh-toolbar-compact-font-size);
-      padding: 0 var(--xh-spacing-half);
-
-      > svg:not(:last-child) {
-        margin-right: 4px;
-      }
-    }
+  // A compact option sets its icon closer to its label.
+  &.xh-input--compact .xh-segmented-control__option > svg:not(:last-child) {
+    margin-right: 4px;
   }
 
   // Validation borders
