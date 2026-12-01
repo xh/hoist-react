@@ -233,7 +233,8 @@ import {dateInput} from '@xh/hoist/desktop/cmp/input';
 ```
 
 Mobile `Select.title` is now `fullscreenTitle`, as it titles only the full-screen view of
-`enableFullscreen`. The app's typecheck finds each `title` to rename.
+`enableFullscreen`. `Select.fullScreenZIndex` is now `fullscreenZIndex`, to match. The app's
+typecheck finds each prop to rename.
 
 The shared buttons behave the same on both platforms, so mobile apps see some changes:
 

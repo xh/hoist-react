@@ -28,7 +28,8 @@
     * Renamed the `--xh-form-field-*` CSS vars that draw the input box to `--xh-input-*`. A codemod
       renames them - see Step 5 of the upgrade notes.
     * Removed `IconPicker.compact`. Use `size: 'compact'`.
-    * Renamed mobile `Select.title` to `fullscreenTitle`, as it titles only the full-screen view.
+    * Renamed mobile `Select.title` to `fullscreenTitle`, as it titles only the full-screen view,
+      and `fullScreenZIndex` to `fullscreenZIndex`, to match `enableFullscreen`.
 
 ### 🎁 New Features
 

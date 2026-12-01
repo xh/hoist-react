@@ -123,14 +123,14 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      */
     filterFn?: (opt: SelectOption, inputVal: string) => boolean;
 
+    /** Text to display in the header of the full-screen view. See `enableFullscreen`. */
+    fullscreenTitle?: string;
+
     /**
      * z-index of the full-screen view, for a select with `enableFullscreen` inside a component
      * with a higher z-index.
      */
-    fullScreenZIndex?: number;
-
-    /** Text to display in the header of the full-screen view. See `enableFullscreen`. */
-    fullscreenTitle?: string;
+    fullscreenZIndex?: number;
 
     /**
      * True to hide the dropdown indicator, i.e. the down-facing arrow at the right of the Select.
@@ -864,7 +864,7 @@ class SelectInputModel extends HoistInputModel {
             portal.id = id;
             document.body.appendChild(portal);
         }
-        portal.style.zIndex = withDefault(this.componentProps.fullScreenZIndex, null);
+        portal.style.zIndex = withDefault(this.componentProps.fullscreenZIndex, null);
         return portal;
     }
 

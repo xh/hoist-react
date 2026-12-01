@@ -147,7 +147,7 @@ const sortPicker = hoistCmp.factory<ZoneMapperModel>({
                     enableFilter: true,
                     enableFullscreen: true,
                     fullscreenTitle: 'Sorting',
-                    fullScreenZIndex: 10002,
+                    fullscreenZIndex: 10002,
                     flex: 1,
                     options: model.sortByOptions
                 }),
