@@ -65,8 +65,12 @@ export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, Hoi
     enableClear?: boolean;
 
     /**
-     * MomentJS format string for date display. Defaults to `YYYY-MM-DD HH:mm:ss`,
-     * with default presence of time components determined by the timePrecision prop.
+     * MomentJS format string for date display. Defaults to `YYYY-MM-DD`, with `HH:mm` or
+     * `HH:mm:ss` added for a `timePrecision` of `minute` or `second`. Typed entry also parses this
+     * format, e.g. `YYYY-MM-DD h:mm a` for 12-hour time. The calendar's time fields stay 24-hour.
+     *
+     * The input's natural width fits the default format for its `timePrecision`, not this one. Set
+     * `width` when a custom format is longer or shorter than the default.
      */
     formatString?: string;
 
