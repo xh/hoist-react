@@ -27,6 +27,13 @@
       border: none !important;
     }
 
+    // A cell's right-aligned text ends 1px short of its padding, and the editor sits inside a 1px
+    // border, so a Number editor pads 2px less on the right. The floor keeps text off the focus
+    // ring in tiny mode.
+    .xh-number-editor .xh-input-group__input {
+      padding-right: max(calc(var(--ag-cell-horizontal-padding) - 2px), 2px);
+    }
+
     // The checkbox fills the cell, so the whole cell is its click target, and centers its indicator.
     .xh-inline-editor.xh-boolean-editor {
       flex: 1 1 auto;
