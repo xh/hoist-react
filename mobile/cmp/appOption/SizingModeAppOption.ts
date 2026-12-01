@@ -36,6 +36,8 @@ export const sizingModeAppOption = ({
             label: 'Grid sizing',
             children: segmentedControl({
                 options: modes.map(mode => ({value: mode, label: startCase(mode)})),
+                // Size segments to their labels, so "Standard" fits on a phone-width dialog.
+                equalSegmentWidths: false,
                 ...inputProps
             }),
             ...formFieldProps

@@ -77,7 +77,7 @@ const cube = new Cube({
 | `'MEDIAN'` | Median of non-null values over all leaves |
 | `'UNIQUE'` | The value shared by all children, or null if they differ |
 | `'SINGLE'` | The value of the only child, or null if there is more than one |
-| `'NULL'` | Always null - for fields that should not be aggregated |
+| `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'SERIES_SUM'` | Series values, such as daily P&L as arrays, summed point by point and aligned from the end |
@@ -85,6 +85,10 @@ const cube = new Cube({
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `LastAggregator` | The value of the latest leaf by a second field, such as the latest price by date |
 | `FirstAggregator` | The value of the earliest leaf by a second field |
+
+Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
+rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
+falls back to a default aggregator when none is set.
 
 `WeightedAverageAggregator` takes the name of its weight field, so is instantiated per field rather
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
