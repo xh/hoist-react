@@ -19,6 +19,8 @@
     background: var(--xh-bg);
   }
 
+  // Cell outlines sit on heat colors from the data, so they use fixed alpha: black in light,
+  // white in dark.
   rect.highcharts-point {
     stroke: rgba(0, 0, 0, 0.2);
     stroke-width: 1px;
@@ -40,7 +42,6 @@
     font-weight: normal !important;
   }
 
-  // Use white borders in dark theme
   &--dark rect.highcharts-point {
     stroke: rgba(255, 255, 255, 0.2);
   }

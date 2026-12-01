@@ -7,14 +7,15 @@
 import {box, div, hframe} from '@xh/hoist/cmp/layout';
 import {TabContainerModel, TabModel} from '@xh/hoist/cmp/tab';
 import type {TabSwitcherMenuContext, TabSwitcherProps} from '@xh/hoist/cmp/tab/Types';
+import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps, Side} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useContextModel, useLocalModel, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {contextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
 import {scroller} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/Scroller';
 import {ScrollerModel} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/ScrollerModel';
 import {Icon} from '@xh/hoist/icon';
-import {tooltip as bpTooltip, showContextMenu} from '@xh/hoist/kit/blueprint';
+import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu';
 import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
 import {wait} from '@xh/hoist/promise';
 import {consumeEvent, getTestId, scrollIntoViewWithin} from '@xh/hoist/utils/js';
@@ -25,6 +26,7 @@ import {computed} from '@xh/hoist/mobx';
 import type {CSSProperties, ReactElement, Ref} from 'react';
 import {useEffect, useRef} from 'react';
 import {DynamicTabSwitcherModel} from './DynamicTabSwitcherModel';
+import '../impl/TabList.scss';
 import './DynamicTabSwitcher.scss';
 
 /**
@@ -88,9 +90,12 @@ const tabs = hoistCmp.factory<TabsProps>({
                         className: `xh-dynamic-tab-switcher__tabs xh-tab-switcher xh-tab-switcher--${props.orientation}`,
                         ref: composeRefs(provided.innerRef, ref),
                         children: div({
-                            className: classNames('bp6-tabs', isVertical && 'bp6-vertical'),
+                            className: classNames(
+                                'xh-tab-list',
+                                isVertical && 'xh-tab-list--vertical'
+                            ),
                             children: div({
-                                className: 'bp6-tab-list',
+                                className: 'xh-tab-list__tabs',
                                 role: 'tablist',
                                 'aria-orientation': isVertical ? 'vertical' : 'horizontal',
                                 children: [
@@ -179,11 +184,11 @@ const tabCmp = hoistCmp.factory<TabProps>(({tab, index, localModel, model}) => {
                 style: getStyles(isVertical, provided.draggableProps.style),
                 children: [
                     div({
-                        // Styling hooks shared with Blueprint tabs - see Tabs.scss.
+                        // Styling hooks shared with TabList - see Tabs.scss.
                         'aria-selected': isActive,
                         'aria-disabled': disabled,
-                        className: 'bp6-tab',
-                        children: bpTooltip({
+                        className: 'xh-tab-list__tab',
+                        children: tooltipCmp({
                             content: tooltip as ReactElement,
                             disabled: !tooltip,
                             hoverOpenDelay: 1000,

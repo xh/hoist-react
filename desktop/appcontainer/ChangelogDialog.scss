@@ -44,10 +44,10 @@
 
   &__tag {
     --xh-badge-font-size: 0.85em;
-    --xh-badge-font-weight: 600;
+    --xh-badge-font-weight: var(--xh-caps-font-weight);
     --xh-badge-padding: 0 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: var(--xh-caps-text-transform);
+    letter-spacing: var(--xh-caps-letter-spacing);
 
     &--current {
       --xh-badge-bg: var(--xh-intent-primary-trans1);
@@ -75,9 +75,9 @@
       margin: 0 0 var(--xh-spacing-half);
       color: var(--xh-text-color-muted);
       font-size: var(--xh-font-size-small-relative);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
     }
 
     &--breaking-changes h3 {

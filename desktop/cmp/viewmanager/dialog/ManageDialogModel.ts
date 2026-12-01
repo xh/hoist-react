@@ -26,7 +26,7 @@ import {
 import type {LoadSpec, PlainObject, ToastSpec} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
 import type {FilterTestFn, RecordActionSpec, StoreRecord} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {viewsGrid} from '@xh/hoist/desktop/cmp/viewmanager/dialog/ManageDialog';
 import {Icon} from '@xh/hoist/icon';
 import type {GridOptions, RowDropZoneEvents} from '@xh/hoist/kit/ag-grid';

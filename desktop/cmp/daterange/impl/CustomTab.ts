@@ -7,14 +7,14 @@
 import type {DateRangePickerLocalModel} from './DateRangePickerLocalModel';
 import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, type HoistProps} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import type {LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {isString} from 'lodash';
-import {clickable, dataAttrs} from './TabUtils';
+import {clickable} from './TabUtils';
 
 /** Custom tab - start and end inputs over a two-month calendar, drafted until applied. */
 export const customTab = hoistCmp.factory<DateRangePickerLocalModel>(({model, testId}) => {
@@ -139,7 +139,7 @@ const calendarMonth = hoistCmp.factory<CalendarMonthProps>(({model, monthStart})
                                 inRange && 'xh-date-range-picker-popover__cal-cell--in-range',
                                 disabled && 'xh-date-range-picker-popover__cal-cell--disabled'
                             ),
-                            ...dataAttrs({'data-date': day.isoString}),
+                            'data-date': day.isoString,
                             children: day.format('D'),
                             ...clickable(disabled ? null : () => model.pickDay(day))
                         });

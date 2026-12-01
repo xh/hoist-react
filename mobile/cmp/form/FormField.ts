@@ -18,7 +18,16 @@ import {isLocalDate} from '@xh/hoist/utils/datetime';
 import {errorIf, getTestId, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {first, isBoolean, isDate, isEmpty, isFinite, isUndefined} from 'lodash';
+import {
+    first,
+    isArray,
+    isBoolean,
+    isDate,
+    isEmpty,
+    isFinite,
+    isObjectLike,
+    isUndefined
+} from 'lodash';
 import type {ReactNode} from 'react';
 import {Children, cloneElement, useContext, useEffect} from 'react';
 import './FormField.scss';
@@ -136,12 +145,8 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       disabled,
                       commitOnChange,
-                      width: layoutProps.width,
-                      height: layoutProps.height,
-                      flex: layoutProps.flex,
                       testId: getTestId(testId, 'input')
                   });
 
@@ -208,7 +213,7 @@ const readonlyChild = hoistCmp.factory<ReadonlyChildProps>({
 const editableChild = hoistCmp.factory<FieldModel>({
     model: false,
 
-    render({model, child, childIsSizeable, disabled, commitOnChange, width, height, flex, testId}) {
+    render({model, child, disabled, commitOnChange, testId}) {
         const {props} = child;
 
         // Overrides -- be sure not to clobber selected properties on child
@@ -219,20 +224,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId
         };
-
-        // If FormField is sized and item doesn't specify its own dimensions,
-        // the item should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if ((width || height || flex) && childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-            }
-
-            if (isUndefined(props.height) && height) {
-                overrides.height = null;
-                overrides.flex = 1;
-            }
-        }
 
         if (!isUndefined(commitOnChange)) {
             overrides.commitOnChange = commitOnChange;
@@ -251,6 +242,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
     if (isBoolean(value)) return value.toString();
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     return span(value != null ? value.toString() : null);
 }
 

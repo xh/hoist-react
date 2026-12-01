@@ -5,14 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {LayoutProps, ResolvedLayoutProps, PlainObject} from '@xh/hoist/core';
-import {forOwn, isEmpty, isNumber, isString, isNil, omit, pick} from 'lodash';
+import {forOwn, isEmpty, isNumber, isString, isNil, isUndefined, omit, omitBy, pick} from 'lodash';
+import type {CSSProperties} from 'react';
 
 const XH_PAD_VAR = 'var(--xh-spacing)';
 
 /**
- * These utils support accepting the CSS styles enumerated below as top-level props of a Component,
- * and are typically accessed via the `@LayoutSupport` mixin (for class-based components) or the
- * `useLayoutProps()` Hook (for function components).
+ * These utils support accepting the CSS styles enumerated below as top-level props of a Component.
  *
  * Any supported properties will be extracted from the overall props bundle and returned from
  * `getLayoutProps()`. The contrasting `getNonLayoutProps()` will output all other props _not_
@@ -29,10 +28,13 @@ const XH_PAD_VAR = 'var(--xh-spacing)';
  *     top, left, position, display
  *
  * NOTE - this system relies on Components respecting and responding to these properties.
- * Component authors must ensure they do, typically by spreading the extracted props onto a
- * child component that also implements LayoutSupport. `Box` is typically the Hoist layout Component
- * that is ultimately rendered and will actually implement this system by outputting a div with
- * appropriate styles set.
+ * Component authors must apply the extracted props in one of two ways:
+ *   - spread them onto a child component that also supports layout props, e.g. `box`/`hbox`.
+ *   - set them as the `style` of a DOM element, e.g. `div({style: getLayoutProps(props)})`.
+ * Never spread them onto a DOM element factory such as `div` - each becomes an HTML attribute
+ * (`width="150px"`) that CSS ignores. See the layout README
+ * (`cmp/layout/README.md#supporting-layout-props-in-a-custom-component`) for the full checklist,
+ * including the `hasLayoutSupport` flag.
  */
 
 /**
@@ -42,6 +44,10 @@ const XH_PAD_VAR = 'var(--xh-spacing)';
  * that afforded by the underlying flexbox styles. In particular, it accepts flex and sizing props
  * as raw numbers rather than strings. Margin, padding, and gap accept a boolean shorthand:
  * `true` resolves to the `--xh-spacing` CSS var (default 10px), `false` is treated as unset.
+ *
+ * The result is a React style object - every key a CSS property, every value valid CSS. Apply it
+ * as the `style` of a DOM element or spread it onto a component that supports layout props.
+ * Never spread it onto a DOM element factory such as `div`.
  */
 export function getLayoutProps(props: PlainObject): ResolvedLayoutProps {
     // Harvest all keys of interest
@@ -71,6 +77,15 @@ export function getLayoutProps(props: PlainObject): ResolvedLayoutProps {
     if (ret.padding) ret.padding = toTlbrPx(ret.padding);
 
     return ret as ResolvedLayoutProps;
+}
+
+/**
+ * Return a component's `style` prop merged with its layout props, which win over it. An unset
+ * layout prop leaves the style alone. Apply the result as the `style` of a component's root
+ * element, when that root is a DOM element rather than a `Box`, which applies layout props itself.
+ */
+export function getLayoutStyle(props: PlainObject): CSSProperties {
+    return {...props.style, ...omitBy(getLayoutProps(props), isUndefined)};
 }
 
 /**

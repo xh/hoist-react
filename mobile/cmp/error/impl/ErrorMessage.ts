@@ -7,8 +7,8 @@
 import {hoistCmp} from '@xh/hoist/core';
 import {div, p, vbox} from '@xh/hoist/cmp/layout';
 import type {ErrorMessageProps} from '@xh/hoist/cmp/error';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {isString} from 'lodash';
 import {isValidElement} from 'react';
