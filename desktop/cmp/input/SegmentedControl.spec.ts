@@ -82,7 +82,7 @@ describe('SegmentedControl (desktop)', () => {
             expect(root().classList).toContain('xh-input--large');
         });
 
-        it('is compact in a compact toolbar, unless it sets its own size', () => {
+        it('is compact in a compact toolbar', () => {
             renderBound('week', {options}, el => toolbar({compact: true, children: [el]}));
             expect(root().classList).toContain('xh-input--compact');
         });

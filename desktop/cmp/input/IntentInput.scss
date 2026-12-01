@@ -15,6 +15,8 @@
   // values so the two cannot drift apart.
   --ring-offset: 2px;
   --ring-width: 1px;
+  // Swatch size, by input size.
+  --_swatch-size: var(--xh-intent-input-swatch-size);
 
   padding: calc(var(--ring-offset) + var(--ring-width));
   // Pin the box against the line rather than letting its own baseline drive the line box. An
@@ -41,7 +43,8 @@
     cursor: pointer;
     color: var(--xh-text-color);
     font-family: inherit;
-    font-size: var(--xh-font-size);
+    // The input's size sets the font of the names.
+    font-size: inherit;
     line-height: 1;
 
     // Focus ring - drawn in the primary intent so it reads as focus rather than as selection.
@@ -59,8 +62,8 @@
     // an option never shifts the row.
     &__fill {
       flex: none;
-      width: var(--xh-intent-input-swatch-size);
-      height: var(--xh-intent-input-swatch-size);
+      width: var(--_swatch-size);
+      height: var(--_swatch-size);
       border-radius: var(--xh-intent-input-border-radius);
       display: flex;
       align-items: center;
@@ -79,7 +82,7 @@
     // aligns its row with `align-items: baseline`.
     &__check {
       color: var(--xh-white);
-      font-size: calc(var(--xh-intent-input-swatch-size) * 0.6);
+      font-size: calc(var(--_swatch-size) * 0.6);
 
       &--hidden {
         visibility: hidden;
@@ -161,25 +164,17 @@
     }
   }
 
-  // Compact mode - reduced sizing for toolbars and space-constrained contexts. The ring offset
-  // tightens too, keeping the control inside the compact toolbar's item height.
-  &--compact {
+  // Compact size - smaller swatches. The ring offset and gap tighten too, keeping the control
+  // inside a compact row's item height.
+  &.xh-input--compact {
     --ring-offset: 1px;
+    --_swatch-size: var(--xh-intent-input-compact-swatch-size);
 
     gap: calc(var(--xh-intent-input-gap) / 2);
+  }
 
-    .xh-intent-input__swatch {
-      font-size: var(--xh-toolbar-compact-font-size);
-
-      &__fill {
-        width: var(--xh-intent-input-compact-swatch-size);
-        height: var(--xh-intent-input-compact-swatch-size);
-      }
-
-      &__check {
-        font-size: calc(var(--xh-intent-input-compact-swatch-size) * 0.6);
-      }
-    }
+  &.xh-input--large {
+    --_swatch-size: var(--xh-intent-input-large-swatch-size);
   }
 
   // Validation borders - drawn on the container, as the swatches themselves are borderless.
