@@ -4,15 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {numberInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
-import {numberInput} from '@xh/hoist/desktop/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop NumberInput edits, steps and commits numbers.
+ * How the shared NumberInput edits, steps and commits numbers in a desktop app.
+ * NumberInputMobile.spec.ts covers the mobile defaults.
  */
 describe('NumberInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
@@ -22,6 +23,31 @@ describe('NumberInput (desktop)', () => {
         expect(input.type).toBe('text');
         expect(input.classList).toContain('xh-input-group__input');
         expect(input.closest('.xh-numeric-input').classList).toContain('xh-number-input');
+        expect(input.getAttribute('inputmode')).toBeNull();
+    });
+
+    it('takes a 200px default width on its root, and passes height to the box', () => {
+        const {input} = renderBound(null, {height: 40}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.width).toBe('200px');
+        expect(root.style.height).toBe('');
+        expect(input.parentElement.style.height).toBe('40px');
+    });
+
+    it('applies style to its root, not to the native input', () => {
+        const {input} = renderBound(null, {style: {marginTop: 4, width: 300}}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.marginTop).toBe('4px');
+        expect(root.style.width).toBe('300px');
+        expect(input.style.marginTop).toBe('');
+        expect(input.style.textAlign).toBe('right');
+    });
+
+    it('lets explicit width and flex props win over style', () => {
+        const {input} = renderBound(null, {style: {flex: 1, width: 300}, flex: 0, width: null}),
+            root = input.closest<HTMLElement>('.xh-numeric-input');
+        expect(root.style.flexGrow).toBe('0');
+        expect(root.style.width).toBe('');
     });
 
     it('commits typed digits on Enter', () => {

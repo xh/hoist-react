@@ -559,7 +559,7 @@ body {
     // Mobile inputs only. Important: keep at 16px or larger - smaller sizes make Safari auto-zoom
     // on focus.
     --xh-input-font-size: var(--xh-font-size);
-    --xh-input-height: 34px;
+    --xh-input-height: 36px;
     --xh-input-label-font-size: var(--xh-font-size);
   }
 
@@ -797,6 +797,11 @@ body {
   // Fills of a trigger button drawn as an input, on hover and while pressed or open.
   --xh-input-hover-bg: color-mix(in srgb, var(--xh-input-bg) 94%, var(--xh-text-color-muted));
   --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
+
+  &:where(.xh-mobile) {
+    --xh-input-padding-x: var(--xh-spacing);
+    --xh-input-icon-inset: var(--xh-spacing);
+  }
 
   &:where(.xh-dark) {
     // The sunken step, part transparent so an input still blends with its surface, e.g. in a dialog.

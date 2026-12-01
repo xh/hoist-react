@@ -6,8 +6,10 @@ The `/cmp/input/` package provides the base classes and interfaces for Hoist inp
 These abstractions define the common behavior for all form inputs across platforms, including
 value binding, change/commit lifecycle, focus management, and validation display.
 
-Platform-specific input implementations in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend
-these base classes to provide concrete UI components like TextInput, Select, DateInput, etc.
+It also holds the text inputs that both platforms share: `TextInput`, `TextArea`, `NumberInput`
+and `SearchInput`. Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/`
+extend the same base classes to provide components like Select and DateInput. Import the shared
+text inputs from `@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
 
@@ -104,11 +106,11 @@ class NumberInputModel extends HoistInputModel {
 
 ### Whitespace Trimming
 
-Single-line text inputs - `TextInput` (desktop + mobile) and mobile `SearchInput` - trim leading
-and trailing whitespace from their value by default. Leading/trailing whitespace is essentially
-always unintentional in a single-line field, and it is invisible in the UI, so it tends to surface
-only as a confusing validation failure - e.g. a pasted email address that fails the anchored
-`validEmail` rule for no apparent reason.
+Single-line text inputs - `TextInput` and `SearchInput` - trim leading and trailing whitespace
+from their value by default. Leading/trailing whitespace is essentially always unintentional in a
+single-line field, and it is invisible in the UI, so it tends to surface only as a confusing
+validation failure - e.g. a pasted email address that fails the anchored `validEmail` rule for no
+apparent reason.
 
 Trimming happens as the internal value is converted to its external form, so it applies to the
 value flushed to any bound model and to the values passed to `onChange` / `onCommit`. It catches
@@ -224,6 +226,34 @@ textInput({bind: 'password', type: 'password', autoComplete: 'current-password',
 The attributes are applied during render, never in an effect - 1Password caches its assessment of
 a field on first focus, so they must already be present. The mobile caveat above applies here too.
 
+## Shared Text Inputs
+
+`TextInput`, `TextArea`, `NumberInput` and `SearchInput` render the same component on both
+platforms. Each draws the shared input box: a flex row with an optional left element, the native
+input and an optional right element. `TextArea` draws the box on the `<textarea>` itself. Mobile
+apps size the box with larger values of the input tokens, such as `--xh-input-height`.
+
+The platforms differ only in a few defaults:
+
+| Default | Desktop | Mobile |
+|---------|---------|--------|
+| Width | 200px, or 300px for `TextArea` | Fills its parent |
+| `NumberInput` keyboard | - | `inputMode` `decimal`, or `text` with `enableShorthandUnits` |
+
+`SearchInput` is a `TextInput` preset: a native `search` input with a search icon and a clear
+button. Set `leftIcon` or `enableClear` to change either. Like `TextInput`, it commits a cleared
+value as `null`.
+
+`TextArea` commits its value on Enter, and the new line still goes into the text. Shift + Enter
+adds a new line only.
+
+```typescript
+import {numberInput, searchInput} from '@xh/hoist/cmp/input';
+
+searchInput({bind: 'query', placeholder: 'Search...'});
+numberInput({bind: 'qty', enableShorthandUnits: true});
+```
+
 ## Integration with Forms
 
 HoistInputModel integrates with the form system:
@@ -327,7 +357,7 @@ const cmp = hoistCmp.factory<MyInputModel>(({model, className, ...props}, ref) =
 ## Related Packages
 
 - [`/cmp/form/`](../form/README.md) - Form and FieldModel that inputs bind to
-- `/desktop/cmp/input/` - Desktop input implementations
-- `/mobile/cmp/input/` - Mobile input implementations
+- `/desktop/cmp/input/` - Desktop input implementations, plus the shared text inputs
+- `/mobile/cmp/input/` - Mobile input implementations, plus the shared text inputs
 - `/desktop/cmp/form/` - Desktop FormField component
 - `/mobile/cmp/form/` - Mobile FormField component

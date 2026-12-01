@@ -4,8 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps, PasswordManagerSupportProps} from '@xh/hoist/cmp/input';
-import {getPasswordManagerAttrs, HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {
     addCommasWhileEditing,
     getCaretSkippingCommas,
@@ -13,17 +11,19 @@ import {
     skipCommaOnDelete
 } from '@xh/hoist/cmp/input/impl/LiveCommas';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import type {NumericPrecision, Precision, ZeroPad} from '@xh/hoist/format';
 import {fmtNumber, parseNumber} from '@xh/hoist/format';
 import {wait} from '@xh/hoist/promise';
 import {TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs, useOnMount} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {clamp, debounce, isNaN, isNil, isNumber, round} from 'lodash';
+import {clamp, debounce, isNaN, isNil, isNumber, isUndefined, omitBy, round} from 'lodash';
 import type {KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {useLayoutEffect} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
+import {getPasswordManagerAttrs} from './HoistInputProps';
 import {numericInput} from './impl/NumericInput';
 
 export interface NumberInputProps
@@ -118,6 +118,9 @@ export interface NumberInputProps
  *      Alt + ↑/↓     by one minor step
  *
  * Set the corresponding stepSize prop(s) to null to disable this feature.
+ *
+ * Fills the width of its parent by default in mobile apps, and takes a 200px width on desktop.
+ * Mobile apps show a decimal keyboard, or a text keyboard when `enableShorthandUnits` is set.
  */
 export const [NumberInput, numberInput] = hoistCmp.withFactory<NumberInputProps>({
     displayName: 'NumberInput',
@@ -212,6 +215,12 @@ class NumberInputModel extends HoistInputModel {
         this.componentProps.onKeyDown?.(ev);
     };
 
+    override select() {
+        // Focus first, and wait a tick for the unformatted value to reach the input.
+        this.focus();
+        wait().then(() => super.select());
+    }
+
     onBeforeInput = (ev: InputEvent) => {
         if (this.commasWhileEditing) skipCommaOnDelete(ev);
     };
@@ -292,6 +301,9 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
         value: renderValue,
         allowNumericCharactersOnly: !props.enableShorthandUnits && !props.displayWithCommas,
         disabled: props.disabled,
+        // Type 'text' supports shorthand units and formatted values. The keyboard comes from
+        // `inputMode`, and Hoist's parsing enforces numbers.
+        inputMode: XH.isMobileApp ? (props.enableShorthandUnits ? 'text' : 'decimal') : null,
         inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
         leftIcon: props.leftIcon,
         // Parses a comma-formatted value when stepping with the arrow keys.
@@ -300,21 +312,22 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
         majorStepSize,
         placeholder: props.placeholder,
         rightElement: props.rightElement,
+        spellCheck: false,
         stepSize: props.stepSize,
         tabIndex: props.tabIndex,
         autoFocus: props.autoFocus,
 
         id: props.id,
         className,
-        groupStyle: {
-            ...layoutProps,
-            width: withDefault(width, 200),
-            flex: withDefault(flex, null)
-        },
-        style: {
+        // The root takes `style`, as other Hoist components do. An explicit `width` or `flex` prop
+        // wins over it, and the default width applies when neither sets one.
+        rootStyle: {
+            width: XH.isMobileApp ? null : 200,
             ...props.style,
-            textAlign: withDefault(props.textAlign, 'right')
+            ...omitBy({width, flex}, isUndefined)
         },
+        groupStyle: layoutProps,
+        style: {textAlign: withDefault(props.textAlign, 'right')},
         [TEST_ID]: props.testId,
         ...getPasswordManagerAttrs(props.enablePasswordManagers),
         ...props.domAttrs,

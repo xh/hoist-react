@@ -4,11 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import type {ChangeEvent, CSSProperties, KeyboardEvent, ReactElement, ReactNode, Ref} from 'react';
-import {createElement as h, useId, useRef} from 'react';
-import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
+import {useId, useRef} from 'react';
+import {inputGroup} from './InputGroup';
 
 export interface NumericInputProps {
     /** The value shown, as text. */
@@ -34,6 +35,9 @@ export interface NumericInputProps {
 
     className?: string;
     style?: CSSProperties;
+    /** Styles for the root, including its width and flex. The box fills the root. */
+    rootStyle?: CSSProperties;
+    /** Other layout styles for the box. */
     groupStyle?: CSSProperties;
     disabled?: boolean;
     readOnly?: boolean;
@@ -58,6 +62,7 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
         const {
                 allowNumericCharactersOnly = true,
                 className,
+                rootStyle,
                 locale,
                 majorStepSize: majorProp,
                 minorStepSize,
@@ -107,10 +112,11 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
             onKeyDown?.(e);
         };
 
-        return h(
-            'div',
-            {className: classNames('xh-control-group', 'xh-numeric-input', className)},
-            inputGroup({
+        // The root takes the app's style, width and flex, so they size it in a row. The box fills it.
+        return div({
+            className: classNames('xh-control-group', 'xh-numeric-input', className),
+            style: rootStyle,
+            children: inputGroup({
                 autoComplete: 'off',
                 id,
                 role: allowNumericCharactersOnly ? 'spinbutton' : undefined,
@@ -121,7 +127,7 @@ export const numericInput = hoistCmp.factory<NumericInputProps>({
                 onKeyDown: onInputKeyDown,
                 onPaste: () => (pasted.current = true)
             })
-        );
+        });
     }
 });
 

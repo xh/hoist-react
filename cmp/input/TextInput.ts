@@ -4,23 +4,23 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps, PasswordManagerSupportProps} from '@xh/hoist/cmp/input';
-import {getPasswordManagerAttrs, HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {box, hbox, input} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
-import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import '@xh/hoist/mobile/register';
+import {div} from '@xh/hoist/cmp/layout';
+import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import {hoistCmp, XH} from '@xh/hoist/core';
+import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {isEmpty} from 'lodash';
-import type {ReactElement} from 'react';
-import './TextInput.scss';
+import {isEmpty, isUndefined, omitBy} from 'lodash';
+import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
+import {getPasswordManagerAttrs} from './HoistInputProps';
+import {inputGroup} from './impl/InputGroup';
 
 export interface TextInputProps
-    extends HoistProps, HoistInputProps, PasswordManagerSupportProps, StyleProps, LayoutProps {
+    extends HoistProps, HoistInputProps, PasswordManagerSupportProps, LayoutProps, StyleProps {
     value?: string;
 
     /**
@@ -39,30 +39,51 @@ export interface TextInputProps
      *  Set to 'on' or a more specific autocomplete token to enable.
      *
      * @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofilling-form-controls%3A-the-autocomplete-attribute
-     * See https://developer.mozilla.org/en-US/docs/Web/Security/Securing_your_site/Turning_off_form_autocompletion
+     * @see https://developer.mozilla.org/en-US/docs/Web/Security/Securing_your_site/Turning_off_form_autocompletion
      */
     autoComplete?: string;
+
+    /** True to focus the control on render. */
+    autoFocus?: boolean;
 
     /** True to commit on every change/keystroke, default false. */
     commitOnChange?: boolean;
 
-    /** True to show a "clear" button aligned to the right of the control. Defaults to false. */
+    /** True to show a "clear" button as the right element. default false */
     enableClear?: boolean;
+
+    /** Ref handler that receives HTML <input> element backing this component. */
+    inputRef?: Ref<HTMLInputElement>;
+
+    /**
+     * Element to display inline on the left side of the input, such as wider content than an
+     * icon. Takes precedence over `leftIcon`.
+     */
+    leftElement?: ReactNode;
 
     /** Icon to display inline on the left side of the input. */
     leftIcon?: ReactElement;
 
-    /** Text to display when control is empty */
+    /** Callback for normalized keydown event. */
+    onKeyDown?: (e: KeyboardEvent) => void;
+
+    /** Text to display when control is empty. */
     placeholder?: string;
 
-    /** Whether text in field is selected when field receives focus */
-    selectOnFocus?: boolean;
+    /** Element to display inline on the right side of the input. */
+    rightElement?: ReactNode;
 
-    /** Whether to allow browser spell check, defaults to false */
-    spellCheck?: boolean;
+    /** True to display with rounded caps. */
+    round?: boolean;
+
+    /** True to select contents when control receives focus. */
+    selectOnFocus?: boolean;
 
     /** Alignment of entry text within control, default 'left'. */
     textAlign?: Property.TextAlign;
+
+    /** True to allow browser spell check, default false. */
+    spellCheck?: boolean;
 
     /**
      * True to trim leading/trailing whitespace from this input's value as committed to any bound
@@ -73,11 +94,13 @@ export interface TextInputProps
     trimWhitespace?: boolean;
 
     /** Underlying HTML <input> element type. */
-    type?: 'text' | 'password';
+    type?: 'text' | 'password' | 'search';
 }
 
 /**
- * A Text Input
+ * A single-line text input with additional support for embedded icons/elements.
+ *
+ * Fills the width of its parent by default in mobile apps, and takes a 200px width on desktop.
  */
 export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',
@@ -91,7 +114,7 @@ export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
 //-----------------------
 // Implementation
 //-----------------------
-class TextInputModel extends HoistInputModel {
+export class TextInputModel extends HoistInputModel {
     override xhImpl = true;
 
     override get commitOnChange() {
@@ -109,44 +132,34 @@ class TextInputModel extends HoistInputModel {
         return super.toExternal(internal) || null;
     }
 
-    get showClearButton() {
-        const {enableClear, disabled} = this.componentProps;
-        return enableClear && !disabled && !isEmpty(this.internalValue);
-    }
-
     onChange = ev => {
         let {value} = ev.target;
         if (value === '') value = null;
         this.noteValueChange(value);
     };
 
-    onKeyDown = ev => {
+    onKeyDown: KeyboardEventHandler = ev => {
         if (ev.key === 'Enter') this.doCommit();
         this.componentProps.onKeyDown?.(ev);
     };
 
-    override onFocus = ev => {
-        if (this.componentProps.selectOnFocus && ev.target && ev.target.select) {
-            ev.target.select();
+    override onFocus = (ev: FocusEvent) => {
+        const target = ev.target as HTMLElement;
+        if (this.componentProps.selectOnFocus && target.nodeName === 'INPUT') {
+            (target as HTMLInputElement).select();
         }
         this.noteFocused();
     };
 }
 
-const cmp = hoistCmp.factory<TextInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props);
+const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
+    ({model, className, ...props}, ref) => {
+        const {width, flex, ...layoutProps} = getLayoutProps(props);
 
-    return hbox({
-        ref,
-        className,
-        style: {
-            ...props.style,
-            ...layoutProps,
-            width: withDefault(width, null)
-        },
-        children: [
-            leftIcon(),
-            input({
+        const isClearable = !isEmpty(model.internalValue);
+
+        return div({
+            children: inputGroup({
                 value: model.renderValue || '',
 
                 autoCapitalize: props.autoCapitalize,
@@ -154,39 +167,51 @@ const cmp = hoistCmp.factory<TextInputModel>(({model, className, ...props}, ref)
                     props.autoComplete,
                     props.type === 'password' ? 'new-password' : 'off'
                 ),
+                autoFocus: props.autoFocus,
                 disabled: props.disabled,
+                inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
+                leftElement: props.leftElement as ReactElement,
+                leftIcon: props.leftIcon,
                 placeholder: props.placeholder,
+                rightElement:
+                    (props.rightElement as ReactElement) ||
+                    (props.enableClear && !props.disabled && isClearable ? clearButton() : null),
+                round: withDefault(props.round, false),
                 spellCheck: withDefault(props.spellCheck, false),
                 tabIndex: props.tabIndex,
-                type: withDefault(props.type, 'text'),
-                className: 'xh-text-input__input',
+                type: props.type,
+
+                id: props.id,
+                groupStyle: layoutProps,
                 style: {textAlign: withDefault(props.textAlign, 'left')},
                 [TEST_ID]: props.testId,
                 ...getPasswordManagerAttrs(props.enablePasswordManagers),
                 ...props.domAttrs,
-
                 onChange: model.onChange,
-                onKeyDown: model.onKeyDown,
-                onBlur: model.onBlur,
-                onFocus: model.onFocus
+                onKeyDown: model.onKeyDown
             }),
-            clearButton()
-        ]
-    });
-});
 
-const leftIcon = hoistCmp.factory<TextInputModel>(({model}) => {
-    const {leftIcon} = model.componentProps;
-    return leftIcon ? box({className: 'xh-text-input__left-icon', children: leftIcon}) : null;
-});
+            className,
+            // The root takes `style`, as other Hoist components do. An explicit `width` or `flex`
+            // prop wins over it, and the default width applies when neither sets one.
+            style: {
+                width: XH.isMobileApp ? null : 200,
+                ...props.style,
+                ...omitBy({width, flex}, isUndefined)
+            },
+
+            onBlur: model.onBlur,
+            onFocus: model.onFocus,
+            ref
+        });
+    }
+);
 
 const clearButton = hoistCmp.factory<TextInputModel>(({model}) =>
     button({
-        className: 'xh-text-input__clear-button',
         icon: Icon.cross(),
         tabIndex: -1,
         minimal: true,
-        omit: !model.showClearButton,
         testId: getTestId(model.componentProps, 'clear-btn'),
         onClick: () => {
             model.noteValueChange(null);

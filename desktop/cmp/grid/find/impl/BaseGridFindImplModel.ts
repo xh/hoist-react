@@ -9,7 +9,7 @@ import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import {HoistModel} from '@xh/hoist/core';
-import type {TextInputModel} from '@xh/hoist/desktop/cmp/input';
+import type {TextInputModel} from '@xh/hoist/cmp/input';
 import {bindable, computed} from '@xh/hoist/mobx';
 import {createObservableRef} from '@xh/hoist/utils/react';
 import {intersection, isArray, isEmpty, without} from 'lodash';

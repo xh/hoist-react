@@ -5,10 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-@use '../../cmp/input/impl/InputBox';
-
-// Desktop input styles - InputGroup, TextArea, NumericInput, ControlGroup and the checkbox,
-// switch and radio Control.
+// Desktop input styles - ControlGroup and the checkbox, switch and radio Control. The input box
+// is in cmp/input/impl/InputBox.scss.
 
 //-----------------------------------------------
 // Base input styles
@@ -682,55 +680,6 @@
 .xh-dark .xh-control.xh-control--checkbox input:disabled:checked ~ .xh-control__indicator,
 .xh-dark .xh-control.xh-control--checkbox input:disabled:indeterminate ~ .xh-control__indicator {
   background: color-mix(in srgb, var(--xh-intent-primary) 50%, transparent);
-}
-
-//-----------------------------------------------
-// TextArea - draws its own box. The InputGroup box is in cmp/input/impl/InputGroup.scss.
-//-----------------------------------------------
-textarea.xh-text-area {
-  @include InputBox.input-box(':focus', ':disabled');
-
-  appearance: none;
-  max-width: 100%;
-  height: auto;
-  padding: 8px;
-  border: none;
-  outline: none;
-  color: var(--xh-input-text-color);
-  // Follow the surrounding font size, as in compact toolbars and grids.
-  font-size: inherit;
-  font-weight: 400;
-  line-height: inherit;
-  vertical-align: middle;
-  transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
-
-  &::placeholder {
-    color: var(--xh-input-placeholder-text-color);
-    opacity: 1;
-  }
-
-  &:disabled {
-    color: var(--xh-input-disabled-text-color);
-    cursor: not-allowed;
-    resize: none;
-
-    &::placeholder {
-      color: var(--xh-input-disabled-text-color);
-    }
-  }
-}
-
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  textarea.xh-text-area {
-    border: 1px solid buttonborder;
-  }
-}
-
-@supports (-webkit-touch-callout: none) {
-  textarea.xh-text-area:disabled {
-    opacity: 1;
-    -webkit-text-fill-color: var(--xh-input-disabled-text-color);
-  }
 }
 
 .xh-control-group .xh-popover__target-wrapper {

@@ -386,7 +386,7 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     return span(value?.toString());
 }
 
-const blockChildren = ['CodeInput', 'JsonInput', 'Select', 'TextInput'];
+const blockChildren = ['CodeInput', 'JsonInput', 'SearchInput', 'Select', 'TextInput'];
 
 function getValidChild(children) {
     const count = Children.count(children);

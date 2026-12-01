@@ -47,8 +47,15 @@
     margin: 0;
     padding: 0 var(--xh-input-padding-x);
     border: none;
-    outline: none;
     background: transparent;
+
+    // The box draws the focus ring. Set at this weight so a global `:focus` outline loads in
+    // either order without a second ring.
+    &,
+    &:focus {
+      outline: none;
+    }
+
     color: inherit;
     // Follow the surrounding font size, as in compact toolbars and grids.
     font-size: inherit;
@@ -57,6 +64,12 @@
     &::placeholder {
       color: var(--xh-input-placeholder-text-color);
       opacity: 1;
+    }
+
+    // The browser's own search clear control and icon. Hoist inputs show their own.
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      display: none;
     }
 
     // Chrome paints an autofilled input with an opaque tint, which would cover the box edge and
@@ -141,5 +154,28 @@
   .xh-input-group__input:disabled {
     opacity: 1;
     -webkit-text-fill-color: var(--xh-input-disabled-text-color);
+  }
+}
+
+// NumberInput's root takes its layout, and its box fills the root.
+.xh-numeric-input {
+  display: flex;
+
+  > .xh-input-group {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// On touch, an edge icon button gets a tap area as wide as the box is tall, extended into the
+// padding around it, so the icon keeps its place.
+.xh-mobile .xh-input-group :is(.xh-input-group__left-element, .xh-input-group__right-element) {
+  .xh-button:not(:has(> .xh-button__text)) {
+    --_tap-pad: calc((var(--xh-input-height) - 1em) / 2);
+
+    align-self: stretch;
+    height: auto;
+    margin: 0 calc(-1 * var(--_tap-pad));
+    padding: 0 var(--_tap-pad);
   }
 }

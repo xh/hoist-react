@@ -50,12 +50,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  .xh-text-input {
-    width: 100%;
-    border: var(--xh-border-solid);
-    border-radius: var(--xh-border-radius);
-  }
-
   &__warning,
   &__message {
     text-align: center;

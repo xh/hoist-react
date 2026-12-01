@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textArea, textInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
-import {textArea, textInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -13,8 +13,8 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop TextInput and TextArea render and commit values. Forms, filters and dialogs
- * across desktop bind to them.
+ * How the shared TextInput and TextArea render and commit values in a desktop app. Forms, filters
+ * and dialogs across desktop bind to them. TextInputMobile.spec.ts covers the mobile defaults.
  */
 describe('TextInput and TextArea (desktop)', () => {
     beforeAll(() => initTestAppAsync());
@@ -79,15 +79,62 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.classList).toContain('xh-input-group--disabled');
     });
 
+    it('takes a 200px default width, and an explicit width over it', () => {
+        const {input} = renderBound(textInput, 'a');
+        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('200px');
+
+        const {input: other} = renderBound(textInput, 'a', {width: 120, testId: 'other'});
+        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
+    it('applies style to its root, under an explicit width', () => {
+        const {input} = renderBound(textInput, 'a', {style: {marginTop: 4, width: 300}}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.marginTop).toBe('4px');
+        expect(root.style.width).toBe('300px');
+        expect(input.style.marginTop).toBe('');
+
+        const {input: other} = renderBound(textInput, 'a', {
+            style: {width: 300},
+            width: 120,
+            testId: 'other'
+        });
+        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
+    it('applies style.flex, and lets explicit width and flex props win over style', () => {
+        const {input} = renderBound(textInput, 'a', {style: {flex: 1}}),
+            root = input.closest<HTMLElement>('.xh-text-input');
+        expect(root.style.flexGrow).toBe('1');
+
+        const {input: other} = renderBound(textInput, 'a', {
+            style: {flex: 1, width: 300},
+            flex: 0,
+            width: null,
+            testId: 'other'
+        });
+        const otherRoot = other.closest<HTMLElement>('.xh-text-input');
+        expect(otherRoot.style.flexGrow).toBe('0');
+        expect(otherRoot.style.width).toBe('');
+    });
+
     it('renders a native textarea with Hoist control classes, committing on Enter', () => {
         const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');
         expect(input.classList).toContain('xh-text-area');
-        expect(input.classList).toContain('xh-text-area');
+        expect(input.style.width).toBe('300px');
 
         fireEvent.change(input, {target: {value: 'two'}});
-        fireEvent.keyDown(input, {key: 'Enter'});
+        // The keydown is not cancelled, so the browser still types the new line.
+        expect(fireEvent.keyDown(input, {key: 'Enter'})).toBe(true);
         expect(model.value).toBe('two');
+    });
+
+    it('does not commit a textarea on Shift + Enter', () => {
+        const {input, model} = renderBound(textArea, 'one');
+        fireEvent.change(input, {target: {value: 'two'}});
+        fireEvent.keyDown(input, {key: 'Enter', shiftKey: true});
+        expect(model.value).toBe('one');
     });
 });
 
@@ -107,6 +154,6 @@ function renderBound(factory, value: string, props: any = {}) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
     render(factory({model, bind: 'value', testId: 'input', ...props}));
-    const input = screen.getByTestId('input') as HTMLInputElement;
+    const input = screen.getByTestId(props.testId ?? 'input') as HTMLInputElement;
     return {input, model};
 }

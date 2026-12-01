@@ -6,6 +6,7 @@
  */
 
 @use '../../../cmp/input/impl/InputBox';
+@use '../../../cmp/input/impl/SelectBox';
 
 // Host div for Select option menu portal.
 #xh-select-input-portal {
@@ -38,47 +39,9 @@
       &--is-disabled .xh-select__placeholder {
         color: var(--xh-input-disabled-text-color);
       }
-
-      &__left-icon {
-        @include InputBox.edge-element(left);
-
-        + .xh-select__value-container {
-          padding-left: 0;
-        }
-      }
     }
 
-    // The value lays out as an input's text, with the edge elements beside it. Its text children
-    // drop react-select's 2px side margin, so the text keeps the same inset as other inputs.
-    &__value-container {
-      padding-inline: var(--xh-input-padding-x);
-
-      &:has(+ .xh-select__indicators) {
-        padding-right: 0;
-      }
-    }
-
-    &__single-value,
-    &__placeholder,
-    &__input-container {
-      margin-inline: 0;
-    }
-
-    // Clear and dropdown icons, at the right edge.
-    &__indicators {
-      @include InputBox.edge-element(right);
-
-      &:empty {
-        display: none;
-      }
-
-      // The clear button.
-      > div {
-        @include InputBox.edge-control;
-
-        display: flex;
-      }
-    }
+    @include SelectBox.select-edges;
 
     &__placeholder {
       color: var(--xh-input-placeholder-text-color);

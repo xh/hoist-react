@@ -24,7 +24,7 @@ import type {CSSProperties, KeyboardEvent} from 'react';
 import {useEffect} from 'react';
 import type {ListImperativeAPI, RowComponentProps} from 'react-window';
 import {getScrollbarSize, List} from 'react-window';
-import {textInput} from './TextInput';
+import {textInput} from '@xh/hoist/cmp/input';
 import './IconPicker.scss';
 
 export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {

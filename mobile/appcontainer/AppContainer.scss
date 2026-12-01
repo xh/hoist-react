@@ -79,30 +79,64 @@ html {
 
   &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box) {
     font-size: var(--xh-input-font-size);
-    // The outline color of a desktop input.
-    border: var(--xh-border-width) solid var(--xh-form-field-box-shadow-color-top);
-    border-radius: var(--xh-input-border-radius);
 
-    &:not(.xh-input--invalid):not(.xh-input--warning):not(.xh-input--info):focus-within {
-      border-color: var(--xh-focus-outline-color);
+    // A 1px border is the edge of an input that does not draw the shared input box.
+    &:not(:where(textarea, :has(.xh-input-group, .xh-select__control))) {
+      // The outline color of a desktop input.
+      border: var(--xh-border-width) solid var(--xh-form-field-box-shadow-color-top);
+      border-radius: var(--xh-input-border-radius);
+
+      &:not(.xh-input--invalid):not(.xh-input--warning):not(.xh-input--info):focus-within {
+        border-color: var(--xh-focus-outline-color);
+      }
+
+      &.xh-input--invalid {
+        border: var(--xh-form-field-invalid-border);
+      }
+
+      &.xh-input--warning {
+        border: var(--xh-form-field-warning-border);
+      }
+
+      &.xh-input--info {
+        border: var(--xh-form-field-info-border);
+      }
     }
 
-    &.xh-input--invalid {
-      border: var(--xh-form-field-invalid-border);
-    }
-
-    &.xh-input--warning {
-      border: var(--xh-form-field-warning-border);
-    }
-
-    &.xh-input--info {
-      border: var(--xh-form-field-info-border);
-    }
-
-    // A disabled input fades its value. The well and outline keep their color.
+    // A disabled input fades its value. The well and edge keep their color.
     input:disabled,
     textarea:disabled {
       opacity: 0.5;
+    }
+  }
+}
+
+// The same for the shared input box, which draws a disabled fill and text color on desktop.
+.xh-mobile {
+  :is(.xh-input-group--disabled, .xh-select__control--is-disabled, textarea.xh-text-area:disabled) {
+    background-color: var(--xh-input-bg);
+  }
+
+  :is(.xh-input-group__input, textarea.xh-text-area):disabled {
+    opacity: 0.5;
+    color: var(--xh-input-text-color);
+    -webkit-text-fill-color: var(--xh-input-text-color);
+
+    &::placeholder {
+      color: var(--xh-input-placeholder-text-color);
+    }
+  }
+
+  // A TextArea is its own box, so it fades its text, not the element.
+  textarea.xh-text-area:disabled {
+    --_faded: oklch(from var(--xh-input-text-color) l c h / 0.5);
+
+    opacity: 1;
+    color: var(--_faded);
+    -webkit-text-fill-color: var(--_faded);
+
+    &::placeholder {
+      color: oklch(from var(--xh-input-placeholder-text-color) l c h / 0.5);
     }
   }
 }
