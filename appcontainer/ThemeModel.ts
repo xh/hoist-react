@@ -50,6 +50,8 @@ const LENGTH_VARS = [
     '--xh-input-label-font-size',
     '--xh-panel-border-width',
     '--xh-panel-collapsed-strip-size',
+    '--xh-panel-splitter-button-length',
+    '--xh-panel-splitter-button-thickness',
     '--xh-panel-splitter-hit-size',
     '--xh-panel-title-font-size',
     '--xh-popup-border-width',
