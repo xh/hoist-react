@@ -58,6 +58,16 @@ describe('Select (mobile)', () => {
             expect(view.textContent).toContain('Region');
         });
 
+        // Guards a v92 regression: a high `fullscreenZIndex` hid the menu behind the view.
+        it('renders its menu inside the view, so the menu shows at any fullscreenZIndex', async () => {
+            const {input} = renderSelect('US', {enableFullscreen: true, fullscreenZIndex: 10002});
+            fireEvent.focus(input);
+
+            await waitFor(() =>
+                expect(fullscreenPortal().querySelector('.xh-select__menu')).not.toBeNull()
+            );
+        });
+
         it('commits the picked option and closes the view', async () => {
             const {input, model} = renderSelect('US', {enableFullscreen: true});
             fireEvent.focus(input);

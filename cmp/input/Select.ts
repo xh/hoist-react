@@ -921,8 +921,10 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
             },
 
             // A shared div is created lazily here as needed, appended to the body, and assigned
-            // a high z-index to ensure options menus render over dialogs or other modals.
-            menuPortalTarget: model.getOrCreatePortalDiv(),
+            // a high z-index to ensure options menus render over dialogs or other modals. The
+            // full-screen view renders its menu inline, so the menu stays above the view at any
+            // `fullscreenZIndex`.
+            menuPortalTarget: model.fullscreen ? null : model.getOrCreatePortalDiv(),
 
             inputId: props.id,
             classNamePrefix: 'xh-select',
