@@ -32,8 +32,8 @@ what to check in the running app.
   each input on its root or its box.
 - **`kit/react-beautiful-dnd` removed (required if your app imports it)** - see Step 9. Hoist no
   longer installs `@hello-pangea/dnd`. Use the new `SortableList` for a reorderable list, or
-  `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. `DynamicTabSwitcherModel.onDragEnd()` is
-  replaced by `moveTab()`.
+  `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. `DynamicTabSwitcherModel.moveTab()` replaces
+  `onDragEnd()`.
 
 The most significant impacts are:
 
