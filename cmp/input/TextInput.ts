@@ -13,7 +13,14 @@ import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
 import {isEmpty} from 'lodash';
-import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
+import type {
+    FocusEvent,
+    HTMLAttributes,
+    KeyboardEventHandler,
+    ReactElement,
+    ReactNode,
+    Ref
+} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
@@ -61,6 +68,13 @@ export interface TextInputProps
 
     /** Ref handler that receives HTML <input> element backing this component. */
     inputRef?: Ref<HTMLInputElement>;
+
+    /**
+     * HTML `inputmode` attribute for the underlying <input> element. It picks the on-screen
+     * keyboard on touch devices, e.g. `'email'` for one with an at-sign key, without the side effects of
+     * an `email` input type. It does not validate the value.
+     */
+    inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
 
     /**
      * Element to display inline on the left side of the input, such as wider content than an
@@ -175,6 +189,7 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 ),
                 autoFocus: props.autoFocus,
                 disabled: props.disabled,
+                inputMode: props.inputMode,
                 inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
                 leftElement: props.leftElement as ReactElement,
                 leftIcon: props.leftIcon,
