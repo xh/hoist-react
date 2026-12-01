@@ -272,7 +272,13 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                     isDisabled = target.closest(
                         ':disabled, [aria-disabled=true], .xh-control--disabled, .xh-input-group--disabled, .xh-slider__body--disabled'
                     );
-                if (dismissEl && !isDisabled) setOpen(false, e);
+                if (!dismissEl || isDisabled) return;
+                // Return focus to the target now, before the popover unmounts, so a dialog the click
+                // opens returns focus to the target when it closes.
+                if (e.currentTarget.contains(document.activeElement)) {
+                    getFocusable(targetEl.current)?.focus();
+                }
+                setOpen(false, e);
             };
 
         // Hover handling. For `hover`, the pointer can move from target into the popover without it
@@ -331,10 +337,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return it to the target, so keyboard users keep their place.
                 if (hasFocus.current) {
                     hasFocus.current = false;
-                    const {activeElement} = document;
-                    if (!activeElement || activeElement === document.body) {
-                        focusTarget(targetEl.current);
-                    }
+                    focusTarget(targetEl.current);
                 }
                 onClosing?.(lastFloatingEl.current);
                 onClosed?.(lastFloatingEl.current);
@@ -555,12 +558,21 @@ function onTargetKeyDown(e: KeyboardEvent<HTMLElement>) {
     e.currentTarget.click();
 }
 
-function focusTarget(el: HTMLElement) {
-    const focusable = el?.matches('button, a[href], input, [tabindex]')
+function getFocusable(el: HTMLElement): HTMLElement {
+    return el?.matches('button, a[href], input, [tabindex]')
         ? el
         : el?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
-    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus.
-    if (focusable) window.setTimeout(() => focusable.focus(), 0);
+}
+
+function focusTarget(el: HTMLElement) {
+    const focusable = getFocusable(el);
+    if (!focusable) return;
+    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus. Skipped
+    // if focus has gone elsewhere since, such as into a dialog the popover's action opened.
+    window.setTimeout(() => {
+        const {activeElement} = document;
+        if (!activeElement || activeElement === document.body) focusable.focus();
+    }, 0);
 }
 
 //------------------------

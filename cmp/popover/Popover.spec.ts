@@ -136,6 +136,20 @@ describe('Popover', () => {
         await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Open')));
     });
 
+    it('leaves focus where it went after closing, such as in a dialog its action opened', async () => {
+        const field = createElement('input', {'aria-label': 'Name'}),
+            other = createElement('button', {type: 'button'}, 'Dialog'),
+            page = (isOpen: boolean) =>
+                createElement(Fragment, null, withPopover({isOpen, content: field}), other),
+            {rerender} = render(page(true));
+        act(() => screen.getByLabelText('Name').focus());
+
+        rerender(page(false));
+        act(() => screen.getByText('Dialog').focus());
+        await act(() => new Promise(resolve => setTimeout(resolve, 10)));
+        expect(document.activeElement).toBe(screen.getByText('Dialog'));
+    });
+
     it('closes on a click outside it', async () => {
         render(
             createElement(
@@ -175,6 +189,20 @@ describe('Popover', () => {
 
         fireEvent.click(screen.getByText('Done'));
         await waitFor(() => expect(screen.queryByText('Done')).toBeNull());
+    });
+
+    it('moves focus to its target as a dismiss click closes it, for a dialog it opens to return to', async () => {
+        render(
+            withPopover({
+                content: createElement('button', {className: 'xh-popover-dismiss'}, 'Done')
+            })
+        );
+        fireEvent.click(screen.getByText('Open'));
+        const done = await screen.findByText('Done');
+        act(() => done.focus());
+
+        fireEvent.click(done);
+        expect(document.activeElement).toBe(screen.getByText('Open'));
     });
 
     it('stays open while a popover opened from within it is used', async () => {
