@@ -47,28 +47,30 @@
       display: block;
     }
 
-    // Used for sizeable children that should fill the FormField
+    // Used for sizeable children. Inputs fill it from `--xh-input-width`, and a multi-line input
+    // grows to fill a field taller than its own height.
     &--flex {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: stretch;
 
-      .xh-input {
-        .xh-input-group {
-          width: 100%;
-        }
+      // A minimal field's tooltip target sits between the slot and the input, so it fills the
+      // slot too. It is a row, so a read-only display stretches to its height, or a column for a
+      // multi-line input, so that input can grow.
+      > div.xh-popover__target-wrapper {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
 
-        &.xh-popover__target-wrapper,
-        .xh-popover__target-wrapper {
-          display: flex;
-          flex: 1;
+        &:has(> :is(.xh-text-area, .xh-code-input__outer-wrapper)) {
+          flex-direction: column;
         }
       }
 
-      .xh-popover__target-wrapper > .xh-control-group {
-        display: flex;
-        flex: 1;
+      > :is(.xh-text-area, .xh-code-input__outer-wrapper),
+      > div.xh-popover__target-wrapper > :is(.xh-text-area, .xh-code-input__outer-wrapper) {
+        flex: 1 1 auto;
       }
     }
 
@@ -153,10 +155,6 @@
     .xh-text-input > svg {
       color: var(--xh-form-field-invalid-text-color);
     }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-invalid-border) !important;
-    }
   }
 
   &.xh-form-field--warning:not(.xh-form-field--readonly) {
@@ -175,10 +173,6 @@
     .xh-text-input > svg {
       color: var(--xh-form-field-warning-text-color);
     }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-warning-border) !important;
-    }
   }
 
   &.xh-form-field--info:not(.xh-form-field--readonly) {
@@ -196,10 +190,6 @@
 
     .xh-text-input > svg {
       color: var(--xh-form-field-info-text-color);
-    }
-
-    .xh-text-area.textarea {
-      border: var(--xh-form-field-info-border) !important;
     }
   }
 }

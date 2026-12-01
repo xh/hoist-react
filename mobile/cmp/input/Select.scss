@@ -6,6 +6,7 @@
  */
 
 @use '../../../cmp/input/impl/InputBox';
+@use '../../../cmp/input/impl/InputRoot';
 @use '../../../cmp/input/impl/SelectBox';
 
 // Host div for Select option menu portal.
@@ -15,6 +16,8 @@
 }
 
 .xh-select {
+  @include InputRoot.input-root;
+
   // Outer div of the actual react-select control, causing it to fill its box.
   > div {
     flex: 1;

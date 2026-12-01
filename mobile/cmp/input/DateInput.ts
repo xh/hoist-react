@@ -21,7 +21,7 @@ import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {Property} from 'csstype';
 import type {ReactElement} from 'react';
@@ -139,8 +139,7 @@ class DateInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<DateInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props),
-        rightIcon = withDefault(props.rightIcon, Icon.calendar()),
+    const rightIcon = withDefault(props.rightIcon, Icon.calendar()),
         pickerButton = rightIcon
             ? box({
                   className: 'xh-date-input__picker-button',
@@ -152,11 +151,9 @@ const cmp = hoistCmp.factory<DateInputModel>(({model, className, ...props}, ref)
     return div({
         ref,
         className,
-        style: {
-            ...props.style,
-            ...layoutProps,
-            width: withDefault(width, null)
-        },
+        // The root takes `style` and the layout props, which win over it. Its default width comes
+        // from CSS.
+        style: getLayoutStyle(props),
         children: [
             inputGroup({
                 disabled: props.disabled,

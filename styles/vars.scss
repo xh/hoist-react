@@ -818,6 +818,23 @@ body {
   // `--xh-icon-gap` between them and the text.
   --xh-input-padding-x: 8px;
   --xh-input-icon-inset: var(--xh-input-padding-x);
+  // Width of a text-like input, select or picker. `auto` fills a parent that stacks it, such as a
+  // block, a vbox or a FormField. In a row, such as an hbox or a toolbar, or in a parent that sizes
+  // to its content, the input takes its natural width. An explicit `width` or `flex` prop wins.
+  --xh-input-width: auto;
+  --xh-input-natural-width: 200px;
+  // Width that fills a parent, less the input's margins, for contexts that fill an input in a row,
+  // such as a FormField's input slot.
+  --xh-input-fill-width: 100%;
+
+  @supports (width: -webkit-fill-available) {
+    --xh-input-fill-width: -webkit-fill-available;
+  }
+
+  @supports (width: stretch) {
+    --xh-input-fill-width: stretch;
+  }
+
   // Ring of an unchecked checkbox or radio, on the control outline step.
   --xh-checkbox-border-color: var(--xh-neutral-7);
   --xh-input-disabled-bg: oklch(from var(--xh-neutral-5) l c h / 0.5);

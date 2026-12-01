@@ -6,14 +6,32 @@
  */
 
 @use 'impl/InputBox';
+@use 'impl/InputRoot';
 
-// The textarea draws its own input box.
-textarea.xh-text-area {
+// The root takes the layout props. The textarea draws the input box and fills the root.
+.xh-text-area {
+  @include InputRoot.input-root;
+
+  @each $state in (invalid, warning, info) {
+    &.xh-input--#{$state} > .xh-text-area__input {
+      border: var(--xh-form-field-#{$state}-border);
+    }
+  }
+}
+
+.xh-text-area__input {
   @include InputBox.input-box(':focus', ':disabled');
 
+  // The box draws the focus ring. Set at this weight so a global `:focus` outline loads in either
+  // order without a second ring, as on InputGroup's input.
+  &:focus {
+    outline: none;
+  }
+
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   appearance: none;
-  max-width: 100%;
-  height: auto;
   padding: var(--xh-input-padding-x);
   color: var(--xh-input-text-color);
   font-family: var(--xh-font-family);
@@ -21,7 +39,6 @@ textarea.xh-text-area {
   font-size: inherit;
   font-weight: 400;
   line-height: inherit;
-  vertical-align: middle;
   // Hoist manages the size, so the browser's resize handle is hidden.
   resize: none;
   transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
@@ -39,29 +56,11 @@ textarea.xh-text-area {
       color: var(--xh-input-disabled-text-color);
     }
   }
-
-  &.xh-input--invalid {
-    border: var(--xh-form-field-invalid-border);
-  }
-
-  &.xh-input--warning {
-    border: var(--xh-form-field-warning-border);
-  }
-
-  &.xh-input--info {
-    border: var(--xh-form-field-info-border);
-  }
 }
 
 @supports (-webkit-touch-callout: none) {
-  textarea.xh-text-area:disabled {
+  .xh-text-area__input:disabled {
     opacity: 1;
     -webkit-text-fill-color: var(--xh-input-disabled-text-color);
   }
-}
-
-// On mobile, a TextArea with no width fills its parent, margins included.
-.xh-mobile textarea.xh-text-area {
-  width: -webkit-fill-available;
-  width: stretch;
 }

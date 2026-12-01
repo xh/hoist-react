@@ -17,7 +17,7 @@ import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/ico
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, isEmpty, union, uniqBy} from 'lodash';
 import type {CSSProperties, KeyboardEvent} from 'react';
@@ -402,25 +402,34 @@ function withSearchText(option: Omit<IconOption, 'searchText'>): IconOption {
 const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref) => {
     const compact = props.size === 'compact';
 
-    return popover({
-        className: classNames(className, compact && 'xh-icon-picker--compact'),
-        isOpen: model.popoverIsOpen,
-        onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        // Without a filter input to take focus, focus the menu itself so keyboard nav works. The
-        // popover's own initial focus would land after this and take it, so it is turned off.
-        autoFocus: props.enableFilter === false ? false : undefined,
-        onOpened: () => {
-            if (props.enableFilter === false) model.menuRef.current?.focus();
-        },
-        minimal: withDefault(props.popoverMinimal, false),
-        position: withDefault(props.popoverPosition, 'bottom-left'),
-        popoverClassName: classNames(
-            'xh-icon-picker__popover',
-            compact && 'xh-icon-picker__popover--compact'
+    // The root takes the layout props and `style`. The popover target and the trigger fill it.
+    return div({
+        className: classNames(
+            className,
+            compact && 'xh-icon-picker--compact',
+            !withDefault(props.showName, true) && 'xh-icon-picker--icon-only'
         ),
-        children: triggerButton({model, props, ref}),
-        content: iconMenu({model, props}),
-        testId: props.testId
+        style: getLayoutStyle(props),
+        [TEST_ID]: props.testId,
+        children: popover({
+            targetTagName: 'div',
+            isOpen: model.popoverIsOpen,
+            onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
+            // Without a filter input to take focus, focus the menu itself so keyboard nav works.
+            // The popover's own initial focus would land after this and take it, so it is off.
+            autoFocus: props.enableFilter === false ? false : undefined,
+            onOpened: () => {
+                if (props.enableFilter === false) model.menuRef.current?.focus();
+            },
+            minimal: withDefault(props.popoverMinimal, false),
+            position: withDefault(props.popoverPosition, 'bottom-left'),
+            popoverClassName: classNames(
+                'xh-icon-picker__popover',
+                compact && 'xh-icon-picker__popover--compact'
+            ),
+            children: triggerButton({model, props, ref}),
+            content: iconMenu({model, props})
+        })
     });
 });
 
@@ -429,7 +438,6 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
 //---------------------------------------------
 const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) => {
     const {selectedOption} = model,
-        {width, ...restLayout} = getLayoutProps(props),
         btnProps = props.buttonProps ?? {},
         styleAsInput = withDefault(props.styleButtonAsInput, true),
         showName = withDefault(props.showName, true),
@@ -458,9 +466,6 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         tabIndex: props.tabIndex,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        ...restLayout,
-        width: withDefault(width, showName ? 160 : null),
-        style: props.style,
         [TEST_ID]: getTestId(props, 'trigger'),
         ...props.domAttrs,
         onClick: () => {

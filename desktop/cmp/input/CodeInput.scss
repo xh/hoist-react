@@ -4,6 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+
+@use '../../../cmp/input/impl/InputRoot';
+
+// The root takes the layout props.
+.xh-code-input__outer-wrapper {
+  @include InputRoot.input-root;
+}
+
 .xh-app .xh-input {
   .cm-editor {
     background-color: var(--xh-input-bg) !important;

@@ -46,6 +46,38 @@ describe.each<[string, (props: object) => ReactElement]>([
     });
 });
 
+describe.each<[string, string, (props: object) => ReactElement]>([
+    ['Picker', 'xh-picker', picker],
+    ['IconPicker', 'xh-icon-picker', iconPicker]
+])('%s root', (_, cls, factory) => {
+    beforeAll(() => initTestAppAsync());
+
+    function renderRoot(props: object = {}): {root: HTMLElement; trigger: HTMLElement} {
+        const model = new ValueModel();
+        onTestFinished(() => model.destroy());
+        const {container} = render(
+            factory({model, bind: 'value', options: ['Red', 'Green'], ...props})
+        );
+        return {
+            root: container.querySelector<HTMLElement>(`.${cls}`),
+            trigger: container.querySelector<HTMLElement>('.xh-button')
+        };
+    }
+
+    it('takes the layout props and style, and leaves the trigger to fill it', () => {
+        const {root, trigger} = renderRoot({flex: 1, minWidth: 120, style: {marginTop: 4}});
+        expect(root.style.flexGrow).toBe('1');
+        expect(root.style.minWidth).toBe('120px');
+        expect(root.style.marginTop).toBe('4px');
+        expect(trigger.style.width).toBe('');
+        expect(trigger.style.flexGrow).toBe('');
+    });
+
+    it('takes its default width from CSS', () => {
+        expect(renderRoot().root.style.width).toBe('');
+    });
+});
+
 describe('Picker deprecated compact flag', () => {
     beforeAll(() => initTestAppAsync());
 

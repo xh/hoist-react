@@ -5,13 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-.xh-icon-picker {
-  display: inline-flex;
+@use '../../../cmp/input/impl/InputRoot';
 
-  // Ensure popover target stretches to fill layout width.
-  > .xh-popover__target-wrapper {
-    display: flex;
-    flex: 1;
+.xh-icon-picker {
+  @include InputRoot.trigger-root;
+
+  // Without a name, the picker sizes to its icon, as an icon button does.
+  &.xh-icon-picker--icon-only {
+    width: fit-content;
+    contain: none;
   }
 
   &__trigger {

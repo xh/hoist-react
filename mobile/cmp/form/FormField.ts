@@ -136,12 +136,8 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       disabled,
                       commitOnChange,
-                      width: layoutProps.width,
-                      height: layoutProps.height,
-                      flex: layoutProps.flex,
                       testId: getTestId(testId, 'input')
                   });
 
@@ -208,7 +204,7 @@ const readonlyChild = hoistCmp.factory<ReadonlyChildProps>({
 const editableChild = hoistCmp.factory<FieldModel>({
     model: false,
 
-    render({model, child, childIsSizeable, disabled, commitOnChange, width, height, flex, testId}) {
+    render({model, child, disabled, commitOnChange, testId}) {
         const {props} = child;
 
         // Overrides -- be sure not to clobber selected properties on child
@@ -219,20 +215,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId
         };
-
-        // If FormField is sized and item doesn't specify its own dimensions,
-        // the item should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if ((width || height || flex) && childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-            }
-
-            if (isUndefined(props.height) && height) {
-                overrides.height = null;
-                overrides.flex = 1;
-            }
-        }
 
         if (!isUndefined(commitOnChange)) {
             overrides.commitOnChange = commitOnChange;

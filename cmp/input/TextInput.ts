@@ -7,12 +7,12 @@
 import {button} from '@xh/hoist/cmp/button';
 import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
+import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
-import {isEmpty, isUndefined, omitBy} from 'lodash';
+import {isEmpty} from 'lodash';
 import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -100,7 +100,8 @@ export interface TextInputProps
 /**
  * A single-line text input with additional support for embedded icons/elements.
  *
- * Fills the width of its parent by default in mobile apps, and takes a 200px width on desktop.
+ * Fills a parent that stacks it, such as a FormField, and takes its natural width in a row, such as
+ * a toolbar.
  */
 export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',
@@ -154,8 +155,6 @@ export class TextInputModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
     ({model, className, ...props}, ref) => {
-        const {width, flex, ...layoutProps} = getLayoutProps(props);
-
         const isClearable = !isEmpty(model.internalValue);
 
         return div({
@@ -182,7 +181,6 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 type: props.type,
 
                 id: props.id,
-                groupStyle: layoutProps,
                 style: {textAlign: withDefault(props.textAlign, 'left')},
                 [TEST_ID]: props.testId,
                 ...getPasswordManagerAttrs(props.enablePasswordManagers),
@@ -192,13 +190,9 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
             }),
 
             className,
-            // The root takes `style`, as other Hoist components do. An explicit `width` or `flex`
-            // prop wins over it, and the default width applies when neither sets one.
-            style: {
-                width: XH.isMobileApp ? null : 200,
-                ...props.style,
-                ...omitBy({width, flex}, isUndefined)
-            },
+            // The root takes `style` and the layout props, which win over it. Its default width
+            // comes from CSS.
+            style: getLayoutStyle(props),
 
             onBlur: model.onBlur,
             onFocus: model.onFocus,

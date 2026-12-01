@@ -5,7 +5,28 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../../cmp/input/impl/InputRoot';
+
+// The wrapper is the root. It takes the box height, and the popover target, the click target and
+// the text input fill it.
 .xh-date-input__wrapper {
+  @include InputRoot.input-root;
+
+  height: var(--xh-input-height);
+
+  > .xh-popover__target-wrapper,
+  .xh-date-input__click-target {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .xh-date-input__click-target > .xh-text-input {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+  }
+
   .xh-date-input {
     // Style input in picker-only mode
     // The text input is disabled, but the box keeps the enabled fill and text.

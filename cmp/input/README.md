@@ -231,15 +231,11 @@ a field on first focus, so they must already be present. The mobile caveat above
 
 `TextInput`, `TextArea`, `NumberInput` and `SearchInput` render the same component on both
 platforms. Each draws the shared input box: a flex row with an optional left element, the native
-input and an optional right element. `TextArea` draws the box on the `<textarea>` itself. Mobile
+input and an optional right element. `TextArea`'s root holds a `<textarea>`, which draws the box. Mobile
 apps size the box with larger values of the input tokens, such as `--xh-input-height`.
 
-The platforms differ only in a few defaults:
-
-| Default | Desktop | Mobile |
-|---------|---------|--------|
-| Width | 200px, or 300px for `TextArea` | Fills its parent |
-| `NumberInput` keyboard | - | `inputMode` `decimal`, or `text` with `enableShorthandUnits` |
+The platforms differ only in one default: on mobile, `NumberInput` sets `inputMode` to `decimal`,
+or to `text` with `enableShorthandUnits`.
 
 `SearchInput` is a `TextInput` preset: a native `search` input with a search icon and a clear
 button. Set `leftIcon` or `enableClear` to change either. Like `TextInput`, it commits a cleared
@@ -253,6 +249,39 @@ import {numberInput, searchInput} from '@xh/hoist/cmp/input';
 
 searchInput({bind: 'query', placeholder: 'Search...'});
 numberInput({bind: 'qty', enableShorthandUnits: true});
+```
+
+## Input Width and Layout
+
+Each input has one root element that takes its layout props and `style`. Layout props win over
+`style`. The box and every other inner layer fill the root. Text inputs, `NumberInput`, `TextArea`,
+`Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
+
+The root's width is `--xh-input-width`, `auto` by default. Each root also has a natural width,
+`--xh-input-natural-width` (200px), through CSS containment, as a native input has one.
+
+| Parent | Default width |
+|--------|---------------|
+| A block, a vbox or a `FormField`, which stack the input | Fills the parent |
+| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width, 200px |
+| A parent that sizes to its content | Its natural width, 200px |
+| A row or a parent that sizes to its content, for a `DateInput` | Its natural width, which fits its date format |
+| A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
+
+An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
+`width: 'fit-content'` to keep an input at its natural width where it would fill, such as a
+`DateInput` in a wide form. Nothing sets a minimum width, so a `width` prop, a
+definite parent and a narrow row all still size the input. Margins work as on any block, so an
+input with a margin still fits its parent.
+
+```typescript
+toolbar(
+    select({bind: 'region', options}), // 200px, its natural width
+    textInput({bind: 'query', flex: 1}) // takes the rest of the row
+);
+
+formField({field: 'notes', children: textArea()}); // fills the field
+formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); // its format width
 ```
 
 ## Shared Controls

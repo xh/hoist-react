@@ -32,7 +32,6 @@ export const feedbackDialog = hoistCmp.factory({
             children: [
                 textArea({
                     placeholder: 'Please enter your comments...',
-                    width: null,
                     autoFocus: true,
                     height: 250,
                     style: {marginBottom: 2},

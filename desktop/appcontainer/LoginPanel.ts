@@ -59,7 +59,6 @@ export const loginPanel = hoistCmp.factory({
                                     autoFocus: true,
                                     commitOnChange: true,
                                     onKeyDown,
-                                    width: null,
                                     testId: 'xh-login-username'
                                 })
                             }),
@@ -73,7 +72,6 @@ export const loginPanel = hoistCmp.factory({
                                     enablePasswordManagers: true,
                                     commitOnChange: true,
                                     onKeyDown,
-                                    width: null,
                                     testId: 'xh-login-password'
                                 })
                             }),

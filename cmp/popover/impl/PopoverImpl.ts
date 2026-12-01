@@ -592,7 +592,11 @@ function buildMiddleware({
         ret.push(
             size({
                 apply({rects, elements}) {
-                    elements.floating.style.width = `${rects.reference.width}px`;
+                    const {style} = elements.floating,
+                        width = `${rects.reference.width}px`,
+                        isMin = matchTargetWidth === 'min';
+                    style.width = isMin ? '' : width;
+                    style.minWidth = isMin ? width : '';
                 }
             })
         );

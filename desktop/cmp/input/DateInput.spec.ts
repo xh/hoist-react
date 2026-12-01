@@ -93,6 +93,30 @@ describe('DateInput', () => {
         });
     });
 
+    describe('layout', () => {
+        function renderRoot(props: Partial<DateInputProps> = {}): HTMLElement {
+            const model = new FormModel();
+            onTestFinished(() => model.destroy());
+            const {container, unmount} = render(dateInput({model, bind: 'value', ...props}));
+            onTestFinished(unmount);
+            return container.querySelector<HTMLElement>('.xh-date-input__wrapper');
+        }
+
+        it('applies the layout props and style to its root, not the text input', () => {
+            const root = renderRoot({flex: 1, minWidth: 150, style: {marginTop: 4}});
+            expect(root.style.flexGrow).toBe('1');
+            expect(root.style.minWidth).toBe('150px');
+            expect(root.style.marginTop).toBe('4px');
+            expect(root.querySelector<HTMLElement>('.xh-text-input').style.minWidth).toBe('');
+        });
+
+        it('fills by default, and sets a natural width that fits its format', () => {
+            const root = renderRoot({timePrecision: 'minute'});
+            expect(root.style.width).toBe('');
+            expect(root.style.getPropertyValue('--xh-input-natural-width')).toBe('180px');
+        });
+    });
+
     describe('value types', () => {
         it('publishes a LocalDate when valueType is localDate', async () => {
             const {model} = await openPickerAsync({

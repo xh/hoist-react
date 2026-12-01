@@ -31,7 +31,7 @@ import {
     TEST_ID,
     withDefault
 } from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, castArray, isEmpty, isEqual, isPlainObject} from 'lodash';
 import type {ReactNode} from 'react';
@@ -450,20 +450,26 @@ const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) =>
         nothingSelected = !hasSelection,
         compact = props.size === 'compact';
 
-    return popover({
+    // The root takes the layout props and `style`. The popover target and the trigger fill it.
+    return div({
         className: classNames(className, compact && 'xh-picker--compact'),
-        isOpen: model.popoverIsOpen,
-        onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        minimal: withDefault(props.popoverMinimal, false),
-        position: withDefault(props.popoverPosition, 'bottom-left'),
-        popoverClassName: classNames(
-            'xh-picker__popover',
-            compact && 'xh-picker__popover--compact'
-        ),
-        matchTargetWidth: !props.popoverWidth,
-        children: triggerButton({model, props, nothingSelected, ref}),
-        content: optionsList({model, props}),
-        testId: props.testId
+        style: getLayoutStyle(props),
+        [TEST_ID]: props.testId,
+        children: popover({
+            targetTagName: 'div',
+            isOpen: model.popoverIsOpen,
+            onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
+            minimal: withDefault(props.popoverMinimal, false),
+            position: withDefault(props.popoverPosition, 'bottom-left'),
+            popoverClassName: classNames(
+                'xh-picker__popover',
+                compact && 'xh-picker__popover--compact'
+            ),
+            // The menu is at least as wide as the trigger, which sizes to its content in a row.
+            matchTargetWidth: props.popoverWidth ? false : 'min',
+            children: triggerButton({model, props, nothingSelected, ref}),
+            content: optionsList({model, props})
+        })
     });
 });
 
@@ -471,8 +477,7 @@ const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) =>
 // Trigger button
 //---------------------------------------------
 const triggerButton = hoistCmp.factory<PickerModel>(({model, props, nothingSelected}, ref) => {
-    const {width, ...restLayout} = getLayoutProps(props),
-        btnProps = props.buttonProps ?? {},
+    const btnProps = props.buttonProps ?? {},
         styleAsInput = withDefault(props.styleButtonAsInput, true);
 
     return button({
@@ -491,9 +496,6 @@ const triggerButton = hoistCmp.factory<PickerModel>(({model, props, nothingSelec
         text: model.getButtonText(),
         disabled: props.disabled,
         active: model.popoverIsOpen,
-        ...restLayout,
-        width: withDefault(width, 160),
-        style: props.style,
         [TEST_ID]: getTestId(props, 'trigger'),
         ...props.domAttrs,
         onClick: () => {

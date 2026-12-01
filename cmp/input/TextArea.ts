@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textarea} from '@xh/hoist/cmp/layout';
+import {div, textarea} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
+import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -44,7 +44,8 @@ export interface TextAreaProps
 /**
  * A multi-line text input. Enter commits the value, without blocking the new line it types.
  *
- * Fills the width of its parent by default in mobile apps, and takes a 300px width on desktop.
+ * Fills a parent that stacks it, such as a FormField, and takes its natural width in a row, such as
+ * a toolbar. Its height defaults to 100px.
  */
 export const [TextArea, textArea] = hoistCmp.withFactory<TextAreaProps>({
     displayName: 'TextArea',
@@ -82,34 +83,32 @@ class TextAreaInputModel extends HoistInputModel {
     };
 }
 
-// Note: we don't use the `ref` here, but the presence of a second argument is required.
-const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, ref) => {
-    const {width, height, flex, ...layoutProps} = getLayoutProps(props);
-
-    return textarea({
-        value: model.renderValue || '',
-
-        autoFocus: props.autoFocus,
-        disabled: props.disabled,
-        ref: useComposedRefs(model.inputRef as Ref<HTMLTextAreaElement>, props.inputRef),
-        placeholder: props.placeholder,
-        spellCheck: withDefault(props.spellCheck, false),
-        tabIndex: props.tabIndex,
-        [TEST_ID]: props.testId,
-        ...getPasswordManagerAttrs(props.enablePasswordManagers),
-        ...props.domAttrs,
-        id: props.id,
+const cmp = hoistCmp.factory<TextAreaInputModel>(({model, className, ...props}, ref) =>
+    // The root takes the layout props and `style`, as other inputs do. The textarea draws the box
+    // and fills the root. The default width comes from CSS, and the default height gives way to
+    // `style`.
+    div({
         className,
-        style: {
-            ...props.style,
-            ...layoutProps,
-            width: withDefault(width, XH.isMobileApp ? null : 300),
-            height: withDefault(height, 100),
-            flex: withDefault(flex, null)
-        },
-        onBlur: model.onBlur,
-        onChange: model.onChange,
-        onFocus: model.onFocus,
-        onKeyDown: model.onKeyDown
-    });
-});
+        style: {height: 100, ...getLayoutStyle(props)},
+        ref,
+        children: textarea({
+            value: model.renderValue || '',
+
+            autoFocus: props.autoFocus,
+            disabled: props.disabled,
+            ref: useComposedRefs(model.inputRef as Ref<HTMLTextAreaElement>, props.inputRef),
+            placeholder: props.placeholder,
+            spellCheck: withDefault(props.spellCheck, false),
+            tabIndex: props.tabIndex,
+            [TEST_ID]: props.testId,
+            ...getPasswordManagerAttrs(props.enablePasswordManagers),
+            ...props.domAttrs,
+            id: props.id,
+            className: 'xh-text-area__input',
+            onBlur: model.onBlur,
+            onChange: model.onChange,
+            onFocus: model.onFocus,
+            onKeyDown: model.onKeyDown
+        })
+    })
+);

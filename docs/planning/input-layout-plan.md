@@ -18,7 +18,7 @@ less CSS than before, not more.
 | 2 [#5077](https://github.com/xh/hoist-react/pull/5077) | `input-layout-2` | Desktop InputGroup on the shared box | Draft, measured |
 | 3 [#5078](https://github.com/xh/hoist-react/pull/5078) | `input-layout-3` | Shared text inputs, mobile on the shared box | Draft, measured |
 | 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
-| 5 | `input-layout-5` | Input width and FormField layout | Next |
+| 5 [#5084](https://github.com/xh/hoist-react/pull/5084) | `input-layout-5` | Input width and FormField layout | Draft, measured |
 | 6 | | Validation and disabled states | Planned |
 | 7 | | Input size, with toolbar and header context | Planned |
 
@@ -56,14 +56,21 @@ approved width proposal (`input-width-proposal.md` in the harness reports):
 - An input's root is its one sized element, and every inner layer fills it.
 - The default width moves from JS (`withDefault(width, 200)`) to CSS, as `--xh-input-width` on the
   root. An explicit `width` or `flex` still wins.
-- Inputs fill their parent by default on both platforms.
-- A toolbar, and a panel header's items, set `--xh-input-width` to a finite token, 200px, so an
-  input there does not take the whole row. A bare `hbox` sets nothing. The upgrade notes name
-  that pattern.
-- DateInput keeps its format-based width in a row. Pickers in a row size to their content.
-- FormField becomes plain layout: a column, or a two-column grid for an inline label, whose input
-  slot fills. `width` on a FormField sizes the field, and `width` on the input sizes the input.
-  This removes FormField's JS prop rewrite and its reach-in CSS.
+- `--xh-input-width` is `auto` by default, on both platforms. An input fills a parent that stacks
+  it, such as a block, a vbox or a FormField. Margins work as on any block.
+- Each root has a natural width through CSS containment, `--xh-input-natural-width` (200px). In a
+  row, such as an `hbox`, a toolbar or a panel header, or in a parent that sizes to its content,
+  the input takes that width, as a native input takes its own. A Select or Picker does not shrink
+  to its value. No floor overrides a set width. `flex: 1` fills a row.
+- A FormField slot and a grid editor cell set `--xh-input-width: 100%`, so an input fills them
+  even where they lay it out in a row.
+- DateInput keeps its format-based width in a row. Pickers in a row size to their content, and the
+  Picker menu is at least as wide as its trigger.
+- Every root takes `style` and its layout props through `getLayoutStyle`, and layout props win.
+- FormField becomes plain layout whose input slot fills. `width` on a FormField sizes the field,
+  and `width` on the input sizes the input. This removes FormField's JS prop rewrite and its
+  reach-in CSS. An inline field stays a flex row. The two-column grid in the width proposal is
+  deferred, as the flex row gives the same layout.
 
 It also fixes these Hosts findings:
 
@@ -80,10 +87,15 @@ It also fixes these Hosts findings:
   and a danger intent matches an invalid field.
 - Picker and the other triggers gain the invalid, warning and info states they lack today.
 - Simplify FormField's and `HoistInput.scss`'s validation rules.
-- **Decision needed first:** one disabled look for both platforms. Desktop uses a disabled fill
-  and muted text. Mobile keeps the fill and fades the value. Compare them in the lab screenshots.
+- **Disabled look, decided:** the desktop look on both platforms, a disabled fill and muted text.
+  Mobile drops its faded value, and a disabled Picker gains the fill it lacks today.
 
 ## PR 7: input size and row context
+
+- A grid cell is its own context, not a size. Each grid sizing mode (tiny, compact, standard,
+  large) sets the input tokens on its inline editors: the row height, the cell padding as the
+  insets, and the grid font. Editor text then matches the cell text in every mode, and
+  `ComponentSize` stays at three values. This replaces the per-mode rules in `Editors.scss`.
 
 - Inputs in scope take `size: ComponentSize`. The box takes a size class, with compact and large
   input tokens at today's values.
@@ -96,12 +108,17 @@ It also fixes these Hosts findings:
 - It also fixes these Hosts findings: a compact panel header (28px) whose 30px inputs stick out,
   and Picker keeping a 13px font in a larger or smaller parent.
 - Widen the triggers' `size` type, now limited to `'compact' | 'standard'`, once large exists.
+- Each size sets its own `--xh-input-natural-width`, with values from the density audit.
+- Removing the compact overrides also fixes two runner invariants: compact controls put 5px, not
+  `--xh-control-label-gap`, before their label, and compact Picker and IconPicker inset their
+  text and icons 5px, not the input insets.
 
 ## Decisions
 
-- **Delivery:** a stack of draft PRs, each releasable, each with its own specs, docs, changelog
-  fragment and upgrade notes. The changelog is a short overview, and details go in the v92
-  upgrade notes.
+- **Delivery:** a stack of draft PRs, each with its own specs, docs, changelog fragment and
+  upgrade notes. The changelog is a short overview, and details go in the v92 upgrade notes. The
+  whole stack merges together, after sample upgrades of real apps. A layer need not be
+  releasable alone. Add no temporary code to a layer when a later layer would remove it.
 - **Imports:** shared inputs import only from `@xh/hoist/cmp/input`, as shared buttons do from
   `cmp/button`. The platform barrels keep interim re-exports (see Follow-ups).
 - **Size model:** `size: ComponentSize`, not `compact` flags. `Picker.compact` is deprecated, and
@@ -110,14 +127,20 @@ It also fixes these Hosts findings:
   audit. Mobile insets are 10px, and the icon gap is the shared 6px. Mobile keeps its round
   checkbox and larger switch through tokens.
 - **Triggers:** they take the input hover edge, keep their fill while open, and show intent.
-- **Width:** see PR 5. Toolbar and header items get the 200px token, and a bare `hbox` does not.
-- **NumberInput:** the shared `parseNumber` on both platforms. Its root takes `width` and `flex`,
-  and its box takes the other layout props.
+- **Width:** see PR 5. An input fills a parent that stacks it, and takes its 200px natural width in
+  any row, including a bare `hbox`.
+- **NumberInput:** the shared `parseNumber` on both platforms. Its root takes all its layout props,
+  as every input's does.
 - **TextArea** commits on Enter on both platforms, without blocking the newline. Its class is
   `xh-text-area` everywhere.
 - **Platform needs stay as props or defaults:** `autoCapitalize`, `inputMode`, the mobile search
   key, and the 16px mobile font.
 - **No `createElement` aliases.** Components render with element factories.
+- **Grid inline editing:** before PR 6, a dedicated harness covers every editor in every grid
+  sizing mode: the Select and Date popovers, entry and exit paths, focus, states, clipping, and
+  editor text and height against the cell. PRs 6 and 7 are gated on it.
+- **Realistic forms:** a sizing page of designed forms, such as a trade ticket, built with plain
+  code and no width overrides, shows that the defaults yield intended proportions.
 - **Forced colors:** support OS contrast themes properly, in light and dark, with system colors
   only. A separate high-contrast app theme is its own project.
 
@@ -152,6 +175,12 @@ It also fixes these Hosts findings:
 - **FormField:** a `minimal` field's validation tooltip covers the field below it on hover, and
   a read-only multi-value Select shows raw JSON.
 - **Grid editors:** the Select, Number and Date editors' text sits 1 to 4px off the cell text.
+- **DateInput in a FormField:** it fills the field, and `width: 'fit-content'` keeps it at its
+  format width. Revisit the default with the sample app upgrades, in case most forms want the
+  narrow date.
+- **JsonEditor:** a popup grid editor for JSON fields, deferred from PR 5. It needs the inline
+  editor to focus inputs that have no native field, such as CodeInput, and a fix for a click
+  inside it closing the popup. Veracity builds its own, on the same focus path.
 - **Var names:** the `--xh-form-field-*-box-shadow` vars style the input box, not FormField.
 
 ## For the density audit (#5075)

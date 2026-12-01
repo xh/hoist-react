@@ -25,6 +25,8 @@ The most significant impacts are:
   components an app imports directly from `@blueprintjs/core` also need replacing.
 - **Desktop button tooltips are no longer native `title` attributes.** Test automation that finds
   buttons by title no longer matches buttons that set `tooltip`.
+- **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
+  or a toolbar, an input keeps a 200px width. An input in a panel body now fills it. See Step 7.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -223,7 +225,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-input-group` | `xh-input-group` | `bp6-disabled` → `xh-input-group--disabled`, `bp6-read-only` → `xh-input-group--read-only`, `bp6-round` → `xh-input-group--round` |
 | `bp6-input-action` | `xh-input-group__right-element` |  |
 | `bp6-input-left-container` | `xh-input-group__left-element` |  |
-| `bp6-text-area` | `xh-text-area` |  |
+| `bp6-text-area` | `xh-text-area__input` |  |
 | `bp6-control` | `xh-control` | `bp6-disabled` → `xh-control--disabled`, `bp6-inline` → `xh-control--inline`, `bp6-align-left` → `xh-control--align-left`, `bp6-align-right` → `xh-control--align-right` |
 | `bp6-checkbox` | `xh-control--checkbox` |  |
 | `bp6-switch` | `xh-control--switch` |  |
@@ -253,7 +255,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-overflow-list-spacer` | `xh-overflow-list__spacer` |  |
 | `bp6-dark` | `xh-dark` |  |
 | `bp6-focus-disabled` | `xh-focus-disabled` |  |
-| `bp6-input` | `xh-input-group__input` on an InputGroup input, `xh-text-area` on a TextArea | |
+| `bp6-input` | `xh-input-group__input` on an InputGroup input, `xh-text-area__input` on a TextArea | |
 | `bp6-overlay` | `xh-dialog__overlay` on a Dialog, `xh-overlay` on an Overlay | |
 | `bp6-overlay-content` | `xh-dialog__container` on a Dialog, `xh-overlay__content` on an Overlay | |
 | `bp6-overlay-backdrop` | `xh-dialog__backdrop`, `xh-overlay__backdrop` or `xh-popover__content-overlay` | |
@@ -369,6 +371,9 @@ TypeScript changes:
   mobile `ButtonGroupProps` extends `HTMLAttributes<HTMLDivElement>`, as on desktop.
 - An interface that extends either one along with `HoistInputProps` must omit `onChange` from it,
   as `CheckboxButton` and `ButtonGroupInput` do.
+- `Select.rsOptions` takes react-select's own props, as `ReactSelectProps` from
+  `@xh/hoist/kit/react-select`. A misspelled option or a wrong value type is now a compile error.
+  Custom components keep their own option types.
 
 ### 5. Update Intent Color Overrides
 
@@ -479,9 +484,9 @@ the group:
 
 Mobile `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `DateInput` and `Select` draw the
 same input box, with an inset shadow edge in place of the 1px border. Remove app CSS that adds a
-border to these inputs, or the edge shows twice. Style the box on `.xh-input-group`. Mobile
-`TextArea` uses the class `xh-text-area` in place of `xh-textarea`, and its `<textarea>` is the
-root element:
+border to these inputs, or the edge shows twice. Style the box on `.xh-input-group`. On both
+platforms, `TextArea` renders a root `.xh-text-area`, which takes its layout props, around a
+`textarea.xh-text-area__input`, which draws the box. Mobile used `xh-textarea`:
 
 ```scss
 // Before
@@ -490,7 +495,7 @@ root element:
 }
 
 // After
-.my-notes .xh-text-area {
+.my-notes .xh-text-area__input {
   padding: 12px;
 }
 ```
@@ -542,6 +547,46 @@ still looks right. These vars size and color the controls:
 Mobile checkboxes and switches take the desktop check mark, disabled and pressed fills, and
 validation ring, at mobile sizes. A disabled mobile input keeps its fill and fades its value
 through `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`.
+
+Inputs take their width from CSS, on both platforms. Text inputs, `NumberInput`, `TextArea`,
+`Select`, `Picker`, `IconPicker`, `DateInput`, `Slider` and `CodeInput` used fixed desktop widths
+of 140px to 300px outside a form. Now an input fills a parent that stacks it, such as a block, a
+vbox or a `FormField`.
+
+In a row, such as an `hbox`, a toolbar or a panel header, an input takes its natural width,
+`--xh-input-natural-width` (200px). It also takes that width in a parent that sizes to its content.
+`DateInput`'s natural width fits its date format, and a `Picker` or `IconPicker` in a toolbar or
+panel header sizes to its content. An explicit `width` or `flex` prop still wins. Check these cases:
+
+- On desktop, an input outside a form and outside a row, such as in a panel body, now fills its
+  parent. Give it a `width` to keep it narrower.
+- A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
+  natural width, which fits its date format. This works on any input.
+- On desktop, a `TextArea` or `CodeInput` in a row drops from 300px to 200px. A `Picker` in a
+  toolbar drops from 160px to its content width, and its menu stays at least as wide as the trigger.
+- On mobile, an input in a row takes 200px, in place of its content width. Use `flex: 1` to fill
+  the row.
+- An input's layout props and `style` apply to its root, the element that holds the box. App CSS
+  that sizes `.xh-input-group`, the native input, or a Picker's trigger button must size the root
+  instead. `Select`, `Slider` and `CodeInput` now take `style` too.
+- `Picker` and `IconPicker` apply `style` to the root, not the trigger. Style the trigger with
+  `buttonProps`. `TextArea` applies `style` to its root, not the `<textarea>`. Style the text with
+  app CSS on `.xh-text-area__input`.
+- Controls that size to their content, such as `SegmentedControl` and `ButtonGroupInput`, no
+  longer stretch to fill a `FormField` in a toolbar. Give the control `flex: 1` to fill it.
+- `FormField` no longer rewrites its input's `width`, `flex` and `height`. The input fills the field
+  from CSS, and a `width` on the input sizes it within the field. A `TextArea` or `CodeInput` grows
+  to fill a field taller than its own height.
+- `width: null` and `width: '100%'` on an input still work, but most are no longer needed. Remove
+  app CSS such as `.xh-text-input { width: 100% !important; }`.
+
+```typescript
+// An input in a row takes its natural width, 200px. Give it flex: 1 to fill the row.
+toolbar(select({bind: 'region', options}), textInput({bind: 'query', flex: 1}));
+
+// An input in a panel body fills it. Give it a width to keep it narrower.
+panel(numberInput({bind: 'qty', width: 100}));
+```
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.

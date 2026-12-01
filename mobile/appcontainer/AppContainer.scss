@@ -66,7 +66,7 @@ html {
       .xh-radio-input
     ) {
     // A 1px border is the edge of an input that does not draw the shared input box.
-    &:not(:where(textarea, :has(.xh-input-group, .xh-select__control))) {
+    &:not(:where(.xh-text-area, :has(.xh-input-group, .xh-select__control))) {
       // The outline color of a desktop input.
       border: var(--xh-border-width) solid var(--xh-form-field-box-shadow-color-top);
       border-radius: var(--xh-input-border-radius);
