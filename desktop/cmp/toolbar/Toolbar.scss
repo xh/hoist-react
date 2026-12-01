@@ -54,6 +54,12 @@
       margin-left: calc(var(--xh-toolbar-item-spacing) * 2);
       margin-right: var(--xh-toolbar-item-spacing);
     }
+
+    // A checkbox or switch label pads its end as a minimal button pads its text, so the next item
+    // sits as far from the label as it would from a button's text.
+    .xh-control:not(.xh-control--align-right) {
+      padding-inline-end: var(--xh-spacing-half);
+    }
   }
 
   // Vertical mode
