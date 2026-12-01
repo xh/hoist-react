@@ -4,16 +4,23 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistProps, HSide, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, HSide, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import type {ReactNode} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
+import {useInputSize} from './impl/InputSize';
 
 export interface SwitchInputProps extends HoistProps, HoistInputProps, StyleProps {
     value?: boolean;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 
     /** True if the control should appear as an inline element (defaults to true). */
     inline?: boolean;
@@ -37,7 +44,7 @@ export const [SwitchInput, switchInput] = hoistCmp.withFactory<SwitchInputProps>
     displayName: 'SwitchInput',
     className: 'xh-switch-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SwitchInputModel);
+        return useHoistInputModel(cmp, props, ref, SwitchInputModel, useInputSize(props.size));
     }
 });
 

@@ -10,7 +10,7 @@ import {
     setCaretSkippingCommas,
     skipCommaOnDelete
 } from '@xh/hoist/cmp/input/impl/LiveCommas';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import type {NumericPrecision, Precision, ZeroPad} from '@xh/hoist/format';
 import {fmtNumber, parseNumber} from '@xh/hoist/format';
@@ -25,10 +25,17 @@ import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
 import {numericInput} from './impl/NumericInput';
+import {useInputSize} from './impl/InputSize';
 
 export interface NumberInputProps
     extends HoistProps, LayoutProps, StyleProps, HoistInputProps, PasswordManagerSupportProps {
     value?: number;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 
     /** True to focus the control on render. */
     autoFocus?: boolean;
@@ -127,7 +134,7 @@ export const [NumberInput, numberInput] = hoistCmp.withFactory<NumberInputProps>
     displayName: 'NumberInput',
     className: 'xh-number-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, NumberInputModel);
+        return useHoistInputModel(cmp, props, ref, NumberInputModel, useInputSize(props.size));
     }
 });
 (NumberInput as any).hasLayoutSupport = true;

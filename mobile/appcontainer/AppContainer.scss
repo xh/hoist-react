@@ -68,7 +68,7 @@ html {
     // A 1px border is the edge of an input that does not draw the shared input box.
     &:not(:where(.xh-text-area, :has(.xh-input-group, .xh-select__control))) {
       // The outline color of a desktop input.
-      border: var(--xh-border-width) solid var(--xh-form-field-box-shadow-color-top);
+      border: var(--xh-input-border-width) solid var(--xh-input-border-color);
       border-radius: var(--xh-input-border-radius);
 
       &:not(.xh-input--invalid):not(.xh-input--warning):not(.xh-input--info):focus-within {
@@ -76,15 +76,15 @@ html {
       }
 
       &.xh-input--invalid {
-        border: var(--xh-form-field-invalid-border);
+        border: var(--xh-input-invalid-border);
       }
 
       &.xh-input--warning {
-        border: var(--xh-form-field-warning-border);
+        border: var(--xh-input-warning-border);
       }
 
       &.xh-input--info {
-        border: var(--xh-form-field-info-border);
+        border: var(--xh-input-info-border);
       }
     }
   }

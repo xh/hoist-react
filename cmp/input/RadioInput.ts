@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {div} from '@xh/hoist/cmp/layout';
-import type {HoistProps, HSide} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, HSide} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
@@ -14,6 +14,7 @@ import {useId} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
+import {useInputSize} from './impl/InputSize';
 
 export interface RadioInputProps extends HoistProps, HoistInputProps {
     /** True to display each radio button inline with each other. */
@@ -24,6 +25,12 @@ export interface RadioInputProps extends HoistProps, HoistInputProps {
 
     /** Array of available options */
     options: (RadioOption | any)[];
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 }
 
 export interface RadioOption {
@@ -38,7 +45,7 @@ export const [RadioInput, radioInput] = hoistCmp.withFactory<RadioInputProps>({
     displayName: 'RadioInput',
     className: 'xh-radio-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, RadioInputModel);
+        return useHoistInputModel(cmp, props, ref, RadioInputModel, useInputSize(props.size));
     }
 });
 

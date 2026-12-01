@@ -6,6 +6,8 @@
  */
 import type {TextInputProps} from '@xh/hoist/cmp/input';
 import {textInput} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {hbox} from '@xh/hoist/cmp/layout';
 import type {LayoutProps} from '@xh/hoist/core';
@@ -14,6 +16,7 @@ import type {FilterMatchMode} from '@xh/hoist/data';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {consumeEvent} from '@xh/hoist/utils/js';
+import classNames from 'classnames';
 import {useComposedRefs, splitLayoutProps} from '@xh/hoist/utils/react';
 import './GridFindField.scss';
 import type {BaseGridFindImplModel} from './impl/BaseGridFindImplModel';
@@ -114,15 +117,17 @@ export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindField
     displayName: 'GridFindField',
     className: 'xh-grid-find-field',
     model: false,
-    render({className, model, mode, enableHotkey, includeHeaders, ...props}, ref) {
+    render({className, model, mode, enableHotkey, includeHeaders, size, ...props}, ref) {
         let [layoutProps, restProps] = splitLayoutProps(props);
         const impl = useLocalModel<BaseGridFindImplModel>(
-            mode === 'cells' ? GridCellFindImplModel : GridFindFieldImplModel
-        );
+                mode === 'cells' ? GridCellFindImplModel : GridFindFieldImplModel
+            ),
+            inputSize = useInputSize(size);
 
+        // The root takes the size class, so the controls size with the text input.
         return hbox({
             width: 240,
-            className,
+            className: classNames(className, inputSize.className),
             ...layoutProps,
             children: [
                 textInput({
@@ -161,9 +166,11 @@ export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindField
                                 break;
                         }
                     },
-                    ...restProps
+                    ...restProps,
+                    size: inputSize.size
                 }),
-                findFieldControls({impl})
+                // The step buttons take the field's size, not the row's.
+                componentSizeProvider({value: inputSize.size, children: findFieldControls({impl})})
             ]
         });
     }

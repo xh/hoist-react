@@ -340,11 +340,12 @@ body {
   --xh-button-compact-height: 24px;
   --xh-button-compact-padding: 2px 8px;
   --xh-button-compact-minimal-padding: 2px 4px;
-  --xh-button-compact-font-size: var(--xh-font-size-small-relative);
+  --xh-button-compact-font-size: var(--xh-font-size-compact);
+  --xh-button-compact-icon-gap: 4px;
   --xh-button-large-height: 38px;
   --xh-button-large-padding: 8px 16px;
   --xh-button-large-minimal-padding: 8px 10px;
-  --xh-button-large-font-size: var(--xh-font-size-large-relative);
+  --xh-button-large-font-size: var(--xh-font-size-large);
 
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
@@ -379,6 +380,7 @@ body {
     --xh-button-compact-height: 32px;
     --xh-button-compact-padding: 2px 8px;
     --xh-button-compact-minimal-padding: 2px 8px;
+    --xh-button-compact-icon-gap: var(--xh-icon-gap);
     --xh-button-large-height: 48px;
     --xh-button-large-padding: 6px 16px;
     --xh-button-large-minimal-padding: 6px 16px;
@@ -534,11 +536,14 @@ body {
   // OpenType font feature settings. For Hoist's default Inter font, see https://rsms.me/inter/#features.
   --xh-font-feature-settings: 'tnum';
 
-  // Base font size. The `-large` / `-small` variants scale it by their `-mult` ratios.
+  // Base font size. The `-large`, `-compact` and `-small` variants scale it by their `-mult`
+  // ratios. Compact buttons, inputs and toolbars use the `-compact` size.
   --xh-font-size: 13px;
   --xh-font-size-large-mult: 1.2;
+  --xh-font-size-compact-mult: 0.9;
   --xh-font-size-small-mult: 0.8;
   --xh-font-size-large: calc(var(--xh-font-size) * var(--xh-font-size-large-mult));
+  --xh-font-size-compact: calc(var(--xh-font-size) * var(--xh-font-size-compact-mult));
   --xh-font-size-small: calc(var(--xh-font-size) * var(--xh-font-size-small-mult));
   // Relative sizes (in em) for text scaled to its container - see the `.xh-font-size-*` classes.
   --xh-font-size-large-relative: 1.2em;
@@ -570,14 +575,6 @@ body {
   --xh-form-field-margin: 0 0 var(--xh-spacing) 0;
   --xh-form-field-padding: 3px;
 
-  // Box shadow + focus border
-  --xh-form-field-box-shadow: inset 0 0 0 1px var(--xh-form-field-box-shadow-color-top);
-  --xh-form-field-box-shadow-color-bottom: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-form-field-box-shadow-color-top: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-form-field-focused-border-color: var(--xh-focus-outline-color);
-  --xh-form-field-focused-box-shadow: #{inset 0 0 0 2px var(--xh-form-field-focused-border-color)};
-  --xh-form-field-hover-box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--xh-form-field-box-shadow-color-top), var(--xh-text-color) 30%);
-
   // Label styling - common to all variants
   --xh-form-field-label-text-color: var(--xh-neutral-9);
   --xh-form-field-label-font-size: calc(var(--xh-font-size) * 0.92);
@@ -607,41 +604,17 @@ body {
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
 
-  // Validation colors + borders
-  --xh-form-field-info-border: #{(var(--xh-form-field-info-border-width) solid var(--xh-form-field-info-border-color))};
-  --xh-form-field-info-border-color: var(--xh-intent-primary-text-color);
-  --xh-form-field-info-border-width: 1px;
-  --xh-form-field-info-box-shadow: #{inset 0 0 0 var(--xh-form-field-info-border-width) var(--xh-form-field-info-border-color)};
+  // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
+  // the other input vars below.
   --xh-form-field-info-text-color: var(--xh-intent-primary-text-color);
-
-  --xh-form-field-invalid-border: #{(var(--xh-form-field-invalid-border-width) solid var(--xh-form-field-invalid-border-color))};
-  --xh-form-field-invalid-border-color: var(--xh-intent-danger-text-color);
-  --xh-form-field-invalid-border-width: 1px;
-  --xh-form-field-invalid-box-shadow: #{inset 0 0 0 var(--xh-form-field-invalid-border-width) var(--xh-form-field-invalid-border-color)};
   --xh-form-field-invalid-text-color: var(--xh-intent-danger-text-color);
-
-  --xh-form-field-warning-border: #{(var(--xh-form-field-warning-border-width) solid var(--xh-form-field-warning-border-color))};
-  --xh-form-field-warning-border-color: var(--xh-intent-warning-text-color);
-  --xh-form-field-warning-border-width: 1px;
-  --xh-form-field-warning-box-shadow: #{inset 0 0 0 var(--xh-form-field-warning-border-width) var(--xh-form-field-warning-border-color)};
   --xh-form-field-warning-text-color: var(--xh-intent-warning-text-color);
-
-  // Input intent edges, the same single inset edge as the validation states.
-  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 1px var(--xh-intent-primary-text-color)};
-  --xh-input-intent-success-box-shadow: #{inset 0 0 0 1px var(--xh-intent-success-text-color)};
-  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 1px var(--xh-intent-warning-text-color)};
-  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 1px var(--xh-intent-danger-text-color)};
-
-  &:where(.xh-dark) {
-    --xh-form-field-box-shadow-color-top: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-    --xh-form-field-box-shadow-color-bottom: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  }
 
 
   //------------------------
   // Sliders
   //------------------------
-  --xh-slider-handle-focused-box-shadow: #{inset 0 0 0 1px var(--xh-form-field-focused-border-color), 0 0 0 1px var(--xh-form-field-focused-border-color)};
+  --xh-slider-handle-focused-box-shadow: #{inset 0 0 0 1px var(--xh-input-focused-border-color), 0 0 0 1px var(--xh-input-focused-border-color)};
   // The empty part of the track, on the ramp step for tracks. The filled part takes the color of
   // the slider's intent.
   --xh-slider-track-bg: var(--xh-neutral-6);
@@ -661,7 +634,18 @@ body {
   // A negative top margin lifts the indicator to line up with the label text.
   --xh-control-indicator-size: 16px;
   --xh-control-indicator-margin-top: -3px;
+  // Top margin of an indicator placed after its label, which floats at the end of the first line.
+  --xh-control-indicator-end-margin-top: 1px;
   --xh-control-label-gap: 8px;
+  // Control sizes, set by the size class on the control's root. See the input sizes below.
+  --xh-control-compact-indicator-size: 16px;
+  --xh-control-compact-indicator-margin-top: -2px;
+  --xh-control-compact-indicator-end-margin-top: -1px;
+  --xh-control-compact-label-gap: 5px;
+  --xh-control-large-indicator-size: 20px;
+  --xh-control-large-indicator-margin-top: -3px;
+  --xh-control-large-indicator-end-margin-top: 0px;
+  --xh-control-large-label-gap: 10px;
   --xh-checkbox-border-radius: 4px;
   // Fill of a checked checkbox, radio or switch. Hover and press darken it.
   --xh-control-checked-bg: var(--xh-intent-primary);
@@ -676,7 +660,7 @@ body {
   --xh-switch-knob-size: 12px;
 
   &:where(.xh-dark) {
-    --xh-switch-track-box-shadow: var(--xh-form-field-box-shadow);
+    --xh-switch-track-box-shadow: var(--xh-input-box-shadow);
   }
 
   // Mobile draws a larger, round checkbox and a larger switch, with no edge on the track or knob.
@@ -821,7 +805,7 @@ body {
   // block, a vbox or a FormField. In a row, such as an hbox or a toolbar, or in a parent that sizes
   // to its content, the input takes its natural width. An explicit `width` or `flex` prop wins.
   --xh-input-width: auto;
-  --xh-input-natural-width: 200px;
+  --xh-input-natural-width: 160px;
   // Width that fills a parent, less the input's margins, for contexts that fill an input in a row,
   // such as a FormField's input slot.
   --xh-input-fill-width: 100%;
@@ -846,14 +830,68 @@ body {
   --xh-input-hover-bg: color-mix(in srgb, var(--xh-input-bg) 94%, var(--xh-text-color-muted));
   --xh-input-active-bg: color-mix(in srgb, var(--xh-input-bg) 88%, var(--xh-text-color-muted));
 
+  // The edge of the input box, in each state. Set the colors and widths to restyle it. Hoist draws
+  // the edge as an inset box-shadow, so a state change never moves the content. The `-box-shadow`
+  // vars compose that shadow from the colors and widths.
+  --xh-input-border-color: oklch(0.78 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+  --xh-input-border-width: 1px;
+  --xh-input-hover-border-color: color-mix(in oklch, var(--xh-input-border-color), var(--xh-text-color) 30%);
+  --xh-input-focused-border-color: var(--xh-focus-outline-color);
+  --xh-input-focused-border-width: 2px;
+  --xh-input-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-input-border-color)};
+  --xh-input-hover-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-input-hover-border-color)};
+  --xh-input-focused-box-shadow: #{inset 0 0 0 var(--xh-input-focused-border-width) var(--xh-input-focused-border-color)};
+
+  // The validation edge. A focused input with a validation state rings in the state color, at the
+  // focused width. Inputs that draw a real border, not the input box, read the `-border` shorthand.
+  --xh-input-info-border-color: var(--xh-intent-primary-text-color);
+  --xh-input-info-border-width: var(--xh-input-border-width);
+  --xh-input-info-border: #{(var(--xh-input-info-border-width) solid var(--xh-input-info-border-color))};
+  --xh-input-info-box-shadow: #{inset 0 0 0 var(--xh-input-info-border-width) var(--xh-input-info-border-color)};
+  --xh-input-invalid-border-color: var(--xh-intent-danger-text-color);
+  --xh-input-invalid-border-width: var(--xh-input-border-width);
+  --xh-input-invalid-border: #{(var(--xh-input-invalid-border-width) solid var(--xh-input-invalid-border-color))};
+  --xh-input-invalid-box-shadow: #{inset 0 0 0 var(--xh-input-invalid-border-width) var(--xh-input-invalid-border-color)};
+  --xh-input-warning-border-color: var(--xh-intent-warning-text-color);
+  --xh-input-warning-border-width: var(--xh-input-border-width);
+  --xh-input-warning-border: #{(var(--xh-input-warning-border-width) solid var(--xh-input-warning-border-color))};
+  --xh-input-warning-box-shadow: #{inset 0 0 0 var(--xh-input-warning-border-width) var(--xh-input-warning-border-color)};
+
+  // The edge of a trigger input with an intent, such as a Picker, in the intent's text color.
+  --xh-input-intent-primary-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-primary-text-color)};
+  --xh-input-intent-success-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-success-text-color)};
+  --xh-input-intent-warning-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-warning-text-color)};
+  --xh-input-intent-danger-box-shadow: #{inset 0 0 0 var(--xh-input-border-width) var(--xh-intent-danger-text-color)};
+
+  // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
+  // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
+  // input matches a compact button's height, font and icon gap. An edge icon's inset equals the
+  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11.7px icon
+  // in a 24px box.
+  --xh-input-compact-height: var(--xh-button-compact-height);
+  --xh-input-compact-font-size: var(--xh-font-size-compact);
+  --xh-input-compact-padding-x: 8px;
+  --xh-input-compact-icon-inset: 6px;
+  --xh-input-compact-icon-gap: var(--xh-button-compact-icon-gap);
+  --xh-input-compact-natural-width: 140px;
+  --xh-input-large-height: 38px;
+  --xh-input-large-font-size: var(--xh-font-size-large);
+  --xh-input-large-padding-x: 10px;
+  --xh-input-large-icon-inset: 10px;
+  --xh-input-large-icon-gap: 8px;
+  --xh-input-large-natural-width: 190px;
+
   &:where(.xh-mobile) {
     --xh-input-padding-x: var(--xh-spacing);
     --xh-input-icon-inset: var(--xh-spacing);
+    // Scaled to the larger mobile font.
+    --xh-input-natural-width: 200px;
   }
 
   &:where(.xh-dark) {
     // The sunken step, part transparent so an input still blends with its surface, e.g. in a dialog.
     --xh-input-bg: oklch(from var(--xh-neutral-0) l c h / 0.7);
+    --xh-input-border-color: oklch(calc(0.39 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   }
 
   //------------------------
@@ -865,6 +903,8 @@ body {
   --xh-segmented-control-selected-text-color: var(--xh-text-color);
   --xh-segmented-control-border-radius: var(--xh-border-radius);
   --xh-segmented-control-padding: 3px;
+  --xh-segmented-control-compact-padding: 2px;
+  --xh-segmented-control-large-padding: 4px;
 
   &:where(.xh-dark) {
     // Tray bg follows --xh-bg-alt in both themes - no dark-mode override needed.
@@ -886,6 +926,7 @@ body {
   //------------------------
   --xh-intent-input-swatch-size: 20px;
   --xh-intent-input-compact-swatch-size: 16px;
+  --xh-intent-input-large-swatch-size: 24px;
   --xh-intent-input-gap: var(--xh-spacing-half);
   --xh-intent-input-border-radius: var(--xh-border-radius);
 
@@ -1321,7 +1362,7 @@ body {
   --xh-title-icon-size: var(--xh-title-font-size);
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
-  --xh-title-compact-height: 28px;
+  --xh-title-compact-height: calc(var(--xh-button-compact-height) + 4px);
 
   &:where(.xh-mobile) {
     --xh-title-font-size: var(--xh-font-size);
@@ -1343,9 +1384,10 @@ body {
   --xh-toolbar-min-size: 41px;
   --xh-toolbar-separator-color: var(--xh-neutral-6);
   --xh-toolbar-text-color: var(--xh-text-color);
-  --xh-toolbar-compact-font-size: var(--xh-font-size-small);
-  --xh-toolbar-compact-min-size: 24px;
-  --xh-toolbar-compact-item-height: calc(var(--xh-toolbar-compact-min-size) - 4px);
+  --xh-toolbar-compact-font-size: var(--xh-font-size-compact);
+  // Compact bars fit a compact button with 2px clear above and below.
+  --xh-toolbar-compact-min-size: calc(var(--xh-button-compact-height) + 4px);
+  --xh-toolbar-compact-item-height: var(--xh-button-compact-height);
 
   &:where(.xh-mobile) {
     // Larger toolbars on mobile to account for relatively larger inputs that can be nested within them.

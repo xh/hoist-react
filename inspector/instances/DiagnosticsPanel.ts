@@ -39,6 +39,7 @@ export const diagnosticsPanel = hoistCmp.factory({
                       'Select a Store, Cube, Cube View, or GridModel to view data-pipeline diagnostics.'
                   ),
             bbar: toolbar({
+                compact: true,
                 children: [
                     span({
                         title: 'Stream each op performed by the selected instances to the devtools console, without raising the app-wide log level. Sticky per instance - logging continues when the selection moves elsewhere.',

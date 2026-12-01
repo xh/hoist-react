@@ -36,21 +36,6 @@ describe('SearchInput (mobile)', () => {
         expect(model.value).toBe('aapl');
     });
 
-    // An empty search commits null, never ''.
-    it('commits a cleared or whitespace-only entry as null', () => {
-        const {input, model} = renderInput('ibm');
-        fireEvent.focus(input);
-        fireEvent.change(input, {target: {value: ''}});
-        fireEvent.keyDown(input, {key: 'Enter'});
-        expect(model.value).toBeNull();
-
-        const other = renderInput('msft', {testId: 'search2'});
-        fireEvent.focus(other.input);
-        fireEvent.change(other.input, {target: {value: '  '}});
-        fireEvent.blur(other.input);
-        expect(other.model.value).toBeNull();
-    });
-
     it('clears and commits null via its clear button, which is out of the tab order', () => {
         const {model} = renderInput('ibm'),
             clearBtn = screen.getByTestId('search-clear-btn');

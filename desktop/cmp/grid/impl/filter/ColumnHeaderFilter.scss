@@ -15,19 +15,14 @@
       color: var(--xh-grid-header-icon-color);
     }
 
-    --tab-switcher-button-height: calc(var(--xh-font-size-small) * 2);
+    // The switcher sits in the popover's compact header, which sizes its buttons.
     &__tab-switcher {
-      min-height: var(--tab-switcher-button-height);
-      max-height: var(--tab-switcher-button-height);
       margin-right: var(--xh-spacing-half);
 
       &__button {
         --xh-focus-outline: 0;
 
         width: 60px;
-        font-size: var(--xh-font-size-small) !important;
-        min-height: var(--tab-switcher-button-height) !important;
-        max-height: var(--tab-switcher-button-height) !important;
 
         &.xh-button--active {
           background-color: var(--xh-intent-primary) !important;

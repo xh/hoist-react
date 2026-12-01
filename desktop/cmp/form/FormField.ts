@@ -23,6 +23,7 @@ import {getLayoutProps, getReactElementName, useComposedRefs} from '@xh/hoist/ut
 import classNames from 'classnames';
 import {
     first,
+    isArray,
     isDate,
     isEmpty,
     isFinite,
@@ -355,6 +356,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isLocalDate(value)) return fmtDate(value);
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     if (isObjectLike(value)) return fmtJson(value);
 
     // ... pretty printing json strings as well.

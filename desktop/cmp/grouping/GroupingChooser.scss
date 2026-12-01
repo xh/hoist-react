@@ -62,7 +62,9 @@
     }
 
     &__select {
-      .xh-select__control {
+      // Text-like until focused: no fill or edge. The extra class outweighs the input box's rest
+      // rule, so this does not rely on source order. Hover and focus keep the input box look.
+      .xh-select__control:not(.xh-select__control--is-focused) {
         cursor: pointer;
         background: none;
         box-shadow: none;

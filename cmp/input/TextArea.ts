@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {div, textarea} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
@@ -13,11 +13,18 @@ import type {Ref} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
+import {useInputSize} from './impl/InputSize';
 import './TextArea.scss';
 
 export interface TextAreaProps
     extends HoistProps, HoistInputProps, PasswordManagerSupportProps, LayoutProps, StyleProps {
     value?: string;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 
     /** True to focus the control on render. */
     autoFocus?: boolean;
@@ -51,7 +58,7 @@ export const [TextArea, textArea] = hoistCmp.withFactory<TextAreaProps>({
     displayName: 'TextArea',
     className: 'xh-text-area',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, TextAreaInputModel);
+        return useHoistInputModel(cmp, props, ref, TextAreaInputModel, useInputSize(props.size));
     }
 });
 (TextArea as any).hasLayoutSupport = true;

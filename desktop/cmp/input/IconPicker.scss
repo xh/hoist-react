@@ -7,8 +7,14 @@
 
 @use '../../../cmp/input/impl/InputRoot';
 
+// The picker keeps its natural width in a parent that stacks it, as DateInput does, and its
+// content width in a toolbar or panel header, as a button does. A `width` or `flex` prop fills.
 .xh-icon-picker {
   @include InputRoot.trigger-root;
+
+  --xh-input-width: fit-content;
+
+  max-width: 100%;
 
   // Without a name, the picker sizes to its icon, as an icon button does.
   &.xh-icon-picker--icon-only {
@@ -35,15 +41,6 @@
   // The selected icon is the value, not an edge icon, so it keeps the text color.
   .xh-button.xh-icon-picker__trigger--as-input > .xh-icon:first-child {
     color: inherit;
-  }
-
-  // Compact mode - trigger button matches compact toolbar button sizing.
-  // .xh-button qualifier needed to beat `.xh-app .xh-button.xh-button` font-size (0,3,0).
-  &--compact &__trigger.xh-button {
-    min-height: var(--xh-toolbar-compact-item-height);
-    max-height: var(--xh-toolbar-compact-item-height);
-    font-size: var(--xh-toolbar-compact-font-size);
-    padding: 3px var(--xh-spacing-half);
   }
 }
 
@@ -97,6 +94,8 @@
     border: none;
     border-radius: var(--xh-border-radius);
     background: none;
+    // A native button takes the browser's font, which sizes the icons differently by browser.
+    font: inherit;
     color: var(--xh-text-color);
     cursor: pointer;
 

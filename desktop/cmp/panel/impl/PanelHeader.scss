@@ -117,14 +117,16 @@
   &--compact {
     height: var(--xh-title-compact-height);
     font-size: var(--xh-title-compact-font-size);
-    padding: 0 0 0 var(--xh-spacing-half);
+    // Even padding at each end, so the title icon and the last tool sit about as far from their
+    // edges.
+    padding: 0 var(--xh-spacing-half);
 
     .xh-panel-header__title {
       font-size: var(--xh-title-compact-font-size);
     }
 
     &.xh-vbox {
-      padding: var(--xh-spacing-half) 0 0 0;
+      padding: var(--xh-spacing-half) 0;
       width: var(--xh-title-compact-height);
     }
   }

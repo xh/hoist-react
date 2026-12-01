@@ -8,10 +8,15 @@
 @use '../../../cmp/input/impl/InputRoot';
 
 // The wrapper is the root. It takes the box height, and the popover target, the click target and
-// the text input fill it.
+// the text input fill it. It keeps its natural width, which fits its date format, in any parent,
+// as a stretched date field reads poorly. A `width` or `flex` prop fills, and it never overflows
+// a narrow parent.
 .xh-date-input__wrapper {
   @include InputRoot.input-root;
 
+  --xh-input-width: var(--xh-input-natural-width);
+
+  max-width: 100%;
   height: var(--xh-input-height);
 
   > .xh-popover__target-wrapper,

@@ -8,7 +8,7 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
-import {formField} from '@xh/hoist/desktop/cmp/form';
+import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
 import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
@@ -42,19 +42,23 @@ describe('FormField (desktop)', () => {
         expect(container.querySelector<HTMLElement>('.xh-text-input').style.width).toBe('120px');
     });
 
-    it('wraps a filling input in a block tooltip target when minimal', () => {
-        const {container} = renderField(picker({options: ['Red', 'Green']}), {minimal: true});
-        expect(container.querySelector('.xh-picker').parentElement.tagName).toBe('DIV');
+    it.each<[string, string, string, () => ReactElement]>([
+        ['a filling input', 'DIV', '.xh-picker', () => picker({options: ['Red']})],
+        [
+            'an input with its own width',
+            'SPAN',
+            '.xh-picker',
+            () => picker({options: ['Red'], width: 120})
+        ],
+        ['a control', 'SPAN', '.xh-switch-input', () => switchInput()]
+    ])('wraps %s in a %s tooltip target when minimal', (_, tagName, selector, input) => {
+        const {container} = renderField(input(), {minimal: true});
+        expect(container.querySelector(selector).parentElement.tagName).toBe(tagName);
     });
 
-    it('keeps an inline tooltip target for an input with its own width, or a control', () => {
-        const sized = renderField(picker({options: ['Red'], width: 120}), {minimal: true});
-        expect(sized.container.querySelector('.xh-picker').parentElement.tagName).toBe('SPAN');
-
-        const control = renderField(switchInput(), {minimal: true});
-        expect(control.container.querySelector('.xh-switch-input').parentElement.tagName).toBe(
-            'SPAN'
-        );
+    it('shows a read-only list of plain values as a comma-separated list, and objects as JSON', () => {
+        expect(defaultReadonlyRenderer(['Red', 'Green'])).toBe('Red, Green');
+        expect(defaultReadonlyRenderer([{id: 1}])).toBe(JSON.stringify([{id: 1}], null, 2));
     });
 
     it.each<[string, string, () => ReactElement]>([

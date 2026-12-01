@@ -25,6 +25,7 @@ import {
 } from '@xh/hoist/core';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {elemWithin, getTestId} from '@xh/hoist/utils/js';
@@ -82,10 +83,10 @@ export interface DateRangePickerProps
     showStepButtons?: boolean;
 
     /**
-     * Size of the trigger and step buttons. `compact` matches a compact toolbar. Default
-     * `standard`.
+     * Size of the trigger and step buttons. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`.
      */
-    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+    size?: ComponentSize;
 
     /**
      * True (default) to style trigger button background and borders to match inputs. Set to
@@ -132,6 +133,8 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
         ref
     ) {
         const impl = useLocalModel(() => new DateRangePickerLocalModel(testId, TAB_SPECS)),
+            // Drawn as an input, the buttons take their height and font from the input tokens.
+            inputSize = useInputSize(size),
             [layoutProps] = splitLayoutProps(props),
             {singleTab} = impl,
             // A stretched trigger adapts to its measured width - a content-sized toolbar trigger
@@ -146,7 +149,11 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
         impl.intent = intent;
 
         return box({
-            className: classNames(className, compact && 'xh-date-range-picker--compact'),
+            className: classNames(
+                className,
+                inputSize.className,
+                compact && 'xh-date-range-picker--compact'
+            ),
             ref: ref ? composeRefs(ref, viewRef) : viewRef,
             ...layoutProps,
             children: [
@@ -154,7 +161,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: -1,
-                    size,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 }),
@@ -172,7 +179,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                         testId,
                         intent,
                         showRange: showRange && !compact,
-                        size,
+                        size: inputSize.size,
                         styleButtonAsInput,
                         buttonProps
                     }),
@@ -194,7 +201,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: 1,
-                    size,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 })
@@ -211,7 +218,10 @@ const stepButton = hoistCmp.factory<DateRangePickerLocalModel>(
         const {parentModel} = model,
             back = steps < 0;
         return button({
-            className: 'xh-date-range-picker__step-btn',
+            className: classNames(
+                'xh-date-range-picker__step-btn',
+                styleButtonAsInput && 'xh-date-range-picker__step-btn--as-input'
+            ),
             icon: back ? Icon.angleLeft() : Icon.angleRight(),
             ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
             size,

@@ -25,9 +25,14 @@
 
   @each $state in (invalid, warning, info) {
     &.xh-input--#{$state} {
-      --_input-edge: var(--xh-form-field-#{$state}-box-shadow);
-      --_input-focus: inset 0 0 0 2px var(--xh-form-field-#{$state}-border-color);
-      --_input-focus-color: var(--xh-form-field-#{$state}-border-color);
+      --_input-edge: var(--xh-input-#{$state}-box-shadow);
+      --_input-focus: inset
+        0
+        0
+        0
+        var(--xh-input-focused-border-width)
+        var(--xh-input-#{$state}-border-color);
+      --_input-focus-color: var(--xh-input-#{$state}-border-color);
     }
   }
 
@@ -36,6 +41,29 @@
     font-family: var(--xh-input-font-family);
     font-feature-settings: var(--xh-input-font-feature-settings);
   }
+}
+
+// An input's size: a class on its root sets the input and control tokens, and the font. Every
+// part of the input reads them. A standard input has no class and takes its parent's font, except
+// for an explicit standard input in a compact or large row, which resets the font.
+@each $size in (compact, large) {
+  .xh-input--#{$size} {
+    --xh-input-height: var(--xh-input-#{$size}-height);
+    --xh-input-padding-x: var(--xh-input-#{$size}-padding-x);
+    --xh-input-icon-inset: var(--xh-input-#{$size}-icon-inset);
+    --xh-icon-gap: var(--xh-input-#{$size}-icon-gap);
+    --xh-input-natural-width: var(--xh-input-#{$size}-natural-width);
+    --xh-control-indicator-size: var(--xh-control-#{$size}-indicator-size);
+    --xh-control-indicator-margin-top: var(--xh-control-#{$size}-indicator-margin-top);
+    --xh-control-indicator-end-margin-top: var(--xh-control-#{$size}-indicator-end-margin-top);
+    --xh-control-label-gap: var(--xh-control-#{$size}-label-gap);
+
+    font-size: var(--xh-input-#{$size}-font-size);
+  }
+}
+
+.xh-input--standard {
+  font-size: var(--xh-font-size);
 }
 
 // Mobile inputs take the 16px input font, so iOS does not zoom in on focus. Their native fields

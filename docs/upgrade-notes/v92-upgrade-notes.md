@@ -18,6 +18,8 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
 - **Intent color variables changed (required if your app CSS sets `--xh-intent-*-h/-s/-l*`)** - see
   Step 5. Set one fill color for each intent.
 - **Material color functions removed (required if your app SCSS calls `mc()`)** - see Step 6.
+- **Input box variables renamed (required if your app CSS sets or reads them)** - see Step 7. The
+  `--xh-form-field-*` vars that draw an input's edge are now `--xh-input-*`. A codemod renames them.
 
 The most significant impacts are:
 
@@ -26,7 +28,11 @@ The most significant impacts are:
 - **Desktop button tooltips are no longer native `title` attributes.** Test automation that finds
   buttons by title no longer matches buttons that set `tooltip`.
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
-  or a toolbar, an input keeps a 200px width. An input in a panel body now fills it. See Step 7.
+  or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
+  fills it. See Step 8.
+- **Compact toolbars and headers size their buttons and inputs.** Compact items are 24px, in a
+  28px bar. App CSS that styles buttons or inputs in a compact toolbar should set the size tokens.
+  See Step 8.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -48,6 +54,9 @@ Before:
 ```json
 "dependencies": {
     "@xh/hoist": "^91.0.0"
+},
+"devDependencies": {
+    "@xh/hoist-dev-utils": "^16.6.0"
 }
 ```
 
@@ -56,8 +65,14 @@ After:
 ```json
 "dependencies": {
     "@xh/hoist": "^92.0.0"
+},
+"devDependencies": {
+    "@xh/hoist-dev-utils": "^17.0.0"
 }
 ```
+
+Upgrade both together. dev-utils 17 drops the Blueprint icon stubs and requires hoist-react 92.
+See [Version Compatibility](../version-compatibility.md).
 
 Then run `pnpm install`, `yarn install`, or `npm install`.
 
@@ -81,7 +96,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
-| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true`. `href` and `target` keep their names |
+| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, `shouldDismissPopover: false` to `keepMenuOpen: true`, and a `data-testid` attribute to `testId`. `href` and `target` keep their names |
 | `menu` | `menu` from `@xh/hoist/desktop/cmp/menu` or `menuButton` from `@xh/hoist/cmp/button`, with `MenuItem` configs |
 | `showContextMenu` | `useContextMenu` from `@xh/hoist/desktop/hooks`, or `PanelProps.contextMenu` |
 | `useHotkeys`, `HotkeyConfig` | The same names from `@xh/hoist/desktop/hooks` |
@@ -124,6 +139,10 @@ button({icon: Icon.refresh(), tooltip: {content: 'Refresh now', position: 'botto
 Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting the native `title`.
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
 buttons that set `tooltip` - set `title` on those buttons, or find them by `testId`.
+
+A `MenuItem`'s `actionFn` runs a tick after the click, once the menu closes. Blueprint ran `onClick`
+at once. A test that checks a menu item's effect right after clicking it should wait for the
+effect, with a locator assertion or `expect.poll`.
 
 The props carry over, except Blueprint-only ones. Hoist's `Dialog` always renders in a portal, so
 drop `usePortal`. A `Tooltip` takes `position`, not `placement`, and has no `targetProps` - set
@@ -424,7 +443,73 @@ follow the light and dark themes and any re-tint, and Material colors do not.
 As a last resort, add `sass-material-colors` to your app's own dependencies and define the functions
 you use. Treat this as a stopgap. Those colors will not match the Hoist themes.
 
-### 7. Check the UI
+### 7. Rename Input Box Variables
+
+Skip this step if your app CSS sets or reads none of the `--xh-form-field-*` variables below.
+
+The variables that draw an input's edge style the input, not `FormField`, so Hoist renamed them to
+`--xh-input-*`. Each is named for the color or width an app sets. Hoist draws the edge as an inset
+box-shadow, and the `-box-shadow` vars compose it from those colors and widths. The old names are
+gone, with no aliases. Run the codemod from `client-app` to rename them:
+
+```bash
+node node_modules/@xh/hoist/docs/codemod/v92/codemod-css-vars.mjs src
+```
+
+It renames each variable in stylesheets and code. It lists a name built with SCSS interpolation and
+each Markdown line that names an old variable. Pass `--dry` to see the report without writing.
+
+| v91 | v92 |
+|-----|-----|
+| `--xh-form-field-box-shadow` | `--xh-input-box-shadow` |
+| `--xh-form-field-box-shadow-color-top` | `--xh-input-border-color` |
+| `--xh-form-field-box-shadow-color-bottom` | `--xh-input-border-color` |
+| `--xh-form-field-focused-border-color` | `--xh-input-focused-border-color` |
+| `--xh-form-field-focused-box-shadow` | `--xh-input-focused-box-shadow` |
+| `--xh-form-field-invalid-border` | `--xh-input-invalid-border` |
+| `--xh-form-field-invalid-border-color` | `--xh-input-invalid-border-color` |
+| `--xh-form-field-invalid-border-width` | `--xh-input-invalid-border-width` |
+| `--xh-form-field-invalid-box-shadow` | `--xh-input-invalid-box-shadow` |
+| `--xh-form-field-warning-border` | `--xh-input-warning-border` |
+| `--xh-form-field-warning-border-color` | `--xh-input-warning-border-color` |
+| `--xh-form-field-warning-border-width` | `--xh-input-warning-border-width` |
+| `--xh-form-field-warning-box-shadow` | `--xh-input-warning-box-shadow` |
+| `--xh-form-field-info-border` | `--xh-input-info-border` |
+| `--xh-form-field-info-border-color` | `--xh-input-info-border-color` |
+| `--xh-form-field-info-border-width` | `--xh-input-info-border-width` |
+| `--xh-form-field-info-box-shadow` | `--xh-input-info-box-shadow` |
+
+The input edge draws in one color, so the `-top` and `-bottom` colors merge into
+`--xh-input-border-color`. The codemod keeps one declaration where a rule set both to the same
+value, and lists a rule that set them to different values.
+
+New variables set the parts of the edge that were fixed before: `--xh-input-border-width`,
+`--xh-input-hover-border-color` and `--xh-input-focused-border-width`. The validation widths
+default to `--xh-input-border-width`.
+
+The `FormField` label, message and layout variables keep their names, as do the validation
+message colors, such as `--xh-form-field-invalid-text-color`.
+
+Before:
+
+```scss
+body.xh-app {
+  --xh-form-field-box-shadow-color-top: #b0b8c0;
+  --xh-form-field-box-shadow-color-bottom: #b0b8c0;
+  --xh-form-field-focused-border-color: var(--xh-orange);
+}
+```
+
+After:
+
+```scss
+body.xh-app {
+  --xh-input-border-color: #b0b8c0;
+  --xh-input-focused-border-color: var(--xh-orange);
+}
+```
+
+### 8. Check the UI
 
 Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
 with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding` and
@@ -460,6 +545,7 @@ and color their edge and icons by intent. App CSS that used `!important` to rest
 may no longer need it.
 
 `IconPicker.compact` is removed and `Picker.compact` is deprecated. Use `size: 'compact'` on either.
+A trigger's font now follows its parent, as other inputs do, in place of a fixed 13px.
 
 Desktop `TextInput` and `NumberInput` draw their box on `.xh-input-group`, the element that holds
 the native input and any icons or buttons at its edges. The native input inside is transparent.
@@ -554,16 +640,26 @@ of 140px to 300px outside a form. Now an input fills a parent that stacks it, su
 vbox or a `FormField`.
 
 In a row, such as an `hbox`, a toolbar or a panel header, an input takes its natural width,
-`--xh-input-natural-width` (200px). It also takes that width in a parent that sizes to its content.
-`DateInput`'s natural width fits its date format, and a `Picker` or `IconPicker` in a toolbar or
-panel header sizes to its content. An explicit `width` or `flex` prop still wins. Check these cases:
+`--xh-input-natural-width`. It is 160px on desktop and 200px on mobile. An input also takes that
+width in a parent that sizes to its content. `DateInput`'s natural width fits its date format, and
+a `Picker` or `IconPicker` in a toolbar or panel header sizes to its content. An explicit `width`
+or `flex` prop still wins. Check these cases:
 
 - On desktop, an input outside a form and outside a row, such as in a panel body, now fills its
   parent. Give it a `width` to keep it narrower.
-- A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
-  natural width, which fits its date format. This works on any input.
-- On desktop, a `TextArea` or `CodeInput` in a row drops from 300px to 200px. A `Picker` in a
-  toolbar drops from 160px to its content width, and its menu stays at least as wide as the trigger.
+- A desktop `DateInput` takes its natural width, which fits its date format, in any parent,
+  including a `FormField`. Set `width: '100%'` or `flex` to make it fill. A mobile `DateInput`
+  fills its parent. On any input, `width: 'fit-content'` keeps it at its natural width where it
+  would fill.
+- An `IconPicker` takes its natural width in a `FormField` or other parent that stacks it, and
+  sizes to its content in a toolbar or panel header. Set `width: '100%'` or `flex` to make it fill.
+- A desktop `DateInput` with a custom `formatString` keeps the natural width of the default
+  format. Set a `width` when the custom format is longer or shorter, for example
+  `width: '14em'` for `YYYY-MM-DD h:mm a`.
+- On desktop, an input in a row drops from 200px to 160px, or to 140px in a compact toolbar or
+  header. A `TextArea` or `CodeInput` in a row drops from 300px to 160px. Give an input a `width`
+  to keep it wider. A `Picker` in a toolbar drops from 160px to its content width, and its menu
+  stays at least as wide as the trigger.
 - On mobile, an input in a row takes 200px, in place of its content width. Use `flex: 1` to fill
   the row.
 - An input's layout props and `style` apply to its root, the element that holds the box. App CSS
@@ -579,9 +675,17 @@ panel header sizes to its content. An explicit `width` or `flex` prop still wins
   to fill a field taller than its own height.
 - `width: null` and `width: '100%'` on an input still work, but most are no longer needed. Remove
   app CSS such as `.xh-text-input { width: 100% !important; }`.
+- A `Toolbar` never shrinks its items. If a compact toolbar overflows, give an input a smaller
+  `width`, or `flex` with a `maxWidth`. The compact font grows from 10.4px to 11.7px in v92, so a
+  tight compact toolbar can now overflow.
+- In other rows, an input shrinks only when it is the row's flex item. A plain `div` or `span`
+  around it cannot shrink below the input's natural width, so a button or icon beside it is
+  pushed out of the row. Make the input the flex item, or give the wrapper `minWidth: 0`. A Hoist
+  `box`, `hbox` or `vbox` wrapper is safe. Removing `width: '100%'` from an input inside a plain
+  flex wrapper causes this.
 
 ```typescript
-// An input in a row takes its natural width, 200px. Give it flex: 1 to fill the row.
+// An input in a row takes its natural width, 160px on desktop. Give it flex: 1 to fill the row.
 toolbar(select({bind: 'region', options}), textInput({bind: 'query', flex: 1}));
 
 // An input in a panel body fills it. Give it a width to keep it narrower.
@@ -593,8 +697,8 @@ checkbox, switch and radio controls, on both platforms:
 
 - An invalid, warning or info input draws a single inset edge in the state color, in place of a
   1px border. The field keeps its size, and its focus ring takes the state color. App CSS that set
-  a validation `border` on an input should set the `--xh-form-field-invalid-border-color` and
-  `--xh-form-field-invalid-border-width` vars, or their `warning` and `info` versions, instead.
+  a validation `border` on an input should set the `--xh-input-invalid-border-color` and
+  `--xh-input-invalid-border-width` vars, or their `warning` and `info` versions, instead.
 - A disabled input takes `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`. Mobile
   inputs used to fade their value, and the Picker, IconPicker, DateRangePicker and GroupingChooser
   triggers used to fade as a whole. Mobile no longer sets its own values for these vars.
@@ -602,6 +706,77 @@ checkbox, switch and radio controls, on both platforms:
 
 `SegmentedControl`, `ButtonGroupInput`, `Slider`, `CodeInput` and `IntentInput` keep their own
 validation and disabled looks for now.
+
+Desktop inputs take a `size` of `compact`, `standard` or `large`. The text inputs, `NumberInput`,
+`TextArea`, the controls, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
+`GroupingChooser`, `GridFindField`, `SegmentedControl` and `IntentInput` take it.
+`ButtonGroupInput` and `CheckboxButton` draw Buttons, which size the same way. Popovers and dialogs
+keep their inputs and buttons standard. Mobile inputs have one size and ignore `size`.
+
+Compact toolbars and compact panel headers now size the buttons and inputs in them, through
+context. A compact item is 24px tall, with the compact font, `--xh-font-size-compact` (0.9 x the
+base font, 11.7px on desktop). A compact toolbar is 28px tall, as a compact panel header is. A
+Button takes the first size it finds: its `ButtonGroup`'s size, its own `size`, the row's size,
+then `Button.defaults.size`. An input takes its own `size`, then the row's size. Check these
+cases:
+
+- The compact toolbar no longer styles the buttons and inputs in it. App CSS that targets
+  `.xh-toolbar--compact .xh-input`, `.xh-toolbar--compact .xh-button` or the inner classes there
+  should set the compact tokens on `body.xh-app`, as shown below, or give the component its own
+  `size`.
+- Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
+  icons grow from 10.4px to 11.7px.
+- Buttons and inputs in a compact panel header are compact, 24px tall, and fit the 28px bar. So
+  are the buttons in a compact `Dock` header. `DashCanvas` widgets take the standard compact
+  header, 28px tall, in place of their own 24px header with a 12px title.
+- Compact and large `Button`s use fixed fonts, `--xh-font-size-compact` and
+  `--xh-font-size-large`, not 0.9em or 1.2em of their parent's font.
+- `SegmentedControl` and `IntentInput` take `size`. Their `compact` flag is deprecated, in favor
+  of `size: 'compact'`. A `SegmentedControl` is the input height at its size, and its options take
+  the control's font, in place of a fixed 14px. Its `xh-segmented-control--compact` and
+  `xh-intent-input--compact` classes are gone. Style `.xh-input--compact` instead.
+- A `Picker`, `IconPicker`, `DateRangePicker` or `GroupingChooser` drawn as a button, with
+  `styleButtonAsInput: false`, is a compact button in a compact row.
+- The desktop login form draws its inputs and button at `size: 'large'`, 38px tall.
+
+Remove sizes that an app set by hand to fit a component to a compact row. This is likely rare. Look
+for `compact: true` on a `Picker`, `SegmentedControl` or `IntentInput`, or `size: 'compact'` on a
+`Picker`, `IconPicker`, `DateRangePicker`, `GroupingChooser` or `Button`, inside `toolbar({compact:
+true})` or a panel with `compactHeader: true`. An explicit size still wins, so one left in place is
+harmless but redundant.
+
+```typescript
+// Before
+toolbar({compact: true, children: [picker({bind: 'region', options, compact: true})]});
+
+// After
+toolbar({compact: true, children: [picker({bind: 'region', options})]});
+```
+
+```scss
+// Before
+.my-app .xh-toolbar--compact .xh-input {
+  --xh-input-height: 22px;
+}
+
+// After
+body.xh-app {
+  --xh-button-compact-height: 22px;
+}
+```
+
+To tune compact density, set the compact item height and the compact font scale on `body.xh-app`.
+Compact buttons, inputs, toolbars and panel headers all derive from these two tokens. Set them on
+`body.xh-app`, because the derived tokens resolve on `body`, so an override on a lower element
+reaches only the buttons. This tunes the compact components within a standard app. It does not
+change the app-wide density.
+
+```scss
+body.xh-app {
+  --xh-button-compact-height: 22px;
+  --xh-font-size-compact-mult: 0.85;
+}
+```
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.
@@ -621,10 +796,13 @@ After completing all steps:
   mobile `menuButton` passes a menu `title` (Step 4).
 - [ ] App CSS sets no `--xh-intent-*-h`, `-s` or `-l*` variable (Step 5).
 - [ ] App SCSS compiles with no call to `mc()`, `mc-muted()` or `mc-trans()` (Step 6).
+- [ ] App CSS and code name no `--xh-form-field-*` input box variable, and the input box
+  codemod report has been reviewed (Step 7).
 
 ## Reference
 
 - [Toolbox on GitHub](https://github.com/xh/toolbox) - canonical example of a Hoist app.
 - [`codemod-bp6-classes.mjs`](../codemod/v92/codemod-bp6-classes.mjs) - the Blueprint class
   codemod.
+- [`codemod-css-vars.mjs`](../codemod/v92/codemod-css-vars.mjs) - the input box variable codemod.
 - [`cmp/popover/README.md`](../../cmp/popover/README.md) - Hoist's `Popover` and `Tooltip`.

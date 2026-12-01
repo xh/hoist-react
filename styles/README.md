@@ -131,7 +131,7 @@ the element and state:
 | `--xh-grid-header-font-size` | grid | header | | font-size |
 | `--xh-grid-row-hover-bg` | grid | row | hover | bg |
 | `--xh-button-active-text-color` | button | | active | text-color |
-| `--xh-form-field-focused-border-color` | form-field | | focused | border-color |
+| `--xh-input-focused-border-color` | input | | focused | border-color |
 
 Conventions within that grammar:
 

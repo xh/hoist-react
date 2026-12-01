@@ -6,6 +6,7 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, filler, hbox, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
@@ -72,9 +73,10 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
     showName?: boolean;
 
     /**
-     * Size of the trigger and its popover. `compact` matches a compact toolbar. Default `standard`.
+     * Size of the trigger and its popover. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`. A compact popover has smaller cells.
      */
-    size?: Extract<ComponentSize, 'compact' | 'standard'>;
+    size?: ComponentSize;
 
     /** True (default) to style trigger button background and borders to match inputs. */
     styleButtonAsInput?: boolean;
@@ -111,7 +113,7 @@ export const [IconPicker, iconPicker] = hoistCmp.withFactory<IconPickerProps>({
     displayName: 'IconPicker',
     className: 'xh-icon-picker',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, IconPickerModel);
+        return useHoistInputModel(cmp, props, ref, IconPickerModel, useInputSize(props.size));
     }
 });
 (IconPicker as any).hasLayoutSupport = true;
@@ -220,22 +222,8 @@ class IconPickerModel extends HoistInputModel {
         return this.componentProps.maxMenuHeight ?? 260;
     }
 
-    get cellSize(): number {
-        return this.componentProps.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
-    }
-
-    /** Height of one grid row, including the gap below it. */
-    get rowHeight(): number {
-        return this.cellSize + CELL_GAP;
-    }
-
     get rowCount(): number {
         return Math.ceil(this.filteredOptions.length / this.columns);
-    }
-
-    /** Height of the scrolling grid - its rows, up to `maxMenuHeight`. */
-    get gridHeight(): number {
-        return Math.min(this.rowCount * this.rowHeight, this.maxMenuHeight);
     }
 
     override onLinked() {
@@ -295,6 +283,11 @@ class IconPickerModel extends HoistInputModel {
         this.filterValue = '';
     }
 
+    /** Height of the scrolling grid for cells of a given size: its rows, up to `maxMenuHeight`. */
+    gridHeight(cellSize: number): number {
+        return Math.min(this.rowCount * (cellSize + CELL_GAP), this.maxMenuHeight);
+    }
+
     @action
     onPopoverInteraction(nextOpen: boolean) {
         if (nextOpen) {
@@ -342,13 +335,15 @@ class IconPickerModel extends HoistInputModel {
     /**
      * Arrow keys move the highlight through the grid, page up and page down move it a grid height
      * at a time, enter selects it, and escape closes the popover - all handled from the filter
-     * input, so users can type and navigate without moving focus.
+     * input, so users can type and navigate without moving focus. The grid's cell size sets the
+     * page.
      */
     @action
-    onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent, cellSize: number) => {
         const {filteredOptions, columns, activeIdx} = this,
             {length} = filteredOptions,
-            pageSize = Math.max(Math.floor(this.gridHeight / this.rowHeight), 1) * columns;
+            rowHeight = cellSize + CELL_GAP,
+            pageSize = Math.max(Math.floor(this.gridHeight(cellSize) / rowHeight), 1) * columns;
 
         switch (e.key) {
             case 'Escape':
@@ -447,6 +442,7 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
+        // Drawn as an input, the trigger takes its height, font and insets from the input tokens.
         size: props.size,
         ...btnProps,
         ref,
@@ -482,12 +478,14 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
 // Popover content - filter, icon grid, footer
 //---------------------------------------------
 const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
-    const enableFilter = withDefault(props.enableFilter, true);
+    const enableFilter = withDefault(props.enableFilter, true),
+        // The resolved size, which can come from a toolbar or panel header.
+        cellSize = props.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
 
     return div({
         className: 'xh-icon-picker__menu',
         ref: model.menuRef,
-        onKeyDown: model.onKeyDown,
+        onKeyDown: e => model.onKeyDown(e, cellSize),
         // Keyboard nav is driven from whatever holds focus within the popover - the filter input
         // when present, otherwise this container itself (focused on open - see `onOpened`).
         tabIndex: enableFilter ? null : 0,
@@ -507,7 +505,7 @@ const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
                     testId: getTestId(props, 'filter')
                 })
             }),
-            iconGrid({model, props}),
+            iconGrid({model, props, cellSize}),
             menuFooter({model, props})
         ]
     });
@@ -517,8 +515,8 @@ const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
  * Grid of icon cells, windowed by row with react-window - only the rows in or near view render, so
  * the picker stays fast with thousands of icons.
  */
-const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
-    const {filteredOptions, activeIdx, columns, cellSize, gridHeight} = model;
+const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props, cellSize}) => {
+    const {filteredOptions, activeIdx, columns} = model;
 
     // Keep the highlighted icon in view as it moves - see also `centerOnOpen`. Run as an effect, not
     // a reaction, so the list has rendered any new rows before scrolling to one.
@@ -538,7 +536,7 @@ const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
             listRef: model.listRef,
             rowComponent: iconRow,
             rowCount: model.rowCount,
-            rowHeight: model.rowHeight,
+            rowHeight: cellSize + CELL_GAP,
             rowProps: {
                 model,
                 prefix: props.prefix,
@@ -549,7 +547,7 @@ const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
             },
             overscanCount: 4,
             style: {
-                height: gridHeight,
+                height: model.gridHeight(cellSize),
                 width: rowWidth + getScrollbarSize(),
                 '--xh-icon-picker-cell-size': `${cellSize}px`
             } as CSSProperties

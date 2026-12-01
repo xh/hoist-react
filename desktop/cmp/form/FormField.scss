@@ -144,7 +144,7 @@
   @each $state in (invalid, warning, info) {
     &.xh-form-field--#{$state}:not(.xh-form-field--readonly)
       :is(.xh-button-group-input button.xh-button, .xh-slider span) {
-      box-shadow: var(--xh-form-field-#{$state}-box-shadow);
+      box-shadow: var(--xh-input-#{$state}-box-shadow);
     }
   }
 }

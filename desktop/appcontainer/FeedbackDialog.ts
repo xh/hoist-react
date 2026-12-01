@@ -34,7 +34,6 @@ export const feedbackDialog = hoistCmp.factory({
                     placeholder: 'Please enter your comments...',
                     autoFocus: true,
                     height: 250,
-                    style: {marginBottom: 2},
                     commitOnChange: true,
                     bind: 'message',
                     testId: 'xh-feedback-message'

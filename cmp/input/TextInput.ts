@@ -6,22 +6,36 @@
  */
 import {button} from '@xh/hoist/cmp/button';
 import {div} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
 import {isEmpty} from 'lodash';
-import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
+import type {
+    FocusEvent,
+    HTMLAttributes,
+    KeyboardEventHandler,
+    ReactElement,
+    ReactNode,
+    Ref
+} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
 import {getPasswordManagerAttrs} from './HoistInputProps';
 import {inputGroup} from './impl/InputGroup';
+import {useInputSize} from './impl/InputSize';
 
 export interface TextInputProps
     extends HoistProps, HoistInputProps, PasswordManagerSupportProps, LayoutProps, StyleProps {
     value?: string;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`. Desktop only: mobile inputs have one size.
+     */
+    size?: ComponentSize;
 
     /**
      *  HTML `autocapitalize` attribute to set on underlying <input> element.
@@ -54,6 +68,13 @@ export interface TextInputProps
 
     /** Ref handler that receives HTML <input> element backing this component. */
     inputRef?: Ref<HTMLInputElement>;
+
+    /**
+     * HTML `inputmode` attribute for the underlying <input> element. It picks the on-screen
+     * keyboard on touch devices, e.g. `'email'` for one with an at-sign key, without the side effects of
+     * an `email` input type. It does not validate the value.
+     */
+    inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
 
     /**
      * Element to display inline on the left side of the input, such as wider content than an
@@ -107,7 +128,7 @@ export const [TextInput, textInput] = hoistCmp.withFactory<TextInputProps>({
     displayName: 'TextInput',
     className: 'xh-text-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, TextInputModel);
+        return useHoistInputModel(cmp, props, ref, TextInputModel, useInputSize(props.size));
     }
 });
 (TextInput as any).hasLayoutSupport = true;
@@ -168,6 +189,7 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 ),
                 autoFocus: props.autoFocus,
                 disabled: props.disabled,
+                inputMode: props.inputMode,
                 inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
                 leftElement: props.leftElement as ReactElement,
                 leftIcon: props.leftIcon,

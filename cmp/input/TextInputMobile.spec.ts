@@ -4,19 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textArea, textInput} from '@xh/hoist/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
-import {createRef} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
- * The shared TextInput and TextArea in a mobile app. These guard how and when the value reaches the
- * model, and the mobile defaults. TextInput.spec.ts covers the desktop app.
+ * The shared TextInput in a mobile app. These guard how and when the value reaches the model.
+ * TextInput.spec.ts covers the desktop app and the props both platforms share.
  */
-describe('TextInput and TextArea (mobile)', () => {
+describe('TextInput (mobile)', () => {
     beforeAll(() => initTestAppAsync({isMobileApp: true}));
 
     it('renders the bound value in a text input, in the shared input box', () => {
@@ -25,37 +24,6 @@ describe('TextInput and TextArea (mobile)', () => {
         expect(input.type).toBe('text');
         expect(input.value).toBe('hello');
         expect(input.parentElement.classList).toContain('xh-input-group');
-    });
-
-    it('fills its parent by default, with no inline width', () => {
-        const {input} = renderInput('a');
-        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('');
-    });
-
-    it('lets explicit width and flex props win over style', () => {
-        const {input} = renderInput('a', {style: {flex: 1, width: 300}, flex: 0, width: null}),
-            root = input.closest<HTMLElement>('.xh-text-input');
-        expect(root.style.flexGrow).toBe('0');
-        expect(root.style.width).toBe('');
-    });
-
-    it('applies style to its root, not to the native input', () => {
-        const {input} = renderInput('a', {style: {marginTop: 4}});
-        expect(input.closest<HTMLElement>('.xh-text-input').style.marginTop).toBe('4px');
-        expect(input.style.marginTop).toBe('');
-    });
-
-    it('passes autoCapitalize to the input', () => {
-        const {input} = renderInput('a', {autoCapitalize: 'none'});
-        expect(input.getAttribute('autocapitalize')).toBe('none');
-    });
-
-    it('applies id, autoFocus and inputRef to the input', () => {
-        const inputRef = createRef<HTMLInputElement>(),
-            {input} = renderInput('a', {id: 'name-input', autoFocus: true, inputRef});
-        expect(input.id).toBe('name-input');
-        expect(document.activeElement).toBe(input);
-        expect(inputRef.current).toBe(input);
     });
 
     it('commits on blur, not on every keystroke', () => {
@@ -102,22 +70,6 @@ describe('TextInput and TextArea (mobile)', () => {
         const {input} = renderInput('a', {domAttrs: {'aria-label': 'Name'}});
         expect(input.getAttribute('aria-label')).toBe('Name');
     });
-
-    it('renders a textarea in the desktop root, with its width from CSS', () => {
-        const {input} = renderInput('one', {}, textArea);
-        expect(input.tagName).toBe('TEXTAREA');
-        expect(input.closest('.xh-text-area')).not.toBeNull();
-        expect(input.closest('.xh-textarea')).toBeNull();
-        expect(input.closest<HTMLElement>('.xh-text-area').style.width).toBe('');
-    });
-
-    it('commits a textarea on Enter, without blocking the new line', () => {
-        const {input, model} = renderInput('one', {}, textArea);
-        fireEvent.focus(input);
-        fireEvent.change(input, {target: {value: 'two'}});
-        expect(fireEvent.keyDown(input, {key: 'Enter'})).toBe(true);
-        expect(model.value).toBe('two');
-    });
 });
 
 //------------------
@@ -132,10 +84,10 @@ class FormModel extends HoistModel {
     }
 }
 
-function renderInput(value: string, props: any = {}, factory = textInput) {
+function renderInput(value: string, props: any = {}) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
-    render(factory({model, bind: 'value', testId: 'name', ...props}));
+    render(textInput({model, bind: 'value', testId: 'name', ...props}));
     const input = screen.getByTestId(props.testId ?? 'name') as HTMLInputElement;
     return {input, model};
 }

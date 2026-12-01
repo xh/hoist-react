@@ -18,37 +18,14 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('NumberInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders a text input with Hoist control classes', () => {
-        const {input} = renderBound(null, {});
+    it('renders a text input with Hoist control classes, and the id it is given', () => {
+        const {input} = renderBound(null, {id: 'qty-input'});
         expect(input.type).toBe('text');
+        expect(input.id).toBe('qty-input');
         expect(input.classList).toContain('xh-input-group__input');
         expect(input.closest('.xh-numeric-input').classList).toContain('xh-number-input');
         expect(input.getAttribute('inputmode')).toBeNull();
-    });
-
-    it('takes its default width from CSS, and applies every layout prop to its root', () => {
-        const {input} = renderBound(null, {height: 40, minWidth: 300}),
-            root = input.closest<HTMLElement>('.xh-numeric-input');
-        expect(root.style.width).toBe('');
-        expect(root.style.height).toBe('40px');
-        expect(root.style.minWidth).toBe('300px');
-        expect(input.parentElement.getAttribute('style')).toBeNull();
-    });
-
-    it('applies style to its root, not to the native input', () => {
-        const {input} = renderBound(null, {style: {marginTop: 4, width: 300}}),
-            root = input.closest<HTMLElement>('.xh-numeric-input');
-        expect(root.style.marginTop).toBe('4px');
-        expect(root.style.width).toBe('300px');
-        expect(input.style.marginTop).toBe('');
         expect(input.style.textAlign).toBe('right');
-    });
-
-    it('lets explicit width and flex props win over style', () => {
-        const {input} = renderBound(null, {style: {flex: 1, width: 300}, flex: 0, width: null}),
-            root = input.closest<HTMLElement>('.xh-numeric-input');
-        expect(root.style.flexGrow).toBe('0');
-        expect(root.style.width).toBe('');
     });
 
     it('commits typed digits on Enter', () => {

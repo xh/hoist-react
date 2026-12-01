@@ -18,7 +18,16 @@ import {isLocalDate} from '@xh/hoist/utils/datetime';
 import {errorIf, getTestId, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, useComposedRefs} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {first, isBoolean, isDate, isEmpty, isFinite, isUndefined} from 'lodash';
+import {
+    first,
+    isArray,
+    isBoolean,
+    isDate,
+    isEmpty,
+    isFinite,
+    isObjectLike,
+    isUndefined
+} from 'lodash';
 import type {ReactNode} from 'react';
 import {Children, cloneElement, useContext, useEffect} from 'react';
 import './FormField.scss';
@@ -233,6 +242,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
     if (isBoolean(value)) return value.toString();
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     return span(value != null ? value.toString() : null);
 }
 

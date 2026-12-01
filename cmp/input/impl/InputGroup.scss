@@ -26,8 +26,8 @@
     cursor: text;
   }
 
-  // Autofill tints the box, in the selection color. See the input's `:autofill` rule below.
-  &:has(> .xh-input-group__input:autofill) {
+  // Autofill and 1Password tint the box, in the selection color. See the input's rules below.
+  &:has(> .xh-input-group__input:is(:autofill, [data-com-onepassword-filled])) {
     background-color: var(--xh-bg-highlight);
   }
 
@@ -75,6 +75,15 @@
     // focus ring. Hold the tint off the input and show it on the box instead.
     &:autofill {
       transition: background-color 0s 600000s;
+      // Safari forces black autofill text, unreadable on a dark theme's tint. The text fill
+      // paints over that forced color.
+      -webkit-text-fill-color: var(--xh-input-text-color);
+    }
+
+    // 1Password tints a filled input in a way CSS can't override. Clip the input inside the box
+    // edge and focus ring (2px at most), so the tint can't cover them.
+    &[data-com-onepassword-filled] {
+      clip-path: inset(2px);
     }
 
     &:disabled {
@@ -98,11 +107,14 @@
 
   &__left-element,
   &__right-element {
+    // Buttons take the input's font, so their icons and text size with the input at every size
+    // and in any parent font, as the input's other edge content does. This is deliberate.
     .xh-button {
       @include InputBox.edge-control;
 
       min-width: 0;
       min-height: 0;
+      font-size: inherit;
     }
 
     // Text buttons fill the box height, less a small margin, so they sit inside its edge.

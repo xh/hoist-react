@@ -115,6 +115,7 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
                     : button({
                           outlined: true,
                           intent: filled ? undefined : intent,
+                          size: compact ? 'compact' : null,
                           ...actionButtonProps,
                           className: classNames(
                               'xh-banner__action-button',
@@ -125,6 +126,7 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
                 onClose
                     ? button({
                           icon: Icon.close(),
+                          size: compact ? 'compact' : null,
                           className: 'xh-banner__dismiss-button',
                           testId: getTestId(testId, 'dismiss-btn'),
                           onClick: onClose
