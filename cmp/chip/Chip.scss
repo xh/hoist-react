@@ -64,12 +64,6 @@
     }
   }
 
-  // White text needs the darkest warning step to clear 4.5:1.
-  &--intent-warning {
-    --chip-fill: var(--xh-intent-warning-darkest);
-    --chip-fill-hover: color-mix(in srgb, var(--xh-intent-warning-darkest) 85%, black);
-  }
-
   // Mixed toward the text color so one value reads in both themes - further in dark, where a dark
   // base color would otherwise stay too dark.
   &--custom {

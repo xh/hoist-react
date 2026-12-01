@@ -51,7 +51,7 @@ chip({
 ```
 
 There are three styles. A **filled** chip, the default, uses the intent's `-darker` step
-(`-darkest` for warning) with white text. A **`minimal`** chip uses the intent's 15% tint with its
+with white text. A **`minimal`** chip uses the intent's 15% tint with its
 text color. An **`outlined`** chip has a border in that text color and no fill. A chip with no
 `intent` is neutral.
 
