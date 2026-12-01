@@ -64,10 +64,14 @@ export class DashCanvasViewModel extends DashViewModel<DashCanvasViewSpec> {
         const {id, containerModel} = this,
             {rowHeight, margin} = containerModel,
             viewLayout = containerModel.getViewLayout(id),
-            HEADER_HEIGHT = 23;
+            // The rendered header, if shown, which the compact title tokens size.
+            header = this.ref.current?.querySelector<HTMLElement>(
+                ':scope > .xh-panel__inner > .xh-panel-header'
+            ),
+            headerHeight = header?.offsetHeight ?? 0;
 
         // Calculate new height in grid units
-        const h = Math.ceil((height + HEADER_HEIGHT + margin[1]) / (rowHeight + margin[1]));
+        const h = Math.ceil((height + headerHeight + margin[1]) / (rowHeight + margin[1]));
         if (h === viewLayout.h) return;
 
         // Send the new layout back to the parent model
