@@ -68,10 +68,15 @@ export class DashCanvasViewModel extends DashViewModel<DashCanvasViewSpec> {
             header = this.ref.current?.querySelector<HTMLElement>(
                 ':scope > .xh-panel__inner > .xh-panel-header'
             ),
-            headerHeight = header?.offsetHeight ?? 0;
+            headerHeight = header?.offsetHeight ?? 0,
+            // The grid item's top and bottom border, which also take room from the rows.
+            item = this.ref.current?.closest<HTMLElement>('.react-grid-item'),
+            borderHeight = item ? item.offsetHeight - item.clientHeight : 0;
 
         // Calculate new height in grid units
-        const h = Math.ceil((height + headerHeight + margin[1]) / (rowHeight + margin[1]));
+        const h = Math.ceil(
+            (height + headerHeight + borderHeight + margin[1]) / (rowHeight + margin[1])
+        );
         if (h === viewLayout.h) return;
 
         // Send the new layout back to the parent model
