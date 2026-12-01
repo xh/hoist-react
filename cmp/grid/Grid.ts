@@ -58,6 +58,7 @@ import {columnGroupHeader} from './impl/ColumnGroupHeader';
 import {columnHeader} from './impl/ColumnHeader';
 import {RowHeightSupport} from './impl/RowHeightSupport';
 import {RowKeyNavSupport} from './impl/RowKeyNavSupport';
+import {agIcon} from './impl/Utils';
 import type {RowStyleFn} from './Types';
 
 /**
@@ -263,15 +264,13 @@ export class GridLocalModel extends HoistModel {
             popupParent: document.querySelector('body'),
             suppressAggFuncInHeader: true,
             icons: {
-                groupExpanded: Icon.groupRowExpanded({
-                    asHtml: true,
-                    className: 'ag-group-expanded'
-                }),
-                groupContracted: Icon.groupRowCollapsed({
-                    asHtml: true,
-                    className: 'ag-group-contracted'
-                }),
-                clipboardCopy: Icon.copy({asHtml: true})
+                groupExpanded: agIcon(
+                    Icon.groupRowExpanded({asHtml: true, className: 'ag-group-expanded'})
+                ),
+                groupContracted: agIcon(
+                    Icon.groupRowCollapsed({asHtml: true, className: 'ag-group-contracted'})
+                ),
+                clipboardCopy: agIcon(Icon.copy({asHtml: true}))
             },
             components: {
                 agColumnHeader: props => columnHeader({...props, gridModel: model}),
@@ -941,7 +940,7 @@ export class GridLocalModel extends HoistModel {
     };
 
     /**
-     * When a `Grid` context menu is open at the same time as a BP `Overlay2` with `enforceFocus`,
+     * When a `Grid` context menu is open at the same time as a `Dialog` with `enforceFocus`,
      * the context menu will lose focus, causing menu items not to highlight on hover. Prevent this
      * by conditionally stopping the focus event from propagating.
      */

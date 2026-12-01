@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import '@xh/hoist/mobile/register';
 
 /**

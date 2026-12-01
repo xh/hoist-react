@@ -9,7 +9,7 @@ import * as Col from '@xh/hoist/admin/columns/Rest';
 import {jsonSearchButton} from '@xh/hoist/admin/jsonsearch/JsonSearch';
 import {filler, fragment} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {recordActionBar} from '@xh/hoist/desktop/cmp/record';
 import {restGrid} from '@xh/hoist/desktop/cmp/rest';
 import type {RestFormModel} from '@xh/hoist/desktop/cmp/rest/impl/RestFormModel';

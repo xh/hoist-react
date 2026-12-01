@@ -1,0 +1,297 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Checkbox, radio and switch controls, on both platforms. Each is a `<label>` with a hidden native
+// input, a drawn indicator and the label text. The `--xh-control-*`, `--xh-checkbox-*` and
+// `--xh-switch-*` vars set the size and shape, with larger values on mobile.
+.xh-control {
+  // Width of the indicator. The label pads past it, so wrapped text lines up with the first line.
+  --_indicator-width: var(--xh-control-indicator-size);
+  // Fills of an unchecked indicator at rest, on hover and while pressed.
+  --_off-bg: transparent;
+  --_off-hover-bg: oklch(from var(--xh-text-color-muted) l c h / 0.15);
+  --_off-active-bg: oklch(from var(--xh-text-color-muted) l c h / 0.3);
+  // Fill of a checked indicator at rest, on hover, while pressed and when disabled. Hover and
+  // press darken it as the intent shades do.
+  --_on-bg: var(--xh-control-checked-bg);
+  --_on-hover-bg: oklch(from var(--_on-bg) calc(l - 0.05) c h);
+  --_on-active-bg: oklch(from var(--_on-bg) calc(l - 0.1) c h);
+  --_on-disabled-bg: color-mix(in srgb, var(--_on-bg) 50%, transparent);
+  // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
+  --_fill-edge: inset 0 0 0 1px rgb(17 20 24 / 0.2);
+
+  position: relative;
+  display: block;
+  padding-inline-start: calc(var(--_indicator-width) + var(--xh-control-label-gap));
+  color: var(--xh-text-color);
+  cursor: pointer;
+  text-transform: none;
+
+  .xh-dark & {
+    --_fill-edge: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
+  }
+
+  &--inline {
+    display: inline-block;
+  }
+
+  &--disabled {
+    color: var(--xh-input-disabled-text-color);
+    cursor: not-allowed;
+  }
+
+  &--align-right {
+    padding-inline: 0 calc(var(--_indicator-width) + var(--xh-control-label-gap));
+  }
+
+  // The unchecked track moves toward the text color on hover and press, so it darkens in light
+  // and lightens in dark.
+  &--switch {
+    --_indicator-width: var(--xh-switch-track-width);
+    --_off-bg: var(--xh-switch-track-bg);
+    --_off-hover-bg: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 10%);
+    --_off-active-bg: color-mix(in oklch, var(--xh-switch-track-bg), var(--xh-text-color) 20%);
+    --_knob-inset: calc((var(--xh-switch-track-height) - var(--xh-switch-knob-size)) / 2);
+  }
+}
+
+.xh-control__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  opacity: 0;
+}
+
+// The indicator is 1em square at `--xh-control-indicator-size`. Set that var to resize a checkbox
+// or radio, and the label padding follows.
+.xh-control__indicator {
+  --_edge: inset 0 0 0 1px var(--xh-checkbox-border-color);
+
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin-top: var(--xh-control-indicator-margin-top);
+  margin-inline: calc(-1 * (var(--_indicator-width) + var(--xh-control-label-gap)))
+    var(--xh-control-label-gap);
+  vertical-align: middle;
+  font-size: var(--xh-control-indicator-size);
+  background-clip: padding-box;
+  background-color: var(--_off-bg);
+  // A validation state on the input root replaces the edge. See HoistInput.scss.
+  box-shadow: var(--_input-edge, var(--_edge));
+  user-select: none;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+
+  .xh-control--align-right > & {
+    float: inline-end;
+    margin-top: var(--xh-control-indicator-end-margin-top);
+    margin-inline: var(--xh-control-label-gap)
+      calc(-1 * (var(--_indicator-width) + var(--xh-control-label-gap)));
+  }
+
+  .xh-control--checkbox > & {
+    border-radius: var(--xh-checkbox-border-radius);
+  }
+
+  .xh-control--radio > & {
+    border-radius: 50%;
+  }
+
+  .xh-control--switch > & {
+    width: var(--xh-switch-track-width);
+    height: var(--xh-switch-track-height);
+    border-radius: var(--xh-switch-track-height);
+    box-shadow: var(--_input-edge, var(--xh-switch-track-box-shadow));
+    transition: background-color 100ms cubic-bezier(0.4, 1, 0.75, 0.9);
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: var(--_knob-inset);
+      width: var(--xh-switch-knob-size);
+      height: var(--xh-switch-knob-size);
+      border-radius: 50%;
+      background-color: var(--xh-white);
+      box-shadow: var(--xh-switch-knob-box-shadow);
+      transform: translateY(-50%);
+      transition: left 100ms cubic-bezier(0.4, 1, 0.75, 0.9);
+    }
+  }
+}
+
+//------------------
+// States
+//------------------
+// State rules for the indicator share one specificity, so the later rule wins: unchecked hover,
+// press and disabled, then checked hover, press and disabled.
+@media (hover: hover) {
+  :where(.xh-control:hover) > .xh-control__input ~ .xh-control__indicator {
+    background-color: var(--_off-hover-bg);
+  }
+}
+
+.xh-control__input:where(:active) ~ .xh-control__indicator {
+  background-color: var(--_off-active-bg);
+}
+
+.xh-control__input:where(:disabled) ~ .xh-control__indicator {
+  --_edge: none;
+
+  background-color: oklch(from var(--xh-text-color-muted) l c h / 0.15);
+}
+
+// Checked and indeterminate controls take the primary fill, with its darker shades on hover and
+// press. The white check, dot or knob reads on it in both themes.
+.xh-control__input:where(:checked, [type='checkbox']:indeterminate) {
+  & ~ .xh-control__indicator {
+    --_edge: var(--_fill-edge);
+
+    background-color: var(--_on-bg);
+  }
+
+  @media (hover: hover) {
+    :where(.xh-control:hover) > & ~ .xh-control__indicator {
+      background-color: var(--_on-hover-bg);
+    }
+  }
+
+  &:where(:active) ~ .xh-control__indicator {
+    background-color: var(--_on-active-bg);
+  }
+
+  &:where(:disabled) ~ .xh-control__indicator {
+    --_edge: none;
+
+    background-color: var(--_on-disabled-bg);
+  }
+}
+
+// The mask paths draw the check and dash shapes. Only their alpha is used, so their fill color does
+// not matter.
+.xh-control--checkbox > .xh-control__input {
+  &:where(:checked, :indeterminate) ~ .xh-control__indicator::before {
+    background-color: var(--xh-white);
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e")
+      center / contain no-repeat;
+  }
+
+  &:where(:indeterminate) ~ .xh-control__indicator::before {
+    mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
+  }
+}
+
+.xh-control--radio > .xh-control__input:where(:checked) ~ .xh-control__indicator::before {
+  background-image: radial-gradient(var(--xh-white), var(--xh-white) 28%, transparent 32%);
+}
+
+.xh-control:not(.xh-control--switch)
+  > .xh-control__input:where(:disabled)
+  ~ .xh-control__indicator::before {
+  opacity: 0.5;
+}
+
+.xh-control--switch > .xh-control__input {
+  &:where(:checked) ~ .xh-control__indicator::before {
+    left: calc(100% - var(--xh-switch-knob-size) - var(--_knob-inset));
+  }
+
+  &:where(:disabled) ~ .xh-control__indicator::before {
+    background-color: color-mix(in srgb, var(--xh-white) 80%, transparent);
+    box-shadow: none;
+  }
+
+  &:where(:checked:disabled) ~ .xh-control__indicator::before {
+    background-color: color-mix(in srgb, var(--xh-white) 50%, transparent);
+  }
+}
+
+// Keyboard focus rings the indicator. Desktop hides the ring after a mouse press, under
+// `.xh-focus-disabled`, until the user presses Tab. Mobile rings only keyboard focus, so a tap
+// shows no ring.
+:where(body:not(.xh-mobile)) .xh-control__input:focus ~ .xh-control__indicator,
+:where(.xh-mobile) .xh-control__input:focus-visible ~ .xh-control__indicator {
+  outline: 1px solid var(--_input-focus-color, var(--xh-input-focused-border-color));
+  outline-offset: 1px;
+}
+
+.xh-focus-disabled .xh-control__input:focus ~ .xh-control__indicator {
+  outline: none;
+}
+
+//------------------
+// RadioInput
+//------------------
+.xh-radio-input-option {
+  &:not(.xh-control--inline) {
+    margin-bottom: var(--xh-spacing-half);
+  }
+
+  &.xh-control--inline {
+    margin-inline-end: var(--xh-spacing-double);
+  }
+}
+
+//------------------
+// Forced colors
+//------------------
+// OS contrast themes (forced colors) drop box-shadows and replace page colors. The indicator draws
+// a border, and each state takes system colors, which suit light and dark contrast themes alike.
+@media (forced-colors: active) {
+  .xh-control__indicator {
+    border: 1px solid ButtonBorder;
+
+    &::before {
+      margin: -1px 0 0 -1px;
+    }
+  }
+
+  .xh-control__input:where(:checked, [type='checkbox']:indeterminate) ~ .xh-control__indicator {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  // The check, dash and dot, on the highlight fill.
+  .xh-control:is(.xh-control--checkbox, .xh-control--radio)
+    > .xh-control__input:where(:checked, [type='checkbox']:indeterminate)
+    ~ .xh-control__indicator::before {
+    background-color: HighlightText;
+  }
+
+  .xh-control--radio > .xh-control__input:where(:checked) ~ .xh-control__indicator::before {
+    background-image: none;
+    border-radius: 50%;
+    transform: scale(0.4);
+  }
+
+  // The knob, edged so it shows on any track.
+  .xh-control--switch > .xh-control__indicator::before {
+    margin-top: 1px;
+    border: 1px solid ButtonBorder;
+  }
+
+  .xh-control__input:where(:disabled) ~ .xh-control__indicator {
+    border-color: GrayText;
+
+    &::before {
+      border-color: GrayText;
+    }
+  }
+
+  .xh-control__input:where(:disabled):where(:checked, [type='checkbox']:indeterminate)
+    ~ .xh-control__indicator {
+    background-color: GrayText;
+  }
+}

@@ -49,5 +49,9 @@
   &__button-container {
     margin: 0 var(--xh-spacing-double);
     padding: var(--xh-spacing);
+
+    .xh-button {
+      width: 100%;
+    }
   }
 }
