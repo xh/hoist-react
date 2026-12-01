@@ -59,27 +59,12 @@ html {
 //--------------------
 // Inputs
 //--------------------
+// Inputs that do not draw the shared input box. Their native fields' font is in HoistInput.scss.
 .xh-input {
-  input,
-  textarea {
-    font-family: var(--xh-font-family);
-    font-size: var(--xh-input-font-size);
-    font-weight: 400;
-
-    color: var(--xh-text-color);
-    border: none !important;
-    outline: none !important;
-    text-align: inherit;
-
-    &::placeholder {
-      color: var(--xh-input-placeholder-text-color);
-      opacity: 1;
-    }
-  }
-
-  &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box) {
-    font-size: var(--xh-input-font-size);
-
+  // Chained, so the rule keeps its weight against app CSS.
+  &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box):not(
+      .xh-radio-input
+    ) {
     // A 1px border is the edge of an input that does not draw the shared input box.
     &:not(:where(textarea, :has(.xh-input-group, .xh-select__control))) {
       // The outline color of a desktop input.
@@ -101,42 +86,12 @@ html {
       &.xh-input--info {
         border: var(--xh-form-field-info-border);
       }
-    }
 
-    // A disabled input fades its value. The well and edge keep their color.
-    input:disabled,
-    textarea:disabled {
-      opacity: 0.5;
-    }
-  }
-}
-
-// The same for the shared input box, which draws a disabled fill and text color on desktop.
-.xh-mobile {
-  :is(.xh-input-group--disabled, .xh-select__control--is-disabled, textarea.xh-text-area:disabled) {
-    background-color: var(--xh-input-bg);
-  }
-
-  :is(.xh-input-group__input, textarea.xh-text-area):disabled {
-    opacity: 0.5;
-    color: var(--xh-input-text-color);
-    -webkit-text-fill-color: var(--xh-input-text-color);
-
-    &::placeholder {
-      color: var(--xh-input-placeholder-text-color);
-    }
-  }
-
-  // A TextArea is its own box, so it fades its text, not the element.
-  textarea.xh-text-area:disabled {
-    --_faded: oklch(from var(--xh-input-text-color) l c h / 0.5);
-
-    opacity: 1;
-    color: var(--_faded);
-    -webkit-text-fill-color: var(--_faded);
-
-    &::placeholder {
-      color: oklch(from var(--xh-input-placeholder-text-color) l c h / 0.5);
+      // A disabled input fades its value. The well and edge keep their color.
+      input:disabled,
+      textarea:disabled {
+        opacity: 0.5;
+      }
     }
   }
 }

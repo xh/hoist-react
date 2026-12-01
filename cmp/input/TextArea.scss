@@ -15,8 +15,6 @@ textarea.xh-text-area {
   max-width: 100%;
   height: auto;
   padding: var(--xh-input-padding-x);
-  border: none;
-  outline: none;
   color: var(--xh-input-text-color);
   font-family: var(--xh-font-family);
   // Follow the surrounding font size, as in compact toolbars and grids.
@@ -52,12 +50,6 @@ textarea.xh-text-area {
 
   &.xh-input--info {
     border: var(--xh-form-field-info-border);
-  }
-}
-
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  textarea.xh-text-area {
-    border: 1px solid buttonborder;
   }
 }
 

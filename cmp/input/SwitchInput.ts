@@ -4,15 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import type {HoistProps, HSide, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import type {ReactNode} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
-import './SwitchInput.scss';
 
 export interface SwitchInputProps extends HoistProps, HoistInputProps, StyleProps {
     value?: boolean;
@@ -32,6 +30,8 @@ export interface SwitchInputProps extends HoistProps, HoistInputProps, StyleProp
 
 /**
  * Switch (toggle) control for non-nullable boolean values.
+ *
+ * Shared by desktop and mobile. Mobile apps draw a larger switch.
  */
 export const [SwitchInput, switchInput] = hoistCmp.withFactory<SwitchInputProps>({
     displayName: 'SwitchInput',

@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {numberInput, textInput} from '@xh/hoist/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import type {BaseFieldModel} from '@xh/hoist/cmp/form';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {dateInput, jsonInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, jsonInput, select} from '@xh/hoist/desktop/cmp/input';
 import {assign, isFunction, isNil} from 'lodash';
 import {RestFormModel} from './RestFormModel';
 

@@ -4,9 +4,10 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {input, label as labelTag, span} from '@xh/hoist/cmp/layout';
 import classNames from 'classnames';
 import type {CSSProperties, InputHTMLAttributes, ReactNode, Ref} from 'react';
-import {createElement} from 'react';
+import './Control.scss';
 
 export interface ControlProps {
     /** Kind of control - its class names come from this. */
@@ -36,7 +37,7 @@ export interface ControlProps {
 
 /**
  * A native checkbox or radio input styled as a checkbox, radio button or switch, wrapped in a
- * `<label>` with its indicator and label text.
+ * `<label>` with its indicator and label text. Shared by desktop and mobile.
  * @internal
  */
 export function control({
@@ -50,29 +51,28 @@ export function control({
     inputRef,
     inputProps
 }: ControlProps) {
-    return createElement(
-        'label',
-        {
-            ref,
-            style,
-            className: classNames(
-                'xh-control',
-                `xh-control--${kind}`,
-                {
-                    'xh-control--disabled': inputProps.disabled,
-                    'xh-control--inline': inline,
-                    [`xh-control--align-${alignIndicator}`]: alignIndicator
-                },
-                className
-            )
-        },
-        createElement('input', {
-            ...inputProps,
-            className: 'xh-control__input',
-            ref: inputRef,
-            type: kind === 'radio' ? 'radio' : 'checkbox'
-        }),
-        createElement('span', {className: 'xh-control__indicator'}),
-        label ?? null
-    );
+    return labelTag({
+        ref,
+        style,
+        className: classNames(
+            'xh-control',
+            `xh-control--${kind}`,
+            {
+                'xh-control--disabled': inputProps.disabled,
+                'xh-control--inline': inline,
+                [`xh-control--align-${alignIndicator}`]: alignIndicator
+            },
+            className
+        ),
+        children: [
+            input({
+                ...inputProps,
+                className: 'xh-control__input',
+                ref: inputRef,
+                type: kind === 'radio' ? 'radio' : 'checkbox'
+            }),
+            span({className: 'xh-control__indicator'}),
+            label ?? null
+        ]
+    });
 }

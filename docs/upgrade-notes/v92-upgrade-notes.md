@@ -13,8 +13,8 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
 - **Blueprint class names removed (required if your app CSS targets `bp6-*` classes)** - see
   Step 3. A codemod renames them to Hoist's `xh-*` classes.
 - **Shared buttons and inputs moved (required)** - see Step 4. `Button`, `MenuButton` and other
-  buttons used on both platforms now import from `@xh/hoist/cmp/button`. `TextInput`,
-  `NumberInput`, `TextArea` and `SearchInput` import from `@xh/hoist/cmp/input`.
+  buttons used on both platforms now import from `@xh/hoist/cmp/button`. Shared inputs, such as
+  `TextInput` and `Checkbox`, import from `@xh/hoist/cmp/input`.
 - **Intent color variables changed (required if your app CSS sets `--xh-intent-*-h/-s/-l*`)** - see
   Step 5. Set one fill color for each intent.
 - **Material color functions removed (required if your app SCSS calls `mc()`)** - see Step 6.
@@ -313,7 +313,8 @@ import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 
 `@xh/hoist/mobile/cmp/menu` is gone. `@xh/hoist/desktop/cmp/menu` still exports `Menu`.
 
-`TextInput`, `NumberInput`, `TextArea` and `SearchInput` are shared the same way. Import them from
+`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput`
+are shared the same way. Import them from
 `@xh/hoist/cmp/input`, with their `*Props` types. The desktop and mobile input packages no longer
 export them. Find them:
 
@@ -509,6 +510,38 @@ Other mobile text input changes:
   `width` to size one to its content.
 - `NumberInput` blocks keys that cannot appear in a number, `SearchInput` shows a clear button by
   default, and `TextArea` commits on Enter.
+
+`Checkbox`, `SwitchInput` and `RadioInput` are shared too, and mobile gains `RadioInput`. Mobile
+`Checkbox` and `SwitchInput` render the desktop markup, a `label.xh-control` with an
+`.xh-control__indicator`. Move app CSS from their old `__input`, `__checkmark`, `__toggle` and
+`__handle` classes, or set the `--xh-control-*` and `--xh-switch-*` vars:
+
+```scss
+// Before
+.my-form .xh-check-box__checkmark {
+  width: 24px;
+  height: 24px;
+}
+
+// After
+.my-form {
+  --xh-control-indicator-size: 24px;
+}
+```
+
+Hoist's control rules no longer use `!important` or long selectors, except in intent panel
+headers, so app CSS that styles `.xh-control__indicator` now applies as written. Check that it
+still looks right. These vars size and color the controls:
+
+- `--xh-control-indicator-size`, `--xh-control-indicator-margin-top` and `--xh-control-label-gap`
+- `--xh-checkbox-border-radius`
+- `--xh-switch-track-width`, `--xh-switch-track-height`, `--xh-switch-knob-size`,
+  `--xh-switch-track-box-shadow` and `--xh-switch-knob-box-shadow`
+- `--xh-control-checked-bg`, the checked fill. Mobile reads `--xh-accent-color` for it.
+
+Mobile checkboxes and switches take the desktop check mark, disabled and pressed fills, and
+validation ring, at mobile sizes. A disabled mobile input keeps its fill and fades its value
+through `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.

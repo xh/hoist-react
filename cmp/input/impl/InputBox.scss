@@ -17,6 +17,9 @@
 // so it shows over a host's plain override, as it does on every input.
 @mixin input-box($focused, $disabled) {
   background: var(--xh-input-bg);
+  // No border or outline, except in forced colors below. Set here, so they come before that rule.
+  border: none;
+  outline: none;
   border-radius: var(--xh-input-border-radius);
 
   &:where(:not(#{$focused})) {
@@ -37,6 +40,22 @@
 
   &:where(#{$disabled}) {
     background-color: var(--xh-input-disabled-bg);
+  }
+
+  // OS contrast themes (forced colors) drop box-shadows, so the box draws a border and a focus
+  // outline in system colors, which suit light and dark contrast themes alike.
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+
+    // Important, as react-select sets its control's outline with `!important`.
+    &:where(#{$focused}) {
+      outline: 2px solid Highlight !important;
+      outline-offset: -2px;
+    }
+
+    &:where(#{$disabled}) {
+      border-color: GrayText;
+    }
   }
 }
 

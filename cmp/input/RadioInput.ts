@@ -4,17 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, HSide} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {filter, find, isObject} from 'lodash';
-import {createElement, useId} from 'react';
+import {useId} from 'react';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps} from './HoistInputProps';
 import {control} from './impl/Control';
-import './RadioInput.scss';
 
 export interface RadioInputProps extends HoistProps, HoistInputProps {
     /** True to display each radio button inline with each other. */
@@ -33,7 +32,7 @@ export interface RadioOption {
     disabled?: boolean;
 }
 /**
- * An input for managing Radio Buttons.
+ * An input for managing Radio Buttons. Shared by desktop and mobile.
  */
 export const [RadioInput, radioInput] = hoistCmp.withFactory<RadioInputProps>({
     displayName: 'RadioInput',
@@ -84,27 +83,26 @@ class RadioInputModel extends HoistInputModel {
         this.enabledInputs.forEach(it => it.blur());
     }
 
+    // Focus the checked option, as a Tab into the group would, or else the first enabled one.
     override focus() {
-        this.enabledInputs[0]?.focus();
+        const inputs = this.enabledInputs;
+        (find(inputs, 'checked') ?? inputs[0])?.focus();
     }
 }
 
-// Note: we don't use the `ref` here, but the presence of a second argument is required.
 const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref) => {
     const {normalizedOptions, renderValue} = model,
         labelSide = withDefault(props.labelSide, 'right'),
         alignIndicator = labelSide === 'left' ? 'right' : 'left',
         name = useId();
 
-    return createElement(
-        'div',
-        {
-            role: 'radiogroup',
-            [TEST_ID]: props.testId,
-            ...props.domAttrs,
-            className
-        },
-        ...normalizedOptions.map(opt =>
+    return div({
+        ref,
+        role: 'radiogroup',
+        [TEST_ID]: props.testId,
+        ...props.domAttrs,
+        className,
+        children: normalizedOptions.map(opt =>
             control({
                 kind: 'radio',
                 alignIndicator,
@@ -123,5 +121,5 @@ const cmp = hoistCmp.factory<RadioInputModel>(({model, className, ...props}, ref
                 }
             })
         )
-    );
+    });
 });

@@ -188,12 +188,12 @@
     }
   }
 
-  // Form field margins (if set) are not desired within Toolbars.
-  .xh-control {
-    margin-bottom: 0;
+  // A radio input lays out its options in a row.
+  .xh-radio-input {
+    display: flex;
 
-    &.xh-control--inline {
-      margin-right: 0;
+    .xh-radio-input-option {
+      margin-inline-end: var(--xh-spacing-double);
     }
   }
 }

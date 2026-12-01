@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {switchInput} from '@xh/hoist/cmp/input';
 import {grid} from '@xh/hoist/cmp/grid';
 import {filler, placeholder, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, useContextModel, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textInput} from '@xh/hoist/cmp/input';
+import {checkbox, textInput} from '@xh/hoist/cmp/input';
 import {DataFieldsEditorModel} from '@xh/hoist/admin/tabs/activity/tracking/datafields/DataFieldsEditorModel';
 import type {FormModel} from '@xh/hoist/cmp/form';
 import {form} from '@xh/hoist/cmp/form';
@@ -14,7 +14,7 @@ import {hoistCmp, uses} from '@xh/hoist/core';
 import {FieldType} from '@xh/hoist/data';
 import {button, buttonGroup} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {checkbox, select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';

@@ -6,10 +6,11 @@ The `/cmp/input/` package provides the base classes and interfaces for Hoist inp
 These abstractions define the common behavior for all form inputs across platforms, including
 value binding, change/commit lifecycle, focus management, and validation display.
 
-It also holds the text inputs that both platforms share: `TextInput`, `TextArea`, `NumberInput`
-and `SearchInput`. Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/`
-extend the same base classes to provide components like Select and DateInput. Import the shared
-text inputs from `@xh/hoist/cmp/input`. The platform packages do not export them.
+It also holds the inputs that both platforms share: the text inputs `TextInput`, `TextArea`,
+`NumberInput` and `SearchInput`, and the controls `Checkbox`, `SwitchInput` and `RadioInput`.
+Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the same base
+classes to provide components like Select and DateInput. Import the shared inputs from
+`@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
 
@@ -254,6 +255,53 @@ searchInput({bind: 'query', placeholder: 'Search...'});
 numberInput({bind: 'qty', enableShorthandUnits: true});
 ```
 
+## Shared Controls
+
+`Checkbox`, `SwitchInput` and `RadioInput` render the same markup on both platforms: a `<label>`
+with a hidden native input, a drawn indicator and an optional label. A click on the label toggles
+the control. The native input keeps the browser's keyboard behavior: Space toggles a checkbox or
+switch, and the arrow keys move between the options of a `RadioInput`.
+
+| Prop | Components | Description |
+|------|------------|-------------|
+| `label` | All | Text or element beside the indicator. `RadioInput` takes one per option. |
+| `labelSide` | All | Side of the indicator for the label, `'right'` by default |
+| `inline` | All | Lay out inline. Default true for `Checkbox` and `SwitchInput`. |
+| `displayUnsetState` | `Checkbox` | Show null as an indeterminate [-] state, not unchecked |
+| `autoFocus` | `Checkbox` | Focus the control on render |
+
+These vars set the size and shape. Mobile apps draw a larger, round checkbox and a larger
+switch with no edge on the track or knob:
+
+| Variable | Desktop | Mobile |
+|----------|---------|--------|
+| `--xh-control-indicator-size` | 16px | 20px |
+| `--xh-control-indicator-margin-top` | -3px | 0px |
+| `--xh-control-label-gap` | 8px | `--xh-spacing` |
+| `--xh-checkbox-border-radius` | 4px | 50% |
+| `--xh-switch-track-width` | 28px | 40px |
+| `--xh-switch-track-height` | 16px | 24px |
+| `--xh-switch-knob-size` | 12px | 18px |
+| `--xh-switch-track-box-shadow` | none, the input edge in dark | none |
+| `--xh-switch-knob-box-shadow` | 1px dark ring | none |
+
+`--xh-checkbox-border-color` sets the edge of an unchecked checkbox or radio, and
+`--xh-switch-track-bg` the track of an unchecked switch. A checked control takes the primary
+fill.
+
+A field with a validation result rings the indicator with the matching
+`--xh-form-field-*-box-shadow`, which takes no space. On desktop, a focused control rings its
+indicator only after the user presses Tab. On mobile, only keyboard focus shows the ring, so a
+tap shows none.
+
+```typescript
+import {checkbox, radioInput, switchInput} from '@xh/hoist/cmp/input';
+
+checkbox({bind: 'active', label: 'Active'});
+switchInput({bind: 'notify', label: 'Notify me', labelSide: 'left'});
+radioInput({bind: 'size', options: ['S', 'M', 'L'], inline: true});
+```
+
 ## Integration with Forms
 
 HoistInputModel integrates with the form system:
@@ -357,7 +405,7 @@ const cmp = hoistCmp.factory<MyInputModel>(({model, className, ...props}, ref) =
 ## Related Packages
 
 - [`/cmp/form/`](../form/README.md) - Form and FieldModel that inputs bind to
-- `/desktop/cmp/input/` - Desktop input implementations, plus the shared text inputs
-- `/mobile/cmp/input/` - Mobile input implementations, plus the shared text inputs
+- `/desktop/cmp/input/` - Desktop input implementations, plus the shared inputs
+- `/mobile/cmp/input/` - Mobile input implementations, plus the shared inputs
 - `/desktop/cmp/form/` - Desktop FormField component
 - `/mobile/cmp/form/` - Mobile FormField component
