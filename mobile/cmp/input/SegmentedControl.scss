@@ -21,6 +21,11 @@
     padding: var(--xh-segmented-control-padding);
     gap: var(--xh-segmented-control-padding);
 
+    // Without `fill`, the tray hugs its options in any parent.
+    &:not(.xh-segmented-control--fill) {
+      width: fit-content;
+    }
+
     // Options - buttons receding into the tray by default. Override the minimal Button base so
     // the tray background shows through and our segmented text color applies.
     .xh-button.xh-segmented-control__option {
