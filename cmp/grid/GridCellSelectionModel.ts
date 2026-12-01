@@ -6,7 +6,7 @@
  */
 import type {CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-grid';
 import {HoistModel} from '@xh/hoist/core';
-import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
+import {StoreRecord, type StoreRecordId, type StoreRecordOrId} from '@xh/hoist/data';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {compact, isEmpty, isEqual, last} from 'lodash';
@@ -36,6 +36,15 @@ export interface GridCellRange {
 
     /** Column of the cell where the range started. */
     startColumn: Column;
+}
+
+/** Options for {@link GridCellSelectionModel.selectCellAsync}. */
+export interface GridSelectCellOptions {
+    /**
+     * True (default) to scroll to the cell, first expanding any row or column group that hides it.
+     * A cell that is not displayed is not selected.
+     */
+    ensureVisible?: boolean;
 }
 
 /** A single cell within a {@link GridCellRange}. */
@@ -156,6 +165,33 @@ export class GridCellSelectionModel extends HoistModel {
         if (this.isEnabled && agApi) agApi.clearCellSelection();
         this.isDragging = false;
         this.setRanges([]);
+    }
+
+    /**
+     * Replace the ranges with a single cell, which also selects its record.
+     * @param record - record, or id, of the cell's row.
+     * @param colId - column of the cell.
+     */
+    async selectCellAsync(
+        record: StoreRecordOrId,
+        colId: string,
+        opts: GridSelectCellOptions = {}
+    ) {
+        const {gridModel} = this,
+            {ensureVisible = true} = opts,
+            rec = record instanceof StoreRecord ? record : gridModel.store.getById(record);
+        if (!this.isEnabled || !rec) return;
+
+        if (ensureVisible) {
+            await gridModel.ensureColumnVisibleAsync(colId);
+            await gridModel.ensureRecordsVisibleAsync(rec);
+        }
+
+        const {agApi} = gridModel,
+            rowIndex = agApi?.getRowNode(rec.agId)?.rowIndex;
+        if (rowIndex == null) return;
+        agApi.clearCellSelection();
+        agApi.addCellRange({rowStartIndex: rowIndex, rowEndIndex: rowIndex, columns: [colId]});
     }
 
     //------------------------

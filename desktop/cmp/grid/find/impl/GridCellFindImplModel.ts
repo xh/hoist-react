@@ -4,29 +4,20 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {GridModel} from '@xh/hoist/cmp/grid';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
 import {getSearchTextGetters, isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
-import type {AgColumn, IRowNode} from '@xh/hoist/kit/ag-grid';
+import type {AgColumn} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {wait} from '@xh/hoist/promise';
-import {compact, findLastIndex, isEmpty, isEqual, isNil, min, sortBy, uniq} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, last, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
 interface FindMatch {
     colId: string;
     record: StoreRecord;
-}
-
-/** A cell the grid has focused, with the row node now at its index. */
-interface FocusedCell {
-    rowIndex: number;
-    node: IRowNode;
-    colId: string;
 }
 
 /**
@@ -37,8 +28,8 @@ type FindKey = [row: number, col: number];
 
 /**
  * Impl model for `GridFindField` in `cells` mode - finds matching cells, and column headers if
- * `includeHeaders` is set, and moves between them, as Excel's Find does, selecting the row of each
- * matching cell.
+ * `includeHeaders` is set, and moves between them, as Excel's Find does, selecting each matching
+ * cell. Requires `GridConfig.cellSelectionModel`.
  *
  * Matches run in one sequence, as in Excel, where headers are the cells of the first row: matching
  * headers first, then matching cells row by row, left to right. Columns hidden by a collapsed
@@ -81,9 +72,6 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     private rowOrdinals = new Map<StoreRecordId, number>();
     private colOrdinals = new Map<string, number>();
 
-    // The grid's focused cell as of the latest step, to tell when the user has moved since.
-    private lastFocus: FocusedCell = null;
-
     override onLinked() {
         super.onLinked();
         const {innerGridModel} = this;
@@ -94,6 +82,10 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         const {boundModel} = this;
         if (boundModel instanceof ZoneGridModel || boundModel instanceof DataViewModel) {
             this.logError("Mode 'cells' supports GridModel and CubeGridModel only.");
+            return;
+        }
+        if (!innerGridModel.cellSelectionModel) {
+            this.logError("Mode 'cells' requires GridConfig.cellSelectionModel.");
             return;
         }
 
@@ -146,12 +138,13 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     @action
     endFind() {
         const match = this.activeMatch,
-            agApi = this.innerGridModel?.agApi,
-            rowIndex = this.getFocusedCell()?.rowIndex ?? 0;
+            agApi = this.innerGridModel?.agApi;
 
         this.query = null;
         this.clearMatches();
         if (!agApi || !match) return;
+
+        const rowIndex = agApi.getFocusedCell()?.rowIndex ?? 0;
 
         if (match.record) {
             const node = agApi.getRowNode(match.record.agId);
@@ -222,13 +215,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
 
         if (isNewQuery) {
             // Stay on the active match while the user refines the query, unless they have moved.
-            const focus = this.getFocusedCell(),
-                anchor =
-                    this.hasFocusMoved(focus) || !prevActive
-                        ? this.getAnchorKey(focus)
-                        : this.keyOf(prevActive);
-            this.lastFocus = focus;
-            this.setActive(this.findFrom(anchor, true, true), true);
+            this.setActive(this.findFrom(this.getAnchorKey(prevActive), true, true), true);
         } else {
             const idx = prevActive ? matches.findIndex(it => isSameMatch(it, prevActive)) : -1;
             this.setActive(idx >= 0 ? idx : null, false);
@@ -268,22 +255,17 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     //------------------------
     /**
      * Move to the next or previous match - after the active match, or after the cell the user
-     * last focused if they have moved since, as Excel steps from the active cell.
+     * last selected if they have moved since, as Excel steps from the active cell.
      */
     private step(forward: boolean) {
-        const {matches, activeIdx} = this;
+        const {matches, activeIdx, activeMatch} = this;
         if (isEmpty(matches)) return;
 
-        const focus = this.getFocusedCell(),
-            moved = this.hasFocusMoved(focus);
-        this.lastFocus = focus;
-
-        let idx: number;
-        if (moved || activeIdx == null) {
-            idx = this.findFrom(this.getAnchorKey(focus), forward, false);
-        } else {
-            idx = (activeIdx + (forward ? 1 : -1) + matches.length) % matches.length;
-        }
+        const anchor = this.getAnchorKey(activeMatch),
+            idx =
+                activeMatch && isEqual(anchor, this.keyOf(activeMatch))
+                    ? (activeIdx + (forward ? 1 : -1) + matches.length) % matches.length
+                    : this.findFrom(anchor, forward, false);
         this.setActive(idx, true);
     }
 
@@ -315,138 +297,56 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return record ? [this.rowOrdinals.get(record.id) ?? -1, col] : [-1, col];
     }
 
-    // Key of the focused cell, else the start of the selected row, else null.
-    private getAnchorKey(focus: FocusedCell): FindKey {
-        if (focus) {
-            const {node, colId} = focus,
-                col = this.colOrdinals.get(colId) ?? -1,
-                row = this.getRowOrdinal(node);
-            // A group row sits above its first record, so starts the row of that record.
-            if (row != null) return [row, node.data ? col : -1];
-        }
+    // Key of the start cell of the newest range, else of the active match, else the start of the
+    // selected row, else null. The range start moves when the user selects another cell.
+    private getAnchorKey(activeMatch: FindMatch): FindKey {
+        const {rowOrdinals, colOrdinals, innerGridModel} = this,
+            range = last(innerGridModel.cellSelectionModel.ranges),
+            rangeRow = range?.startRecord ? rowOrdinals.get(range.startRecord.id) : null;
+        if (rangeRow != null) return [rangeRow, colOrdinals.get(range.startColumn.colId) ?? -1];
+        if (activeMatch) return this.keyOf(activeMatch);
 
-        const record = this.innerGridModel.selectedRecord,
-            row = record ? this.rowOrdinals.get(record.id) : null;
+        const record = innerGridModel.selectedRecord,
+            row = record ? rowOrdinals.get(record.id) : null;
         return row != null ? [row, -1] : null;
-    }
-
-    // Display-order position of a row - for a group row, that of its first record.
-    private getRowOrdinal(node: IRowNode): number {
-        const {rowOrdinals} = this;
-        if (node.data) return rowOrdinals.get(node.data.id) ?? null;
-        const ret = min(
-            (node.allLeafChildren ?? [])
-                .map(it => rowOrdinals.get(it.data?.id))
-                .filter(it => !isNil(it))
-        );
-        return ret ?? null;
-    }
-
-    private getFocusedCell(): FocusedCell {
-        const agApi = this.innerGridModel?.agApi,
-            focused = agApi?.getFocusedCell();
-
-        // A pinned row, such as a summary, is not searched. Focus there counts as no focus, so a
-        // step moves on from the active match, else from the selected row.
-        if (!focused || focused.rowPinned) return null;
-
-        const node = agApi.getDisplayedRowAtIndex(focused.rowIndex);
-        return node ? {rowIndex: focused.rowIndex, node, colId: focused.column.getColId()} : null;
-    }
-
-    // Compared by position, as the grid keeps focus at a row index while rows above it expand or
-    // re-sort. Only the user moves it.
-    private hasFocusMoved(focus: FocusedCell): boolean {
-        const last = this.lastFocus;
-        return !!focus && (focus.rowIndex !== last?.rowIndex || focus.colId !== last?.colId);
     }
 
     //------------------------
     // Active match and marking
     //------------------------
     /**
-     * Make a match active, marking it in the grid.
-     * @param reveal - true to select the match's row, if the grid has selection enabled, and scroll
-     *      the match into view, expanding any collapsed rows above it and any column group that
-     *      hides its column.
+     * Make a match active, marking it if it is a header.
+     * @param reveal - true to select the match's cell and scroll it into view, expanding any
+     *      collapsed rows above it and any column group that hides its column.
      */
     @action
     private setActive(idx: number, reveal: boolean) {
         this.activeIdx = idx;
         const match = this.activeMatch;
-        this.markActive(match);
+        this.markActiveHeader(match);
         if (match && reveal) this.revealAsync(match).catchDefault();
     }
 
     private async revealAsync({record, colId}: FindMatch) {
         const gridModel = this.innerGridModel;
-        // Let the grid apply any column group change, which waits for this action to end.
-        this.showColumn(colId);
-        await wait();
         if (record) {
-            await (gridModel.selModel.isEnabled
-                ? gridModel.selectAsync(record)
-                : gridModel.ensureRecordsVisibleAsync(record));
-        }
-        gridModel.agApi?.ensureColumnVisible(colId);
-    }
-
-    /**
-     * Expand or collapse the column groups above a column, as needed to display it. A column set to
-     * show only while its group is collapsed needs that group collapsed.
-     */
-    private showColumn(colId: string) {
-        const gridModel = this.innerGridModel,
-            agColumn = gridModel.agApi?.getColumn(colId);
-        if (!agColumn?.isVisible()) return;
-
-        let child: AgColumn | ReturnType<AgColumn['getOriginalParent']> = agColumn;
-        for (let group = agColumn.getOriginalParent(); group; group = group.getOriginalParent()) {
-            const show = child.getColumnGroupShow(),
-                expand = show === 'open' ? true : show === 'closed' ? false : null;
-            if (expand != null && group.isExpanded() !== expand) {
-                gridModel.setColumnGroupExpanded(group.getGroupId(), expand);
-            }
-            child = group;
+            await gridModel.cellSelectionModel.selectCellAsync(record, colId);
+        } else {
+            gridModel.cellSelectionModel.clear();
+            await gridModel.ensureColumnVisibleAsync(colId);
         }
     }
 
-    // Mark the active match for its cell's `xh-cell--find-active` rule, or its header's class.
-    private markActive(match: FindMatch) {
+    // Mark the column header of a header match with `xh-column-header--find-active`.
+    private markActiveHeader(match: FindMatch) {
         const gridModel = this.innerGridModel;
         if (!gridModel) return;
 
-        const cell = match?.record ? {recordId: match.record.id, colId: match.colId} : null,
-            headerColId = match && !match.record ? match.colId : null;
-
-        const prevCell = gridModel._findActiveCell;
-        if (!isEqual(cell, prevCell)) {
-            gridModel._findActiveCell = cell;
-            this.refreshCells([prevCell, cell]);
-        }
-        if (headerColId !== gridModel._findActiveHeader) {
-            gridModel._findActiveHeader = headerColId;
-            const {agApi} = gridModel;
-            if (agApi && !agApi.isDestroyed()) agApi.refreshHeader();
-        }
-    }
-
-    // Re-apply cell classes to the cells that gained or lost the mark. ag-Grid skips cells not
-    // rendered, and re-renders a cell only if its value has changed.
-    private refreshCells(cells: GridModel['_findActiveCell'][]) {
-        const gridModel = this.innerGridModel,
-            agApi = gridModel?.agApi;
-        if (!agApi || agApi.isDestroyed()) return;
-
-        cells = compact(cells);
-        const rowNodes = uniq(
-            cells.map(it => {
-                const record = gridModel.store.getById(it.recordId);
-                return record ? agApi.getRowNode(record.agId) : null;
-            })
-        ).filter(Boolean);
-        if (isEmpty(rowNodes)) return;
-        agApi.refreshCells({rowNodes, columns: uniq(cells.map(it => it.colId))});
+        const colId = match && !match.record ? match.colId : null;
+        if (colId === gridModel._findActiveHeader) return;
+        gridModel._findActiveHeader = colId;
+        const {agApi} = gridModel;
+        if (agApi && !agApi.isDestroyed()) agApi.refreshHeader();
     }
 }
 

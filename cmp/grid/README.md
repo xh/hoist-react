@@ -230,6 +230,7 @@ const {cellSelectionModel} = gridModel;
 cellSelectionModel.ranges;  // GridCellRange[] - records and columns per range, newest last
 cellSelectionModel.cells;   // GridCell[] - each selected cell once. Built on each read.
 cellSelectionModel.isCellSelected(record, colId);
+cellSelectionModel.selectCellAsync(record, colId);  // Scrolls to the cell and selects it
 cellSelectionModel.clear();
 ```
 
@@ -272,15 +273,17 @@ The desktop `gridFindField` finds text in a grid without filtering it. It binds 
 - `rows` (the default) finds matching **records** and selects them, so the grid needs selection
   enabled. It matches record fields like `StoreFilterField`, with `matchMode`, `includeFields`
   and `excludeFields`.
-- `cells` finds matching **cells** and moves between them, like Excel's Find. Set
-  `includeHeaders` to find column headers too. It selects the row of each matching cell if the
-  grid has selection enabled, and works without it. It suits wide grids, and grids where a user
-  looks for a value rather than a record.
+- `cells` finds matching **cells** and selects them in turn, like Excel's Find. Set
+  `includeHeaders` to find column headers too. It needs the grid's `cellSelectionModel` - see
+  [Cell Range Selection](#cell-range-selection) - and so ag-Grid Enterprise. It suits wide grids,
+  and grids where a user looks for a value rather than a record.
 
 ```typescript
+const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+
 panel({
     tbar: [gridFindField({mode: 'cells', enableHotkey: true}), filler(), exportButton()],
-    children: grid()
+    children: grid({model: gridModel})
 });
 ```
 
@@ -299,11 +302,11 @@ In `cells` mode:
   follow, row by row and left to right.
 - **Keys** - Enter and Shift+Enter (or the up and down arrows) step forward and back, wrapping at
   either end. The keys keep working after a click on the step buttons, which never take focus.
-  Each step starts from the cell the user last focused, else the selected row. Esc
-  clears the search and focuses the matched cell.
-- **Moving** - the active match, cell or header, is outlined. A step to a cell selects its row,
-  if the grid has selection enabled, and expands any collapsed row group above it. A step to a
-  column that a collapsed column group hides expands that group.
+  Each step starts from the cell the user last selected, else the selected row. Esc clears the
+  search and focuses the matched cell.
+- **Moving** - a step to a cell selects it, as a one-cell range, which also selects its record.
+  A step expands any collapsed row or column group that hides the match. A header match is
+  outlined, and clears the cell ranges.
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
 value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields
