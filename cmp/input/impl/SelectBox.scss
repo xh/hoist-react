@@ -35,6 +35,12 @@
     margin-inline: 0;
   }
 
+  // A disabled control mutes its value, placeholder and chips, as other inputs mute their text.
+  &__control--is-disabled
+    :is(.xh-select__placeholder, .xh-select__single-value, .xh-select__multi-value__label) {
+    color: var(--xh-input-disabled-text-color);
+  }
+
   &__indicators {
     @include InputBox.edge-element(right);
 

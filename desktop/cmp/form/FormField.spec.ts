@@ -6,11 +6,12 @@
  */
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
+import {required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {picker} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {render} from '@testing-library/react';
+import {act, render} from '@testing-library/react';
 import type {ReactElement} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
@@ -55,4 +56,24 @@ describe('FormField (desktop)', () => {
             'SPAN'
         );
     });
+
+    it.each<[string, string, () => ReactElement]>([
+        ['TextInput', '.xh-text-input', () => textInput()],
+        ['DateInput', '.xh-date-input', () => dateInput()],
+        ['Picker', '.xh-picker', () => picker({options: ['Red']})]
+    ])(
+        'puts the validation classes on the %s root, which draws the state',
+        async (_, rootSelector, input) => {
+            const model = new FormModel({fields: [{name: 'value', rules: [required]}]});
+            onTestFinished(() => model.destroy());
+            const {container} = render(
+                form({model, children: formField({field: 'value', children: input()})})
+            );
+            await act(() => model.validateAsync({display: true}));
+
+            const root = container.querySelector(rootSelector);
+            expect(root.classList).toContain('xh-input');
+            expect(root.classList).toContain('xh-input--invalid');
+        }
+    );
 });

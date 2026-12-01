@@ -21,7 +21,7 @@
       text-align: left;
     }
 
-    &--empty .xh-button__text {
+    &--empty:not(.xh-button--disabled) .xh-button__text {
       color: var(--xh-input-placeholder-text-color);
     }
   }

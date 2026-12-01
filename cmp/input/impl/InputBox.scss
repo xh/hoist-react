@@ -13,33 +13,40 @@
 // a component sets, such as `.xh-select__control--is-focused`.
 
 // The state selectors sit in `:where()`, so rest, focus and disabled weigh the same as the rule
-// that includes the mixin, and a host can override the box at that weight. Hover keeps its weight,
+// that includes the mixin, and a host can override the box at that weight. A host declaration after
+// the include comes later in the output, so it also overrides the disabled state. Set the text
+// color here, not in the host, and scope a host's cursor to the enabled box. Hover keeps its weight,
 // so it shows over a host's plain override, as it does on every input.
 @mixin input-box($focused, $disabled) {
   background: var(--xh-input-bg);
+  color: var(--xh-input-text-color);
   // No border or outline, except in forced colors below. Set here, so they come before that rule.
   border: none;
   outline: none;
   border-radius: var(--xh-input-border-radius);
 
+  // A validation state on the input root sets `--_input-edge` and `--_input-focus`. See
+  // HoistInput.scss.
   &:where(:not(#{$focused})) {
-    box-shadow: var(--xh-form-field-box-shadow);
+    box-shadow: var(--_input-edge, var(--xh-form-field-box-shadow));
   }
 
   // A stronger edge on hover shows that the input is live before it takes focus. Touch screens
-  // skip it, because a hover state sticks after a tap.
+  // skip it, because a hover state sticks after a tap. A validation edge stays.
   @media (hover: hover) {
     &:hover:not(#{$focused}, #{$disabled}) {
-      box-shadow: var(--xh-form-field-hover-box-shadow);
+      box-shadow: var(--_input-edge, var(--xh-form-field-hover-box-shadow));
     }
   }
 
   &:where(#{$focused}) {
-    box-shadow: var(--xh-form-field-focused-box-shadow);
+    box-shadow: var(--_input-focus, var(--xh-form-field-focused-box-shadow));
   }
 
   &:where(#{$disabled}) {
     background-color: var(--xh-input-disabled-bg);
+    color: var(--xh-input-disabled-text-color);
+    cursor: not-allowed;
   }
 
   // OS contrast themes (forced colors) drop box-shadows, so the box draws a border and a focus

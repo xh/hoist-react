@@ -134,62 +134,17 @@
     }
   }
 
-  &.xh-form-field--invalid:not(.xh-form-field--readonly) {
-    // The label keeps its own color. The required marker, outline and message carry the error.
-    .xh-form-field__required-indicator {
-      color: var(--xh-form-field-invalid-text-color);
-    }
-
-    .xh-button-group-input button.xh-button {
-      box-shadow: var(--xh-form-field-invalid-box-shadow);
-    }
-
-    .xh-slider span {
-      box-shadow: var(--xh-form-field-invalid-box-shadow);
-    }
-
-    div.xh-select__control {
-      border: var(--xh-form-field-invalid-border);
-    }
-
-    .xh-text-input > svg {
-      color: var(--xh-form-field-invalid-text-color);
-    }
+  // The label keeps its own color. The required marker, edge and message carry the error.
+  &.xh-form-field--invalid:not(.xh-form-field--readonly) .xh-form-field__required-indicator {
+    color: var(--xh-form-field-invalid-text-color);
   }
 
-  &.xh-form-field--warning:not(.xh-form-field--readonly) {
-    .xh-button-group-input button.xh-button {
-      box-shadow: var(--xh-form-field-warning-box-shadow);
-    }
-
-    .xh-slider span {
-      box-shadow: var(--xh-form-field-warning-box-shadow);
-    }
-
-    div.xh-select__control {
-      border: var(--xh-form-field-warning-border);
-    }
-
-    .xh-text-input > svg {
-      color: var(--xh-form-field-warning-text-color);
-    }
-  }
-
-  &.xh-form-field--info:not(.xh-form-field--readonly) {
-    .xh-button-group-input button.xh-button {
-      box-shadow: var(--xh-form-field-info-box-shadow);
-    }
-
-    .xh-slider span {
-      box-shadow: var(--xh-form-field-info-box-shadow);
-    }
-
-    div.xh-select__control {
-      border: var(--xh-form-field-info-border);
-    }
-
-    .xh-text-input > svg {
-      color: var(--xh-form-field-info-text-color);
+  // Inputs that draw the shared input box take their edge from their own root. These controls do
+  // not draw it yet, so the field draws their edge.
+  @each $state in (invalid, warning, info) {
+    &.xh-form-field--#{$state}:not(.xh-form-field--readonly)
+      :is(.xh-button-group-input button.xh-button, .xh-slider span) {
+      box-shadow: var(--xh-form-field-#{$state}-box-shadow);
     }
   }
 }

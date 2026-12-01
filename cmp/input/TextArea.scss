@@ -11,12 +11,6 @@
 // The root takes the layout props. The textarea draws the input box and fills the root.
 .xh-text-area {
   @include InputRoot.input-root;
-
-  @each $state in (invalid, warning, info) {
-    &.xh-input--#{$state} > .xh-text-area__input {
-      border: var(--xh-form-field-#{$state}-border);
-    }
-  }
 }
 
 .xh-text-area__input {
@@ -33,7 +27,6 @@
   margin: 0;
   appearance: none;
   padding: var(--xh-input-padding-x);
-  color: var(--xh-input-text-color);
   font-family: var(--xh-font-family);
   // Follow the surrounding font size, as in compact toolbars and grids.
   font-size: inherit;
@@ -48,13 +41,10 @@
     opacity: 1;
   }
 
-  &:disabled {
+  // At this weight, so the mobile input font rule does not restore the enabled text color.
+  &:disabled,
+  &:disabled::placeholder {
     color: var(--xh-input-disabled-text-color);
-    cursor: not-allowed;
-
-    &::placeholder {
-      color: var(--xh-input-disabled-text-color);
-    }
   }
 }
 

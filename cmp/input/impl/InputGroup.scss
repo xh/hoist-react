@@ -19,13 +19,11 @@
   align-items: stretch;
   box-sizing: border-box;
   height: var(--xh-input-height);
-  color: var(--xh-input-text-color);
-  // A press anywhere in the box focuses the input, so the whole box shows the text cursor.
-  cursor: text;
   transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
 
-  &--disabled {
-    cursor: not-allowed;
+  // A press anywhere in the box focuses the input, so the whole box shows the text cursor.
+  &:where(:not(.xh-input-group--disabled)) {
+    cursor: text;
   }
 
   // Autofill tints the box, in the selection color. See the input's `:autofill` rule below.
