@@ -369,7 +369,7 @@ to their FieldModels.
 ```typescript
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput, numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -396,8 +396,8 @@ form({
 ## FormFieldSet
 
 A visual container for grouping related `FormField` components. FormFieldSet extends
-[Card](../card/Card.ts) to display aggregate validation state for all contained fields as
-intent-colored borders and header tooltips (desktop only).
+[Card](../card/Card.ts) to display aggregate validation state for all contained fields in an
+intent-colored header, with a tooltip on desktop.
 
 FormFieldSet is backed by `FormFieldSetModel`, which extends `CardModel` with:
 - **Validation aggregation** - Collects validation results from all descendant FormFields and
@@ -413,7 +413,7 @@ FormFieldSet is backed by `FormFieldSetModel`, which extends `CardModel` with:
 import {form} from '@xh/hoist/cmp/form';
 import {formFieldSet, FormFieldSetModel} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput, numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -439,9 +439,10 @@ form({
 })
 ```
 
-When validation errors are displayed for fields within a FormFieldSet, the set's border and header
-change color to reflect the highest severity (danger for errors, warning for warnings, primary for
-info). On desktop, the header also shows a tooltip listing the validation messages.
+When validation errors are displayed for fields within a FormFieldSet, the set's header changes
+color to reflect the highest severity (danger for errors, warning for warnings, primary for info).
+The border stays neutral for errors and warnings, and takes the primary color for info. On desktop,
+the header also shows a tooltip listing the validation messages.
 
 ### Collapsible and Persistent
 

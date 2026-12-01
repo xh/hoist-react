@@ -10,6 +10,7 @@ import type {DateLike, PlainObject} from '../core/types/Types';
 import type {CompactDateFormatOptions, DateFormatOptions} from './FormatDate';
 import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from './FormatDate';
 import {createRenderer, type TextRenderer} from './FormatUtils';
+import {throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtDate} and friends, for `Column.renderer`. Each takes the
@@ -62,6 +63,7 @@ function createDateTextRenderer<O extends PlainObject | string>(
 ) => TextRenderer<DateLike> {
     return opts => {
         const fmtOpts = isString(opts) ? {fmt: opts} : {...(opts as PlainObject)};
+        throwIfMarkupOptions(fmtOpts, ['tooltip', 'asHtml']);
         return v => fmt(v, fmtOpts as O) as string;
     };
 }

@@ -1,0 +1,255 @@
+# Theming
+
+Hoist's light and dark themes come from a small set of color roles, declared as CSS variables in
+`styles/vars.scss`. This doc is for two readers: an app developer who wants to use or re-skin the
+theme, and a maintainer or agent who changes Hoist's own styles.
+
+It covers color only. The dark theme is the `xh-dark` class on `body`. For how that class,
+`--xh-*` variables, override selectors and names work, see [`/styles/`](../styles/README.md).
+
+## The Color Model
+
+Theme colors come in three families:
+
+- **Neutral ramp** - twelve gray steps, `--xh-neutral-0` to `--xh-neutral-11`, for surfaces,
+  borders and text. Two seeds, `--xh-neutral-hue` and `--xh-neutral-tint`, drive every step.
+- **Selection blue** - a fixed blue near OKLCH hue 245 for selected, highlighted and hovered rows
+  and items, in `--xh-bg-highlight` and `--xh-grid-row-hover-bg`. The seeds do not change it.
+- **Intents** - one fill color each for `primary`, `success`, `warning` and `danger`, in
+  `--xh-intent-<name>`. Hoist derives the other shades of an intent from its fill.
+
+Hoist writes these colors in OKLCH. Its lightness number tracks perceived lightness, so a re-tint
+that keeps each lightness also keeps the contrast between colors.
+
+Which color to reach for:
+
+- A surface, border or text: a theme role such as `--xh-bg` or `--xh-text-color-muted`.
+- Meaning, such as an error or a primary action: an intent.
+- Decoration with no meaning, such as a tag color: a named color such as `--xh-blue`.
+- A chart series: `--xh-chart-color-1` to `-10`.
+
+Do not use a named color or a chart color to show status. The named and chart colors sit outside
+the three families - see [Colors Outside the System](#colors-outside-the-system).
+
+## The Neutral Ramp
+
+Each theme declares its own twelve steps. A step does one job, and in the dark theme a job can sit
+one step higher. L is the OKLCH lightness of the step.
+
+| Step | Light job                           | Light L | Dark job                            | Dark L |
+|------|-------------------------------------|---------|-------------------------------------|--------|
+| 0    | Page                                | 1       | Sunken: wells                       | 0.135  |
+| 1    | Stripe, subtle fill                 | 0.985   | Page                                | 0.17   |
+| 2    | Chrome: toolbars, app bar, sidebars | 0.968   | Stripe                              | 0.195  |
+| 3    | Hover fill                          | 0.94    | Chrome: toolbars, app bar, sidebars | 0.225  |
+| 4    | Hairlines                           | 0.915   | Raised, hover fill                  | 0.265  |
+| 5    | Quiet border                        | 0.87    | Hairlines                           | 0.31   |
+| 6    | Defined border, tracks              | 0.8     | Border, tracks                      | 0.37   |
+| 7    | Control outline                     | 0.63    | Control outline                     | 0.53   |
+| 8    | Muted text                          | 0.53    | Muted text                          | 0.72   |
+| 9    | Secondary text                      | 0.45    | Secondary text                      | 0.8    |
+| 10   | Body text                           | 0.31    | Body text                           | 0.94   |
+| 11   | Strong text                         | 0.24    | Strong text                         | 0.98   |
+
+Three seeds drive the ramp:
+
+| Seed                  | Default                 | Effect                                                         |
+|-----------------------|-------------------------|----------------------------------------------------------------|
+| `--xh-neutral-hue`    | 232 light, 245 dark     | OKLCH hue of every step                                        |
+| `--xh-neutral-tint`   | 1                       | Multiplier on the chroma of every step. 0 gives a pure gray.   |
+| `--xh-neutral-depth`  | 0, dark theme only      | Lightness added to dark steps 0 to 7. Text steps do not move.  |
+
+The dark theme sets its own hue, to match the selection blue. `--xh-neutral-depth` also lifts the
+dark fills that sit on a surface, such as `--xh-bg-highlight`.
+
+The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8,
+`--xh-text-color-highlight` step 11 and `--xh-border-color` step 5.
+
+**Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with
+the standard button grays, write an `oklch()` that reads `--xh-neutral-hue` and
+`--xh-neutral-tint`, so the color still follows the seeds. Never write a fixed gray, except in
+the cases that [Literal Colors in Hoist Styles](#literal-colors-in-hoist-styles) lists. Only
+`vars.scss` and `desktop/styles/Base.scss` read steps directly. Component SCSS reads a component
+var, such as `--xh-grid-border-color`, that `vars.scss` maps to a step.
+
+## Which Surface to Use
+
+Two surface vars cover almost every background:
+
+| Var           | Light  | Dark   | Use for                                                      |
+|---------------|--------|--------|--------------------------------------------------------------|
+| `--xh-bg`     | step 0 | step 1 | Content: panels, grids, cards, inputs, menus, dialogs        |
+| `--xh-bg-alt` | step 2 | step 3 | Chrome and canvas: toolbars, the app bar, the area around content |
+
+Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`. On desktop and
+mobile, `--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it
+matches a toolbar beside it.
+
+Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
+`--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
+app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.
+
+## Intent Colors
+
+Each intent has one fill per theme in `--xh-intent-<name>`, for `primary`, `success`, `warning`
+and `danger`. Hoist derives the other shades from the fill with CSS relative colors:
+
+| Shade                   | Derived as                                         | Use                                  |
+|-------------------------|----------------------------------------------------|--------------------------------------|
+| `--xh-intent-<name>`    | The fill                                           | Button fills, icons, graphics        |
+| `-darker`, `-darkest`   | Fill lightness minus 0.05 and 0.1                  | Hover and pressed fills              |
+| `-lighter`, `-lightest` | Lightness 0.86 and 0.95 light, 0.76 and 0.84 dark  | Pale fills in light, bright shades in dark |
+| `-trans1`, `-trans2`    | Fill at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content, such as callouts |
+| `-text-color`           | Fill at lightness 0.48 light, 0.76 dark            | Text in the intent color             |
+
+Two rules decide which shade to read:
+
+- **Text reads `-text-color`. Icons and graphics read the fill.**
+- **A label on a fill is white.** Each fill is dark enough for a white label, with the one
+  exception listed in [Contrast Rules](#contrast-rules).
+
+The `.xh-intent-<name>` utility classes and the `intent` prop of an `Icon` set `color` to the fill.
+Use them for icons. For intent-colored text in your own CSS, read `--xh-intent-<name>-text-color`.
+
+The `neutral` intent is different. Its five shades, `--xh-intent-neutral` and its `-darker`,
+`-darkest`, `-lighter` and `-lightest`, are each set on their own with the ramp seeds. It has no
+`-text-color`. Standard buttons use it.
+
+## Contrast Rules
+
+Hoist's default themes meet these WCAG contrast ratios in both themes. Check them after a change to
+a fill, a ramp step or a text var.
+
+- Body text (`--xh-text-color`) and muted text (`--xh-text-color-muted`): 4.5:1 on `--xh-bg` and
+  `--xh-bg-alt`.
+- Intent text (`--xh-intent-<name>-text-color`): 4.5:1 on `--xh-bg`.
+- A white label on an intent fill: 4.5:1. The one exception is the light `warning` fill, at 4.2:1.
+- A white label on a named base or `-muted` color, such as a version bar: 4.5:1.
+- The focus ring (`--xh-focus-outline-color`): 3:1 on `--xh-bg` and `--xh-bg-alt`.
+
+Intent text and the focus ring take a fixed lightness from their source: `-text-color` from its
+fill, and the focus ring from `--xh-intent-primary` at lightness 0.6. A new fill changes their hue
+but not their lightness.
+
+## Recipes for Apps
+
+Set overrides on `body.xh-app`, and nest `&.xh-dark` for dark values. A value set on
+`body.xh-app` alone applies to both themes and replaces Hoist's own dark default. See
+[Overriding `--xh-*` Variables](../styles/README.md#overriding---xh--variables) for why this
+selector wins.
+
+### Re-tint a Theme
+
+Set the seeds. Every gray, border, surface and text color follows. Each step keeps its lightness,
+so contrast between steps holds.
+
+```scss
+body.xh-app {
+  --xh-neutral-hue: 160;
+  --xh-neutral-tint: 2;
+}
+```
+
+This hue applies to both themes. To keep a separate dark hue, set it again under `&.xh-dark`. To
+lift every dark surface and border together, set `--xh-neutral-depth` there too, for example to
+`0.03`.
+
+The seeds do not change the selection blue. Set `--xh-bg-highlight` and
+`--xh-grid-row-hover-bg` for each theme if they should match the new hue.
+
+### Change an Intent Color
+
+Set one fill for each theme. Hoist derives the hover, pressed, tint and text shades.
+
+```scss
+body.xh-app {
+  --xh-intent-primary: oklch(0.45 0.13 160);
+
+  &.xh-dark {
+    --xh-intent-primary: oklch(0.55 0.15 160);
+  }
+}
+```
+
+Keep each fill dark enough for a white label. Hoist's own fills sit between 0.45 and 0.6
+lightness. To set one derived shade yourself, override it directly, for example
+`--xh-intent-primary-darker`.
+
+### Scope a Color Change to Part of an App
+
+Hoist computes the ramp steps and intent shades on `body`, so a seed or a fill set on a smaller
+element does not reach them. To restyle one area, set the component vars that its components read:
+
+```scss
+.my-report-panel {
+  --xh-panel-bg: var(--xh-bg-alt);
+  --xh-grid-bg: var(--xh-bg-alt);
+  --xh-grid-header-bg: var(--xh-bg-alt);
+}
+```
+
+See [Scoped Overrides](../styles/README.md#scoped-overrides) for how derived vars behave.
+
+## Add or Change a Themed Variable
+
+For maintainers changing Hoist's own styles:
+
+1. Name the var by the [naming grammar](../styles/README.md#naming-conventions).
+2. Declare it in `styles/vars.scss` on `body`. Give it a default that reads a role: a ramp step, a
+   surface, a theme text color or an intent shade. Do not write a literal color.
+3. Read the new var from the component SCSS, not the role behind it, so apps can override the one
+   component.
+4. Add a `&:where(.xh-dark)` override only when the role differs in dark. Check the ramp table:
+   a job can sit on another step in dark. Keep the `:where()`, so an app override on
+   `body.xh-app` still wins.
+5. For text in an intent color, read `-text-color`. For an icon or a fill, read the fill.
+6. Check the [Contrast Rules](#contrast-rules) in both themes.
+7. Add a `✨ Styles` changelog entry, as [Changelog Format](./changelog-format.md) describes.
+
+## Colors Outside the System
+
+These colors do not follow the seeds or the intent fills. An app that re-tints or re-colors must
+set them itself if they should match.
+
+- **Selection blue** - `--xh-bg-highlight`, `--xh-grid-row-hover-bg` and
+  `--xh-grid-tree-group-bg` use fixed OKLCH hues near 245.
+- **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
+  Colors 9 and 10 repeat 1 and 2.
+- **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
+- **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
+  Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. The two
+  bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and
+  `-dark` variants derive from the base, and so do `--xh-text-color-accent`,
+  `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. A label on a
+  base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark.
+  Text in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
+  lightness of the intent text colors. Icons and graphics read the base. The utility classes match
+  the var names: `.xh-red` sets the base color, for an icon or graphic, and `.xh-red-text-color`
+  sets the text color, for text. The named grays, such as `--xh-gray`, are not in this list: they
+  read ramp steps.
+- **TreeMap heat scale** - the red to green color axis of a `TreeMap` is fixed, one scale per
+  theme. Highcharts blends between its stops, so they are literal colors.
+- **File-type icons** - the `.xh-file-icon-*` classes take the brand color of each file type, so
+  a user can recognize the type.
+- **Test version bar** - the version bar of a test environment is a fixed teal, so it reads the
+  same in every app. The other environments use named colors.
+- **Mobile safe areas** - `--xh-viewport-bg` is black in both themes, so the areas of a phone
+  screen that an app cannot reach read as off.
+
+### Literal Colors in Hoist Styles
+
+A Hoist stylesheet writes a literal color only in the cases below. Each one has a comment that
+gives its reason. These are the only exceptions to the rule against a fixed gray.
+
+- **Shadows** - dark alpha in one tone, `rgb(17 20 24 / <alpha>)`, reads on any surface.
+- **Scrims** - the dark theme backdrops are black alpha, which dims content without a tint.
+- **Edges on a fill** - rings, hairlines and inset shading use fixed alpha: dark in light and
+  white in dark. They read on any fill below them.
+- **White on a fill** - a label, check or knob on an intent or named color fill reads
+  `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill stay literal,
+  because they read on any intent color.
+- **Forced colors** - none. Rules for high-contrast mode use CSS system colors only.
+- **Mask shapes** - the fill of an SVG mask path is a placeholder. A mask uses only its alpha.
+
+The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
+in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.

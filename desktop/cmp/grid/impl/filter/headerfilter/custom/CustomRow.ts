@@ -4,11 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 import {div, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import type {FieldFilterOperator} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {dateInput, numberInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {dateInput, select} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {kebabCase} from 'lodash';
 
@@ -77,7 +78,7 @@ const inputField = hoistCmp.factory<CustomRowModel>(({model}) => {
     if (usesMultiValueInput(fieldSpec, op as FieldFilterOperator)) {
         return select({
             ...props,
-            options: fieldSpec.values,
+            options: fieldSpec.inputProps?.options ?? fieldSpec.values,
             enableCreate: !fieldSpec.forceSelection,
             enableMulti: true,
             hideDropdownIndicator: true,

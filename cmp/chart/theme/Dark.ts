@@ -4,15 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {range} from 'lodash';
 
-// Dark theme color vars - see and sync with vars.scss.
-const bg = '#13181B', // --xh-black
-    altBg = '#151e23', // --xh-grid-odd-row-bg
-    borderColor = '#37474f', // --xh-border-color
-    altBorderColor = '#293233', // --xh-grid-border-color
-    textColor = '#ffffff', // --xh-text-color
-    textColorMuted = '#757575', // --xh-text-color-muted
-    accentColor = '#039be5'; // --xh-blue-light
+// Theme colors, read from the Hoist CSS vars so charts follow app-level theme overrides.
+const bg = 'var(--xh-bg)',
+    altBg = 'var(--xh-grid-odd-row-bg)',
+    borderColor = 'var(--xh-border-color)',
+    altBorderColor = 'var(--xh-grid-border-color)',
+    textColor = 'var(--xh-text-color)',
+    textColorMuted = 'var(--xh-text-color-muted)',
+    accentColor = 'var(--xh-blue-light)',
+    scrollbarThumbColor = 'var(--xh-scrollbar-thumb-color)',
+    seriesColors = range(1, 11).map(i => `var(--xh-chart-color-${i})`);
 
 // Font-related vars.
 const fontFamily =
@@ -24,19 +27,7 @@ const fontFamily =
  * @internal
  */
 export const DarkTheme = {
-    colors: [
-        '#2b908f',
-        '#90ee7e',
-        '#f45b5b',
-        '#7798BF',
-        '#aaeeee',
-        '#ff0066',
-        '#eeaaee',
-        '#55BF3B',
-        '#DF5353',
-        '#7798BF',
-        '#aaeeee'
-    ],
+    colors: seriesColors,
 
     chart: {
         backgroundColor: bg,
@@ -70,7 +61,7 @@ export const DarkTheme = {
             }
         },
         lineColor: borderColor,
-        minorGridLineColor: '#505053',
+        minorGridLineColor: altBorderColor,
         tickColor: borderColor,
         tickLength: 5,
         title: {style: {color: textColor}}
@@ -87,7 +78,7 @@ export const DarkTheme = {
         },
         lineColor: borderColor,
         lineWidth: 1,
-        minorGridLineColor: '#505053',
+        minorGridLineColor: altBorderColor,
         tickColor: borderColor,
         tickLength: 5,
         tickWidth: 1,
@@ -107,11 +98,11 @@ export const DarkTheme = {
                 color: textColor
             },
             marker: {
-                lineColor: '#333'
+                lineColor: altBorderColor
             }
         },
         boxplot: {
-            fillColor: '#505053'
+            fillColor: altBorderColor
         },
         candlestick: {
             lineColor: textColor
@@ -210,29 +201,36 @@ export const DarkTheme = {
 
     navigator: {
         handles: {
-            backgroundColor: '#666',
+            backgroundColor: textColorMuted,
             borderColor: borderColor
         },
         outlineColor: borderColor,
         outlineWidth: 1,
-        maskFill: 'rgba(255,255,255,0.1)',
+        maskFill: 'var(--xh-intent-primary-trans1)',
         series: {
-            color: '#7798BF',
-            lineColor: '#A6C7ED',
+            color: seriesColors[0],
+            lineColor: seriesColors[0],
             fillOpacity: 0.2
         },
         xAxis: {
-            gridLineColor: altBorderColor
+            gridLineColor: altBorderColor,
+            labels: {
+                style: {
+                    color: textColor,
+                    opacity: 1,
+                    textOutline: 'none'
+                }
+            }
         }
     },
 
     scrollbar: {
-        barBackgroundColor: '#263238', // --xh-scrollbar-thumb-color
-        barBorderColor: '#263238',
-        buttonArrowColor: accentColor,
-        buttonBackgroundColor: '#263238',
+        barBackgroundColor: scrollbarThumbColor,
+        barBorderColor: scrollbarThumbColor,
+        buttonArrowColor: textColor,
+        buttonBackgroundColor: scrollbarThumbColor,
         buttonBorderColor: borderColor,
-        rifleColor: accentColor,
+        rifleColor: textColor,
         trackBackgroundColor: bg,
         trackBorderColor: borderColor
     }

@@ -10,15 +10,6 @@
   max-height: 500px;
   max-height: 80dvh;
 
-  &__title {
-    padding: var(--xh-spacing-half);
-    color: var(--xh-appbar-title-text-color);
-    font-size: var(--xh-font-size-small);
-    text-align: center;
-    background-color: var(--xh-appbar-bg);
-    border-bottom: var(--xh-border-solid);
-  }
-
   &__list {
     overflow-y: auto !important;
     border: var(--xh-menu-border);
@@ -60,6 +51,8 @@
       font-size: var(--xh-menu-item-font-size);
       font-weight: var(--xh-menu-item-font-weight);
       color: var(--xh-menu-item-text-color);
+      // An item with an `href` renders as a link - keep it looking like the other items.
+      text-decoration: none;
       background-color: var(--xh-menu-bg);
       transition: background-color 0.2s linear;
 
@@ -81,6 +74,14 @@
         padding: var(--xh-spacing-half) 0;
         min-height: var(--xh-menu-item-height);
         line-height: 1.2em;
+      }
+
+      // Holds `MenuItem.rightElement`.
+      &__right {
+        display: flex;
+        flex: none;
+        align-items: center;
+        margin-left: var(--xh-spacing);
       }
     }
   }

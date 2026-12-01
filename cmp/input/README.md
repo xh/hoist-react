@@ -6,8 +6,11 @@ The `/cmp/input/` package provides the base classes and interfaces for Hoist inp
 These abstractions define the common behavior for all form inputs across platforms, including
 value binding, change/commit lifecycle, focus management, and validation display.
 
-Platform-specific input implementations in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend
-these base classes to provide concrete UI components like TextInput, Select, DateInput, etc.
+It also holds the inputs that both platforms share: the text inputs `TextInput`, `TextArea`,
+`NumberInput` and `SearchInput`, and the controls `Checkbox`, `SwitchInput` and `RadioInput`.
+Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the same base
+classes to provide components like Select and DateInput. Import the shared inputs from
+`@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
 
@@ -104,11 +107,11 @@ class NumberInputModel extends HoistInputModel {
 
 ### Whitespace Trimming
 
-Single-line text inputs - `TextInput` (desktop + mobile) and mobile `SearchInput` - trim leading
-and trailing whitespace from their value by default. Leading/trailing whitespace is essentially
-always unintentional in a single-line field, and it is invisible in the UI, so it tends to surface
-only as a confusing validation failure - e.g. a pasted email address that fails the anchored
-`validEmail` rule for no apparent reason.
+Single-line text inputs - `TextInput` and `SearchInput` - trim leading and trailing whitespace
+from their value by default. Leading/trailing whitespace is essentially always unintentional in a
+single-line field, and it is invisible in the UI, so it tends to surface only as a confusing
+validation failure - e.g. a pasted email address that fails the anchored `validEmail` rule for no
+apparent reason.
 
 Trimming happens as the internal value is converted to its external form, so it applies to the
 value flushed to any bound model and to the values passed to `onChange` / `onCommit`. It catches
@@ -224,6 +227,194 @@ textInput({bind: 'password', type: 'password', autoComplete: 'current-password',
 The attributes are applied during render, never in an effect - 1Password caches its assessment of
 a field on first focus, so they must already be present. The mobile caveat above applies here too.
 
+## Shared Text Inputs
+
+`TextInput`, `TextArea`, `NumberInput` and `SearchInput` render the same component on both
+platforms. Each draws the shared input box: a flex row with an optional left element, the native
+input and an optional right element. `TextArea`'s root holds a `<textarea>`, which draws the box. Mobile
+apps size the box with larger values of the input tokens, such as `--xh-input-height`.
+
+The edge of the box is an inset box-shadow, so a state change never moves the content. Restyle it
+with the color and width vars. The `-box-shadow` vars compose the shadows from them:
+
+| State | Color | Width |
+|-------|-------|-------|
+| Rest | `--xh-input-border-color` | `--xh-input-border-width` |
+| Hover | `--xh-input-hover-border-color` | `--xh-input-border-width` |
+| Focused | `--xh-input-focused-border-color` | `--xh-input-focused-border-width` |
+| Invalid | `--xh-input-invalid-border-color` | `--xh-input-invalid-border-width` |
+| Warning | `--xh-input-warning-border-color` | `--xh-input-warning-border-width` |
+| Info | `--xh-input-info-border-color` | `--xh-input-info-border-width` |
+
+A focused input with a validation state rings in the state color, at the focused width. Set these
+vars on `body.xh-app`. The shadows resolve on `body`, so a color set on a descendant does not reach
+them. To restyle one input, set its `-box-shadow` var.
+
+The platforms differ only in one default: on mobile, `NumberInput` sets `inputMode` to `decimal`,
+or to `text` with `enableShorthandUnits`.
+
+`SearchInput` is a `TextInput` preset: a native `search` input with a search icon and a clear
+button. Set `leftIcon` or `enableClear` to change either. Like `TextInput`, it commits a cleared
+value as `null`.
+
+`TextArea` commits its value on Enter, and the new line still goes into the text. Shift + Enter
+adds a new line only.
+
+```typescript
+import {numberInput, searchInput} from '@xh/hoist/cmp/input';
+
+searchInput({bind: 'query', placeholder: 'Search...'});
+numberInput({bind: 'qty', enableShorthandUnits: true});
+```
+
+## Input Width and Layout
+
+Each input has one root element that takes its layout props and `style`. Layout props win over
+`style`. The box and every other inner layer fill the root. Text inputs, `NumberInput`, `TextArea`,
+`Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
+
+The root's width is `--xh-input-width`, `auto` by default. Each root also has a natural width,
+`--xh-input-natural-width`, through CSS containment, as a native input has one. It is 160px on
+desktop and 200px on mobile. A desktop input's size sets its own natural width. See
+[Input Size](#input-size).
+
+| Parent | Default width |
+|--------|---------------|
+| A block, a vbox or a `FormField`, which stack the input | Fills the parent |
+| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width |
+| A parent that sizes to its content | Its natural width |
+| Any parent, for a desktop `DateInput` | Its natural width, which fits its date format |
+| A block, a vbox or a `FormField`, for an `IconPicker` | Its natural width |
+| A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
+
+An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
+`width: 'fit-content'` to keep an input at its natural width where it would fill. A desktop
+`DateInput` keeps its natural width in any parent, as a stretched date field reads poorly. Set
+`width: '100%'` or `flex` to make it fill. A mobile `DateInput` fills, as mobile forms use
+full-width rows. Nothing sets a minimum width, so a `width` prop, a definite parent and a narrow
+row all still size the input. Margins work as on any block, so an
+input with a margin still fits its parent.
+
+```typescript
+toolbar(
+    select({bind: 'region', options}), // 160px, its natural width on desktop
+    textInput({bind: 'query', flex: 1}) // takes the rest of the row
+);
+
+formField({field: 'notes', children: textArea()}); // fills the field
+formField({field: 'tradeDate', children: dateInput()}); // its format width, on desktop
+```
+
+An input shrinks in a narrow row only when it is the row's flex item. A plain `div` or `span`
+around it is the flex item instead, and cannot shrink below the input's natural width. Content
+beside it, such as a button or icon, is then pushed out of the row. Make the input the flex item,
+or give the wrapper `minWidth: 0`. A Hoist `box`, `hbox` or `vbox` wrapper is safe, as it hides
+its overflow, which lets it shrink. Removing `width: '100%'` from an input inside a plain flex
+wrapper causes this.
+
+## Input Size
+
+Desktop inputs come in three sizes, set with `size: 'compact' | 'standard' | 'large'`. These
+inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Checkbox`,
+`SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
+`GroupingChooser`, `GridFindField`, `SegmentedControl` and `IntentInput`. `ButtonGroupInput` and
+`CheckboxButton` draw Buttons, which size the same way. `Slider` and `CodeInput` have one size.
+
+An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
+header of a `Panel` with `compactHeader` make their inputs and buttons compact. An explicit `size`
+wins over the row. Popover and dialog content keep their own size, so a dialog opened from a
+compact toolbar shows standard inputs.
+
+The size is a class on the input's root, such as `xh-input--compact`. It sets the input tokens and
+the font from the size tokens below. A standard input has no class and takes its parent's font.
+Every part of the input reads the tokens, including the trigger buttons of `Picker` and the other
+trigger inputs.
+
+| Token | Compact | Standard | Large |
+|-------|---------|----------|-------|
+| `--xh-input-height` | 24px | 30px | 38px |
+| Font size | `--xh-font-size-compact`, 11.7px | Inherited | `--xh-font-size-large` |
+| `--xh-input-padding-x` | 8px | 8px | 10px |
+| `--xh-input-icon-inset` | 6px | 8px | 10px |
+| `--xh-icon-gap` | 4px | 6px | 8px |
+| `--xh-input-natural-width` | 140px | 160px | 190px |
+| `--xh-control-label-gap` | 5px | 8px | 10px |
+| `--xh-control-indicator-size` | 16px | 16px | 20px |
+
+A compact input takes its height and icon gap from the compact button tokens, so compact buttons
+and inputs match. Change a size with its `--xh-input-compact-*`, `--xh-input-large-*`,
+`--xh-control-compact-*` or `--xh-control-large-*` token. Mobile inputs have one size and ignore
+`size`.
+
+```typescript
+toolbar({compact: true, children: [select({bind: 'region', options})]}); // compact
+textInput({bind: 'username', size: 'large'}); // large, anywhere
+```
+
+### Tuning compact density
+
+Compact buttons, inputs, toolbars and panel headers derive their sizes from two tokens: the
+compact item height and the compact font scale. Compact bars are the item height plus 4px. Set
+both on `body.xh-app` to tune them together. The derived tokens resolve on `body`, so an override
+on a lower element reaches only the buttons.
+
+```scss
+body.xh-app {
+  --xh-button-compact-height: 22px;
+  --xh-font-size-compact-mult: 0.85;
+}
+```
+
+This tunes the compact components within a standard app. It does not change the app-wide density,
+which `--xh-font-size` and the standard tokens set.
+
+## Shared Controls
+
+`Checkbox`, `SwitchInput` and `RadioInput` render the same markup on both platforms: a `<label>`
+with a hidden native input, a drawn indicator and an optional label. A click on the label toggles
+the control. The native input keeps the browser's keyboard behavior: Space toggles a checkbox or
+switch, and the arrow keys move between the options of a `RadioInput`.
+
+| Prop | Components | Description |
+|------|------------|-------------|
+| `label` | All | Text or element beside the indicator. `RadioInput` takes one per option. |
+| `labelSide` | All | Side of the indicator for the label, `'right'` by default |
+| `inline` | All | Lay out inline. Default true for `Checkbox` and `SwitchInput`. |
+| `displayUnsetState` | `Checkbox` | Show null as an indeterminate [-] state, not unchecked |
+| `autoFocus` | `Checkbox` | Focus the control on render |
+
+These vars set the size and shape. Mobile apps draw a larger, round checkbox and a larger
+switch with no edge on the track or knob:
+
+| Variable | Desktop | Mobile |
+|----------|---------|--------|
+| `--xh-control-indicator-size` | 16px | 20px |
+| `--xh-control-indicator-margin-top` | -3px | 0px |
+| `--xh-control-label-gap` | 8px | `--xh-spacing` |
+| `--xh-checkbox-border-radius` | 4px | 50% |
+| `--xh-switch-track-width` | 28px | 40px |
+| `--xh-switch-track-height` | 16px | 24px |
+| `--xh-switch-knob-size` | 12px | 18px |
+| `--xh-switch-track-box-shadow` | none, the input edge in dark | none |
+| `--xh-switch-knob-box-shadow` | 1px dark ring | none |
+
+`--xh-checkbox-border-color` sets the edge of an unchecked checkbox or radio, and
+`--xh-switch-track-bg` the track of an unchecked switch. A checked control takes the primary
+fill.
+
+A field with a validation result rings the indicator with the matching
+`--xh-input-*-box-shadow`, such as `--xh-input-invalid-box-shadow`, which takes no space. On desktop, a focused control rings its
+indicator only after the user presses Tab. On mobile, only keyboard focus shows the ring, so a
+tap shows none.
+
+```typescript
+import {checkbox, radioInput, switchInput} from '@xh/hoist/cmp/input';
+
+checkbox({bind: 'active', label: 'Active'});
+switchInput({bind: 'notify', label: 'Notify me', labelSide: 'left'});
+radioInput({bind: 'size', options: ['S', 'M', 'L'], inline: true});
+```
+
 ## Integration with Forms
 
 HoistInputModel integrates with the form system:
@@ -327,7 +518,7 @@ const cmp = hoistCmp.factory<MyInputModel>(({model, className, ...props}, ref) =
 ## Related Packages
 
 - [`/cmp/form/`](../form/README.md) - Form and FieldModel that inputs bind to
-- `/desktop/cmp/input/` - Desktop input implementations
-- `/mobile/cmp/input/` - Mobile input implementations
+- `/desktop/cmp/input/` - Desktop input implementations, plus the shared inputs
+- `/mobile/cmp/input/` - Mobile input implementations, plus the shared inputs
 - `/desktop/cmp/form/` - Desktop FormField component
 - `/mobile/cmp/form/` - Mobile FormField component
