@@ -8,6 +8,7 @@ import type {CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-g
 import {HoistModel} from '@xh/hoist/core';
 import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
+import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {compact, isEmpty, isEqual, last} from 'lodash';
 import type {Column} from './columns/Column';
 import type {GridModel} from './GridModel';
@@ -168,6 +169,7 @@ export class GridCellSelectionModel extends HoistModel {
      */
     @action
     noteAgRangesChanged(opts: {started: boolean; finished: boolean}) {
+        if (!this.isEnabled) return;
         const {started, finished} = opts;
         this.isDragging = !finished;
 
@@ -203,11 +205,15 @@ export class GridCellSelectionModel extends HoistModel {
         const ranges = this.readAgRanges(),
             toIds = (rs: GridCellRange[]) => rs.map(r => r.records.map(it => it.id));
 
-        if (isEqual(toIds(ranges), toIds(this.ranges))) {
-            this.setRanges(ranges);
-        } else {
+        if (!isEqual(toIds(ranges), toIds(this.ranges))) {
             this.clear();
+            return;
         }
+        // Skip the update when no record changed, so observers of `ranges` don't re-run.
+        const isUnchanged = ranges.every((it, idx) =>
+            shallowEqualArrays(it.records, this.ranges[idx].records)
+        );
+        if (!isUnchanged) this.setRanges(ranges);
     }
 
     /** @internal */

@@ -296,10 +296,8 @@ export class GridLocalModel extends HoistModel {
             onRowDoubleClicked: this.onRowDoubleClicked,
             onRowGroupOpened: this.onRowGroupOpened,
             onSelectionChanged: this.onSelectionChanged,
-            onCellSelectionChanged: model.cellSelectionModel
-                ? this.onCellSelectionChanged
-                : undefined,
-            onModelUpdated: model.cellSelectionModel ? this.onModelUpdated : undefined,
+            onCellSelectionChanged: this.onCellSelectionChanged,
+            onModelUpdated: this.onModelUpdated,
             onDragStopped: this.onDragStopped,
             onColumnResized: this.onColumnResized,
             onColumnRowGroupChanged: this.onColumnRowGroupChanged,
@@ -621,10 +619,7 @@ export class GridLocalModel extends HoistModel {
         return {
             track: () => model.agApi,
             run: agApi => {
-                if (!agApi) {
-                    cellSelectionModel.setEnabled(false);
-                    return;
-                }
+                if (!agApi) return;
                 if (!agApi.isModuleRegistered('CellSelectionModule')) {
                     this.logWarn(
                         'GridConfig.cellSelection requires ag-Grid Enterprise with CellSelectionModule registered. Cell selection is off.'
@@ -825,10 +820,7 @@ export class GridLocalModel extends HoistModel {
     }, 0);
 
     onCellSelectionChanged = ({started, finished}: CellSelectionChangedEvent) => {
-        const {cellSelectionModel} = this.model;
-        if (cellSelectionModel?.isEnabled) {
-            cellSelectionModel.noteAgRangesChanged({started, finished});
-        }
+        this.model.cellSelectionModel?.noteAgRangesChanged({started, finished});
     };
 
     // Rows can move on any model refresh, including a deferred re-sort of live updates.
