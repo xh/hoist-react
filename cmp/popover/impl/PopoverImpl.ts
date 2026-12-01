@@ -331,10 +331,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return it to the target, so keyboard users keep their place.
                 if (hasFocus.current) {
                     hasFocus.current = false;
-                    const {activeElement} = document;
-                    if (!activeElement || activeElement === document.body) {
-                        focusTarget(targetEl.current);
-                    }
+                    focusTarget(targetEl.current);
                 }
                 onClosing?.(lastFloatingEl.current);
                 onClosed?.(lastFloatingEl.current);
@@ -559,8 +556,13 @@ function focusTarget(el: HTMLElement) {
     const focusable = el?.matches('button, a[href], input, [tabindex]')
         ? el
         : el?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
-    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus.
-    if (focusable) window.setTimeout(() => focusable.focus(), 0);
+    if (!focusable) return;
+    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus. Skipped
+    // if focus has gone elsewhere since, such as into a dialog the popover's action opened.
+    window.setTimeout(() => {
+        const {activeElement} = document;
+        if (!activeElement || activeElement === document.body) focusable.focus();
+    }, 0);
 }
 
 //------------------------
