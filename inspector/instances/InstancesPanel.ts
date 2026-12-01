@@ -117,6 +117,7 @@ const diagnosticsView = hoistCmp.factory<InstancesModel>({
 const instanceGridBar = hoistCmp.factory<InstancesModel>(({model}) => {
     const {instancesGridModel} = model;
     return toolbar({
+        compact: true,
         children: [
             buttonGroupInput({
                 bind: 'instQuickFilters',
@@ -156,6 +157,7 @@ const instanceGridBar = hoistCmp.factory<InstancesModel>(({model}) => {
 const propertiesGridBar = hoistCmp.factory<InstancesModel>(({model}) => {
     const {propertiesGridModel} = model;
     return toolbar({
+        compact: true,
         children: [
             buttonGroupInput({
                 bind: 'propQuickFilters',
