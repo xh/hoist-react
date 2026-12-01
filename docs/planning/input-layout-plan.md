@@ -193,5 +193,5 @@ It also fixes these Hosts findings:
 - Side padding differs across controls: inputs 8px, standard buttons 10px, minimal and outlined
   buttons 5px plus a 1px border, compact buttons 8px or 4px, large buttons 16px or 10px, and
   compact toolbar buttons 5px.
-- Compact inputs inset icons 4px but text 8px.
+- Compact inputs inset icons 6px but text 8px.
 - Mobile inputs at 36px fall short of the 44px touch target in Apple's and Material's guidance.

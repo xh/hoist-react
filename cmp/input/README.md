@@ -308,7 +308,7 @@ trigger inputs.
 | `--xh-input-height` | 24px | 30px | 38px |
 | Font size | `--xh-font-size-compact`, 11.7px | Inherited | `--xh-font-size-large` |
 | `--xh-input-padding-x` | 8px | 8px | 10px |
-| `--xh-input-icon-inset` | 4px | 8px | 10px |
+| `--xh-input-icon-inset` | 6px | 8px | 10px |
 | `--xh-icon-gap` | 4px | 6px | 8px |
 | `--xh-input-natural-width` | 140px | 160px | 190px |
 | `--xh-control-label-gap` | 5px | 8px | 10px |

@@ -864,11 +864,13 @@ body {
 
   // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
   // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
-  // input matches a compact button's height, font and icon gap.
+  // input matches a compact button's height, font and icon gap. An edge icon's inset equals the
+  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11.7px icon
+  // in a 24px box.
   --xh-input-compact-height: var(--xh-button-compact-height);
   --xh-input-compact-font-size: var(--xh-font-size-compact);
   --xh-input-compact-padding-x: 8px;
-  --xh-input-compact-icon-inset: 4px;
+  --xh-input-compact-icon-inset: 6px;
   --xh-input-compact-icon-gap: var(--xh-button-compact-icon-gap);
   --xh-input-compact-natural-width: 140px;
   --xh-input-large-height: 38px;
