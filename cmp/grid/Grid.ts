@@ -622,7 +622,7 @@ export class GridLocalModel extends HoistModel {
                 if (!agApi) return;
                 if (!agApi.isModuleRegistered('CellSelectionModule')) {
                     this.logWarn(
-                        'GridConfig.cellSelection requires ag-Grid Enterprise with CellSelectionModule registered. Cell selection is off.'
+                        'GridConfig.cellSelectionModel requires ag-Grid Enterprise with CellSelectionModule registered. Cell selection is off.'
                     );
                     return;
                 }

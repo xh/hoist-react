@@ -45,7 +45,7 @@ export interface GridCell {
 }
 
 /**
- * Cell range selection state for a {@link GridModel}, created when `GridConfig.cellSelection` is
+ * Cell range selection state for a {@link GridModel}, created when `GridConfig.cellSelectionModel` is
  * set. Available as `GridModel.cellSelectionModel`.
  *
  * Users select ranges of cells by clicking, dragging, Shift+clicking and Shift+arrowing, and add

@@ -25,7 +25,7 @@ describe('GridCellSelectionModel', () => {
     });
 
     it('leaves grids without the flag unchanged', async () => {
-        const {gridModel} = await renderGridAsync({cellSelection: false}),
+        const {gridModel} = await renderGridAsync({cellSelectionModel: false}),
             {agApi} = gridModel;
 
         expect(gridModel.cellSelectionModel).toBeNull();
@@ -40,7 +40,7 @@ describe('GridCellSelectionModel', () => {
         const gridModel = new GridModel({
             columns: [{field: 'name'}],
             selModel: 'multiple',
-            cellSelection: true
+            cellSelectionModel: true
         });
         onTestFinished(() => gridModel.destroy());
         expect(gridModel.cellSelectionModel).toBeNull();
@@ -50,7 +50,7 @@ describe('GridCellSelectionModel', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         onTestFinished(() => warn.mockRestore());
 
-        const {gridModel, container} = await renderGridAsync({cellSelection: true}),
+        const {gridModel, container} = await renderGridAsync({cellSelectionModel: true}),
             {agApi, cellSelectionModel} = gridModel;
         await waitFor(() =>
             expect(warn.mock.calls.flat().join(' ')).toContain('CellSelectionModule')
@@ -69,7 +69,7 @@ describe('GridCellSelectionModel', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         onTestFinished(() => warn.mockRestore());
 
-        const {gridModel, unmount} = await renderGridAsync({cellSelection: true}),
+        const {gridModel, unmount} = await renderGridAsync({cellSelectionModel: true}),
             {cellSelectionModel} = gridModel;
         // Stand in for CellSelectionModule, which ag-Grid Community does not have.
         cellSelectionModel.setEnabled(true);

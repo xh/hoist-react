@@ -188,7 +188,7 @@ export interface GridConfig {
      * `multiple` - cell selection is turned off with a warning in that case. Ranges and the
      * focused cell are always outlined, overriding `showCellFocus: false`.
      */
-    cellSelection?: boolean;
+    cellSelectionModel?: boolean;
 
     /**
      * Config for this grid's column chooser, a bare {@link ColChooserMode} to enable the default
@@ -626,7 +626,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
 
     @managed filterModel: GridFilterModel;
 
-    /** Cell range selection state - null unless `GridConfig.cellSelection` is set. */
+    /** Cell range selection state - null unless `GridConfig.cellSelectionModel` is set. */
     @managed cellSelectionModel: GridCellSelectionModel;
     @managed agGridModel: AgGridModel;
     viewRef: RefObject<HTMLDivElement> = createRef();
@@ -727,7 +727,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
             showSummary = false,
             selModel,
             filterModel,
-            cellSelection = false,
+            cellSelectionModel = false,
             colChooserModel = GridModel.defaults.colChooserModel,
             emptyText = GridModel.defaults.emptyText,
             hideEmptyTextBeforeLoad = true,
@@ -868,7 +868,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
         this.selModel = this.parseSelModel(selModel);
         this.filterModel = this.parseFilterModel(filterModel);
         if (this.filterModel) this._defaultState.filter = this.filterModel.filter;
-        this.cellSelectionModel = this.parseCellSelection(cellSelection);
+        this.cellSelectionModel = this.parseCellSelectionModel(cellSelectionModel);
         if (persistWith) initPersist(this, persistWith);
         this.experimental = this.parseExperimental(experimental);
         this.onKeyDown = onKeyDown;
@@ -2301,17 +2301,17 @@ export class GridModel extends HoistModel implements GridLikeModel {
         );
     }
 
-    private parseCellSelection(cellSelection: boolean): GridCellSelectionModel {
-        if (!cellSelection) return null;
+    private parseCellSelectionModel(cellSelectionModel: boolean): GridCellSelectionModel {
+        if (!cellSelectionModel) return null;
         if (XH.isMobileApp) {
             this.logWarn(
-                'GridConfig.cellSelection is not supported on mobile and will be ignored.'
+                'GridConfig.cellSelectionModel is not supported on mobile and will be ignored.'
             );
             return null;
         }
         if (this.selModel.mode === 'multiple') {
             this.logWarn(
-                "GridConfig.cellSelection is not supported with selModel mode 'multiple' and will be ignored."
+                "GridConfig.cellSelectionModel is not supported with selModel mode 'multiple' and will be ignored."
             );
             return null;
         }
