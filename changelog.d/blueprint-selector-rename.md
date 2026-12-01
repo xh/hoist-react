@@ -1,7 +1,7 @@
 ### 💥 Breaking Changes
 
 * Removed Blueprint. Hoist's desktop components now render their own markup, styles and behavior,
-  and `@blueprintjs/core` is no longer a dependency. See Steps 2 and 3 of the upgrade notes.
+  and `@blueprintjs/core` is no longer a dependency. See Steps 2 and 4 of the upgrade notes.
     * Removed `@xh/hoist/kit/blueprint`. Use `dialog` from `@xh/hoist/desktop/cmp/dialog`,
       `popover` from `@xh/hoist/cmp/popover`, `tooltip` from `@xh/hoist/cmp/tooltip`, and
       `MenuItem` configs in place of `menuItem` and `menuDivider`. Replace any direct
@@ -61,7 +61,7 @@
     * Added `PopoverPosition` and `PopoverBoundary` to `@xh/hoist/cmp/popover`. They type the
       `*Position` and `*Boundary` props and take the same string values as before.
     * `ButtonProps` and `ButtonGroupProps` no longer extend Blueprint's props. They drop
-      Blueprint-only props such as `loading`, `alignText`, `large` and `small`.
+      Blueprint-only props such as `alignText`, `fill`, `large` and `small`.
     * `MenuButtonProps.popoverProps` now takes `Partial<PopoverProps>`, on desktop and mobile.
     * `HotkeyConfig` in `@xh/hoist/desktop/hooks` is now Hoist's own type.
 
@@ -70,8 +70,6 @@
 * Pressing a success, primary or warning menu item now tints it in its intent color, as danger
   items already did.
 * Compact tooltips now use a tighter 4px 8px padding.
-* Reduced the default width of desktop `DateInput` from 200px to fit its content. It now sizes to
-  its `timePrecision`, and widens for `enableClear` and `leftIcon`.
 * `--xh-popover-backdrop-bg` now applies on desktop too.
 
 ### 📚 Libraries
