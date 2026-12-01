@@ -4,11 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {PopoverPosition, PopperBoundary} from '@blueprintjs/core';
 import type {BaseFormFieldProps, FormContextType} from '@xh/hoist/cmp/form';
 import {FieldModel, FormContext, FormFieldSetContext} from '@xh/hoist/cmp/form';
 import {resolveRightItems} from '@xh/hoist/cmp/form/impl/RightItems';
 import {box, div, label as labelEl, li, span, ul} from '@xh/hoist/cmp/layout';
+import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {DefaultHoistProps, HoistProps, HSide, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
@@ -17,13 +18,13 @@ import type {ValidationResult} from '@xh/hoist/data';
 import {maxSeverity} from '@xh/hoist/data';
 import {fmtDate, fmtDateTime, fmtJson, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
-import {tooltip} from '@xh/hoist/kit/blueprint';
 import {isLocalDate} from '@xh/hoist/utils/datetime';
 import {errorIf, getTestId, logWarn, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps, getReactElementName, useComposedRefs} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {
     first,
+    isArray,
     isDate,
     isEmpty,
     isFinite,
@@ -76,15 +77,9 @@ export interface FormFieldProps extends BaseFormFieldProps {
      */
     minimal?: boolean;
 
-    /**
-     * Minimal validation tooltip will try to fit within the corresponding boundary.
-     * @see https://blueprintjs.com/docs/#core/components/popover
-     */
-    tooltipBoundary?: PopperBoundary;
-    /**
-     * Position for minimal validation tooltip.
-     * @see https://blueprintjs.com/docs/#core/components/popover
-     */
+    /** Area the minimal validation tooltip stays within. */
+    tooltipBoundary?: PopoverBoundary;
+    /** Position of the minimal validation tooltip, relative to the field. Default 'right'. */
     tooltipPosition?: PopoverPosition;
 }
 
@@ -103,9 +98,9 @@ export interface FormFieldProps extends BaseFormFieldProps {
  * HoistInput and passing all props along to it.   At the very least, all custom inputs
  * must accept 'model' and 'bind' props in order to show and edit data.
  *
- * FormFields can be sized and otherwise customized via standard layout props. They will
- * adjust their child inputs to fill their available space (if appropriate given the input type),
- * so the recommended approach is to specify any sizing on the FormField (as opposed to the input).
+ * FormFields take the standard layout props. Text inputs, selects, pickers and other inputs that
+ * fill their parent fill the field. Size the field with its own layout props, and set `width` on
+ * the input only to make it narrower than the field.
  */
 export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     displayName: 'FormField',
@@ -226,7 +221,6 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       childId,
                       disabled,
                       displayNotValid: severityToDisplay === 'error',
@@ -244,8 +238,9 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     severityToDisplay && `xh-input--${severityToDisplay}`,
                     displayInvalid && 'xh-input--invalid'
                 ),
-                targetTagName:
-                    !blockChildren.includes(childElementName) || childWidth ? 'span' : 'div',
+                // A sizeable input needs a block target to fill the field. Other inputs, and an input
+                // with its own width, keep their size, and the tooltip stays beside them.
+                targetTagName: childIsSizeable && childWidth == null ? 'div' : 'span',
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
@@ -360,7 +355,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
     render({
         model,
         child,
-        childIsSizeable,
         childId,
         disabled,
         displayNotValid,
@@ -380,20 +374,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId: props.testId ?? testId
         };
-
-        // If a sizeable child input doesn't specify its own dimensions,
-        // the input should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if (childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-                overrides.flex = 1;
-            }
-
-            if (isUndefined(props.height)) {
-                overrides.height = null;
-            }
-        }
 
         if (displayNotValid && leftErrorIcon) {
             overrides.leftIcon = Icon.warningCircle();
@@ -415,6 +395,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isLocalDate(value)) return fmtDate(value);
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     if (isObjectLike(value)) return fmtJson(value);
 
     // ... pretty printing json strings as well.
@@ -430,8 +412,6 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     // Otherwise just fall back to string rendering
     return span(value?.toString());
 }
-
-const blockChildren = ['CodeInput', 'JsonInput', 'Select', 'TextInput'];
 
 function getValidChild(children) {
     const count = Children.count(children);
@@ -453,15 +433,8 @@ function getValidChild(children) {
 }
 
 function getValidationTooltipContent(validationResults: ValidationResult[]): ReactElement | string {
-    // If no ValidationResults, something other than null must be returned.
-    // If null is returned, as of Blueprint v5, the Blueprint Tooltip component causes deep re-renders of its target
-    // when content changes from null <-> not null.
-    // In `formField` `minimal:true` mode with `commitonchange:true`, this causes the
-    // TextInput component to lose focus when its validation state changes, which is undesirable.
-    // It is not clear if this is a bug or intended behavior in BP v5, but this workaround prevents the issue.
-    // `Tooltip:content` has been a required prop since at least BP v4, but something about the way it is used in BP v5 changed.
     if (isEmpty(validationResults)) {
-        return 'Is Valid';
+        return null;
     } else if (validationResults.length === 1) {
         return first(validationResults).message;
     } else {

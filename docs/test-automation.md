@@ -66,19 +66,19 @@ pass their `testId` through to a layout container, which handles the attribute i
 
 ### Pattern 2: Direct Attribute on Wrapped Element
 
-Components that delegate to a third-party widget (e.g. Blueprint's `Button`, `Checkbox`,
-`InputGroup`) apply the `data-testid` directly to the wrapped element:
+Components that render a single native element, or delegate to a third-party widget, apply the
+`data-testid` directly to that element:
 
 ```typescript
-// From desktop/cmp/button/Button.ts
-return bpButton({
+// From cmp/button/Button.ts
+return createElement(isMobile ? 'div' : 'button', {
     [TEST_ID]: testId,
     // ...other props
 });
 ```
 
 This pattern is used by `Button`, `ButtonGroup`, `AppBar`, `Badge`, `Checkbox`, `SwitchInput`,
-`NumberInput`, `TextArea`, and other components that render through third-party UI libraries.
+`NumberInput`, `TextArea`, and other components that render a single element.
 
 ### The TEST_ID Constant
 
@@ -211,11 +211,10 @@ When `TextInput` has `enableClear` and a `testId`, the clear button receives
 
 ### RadioInput (Options)
 
-`RadioInput` generates testIds for each radio option: `${testId}-${optionLabel}`, where
-`optionLabel` is derived from the option's `label` property (not `value`). Note that labels
-with spaces or special characters are included as-is — for example, an option with
-`label: 'High Risk'` would generate `data-testid="my-radio-High Risk"`. This can be surprising
-for test authors expecting normalized or slugified identifiers.
+`RadioInput` puts a testId on the native input of each option: `${testId}-${value}`, using the
+option's stringified `value`, not its label. An option with `value: 'highRisk'` gets
+`data-testid="my-radio-highRisk"`. The value is used as-is, so a value with spaces or special
+characters keeps them.
 
 ### RadioCardInput (Cards)
 
@@ -235,8 +234,8 @@ gets `${testId}-${recordId}`. In a grid context menu, the item gets the `testId`
 ### Menu and MenuButton
 
 Each `MenuItem` with a `testId` renders it on its element, as given. This applies to the desktop
-`Menu`, `MenuButton`, and context menus, and to the mobile `MenuButton`. A `MenuButton` on either
-platform puts its own `testId` on the button and generates `${testId}-menu` for the open menu.
+`Menu` and context menus, and to `MenuButton` on both platforms. A `MenuButton` puts its own
+`testId` on the button and generates `${testId}-menu` for the open menu.
 
 ```typescript
 menuButton({
@@ -332,7 +331,7 @@ behavior under test, making test suites both faster to execute and easier to mai
 ```typescript
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {grid} from '@xh/hoist/cmp/grid';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 panel({
     testId: 'positions-panel',
@@ -352,7 +351,8 @@ panel({
 
 ```typescript
 import {form, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, select, textArea} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textArea} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 
 form({
     model: formModel,
@@ -535,10 +535,10 @@ register their models (or have no models at all).
 | [`cmp/layout/Box.ts`](../cmp/layout/Box.ts) | Shows how `testId` is applied to layout containers |
 | [`cmp/form/Form.ts`](../cmp/form/Form.ts) | `Form` component storing `testId` in context for child `FormField` components |
 | [`desktop/cmp/form/FormField.ts`](../desktop/cmp/form/FormField.ts) | Desktop `FormField` with automatic testId generation from field names |
-| [`desktop/cmp/button/Button.ts`](../desktop/cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a third-party widget |
-| [`desktop/cmp/input/TextInput.ts`](../desktop/cmp/input/TextInput.ts) | Input with sub-testId on clear button |
+| [`cmp/button/Button.ts`](../cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a native element |
+| [`cmp/input/TextInput.ts`](../cmp/input/TextInput.ts) | Input with sub-testId on clear button |
 | [`desktop/cmp/input/Select.ts`](../desktop/cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
-| [`desktop/cmp/input/RadioInput.ts`](../desktop/cmp/input/RadioInput.ts) | Input with sub-testIds derived from option labels |
+| [`cmp/input/RadioInput.ts`](../cmp/input/RadioInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/input/RadioCardInput.ts`](../desktop/cmp/input/RadioCardInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/tab/impl/TabContainer.ts`](../desktop/cmp/tab/impl/TabContainer.ts) | TabContainer with sub-testIds for tabs and switcher |
 | [`desktop/cmp/rest/RestGrid.ts`](../desktop/cmp/rest/RestGrid.ts) | RestGrid with sub-testIds for inner grid and form |

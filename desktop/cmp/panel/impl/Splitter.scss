@@ -1,19 +1,27 @@
-// Round chevron badge centered on a splitter line - the hover collapse button and the
-// drag-to-collapse badge.
+// Pill-shaped chevron badge centered on a splitter line - the hover collapse button and the
+// drag-to-collapse badge. Its long axis runs along the line.
 %xh-panel-splitter-badge {
   position: absolute;
-  top: calc(50% - 11px);
-  left: calc(50% - 11px);
+  top: calc(50% - var(--xh-panel-splitter-button-length) / 2);
+  left: calc(50% - var(--xh-panel-splitter-button-thickness) / 2);
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: var(--xh-panel-splitter-button-thickness);
+  height: var(--xh-panel-splitter-button-length);
   margin: 0;
   padding: 0;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
-  font-size: 12px;
+  border-radius: 999px;
+  // Shadow: dark alpha reads on any surface.
+  box-shadow: 0 1px 3px rgb(17 20 24 / 0.25);
+  font-size: 11px;
   line-height: 1;
+
+  :is(.xh-panel-splitter--ns, .xh-panel-splitter-ghost--ns) > & {
+    top: calc(50% - var(--xh-panel-splitter-button-thickness) / 2);
+    left: calc(50% - var(--xh-panel-splitter-button-length) / 2);
+    width: var(--xh-panel-splitter-button-length);
+    height: var(--xh-panel-splitter-button-thickness);
+  }
 
   svg {
     display: block;
@@ -167,7 +175,7 @@
     &:hover {
       background-color: var(--xh-panel-splitter-accent-color);
       border-color: var(--xh-panel-splitter-accent-color);
-      color: white;
+      color: var(--xh-white);
     }
   }
 
@@ -200,7 +208,7 @@
   pointer-events: none;
   border: 1px solid var(--xh-panel-splitter-snap-color);
   background-color: var(--xh-panel-splitter-snap-color);
-  color: white;
+  color: var(--xh-white);
   animation: xh-panel-splitter-snap-badge-in 120ms ease-out;
 }
 

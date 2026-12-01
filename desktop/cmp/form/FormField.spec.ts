@@ -6,27 +6,96 @@
  */
 import type {FieldModel} from '@xh/hoist/cmp/form';
 import {form, FormModel} from '@xh/hoist/cmp/form';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {htmlButton, span} from '@xh/hoist/cmp/layout';
+import {required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
-import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
+import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
 import type {ReactElement} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
+ * FormField lays out its input and leaves the input's own props alone. An input fills the field
+ * from CSS, and a width on the input sizes it within the field.
+ */
+describe('FormField (desktop)', () => {
+    beforeAll(() => initTestAppAsync());
+
+    function renderField(child: ReactElement, props: Partial<FormFieldProps> = {}) {
+        const model = new FormModel({fields: [{name: 'value', initialValue: 'Red'}]});
+        onTestFinished(() => model.destroy());
+        return render(
+            form({model, children: formField({field: 'value', ...props, children: child})})
+        );
+    }
+
+    it('leaves a sizeable input without an inline width or flex', () => {
+        const {container} = renderField(textInput());
+        const root = container.querySelector<HTMLElement>('.xh-text-input');
+        expect(root.style.width).toBe('');
+        expect(root.style.flex).toBe('');
+    });
+
+    it('keeps a width set on the input', () => {
+        const {container} = renderField(textInput({width: 120}));
+        expect(container.querySelector<HTMLElement>('.xh-text-input').style.width).toBe('120px');
+    });
+
+    it.each<[string, string, string, () => ReactElement]>([
+        ['a filling input', 'DIV', '.xh-picker', () => picker({options: ['Red']})],
+        [
+            'an input with its own width',
+            'SPAN',
+            '.xh-picker',
+            () => picker({options: ['Red'], width: 120})
+        ],
+        ['a control', 'SPAN', '.xh-switch-input', () => switchInput()]
+    ])('wraps %s in a %s tooltip target when minimal', (_, tagName, selector, input) => {
+        const {container} = renderField(input(), {minimal: true});
+        expect(container.querySelector(selector).parentElement.tagName).toBe(tagName);
+    });
+
+    it('shows a read-only list of plain values as a comma-separated list, and objects as JSON', () => {
+        expect(defaultReadonlyRenderer(['Red', 'Green'])).toBe('Red, Green');
+        expect(defaultReadonlyRenderer([{id: 1}])).toBe(JSON.stringify([{id: 1}], null, 2));
+    });
+
+    it.each<[string, string, () => ReactElement]>([
+        ['TextInput', '.xh-text-input', () => textInput()],
+        ['DateInput', '.xh-date-input', () => dateInput()],
+        ['Picker', '.xh-picker', () => picker({options: ['Red']})]
+    ])(
+        'puts the validation classes on the %s root, which draws the state',
+        async (_, rootSelector, input) => {
+            const model = new FormModel({fields: [{name: 'value', rules: [required]}]});
+            onTestFinished(() => model.destroy());
+            const {container} = render(
+                form({model, children: formField({field: 'value', children: input()})})
+            );
+            await act(() => model.validateAsync({display: true}));
+
+            const root = container.querySelector(rootSelector);
+            expect(root.classList).toContain('xh-input');
+            expect(root.classList).toContain('xh-input--invalid');
+        }
+    );
+});
+
+/**
  * Apps put per-field buttons beside an input with `rightItems`, and swap or wrap the input with
  * `inputRenderer` - often for every field at once, through a form's `fieldDefaults`.
  */
-describe('FormField', () => {
+describe('FormField rightItems and inputRenderer (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
     const reset = htmlButton({className: 'reset', children: 'Reset'});
 
     describe('rightItems', () => {
         it('follows the input in its row when inline', () => {
-            const el = renderField({inline: true, rightItems: [reset]}),
+            const el = renderItemsField({inline: true, rightItems: [reset]}),
                 row = el.querySelector('.xh-form-field__inner > .xh-form-field__input-row');
 
             expect(row.children[0].matches('input, .xh-input')).toBe(true);
@@ -34,7 +103,7 @@ describe('FormField', () => {
         });
 
         it('sits after the input, for the label row, when stacked', () => {
-            const el = renderField({rightItems: [reset]});
+            const el = renderItemsField({rightItems: [reset]});
 
             expect(el.classList).toContain('xh-form-field--right-items');
             expect(el.querySelector('.xh-form-field__input-row')).toBeNull();
@@ -48,7 +117,7 @@ describe('FormField', () => {
                     span({className: 'a', children: f.name}),
                     span({className: 'b', children: f.name})
                 ]),
-                el = renderField({inline: true, rightItems});
+                el = renderItemsField({inline: true, rightItems});
 
             expect(rightItems).toHaveBeenCalledWith(expect.objectContaining({name: 'title'}));
             expect(el.querySelectorAll('.xh-form-field__right-items span')).toHaveLength(2);
@@ -57,7 +126,7 @@ describe('FormField', () => {
         });
 
         it('render only while the field is not readonly', () => {
-            const {el, formModel} = renderForm({rightItems: [reset]});
+            const {el, formModel} = renderItemsForm({rightItems: [reset]});
             expect(el.querySelector('.reset')).not.toBeNull();
 
             act(() => (formModel.readonly = true));
@@ -66,7 +135,7 @@ describe('FormField', () => {
         });
 
         it('come from fieldDefaults, and a field turns them off with null', () => {
-            const {container} = renderForms(
+            const {container} = renderItemsForms(
                 {rightItems: [reset]},
                 formField({field: 'title', children: textInput()}),
                 formField({field: 'size', rightItems: null, children: textInput()})
@@ -78,7 +147,7 @@ describe('FormField', () => {
 
     describe('rightItemsWidth', () => {
         it('reserves its width on an inline field, with or without items', () => {
-            const without = renderField({inline: true, rightItemsWidth: 48}),
+            const without = renderItemsField({inline: true, rightItemsWidth: 48}),
                 items = without.querySelector<HTMLElement>(
                     '.xh-form-field__input-row > .xh-form-field__right-items'
                 );
@@ -88,7 +157,7 @@ describe('FormField', () => {
         });
 
         it('keeps the width reserved while readonly', () => {
-            const {el, formModel} = renderForm({
+            const {el, formModel} = renderItemsForm({
                 inline: true,
                 rightItems: [reset],
                 rightItemsWidth: 48
@@ -101,7 +170,7 @@ describe('FormField', () => {
         });
 
         it('is ignored when stacked', () => {
-            const el = renderField({rightItemsWidth: 48});
+            const el = renderItemsField({rightItemsWidth: 48});
 
             expect(el.querySelector('.xh-form-field__right-items')).toBeNull();
             expect(el.querySelector('.xh-form-field__input-row')).toBeNull();
@@ -111,7 +180,7 @@ describe('FormField', () => {
     describe('inputRenderer', () => {
         it('gets the bound input, with the id the label points at', () => {
             let received: ReactElement;
-            const el = renderField({
+            const el = renderItemsField({
                 inputRenderer: (input: ReactElement, f: FieldModel) => {
                     received = input;
                     return span({className: 'wrapped', children: [f.name, input]});
@@ -124,7 +193,9 @@ describe('FormField', () => {
         });
 
         it('replaces the input with what it returns', () => {
-            const el = renderField({inputRenderer: () => span({className: 'chip', children: 'x'})});
+            const el = renderItemsField({
+                inputRenderer: () => span({className: 'chip', children: 'x'})
+            });
 
             expect(el.querySelector('input')).toBeNull();
             expect(el.querySelector('.xh-form-field__inner > .chip')).not.toBeNull();
@@ -132,7 +203,7 @@ describe('FormField', () => {
 
         it('is not called while the field is readonly', () => {
             const inputRenderer = vi.fn(input => input),
-                {formModel} = renderForm({inputRenderer});
+                {formModel} = renderItemsForm({inputRenderer});
 
             inputRenderer.mockClear();
             act(() => (formModel.readonly = true));
@@ -141,19 +212,19 @@ describe('FormField', () => {
     });
 });
 
-function renderField(props: Partial<FormFieldProps>): HTMLElement {
-    return renderForm(props).el;
+function renderItemsField(props: Partial<FormFieldProps>): HTMLElement {
+    return renderItemsForm(props).el;
 }
 
-function renderForm(props: Partial<FormFieldProps>) {
-    const {container, formModel} = renderForms(
+function renderItemsForm(props: Partial<FormFieldProps>) {
+    const {container, formModel} = renderItemsForms(
         {},
         formField({field: 'title', ...props, children: textInput()})
     );
     return {el: container.querySelector<HTMLElement>('.xh-form-field'), formModel};
 }
 
-function renderForms(fieldDefaults: Partial<FormFieldProps>, ...children: ReactElement[]) {
+function renderItemsForms(fieldDefaults: Partial<FormFieldProps>, ...children: ReactElement[]) {
     const formModel = new FormModel({fields: [{name: 'title'}, {name: 'size'}]});
     onTestFinished(() => formModel.destroy());
     const {container} = render(form({model: formModel, fieldDefaults, children}));

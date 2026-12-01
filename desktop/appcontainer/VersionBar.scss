@@ -8,7 +8,7 @@
 .xh-version-bar {
   align-items: center;
   background-color: var(--xh-gray-dark);
-  color: white;
+  color: var(--xh-white);
   flex: none;
   justify-content: center;
   padding: var(--xh-spacing-half);
@@ -35,6 +35,7 @@
   }
 
   &--test {
+    // Fixed teal, outside the named palette, so the test environment reads the same in every app.
     background-color: hsl(180, 100%, 25%);
   }
 
