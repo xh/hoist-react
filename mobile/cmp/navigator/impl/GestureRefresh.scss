@@ -24,14 +24,15 @@ $half-size: 18px;
   background-color: var(--xh-appbar-bg);
   border: 1px solid var(--xh-appbar-border-color);
   border-radius: $half-size;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  // Shadow: dark alpha reads on any surface.
+  box-shadow: 0 2px 5px rgb(17 20 24 / 0.2);
   z-index: 21;
   transition:
     color 200ms ease,
     background-color 200ms ease;
 
   &--complete {
-    color: white;
+    color: var(--xh-white);
     background-color: var(--xh-accent-color);
   }
 

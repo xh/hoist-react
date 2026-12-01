@@ -72,3 +72,35 @@ export function filterMenuHeadings(isHeading: (it: any) => boolean) {
         return true;
     };
 }
+
+/** Elements within a menu item's `rightElement` that handle their own clicks. */
+const RIGHT_ELEMENT_CONTROLS = 'button, a[href], input, select, textarea, label, [role=button]';
+
+/**
+ * Keep a click or touch on a control within a menu item's `rightElement` from reaching the item,
+ * which would run its `actionFn` and close the menu. Set on the element's wrapper.
+ * @internal
+ */
+export function stopRightElementControlEvent(e: {
+    target: EventTarget;
+    currentTarget: EventTarget;
+    stopPropagation: () => void;
+}) {
+    const control = (e.target as Element).closest?.(RIGHT_ELEMENT_CONTROLS);
+    if (control && (e.currentTarget as Element).contains(control)) e.stopPropagation();
+}
+
+/**
+ * A right-click on a menu or its button should not reach a context menu on the component beneath.
+ * A popover renders in a portal, but React events still bubble up the tree. The browser's own menu
+ * shows only for a link, so a user can open it in a new tab or window.
+ * @internal
+ */
+export function swallowContextMenu(e: {
+    target: EventTarget;
+    preventDefault: () => void;
+    stopPropagation: () => void;
+}) {
+    e.stopPropagation();
+    if (!(e.target as Element).closest?.('a[href]')) e.preventDefault();
+}
