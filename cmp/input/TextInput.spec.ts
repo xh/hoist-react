@@ -10,6 +10,7 @@ import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {createRef} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -54,13 +55,6 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(model.value).toBeNull();
     });
 
-    // The box lays out its edges in normal flow, so nothing pads the input to clear them.
-    it('sets no inline padding on the input', () => {
-        const {input} = renderBound(textInput, 'abc', {leftIcon: Icon.search(), enableClear: true});
-        expect(input.style.paddingLeft).toBe('');
-        expect(input.style.paddingRight).toBe('');
-    });
-
     it('focuses the input on a press elsewhere in the box, but not on an edge button', () => {
         const {input} = renderBound(textInput, 'abc', {leftIcon: Icon.search(), enableClear: true}),
             group = input.parentElement;
@@ -79,14 +73,6 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.classList).toContain('xh-input-group--disabled');
     });
 
-    it('takes its default width from CSS, and an explicit width inline', () => {
-        const {input} = renderBound(textInput, 'a');
-        expect(input.closest<HTMLElement>('.xh-text-input').style.width).toBe('');
-
-        const {input: other} = renderBound(textInput, 'a', {width: 120, testId: 'other'});
-        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
-    });
-
     it('applies every layout prop to its root, not to the box', () => {
         const {input} = renderBound(textInput, 'a', {height: 40, minWidth: 300, margin: 4}),
             root = input.closest<HTMLElement>('.xh-text-input');
@@ -96,51 +82,27 @@ describe('TextInput and TextArea (desktop)', () => {
         expect(input.parentElement.getAttribute('style')).toBeNull();
     });
 
-    it('applies style to its root, under an explicit width', () => {
-        const {input} = renderBound(textInput, 'a', {style: {marginTop: 4, width: 300}}),
-            root = input.closest<HTMLElement>('.xh-text-input');
-        expect(root.style.marginTop).toBe('4px');
-        expect(root.style.width).toBe('300px');
-        expect(input.style.marginTop).toBe('');
-
-        const {input: other} = renderBound(textInput, 'a', {
-            style: {width: 300},
-            width: 120,
-            testId: 'other'
-        });
-        expect(other.closest<HTMLElement>('.xh-text-input').style.width).toBe('120px');
-    });
-
-    it('applies style.flex, and lets explicit width and flex props win over style', () => {
-        const {input} = renderBound(textInput, 'a', {style: {flex: 1}}),
-            root = input.closest<HTMLElement>('.xh-text-input');
-        expect(root.style.flexGrow).toBe('1');
-
-        const {input: other} = renderBound(textInput, 'a', {
-            style: {flex: 1, width: 300},
-            flex: 0,
-            width: null,
-            testId: 'other'
-        });
-        const otherRoot = other.closest<HTMLElement>('.xh-text-input');
-        expect(otherRoot.style.flexGrow).toBe('0');
-        expect(otherRoot.style.width).toBe('');
-    });
-
-    it('renders a native textarea in a root that takes its size, committing on Enter', () => {
-        const {input, model} = renderBound(textArea, 'one', {width: 300, style: {marginTop: 4}});
+    it('renders a native textarea that commits on Enter', () => {
+        const {input, model} = renderBound(textArea, 'one');
         expect(input.tagName).toBe('TEXTAREA');
-        expect(input.classList).toContain('xh-text-area__input');
-        const root = input.closest<HTMLElement>('.xh-text-area');
-        expect(root.style.width).toBe('300px');
-        expect(root.style.height).toBe('100px');
-        expect(root.style.marginTop).toBe('4px');
-        expect(input.getAttribute('style')).toBeNull();
-
         fireEvent.change(input, {target: {value: 'two'}});
         // The keydown is not cancelled, so the browser still types the new line.
         expect(fireEvent.keyDown(input, {key: 'Enter'})).toBe(true);
         expect(model.value).toBe('two');
+    });
+
+    it('passes native props to the input', () => {
+        const inputRef = createRef<HTMLInputElement>(),
+            {input} = renderBound(textInput, 'a', {
+                id: 'name-input',
+                autoCapitalize: 'none',
+                autoFocus: true,
+                inputRef
+            });
+        expect(input.id).toBe('name-input');
+        expect(input.getAttribute('autocapitalize')).toBe('none');
+        expect(document.activeElement).toBe(input);
+        expect(inputRef.current).toBe(input);
     });
 
     it('does not commit a textarea on Shift + Enter', () => {

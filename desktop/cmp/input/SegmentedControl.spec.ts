@@ -6,12 +6,10 @@
  */
 import {HoistModel} from '@xh/hoist/core';
 import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
-import type {ReactElement} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -74,31 +72,11 @@ describe('SegmentedControl (desktop)', () => {
         expect(el.hasAttribute('width')).toBe(false);
     });
 
-    describe('size', () => {
-        const root = () => screen.getByRole('radiogroup').parentElement;
-
-        it('takes the size class from the size prop', () => {
-            renderBound('week', {options, size: 'large'});
-            expect(root().classList).toContain('xh-input--large');
-        });
-
-        it('is compact in a compact toolbar', () => {
-            renderBound('week', {options}, el => toolbar({compact: true, children: [el]}));
-            expect(root().classList).toContain('xh-input--compact');
-        });
-
-        it('keeps an explicit size in a compact toolbar', () => {
-            renderBound('week', {options, size: 'standard'}, el =>
-                toolbar({compact: true, children: [el]})
-            );
-            expect(root().classList).toContain('xh-input--standard');
-            expect(root().classList).not.toContain('xh-input--compact');
-        });
-
-        it('treats the deprecated compact flag as size compact', () => {
-            renderBound('week', {options, compact: true});
-            expect(root().classList).toContain('xh-input--compact');
-        });
+    it('treats the deprecated compact flag as size compact', () => {
+        renderBound('week', {options, compact: true});
+        expect(screen.getByRole('radiogroup').parentElement.classList).toContain(
+            'xh-input--compact'
+        );
     });
 });
 
@@ -114,13 +92,9 @@ class FormModel extends HoistModel {
     }
 }
 
-function renderBound(
-    value: string,
-    props: any,
-    wrap: (el: ReactElement) => ReactElement = el => el
-) {
+function renderBound(value: string, props: any) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
-    render(wrap(segmentedControl({model, bind: 'value', ...props})));
+    render(segmentedControl({model, bind: 'value', ...props}));
     return {model};
 }

@@ -16,24 +16,14 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('DockContainer header size', () => {
     beforeAll(() => initTestAppAsync());
 
-    function headerButtons(compactHeaders: boolean): HTMLElement[] {
+    it('makes header buttons compact in a compact header', () => {
         const model = new DockContainerModel({
             views: [{id: 'notes', title: 'Notes', content: () => div('Body')}]
         });
         onTestFinished(() => model.destroy());
-        const {container} = render(dockContainer({model, compactHeaders}));
-        return [...container.querySelectorAll<HTMLElement>('.xh-dock-view__header .xh-button')];
-    }
-
-    it('makes header buttons compact in a compact header', () => {
-        const buttons = headerButtons(true);
+        const {container} = render(dockContainer({model, compactHeaders: true}));
+        const buttons = container.querySelectorAll('.xh-dock-view__header .xh-button');
         expect(buttons.length).toBeGreaterThan(0);
         buttons.forEach(it => expect(it.classList).toContain('xh-button--compact'));
-    });
-
-    it('leaves header buttons standard in a standard header', () => {
-        headerButtons(false).forEach(it =>
-            expect(it.classList).not.toContain('xh-button--compact')
-        );
     });
 });

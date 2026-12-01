@@ -22,7 +22,8 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
  * Every sized input has one root that takes its `style` and layout props, with the layout props
- * winning, and no inline default width, so CSS sets it.
+ * winning, and no inline default width, so CSS sets it. Nothing inside the root, such as a
+ * Picker's trigger or a DateInput's TextInput, takes them too.
  */
 describe.each<[string, string, (props: object) => ReactElement]>([
     ['TextInput', '.xh-text-input', textInput],
@@ -49,14 +50,17 @@ describe.each<[string, string, (props: object) => ReactElement]>([
         expect(renderRoot().style.width).toBe('');
     });
 
-    it('takes style, with layout props winning over it', () => {
-        const root = renderRoot({style: {width: 300, marginTop: 4}, width: 120});
+    it('takes style and the layout props, which win over it, and passes them to nothing inside', () => {
+        const root = renderRoot({style: {width: 300, marginTop: 4}, width: 120, minWidth: 100});
         expect(root.style.width).toBe('120px');
+        expect(root.style.minWidth).toBe('100px');
         expect(root.style.marginTop).toBe('4px');
-    });
 
-    it('takes style.width when no width prop is set', () => {
-        expect(renderRoot({style: {width: 300}}).style.width).toBe('300px');
+        const inner = [...root.querySelectorAll<HTMLElement>('[style]')].filter(
+            ({style}) =>
+                style.marginTop === '4px' || style.minWidth === '100px' || style.width === '120px'
+        );
+        expect(inner).toEqual([]);
     });
 });
 

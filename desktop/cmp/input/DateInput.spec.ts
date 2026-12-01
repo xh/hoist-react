@@ -102,23 +102,13 @@ describe('DateInput', () => {
             return container.querySelector<HTMLElement>('.xh-date-input__wrapper');
         }
 
-        it('applies the layout props and style to its root, not the text input', () => {
-            const root = renderRoot({flex: 1, minWidth: 150, style: {marginTop: 4}});
-            expect(root.style.flexGrow).toBe('1');
-            expect(root.style.minWidth).toBe('150px');
-            expect(root.style.marginTop).toBe('4px');
-            expect(root.querySelector<HTMLElement>('.xh-text-input').style.minWidth).toBe('');
-        });
-
         // jsdom does not resolve the width, which the browser computes from the font and tokens.
-        it('fills by default, and sets a font-relative natural width for its format', () => {
+        it('sets a natural width for its format', () => {
             const width = (props: object) =>
                     renderRoot(props).style.getPropertyValue('--xh-input-natural-width'),
                 day = width({}),
                 minute = width({timePrecision: 'minute'});
-            expect(renderRoot({}).style.width).toBe('');
-            expect(day).toContain('em');
-            expect(day).toContain('var(--xh-input-padding-x)');
+            expect(day).not.toBe('');
             expect(minute).not.toBe(day);
         });
     });

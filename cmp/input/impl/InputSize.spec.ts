@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {button} from '@xh/hoist/cmp/button';
 import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
@@ -16,7 +17,14 @@ import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
+import {
+    dateInput,
+    iconPicker,
+    intentInput,
+    picker,
+    segmentedControl,
+    select
+} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {bindable} from '@xh/hoist/mobx';
@@ -58,29 +66,26 @@ describe('Input size', () => {
     const compactBar = (...children: ReactNode[]) => toolbar({compact: true, children});
 
     describe('from the size prop', () => {
-        it.each([
-            ['compact', 'xh-input--compact'],
-            ['large', 'xh-input--large']
-        ])('puts the %s class on the root', (size, cls) => {
-            expect(renderRoot(input({size})).classList).toContain(cls);
+        it.each<[ComponentSize, string, string, (props: object) => ReactElement]>([
+            ['compact', 'TextInput', '.xh-text-input', textInput],
+            ['large', 'TextInput', '.xh-text-input', textInput],
+            ['compact', 'Select', '.xh-select', select],
+            ['large', 'Checkbox', '.xh-check-box', checkbox],
+            [
+                'large',
+                'SegmentedControl',
+                '.xh-segmented-control',
+                p => segmentedControl({options: ['a'], ...p})
+            ],
+            ['large', 'IntentInput', '.xh-intent-input', intentInput]
+        ])('puts the %s class on a %s root', (size, _, selector, factory) => {
+            const root = renderRoot(factory({model: model(), bind: 'value', size}), selector);
+            expect(root.classList).toContain(`xh-input--${size}`);
         });
 
         it('adds no size class for a standard input', () => {
             const cls = [...renderRoot(input({size: 'standard'})).classList];
             expect(cls.filter(it => it.startsWith('xh-input--'))).toEqual([]);
-        });
-
-        it('sizes Select and Checkbox roots too', () => {
-            const sel = renderRoot(
-                    select({model: model(), bind: 'value', size: 'compact'}),
-                    '.xh-select'
-                ),
-                cb = renderRoot(
-                    checkbox({model: model(), bind: 'value', size: 'large'}),
-                    '.xh-check-box'
-                );
-            expect(sel.classList).toContain('xh-input--compact');
-            expect(cb.classList).toContain('xh-input--large');
         });
     });
 
@@ -141,7 +146,13 @@ describe('Input size', () => {
                         )
                     })
             ],
-            ['GridFindField', '.xh-grid-find-field', () => gridFindField(gridFinderProps())]
+            ['GridFindField', '.xh-grid-find-field', () => gridFindField(gridFinderProps())],
+            [
+                'SegmentedControl',
+                '.xh-segmented-control',
+                () => segmentedControl({model: model(), bind: 'value', options: ['a']})
+            ],
+            ['IntentInput', '.xh-intent-input', () => intentInput({model: model(), bind: 'value'})]
         ])('makes a %s in a compact toolbar compact', (_, selector, el) => {
             expect(renderRoot(compactBar(el()), selector).classList).toContain('xh-input--compact');
         });
@@ -167,31 +178,29 @@ describe('Input size', () => {
     });
 
     describe('popover and dialog content', () => {
-        it('keeps an input in a popover opened from a compact toolbar standard', async () => {
+        it('keeps an input and a button in a popover opened from a compact toolbar standard', async () => {
             render(
                 compactBar(
                     popover({
                         isOpen: true,
-                        content: input(),
+                        content: div(input(), button({text: 'Inside', testId: 'inside'})),
                         children: div('Open')
                     })
                 )
             );
             const root = (await screen.findByTestId('input')).closest('.xh-text-input');
             expect(root.className).not.toMatch(/xh-input--/);
+            expect(screen.getByTestId('inside').className).not.toMatch(
+                /xh-button--(compact|large)/
+            );
         });
 
-        it('keeps the close button of a dialog declared in a compact toolbar standard', async () => {
-            render(compactBar(dialog({isOpen: true, title: 'Save', children: input()})));
-            await screen.findByTestId('input');
-            const close = document.querySelector('.xh-dialog__close-button');
-            expect(close.classList).not.toContain('xh-button--compact');
-        });
-
-        it('keeps an input in a dialog declared in a compact toolbar standard', async () => {
+        it('keeps an input and the close button in a dialog declared in a compact toolbar standard', async () => {
             render(compactBar(dialog({isOpen: true, title: 'Save', children: input()})));
             const root = (await screen.findByTestId('input')).closest('.xh-text-input');
             expect(root.className).not.toMatch(/xh-input--/);
+            const close = document.querySelector('.xh-dialog__close-button');
+            expect(close.classList).not.toContain('xh-button--compact');
         });
     });
 

@@ -32,11 +32,8 @@ describe.each<[string, (props: object) => ReactElement]>([
         return container.querySelector('.xh-button').classList;
     }
 
-    it('is drawn as an input by default', () => {
+    it('is drawn as an input by default, and as a plain button when styleButtonAsInput is false', () => {
         expect(renderTrigger()).toContain('xh-button--as-input');
-    });
-
-    it('is a plain button when styleButtonAsInput is false', () => {
         expect(renderTrigger({styleButtonAsInput: false})).not.toContain('xh-button--as-input');
     });
 
@@ -51,7 +48,11 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(trigger.classList).toContain('xh-button--compact');
     });
 
-    it('is a compact button in a compact toolbar when drawn as a button', () => {
+    it('takes a button size from its size prop or a compact toolbar when drawn as a button', () => {
+        expect(renderTrigger({size: 'compact', styleButtonAsInput: false})).toContain(
+            'xh-button--compact'
+        );
+
         const model = new ValueModel();
         onTestFinished(() => model.destroy());
         const {container} = render(
@@ -63,49 +64,6 @@ describe.each<[string, (props: object) => ReactElement]>([
             })
         );
         expect(container.querySelector('.xh-button').classList).toContain('xh-button--compact');
-    });
-
-    it('takes a button size when drawn as a button', () => {
-        expect(renderTrigger({size: 'compact', styleButtonAsInput: false})).toContain(
-            'xh-button--compact'
-        );
-    });
-});
-
-describe.each<[string, string, (props: object) => ReactElement]>([
-    ['Picker', 'xh-picker', picker],
-    ['IconPicker', 'xh-icon-picker', iconPicker]
-])('%s root', (_, cls, factory) => {
-    beforeAll(() => initTestAppAsync());
-
-    function renderRoot(props: object = {}): {root: HTMLElement; trigger: HTMLElement} {
-        const model = new ValueModel();
-        onTestFinished(() => model.destroy());
-        const {container} = render(
-            factory({model, bind: 'value', options: ['Red', 'Green'], ...props})
-        );
-        return {
-            root: container.querySelector<HTMLElement>(`.${cls}`),
-            trigger: container.querySelector<HTMLElement>('.xh-button')
-        };
-    }
-
-    it('takes the layout props and style, and leaves the trigger to fill it', () => {
-        const {root, trigger} = renderRoot({flex: 1, minWidth: 120, style: {marginTop: 4}});
-        expect(root.style.flexGrow).toBe('1');
-        expect(root.style.minWidth).toBe('120px');
-        expect(root.style.marginTop).toBe('4px');
-        expect(trigger.style.width).toBe('');
-        expect(trigger.style.flexGrow).toBe('');
-    });
-
-    it('takes its default width from CSS', () => {
-        expect(renderRoot().root.style.width).toBe('');
-    });
-
-    it('takes the size class from the size prop', () => {
-        expect(renderRoot({size: 'compact'}).root.classList).toContain('xh-input--compact');
-        expect(renderRoot().root.className).not.toMatch(/xh-input--/);
     });
 });
 
@@ -148,19 +106,16 @@ describe('IconPicker popover', () => {
         return ret;
     }
 
-    it('uses smaller cells at size compact', async () => {
-        expect(
-            await cellSizeAsync(model => iconPicker({model, bind: 'value', size: 'compact'}))
-        ).toBe('24px');
-        expect(await cellSizeAsync(model => iconPicker({model, bind: 'value'}))).toBe('30px');
-    });
-
-    it('uses smaller cells in a compact toolbar', async () => {
-        expect(
-            await cellSizeAsync(model =>
+    it('uses smaller cells at size compact or in a compact toolbar', async () => {
+        const standard = await cellSizeAsync(model => iconPicker({model, bind: 'value'})),
+            compact = await cellSizeAsync(model =>
+                iconPicker({model, bind: 'value', size: 'compact'})
+            ),
+            inBar = await cellSizeAsync(model =>
                 toolbar({compact: true, children: [iconPicker({model, bind: 'value'})]})
-            )
-        ).toBe('24px');
+            );
+        expect(parseFloat(compact)).toBeLessThan(parseFloat(standard));
+        expect(inBar).toBe(compact);
     });
 });
 

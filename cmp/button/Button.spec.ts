@@ -265,18 +265,4 @@ describe('Button size from its row', () => {
         expect(sizeClasses('a')).toEqual(['xh-button--compact']);
         expect(sizeClasses('b')).toEqual(['xh-button--large']);
     });
-
-    it('keeps its own size in popover content opened from a compact row', async () => {
-        render(
-            inCompactRow(
-                popover({
-                    isOpen: true,
-                    content: button({text: 'Inside', testId: 'inside'}),
-                    children: button({text: 'Open'})
-                })
-            )
-        );
-        await screen.findByTestId('inside');
-        expect(sizeClasses('inside')).toEqual([]);
-    });
 });

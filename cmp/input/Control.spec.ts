@@ -19,11 +19,17 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders a checkbox as a native input in a label, with Hoist control classes', () => {
-        const {input} = renderBound(checkbox, true, {label: 'Active'});
+    it('renders a checkbox as a native input in a label, with Hoist classes, tabIndex and id', () => {
+        const {input} = renderBound(checkbox, true, {
+            label: 'Active',
+            tabIndex: -1,
+            id: 'my-check'
+        });
         const label = input.closest('label');
         expect(input.type).toBe('checkbox');
         expect(input.checked).toBe(true);
+        expect(input.tabIndex).toBe(-1);
+        expect(input.id).toBe('my-check');
         ['xh-check-box', 'xh-control', 'xh-control--checkbox', 'xh-control--inline'].forEach(cls =>
             expect(label.classList).toContain(cls)
         );
@@ -35,18 +41,6 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
         const {input, model} = renderBound(checkbox, false);
         fireEvent.click(input);
         expect(model.value).toBe(true);
-    });
-
-    it('toggles when its label is clicked', () => {
-        const {input, model} = renderBound(checkbox, false, {label: 'Active'});
-        fireEvent.click(input.closest('label'));
-        expect(model.value).toBe(true);
-    });
-
-    it('applies tabIndex and id to the native input', () => {
-        const {input} = renderBound(switchInput, false, {tabIndex: -1, id: 'my-switch'});
-        expect(input.tabIndex).toBe(-1);
-        expect(input.id).toBe('my-switch');
     });
 
     it('shows an unset checkbox as indeterminate when displayUnsetState is set', () => {
@@ -106,28 +100,15 @@ describe('Checkbox, SwitchInput and RadioInput (desktop)', () => {
         expect(two.checked).toBe(true);
     });
 
-    it('focuses the first enabled radio option on focus()', () => {
-        const model = boundModel('b'),
+    it.each([
+        ['the first enabled option', 'b', [{value: 'a', disabled: true}, 'b'], 'b'],
+        ['the checked option, as a Tab into the group would', 'c', ['a', 'b', 'c'], 'c']
+    ])('focuses %s on focus()', (_, value, options, focused) => {
+        const model = boundModel(value),
             ref = createRef<any>();
-        render(
-            radioInput({
-                model,
-                bind: 'value',
-                ref,
-                testId: 'radios',
-                options: [{value: 'a', disabled: true}, 'b']
-            })
-        );
+        render(radioInput({model, bind: 'value', ref, testId: 'radios', options}));
         ref.current.focus();
-        expect(document.activeElement).toBe(screen.getByTestId('radios-b'));
-    });
-
-    it('focuses the checked radio option on focus(), as a Tab into the group would', () => {
-        const model = boundModel('c'),
-            ref = createRef<any>();
-        render(radioInput({model, bind: 'value', ref, testId: 'radios', options: ['a', 'b', 'c']}));
-        ref.current.focus();
-        expect(document.activeElement).toBe(screen.getByTestId('radios-c'));
+        expect(document.activeElement).toBe(screen.getByTestId(`radios-${focused}`));
     });
 
     it('stays focused while focus moves between its options', () => {

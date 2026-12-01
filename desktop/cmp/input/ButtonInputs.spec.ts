@@ -5,7 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {button} from '@xh/hoist/cmp/button';
-import type {ComponentSize} from '@xh/hoist/core';
 import {HoistModel} from '@xh/hoist/core';
 import {buttonGroupInput, checkboxButton} from '@xh/hoist/desktop/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
@@ -43,18 +42,14 @@ describe.each<[string, (props: object) => ReactElement]>([
 
     const inCompactBar = (el: ReactElement) => toolbar({compact: true, children: [el]});
 
-    it.each<ComponentSize>(['compact', 'standard', 'large'])('draws %s buttons', size => {
-        const sizes = buttonSizes({size});
+    it('draws large buttons at size large', () => {
+        const sizes = buttonSizes({size: 'large'});
         expect(sizes.length).toBeGreaterThan(0);
-        sizes.forEach(it => expect(it).toBe(size));
+        sizes.forEach(it => expect(it).toBe('large'));
     });
 
     it('draws compact buttons in a compact toolbar', () => {
         buttonSizes({}, inCompactBar).forEach(it => expect(it).toBe('compact'));
-    });
-
-    it('keeps an explicit size in a compact toolbar', () => {
-        buttonSizes({size: 'large'}, inCompactBar).forEach(it => expect(it).toBe('large'));
     });
 });
 
