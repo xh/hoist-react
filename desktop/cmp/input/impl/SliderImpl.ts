@@ -5,12 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import {div, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import {clamp, isArray, isFunction} from 'lodash';
 import type {CSSProperties, KeyboardEvent, PointerEvent, ReactNode} from 'react';
-import {createElement as h, useLayoutEffect, useRef, useState} from 'react';
+import {useLayoutEffect, useRef, useState} from 'react';
 
 export interface SliderImplProps {
     /** A number for a single handle, or a pair for a range. */
@@ -186,7 +187,7 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
                     style: CSSProperties = vertical
                         ? {bottom: s, top: eRatio, left: 0}
                         : {left: s, right: eRatio, top: 0};
-                return h('div', {
+                return div({
                     key: `track-${i}`,
                     className: classNames(
                         'xh-slider__progress',
@@ -202,15 +203,12 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
             labelRenderer === false
                 ? null
                 : (labelValues ?? stepsFrom(min, max, labelStepSize ?? 1)).map((v, i) =>
-                      h(
-                          'div',
-                          {
-                              key: i,
-                              className: 'xh-slider__label',
-                              style: vertical ? {bottom: pct(ratioOf(v))} : {left: pct(ratioOf(v))}
-                          },
-                          formatLabel(v, false)
-                      )
+                      div({
+                          key: i,
+                          className: 'xh-slider__label',
+                          style: vertical ? {bottom: pct(ratioOf(v))} : {left: pct(ratioOf(v))},
+                          children: formatLabel(v, false)
+                      })
                   );
 
         const handles = values.map((v, idx) => {
@@ -220,55 +218,55 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
                 [lo, hi] = boundsFor(idx),
                 label = formatLabel(v, true),
                 offset = `calc(${pct(ratioOf(v))} - ${handleMid}px)`;
-            return h(
-                'span',
-                {
-                    key: idx,
-                    ref: (el: HTMLSpanElement) => (handleRefs.current[idx] = el),
-                    role: 'slider',
-                    tabIndex: disabled ? -1 : 0,
-                    ...htmlProps,
-                    className: classNames('xh-slider__handle', {
-                        'xh-slider__handle--start': isRange && idx === 0,
-                        'xh-slider__handle--end': isRange && idx === 1,
-                        'xh-slider__handle--active': dragIdx === idx
-                    }),
-                    style: vertical ? {bottom: offset} : {left: offset},
-                    'aria-valuemin': lo,
-                    'aria-valuemax': hi,
-                    'aria-valuenow': v,
-                    'aria-valuetext': typeof label === 'string' ? label : undefined,
-                    'aria-disabled': disabled,
-                    'aria-orientation': vertical ? 'vertical' : 'horizontal',
-                    onKeyDown: disabled ? undefined : e => onHandleKeyDown(idx, e),
-                    onKeyUp: disabled ? undefined : release
-                },
-                label == null ? null : h('span', {className: 'xh-slider__label'}, label)
-            );
+            return span({
+                key: idx,
+                ref: (el: HTMLSpanElement) => (handleRefs.current[idx] = el),
+                role: 'slider',
+                tabIndex: disabled ? -1 : 0,
+                ...htmlProps,
+                className: classNames('xh-slider__handle', {
+                    'xh-slider__handle--start': isRange && idx === 0,
+                    'xh-slider__handle--end': isRange && idx === 1,
+                    'xh-slider__handle--active': dragIdx === idx
+                }),
+                style: vertical ? {bottom: offset} : {left: offset},
+                'aria-valuemin': lo,
+                'aria-valuemax': hi,
+                'aria-valuenow': v,
+                'aria-valuetext': typeof label === 'string' ? label : undefined,
+                'aria-disabled': disabled,
+                'aria-orientation': vertical ? 'vertical' : 'horizontal',
+                onKeyDown: disabled ? undefined : e => onHandleKeyDown(idx, e),
+                onKeyUp: disabled ? undefined : release,
+                children: span({
+                    omit: label == null,
+                    className: 'xh-slider__label',
+                    children: label
+                })
+            });
         });
 
-        return h(
-            'div',
-            {
-                className: classNames(
-                    'xh-slider__body',
-                    {
-                        'xh-slider__body--disabled': disabled,
-                        'xh-slider__body--unlabeled': labelRenderer === false,
-                        'xh-slider__body--vertical': vertical
-                    },
-                    className
-                ),
-                style: {touchAction: 'none'},
-                onPointerDown,
-                onPointerMove,
-                onPointerUp,
-                onPointerCancel: onPointerUp
-            },
-            h('div', {className: 'xh-slider__track', ref: trackRef}, tracks),
-            h('div', {className: 'xh-slider__axis'}, axisLabels),
-            handles
-        );
+        return div({
+            className: classNames(
+                'xh-slider__body',
+                {
+                    'xh-slider__body--disabled': disabled,
+                    'xh-slider__body--unlabeled': labelRenderer === false,
+                    'xh-slider__body--vertical': vertical
+                },
+                className
+            ),
+            style: {touchAction: 'none'},
+            onPointerDown,
+            onPointerMove,
+            onPointerUp,
+            onPointerCancel: onPointerUp,
+            children: [
+                div({className: 'xh-slider__track', ref: trackRef, children: tracks}),
+                div({className: 'xh-slider__axis', children: axisLabels}),
+                handles
+            ]
+        });
     }
 });
 
