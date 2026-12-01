@@ -12,8 +12,11 @@
     border-end-end-radius: 0;
   }
 
-  // The count and the two stacked buttons, sized from the input height and font.
+  // The count and the two stacked buttons, sized from the input height and font. The controls
+  // are the input height, border included, so the field keeps its height with them shown.
   &__controls {
+    box-sizing: border-box;
+    height: var(--xh-input-height);
     align-items: center;
     padding: 0 var(--xh-toolbar-item-spacing);
     background-color: var(--xh-toolbar-bg);
@@ -21,15 +24,21 @@
     border-left: none;
     border-radius: 0 var(--xh-input-border-radius) var(--xh-input-border-radius) 0;
 
+    // The buttons split the controls' height, and are two thirds of the input height wide.
+    > .xh-vbox {
+      align-self: stretch;
+    }
+
     .xh-button {
-      max-height: calc(var(--xh-input-height) * 0.5) !important;
-      min-height: calc(var(--xh-input-height) * 0.5) !important;
-      min-width: var(--xh-toolbar-compact-item-height);
-      max-width: var(--xh-toolbar-compact-item-height);
+      flex: 1 1 0;
+      min-height: 0 !important;
+      padding-block: 0;
+      min-width: calc(var(--xh-input-height) * 2 / 3);
+      max-width: calc(var(--xh-input-height) * 2 / 3);
       margin: 0 !important;
 
       svg {
-        font-size: var(--xh-toolbar-compact-font-size);
+        font-size: 0.9em;
       }
     }
   }
