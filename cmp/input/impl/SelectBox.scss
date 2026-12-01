@@ -1,0 +1,73 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+@use 'InputBox';
+
+// The inside of a react-select control, on either platform: its height, and the value laid out as
+// an input's text, with the left icon, clear button and dropdown icon as edge elements beside it.
+// Include it in the rule whose `&` is the `.xh-select` class prefix.
+@mixin select-edges {
+  // The control is at least the input height. Its value and input drop react-select's block padding
+  // and margin, so the value fits the height at every size, centered in the control.
+  &__control {
+    min-height: var(--xh-input-height);
+  }
+
+  &__value-container {
+    padding-block: 0;
+  }
+
+  &__input-container {
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  &__control__left-icon {
+    @include InputBox.edge-element(left);
+
+    + .xh-select__value-container {
+      padding-left: 0;
+    }
+  }
+
+  // The value's text children drop react-select's 2px side margin, so the text keeps the same
+  // inset as other inputs.
+  &__value-container {
+    padding-inline: var(--xh-input-padding-x);
+
+    &:has(+ .xh-select__indicators) {
+      padding-right: 0;
+    }
+  }
+
+  &__single-value,
+  &__placeholder,
+  &__input-container {
+    margin-inline: 0;
+  }
+
+  // A disabled control mutes its value, placeholder and chips, as other inputs mute their text.
+  &__control--is-disabled
+    :is(.xh-select__placeholder, .xh-select__single-value, .xh-select__multi-value__label) {
+    color: var(--xh-input-disabled-text-color);
+  }
+
+  &__indicators {
+    @include InputBox.edge-element(right);
+
+    &:empty {
+      display: none;
+    }
+
+    // The clear button.
+    > div {
+      @include InputBox.edge-control;
+
+      display: flex;
+    }
+  }
+}

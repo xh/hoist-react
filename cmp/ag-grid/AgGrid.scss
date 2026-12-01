@@ -401,9 +401,9 @@
     }
   }
 
-  // Set Blueprint controls - specifically checkboxes - to match grid size.
-  .bp6-control .bp6-control-indicator {
-    font-size: 1em;
+  // Size checkbox and radio controls to the grid font. The label padding follows.
+  .xh-control {
+    --xh-control-indicator-size: 1em;
   }
 }
 
@@ -421,7 +421,7 @@ body.xh-app {
   // Popups render in a portal outside the `.xh-ag-grid` wrapper, so they are scoped directly here.
   // They do get their own themed root, so anything with a param belongs in AgGridTheme.ts instead.
 
-  // Ensure ag-grid popups with default z-index of 5 appear over bp dialogs with z-index of 20.
+  // Ensure ag-grid popups, with a default z-index of 5, appear over dialogs and overlays at 20.
   .ag-popup {
     .ag-popup-child {
       z-index: 30;

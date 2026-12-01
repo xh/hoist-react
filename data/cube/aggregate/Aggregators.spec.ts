@@ -98,6 +98,19 @@ describe('Aggregator', () => {
             expect(aggregateValues('CHILD_COUNT')).toMatchObject({US: 2, EU: 1, Total: 3});
         });
 
+        it('NULL leaves a field unaggregated, the same as no aggregator', () => {
+            // Fixed in 92.0.0 (#5048) - NULL ran an aggregator and offered the field as a measure.
+            const {cube, view} = createValuesView('NULL');
+            expect(cube.measures).toEqual([]);
+            expect(valuesByPath(view, 'value')).toMatchObject({US: null, EU: null, Total: null});
+        });
+
+        it('rejects an unknown token', () => {
+            expect(() => createValuesView('sum' as AggregatorToken)).toThrow(
+                "Unknown aggregator 'sum' for CubeField 'value'."
+            );
+        });
+
         it('UNIQUE publishes the value shared by all rows beneath, or null', () => {
             const cube = autoDestroy(
                 new Cube({

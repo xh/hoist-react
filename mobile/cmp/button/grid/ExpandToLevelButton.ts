@@ -11,8 +11,8 @@ import {hoistCmp, useContextModel} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import '@xh/hoist/mobile/register';
 import {logError, withDefault} from '@xh/hoist/utils/js';
-import type {MenuButtonProps} from '../../menu';
-import {menuButton} from '../../menu';
+import type {MenuButtonProps} from '@xh/hoist/cmp/button';
+import {menuButton} from '@xh/hoist/cmp/button';
 
 export interface ExpandToLevelButtonProps extends MenuButtonProps {
     /**
@@ -72,10 +72,9 @@ export const [ExpandToLevelButton, expandToLevelButton] =
             });
 
             return menuButton({
-                title: 'Expand To',
                 icon,
                 className,
-                menuItems,
+                menuItems: [{heading: 'Expand To'}, ...menuItems],
                 ...rest
             });
         }

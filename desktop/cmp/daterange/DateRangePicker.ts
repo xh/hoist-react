@@ -11,8 +11,11 @@ import {
 } from './impl/DateRangePickerLocalModel';
 import {box, div, filler, fragment, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
+import type {PopoverPosition} from '@xh/hoist/cmp/popover';
+import {popover} from '@xh/hoist/cmp/popover';
 import {
     hoistCmp,
+    type ComponentSize,
     type HoistProps,
     type Intent,
     type LayoutProps,
@@ -20,11 +23,11 @@ import {
     useLocalModel,
     uses
 } from '@xh/hoist/core';
-import {button, type ButtonProps} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
-import {popover} from '@xh/hoist/kit/blueprint';
-import type {PopoverPosition} from '@blueprintjs/core';
 import {elemWithin, getTestId} from '@xh/hoist/utils/js';
 import {composeRefs, splitLayoutProps, useOnResize} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -80,6 +83,12 @@ export interface DateRangePickerProps
     showStepButtons?: boolean;
 
     /**
+     * Size of the trigger and step buttons. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`.
+     */
+    size?: ComponentSize;
+
+    /**
      * True (default) to style trigger button background and borders to match inputs. Set to
      * false to render an outlined button instead.
      */
@@ -116,6 +125,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
             popoverPosition = 'bottom-left',
             showRange = true,
             showStepButtons = false,
+            size,
             styleButtonAsInput = true,
             testId,
             ...props
@@ -123,6 +133,8 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
         ref
     ) {
         const impl = useLocalModel(() => new DateRangePickerLocalModel(testId, TAB_SPECS)),
+            // Drawn as an input, the buttons take their height and font from the input tokens.
+            inputSize = useInputSize(size),
             [layoutProps] = splitLayoutProps(props),
             {singleTab} = impl,
             // A stretched trigger adapts to its measured width - a content-sized toolbar trigger
@@ -137,7 +149,11 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
         impl.intent = intent;
 
         return box({
-            className: classNames(className, compact && 'xh-date-range-picker--compact'),
+            className: classNames(
+                className,
+                inputSize.className,
+                compact && 'xh-date-range-picker--compact'
+            ),
             ref: ref ? composeRefs(ref, viewRef) : viewRef,
             ...layoutProps,
             children: [
@@ -145,6 +161,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: -1,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 }),
@@ -162,6 +179,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                         testId,
                         intent,
                         showRange: showRange && !compact,
+                        size: inputSize.size,
                         styleButtonAsInput,
                         buttonProps
                     }),
@@ -183,6 +201,7 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                     omit: !showStepButtons,
                     model: impl,
                     steps: 1,
+                    size: inputSize.size,
                     styleButtonAsInput,
                     testId
                 })
@@ -195,13 +214,17 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
 // Step buttons
 //------------------
 const stepButton = hoistCmp.factory<DateRangePickerLocalModel>(
-    ({model, steps, styleButtonAsInput, testId}) => {
+    ({model, steps, size, styleButtonAsInput, testId}) => {
         const {parentModel} = model,
             back = steps < 0;
         return button({
-            className: 'xh-date-range-picker__step-btn',
+            className: classNames(
+                'xh-date-range-picker__step-btn',
+                styleButtonAsInput && 'xh-date-range-picker__step-btn--as-input'
+            ),
             icon: back ? Icon.angleLeft() : Icon.angleRight(),
             ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
+            size,
             title: back ? 'Previous period' : 'Next period',
             disabled: back ? !parentModel.canStepBack : !parentModel.canStepForward,
             testId: getTestId(testId, back ? 'step-back' : 'step-forward'),
@@ -214,7 +237,7 @@ const stepButton = hoistCmp.factory<DateRangePickerLocalModel>(
 // Trigger
 //------------------
 const trigger = hoistCmp.factory<DateRangePickerLocalModel>(
-    ({model, testId, intent, showRange, styleButtonAsInput, buttonProps}) => {
+    ({model, testId, intent, showRange, size, styleButtonAsInput, buttonProps}) => {
         const {parentModel} = model,
             {label, rangeLabel, labelNeedsDates} = parentModel,
             // Without its dates, `Custom` or `As Of` says nothing - show the dates in their place.
@@ -226,11 +249,12 @@ const trigger = hoistCmp.factory<DateRangePickerLocalModel>(
             ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
             intent,
             icon: Icon.calendar(),
+            size,
             title: `${label} | ${rangeLabel}`,
             ...buttonProps,
             className: classNames(
                 base,
-                styleButtonAsInput && `${base}--as-input`,
+                styleButtonAsInput && `${base}--as-input xh-button--as-input`,
                 buttonProps?.className
             ),
             active: model.isOpen,

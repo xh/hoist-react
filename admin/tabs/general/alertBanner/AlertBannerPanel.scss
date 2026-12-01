@@ -33,7 +33,7 @@
 
   &__disabled-warning {
     background-color: var(--xh-intent-warning);
-    color: white;
+    color: var(--xh-white);
     padding: var(--xh-spacing);
 
     p:first-child {
@@ -51,10 +51,11 @@
     .xh-vframe {
       padding: var(--xh-spacing-double);
     }
+  }
 
-    .xh-placeholder {
-      background-color: var(--xh-intent-primary-l1);
-    }
+  &__preset-menu {
+    max-height: 400px;
+    overflow-y: auto;
   }
 
   &__menu-item {

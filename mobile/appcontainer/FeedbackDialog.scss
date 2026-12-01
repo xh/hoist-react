@@ -1,17 +1,7 @@
 .xh-feedback-dialog .xh-dialog__inner {
-  padding: 0;
   display: flex;
 
-  .xh-textarea {
+  .xh-text-area {
     flex: 1;
-    border: none;
-
-    textarea {
-      margin: 0;
-      padding: var(--xh-spacing);
-      width: 100%;
-      line-height: 1.5;
-      resize: none;
-    }
   }
 }
