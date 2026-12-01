@@ -64,6 +64,20 @@ describe('GridCellSelectionModel', () => {
         });
         expect(container.querySelector('.xh-grid--cell-selection')).toBeNull();
     });
+
+    it('turns off when its grid unmounts', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        onTestFinished(() => warn.mockRestore());
+
+        const {gridModel, unmount} = await renderGridAsync({cellSelection: true}),
+            {cellSelectionModel} = gridModel;
+        // Stand in for CellSelectionModule, which ag-Grid Community does not have.
+        cellSelectionModel.setEnabled(true);
+
+        unmount();
+        expect(cellSelectionModel.isEnabled).toBe(false);
+        expect(cellSelectionModel.isEmpty).toBe(true);
+    });
 });
 
 //------------------------
@@ -77,7 +91,7 @@ async function renderGridAsync(config: GridConfig) {
         {id: 2, name: 'Beta', qty: 2}
     ]);
 
-    const {container} = render(grid({model: gridModel, width: 600, height: 400}));
+    const {container, unmount} = render(grid({model: gridModel, width: 600, height: 400}));
     await waitFor(() => expect(container.querySelectorAll('.ag-row')).toHaveLength(2));
-    return {gridModel, container};
+    return {gridModel, container, unmount};
 }

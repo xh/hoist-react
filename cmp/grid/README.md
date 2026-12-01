@@ -256,6 +256,8 @@ updates keep the ranges, including a `loadData()` refresh that only changes valu
 picks up the updated records. Clearing the ranges leaves the selected record as it is. After a sort,
 the record stays selected, as in any grid, even if its row has moved out of view. A right-click inside a range
 keeps it, so the context menu can copy it. A right-click outside selects that record and clears it.
+A right-click on a group row clears the ranges too, as ag-Grid drops them on any click in a group
+row.
 Ctrl/Cmd+A selects the record in its first row, like any other new range.
 
 In editable grids, Delete clears every editable cell in the ranges, as in Excel. ag-Grid applies
@@ -266,7 +268,7 @@ cleared cell is a separate Store modification, so clearing a very large range is
 all and Delete on 5,000 rows by 100 columns takes tens of seconds.
 
 In editable grids, an edit that moves rows also clears the ranges. This includes an edit or a paste
-to a sorted column, and an edit to the `groupBy` field that moves a record to another group. The ranges do not yet hold their rows in place through such edits.
+to a sorted column, and an edit to the `groupBy` field that moves a record to another group. The ranges do not hold their rows in place through such edits.
 
 ### Filtering
 

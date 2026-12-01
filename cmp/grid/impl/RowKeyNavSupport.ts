@@ -30,7 +30,9 @@ export class RowKeyNavSupport {
             prevColumn = gridModel.getColumn(previousCellPosition?.column.getColId()),
             prevNode = prevIndex != null ? agApi.getDisplayedRowAtIndex(prevIndex) : null,
             prevNodeIsParent = prevNode && prevNode.allChildrenCount,
-            canExpandCollapse = prevNodeIsParent && (!showCellFocus || prevColumn?.isTreeColumn);
+            // Cell selection always outlines the focused cell, whatever `showCellFocus` says.
+            showsCellFocus = showCellFocus || gridModel.cellSelectionModel?.isEnabled,
+            canExpandCollapse = prevNodeIsParent && (!showsCellFocus || prevColumn?.isTreeColumn);
 
         switch (key) {
             case 'ArrowDown':

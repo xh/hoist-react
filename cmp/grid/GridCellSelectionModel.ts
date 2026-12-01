@@ -153,6 +153,7 @@ export class GridCellSelectionModel extends HoistModel {
     clear() {
         const {agApi} = this.gridModel;
         if (this.isEnabled && agApi) agApi.clearCellSelection();
+        this.isDragging = false;
         this.setRanges([]);
     }
 
@@ -210,7 +211,10 @@ export class GridCellSelectionModel extends HoistModel {
     @action
     setEnabled(isEnabled: boolean) {
         this.isEnabled = isEnabled;
-        if (!isEnabled) this.setRanges([]);
+        if (!isEnabled) {
+            this.isDragging = false;
+            this.setRanges([]);
+        }
     }
 
     //------------------------
@@ -228,7 +232,7 @@ export class GridCellSelectionModel extends HoistModel {
     }
 
     // The anchor rule: the selected record is the record at the start of the newest range. A start
-    // in a pinned row, or in a group row, selects nothing - as a click there does today.
+    // in a pinned row, or in a group row, selects nothing, as a click there does.
     private getAnchorSelectionId(): StoreRecordId {
         const {agApi} = this.gridModel,
             startRow = last(agApi?.getCellRanges())?.startRow;

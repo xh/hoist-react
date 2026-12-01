@@ -217,6 +217,13 @@ export class GridLocalModel extends HoistModel {
         GridLocalModel.addFocusFixListener();
     }
 
+    // The grid that cell selection ran in is gone - don't rely on `cellSelectionReaction` to see
+    // `agApi` cleared, as it is disposed with this model.
+    override destroy() {
+        this.model?.cellSelectionModel?.setEnabled(false);
+        super.destroy();
+    }
+
     override onLinked() {
         // This mount's ag instance starts empty, regardless of what a prior mount applied.
         runInAction(() => (this.model._syncedRs = null));
