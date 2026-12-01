@@ -11,7 +11,7 @@ import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import type {AgColumn} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {compact, findLastIndex, isEmpty, isEqual, last, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -297,13 +297,13 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return record ? [this.rowOrdinals.get(record.id) ?? -1, col] : [-1, col];
     }
 
-    // Key of the start cell of the newest range, else of the active match, else the start of the
-    // selected row, else null. The range start moves when the user selects another cell.
+    // Key of the grid's active cell, else of the active match, else the start of the selected row,
+    // else null. The active cell moves when the user selects another cell.
     private getAnchorKey(activeMatch: FindMatch): FindKey {
         const {rowOrdinals, colOrdinals, innerGridModel} = this,
-            range = last(innerGridModel.cellSelectionModel.ranges),
-            rangeRow = range?.startRecord ? rowOrdinals.get(range.startRecord.id) : null;
-        if (rangeRow != null) return [rangeRow, colOrdinals.get(range.startColumn.colId) ?? -1];
+            {activeCell} = innerGridModel.cellSelectionModel,
+            activeRow = activeCell ? rowOrdinals.get(activeCell.record.id) : null;
+        if (activeRow != null) return [activeRow, colOrdinals.get(activeCell.column.colId) ?? -1];
         if (activeMatch) return this.keyOf(activeMatch);
 
         const record = innerGridModel.selectedRecord,
@@ -330,7 +330,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     private async revealAsync({record, colId}: FindMatch) {
         const gridModel = this.innerGridModel;
         if (record) {
-            await gridModel.cellSelectionModel.selectCellAsync(record, colId);
+            await gridModel.cellSelectionModel.selectRangeAsync({records: record, columns: colId});
         } else {
             gridModel.cellSelectionModel.clear();
             await gridModel.ensureColumnVisibleAsync(colId);

@@ -184,10 +184,10 @@ export interface GridConfig {
      * True to let users select ranges of cells, as in Excel, and copy them with Ctrl/Cmd+C.
      * Read the ranges from {@link GridModel.cellSelectionModel}. Default false.
      *
-     * The selected record follows the start cell of the newest range. Requires ag-Grid Enterprise
-     * with `CellSelectionModule` registered. Desktop only. Not supported with `selModel` mode
-     * `multiple` - cell selection is turned off with a warning in that case. Ranges and the
-     * focused cell are always outlined, overriding `showCellFocus: false`.
+     * The selected record follows the active cell, where the newest range started. Requires
+     * ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only. Not supported with
+     * `selModel` mode `multiple` - cell selection is turned off with a warning in that case. Ranges
+     * and the focused cell are always outlined, overriding `showCellFocus: false`.
      */
     cellSelectionModel?: boolean;
 

@@ -228,14 +228,15 @@ const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
 // All observable
 const {cellSelectionModel} = gridModel;
 cellSelectionModel.ranges;  // GridCellRange[] - records and columns per range, newest last
+cellSelectionModel.activeCell;  // GridCell - where the newest range started, as in Excel
 cellSelectionModel.cells;   // GridCell[] - each selected cell once. Built on each read.
 cellSelectionModel.isCellSelected(record, colId);
-cellSelectionModel.selectCellAsync(record, colId);  // Scrolls to the cell and selects it
+cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the range and selects it
 cellSelectionModel.clear();
 ```
 
-The selected record follows the start cell of the newest range, so a detail panel bound to the
-selection stays on one record while the user drags. `selModel` mode `multiple` is not supported.
+The selected record follows the active cell, so a detail panel bound to the selection stays on one
+record while the user drags. `selModel` mode `multiple` is not supported.
 
 Hoist clears the ranges when the rows they cover could change: on a sort, filter, `groupBy` change,
 tree expand or collapse, or rows added, removed or moved within a range. It also clears them when
