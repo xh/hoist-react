@@ -451,19 +451,23 @@ class DateInputModel extends HoistInputModel {
 const TEXT_WIDTH_EM = {day: 7.8, minute: 10.95, second: 12.5};
 
 /**
- * Natural width, to fit the default format for the precision and the picker icon, plus any clear
- * button and left icon. The text and icons are in em, and the padding, inset and gap come from
- * the input tokens, so the width follows the input's size. Each extra icon adds its 1em size and
- * `--xh-icon-gap`. Rounded up to a multiple of 10px, to match other inputs. At the standard 13px
- * font, this is 140px for a date, 180px with minutes and 200px with seconds.
+ * Natural width, to fit the default format for the precision and the icons that render: the picker
+ * icon, unless `rightElement` is null, plus any clear button and left icon. The text and icons are
+ * in em, and the padding, inset and gap come from the input tokens, so the width follows the
+ * input's size. Rounded up to a multiple of 10px, to match other inputs. At the standard 13px font,
+ * with the picker icon, this is 140px for a date, 180px with minutes and 200px with seconds.
  */
 function naturalWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
     const textEm = TEXT_WIDTH_EM[timePrecision ?? 'day'],
-        icons = (props.enableClear ? 1 : 0) + (props.leftIcon ? 1 : 0);
-    return (
-        `round(up, var(--xh-input-padding-x) + ${textEm}em + var(--xh-icon-gap) + 1em + ` +
-        `var(--xh-input-icon-inset) + ${icons} * (1em + var(--xh-icon-gap)), 10px)`
-    );
+        rightIcons = (props.rightElement !== null ? 1 : 0) + (props.enableClear ? 1 : 0),
+        // Icons at an edge sit the icon inset from it, in place of the text padding.
+        right = rightIcons
+            ? `${rightIcons} * (1em + var(--xh-icon-gap)) + var(--xh-input-icon-inset)`
+            : 'var(--xh-input-padding-x)',
+        left = props.leftIcon
+            ? '1em + var(--xh-icon-gap) + var(--xh-input-icon-inset)'
+            : 'var(--xh-input-padding-x)';
+    return `round(up, ${left} + ${textEm}em + ${right}, 10px)`;
 }
 
 const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel; inputSize: InputSize}>(
