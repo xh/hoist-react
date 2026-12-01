@@ -9,6 +9,7 @@ import {HoistInputModel, textInput, useHoistInputModel} from '@xh/hoist/cmp/inpu
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
 import type {InputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
@@ -192,7 +193,11 @@ export const [DateInput, dateInput] = hoistCmp.withFactory<DateInputProps>({
         // The size class goes on the wrapper, which is the root, not on the text input that takes
         // the input classes.
         const inputSize = useInputSize(props.size);
-        return useHoistInputModel(cmp, {...props, inputSize}, ref, DateInputModel);
+        // The picker and clear buttons take the input's size, not the row's.
+        return componentSizeProvider({
+            value: inputSize.size,
+            children: useHoistInputModel(cmp, {...props, inputSize}, ref, DateInputModel)
+        });
     }
 });
 (DateInput as any).hasLayoutSupport = true;

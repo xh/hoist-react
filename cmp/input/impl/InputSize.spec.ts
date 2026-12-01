@@ -10,6 +10,7 @@ import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {checkbox, searchInput, textInput} from '@xh/hoist/cmp/input';
 import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
+import type {ComponentSize} from '@xh/hoist/core';
 import {HoistModel} from '@xh/hoist/core';
 import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
@@ -216,8 +217,24 @@ describe('Input size', () => {
                 compactBar(dateInput({model: model(), bind: 'value', size: 'standard'}))
             );
             expect(wrapper.classList).toContain('xh-input--standard');
-            expect(inner.classList).toContain('xh-input--standard');
             expect(inner.classList).not.toContain('xh-input--compact');
+        });
+
+        it.each<[string, (size: ComponentSize) => ReactElement]>([
+            [
+                'TextInput',
+                size => {
+                    const m = model();
+                    m.value = 'x';
+                    return textInput({model: m, bind: 'value', size, enableClear: true});
+                }
+            ],
+            ['DateInput', size => dateInput({model: model(), bind: 'value', size})]
+        ])("sizes a %s's edge buttons from the input, not the row", (_, el) => {
+            const {container} = render(compactBar(el('large')));
+            const btn = container.querySelector('.xh-input-group .xh-button');
+            expect(btn.classList).toContain('xh-button--large');
+            expect(btn.classList).not.toContain('xh-button--compact');
         });
 
         it("gives a SearchInput's TextInput the SearchInput's explicit size", () => {

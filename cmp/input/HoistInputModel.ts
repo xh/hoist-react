@@ -7,6 +7,7 @@
 import {FieldModel} from '@xh/hoist/cmp/form';
 import type {DefaultHoistProps, HoistModelClass} from '@xh/hoist/core';
 import {HoistModel, useLocalModel} from '@xh/hoist/core';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {maxSeverity} from '@xh/hoist/data';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {createObservableRef} from '@xh/hoist/utils/react';
@@ -333,7 +334,8 @@ export class HoistInputModel extends HoistModel {
  * @param ref - forwardRef passed to containing component
  * @param modelSpec - specify to use particular subclass of HoistInputModel
  * @param size - the input's resolved size, from `useInputSize()`, for an input that takes `size`.
- *      The component gets it as its `size` prop, and the root takes its class.
+ *      The component gets it as its `size` prop, the root takes its class, and the buttons inside
+ *      the input, such as a clear button, take it as their row size.
  */
 export function useHoistInputModel(
     component: any,
@@ -351,7 +353,7 @@ export function useHoistInputModel(
         displayInvalid = severityToDisplay === 'error',
         disabledClass = props.disabled ? 'xh-input-disabled' : null;
 
-    return component({
+    const ret = component({
         ...props,
         ...(size ? {size: size.size} : null),
         model: inputModel,
@@ -365,4 +367,5 @@ export function useHoistInputModel(
             props.className
         )
     });
+    return size ? componentSizeProvider({value: size.size, children: ret}) : ret;
 }
