@@ -267,13 +267,15 @@ desktop and 200px on mobile. A desktop input's size sets its own natural width. 
 | A block, a vbox or a `FormField`, which stack the input | Fills the parent |
 | An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width |
 | A parent that sizes to its content | Its natural width |
-| A row or a parent that sizes to its content, for a `DateInput` | Its natural width, which fits its date format |
+| Any parent, for a desktop `DateInput` | Its natural width, which fits its date format |
 | A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
 
 An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
-`width: 'fit-content'` to keep an input at its natural width where it would fill, such as a
-`DateInput` in a wide form. Nothing sets a minimum width, so a `width` prop, a
-definite parent and a narrow row all still size the input. Margins work as on any block, so an
+`width: 'fit-content'` to keep an input at its natural width where it would fill. A desktop
+`DateInput` keeps its natural width in any parent, as a stretched date field reads poorly. Set
+`width: '100%'` or `flex` to make it fill. A mobile `DateInput` fills, as mobile forms use
+full-width rows. Nothing sets a minimum width, so a `width` prop, a definite parent and a narrow
+row all still size the input. Margins work as on any block, so an
 input with a margin still fits its parent.
 
 ```typescript
@@ -283,7 +285,7 @@ toolbar(
 );
 
 formField({field: 'notes', children: textArea()}); // fills the field
-formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); // its format width
+formField({field: 'tradeDate', children: dateInput()}); // its format width, on desktop
 ```
 
 An input shrinks in a narrow row only when it is the row's flex item. A plain `div` or `span`

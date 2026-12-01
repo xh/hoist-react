@@ -566,8 +566,10 @@ or `flex` prop still wins. Check these cases:
 
 - On desktop, an input outside a form and outside a row, such as in a panel body, now fills its
   parent. Give it a `width` to keep it narrower.
-- A `DateInput` in a `FormField` now fills the field. Set `width: 'fit-content'` to keep it at its
-  natural width, which fits its date format. This works on any input.
+- A desktop `DateInput` takes its natural width, which fits its date format, in any parent,
+  including a `FormField`. Set `width: '100%'` or `flex` to make it fill. A mobile `DateInput`
+  fills its parent. On any input, `width: 'fit-content'` keeps it at its natural width where it
+  would fill.
 - On desktop, an input in a row drops from 200px to 160px, or to 140px in a compact toolbar or
   header. A `TextArea` or `CodeInput` in a row drops from 300px to 160px. Give an input a `width`
   to keep it wider. A `Picker` in a toolbar drops from 160px to its content width, and its menu

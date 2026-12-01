@@ -138,6 +138,9 @@ It also fixes these Hosts findings:
 - **Triggers:** they take the input hover edge, keep their fill while open, and show intent.
 - **Width:** see PR 5. An input fills a parent that stacks it, and takes its natural width in any
   row, including a bare `hbox`. PR 7 sets that width by size.
+- **DateInput width:** a desktop DateInput keeps its format width in any parent, a FormField
+  included, as a stretched date field reads poorly. `width` or `flex` makes it fill. Mobile
+  DateInput fills, for full-width form rows.
 - **NumberInput:** the shared `parseNumber` on both platforms. Its root takes all its layout props,
   as every input's does.
 - **TextArea** commits on Enter on both platforms, without blocking the newline. Its class is
@@ -184,9 +187,6 @@ It also fixes these Hosts findings:
 - **FormField:** a `minimal` field's validation tooltip covers the field below it on hover, and
   a read-only multi-value Select shows raw JSON.
 - **Grid editors:** the Select, Number and Date editors' text sits 1 to 4px off the cell text.
-- **DateInput in a FormField:** it fills the field, and `width: 'fit-content'` keeps it at its
-  format width. Revisit the default with the sample app upgrades, in case most forms want the
-  narrow date.
 - **JsonEditor:** a popup grid editor for JSON fields, deferred from PR 5. It needs the inline
   editor to focus inputs that have no native field, such as CodeInput, and a fix for a click
   inside it closing the popup. Veracity builds its own, on the same focus path.

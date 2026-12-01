@@ -179,6 +179,9 @@ export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, Hoi
  * can be customized via the timePrecision prop to support editing of a date and time together.
  *
  * The calendar popover can be opened via the built-in button or up/down arrow keyboard shortcuts.
+ *
+ * Takes its natural width, which fits its date format, in any parent, including a FormField. Set
+ * `width: '100%'` or `flex` to make it fill.
  */
 export const [DateInput, dateInput] = hoistCmp.withFactory<DateInputProps>({
     displayName: 'DateInput',
