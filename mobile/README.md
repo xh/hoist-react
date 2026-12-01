@@ -431,8 +431,8 @@ class AppModel extends HoistModel {
 ```typescript
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {numberInput, textInput} from '@xh/hoist/cmp/input';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
 
 form({
     model: formModel,
