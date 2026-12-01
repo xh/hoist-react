@@ -193,6 +193,9 @@ export class GridCellSelectionModel extends HoistModel {
      * Re-read the ranges after ag-Grid rows change. Clears the ranges if any now covers different
      * rows, otherwise picks up the latest record instances for in-place updates. Skipped during a
      * drag, which re-reads the ranges as it ends.
+     *
+     * Re-reads every range, so the cost grows with the rows they cover - a select all on a very
+     * large grid makes each update slower until the range clears.
      * @internal
      */
     noteAgRowsChanged() {
