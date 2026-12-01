@@ -17,7 +17,7 @@ import {
 import {moveIndexForOrder, moveItem, stopDragKeys} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
 import type {DragEndEvent, DragOverEvent} from '@xh/hoist/kit/dnd-kit';
 import {dragDropProvider, isSortable, useDroppable, useSortable} from '@xh/hoist/kit/dnd-kit';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {checkboxButton} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import '@xh/hoist/mobile/register';

@@ -7,6 +7,13 @@
 
 .xh-ag-grid {
   .ag-cell.ag-cell-inline-editing {
+    // The editor fills the cell. Each sizing mode sets the cell padding and font on the grid, and
+    // the editor takes them as its input tokens, so its text lines up with the cell text.
+    --xh-input-height: 100%;
+    --xh-input-padding-x: var(--ag-cell-horizontal-padding);
+    --xh-input-icon-inset: var(--ag-cell-horizontal-padding);
+    --xh-input-font-family: var(--xh-grid-font-family);
+
     display: flex;
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -20,109 +27,32 @@
       border: none !important;
     }
 
-    .xh-date-input__wrapper,
-    .bp6-popover-target > div {
+    // A cell's right-aligned text ends 1px short of its padding, and the editor sits inside a 1px
+    // border, so a Number editor pads 2px less on the right. The floor keeps text off the focus
+    // ring in tiny mode.
+    .xh-number-editor .xh-input-group__input {
+      padding-right: max(calc(var(--ag-cell-horizontal-padding) - 2px), 2px);
+    }
+
+    // The checkbox fills the cell, so the whole cell is its click target, and centers its indicator.
+    .xh-inline-editor.xh-boolean-editor {
+      flex: 1 1 auto;
+      height: 100%;
+      align-items: center;
       display: flex;
-      flex: 1;
-      height: 100%;
-      width: 100%;
-    }
+      justify-content: center;
+      padding: 0;
 
-    .xh-inline-editor {
-      width: 100%;
-      height: 100%;
-
-      .bp6-input-group {
-        display: flex;
-        flex: 1;
-        height: 100%;
-        width: 100%;
-
-        .bp6-input-action {
-          button {
-            min-height: 18px;
-
-            .xh-icon {
-              margin-top: 3px;
-              font-size: var(--xh-font-size);
-            }
-          }
-        }
-
-        input {
-          width: 100%;
-          height: 100%;
-          font-family: var(--xh-grid-font-family);
-        }
-      }
-
-      &.xh-select-editor {
-        .xh-select__control,
-        .xh-select__value-container,
-        .xh-select__input {
-          min-height: 100%;
-          max-height: 100%;
-        }
-
-        .xh-select__value-container,
-        .xh-select__value-container > * {
-          margin: 0;
-          padding-top: 0;
-          padding-bottom: 0;
-        }
-      }
-
-      &.xh-boolean-editor {
-        flex: 1 1 auto;
-        align-items: center;
-        display: flex;
-        justify-content: center;
-        padding: 0;
-
-        .bp6-control-indicator {
-          margin: 0;
-        }
+      .xh-control__indicator {
+        margin: 0;
       }
     }
   }
+}
 
-  &--standard .xh-inline-editor {
-    &.xh-select-editor .xh-select__value-container,
-    input {
-      padding-left: var(--xh-grid-cell-padding-inline);
-      padding-right: var(--xh-grid-cell-padding-inline);
-      font-size: var(--xh-grid-font-size);
-      line-height: var(--xh-grid-font-size);
-    }
-  }
-
-  &--large .xh-inline-editor {
-    &.xh-select-editor .xh-select__value-container,
-    input {
-      padding-left: var(--xh-grid-large-cell-padding-inline);
-      padding-right: var(--xh-grid-large-cell-padding-inline);
-      font-size: var(--xh-grid-large-font-size);
-      line-height: var(--xh-grid-large-font-size);
-    }
-  }
-
-  &--compact .xh-inline-editor {
-    &.xh-select-editor .xh-select__value-container,
-    input {
-      padding-left: var(--xh-grid-compact-cell-padding-inline);
-      padding-right: var(--xh-grid-compact-cell-padding-inline);
-      font-size: var(--xh-grid-compact-font-size);
-      line-height: var(--xh-grid-compact-font-size);
-    }
-  }
-
-  &--tiny .xh-inline-editor {
-    &.xh-select-editor .xh-select__value-container,
-    input {
-      padding-left: var(--xh-grid-tiny-cell-padding-inline);
-      padding-right: var(--xh-grid-tiny-cell-padding-inline);
-      font-size: var(--xh-grid-tiny-font-size);
-      line-height: var(--xh-grid-tiny-font-size);
-    }
-  }
+// The TextArea editor's textarea is at least 100px tall, or the editor's set height, which it
+// fills. A user can resize it, and its root follows.
+.xh-textarea-editor > .xh-text-area__input {
+  min-height: 100px;
+  resize: vertical;
 }

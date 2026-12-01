@@ -4,10 +4,10 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {TextAreaProps} from '@xh/hoist/cmp/input';
+import {textArea} from '@xh/hoist/cmp/input';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import type {TextAreaProps} from '../../input';
-import {textArea} from '../../input';
 import type {EditorProps} from './EditorProps';
 import './Editors.scss';
 import {useInlineEditorModel} from './impl/InlineEditorModel';
@@ -21,15 +21,10 @@ export const [TextAreaEditor, textAreaEditor] = hoistCmp.withFactory<TextAreaEdi
     memo: false,
     observer: false,
     render(props, ref) {
-        props = {
-            ...props,
-            inputProps: {
-                style: {
-                    resize: 'vertical'
-                },
-                ...props.inputProps
-            }
-        };
+        // The root follows the textarea's height, so a user can resize the textarea. A set height
+        // is the editor's starting height, which a resize can grow past. See Editors.scss.
+        const {height, ...inputProps} = props.inputProps ?? {};
+        props = {...props, inputProps: {minHeight: height, ...inputProps, height: null}};
         return useInlineEditorModel(textArea, props, ref);
     }
 });

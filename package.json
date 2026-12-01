@@ -36,7 +36,6 @@
     "./mobile/register.ts",
     "./icon/index.ts",
     "./mobx/index.ts",
-    "./kit/blueprint/index.ts",
     "./kit/golden-layout/index.js",
     "./kit/golden-layout/impl/js/**",
     "./core/persist/index.ts",
@@ -56,7 +55,6 @@
   "dependencies": {
     "@auth0/auth0-spa-js": "~2.30.0",
     "@azure/msal-browser": "~5.30.0",
-    "@blueprintjs/core": "^6.23.3",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/language": "^6.13.1",
     "@codemirror/language-data": "^6.5.2",
@@ -97,7 +95,6 @@
     "remark-gfm": "~4.0.1",
     "router5": "~8.0.1",
     "router5-plugin-browser": "~8.0.1",
-    "sass-material-colors": "~0.0.5",
     "swiper": "~14.4.0",
     "ts-morph": "^28.0.0",
     "unified": "~11.0.5"

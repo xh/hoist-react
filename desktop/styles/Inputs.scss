@@ -1,0 +1,95 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Desktop input styles - ControlGroup. The input box is in cmp/input/impl/InputBox.scss, and the
+// checkbox, radio and switch styles are in cmp/input/impl/Control.scss.
+
+//-----------------------------------------------
+// Base input styles
+//-----------------------------------------------
+.xh-control-group {
+  transform: translateZ(0);
+  display: flex;
+  flex-direction: row;
+}
+
+.xh-control-group > * {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.xh-control-group {
+  align-items: stretch;
+}
+
+.xh-control-group .xh-button,
+.xh-control-group :is(.xh-input-group, .xh-text-area__input) {
+  position: relative;
+}
+
+.xh-control-group :is(.xh-input-group, .xh-text-area__input) {
+  z-index: 2;
+}
+
+.xh-control-group
+  :is(.xh-input-group:has(> .xh-input-group__input:focus), .xh-text-area__input:focus) {
+  z-index: 14;
+}
+
+.xh-control-group
+  :is(
+    .xh-input-group--read-only,
+    .xh-input-group--disabled,
+    .xh-text-area__input[readonly],
+    .xh-text-area__input:disabled
+  ) {
+  z-index: 1;
+}
+
+.xh-control-group .xh-button {
+  transform: translateZ(0);
+  z-index: 4;
+}
+
+.xh-control-group .xh-button:focus {
+  z-index: 5;
+}
+
+.xh-control-group .xh-button:hover {
+  z-index: 6;
+}
+
+.xh-control-group .xh-button:active {
+  z-index: 7;
+}
+
+.xh-control-group .xh-button[readonly],
+.xh-control-group .xh-button:disabled {
+  z-index: 3;
+}
+
+.xh-control-group .xh-popover__target-wrapper {
+  border-radius: inherit;
+}
+
+// See desktop/cmp/button/Button.scss for button styles.
+// Rule below applies only to buttons within inputs to disable default hover background-color
+// (which looks weird) and instead tweak the icon color to indicate it's active.
+.xh-app .xh-input .xh-input-group .xh-button {
+  &.xh-button--minimal,
+  &.xh-button--outlined {
+    &.xh-button--enabled {
+      &:hover {
+        background-color: unset !important;
+
+        svg {
+          color: var(--xh-button-text-color) !important;
+        }
+      }
+    }
+  }
+}

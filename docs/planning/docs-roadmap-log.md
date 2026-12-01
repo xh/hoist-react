@@ -610,6 +610,12 @@
   (Done), and `docs/doc-registry.json`.
 
 ### 2026-11-18
+- Added a package README for `Popover`, Hoist's own popover in `/cmp/popover/`. It covers usage,
+  how a popover closes and nests, portals, and the Blueprint fallback. TSDoc holds the props and
+  their defaults, so the README has no prop table.
+- Updated the `/popover/` entry in `cmp/README.md`.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table
+  (Draft), and `docs/doc-registry.json`.
 - Added a package README for `Callout`. It covers when to use the component over `Banner` and
   `Card`, examples, CSS variables and pitfalls. TSDoc holds the props and their defaults, so the
   README has no prop table.
@@ -623,3 +629,9 @@
 - Added a short `SortableList` entry to `cmp/README.md`, and a `kit/dnd-kit` row to `kit/README.md`.
 - Indexed in `docs/README.md` (Quick Reference, Components and Upgrade Notes), the roadmap Priority
   2 table, and `docs/doc-registry.json`.
+- Added a concept doc, `docs/theming.md`, for the color system behind the light and dark themes.
+  It covers the neutral ramp, surfaces, intent colors, contrast rules, app recipes and colors
+  outside the system.
+- Moved the intent color section out of `styles/README.md` and fixed its stale examples.
+- Indexed in `docs/README.md` (Quick Reference and Concepts), the roadmap Concepts table (Done),
+  and `docs/doc-registry.json`. The styles registry entry now lists its keywords as an array.
