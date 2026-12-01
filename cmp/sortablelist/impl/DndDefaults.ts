@@ -124,7 +124,7 @@ const POINTER_DRAG_CLS = 'xh-dnd-pointer-drag';
 
 /**
  * Cancels a pointer drag on Escape, wherever focus is. PointerSensor hears Escape only once it
- * bubbles to the body, and a Blueprint overlay - a popover, a dialog - stops it first and closes.
+ * bubbles to the body, and a Hoist overlay - a popover, a dialog - stops it first and closes.
  */
 export class CancelOnEscape extends Plugin<DragDropManager> {
     constructor(manager: DragDropManager) {
