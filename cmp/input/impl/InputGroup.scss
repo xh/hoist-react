@@ -75,6 +75,9 @@
     // focus ring. Hold the tint off the input and show it on the box instead.
     &:autofill {
       transition: background-color 0s 600000s;
+      // Safari forces black autofill text, unreadable on a dark theme's tint. The text fill
+      // paints over that forced color.
+      -webkit-text-fill-color: var(--xh-input-text-color);
     }
 
     // 1Password tints a filled input in a way CSS can't override. Clip the input inside the box
