@@ -97,16 +97,17 @@
     }
   }
 
-  // Inline: the input and its rightItems share a row, above any messages.
+  // Inline: the input and its rightItems share a row, above any messages. A grid column stretches a
+  // sizeable input to fill it, as the stacked field does, and leaves one with its own width alone.
   &__input-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--xh-spacing-half);
     min-width: 0;
 
-    > :first-child {
-      flex: 1;
-      min-width: 0;
+    &--block {
+      justify-items: start;
     }
   }
 

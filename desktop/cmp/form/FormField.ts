@@ -314,7 +314,10 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     children: [
                         inputRow
                             ? div({
-                                  className: 'xh-form-field__input-row',
+                                  className: classNames(
+                                      'xh-form-field__input-row',
+                                      !childIsSizeable && 'xh-form-field__input-row--block'
+                                  ),
                                   children: [childEl, rightItemsEl]
                               })
                             : childEl,
