@@ -8,7 +8,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
 import type {ChangeEvent, CSSProperties, KeyboardEvent, ReactElement, ReactNode, Ref} from 'react';
 import {createElement as h, useId, useRef} from 'react';
-import {inputGroup} from './InputGroup';
+import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
 
 export interface NumericInputProps {
     /** The value shown, as text. */
@@ -34,6 +34,7 @@ export interface NumericInputProps {
 
     className?: string;
     style?: CSSProperties;
+    groupStyle?: CSSProperties;
     disabled?: boolean;
     readOnly?: boolean;
     inputRef?: Ref<HTMLInputElement>;

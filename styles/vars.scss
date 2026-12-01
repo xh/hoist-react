@@ -551,6 +551,9 @@ body {
   --xh-caps-font-weight: 500;
   --xh-caps-font-size: var(--xh-font-size-small);
 
+  // Height of a single-line input box. Mobile sets its own below.
+  --xh-input-height: 30px;
+
   &:where(.xh-mobile) {
     --xh-font-size: 16px;
     // Mobile inputs only. Important: keep at 16px or larger - smaller sizes make Safari auto-zoom

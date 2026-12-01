@@ -17,7 +17,7 @@ import {useComposedRefs, getLayoutProps} from '@xh/hoist/utils/react';
 import type {Property} from 'csstype';
 import {isEmpty} from 'lodash';
 import type {FocusEvent, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
-import {inputGroup} from './impl/InputGroup';
+import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
 
 export interface TextInputProps
     extends HoistProps, HoistInputProps, PasswordManagerSupportProps, LayoutProps, StyleProps {
@@ -171,9 +171,9 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 type: props.type,
 
                 id: props.id,
+                groupStyle: layoutProps,
                 style: {
                     ...props.style,
-                    ...layoutProps,
                     textAlign: withDefault(props.textAlign, 'left')
                 },
                 [TEST_ID]: props.testId,

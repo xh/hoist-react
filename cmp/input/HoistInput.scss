@@ -12,20 +12,21 @@
     font-feature-settings: var(--xh-input-font-feature-settings);
   }
 
+  // Validation borders go on the input box: an InputGroup, or a plain input.
   &.xh-input--invalid {
-    input {
+    :is(.xh-input-group, input:not(.xh-input-group__input)) {
       border: var(--xh-form-field-invalid-border);
     }
   }
 
   &.xh-input--warning {
-    input {
+    :is(.xh-input-group, input:not(.xh-input-group__input)) {
       border: var(--xh-form-field-warning-border);
     }
   }
 
   &.xh-input--info {
-    input {
+    :is(.xh-input-group, input:not(.xh-input-group__input)) {
       border: var(--xh-form-field-info-border);
     }
   }

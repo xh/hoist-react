@@ -6,8 +6,10 @@
  */
 
 .xh-grid-find-field {
-  :is(.xh-input-group__input, .xh-text-area) {
-    border-radius: 3px 0 0 3px;
+  // With the controls shown, the box and the controls join as one shape.
+  &:has(> .xh-grid-find-field__controls) .xh-input-group {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
 
   &__controls {
@@ -17,7 +19,7 @@
     background-color: var(--xh-toolbar-bg);
     border: 1px solid var(--xh-form-field-box-shadow-color-bottom);
     border-left: none;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--xh-input-border-radius) var(--xh-input-border-radius) 0;
 
     .xh-button {
       max-height: calc(var(--xh-toolbar-compact-item-height) * 0.5) !important;

@@ -306,11 +306,13 @@ const cmp = hoistCmp.factory<NumberInputModel>(({model, className, ...props}, re
 
         id: props.id,
         className,
-        style: {
-            ...props.style,
+        groupStyle: {
             ...layoutProps,
             width: withDefault(width, 200),
-            flex: withDefault(flex, null),
+            flex: withDefault(flex, null)
+        },
+        style: {
+            ...props.style,
             textAlign: withDefault(props.textAlign, 'right')
         },
         [TEST_ID]: props.testId,

@@ -31,40 +31,52 @@
 
       border: none;
       min-height: 30px;
+      // Set its own text layout, so a parent's line height or alignment does not reach the value.
+      line-height: normal;
+      text-align: start;
 
       &--is-disabled .xh-select__placeholder {
         color: var(--xh-input-disabled-text-color);
       }
 
-      // Placed as other inputs place a left icon.
       &__left-icon {
-        --fa-width: auto;
-        color: var(--xh-text-color-muted);
-        display: inherit;
-        margin-left: var(--xh-input-icon-inset);
+        @include InputBox.edge-element(left);
 
         + .xh-select__value-container {
-          padding-left: calc(var(--xh-icon-gap) - 2px);
+          padding-left: 0;
         }
       }
     }
 
-    // react-select gives each value child a 2px side margin. Subtract it so the text keeps the
-    // same inset and gaps as other inputs.
+    // The value lays out as an input's text, with the edge elements beside it. Its text children
+    // drop react-select's 2px side margin, so the text keeps the same inset as other inputs.
     &__value-container {
-      padding-left: calc(var(--xh-input-padding-x) - 2px);
-      padding-right: 0;
+      padding-inline: var(--xh-input-padding-x);
+
+      &:has(+ .xh-select__indicators) {
+        padding-right: 0;
+      }
     }
 
-    // Clear and dropdown icons, placed as other inputs place right icons: each padded by half
-    // the gap, inside the inset from the edge.
+    &__single-value,
+    &__placeholder,
+    &__input-container {
+      margin-inline: 0;
+    }
+
+    // Clear and dropdown icons, at the right edge.
     &__indicators {
-      align-items: center;
-      padding: 0 calc(var(--xh-input-icon-inset) - var(--xh-icon-gap) / 2) 0
-        calc(var(--xh-icon-gap) / 2 - 2px);
+      @include InputBox.edge-element(right);
 
       &:empty {
-        padding: 0 calc(var(--xh-input-padding-x) - 2px) 0 0;
+        display: none;
+      }
+
+      // The clear button.
+      > div {
+        @include InputBox.edge-control;
+
+        display: flex;
       }
     }
 
@@ -91,17 +103,7 @@
       color: var(--xh-input-text-color);
     }
 
-    &__indicators > div {
-      display: flex;
-    }
-
     &__indicator {
-      --fa-width: auto;
-      // The padding surrounds the 1em glyph, so it does not shrink it.
-      box-sizing: content-box;
-      padding: calc(var(--xh-icon-gap) / 2);
-      color: var(--xh-text-color-muted);
-
       &:hover {
         cursor: pointer;
         color: var(--xh-text-color);

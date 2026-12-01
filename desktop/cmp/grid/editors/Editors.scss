@@ -75,6 +75,16 @@
     }
   }
 
+  // Text beside an element at either edge drops the cell padding on that side, as the element
+  // pads in its own gap.
+  .xh-inline-editor .xh-input-group__left-element + .xh-input-group__input {
+    padding-left: 0;
+  }
+
+  .xh-inline-editor .xh-input-group__input:has(+ .xh-input-group__right-element) {
+    padding-right: 0;
+  }
+
   &--standard .xh-inline-editor {
     &.xh-select-editor .xh-select__value-container,
     input {
