@@ -358,6 +358,22 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
     /** Executed when the user clicks the menu item. */
     actionFn?: (e: MouseEvent | PointerEvent, context?: C) => void;
 
+    /**
+     * URL to open when the user clicks the item. The item renders as a link, so the user can also
+     * open it in a new tab or window - with a modifier key, a middle-click, or the browser's own
+     * right-click menu.
+     *
+     * A click loads the URL in full, so use `href` for links that leave the app. For a route
+     * within the app, use `actionFn` with `XH.navigate()`.
+     *
+     * On an item with `items`, a click follows the link and hovering opens the submenu. Touch
+     * users may not reach the submenu, so consider putting the link inside it.
+     */
+    href?: string;
+
+    /** Where to open `href`, as for a link - e.g. `_blank` for a new tab. */
+    target?: string;
+
     /** Executed before the item is shown. Use to adjust properties dynamically. */
     prepareFn?: (me: MenuItem<T, C>, context?: C) => void;
 
@@ -369,6 +385,15 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
 
     /** True to render this item as active - e.g. to mark the current selection. */
     active?: boolean;
+
+    /**
+     * Element shown at the right edge of the item, such as a button that acts on the item or a
+     * keyboard shortcut.
+     *
+     * A click on a button or other control within it goes to that control alone, without running
+     * `actionFn` or closing the menu. A click elsewhere within it acts as a click on the item.
+     */
+    rightElement?: ReactNode;
 
     /**
      * True to leave the menu open when the user clicks this item, so they can toggle several

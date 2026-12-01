@@ -8,8 +8,8 @@ import {div, hbox, hframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps, Intent, StyleProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId} from '@xh/hoist/utils/js';
@@ -115,6 +115,7 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
                     : button({
                           outlined: true,
                           intent: filled ? undefined : intent,
+                          size: compact ? 'compact' : null,
                           ...actionButtonProps,
                           className: classNames(
                               'xh-banner__action-button',
@@ -125,6 +126,7 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
                 onClose
                     ? button({
                           icon: Icon.close(),
+                          size: compact ? 'compact' : null,
                           className: 'xh-banner__dismiss-button',
                           testId: getTestId(testId, 'dismiss-btn'),
                           onClick: onClose

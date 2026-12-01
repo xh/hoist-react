@@ -12,35 +12,37 @@ import type {
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {isToggle, resolveSegmentKey} from '@xh/hoist/cmp/input/impl/SegmentedControlToggle';
-import {div} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {bpSegmentedControl} from '@xh/hoist/kit/blueprint';
 import {computed} from '@xh/hoist/mobx';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
-import {TEST_ID} from '@xh/hoist/utils/js';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {apiDeprecated, TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
-import type {MouseEvent} from 'react';
 import {filter, isObject} from 'lodash';
+import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode} from 'react';
+import {useRef} from 'react';
 import './SegmentedControl.scss';
 
-export interface SegmentedControlProps extends HoistProps, HoistInputProps {
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /**
-     * True (default) to render all segments at an equal width when {@link fill} is enabled,
-     * dividing the available width into equal parts regardless of label length - the conventional
-     * segmented-control appearance. Set false to instead size each segment to its content and
-     * share only the leftover space, so a longer label yields a wider segment. No effect when
-     * `fill` is false.
+     * True (default) to give every segment an equal share of a stretched control, whatever its
+     * label length. Set false to size each segment to its label and share only the leftover space.
+     * Applies only when the control stretches - see `fill`. A segment never shrinks below its
+     * label.
      */
     equalSegmentWidths?: boolean;
 
     /**
-     * True (default) to stretch the control to fill available width. Set false to size the control
-     * to its options. See `equalSegmentWidths` for how the filled width is divided up.
+     * True (default) to stretch the control across a parent that stacks it, such as a form, a vbox
+     * or a block. Its segments then share that width, as `equalSegmentWidths` sets. In a row, such
+     * as a toolbar or an hbox, the control keeps its content width either way. Set false to size
+     * the control to its options in any parent.
      */
     fill?: boolean;
 
@@ -80,6 +82,12 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps {
     showOptionDividers?: boolean | 'auto';
 
     /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
+
+    /**
      * True to make a two-option control a toggle, for an On / Off or Show / Hide choice. A click
      * anywhere on it, or Space or Enter on its focused segment, selects the option not selected.
      * Ignored unless there are exactly two options, both enabled.
@@ -95,14 +103,19 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps {
  * Similar to ButtonGroupInput but driven by an `options` prop (like Select/RadioInput)
  * rather than Button children, and with stronger visual differentiation between selected
  * and unselected states.
- *
- * Built on Blueprint's SegmentedControl component.
  */
 export const [SegmentedControl, segmentedControl] = hoistCmp.withFactory<SegmentedControlProps>({
     displayName: 'SegmentedControl',
     className: 'xh-segmented-control',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SegmentedControlModel);
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'SegmentedControl'
+        });
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, SegmentedControlModel, size);
     }
 });
 (SegmentedControl as any).hasLayoutSupport = true;
@@ -110,13 +123,6 @@ export const [SegmentedControl, segmentedControl] = hoistCmp.withFactory<Segment
 //-----------------------
 // Implementation
 //-----------------------
-
-/**
- * Key handed to the Blueprint control when no option is selected. Option keys are always
- * `String(index)`, so this cannot collide with a real option - and unlike a nullish value, it
- * keeps Blueprint from falling back to its own internal selection state. See usage note below.
- */
-const NO_SELECTION_KEY = '__xh_no_selection__';
 
 interface NormalizedOption extends SegmentedControlOption {
     label: string;
@@ -152,8 +158,7 @@ class SegmentedControlModel extends HoistInputModel {
 
     /**
      * Key of the option matching the current render value, or null if no option matches -
-     * including whenever the bound value is itself null. Note this is the model's own view of
-     * the selection: the key actually handed to Blueprint is resolved at its point of use below.
+     * including whenever the bound value is itself null.
      */
     @computed
     get selectedKey(): string | null {
@@ -200,7 +205,7 @@ class SegmentedControlModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props}, ref) => {
     const {
-        // HoistInput props - exclude from passthrough to BP
+        // HoistInput props - exclude from passthrough to the segments
         bind,
         disabled,
         onChange,
@@ -213,6 +218,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         toggleOnClick,
         // Consumed by this component
         compact,
+        size,
         equalSegmentWidths = true,
         fill = true,
         intent,
@@ -221,8 +227,9 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         showOptionDividers = 'auto',
         testId,
         domAttrs,
-        // Remainder passed to BP SegmentedControl
-        ...bpProps
+        style,
+        // Remainder passed to the segments
+        ...segmentProps
     } = getNonLayoutProps(props);
 
     // 'auto' dividers track the empty state - shown only while nothing is selected.
@@ -231,7 +238,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
     // Resolve the effective intent per option (own intent wins over control-level default),
     // applied via a per-button className that our SCSS keys its solid/hint coloring off of.
     const defaultIntent = intent && intent !== 'none' ? intent : null,
-        bpOptions = model.normalizedOptions.map(opt => {
+        segmentOptions = model.normalizedOptions.map(opt => {
             const optIntent = opt.intent ?? defaultIntent,
                 optTestId = opt.testId ?? (testId ? `${testId}-${String(opt.value)}` : null);
             return {
@@ -239,7 +246,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
                 label: opt.label,
                 icon: opt.icon,
                 disabled: opt.disabled,
-                className: optIntent ? `xh-segmented-control-option--${optIntent}` : null,
+                className: optIntent ? `xh-segmented-control__option--intent-${optIntent}` : null,
                 ...(optTestId ? {[TEST_ID]: optTestId} : null)
             };
         });
@@ -247,7 +254,6 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
     return div({
         className: classNames(
             className,
-            compact && 'xh-segmented-control--compact',
             fill && 'xh-segmented-control--fill',
             fill && equalSegmentWidths && 'xh-segmented-control--equal-widths',
             defaultIntent && `xh-segmented-control--${defaultIntent}`,
@@ -260,23 +266,117 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         ref,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        ...getLayoutProps(props),
+        style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         ...domAttrs,
-        children: bpSegmentedControl({
-            ...bpProps,
+        children: segmentedControlImpl({
+            ...segmentProps,
             fill,
-            size: compact ? 'small' : undefined,
-            options: bpOptions,
-            // Blueprint resolves its selection as `value ?? internalState`, where the internal
-            // state is set on every click even when controlled. Passing a nullish value for a
-            // selection matching no option would fall back to the last-clicked segment,
-            // leaving it highlighted after the bound value is cleared. Pass a sentinel key
-            // instead, keeping the control fully controlled - Blueprint handles a value matching
-            // no option natively (see `isAnySelected`) and emits no warning.
-            value: model.selectedKey ?? NO_SELECTION_KEY,
+            options: segmentOptions,
+            value: model.selectedKey,
             onValueChange: model.onValueChange,
             disabled
         })
     });
+});
+
+//------------------------
+// Segments
+//------------------------
+interface SegmentSpec {
+    value: string;
+    label?: ReactNode;
+    icon?: ReactElement;
+    disabled?: boolean;
+    className?: string;
+    [attr: string]: any;
+}
+
+interface SegmentedControlImplProps extends HoistProps {
+    options: SegmentSpec[];
+    value: string;
+    onValueChange: (value: string) => void;
+    disabled?: boolean;
+    fill?: boolean;
+    inline?: boolean;
+    [attr: string]: any;
+}
+
+/**
+ * The segments, as a radio group of buttons. Arrow keys move the selection, and only the selected
+ * segment is in the tab order.
+ */
+const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
+    displayName: 'SegmentedControlImpl',
+    model: false,
+    observer: false,
+
+    render({options, value, onValueChange, disabled, fill, inline, ...rest}) {
+        const groupRef = useRef<HTMLDivElement>(null),
+            isAnySelected = options.some(it => it.value === value);
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            const direction = ['ArrowLeft', 'ArrowUp'].includes(e.key)
+                ? -1
+                : ['ArrowRight', 'ArrowDown'].includes(e.key)
+                  ? 1
+                  : 0;
+            const focused = (document.activeElement as HTMLElement)?.closest('button');
+            if (!direction || !focused) return;
+            const buttons = Array.from(
+                    groupRef.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+                ),
+                idx = buttons.indexOf(focused);
+            if (idx < 0) return;
+            e.preventDefault();
+            const next = buttons[(idx + direction + buttons.length) % buttons.length];
+            next.click();
+            next.focus();
+        };
+
+        return div({
+            ...rest,
+            ref: groupRef,
+            role: 'radiogroup',
+            onKeyDown,
+            className: 'xh-segmented-control__options',
+            children: options.map(
+                (
+                    {value: optValue, label, icon, disabled: optDisabled, className, ...attrs},
+                    idx
+                ) => {
+                    const isSelected = optValue === value,
+                        isDisabled = optDisabled || disabled,
+                        text = label ?? optValue;
+                    return htmlButton({
+                        ...attrs,
+                        key: optValue,
+                        type: 'button',
+                        role: 'radio',
+                        'aria-checked': isSelected,
+                        tabIndex:
+                            !isDisabled && (isSelected || (idx === 0 && !isAnySelected)) ? 0 : -1,
+                        disabled: isDisabled,
+                        className: classNames(
+                            'xh-segmented-control__option',
+                            {
+                                'xh-segmented-control__option--disabled': isDisabled,
+                                'xh-segmented-control__option--selected': isSelected
+                            },
+                            className
+                        ),
+                        onClick: () => onValueChange(optValue),
+                        children: [
+                            icon ?? null,
+                            span({
+                                omit: text == null || text === '',
+                                className: 'xh-segmented-control__option-text',
+                                children: text
+                            })
+                        ]
+                    });
+                }
+            )
+        });
+    }
 });

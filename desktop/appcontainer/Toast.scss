@@ -5,13 +5,141 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+//-----------------------------------------------
+// Base toast styles
+//-----------------------------------------------
+.xh-toast {
+  align-items: flex-start;
+  // A toast with no intent sits on the popover surface with body text. Intent toasts below set a
+  // white label on the intent fill.
+  background-color: var(--xh-popover-bg);
+  border-radius: 4px;
+  // Shadow: dark alpha reads on any surface.
+  box-shadow:
+    inset 0 0 0 1px rgb(17 20 24 / 0.2),
+    0 2px 4px rgb(17 20 24 / 0.2),
+    0 8px 24px rgb(17 20 24 / 0.2);
+  color: var(--xh-text-color);
+  display: flex;
+  margin: 20px 0 0;
+  max-width: min(500px, 100%);
+  min-width: min(300px, 100%);
+  pointer-events: all;
+  position: relative !important;
+}
+.xh-toast .xh-button-group {
+  flex: 0 0 auto;
+  padding: 5px;
+  padding-left: 0;
+}
+.xh-dark .xh-toast {
+  box-shadow: var(--xh-popover-box-shadow);
+}
+.xh-toast:is(
+    .xh-toast--intent-primary,
+    .xh-toast--intent-success,
+    .xh-toast--intent-warning,
+    .xh-toast--intent-danger
+  )
+  a {
+  // A link on an intent fill is white alpha, and turns white on hover.
+  color: rgba(255, 255, 255, 0.7);
+}
+.xh-toast:is(
+    .xh-toast--intent-primary,
+    .xh-toast--intent-success,
+    .xh-toast--intent-warning,
+    .xh-toast--intent-danger
+  )
+  a:hover {
+  color: var(--xh-white);
+}
+// Intent toasts take the Hoist intent colors, with a white label as on a standard button.
+@each $intent in (primary, success, warning, danger) {
+  .xh-toast.xh-toast--intent-#{$intent} {
+    background-color: var(--xh-intent-#{$intent});
+    color: var(--xh-white);
+
+    .xh-button {
+      background-color: var(--xh-intent-#{$intent}) !important;
+      color: var(--xh-white) !important;
+
+      &:hover {
+        background-color: var(--xh-intent-#{$intent}-darker) !important;
+        color: var(--xh-white) !important;
+      }
+
+      &:active {
+        background-color: var(--xh-intent-#{$intent}-darkest) !important;
+        color: var(--xh-white) !important;
+      }
+
+      // White alpha focus ring, which reads on any intent fill.
+      &:focus {
+        outline-color: rgba(255, 255, 255, 0.75);
+      }
+    }
+  }
+}
+
+.xh-toast__message {
+  flex: 1 1 auto;
+  padding: 11px;
+  // Deprecated, but no current keyword behaves the same.
+  // stylelint-disable-next-line declaration-property-value-keyword-no-deprecated
+  word-break: break-word;
+}
+.xh-toast-container {
+  align-items: center;
+  display: flex !important;
+  flex-direction: column;
+  left: 0;
+  overflow: hidden;
+  padding: 0 20px 20px;
+  pointer-events: none;
+  right: 0;
+  z-index: 40;
+}
+.xh-toast-container.xh-toast-container--portal {
+  position: fixed;
+}
+.xh-toast-container.xh-toast-container--anchored {
+  position: absolute;
+}
+.xh-toast-container.xh-toast-container--top {
+  top: 0;
+}
+.xh-toast-container.xh-toast-container--bottom {
+  bottom: 0;
+  flex-direction: column-reverse;
+  top: auto;
+}
+.xh-toast-container.xh-toast-container--left {
+  align-items: flex-start;
+}
+.xh-toast-container.xh-toast-container--right {
+  align-items: flex-end;
+}
+
+//-----------------------------------------------
+// Hoist toast styles
+//-----------------------------------------------
 .xh-toast-container {
   &--anchored {
     position: absolute;
   }
 
+  // The top and left edges of a toast's position. The base styles above hold the bottom and right
+  // edges.
+  &.xh-toast-container--top {
+    top: 0;
+  }
+
+  &.xh-toast-container--left {
+    align-items: flex-start;
+  }
+
   .xh-toast {
-    color: white !important;
     padding-left: var(--xh-spacing-half);
 
     &__title {
@@ -36,18 +164,41 @@
       margin: 0 0 0 var(--xh-spacing-half);
     }
 
-    .bp6-toast-message {
+    .xh-toast__message,
+    .xh-toast__message {
       overflow-wrap: break-word;
     }
 
-    // High level of specificity here required to override built-in BP styles
-    &.bp6-toast .bp6-button {
+    // High level of specificity here required to override the base button styles
+    &.xh-toast .xh-button {
       background: none !important;
-      color: white !important;
-
-      .bp6-icon {
-        color: white !important;
-      }
+      color: inherit !important;
     }
+  }
+}
+
+// New toasts slide in from the edge they are shown along.
+.xh-toast-container {
+  --xh-toast-enter-offset: -40px;
+
+  .xh-toast {
+    animation: xh-toast-enter 0.3s cubic-bezier(0.54, 1.12, 0.38, 1.11);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &.xh-toast-container--bottom {
+    --xh-toast-enter-offset: 60px;
+  }
+}
+
+@keyframes xh-toast-enter {
+  from {
+    transform: translateY(var(--xh-toast-enter-offset));
+  }
+  to {
+    transform: translateY(0);
   }
 }
