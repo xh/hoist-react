@@ -7,8 +7,10 @@
 import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, HSide} from '@xh/hoist/core';
 import {hoistCmp, useContextModel, XH} from '@xh/hoist/core';
-import type {NavigatorBackButtonProps, RefreshButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button, navigatorBackButton, refreshButton} from '@xh/hoist/mobile/cmp/button';
+import type {RefreshButtonProps} from '@xh/hoist/cmp/button';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
+import type {NavigatorBackButtonProps} from '@xh/hoist/mobile/cmp/button';
+import {navigatorBackButton} from '@xh/hoist/mobile/cmp/button';
 import {NavigatorModel} from '@xh/hoist/mobile/cmp/navigator';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import '@xh/hoist/mobile/register';
