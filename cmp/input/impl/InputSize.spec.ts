@@ -180,6 +180,13 @@ describe('Input size', () => {
             expect(root.className).not.toMatch(/xh-input--/);
         });
 
+        it('keeps the close button of a dialog declared in a compact toolbar standard', async () => {
+            render(compactBar(dialog({isOpen: true, title: 'Save', children: input()})));
+            await screen.findByTestId('input');
+            const close = document.querySelector('.xh-dialog__close-button');
+            expect(close.classList).not.toContain('xh-button--compact');
+        });
+
         it('keeps an input in a dialog declared in a compact toolbar standard', async () => {
             render(compactBar(dialog({isOpen: true, title: 'Save', children: input()})));
             const root = (await screen.findByTestId('input')).closest('.xh-text-input');

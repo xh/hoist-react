@@ -115,9 +115,9 @@ const dialogInner = hoistCmp.factory<DialogProps>({
                 style,
                 tabIndex: -1,
                 [TEST_ID]: testId,
-                // Buttons and inputs in a dialog keep their own size, not that of a toolbar the
-                // dialog is declared in.
-                children: [header, componentSizeProvider({value: null, children})]
+                // Buttons and inputs in a dialog, its header included, keep their own size, not
+                // that of a toolbar the dialog is declared in.
+                children: componentSizeProvider({value: null, children: [header, children]})
             });
 
             content = div({
