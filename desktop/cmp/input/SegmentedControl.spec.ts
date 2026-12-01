@@ -91,6 +91,7 @@ describe('SegmentedControl (desktop)', () => {
             renderBound('week', {options, size: 'standard'}, el =>
                 toolbar({compact: true, children: [el]})
             );
+            expect(root().classList).toContain('xh-input--standard');
             expect(root().classList).not.toContain('xh-input--compact');
         });
 
