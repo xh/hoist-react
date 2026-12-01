@@ -27,8 +27,10 @@
       border: none !important;
     }
 
+    // The checkbox fills the cell, so the whole cell is its click target, and centers its indicator.
     .xh-inline-editor.xh-boolean-editor {
       flex: 1 1 auto;
+      height: 100%;
       align-items: center;
       display: flex;
       justify-content: center;
