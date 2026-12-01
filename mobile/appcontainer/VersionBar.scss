@@ -1,6 +1,6 @@
 .xh-version-bar {
   background-color: var(--xh-gray-dark);
-  color: white;
+  color: var(--xh-white);
   font-size: var(--xh-font-size-small);
   padding: var(--xh-spacing-half);
 
@@ -26,12 +26,13 @@
   }
 
   &--test {
+    // Fixed teal, outside the named palette, so the test environment reads the same in every app.
     background-color: hsl(180, 100%, 25%);
   }
 
   .xh-button {
     background: none !important;
-    color: white !important;
+    color: var(--xh-white) !important;
     font-size: var(--xh-font-size-small);
     height: 14px;
     padding: 0 10px;

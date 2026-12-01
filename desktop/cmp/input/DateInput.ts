@@ -4,38 +4,45 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {PopperBoundary, PopperModifierOverrides} from '@blueprintjs/core';
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import type {HoistInputProps, TextInputModel} from '@xh/hoist/cmp/input';
+import {HoistInputModel, textInput, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
-import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, Some} from '@xh/hoist/core';
+import type {InputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {div, filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
+import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
+import {popover} from '@xh/hoist/cmp/popover';
+import type {
+    ComponentSize,
+    HoistProps,
+    LayoutProps,
+    PlainObject,
+    Some,
+    StyleProps
+} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import type {TextInputModel} from '@xh/hoist/desktop/cmp/input';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {fmtDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
-import type {Position} from '@xh/hoist/kit/blueprint';
-import {popover} from '@xh/hoist/kit/blueprint';
 import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
-import {consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {Property} from 'csstype';
 import {castArray, clone, isEmpty, trim} from 'lodash';
 import moment from 'moment';
-import type {ReactElement, ReactNode} from 'react';
+import type {CSSProperties, ReactElement, ReactNode} from 'react';
 import {createRef} from 'react';
 import {timePicker} from './impl/TimePicker';
 import './DateInput.scss';
 
-export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps {
+export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, HoistInputProps {
     value?: Date | LocalDate;
 
     /** True to commit eagerly whenever typed input parses to a new valid date. Default true. */
@@ -58,8 +65,12 @@ export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps
     enableClear?: boolean;
 
     /**
-     * MomentJS format string for date display. Defaults to `YYYY-MM-DD HH:mm:ss`,
-     * with default presence of time components determined by the timePrecision prop.
+     * MomentJS format string for date display. Defaults to `YYYY-MM-DD`, with `HH:mm` or
+     * `HH:mm:ss` added for a `timePrecision` of `minute` or `second`. Typed entry also parses this
+     * format, e.g. `YYYY-MM-DD h:mm a` for 12-hour time. The calendar's time fields stay 24-hour.
+     *
+     * The input's natural width fits the default format for its `timePrecision`, not this one. Set
+     * `width` when a custom format is longer or shorter than the default.
      */
     formatString?: string;
 
@@ -110,17 +121,17 @@ export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps
     /** Text to display when control is empty. */
     placeholder?: string;
 
+    /** Position of the calendar popover, relative to the input. Default 'auto'. */
+    popoverPosition?: PopoverPosition;
+
+    /** Area the calendar popover stays within. Default 'clippingParents'. */
+    popoverBoundary?: PopoverBoundary;
+
     /**
-     * Position for calendar popover, as per Blueprint docs.
-     * @see https://blueprintjs.com/docs/#core/components/popover
+     * Popper.js modifiers for the calendar popover. Has no effect.
+     * @deprecated Use `popoverPosition` and `popoverBoundary` instead.
      */
-    popoverPosition?: Position;
-
-    /** Boundary for calendar popover, as per Popper.js docs. Defaults to viewport. */
-    popoverBoundary?: PopperBoundary;
-
-    /** Modifiers for calendar popover, as per Blueprint docs. Defaults to null */
-    popoverModifiers?: PopperModifierOverrides;
+    popoverModifiers?: PlainObject;
 
     /** Container DOM element to render the calendar popover inside. Defaults to document body. */
     portalContainer?: HTMLElement;
@@ -131,8 +142,17 @@ export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps
     /** True to show a bar with Today + Clear buttons at bottom of date picker popover. */
     showActionsBar?: boolean;
 
-    /** True to show the picker upon focusing the input. */
+    /**
+     * True to show the picker on a click in the text field, not only on the calendar icon.
+     * Keyboard focus does not open it - ArrowUp or ArrowDown in the field does, in any case.
+     */
     showPickerOnFocus?: boolean;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
 
     /**
      * True to parse any dates entered via the text input with moment's "strict" mode enabled.
@@ -166,12 +186,28 @@ export interface DateInputProps extends HoistProps, LayoutProps, HoistInputProps
  * can be customized via the timePrecision prop to support editing of a date and time together.
  *
  * The calendar popover can be opened via the built-in button or up/down arrow keyboard shortcuts.
+ *
+ * Takes its natural width, which fits its date format, in any parent, including a FormField. Set
+ * `width: '100%'` or `flex` to make it fill.
  */
 export const [DateInput, dateInput] = hoistCmp.withFactory<DateInputProps>({
     displayName: 'DateInput',
     className: 'xh-date-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, DateInputModel);
+        apiDeprecated('popoverModifiers', {
+            test: props.popoverModifiers,
+            v: 'v94',
+            msg: 'It has no effect. Use popoverPosition and popoverBoundary instead.',
+            source: 'DateInput'
+        });
+        // The size class goes on the wrapper, which is the root, not on the text input that takes
+        // the input classes.
+        const inputSize = useInputSize(props.size);
+        // The picker and clear buttons take the input's size, not the row's.
+        return componentSizeProvider({
+            value: inputSize.size,
+            children: useHoistInputModel(cmp, {...props, inputSize}, ref, DateInputModel)
+        });
     }
 });
 (DateInput as any).hasLayoutSupport = true;
@@ -189,6 +225,10 @@ class DateInputModel extends HoistInputModel {
     textInputRef = createRef<TextInputModel>();
 
     // Prop-backed convenience getters
+    get enablePicker(): boolean {
+        return this.componentProps.enablePicker ?? true;
+    }
+
     get maxDate(): Date {
         const {maxDate} = this.componentProps;
         if (!maxDate) return moment().add(100, 'years').toDate();
@@ -278,7 +318,11 @@ class DateInputModel extends HoistInputModel {
         } else if (this.popoverOpen && ev.key === 'Escape') {
             this.popoverOpen = false;
             consumeEvent(ev);
-        } else if (!this.popoverOpen && ['ArrowUp', 'ArrowDown'].includes(ev.key)) {
+        } else if (
+            !this.popoverOpen &&
+            this.enablePicker &&
+            ['ArrowUp', 'ArrowDown'].includes(ev.key)
+        ) {
             this.popoverOpen = true;
             consumeEvent(ev);
         }
@@ -409,22 +453,55 @@ class DateInputModel extends HoistInputModel {
     }
 }
 
-const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
-    ({model, className, ...props}, ref) => {
+/**
+ * Width of the default format's text for each precision, in em, plus two digits of room, so the
+ * value does not run into the picker icon. Measured for Inter, whose digits are tabular. The
+ * date format is 6.5em, with the minutes 9.65em and with the seconds 11.2em.
+ */
+const TEXT_WIDTH_EM = {day: 7.8, minute: 10.95, second: 12.5};
+
+/**
+ * Natural width, to fit the default format for the precision and the icons that render: the picker
+ * icon, unless `rightElement` is null, plus any clear button and left icon. The text and icons are
+ * in em, and the padding, inset and gap come from the input tokens, so the width follows the
+ * input's size. Rounded up to a multiple of 10px, to match other inputs. At the standard 13px font,
+ * with the picker icon, this is 140px for a date, 180px with minutes and 200px with seconds.
+ */
+function naturalWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
+    const textEm = TEXT_WIDTH_EM[timePrecision ?? 'day'],
+        rightIcons = (props.rightElement !== null ? 1 : 0) + (props.enableClear ? 1 : 0),
+        // Icons at an edge sit the icon inset from it, in place of the text padding.
+        right = rightIcons
+            ? `${rightIcons} * (1em + var(--xh-icon-gap)) + var(--xh-input-icon-inset)`
+            : 'var(--xh-input-padding-x)',
+        left = props.leftIcon
+            ? '1em + var(--xh-icon-gap) + var(--xh-input-icon-inset)'
+            : 'var(--xh-input-padding-x)';
+    return `round(up, ${left} + ${textEm}em + ${right}, 10px)`;
+}
+
+const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel; inputSize: InputSize}>(
+    ({model, className, inputSize, ...props}, ref) => {
         const enablePicker = props.enablePicker ?? true,
             enableTextInput = props.enableTextInput ?? true,
             disabled = props.disabled ?? false,
             isOpen = enablePicker && model.popoverOpen && !disabled;
 
+        // The wrapper is the root. It takes the layout props and `style`, and the text input fills
+        // it. Its natural width fits its date format, and it takes that width in a row or in a
+        // parent that sizes to its content.
         return div({
-            className: 'xh-date-input__wrapper',
+            className: classNames('xh-date-input__wrapper', inputSize.className),
+            style: {
+                '--xh-input-natural-width': naturalWidth(model.timePrecision, props),
+                ...getLayoutStyle(props)
+            } as CSSProperties,
             children: popover({
+                targetTagName: 'div',
                 isOpen,
                 minimal: true,
                 usePortal: true,
                 autoFocus: false,
-                enforceFocus: false,
-                modifiers: props.popoverModifiers,
                 position: props.popoverPosition ?? 'auto',
                 boundary: props.popoverBoundary ?? 'clippingParents',
                 portalContainer: props.portalContainer ?? document.body,
@@ -443,6 +520,7 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
                 children: div({
                     children: textInput({
                         value: model.formatDate(model.renderValue) as string,
+                        size: inputSize.size,
                         className: classNames(
                             className,
                             !enableTextInput && !disabled ? 'xh-date-input--picker-only' : null
@@ -466,8 +544,7 @@ const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel}>(
                         inputRef: model.inputRef,
                         ref: model.textInputRef,
                         testId: getTestId(props),
-                        domAttrs: props.domAttrs,
-                        ...getLayoutProps(props)
+                        domAttrs: props.domAttrs
                     }),
                     className: 'xh-date-input__click-target',
                     onClick: !enableTextInput && !disabled ? model.onOpenPopoverClick : null
@@ -538,8 +615,7 @@ const pickerPopover = hoistCmp.factory<DateInputProps & {model: DateInputModel}>
 
 const rightIcons = hoistCmp.factory<DateInputModel>({
     render({model, disabled, enableTextInput, enablePicker, ...props}) {
-        const buttonLayoutProps = {padding: 0, margin: 0, height: '100%'},
-            enableClear = props.enableClear ?? false,
+        const enableClear = props.enableClear ?? false,
             isClearable = model.internalValue !== null,
             icons = [];
 
@@ -551,8 +627,7 @@ const rightIcons = hoistCmp.factory<DateInputModel>({
                     icon: Icon.cross(),
                     tabIndex: -1,
                     onClick: model.onClearBtnClick,
-                    testId: getTestId(props, 'clear'),
-                    ...buttonLayoutProps
+                    testId: getTestId(props, 'clear')
                 })
             );
         }
@@ -567,12 +642,11 @@ const rightIcons = hoistCmp.factory<DateInputModel>({
                 onClick: enablePicker && !disabled ? model.onOpenPopoverClick : null,
                 testId: getTestId(props, 'picker'),
                 disabled,
-                ref: model.buttonRef,
-                ...buttonLayoutProps
+                ref: model.buttonRef
             })
         );
         if (rightElement) icons.push(rightElement);
 
-        return hbox({height: '100%', paddingRight: 3, children: icons, omit: isEmpty(icons)});
+        return isEmpty(icons) ? null : fragment(...icons);
     }
 });

@@ -29,8 +29,24 @@
     padding-inline-end: calc(2 * var(--rdp-nav_button-width));
   }
 
+  // Stack each dropdown's hidden native select and its visible label in one grid cell. The select
+  // sizes to its widest option, so the caption, and the calendar with it, keeps one width from
+  // month to month. The select's end padding matches the label's 18px chevron.
   .rdp-dropdown_root {
+    display: inline-grid;
     padding: 0 var(--xh-spacing-half);
+
+    > .rdp-dropdown,
+    > .rdp-caption_label {
+      grid-area: 1 / 1;
+    }
+
+    > .rdp-dropdown {
+      position: relative;
+      inset: auto;
+      font: inherit;
+      padding-inline-end: 18px;
+    }
     border-radius: var(--xh-border-radius);
 
     &:hover {

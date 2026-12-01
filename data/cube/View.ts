@@ -537,6 +537,8 @@ export class View
                 ? fields.filter(f => isChanged(f.name) || f.aggregator?.dependsOn?.some(isChanged))
                 : fields;
 
+        this.createAggregationContext();
+
         // `_records` left stale by design - simple updates never touch filter/dim/bucket fields.
         this._deferredAggs = new Map();
         updates.forEach(rec => {
@@ -546,8 +548,6 @@ export class View
         this._deferredAggs = null;
 
         changed.rows.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
-
-        this.createAggregationContext();
 
         // Cells publish onto their group rows, so a pivot rewrites and reports those instead.
         const rows = this._pivot

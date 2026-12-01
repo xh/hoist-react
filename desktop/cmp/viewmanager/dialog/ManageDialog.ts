@@ -8,15 +8,16 @@
 import {card} from '@xh/hoist/cmp/card';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {grid} from '@xh/hoist/cmp/grid';
+import {agIcon} from '@xh/hoist/cmp/grid/impl/Utils';
 import {filler, fragment, hframe, placeholder, vframe} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {hoistCmp, useContextModel, uses} from '@xh/hoist/core';
-import {button, refreshButton} from '@xh/hoist/desktop/cmp/button';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/kit/blueprint';
+import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 import {getTestId, pluralize} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {capitalize} from 'lodash';
@@ -67,7 +68,7 @@ export const manageDialog = hoistCmp.factory({
                     ),
                     // Anchors this dialog's toasts within it - see ManageDialogModel.toastOpts.
                     ref: model.dialogRef,
-                    // Blueprint's Dialog does not pass `data-testid` through - tag this panel.
+                    // The panel takes the testId, so tests can target the dialog's content.
                     testId,
                     mask: [updateTask, loadTask]
                 })
@@ -113,23 +114,29 @@ export const viewsGrid = hoistCmp.factory<GridModel>({
                             agOptions: {
                                 // Icon size is set via --xh-grid-tree-icon-size in ViewManager.scss.
                                 icons: {
-                                    groupExpanded: Icon.folderOpen({
-                                        asHtml: true,
-                                        className: 'ag-group-expanded'
-                                    }),
-                                    groupContracted: Icon.folder({
-                                        asHtml: true,
-                                        className: 'ag-group-contracted'
-                                    }),
+                                    groupExpanded: agIcon(
+                                        Icon.folderOpen({
+                                            asHtml: true,
+                                            className: 'ag-group-expanded'
+                                        })
+                                    ),
+                                    groupContracted: agIcon(
+                                        Icon.folder({
+                                            asHtml: true,
+                                            className: 'ag-group-contracted'
+                                        })
+                                    ),
                                     // Replaces ag-Grid's own grip glyph, matching the ColChooser.
                                     // Must be set here - the row-drag comp reads only grid-level
                                     // icons, never the column's own.
-                                    rowDrag: Icon.grip({
-                                        asHtml: true,
-                                        prefix: 'fas',
-                                        className:
-                                            'xh-view-manager__manage-dialog__drag-handle__grip'
-                                    })
+                                    rowDrag: agIcon(
+                                        Icon.grip({
+                                            asHtml: true,
+                                            prefix: 'fas',
+                                            className:
+                                                'xh-view-manager__manage-dialog__drag-handle__grip'
+                                        })
+                                    )
                                 },
                                 ...dialogModel?.getRowDragAgOptions(model)
                             }

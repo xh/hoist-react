@@ -71,17 +71,12 @@
     flex: none;
   }
 
+  // A compact banner is as tall as a compact toolbar, and its buttons are compact.
   &--compact {
     min-height: var(--xh-toolbar-compact-min-size);
     padding-top: 2px;
     padding-bottom: 2px;
     font-size: var(--xh-toolbar-compact-font-size);
-
-    .xh-button {
-      min-height: var(--xh-toolbar-compact-item-height);
-      height: var(--xh-toolbar-compact-item-height);
-      font-size: var(--xh-toolbar-compact-font-size);
-    }
   }
 
   // Tinted (default) style - intent background tint with intent-colored icon.
@@ -99,13 +94,14 @@
   &--filled:not(&--none) {
     .xh-banner__action-button,
     .xh-banner__dismiss-button {
-      border-color: white !important;
-      color: white !important;
+      border-color: var(--xh-white) !important;
+      color: var(--xh-white) !important;
 
       .xh-icon {
-        color: white !important;
+        color: var(--xh-white) !important;
       }
 
+      // White wash, which reads on any intent fill.
       &:hover {
         background-color: rgba(255, 255, 255, 0.15) !important;
       }
