@@ -104,8 +104,11 @@
       }
     }
 
+    // Compact toolbar icons
+    --xh-icon-gap: 4px;
+    --xh-input-icon-inset: 4px;
+
     // Compact toolbar buttons
-    --xh-button-gap: 4px;
     --xh-button-height: var(--xh-toolbar-compact-item-height);
     --xh-button-padding: 3px var(--xh-spacing-half);
     --xh-button-minimal-padding: 3px var(--xh-spacing-half);
@@ -121,27 +124,13 @@
       min-height: var(--xh-toolbar-compact-item-height);
 
       .xh-input-group {
-        // This padding reserves space for a left-icon - default 30px overly wide in compact mode.
-        :is(.xh-input-group__input, .xh-text-area):not(:first-child) {
-          padding-left: 20px;
-        }
-
         > input {
           max-height: var(--xh-toolbar-compact-item-height);
           min-height: var(--xh-toolbar-compact-item-height);
         }
 
-        // Buttons inside other input elements
-        .xh-button {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-          margin: 0 !important;
-        }
-
-        // Inline input icons made smaller, lighter, and alignment tweaked.
+        // Inline input icons made lighter. The vars above place them.
         svg {
-          font-size: var(--xh-toolbar-compact-font-size);
-          margin: 5px 2px 5px 4px;
           opacity: 0.6;
         }
       }
@@ -179,8 +168,6 @@
 
           // Matched to other inline input icons (above).
           &__left-icon {
-            font-size: var(--xh-toolbar-compact-font-size);
-            margin: 5px 2px 5px 4px;
             opacity: 0.6;
           }
         }
@@ -188,11 +175,6 @@
         .xh-select__value-container {
           max-height: var(--xh-toolbar-compact-item-height);
           min-height: var(--xh-toolbar-compact-item-height);
-
-          // No need for padding if there is a leading leftIcon.
-          &:not(:first-child) {
-            padding-left: 0;
-          }
 
           & > * {
             margin-top: 0;

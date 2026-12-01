@@ -6,15 +6,6 @@
  */
 
 .xh-date-input__wrapper {
-  .xh-input-group__right-element {
-    height: 100%;
-  }
-
-  .xh-input-group__right-element .xh-icon {
-    position: relative;
-    margin: 0 !important;
-  }
-
   .xh-date-input {
     // Style input in picker-only mode
     &--picker-only {

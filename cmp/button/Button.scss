@@ -156,7 +156,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: var(--xh-button-gap);
+  gap: var(--xh-icon-gap);
   box-sizing: border-box;
   min-width: var(--xh-button-min-width);
   min-height: var(--xh-button-height);
@@ -176,6 +176,11 @@
 
   > * {
     flex: 0 0 auto;
+  }
+
+  // As wide as the glyph, not FA's default 1.25em, so the gap is the visible space.
+  > .xh-icon {
+    --fa-width: auto;
   }
 
   &:empty {
@@ -295,9 +300,76 @@
 }
 
 //------------------------
+// As input
+//------------------------
+// A trigger button drawn as an input box, as Picker, IconPicker, DateRangePicker and
+// GroupingChooser draw theirs by default. Those components set this modifier. It sets the private
+// variables from the input tokens, so the rules above draw each state with the input's fill and
+// edge. Its weight beats the style, intent and theme rules above.
+.xh-app .xh-button.xh-button--as-input {
+  --_bg: var(--xh-input-bg);
+  --_bg-hover: var(--xh-input-hover-bg);
+  --_bg-pressed: var(--xh-input-active-bg);
+  --_bg-active: var(--xh-input-active-bg);
+  --_shadow: var(--xh-form-field-box-shadow);
+  --_shadow-hover: var(--xh-form-field-hover-box-shadow);
+  --_shadow-pressed: var(--_shadow-hover);
+  --_shadow-active: var(--_shadow);
+  --_padding-x: var(--xh-input-padding-x);
+  --_icon-inset: var(--xh-input-icon-inset);
+
+  justify-content: flex-start;
+  padding-inline: var(--_padding-x);
+
+  // Icons at either edge sit the input's icon inset from it.
+  &:has(> .xh-icon:first-child) {
+    padding-left: var(--_icon-inset);
+  }
+
+  &:has(> .xh-icon:last-child) {
+    padding-right: var(--_icon-inset);
+  }
+
+  > .xh-icon {
+    color: var(--xh-text-color-muted);
+  }
+
+  // A disabled input keeps its edge.
+  &.xh-button--disabled {
+    box-shadow: var(--_shadow);
+  }
+
+  // Compact matches the height and font of a compact toolbar.
+  &.xh-button--compact {
+    --xh-button-height: var(--xh-toolbar-compact-item-height);
+    --xh-button-font-size: var(--xh-toolbar-compact-font-size);
+    --_padding-x: var(--xh-spacing-half);
+    --_icon-inset: var(--xh-spacing-half);
+
+    max-height: var(--xh-toolbar-compact-item-height);
+  }
+
+  // An intent colors the edge and icons, and tints the hover, pressed and open fills.
+  @each $intent in (primary, success, warning, danger) {
+    &.xh-button--intent-#{$intent} {
+      --_shadow: var(--xh-input-intent-#{$intent}-box-shadow);
+      --_shadow-hover: var(--_shadow);
+      --_bg-hover: var(--xh-intent-#{$intent}-trans1);
+      --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
+      --_bg-active: var(--xh-intent-#{$intent}-trans2);
+
+      > .xh-icon {
+        color: var(--xh-intent-#{$intent}-text-color);
+      }
+    }
+  }
+}
+
+//------------------------
 // Header buttons
 //------------------------
-// Minimal buttons in panel, dock and dialog headers tint the header in the light theme.
+// Minimal buttons in panel, dock and dialog headers tint the header in the light theme. A trigger
+// drawn as an input keeps the input look.
 .xh-app:not(.xh-dark)
   :is(
     .xh-dialog__header,
@@ -306,14 +378,16 @@
     .xh-panel-header--right,
     .xh-panel-header--left
   )
-  .xh-button--minimal.xh-button--intent-none {
+  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: var(--xh-intent-neutral-trans1);
   --_bg-pressed: var(--xh-intent-neutral-trans2);
 }
 
 // A dialog's title bar keeps its color in the dark theme, so the standard dark hover - a darker
 // background - shows as a dark block on it. Tint with the title text color instead.
-.xh-dark .xh-dialog__header .xh-button--minimal.xh-button--intent-none {
+.xh-dark
+  .xh-dialog__header
+  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: color-mix(in srgb, currentColor 15%, transparent);
   --_bg-pressed: color-mix(in srgb, currentColor 25%, transparent);
 }

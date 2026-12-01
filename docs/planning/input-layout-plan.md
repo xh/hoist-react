@@ -1,0 +1,166 @@
+# Input Layout Plan
+
+The plan for the v92 rework of Hoist's inputs. The work lands as a stack of seven draft PRs, each
+mergeable and releasable on its own. This file is the current plan of record. The last PR deletes
+it.
+
+## Goal
+
+One input box and one input layout, shared by desktop and mobile. The platforms differ only in
+token values and a few `XH.isMobileApp` defaults, as the shared `Button` does. Each step leaves
+less CSS than before, not more.
+
+## Status
+
+| PR | Branch | Scope | State |
+|---|---|---|---|
+| 1 [#5076](https://github.com/xh/hoist-react/pull/5076) | `input-layout` | Shared input box and "as input" triggers | Draft, measured |
+| 2 [#5077](https://github.com/xh/hoist-react/pull/5077) | `input-layout-2` | Desktop InputGroup on the shared box | Draft, measured |
+| 3 [#5078](https://github.com/xh/hoist-react/pull/5078) | `input-layout-3` | Shared text inputs, mobile on the shared box | Draft, measured |
+| 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
+| 5 | `input-layout-5` | Input width and FormField layout | Next |
+| 6 | | Validation and disabled states | Planned |
+| 7 | | Input size, with toolbar and header context | Planned |
+
+Each PR branches from the one before it. Toolbox branch `input-layout`
+([toolbox#984](https://github.com/xh/toolbox/pull/984)) carries the demo options, the Input Lab
+and Hosts pages, and the measurement runner. Develop is merged into the stack as it moves.
+
+## Done in PRs 1 to 4
+
+- **One input box.** The `input-box` mixin (`cmp/input/impl/InputBox.scss`) draws the fill,
+  radius, edge, hover, focus and disabled state, plus the forced-colors border and outline.
+  InputGroup, TextArea and Select use it on both platforms.
+- **One InputGroup** (`cmp/input/impl/InputGroup.ts`). The box is the container, with the left
+  element, native input and right element in a flex row. No JS measuring. A press anywhere in the
+  box focuses the input, except on interactive edge content.
+- **One "as input" trigger style.** `.xh-button--as-input` in `Button.scss` serves Picker,
+  IconPicker, DateRangePicker and GroupingChooser.
+- **Shared components** in `@xh/hoist/cmp/input`: TextInput, NumberInput, TextArea, SearchInput,
+  Checkbox, SwitchInput and RadioInput. Mobile DateInput and Select draw the shared box but stay
+  platform components.
+- **Edge tokens:** `--xh-input-height`, `--xh-input-padding-x`, `--xh-input-icon-inset` and
+  `--xh-icon-gap`. Control tokens: `--xh-control-*`, `--xh-checkbox-*` and `--xh-switch-*`.
+  Mobile values sit under `.xh-mobile`.
+- **Forced colors** (OS contrast themes) work in light and dark for every input, with system
+  colors only.
+- **Mobile input styles** left `mobile/appcontainer/AppContainer.scss`, except one border rule
+  (see Follow-ups).
+- SCSS is about 760 lines shorter than `develop`.
+
+## PR 5: input width and FormField layout
+
+Today Hoist runs three width models, and several inputs ignore layout props. The fix, from the
+approved width proposal (`input-width-proposal.md` in the harness reports):
+
+- An input's root is its one sized element, and every inner layer fills it.
+- The default width moves from JS (`withDefault(width, 200)`) to CSS, as `--xh-input-width` on the
+  root. An explicit `width` or `flex` still wins.
+- Inputs fill their parent by default on both platforms.
+- A toolbar, and a panel header's items, set `--xh-input-width` to a finite token, 200px, so an
+  input there does not take the whole row. A bare `hbox` sets nothing. The upgrade notes name
+  that pattern.
+- DateInput keeps its format-based width in a row. Pickers in a row size to their content.
+- FormField becomes plain layout: a column, or a two-column grid for an inline label, whose input
+  slot fills. `width` on a FormField sizes the field, and `width` on the input sizes the input.
+  This removes FormField's JS prop rewrite and its reach-in CSS.
+
+It also fixes these Hosts findings:
+
+- `flex` and `minWidth` do nothing on Picker and DateInput.
+- DateInput does not fill a FormField, and TextArea drops from 100px to 49px in one.
+- Inputs use three display types, so they sit differently in running text and follow a parent's
+  `text-align`.
+- A stretching `vbox` cannot stretch any input.
+
+## PR 6: validation and disabled states
+
+- One rule set on the box for disabled, read-only, invalid, warning, info and intent. Validation
+  and intent edges take the rest edge's single 1px shadow shape, so no state shifts the layout,
+  and a danger intent matches an invalid field.
+- Picker and the other triggers gain the invalid, warning and info states they lack today.
+- Simplify FormField's and `HoistInput.scss`'s validation rules.
+- **Decision needed first:** one disabled look for both platforms. Desktop uses a disabled fill
+  and muted text. Mobile keeps the fill and fades the value. Compare them in the lab screenshots.
+
+## PR 7: input size and row context
+
+- Inputs in scope take `size: ComponentSize`. The box takes a size class, with compact and large
+  input tokens at today's values.
+- Toolbar and panel header provide a size through context, as `ButtonGroupContext` does for
+  Button. A compact toolbar or a `compactHeader` provides `'compact'`, and an explicit `size`
+  wins. This shares the row-context mechanism with PR 5's width token.
+- Then remove the overrides the system now covers: the `.xh-toolbar--compact` input rules, and
+  the grid editor, GridFindField and control-group overrides. LoginPanel's 36px inputs become
+  `size: 'large'`.
+- It also fixes these Hosts findings: a compact panel header (28px) whose 30px inputs stick out,
+  and Picker keeping a 13px font in a larger or smaller parent.
+- Widen the triggers' `size` type, now limited to `'compact' | 'standard'`, once large exists.
+
+## Decisions
+
+- **Delivery:** a stack of draft PRs, each releasable, each with its own specs, docs, changelog
+  fragment and upgrade notes. The changelog is a short overview, and details go in the v92
+  upgrade notes.
+- **Imports:** shared inputs import only from `@xh/hoist/cmp/input`, as shared buttons do from
+  `cmp/button`. The platform barrels keep interim re-exports (see Follow-ups).
+- **Size model:** `size: ComponentSize`, not `compact` flags. `Picker.compact` is deprecated, and
+  `IconPicker.compact` is removed.
+- **Mobile sizes:** inputs stay 36px tall. The touch guidance of 44px or more goes to the density
+  audit. Mobile insets are 10px, and the icon gap is the shared 6px. Mobile keeps its round
+  checkbox and larger switch through tokens.
+- **Triggers:** they take the input hover edge, keep their fill while open, and show intent.
+- **Width:** see PR 5. Toolbar and header items get the 200px token, and a bare `hbox` does not.
+- **NumberInput:** the shared `parseNumber` on both platforms. Its root takes `width` and `flex`,
+  and its box takes the other layout props.
+- **TextArea** commits on Enter on both platforms, without blocking the newline. Its class is
+  `xh-text-area` everywhere.
+- **Platform needs stay as props or defaults:** `autoCapitalize`, `inputMode`, the mobile search
+  key, and the 16px mobile font.
+- **No `createElement` aliases.** Components render with element factories.
+- **Forced colors:** support OS contrast themes properly, in light and dark, with system colors
+  only. A separate high-contrast app theme is its own project.
+
+## How each PR is checked
+
+- **Visual:** the Playwright runner in Toolbox (`client-app/e2e/input-layout/`,
+  `pnpm test:input-layout`) measures every input, state, density, theme and zoom level on desktop
+  and mobile. It covers the Input Lab, the Hosts page of unusual parents, the demo pages, grid
+  editors and login. A full pass takes about 9 minutes. A PR is done when its compare against
+  the previous PR's run shows only the changes that PR lists.
+- **Keyboard:** tab order and focus indicators, Enter, Escape, arrow and Space behavior for
+  every input, popover focus in and out, and grid inline editing. No regressions.
+- **Forced colors:** a capture of edges, focus and checked states under emulated forced colors.
+- **Review:** an independent code review of each PR. The PR fixes its findings before it opens.
+- **Checks:** `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm changelog check`.
+
+## Follow-ups, outside this stack
+
+- **Interim re-exports.** The desktop and mobile input barrels re-export the shared inputs until
+  @xh/hoist-chat-kit imports them from `cmp/input`. Its `input-layout` branch has the change. Then
+  remove the re-exports, before v92 ships.
+- **Mobile input border.** `AppContainer.scss` still draws a 1px border for SegmentedControl,
+  CheckboxButton and ButtonGroupInput. It goes when they move onto the shared box.
+- **Select merge:** about 560 copied lines, a fullscreen switch and a portal z-index conflict.
+  Select also grows with a larger parent font, because its height comes from its content.
+- **DateInput merge:** needs `TimePicker` in `cmp/` and a popover or dialog switch.
+- **CheckboxButton, ButtonGroupInput and SegmentedControl** onto the shared box, with `size`. Also
+  `size` for IntentInput and Slider.
+- **CodeInput box:** decide whether CodeMirror takes the input box or a lighter frame.
+- **Comma-decimal keypads:** NumberInput's key filter blocks `,` on a keypad that types it as the
+  decimal mark.
+- **FormField:** a `minimal` field's validation tooltip covers the field below it on hover, and
+  a read-only multi-value Select shows raw JSON.
+- **Grid editors:** the Select, Number and Date editors' text sits 1 to 4px off the cell text.
+- **Var names:** the `--xh-form-field-*-box-shadow` vars style the input box, not FormField.
+
+## For the density audit (#5075)
+
+- Side padding differs across controls: inputs 8px, standard buttons 10px, minimal and outlined
+  buttons 5px plus a 1px border, compact buttons 8px or 4px, large buttons 16px or 10px, and
+  compact toolbar buttons 5px.
+- Compact inputs inset icons 4px but text 8px.
+- Two compact heights: `Button` `size: 'compact'` is 24px, while compact toolbar items and
+  compact triggers are 20px.
+- Mobile inputs at 36px fall short of the 44px touch target in Apple's and Material's guidance.
+- The toolbar input width token starts at 200px. Apps often set smaller widths.

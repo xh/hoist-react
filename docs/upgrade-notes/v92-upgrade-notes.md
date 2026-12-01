@@ -399,9 +399,10 @@ you use. Treat this as a stopgap. Those colors will not match the Hoist themes.
 ### 7. Check the UI
 
 Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
-with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`,
-`--xh-button-gap` and `--xh-button-font-feature-settings`. Buttons now take the app's
-`--xh-font-feature-settings`, as inputs do.
+with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding` and
+`--xh-button-font-feature-settings`. `--xh-icon-gap` sets the space between a button's icon and
+text, and the same space in inputs. Buttons now take the app's `--xh-font-feature-settings`, as
+inputs do.
 
 Hoist's button rules now use single classes, so app CSS that styles a button applies as written.
 Some Hoist component styles that the old rules outranked also apply now: larger `PinPad` keys,
@@ -423,6 +424,14 @@ backgrounds, which used to outrank it. To keep a hover or press look, style it i
   }
 }
 ```
+
+Picker, IconPicker, DateRangePicker and GroupingChooser draw their trigger as an input with one
+shared modifier, `xh-button--as-input`. Set its hover and open fills with `--xh-input-hover-bg` and
+`--xh-input-active-bg`. These triggers now show the input hover edge, keep their fill while open,
+and color their edge and icons by intent. App CSS that used `!important` to restyle one of them
+may no longer need it.
+
+`IconPicker.compact` is removed and `Picker.compact` is deprecated. Use `size: 'compact'` on either.
 
 Start the app in development mode and review it in both light and dark themes, and on mobile if
 applicable. Check the popovers, menus, dialogs, tooltips and toasts your app opens.

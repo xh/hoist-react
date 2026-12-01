@@ -56,14 +56,6 @@
     :is(.xh-input-group__input, .xh-text-area) {
       height: 36px;
     }
-
-    :is(.xh-input-group__input, .xh-text-area):not(:first-child) {
-      padding-left: 34px;
-    }
-
-    .xh-icon {
-      margin: 10px;
-    }
   }
 
   &__warning,

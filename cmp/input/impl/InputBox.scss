@@ -1,0 +1,41 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// The input box: the fill, radius and edge that every text-like input draws, in each state. The
+// edge is an inset box-shadow in every state, so a state change never moves the content.
+
+// Include it in the rule for the element that draws the box. Pass the selector that marks that
+// element as focused and as disabled: `:focus` and `:disabled` for a native field, or the classes
+// a component sets, such as `.xh-select__control--is-focused`.
+
+// The state selectors sit in `:where()`, so rest, focus and disabled weigh the same as the rule
+// that includes the mixin, and a host can override the box at that weight. Hover keeps its weight,
+// so it shows over a host's plain override, as it does on every input.
+@mixin input-box($focused, $disabled) {
+  background: var(--xh-input-bg);
+  border-radius: var(--xh-input-border-radius);
+
+  &:where(:not(#{$focused})) {
+    box-shadow: var(--xh-form-field-box-shadow);
+  }
+
+  // A stronger edge on hover shows that the input is live before it takes focus. Touch screens
+  // skip it, because a hover state sticks after a tap.
+  @media (hover: hover) {
+    &:hover:not(#{$focused}, #{$disabled}) {
+      box-shadow: var(--xh-form-field-hover-box-shadow);
+    }
+  }
+
+  &:where(#{$focused}) {
+    box-shadow: var(--xh-form-field-focused-box-shadow);
+  }
+
+  &:where(#{$disabled}) {
+    background-color: var(--xh-input-disabled-bg);
+  }
+}

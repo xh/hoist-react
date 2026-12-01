@@ -74,64 +74,6 @@
     font-size: 10px;
   }
 
-  // Selector needs parent .xh-picker class for specificity (0,3,0)
-  // to beat the base `.xh-dark .xh-button.xh-button--minimal { box-shadow: none }`.
-  .xh-picker__trigger--as-input.xh-button {
-    background-color: var(--xh-input-bg) !important;
-    border: none;
-    box-shadow: var(--xh-form-field-box-shadow);
-    padding-left: var(--xh-spacing) !important;
-    padding-right: var(--xh-spacing) !important;
-
-    & > .xh-icon {
-      color: var(--xh-text-color-muted);
-    }
-
-    // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
-    // the base minimal button rules set `box-shadow: none` on these states, hiding the
-    // input outline in dark mode.
-    &:hover {
-      background-color: color-mix(
-        in srgb,
-        var(--xh-input-bg) 94%,
-        var(--xh-text-color-muted)
-      ) !important;
-      box-shadow: var(--xh-form-field-box-shadow) !important;
-    }
-
-    &:active,
-    &.xh-popover__target--active {
-      background-color: color-mix(
-        in srgb,
-        var(--xh-input-bg) 88%,
-        var(--xh-text-color-muted)
-      ) !important;
-      box-shadow: var(--xh-form-field-box-shadow) !important;
-    }
-
-    // Intent overrides — restore intent visuals that the --as-input rules above suppress.
-    @each $intent in primary, success, warning, danger {
-      &.xh-button--intent-#{$intent} {
-        box-shadow: var(--xh-input-intent-#{$intent}-box-shadow);
-
-        & > .xh-icon {
-          color: var(--xh-intent-#{$intent}-text-color);
-        }
-
-        &:hover {
-          background-color: var(--xh-intent-#{$intent}-trans1) !important;
-          box-shadow: var(--xh-input-intent-#{$intent}-box-shadow) !important;
-        }
-
-        &:active,
-        &.xh-popover__target--active {
-          background-color: var(--xh-intent-#{$intent}-trans2) !important;
-          box-shadow: var(--xh-input-intent-#{$intent}-box-shadow) !important;
-        }
-      }
-    }
-  }
-
   // Compact mode - trigger button matches compact toolbar button sizing.
   // .xh-button qualifier needed to beat `.xh-app .xh-button.xh-button` font-size (0,3,0).
   &--compact &__trigger.xh-button {
@@ -141,22 +83,15 @@
     padding: 3px var(--xh-spacing-half);
   }
 
-  // Override --as-input padding in compact mode (needs !important to beat the
-  // !important declarations on the non-compact --as-input rule).
-  &--compact .xh-picker__trigger--as-input.xh-button {
-    padding: 3px var(--xh-spacing-half) !important;
-  }
-
   &__popover.xh-popover__content-wrapper {
     .xh-popover__content {
       padding: 0;
     }
   }
 
-  // Compact mode - popover content (renders in portal, outside root DOM).
+  // Compact mode - popover content (renders in portal, outside root DOM). It keeps the standard
+  // font, so its options stay readable, and only tightens its spacing.
   &__popover--compact.xh-popover__content-wrapper {
-    font-size: var(--xh-toolbar-compact-font-size);
-
     .xh-picker__option {
       padding: 2px var(--xh-spacing-half);
     }

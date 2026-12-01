@@ -9,14 +9,28 @@ import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {textInput} from './TextInput';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {HoistProps, LayoutProps, SelectOption, StyleProps, Thunkable} from '@xh/hoist/core';
+import type {
+    ComponentSize,
+    HoistProps,
+    LayoutProps,
+    SelectOption,
+    StyleProps,
+    Thunkable
+} from '@xh/hoist/core';
 import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observable, bindableRef} from '@xh/hoist/mobx';
-import {TEST_ID, getTestId, withDefault, pluralize, executeIfFunction} from '@xh/hoist/utils/js';
+import {
+    apiDeprecated,
+    executeIfFunction,
+    getTestId,
+    pluralize,
+    TEST_ID,
+    withDefault
+} from '@xh/hoist/utils/js';
 import {getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, castArray, isEmpty, isEqual, isPlainObject} from 'lodash';
@@ -109,8 +123,13 @@ export interface PickerProps extends HoistProps, HoistInputProps, LayoutProps, S
     /** True (default) to style trigger button background and borders to match inputs. */
     styleButtonAsInput?: boolean;
 
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
+
+    /**
+     * Size of the trigger and its popover. `compact` matches a compact toolbar. Default `standard`.
+     */
+    size?: Extract<ComponentSize, 'compact' | 'standard'>;
 
     /**
      * Props forwarded to the trigger button. Use this to customize the button's appearance,
@@ -151,7 +170,7 @@ export interface PickerProps extends HoistProps, HoistInputProps, LayoutProps, S
     /**
      * Height of each option row in pixels. Used for virtual scrolling when rendering large
      * option lists. Must match the rendered height of each option row.
-     * Defaults to 18 in compact mode, 30 otherwise.
+     * Defaults to 24 in compact mode, 30 otherwise.
      */
     optionHeight?: number;
 
@@ -208,6 +227,13 @@ export const [Picker, picker] = hoistCmp.withFactory<PickerProps, PickerDefaults
         multiSelectShowCount: false
     },
     render(props, ref) {
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'Picker'
+        });
+        if (props.compact && !props.size) props = {...props, size: 'compact'};
         return useHoistInputModel(cmp, props, ref, PickerModel);
     }
 });
@@ -422,7 +448,7 @@ class PickerModel extends HoistInputModel {
 const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) => {
     const hasSelection = !isEmpty(model.getSelectedValues()),
         nothingSelected = !hasSelection,
-        compact = !!props.compact;
+        compact = props.size === 'compact';
 
     return popover({
         className: classNames(className, compact && 'xh-picker--compact'),
@@ -453,11 +479,12 @@ const triggerButton = hoistCmp.factory<PickerModel>(({model, props, nothingSelec
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
+        size: props.size,
         ...btnProps,
         ref,
         className: classNames(
             'xh-picker__trigger',
-            styleAsInput && 'xh-picker__trigger--as-input',
+            styleAsInput && 'xh-picker__trigger--as-input xh-button--as-input',
             nothingSelected && 'xh-picker__trigger--empty',
             btnProps.className
         ),
@@ -484,9 +511,9 @@ const triggerButton = hoistCmp.factory<PickerModel>(({model, props, nothingSelec
 //---------------------------------------------
 const optionsList = hoistCmp.factory<PickerModel>(({model, props}) => {
     const {filteredOptions, enableFilter} = model,
-        compact = !!props.compact,
+        compact = props.size === 'compact',
         maxMenuHeight = withDefault(props.maxMenuHeight, 300),
-        optionHeight = withDefault(props.optionHeight, compact ? 18 : 30),
+        optionHeight = withDefault(props.optionHeight, compact ? 24 : 30),
         popoverWidth = props.popoverWidth,
         widthStyle = popoverWidth ? {width: popoverWidth} : undefined,
         {enableMulti, enableVirtual} = props,

@@ -5,6 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../cmp/input/impl/InputBox';
+
 // Desktop input styles - InputGroup, TextArea, NumericInput, ControlGroup and the checkbox,
 // switch and radio Control.
 
@@ -698,12 +700,14 @@
   width: 100%;
 }
 
+// Text beside an icon starts past the icon's inset, its 1em size and the gap. InputGroup replaces
+// these with the measured width of any left or right element.
 .xh-input-group :is(.xh-input-group__input, .xh-text-area):not(:first-child) {
-  padding-left: calc(4px * 7.5);
+  padding-left: calc(var(--xh-input-icon-inset) + 1em + var(--xh-icon-gap));
 }
 
 .xh-input-group :is(.xh-input-group__input, .xh-text-area):not(:last-child) {
-  padding-right: calc(4px * 7.5);
+  padding-right: calc(var(--xh-input-icon-inset) + 1em + var(--xh-icon-gap));
 }
 
 .xh-input-group .xh-input-group__right-element,
@@ -723,12 +727,6 @@
 .xh-input-group > .xh-input-group__left-element:last-child,
 .xh-input-group > .xh-button:last-child {
   right: 0;
-}
-
-.xh-input-group .xh-button {
-  min-height: calc(4px * 6);
-  min-width: calc(4px * 6);
-  margin: calc(4px * 0.75);
 }
 
 .xh-input-group > .xh-input-group__left-element {
@@ -785,54 +783,25 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  background: var(--xh-base-surface-bg);
   border: none;
-  border-radius: 4px;
-  // The inset top shade uses fixed alpha: dark in light, white in dark.
-  box-shadow:
-    inset 0 0 0 0 transparent,
-    0 0 0 0 transparent,
-    inset 0 0 0 1px var(--xh-base-surface-border-color-strong),
-    inset 0 1px 1px rgb(17 20 24 / 0.3);
   color: var(--xh-base-text-color);
   font-size: 14px;
   font-weight: 400;
   height: calc(4px * 7.5);
   line-height: calc(4px * 7.5);
   outline: none;
-  padding: 0 calc(4px * 2);
+  padding: 0 var(--xh-input-padding-x);
   transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
   vertical-align: middle;
-}
-
-:is(.xh-input-group__input, .xh-text-area):focus {
-  box-shadow:
-    inset 0 0 0 1px var(--xh-focus-outline-color),
-    0 0 0 1px var(--xh-focus-outline-color),
-    inset 0 1px 1px rgb(17 20 24 / 0.2);
 }
 
 :is(.xh-input-group__input, .xh-text-area)[type='search'] {
   border-radius: calc(4px * 7.5);
   box-sizing: border-box;
-  padding-left: calc(4px * 2);
-}
-
-:is(.xh-input-group__input, .xh-text-area)[readonly] {
-  box-shadow: inset 0 0 0 1px var(--xh-base-surface-border-color);
-}
-
-:is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
-  box-shadow:
-    inset 0 0 0 1px var(--xh-focus-outline-color),
-    0 0 0 1px var(--xh-focus-outline-color),
-    inset 0 0 0 1px var(--xh-base-surface-border-color-strong),
-    inset 0 1px 1px rgb(17 20 24 / 0.3);
+  padding-left: var(--xh-input-padding-x);
 }
 
 :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: var(--xh-input-disabled-bg);
-  box-shadow: none;
   color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
   resize: none;
@@ -850,38 +819,6 @@
 
 .xh-dark :is(.xh-input-group__input, .xh-text-area)::placeholder {
   color: oklch(from var(--xh-base-text-color-muted) calc(l + 0.24) calc(c - 0.011) h);
-}
-
-.xh-dark :is(.xh-input-group__input, .xh-text-area) {
-  background: var(--xh-input-bg);
-  box-shadow:
-    inset 0 0 0 0 transparent,
-    0 0 0 0 transparent,
-    inset 0 0 0 1px var(--xh-base-surface-border-color),
-    inset 0 -1px 1px 0 oklch(from #fff l c h/0.3);
-  color: oklch(from var(--xh-base-text-color) calc(l + 0.239) calc(c - 0.011) h);
-}
-
-.xh-dark :is(.xh-input-group__input, .xh-text-area):focus {
-  box-shadow:
-    inset 0 0 0 1px var(--xh-focus-outline-color),
-    0 0 0 1px var(--xh-focus-outline-color);
-}
-
-.xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly] {
-  box-shadow: inset 0 0 0 1px var(--xh-base-surface-border-color);
-}
-
-.xh-dark :is(.xh-input-group__input, .xh-text-area)[readonly]:focus {
-  box-shadow:
-    inset 0 0 0 1px var(--xh-focus-outline-color),
-    0 0 0 1px var(--xh-focus-outline-color);
-}
-
-.xh-dark :is(.xh-input-group__input, .xh-text-area):disabled {
-  background: var(--xh-input-disabled-bg);
-  box-shadow: none;
-  color: var(--xh-base-text-color-disabled);
 }
 
 :is(.xh-input-group__input, .xh-text-area)::-ms-clear {
@@ -929,9 +866,9 @@ textarea:is(.xh-input-group__input, .xh-text-area) {
 .xh-dark :is(.xh-input-group__input, .xh-text-area),
 textarea.xh-text-area,
 .xh-dark textarea.xh-text-area {
+  @include InputBox.input-box(':focus', ':disabled');
+
   color: var(--xh-input-text-color);
-  background: var(--xh-input-bg);
-  border-radius: var(--xh-input-border-radius);
   // Follow the surrounding font size (e.g. smaller in compact toolbars and grids) rather than
   // a fixed size.
   font-size: inherit;
@@ -941,26 +878,9 @@ textarea.xh-text-area,
     opacity: 1;
   }
 
-  // Use Hoist theme vars for disabled input styles.
   &:disabled {
-    background-color: var(--xh-input-disabled-bg);
     color: var(--xh-input-disabled-text-color);
   }
-}
-
-// Expose CSS var for box-shadow tweaking
-// The repeated :is() keeps the weight this rule had when it also excluded an active input.
-:is(.xh-input-group__input, .xh-text-area):is(.xh-input-group__input, .xh-text-area):not(:focus) {
-  box-shadow: var(--xh-form-field-box-shadow);
-}
-
-// A stronger outline on hover shows that an input is live before it takes focus. The repeated
-// :is() gives this rule the same weight as the one above.
-:is(.xh-input-group__input, .xh-text-area):is(.xh-input-group__input, .xh-text-area):hover:not(
-    :focus,
-    :disabled
-  ) {
-  box-shadow: var(--xh-form-field-hover-box-shadow);
 }
 
 .xh-control,
@@ -971,48 +891,59 @@ textarea.xh-text-area,
   }
 }
 
-:is(.xh-input-group__input, .xh-text-area):focus,
-.xh-dark :is(.xh-input-group__input, .xh-text-area):focus,
-.xh-dark textarea.xh-text-area:focus {
-  box-shadow: var(--xh-form-field-focused-box-shadow);
-}
-
-// Textarea and switch input dark theme
-.xh-dark textarea.xh-text-area {
-  box-shadow: var(--xh-form-field-box-shadow);
-}
-
+// Switch input dark theme
 .xh-dark .xh-control.xh-control--switch input ~ .xh-control__indicator {
   box-shadow: var(--xh-form-field-box-shadow) !important;
 }
 
-// Position and style Hoist icons within input groups.
+// Icons within input groups. Both edges follow one layout: icons are `--xh-input-icon-inset` from
+// the edge, with `--xh-icon-gap` between each icon and the text or the next icon.
 .xh-input-group {
   .xh-icon {
-    position: absolute;
-    top: 0;
-    line-height: 1;
-    font-size: var(--xh-font-size-large);
-    font-weight: 400;
-    font-style: normal;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-font-smoothing: antialiased;
-    z-index: 1;
-    margin: 7px;
+    --fa-width: auto;
     color: var(--xh-text-color-muted);
   }
 
-  // Button.scss loads after this file, so its `.xh-button > :last-child` rule would otherwise
-  // remove the margin above from a button's icon.
-  .xh-button > .xh-icon:last-child {
-    margin-right: 7px;
+  // The left icon, centered vertically. Its text padding is set in CSS, so it takes a fixed 1em.
+  > .xh-icon:first-child {
+    --fa-width: 1em;
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: var(--xh-input-icon-inset);
+    transform: translateY(-50%);
   }
 
-  // Support direct use of a Hoist Icon as input `rightElement` prop - w/o the below, the icon SVG
-  // will not be measured (clientWidth == 0) and the input's internal layout won't account for it.
-  .xh-input-group__right-element > .xh-icon {
-    position: relative;
-    display: block;
+  // Elements at either edge. Their content sits the inset from the edge, with the gap between items
+  // and before the text. InputGroup pads the text by each element's measured width.
+  :is(.xh-input-group__left-element, .xh-input-group__right-element) {
+    display: flex;
+    align-items: center;
+    gap: var(--xh-icon-gap);
+    height: 100%;
+
+    // Text buttons fill the box height, less a small margin, so they sit inside its edge.
+    .xh-button:has(> .xh-button__text) {
+      min-height: 0;
+      align-self: stretch;
+      margin-block: 3px;
+    }
+
+    // Icon buttons lay out at their icon's size, with a larger click area that overlaps the gap.
+    .xh-button:not(:has(> .xh-button__text)) {
+      min-width: 0;
+      min-height: 0;
+      margin: calc(var(--xh-icon-gap) / -2);
+      padding: calc(var(--xh-icon-gap) / 2);
+    }
+  }
+
+  .xh-input-group__left-element {
+    padding: 0 var(--xh-icon-gap) 0 var(--xh-input-icon-inset);
+  }
+
+  .xh-input-group__right-element {
+    padding: 0 var(--xh-input-icon-inset) 0 var(--xh-icon-gap);
   }
 
   .xh-button-group {
@@ -1021,10 +952,6 @@ textarea.xh-text-area,
     .xh-button {
       margin-right: 0;
       margin-left: 0;
-    }
-
-    .xh-icon {
-      margin-top: 4px;
     }
   }
 }
