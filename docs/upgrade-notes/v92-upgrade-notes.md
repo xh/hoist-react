@@ -970,6 +970,10 @@ validation and disabled looks for now.
   button by default, and `TextArea` commits on Enter.
 - `FormField`'s default read-only renderer shows an array of plain values as `a, b`. Desktop showed
   JSON, and mobile showed `a,b`. Update test assertions that read these values.
+- A mobile `Select` opens its menu at z-index 999, as on desktop, in place of 30002. If an app puts
+  a `Select` in its own container with a z-index above 999, its menu now opens behind that
+  container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
+  `enableFullscreen` is not affected.
 
 ## Verification Checklist
 
