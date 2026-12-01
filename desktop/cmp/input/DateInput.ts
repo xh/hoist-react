@@ -138,7 +138,10 @@ export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, Hoi
     /** True to show a bar with Today + Clear buttons at bottom of date picker popover. */
     showActionsBar?: boolean;
 
-    /** True to show the picker upon focusing the input. */
+    /**
+     * True to show the picker on a click in the text field, not only on the calendar icon.
+     * Keyboard focus does not open it - ArrowUp or ArrowDown in the field does, in any case.
+     */
     showPickerOnFocus?: boolean;
 
     /**
