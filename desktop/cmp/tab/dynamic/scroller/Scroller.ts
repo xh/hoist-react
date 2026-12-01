@@ -1,7 +1,7 @@
 import {hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {BoxProps, HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {ScrollerModel} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/ScrollerModel';
 import {Icon} from '@xh/hoist/icon';
 import {useComposedRefs, useOnResize} from '@xh/hoist/utils/react';

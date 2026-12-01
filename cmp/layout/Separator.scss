@@ -69,6 +69,8 @@
     min-width: 0;
     overflow-wrap: anywhere;
     font-size: var(--xh-separator-label-font-size);
+    font-weight: var(--xh-separator-label-font-weight);
     color: var(--xh-separator-label-text-color);
+    text-transform: var(--xh-separator-label-text-transform);
   }
 }
