@@ -316,6 +316,8 @@ export interface ColumnSpec {
 
     /**
      * Set to true to call attention to cell changes by flashing the cell's background color.
+     * Each flash restyles the cell on every frame while it fades, so on a grid with frequent
+     * updates this can add noticeable rendering cost.
      */
     highlightOnChange?: boolean;
 
