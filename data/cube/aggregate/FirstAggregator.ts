@@ -13,7 +13,7 @@ import {PickByOrderAggregator} from './impl/PickByOrderAggregator';
  * wins. Not for a field the query also groups by: rows above that dimension show null.
  *
  * Takes parameters, so instantiate it per field:
- * `{name: 'price', aggregator: new FirstAggregator({orderField: 'date'})}`.
+ * `{name: 'price', aggregator: new FirstAggregator('date')}`.
  */
 export class FirstAggregator extends PickByOrderAggregator {
     protected override beats(a, b): boolean {
