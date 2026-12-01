@@ -638,6 +638,11 @@ or `flex` prop still wins. Check these cases:
   including a `FormField`. Set `width: '100%'` or `flex` to make it fill. A mobile `DateInput`
   fills its parent. On any input, `width: 'fit-content'` keeps it at its natural width where it
   would fill.
+- An `IconPicker` takes its natural width in a `FormField` or other parent that stacks it, and
+  sizes to its content in a toolbar or panel header. Set `width: '100%'` or `flex` to make it fill.
+- A desktop `DateInput` with a custom `formatString` keeps the natural width of the default
+  format. Set a `width` when the custom format is longer or shorter, for example
+  `width: '14em'` for `YYYY-MM-DD h:mm a`.
 - On desktop, an input in a row drops from 200px to 160px, or to 140px in a compact toolbar or
   header. A `TextArea` or `CodeInput` in a row drops from 300px to 160px. Give an input a `width`
   to keep it wider. A `Picker` in a toolbar drops from 160px to its content width, and its menu
