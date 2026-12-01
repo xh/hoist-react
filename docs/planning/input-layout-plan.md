@@ -20,7 +20,7 @@ less CSS than before, not more.
 | 4 [#5082](https://github.com/xh/hoist-react/pull/5082) | `input-layout-4` | Shared checkbox, switch and radio, forced colors | Draft, measured |
 | 5 [#5084](https://github.com/xh/hoist-react/pull/5084) | `input-layout-5` | Input width and FormField layout | Draft, measured |
 | 6 [#5087](https://github.com/xh/hoist-react/pull/5087) | `input-layout-6` | Validation and disabled states | Draft, measured |
-| 7 | `input-layout-7` | Input size, with toolbar and header context | Built, to measure |
+| 7 [#5092](https://github.com/xh/hoist-react/pull/5092) | `input-layout-7` | Input size for buttons and inputs, with row context | Draft, measured |
 
 Each PR branches from the one before it. Toolbox branch `input-layout`
 ([toolbox#984](https://github.com/xh/toolbox/pull/984)) carries the demo options, the Input Lab
