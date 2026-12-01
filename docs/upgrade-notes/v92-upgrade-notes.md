@@ -142,7 +142,7 @@ buttons that set `tooltip` - set `title` on those buttons, or find them by `test
 
 A `MenuItem`'s `actionFn` runs a tick after the click, once the menu closes. Blueprint ran `onClick`
 at once. A test that checks a menu item's effect right after clicking it should wait for the
-effect, as Playwright's `expect` does.
+effect, with a locator assertion or `expect.poll`.
 
 The props carry over, except Blueprint-only ones. Hoist's `Dialog` always renders in a portal, so
 drop `usePortal`. A `Tooltip` takes `position`, not `placement`, and has no `targetProps` - set
