@@ -102,7 +102,7 @@ export const [Toolbar, toolbar] = hoistCmp.withFactory<ToolbarProps, ToolbarDefa
                 vertical ? 'xh-toolbar--vertical' : null,
                 overflow ? 'xh-toolbar--overflow' : null
             ),
-            // A compact toolbar makes the inputs in it compact.
+            // A compact toolbar makes the buttons and inputs in it compact.
             children: componentSizeProvider({
                 value: compact ? ('compact' as const) : null,
                 children: overflow

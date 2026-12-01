@@ -290,7 +290,8 @@ An input shrinks in a narrow row only when it is the row's flex item. A plain `d
 around it is the flex item instead, and cannot shrink below the input's natural width. Content
 beside it, such as a button or icon, is then pushed out of the row. Make the input the flex item,
 or give the wrapper `minWidth: 0`. A Hoist `box`, `hbox` or `vbox` wrapper is safe, as it hides
-its overflow, which lets it shrink. Removing `width: '100%'` from an input inside a plain flex wrapper causes this.
+its overflow, which lets it shrink. Removing `width: '100%'` from an input inside a plain flex
+wrapper causes this.
 
 ## Input Size
 
@@ -335,7 +336,8 @@ textInput({bind: 'username', size: 'large'}); // large, anywhere
 
 Compact buttons, inputs, toolbars and panel headers derive their sizes from two tokens: the
 compact item height and the compact font scale. Compact bars are the item height plus 4px. Set
-both on `body.xh-app` to tune them together:
+both on `body.xh-app` to tune them together. The derived tokens resolve on `body`, so an override
+on a lower element reaches only the buttons.
 
 ```scss
 body.xh-app {

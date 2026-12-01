@@ -631,8 +631,8 @@ cases:
 
 - The compact toolbar no longer styles the buttons and inputs in it. App CSS that targets
   `.xh-toolbar--compact .xh-input`, `.xh-toolbar--compact .xh-button` or the inner classes there
-  should set the compact tokens, such as `--xh-button-compact-height` or
-  `--xh-input-compact-height`, or give the component its own `size`.
+  should set the compact tokens on `body.xh-app`, as shown below, or give the component its own
+  `size`.
 - Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
   icons grow from 10.4px to 11.7px.
 - Buttons and inputs in a compact panel header are compact, 24px tall, and fit the 28px bar. So
@@ -669,14 +669,16 @@ toolbar({compact: true, children: [picker({bind: 'region', options})]});
 }
 
 // After
-.my-app {
+body.xh-app {
   --xh-button-compact-height: 22px;
 }
 ```
 
 To tune compact density, set the compact item height and the compact font scale on `body.xh-app`.
-Compact buttons, inputs, toolbars and panel headers all derive from these two tokens. This tunes
-the compact components within a standard app. It does not change the app-wide density.
+Compact buttons, inputs, toolbars and panel headers all derive from these two tokens. Set them on
+`body.xh-app`, because the derived tokens resolve on `body`, so an override on a lower element
+reaches only the buttons. This tunes the compact components within a standard app. It does not
+change the app-wide density.
 
 ```scss
 body.xh-app {

@@ -176,8 +176,8 @@ It also fixes these Hosts findings:
 - **Select merge:** about 560 copied lines, a fullscreen switch and a portal z-index conflict.
   Select also grows with a larger parent font, because its height comes from its content.
 - **DateInput merge:** needs `TimePicker` in `cmp/` and a popover or dialog switch.
-- **CheckboxButton, ButtonGroupInput and SegmentedControl** onto the shared box, with `size`. Also
-  `size` for IntentInput and Slider.
+- **CheckboxButton, ButtonGroupInput and SegmentedControl** onto the shared box. Also `size` for
+  Slider.
 - **CodeInput box:** decide whether CodeMirror takes the input box or a lighter frame.
 - **Comma-decimal keypads:** NumberInput's key filter blocks `,` on a keypad that types it as the
   decimal mark.
@@ -195,7 +195,6 @@ It also fixes these Hosts findings:
 ## For the density audit (#5075)
 
 - Side padding differs across controls: inputs 8px, standard buttons 10px, minimal and outlined
-  buttons 5px plus a 1px border, compact buttons 8px or 4px, large buttons 16px or 10px, and
-  compact toolbar buttons 5px.
+  buttons 5px plus a 1px border, compact buttons 8px or 4px, and large buttons 16px or 10px.
 - Compact inputs inset icons 6px but text 8px.
 - Mobile inputs at 36px fall short of the 44px touch target in Apple's and Material's guidance.
