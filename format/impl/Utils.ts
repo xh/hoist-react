@@ -6,6 +6,7 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
+import {throwIf} from '@xh/hoist/utils/js';
 import type {ColorClassSpec} from '../FormatNumber';
 
 /**
@@ -24,6 +25,16 @@ export function saveOriginal(v: any, opts: PlainObject) {
  * @internal
  */
 export const ROUNDED_ZERO = /^0+.?0*$/;
+
+/**
+ * Throw if a text renderer gets an option that needs markup. The renderer's type rejects these
+ * options, but options built from config reach it unchecked.
+ * @internal
+ */
+export function throwIfMarkupOptions(opts: PlainObject, keys: string[]) {
+    const key = keys.find(k => opts?.[k]);
+    throwIf(key, `Text renderer option '${key}' needs markup - use a renderer instead.`);
+}
 
 /** The sign classes that `colorSpec: true` applies. @internal */
 export const DEFAULT_COLOR_SPEC: ColorClassSpec = {

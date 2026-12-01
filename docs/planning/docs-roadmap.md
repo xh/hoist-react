@@ -34,6 +34,9 @@ interacts with Hoist.
 | `/cmp/pdfviewer/` | 6 | PdfViewer - PDF display built on pdf.js, with sources, toolbar tokens, model API, and styling; platform toolbars in `/desktop/cmp/pdfviewer/` and `/mobile/cmp/pdfviewer/` | [Done](../../cmp/pdfviewer/README.md) |
 | `/cmp/propertytable/` | 4 | PropertyTable - display-only labeled values, compared with a read-only Form, with styling and pitfalls | [Done](../../cmp/propertytable/README.md) |
 | `/cmp/callout/` | 4 | Callout - note set off within content, compared with Banner and Card | [Done](../../cmp/callout/README.md) |
+| `/cmp/button/` | 4 | Button, ButtonGroup, MenuButton, SplitButton and the preconfigured buttons, shared by desktop and mobile - sizes, loading, platform differences | [Done](../../cmp/button/README.md) |
+| `/cmp/popover/` | 6 | Popover - floating content opened by click or hover, closing and nesting rules, portals, mobile defaults | 📝 [Draft](../../cmp/popover/README.md) |
+| `/cmp/tooltip/` | 2 | Tooltip - short label on hover or focus, a hover Popover with tooltip defaults | 📝 [Draft](../../cmp/tooltip/README.md) |
 | `/cmp/progressbar/` | 4 | ProgressBar - value against a maximum or indeterminate progress, compared with masks and loading indicators | [Done](../../cmp/progressbar/README.md) |
 | `/cmp/sparkline/` | 6 | Sparkline - inline SVG trend chart, compared with Chart, in a StatCard and a grid column with a shared scale | 📝 [Draft](../../cmp/sparkline/README.md) |
 | `/mobile/` | 131 | Mobile-specific components and app container | [Done](../../mobile/README.md) |
@@ -59,7 +62,6 @@ Smaller packages that provide important but more specialized functionality.
 | `/icon/` | 5 | Icon system and FontAwesome integration | [Done](../../icon/README.md) |
 | `/security/` | 7 | OAuth clients (Auth0, MSAL) | [Done](../../security/README.md) |
 | `/kit/` | 18 | Third-party library wrappers (ag-grid, blueprint, highcharts, etc.) | 📝 [Draft](../../kit/README.md) |
-| `/kit/blueprint/` | 5 | Blueprint integration - wrappers, factories, build-time icon stubbing, upgrade checklist | [Done](../../kit/blueprint/README.md) |
 | `/inspector/` | 6 | Development tools for debugging Hoist instances | 📝 [Draft](../../inspector/README.md) |
 | `/styles/` | 3 | CSS custom properties, theming (dark/light), BEM naming, SCSS conventions, utility classes | [Done](../../styles/README.md) |
 
@@ -79,6 +81,7 @@ patterns and systems that span multiple packages.
 | Error Handling | Centralized exception handling via `XH.handleException()`. Covers ExceptionDialog, `Promise.catchDefault()`, `alertType` options (dialog vs toast), server-side logging, `requireReload`, and patterns for handling errors in `doLoadAsync` and async workflows. | [Done](../error-handling.md) |
 | Test Automation | How Hoist supports test automation via `testId` and `TestSupportProps`. Covers `data-testid` attribute propagation, `getTestId()` utility, and how forms and inputs automatically generate testable selectors from field names. | [Done](../test-automation.md) |
 | Telemetry & Observability | Client-side tracing, activity tracking, metrics, and timed logging composed via the `Runner` chain on `HoistBase`. Covers TraceService, spans, sampling, `traceparent` propagation, MetricsService, CallContext threading, `telemetryPrefix`, and the v88 removal of `withSpan` / `FetchOptions.span`/`loadSpec`. | [Done](../telemetry.md) |
+| Theming | The color system behind the light and dark themes: the neutral ramp and its seeds, the `--xh-bg` and `--xh-bg-alt` surfaces, intent fills and their derived shades, contrast rules, app recipes, and colors outside the system. | [Done](../theming.md) |
 | Coding Conventions | Comprehensive coding conventions for hoist-react: imports, TypeScript style, naming, class structure, component patterns, exports, null handling, async patterns, error handling, logging, equality, and CSS naming. | [Done](../coding-conventions.md) |
 | Version Compatibility | A reference document mapping hoist-react releases to their required hoist-core versions, covering approximately the last 5-10 major versions. Helps developers ensure compatible pairings when upgrading and provides AI assistants with context about version requirements. | [Done](../version-compatibility.md) |
 
@@ -174,7 +177,7 @@ _For detailed session-by-session notes, see [docs-roadmap-log.md](./docs-roadmap
 - **Priority 1–3 (Core, Components, Utilities):** All complete (Done)
 - **Priority 4 (Supporting Packages):** icon/security/styles Done, kit/inspector in Draft
 - **Concepts:** Lifecycles (Parts 1 & 2), Authentication, Persistence, Error Handling, Test Automation complete;
-  Coding Conventions complete; Authorization complete; Routing in Draft;
+  Coding Conventions complete; Theming complete; Authorization complete; Routing in Draft;
   Admin Console planned; Version Compatibility complete
 - **Documentation index** (`docs/README.md`) created and maintained alongside package READMEs
 
