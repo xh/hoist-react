@@ -101,10 +101,14 @@ It also fixes these Hosts findings:
   `ComponentSizeContext`, in `core/impl`. Popover and dialog content reset it. An input that wraps
   another passes its resolved size on, as DateInput, SearchInput and GridFindField do.
 - **Buttons read the row too.** A Button takes its group's size, else its own, else the row's,
-  else `Button.defaults.size`. SegmentedControl is compact in a compact row.
+  else `Button.defaults.size`. ButtonGroupInput and CheckboxButton size through their Buttons.
+- **SegmentedControl and IntentInput** take `size` and the row size. Their `compact` flag is
+  deprecated.
 - **One compact spec.** Compact buttons and inputs are 24px, with the compact button padding, a
-  4px icon gap and one fixed compact font, 0.9 x the base font (11.7px). Compact toolbars are
-  28px, as compact headers are.
+  4px icon gap, a 6px icon inset and one fixed compact font, 0.9 x the base font (11.7px).
+  Compact toolbars and panel, Dock and DashCanvas headers are 28px. All of it derives from
+  `--xh-button-compact-height` and `--xh-font-size-compact-mult`. The large button font is fixed
+  too.
 - **Triggers** size from the input tokens, and their font follows the parent. They pass their
   resolved size to their Button. Their size types widen to `ComponentSize`.
 - **Select** fits the input height at every size, through one shared rule.
@@ -115,8 +119,8 @@ It also fixes these Hosts findings:
   the compact trigger, step-button and banner button rules, the grid editor mode blocks and
   LoginPanel's 36px overrides. LoginPanel takes `size: 'large'`.
 - **Fixed:** the compact header inputs that stuck out of the bar, triggers that kept 13px in
-  another font, and Escape with the grid date editor's calendar open, which also cancelled the
-  edit.
+  another font, Escape with the grid date editor's calendar open, which also cancelled the edit,
+  and the FilterChooser popover's fixed 30px offset.
 
 ## Decisions
 

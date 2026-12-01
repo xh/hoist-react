@@ -83,7 +83,12 @@ Each size reads CSS variables, so an app can tune them:
 | `large` | `--xh-button-large-height`, `-padding`, `-minimal-padding`, `-font-size` |
 
 A compact button is 24px tall, with the compact font, `--xh-font-size-compact` (11.7px on
-desktop). Compact inputs match it. See [Input Size](../input/README.md#input-size).
+desktop). A large button takes the fixed large font, `--xh-font-size-large`. Compact inputs match
+compact buttons. See [Input Size](../input/README.md#input-size).
+
+To tune compact density, set `--xh-button-compact-height` and `--xh-font-size-compact-mult` on
+`body.xh-app`. Compact inputs, toolbars and panel headers follow. See
+[Tuning compact density](../input/README.md#tuning-compact-density).
 
 ## Loading
 

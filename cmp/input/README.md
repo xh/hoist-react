@@ -286,12 +286,19 @@ formField({field: 'notes', children: textArea()}); // fills the field
 formField({field: 'tradeDate', children: dateInput({width: 'fit-content'})}); // its format width
 ```
 
+An input shrinks in a narrow row only when it is the row's flex item. A plain `div` or `span`
+around it is the flex item instead, and cannot shrink below the input's natural width. Content
+beside it, such as a button or icon, is then pushed out of the row. Make the input the flex item,
+or give the wrapper `minWidth: 0`. A Hoist `box`, `hbox` or `vbox` wrapper is safe, as it hides
+its overflow, which lets it shrink. Removing `width: '100%'` from an input inside a plain flex wrapper causes this.
+
 ## Input Size
 
 Desktop inputs come in three sizes, set with `size: 'compact' | 'standard' | 'large'`. These
 inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Checkbox`,
 `SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
-`GroupingChooser` and `GridFindField`.
+`GroupingChooser`, `GridFindField`, `SegmentedControl` and `IntentInput`. `ButtonGroupInput` and
+`CheckboxButton` draw Buttons, which size the same way. `Slider` and `CodeInput` have one size.
 
 An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
 header of a `Panel` with `compactHeader` make their inputs and buttons compact. An explicit `size`
@@ -323,6 +330,22 @@ and inputs match. Change a size with its `--xh-input-compact-*`, `--xh-input-lar
 toolbar({compact: true, children: [select({bind: 'region', options})]}); // compact
 textInput({bind: 'username', size: 'large'}); // large, anywhere
 ```
+
+### Tuning compact density
+
+Compact buttons, inputs, toolbars and panel headers derive their sizes from two tokens: the
+compact item height and the compact font scale. Compact bars are the item height plus 4px. Set
+both on `body.xh-app` to tune them together:
+
+```scss
+body.xh-app {
+  --xh-button-compact-height: 22px;
+  --xh-font-size-compact-mult: 0.85;
+}
+```
+
+This tunes the compact components within a standard app. It does not change the app-wide density,
+which `--xh-font-size` and the standard tokens set.
 
 ## Shared Controls
 

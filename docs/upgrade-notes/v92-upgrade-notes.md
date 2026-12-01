@@ -587,6 +587,11 @@ or `flex` prop still wins. Check these cases:
   to fill a field taller than its own height.
 - `width: null` and `width: '100%'` on an input still work, but most are no longer needed. Remove
   app CSS such as `.xh-text-input { width: 100% !important; }`.
+- An input shrinks in a narrow row only when it is the row's flex item. A plain `div` or `span`
+  around it cannot shrink below the input's natural width, so a button or icon beside it is
+  pushed out of the row. Make the input the flex item, or give the wrapper `minWidth: 0`. A Hoist
+  `box`, `hbox` or `vbox` wrapper is safe. Removing `width: '100%'` from an input inside a plain
+  flex wrapper causes this.
 
 ```typescript
 // An input in a row takes its natural width, 160px on desktop. Give it flex: 1 to fill the row.
@@ -613,8 +618,9 @@ validation and disabled looks for now.
 
 Desktop inputs take a `size` of `compact`, `standard` or `large`. The text inputs, `NumberInput`,
 `TextArea`, the controls, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
-`GroupingChooser` and `GridFindField` take it. Popovers and dialogs keep their inputs and buttons
-standard. Mobile inputs have one size and ignore `size`.
+`GroupingChooser`, `GridFindField`, `SegmentedControl` and `IntentInput` take it.
+`ButtonGroupInput` and `CheckboxButton` draw Buttons, which size the same way. Popovers and dialogs
+keep their inputs and buttons standard. Mobile inputs have one size and ignore `size`.
 
 Compact toolbars and compact panel headers now size the buttons and inputs in them, through
 context. A compact item is 24px tall, with the compact font, `--xh-font-size-compact` (0.9 x the
@@ -629,17 +635,24 @@ cases:
   `--xh-input-compact-height`, or give the component its own `size`.
 - Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
   icons grow from 10.4px to 11.7px.
-- Buttons and inputs in a compact panel header are compact, 24px tall, and fit the 28px bar.
-- A compact `Button` uses the fixed compact font, not 0.9em of its parent's font.
+- Buttons and inputs in a compact panel header are compact, 24px tall, and fit the 28px bar. So
+  are the buttons in a compact `Dock` header. `DashCanvas` widgets take the standard compact
+  header, 28px tall, in place of their own 24px header with a 12px title.
+- Compact and large `Button`s use fixed fonts, `--xh-font-size-compact` and
+  `--xh-font-size-large`, not 0.9em or 1.2em of their parent's font.
+- `SegmentedControl` and `IntentInput` take `size`. Their `compact` flag is deprecated, in favor
+  of `size: 'compact'`. A `SegmentedControl` is the input height at its size, and its options take
+  the control's font, in place of a fixed 14px. Its `xh-segmented-control--compact` and
+  `xh-intent-input--compact` classes are gone. Style `.xh-input--compact` instead.
 - A `Picker`, `IconPicker`, `DateRangePicker` or `GroupingChooser` drawn as a button, with
   `styleButtonAsInput: false`, is a compact button in a compact row.
 - The desktop login form draws its inputs and button at `size: 'large'`, 38px tall.
 
-Remove sizes that an app set by hand to fit a component to a compact row. This is likely rare.
-Look for `compact: true` on a `Picker`, or `size: 'compact'` on a `Picker`, `IconPicker`,
-`DateRangePicker`, `GroupingChooser` or `Button`, inside `toolbar({compact: true})` or a panel
-with `compactHeader: true`. An explicit size still wins, so one left in place is harmless but
-redundant.
+Remove sizes that an app set by hand to fit a component to a compact row. This is likely rare. Look
+for `compact: true` on a `Picker`, `SegmentedControl` or `IntentInput`, or `size: 'compact'` on a
+`Picker`, `IconPicker`, `DateRangePicker`, `GroupingChooser` or `Button`, inside `toolbar({compact:
+true})` or a panel with `compactHeader: true`. An explicit size still wins, so one left in place is
+harmless but redundant.
 
 ```typescript
 // Before
@@ -658,6 +671,17 @@ toolbar({compact: true, children: [picker({bind: 'region', options})]});
 // After
 .my-app {
   --xh-button-compact-height: 22px;
+}
+```
+
+To tune compact density, set the compact item height and the compact font scale on `body.xh-app`.
+Compact buttons, inputs, toolbars and panel headers all derive from these two tokens. This tunes
+the compact components within a standard app. It does not change the app-wide density.
+
+```scss
+body.xh-app {
+  --xh-button-compact-height: 22px;
+  --xh-font-size-compact-mult: 0.85;
 }
 ```
 
