@@ -4,15 +4,19 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {range} from 'lodash';
 
-// Light theme color vars - see and sync with vars.scss.
-const bg = '#ffffff',
-    altBg = '#f5f5f5', // --xh-grid-odd-row-bg
-    borderColor = '#bdbdbd', // --xh-border-color
-    altBorderColor = '#e6e6e6', // --xh-grid-border-color
-    textColor = '#263238', // --xh-text-color
-    textColorMuted = '#757575', // --xh-text-color-muted
-    accentColor = '#039be5'; // --xh-blue-light
+// Theme colors, read from the Hoist CSS vars so charts follow app-level theme overrides.
+const bg = 'var(--xh-bg)',
+    altBg = 'var(--xh-grid-odd-row-bg)',
+    borderColor = 'var(--xh-border-color)',
+    altBorderColor = 'var(--xh-grid-border-color)',
+    textColor = 'var(--xh-text-color)',
+    textColorMuted = 'var(--xh-text-color-muted)',
+    accentColor = 'var(--xh-blue-light)',
+    scrollbarBg = 'var(--xh-scrollbar-bg)',
+    scrollbarThumbColor = 'var(--xh-scrollbar-thumb-color)',
+    seriesColors = range(1, 11).map(i => `var(--xh-chart-color-${i})`);
 
 // Font-related vars.
 const fontFamily =
@@ -24,6 +28,8 @@ const fontFamily =
  * @internal
  */
 export const LightTheme = {
+    colors: seriesColors,
+
     chart: {
         backgroundColor: bg,
         style: {fontFamily},
@@ -177,29 +183,36 @@ export const LightTheme = {
 
     navigator: {
         handles: {
-            backgroundColor: '#666',
+            backgroundColor: textColorMuted,
             borderColor: borderColor
         },
         outlineColor: borderColor,
         outlineWidth: 1,
-        maskFill: 'rgba(255,255,255,0.1)',
+        maskFill: 'var(--xh-intent-primary-trans1)',
         series: {
-            color: '#7798BF',
-            lineColor: '#A6C7ED'
+            color: seriesColors[0],
+            lineColor: seriesColors[0]
         },
         xAxis: {
-            gridLineColor: altBorderColor
+            gridLineColor: altBorderColor,
+            labels: {
+                style: {
+                    color: textColor,
+                    opacity: 1,
+                    textOutline: 'none'
+                }
+            }
         }
     },
 
     scrollbar: {
-        barBackgroundColor: '#90a4ae', // --xh-scrollbar-thumb-color
-        barBorderColor: '#cfd8dc',
-        buttonArrowColor: 'white',
-        buttonBackgroundColor: '#90a4ae',
-        buttonBorderColor: '#cfd8dc',
-        rifleColor: 'white',
-        trackBackgroundColor: '#cfd8dc', // xh-scrollbar-bg
+        barBackgroundColor: scrollbarThumbColor,
+        barBorderColor: scrollbarBg,
+        buttonArrowColor: textColor,
+        buttonBackgroundColor: scrollbarThumbColor,
+        buttonBorderColor: scrollbarBg,
+        rifleColor: textColor,
+        trackBackgroundColor: scrollbarBg,
         trackBorderColor: borderColor
     }
 };
