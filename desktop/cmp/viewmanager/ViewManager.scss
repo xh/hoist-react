@@ -150,7 +150,8 @@
           background-color: var(--xh-bg);
           border: 1px solid var(--xh-border-color);
           border-radius: 0.15em;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+          // Shadow: dark alpha reads on any surface.
+          box-shadow: 0 1px 3px rgb(17 20 24 / 0.15);
           transform: rotate(calc((var(--card-i) - (var(--card-n) - 1) / 2) * var(--card-angle)));
           transform-origin: 50% 150%;
 
@@ -270,8 +271,8 @@
       gap: var(--xh-spacing-half);
       padding: var(--xh-spacing);
 
-      // Blueprint's input group is inline-block by default - stretch it to the popover width.
-      .bp6-input-group {
+      // Stretch the input group to the popover width.
+      .xh-input-group {
         width: 100%;
       }
     }
