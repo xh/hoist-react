@@ -1106,6 +1106,8 @@ body {
   --xh-panel-splitter-button-bg: var(--xh-bg);
   --xh-panel-splitter-button-border-color: var(--xh-border-color);
   --xh-panel-splitter-button-icon-color: var(--xh-text-color);
+  --xh-panel-splitter-button-length: 36px;
+  --xh-panel-splitter-button-thickness: 16px;
   --xh-panel-collapsed-strip-size: 20px;
   --xh-panel-collapsed-strip-bg: var(--xh-neutral-2);
   --xh-panel-collapsed-strip-hover-bg: var(--xh-neutral-4);
@@ -1113,6 +1115,8 @@ body {
 
   @media (pointer: coarse) {
     --xh-panel-splitter-hit-size: 20px;
+    --xh-panel-splitter-button-length: 44px;
+    --xh-panel-splitter-button-thickness: 20px;
   }
 
   &:where(.xh-dark) {
