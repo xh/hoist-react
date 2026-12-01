@@ -50,7 +50,7 @@ describe('Select (mobile)', () => {
 
     describe('with enableFullscreen', () => {
         it('shows the select in a full-screen view with its title when focused', () => {
-            const {input} = renderSelect('US', {enableFullscreen: true, title: 'Region'});
+            const {input} = renderSelect('US', {enableFullscreen: true, fullscreenTitle: 'Region'});
             fireEvent.focus(input);
 
             const view = fullscreenPortal();

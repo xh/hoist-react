@@ -232,6 +232,9 @@ import {select, textInput} from '@xh/hoist/cmp/input';
 import {dateInput} from '@xh/hoist/desktop/cmp/input';
 ```
 
+Mobile `Select.title` is now `fullscreenTitle`, as it titles only the full-screen view of
+`enableFullscreen`. The app's typecheck finds each `title` to rename.
+
 The shared buttons behave the same on both platforms, so mobile apps see some changes:
 
 - `logoutButton` and `restoreDefaultsButton` take the `'danger'` intent, and `refreshButton` takes

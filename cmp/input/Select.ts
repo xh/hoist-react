@@ -78,8 +78,9 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
 
     /**
      * True to render the select in a full-screen view when focused, with a header that shows
-     * `title` and a button to close it. Intended for mobile with `enableFilter` or `enableCreate`,
-     * as it keeps the control in the top half of the viewport, above the on-screen keyboard.
+     * `fullscreenTitle` and a button to close it. Intended for mobile with `enableFilter` or
+     * `enableCreate`, as it keeps the control in the top half of the viewport, above the on-screen
+     * keyboard.
      */
     enableFullscreen?: boolean;
 
@@ -127,6 +128,9 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      * with a higher z-index.
      */
     fullScreenZIndex?: number;
+
+    /** Text to display in the header of the full-screen view. See `enableFullscreen`. */
+    fullscreenTitle?: string;
 
     /**
      * True to hide the dropdown indicator, i.e. the down-facing arrow at the right of the Select.
@@ -228,9 +232,6 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      * else `standard`. Desktop only: mobile inputs have one size.
      */
     size?: ComponentSize;
-
-    /** Text to display in the header of the full-screen view. See `enableFullscreen`. */
-    title?: string;
 
     /** Field on provided options for sourcing each option's value (default `value`). */
     valueField?: string;
@@ -997,7 +998,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
 
     return model.fullscreen
         ? createPortal(
-              fullscreenView({model, title: props.title, children: root}),
+              fullscreenView({model, title: props.fullscreenTitle, children: root}),
               model.getOrCreateFullscreenPortalDiv()
           )
         : root;
