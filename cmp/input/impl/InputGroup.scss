@@ -98,7 +98,8 @@
 
   &__left-element,
   &__right-element {
-    // Buttons take the input's font, so their icons size with the input.
+    // Buttons take the input's font, so their icons and text size with the input at every size
+    // and in any parent font, as the input's other edge content does. This is deliberate.
     .xh-button {
       @include InputBox.edge-control;
 
