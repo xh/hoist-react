@@ -724,9 +724,9 @@ const searchInputCmp = hoistCmp.factory<CodeInputModel>(({model}) => {
         matchCount = matches.length;
 
     return fragment(
+        // A set width, as the toolbar's filler would otherwise split the row with a flexed field.
         textInput({
-            flex: 1,
-            maxWidth: !fullScreen ? 225 : 400,
+            width: !fullScreen ? 225 : 400,
             model,
             bind: 'query',
             leftIcon: Icon.search(),
