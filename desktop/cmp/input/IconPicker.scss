@@ -7,8 +7,14 @@
 
 @use '../../../cmp/input/impl/InputRoot';
 
+// The picker keeps its natural width in any parent, as DateInput does. A `width` or `flex` prop
+// fills.
 .xh-icon-picker {
   @include InputRoot.trigger-root;
+
+  --xh-input-width: var(--xh-input-natural-width);
+
+  max-width: 100%;
 
   // Without a name, the picker sizes to its icon, as an icon button does.
   &.xh-icon-picker--icon-only {
