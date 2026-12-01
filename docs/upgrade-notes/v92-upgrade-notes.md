@@ -54,6 +54,9 @@ Before:
 ```json
 "dependencies": {
     "@xh/hoist": "^91.0.0"
+},
+"devDependencies": {
+    "@xh/hoist-dev-utils": "^16.6.0"
 }
 ```
 
@@ -62,8 +65,14 @@ After:
 ```json
 "dependencies": {
     "@xh/hoist": "^92.0.0"
+},
+"devDependencies": {
+    "@xh/hoist-dev-utils": "^17.0.0"
 }
 ```
+
+Upgrade both together. dev-utils 17 drops the Blueprint icon stubs and requires hoist-react 92.
+See [Version Compatibility](../version-compatibility.md).
 
 Then run `pnpm install`, `yarn install`, or `npm install`.
 
@@ -87,7 +96,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
-| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, and `shouldDismissPopover: false` to `keepMenuOpen: true`. `href` and `target` keep their names |
+| `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, `shouldDismissPopover: false` to `keepMenuOpen: true`, and a `data-testid` attribute to `testId`. `href` and `target` keep their names |
 | `menu` | `menu` from `@xh/hoist/desktop/cmp/menu` or `menuButton` from `@xh/hoist/cmp/button`, with `MenuItem` configs |
 | `showContextMenu` | `useContextMenu` from `@xh/hoist/desktop/hooks`, or `PanelProps.contextMenu` |
 | `useHotkeys`, `HotkeyConfig` | The same names from `@xh/hoist/desktop/hooks` |
@@ -130,6 +139,10 @@ button({icon: Icon.refresh(), tooltip: {content: 'Refresh now', position: 'botto
 Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting the native `title`.
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
 buttons that set `tooltip` - set `title` on those buttons, or find them by `testId`.
+
+A `MenuItem`'s `actionFn` runs a tick after the click, once the menu closes. Blueprint ran `onClick`
+at once. A test that checks a menu item's effect right after clicking it should wait for the
+effect, as Playwright's `expect` does.
 
 The props carry over, except Blueprint-only ones. Hoist's `Dialog` always renders in a portal, so
 drop `usePortal`. A `Tooltip` takes `position`, not `placement`, and has no `targetProps` - set
@@ -662,7 +675,10 @@ or `flex` prop still wins. Check these cases:
   to fill a field taller than its own height.
 - `width: null` and `width: '100%'` on an input still work, but most are no longer needed. Remove
   app CSS such as `.xh-text-input { width: 100% !important; }`.
-- An input shrinks in a narrow row only when it is the row's flex item. A plain `div` or `span`
+- A `Toolbar` never shrinks its items. If a compact toolbar overflows, give an input a smaller
+  `width`, or `flex` with a `maxWidth`. The compact font grows from 10.4px to 11.7px in v92, so a
+  tight compact toolbar can now overflow.
+- In other rows, an input shrinks only when it is the row's flex item. A plain `div` or `span`
   around it cannot shrink below the input's natural width, so a button or icon beside it is
   pushed out of the row. Make the input the flex item, or give the wrapper `minWidth: 0`. A Hoist
   `box`, `hbox` or `vbox` wrapper is safe. Removing `width: '100%'` from an input inside a plain
