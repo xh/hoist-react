@@ -7,7 +7,7 @@
 import type {CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-grid';
 import {HoistModel} from '@xh/hoist/core';
 import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
-import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
+import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {compact, isEmpty, isEqual, last} from 'lodash';
 import type {Column} from './columns/Column';
 import type {GridModel} from './GridModel';
@@ -84,11 +84,11 @@ export class GridCellSelectionModel extends HoistModel {
      * Every selected cell, once each, in range order. A cell covered by more than one range is
      * listed once, from the first range that covers it.
      *
-     * Builds one object per cell, so a select all in a large grid builds hundreds of thousands.
-     * For work over large selections, such as totals, loop over the `records` and `columns` of
-     * each of the `ranges` instead.
+     * Builds a new array on each read, with one object per cell, so a select all in a large grid
+     * builds hundreds of thousands. Nothing is cached between reads. For work over large
+     * selections, such as totals, loop over the `records` and `columns` of each of the `ranges`
+     * instead.
      */
-    @computed
     get cells(): GridCell[] {
         const {ranges, rangeKeys} = this,
             ret: GridCell[] = [];

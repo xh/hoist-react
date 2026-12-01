@@ -235,8 +235,9 @@ cellSelectionModel.isCellSelected(record, colId);
 cellSelectionModel.clear();
 ```
 
-`cells` builds one object per cell, so a select all in a large grid builds hundreds of thousands.
-For work over large selections, such as totals, loop over the `records` and `columns` of each range.
+`cells` builds a new array on each read, with one object per cell, so a select all in a large grid
+builds hundreds of thousands. For work over large selections, such as totals, loop over the
+`records` and `columns` of each range.
 `isCellSelected()` takes constant time per range and is safe to call for each rendered cell. During
 a drag, `ranges` holds the cell where the drag started, and is updated once when the drag ends.
 

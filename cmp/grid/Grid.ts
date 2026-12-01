@@ -674,7 +674,8 @@ export class GridLocalModel extends HoistModel {
         };
     }
 
-    updatePinnedSummaryRowData() {
+    /** @returns true if the pinned rows changed. */
+    updatePinnedSummaryRowData(): boolean {
         const {model} = this,
             {showSummary, agGridModel} = model,
             {summaryRecords} = model.store,
@@ -693,7 +694,9 @@ export class GridLocalModel extends HoistModel {
         const opts: GridOptions = {};
         if (!shallowEqualArrays(top, prevTop)) opts.pinnedTopRowData = top;
         if (!shallowEqualArrays(bot, prevBot)) opts.pinnedBottomRowData = bot;
-        if (!isEmpty(opts)) agApi.updateGridOptions(opts);
+        if (isEmpty(opts)) return false;
+        agApi.updateGridOptions(opts);
+        return true;
     }
 
     syncData() {
@@ -718,7 +721,7 @@ export class GridLocalModel extends HoistModel {
             agGridModel.applySortBy(model.sortBy);
         }
 
-        this.updatePinnedSummaryRowData();
+        const summaryChanged = this.updatePinnedSummaryRowData();
 
         if (!isEmpty(transaction.update)) {
             const visibleCols = model.getVisibleLeafColumns();
@@ -746,8 +749,9 @@ export class GridLocalModel extends HoistModel {
             model.noteAgExpandStateChange();
         }
 
-        // Re-read after the summary rows update, which `onModelUpdated` runs before.
-        model.cellSelectionModel?.noteAgRowsChanged();
+        // `onModelUpdated` re-read the ranges as the transaction applied. Re-read once more only if
+        // the summary rows changed after it, so ranges over them hold the new summary records.
+        if (summaryChanged) model.cellSelectionModel?.noteAgRowsChanged();
 
         model._syncedRs = newRs;
         this.rowHeightSupport.noteRecordsAdded(transaction.add);
