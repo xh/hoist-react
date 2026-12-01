@@ -7,8 +7,8 @@
 import type {Column, GridModel} from '@xh/hoist/cmp/grid';
 import {hoistCmp} from '@xh/hoist/core';
 import type {RecordAction, StoreRecord, StoreSelectionModel} from '@xh/hoist/data';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import classNames from 'classnames';
 import {first} from 'lodash';
 

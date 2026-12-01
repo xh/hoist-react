@@ -634,6 +634,18 @@ export class GridModel extends HoistModel implements GridLikeModel {
     /** @internal - latest RecordSet applied to ag-Grid, maintained by the Grid component. */
     @observableRef accessor _syncedRs: RecordSet = null;
 
+    /**
+     * @internal - cell holding the active match of a `GridFindField` in `cells` mode, which each
+     * Column marks with a cell class. Not observable, as every cell render reads it.
+     */
+    _findActiveCell: {recordId: StoreRecordId; colId: string} = null;
+
+    /**
+     * @internal - colId of the column whose header holds the active match of a `GridFindField` in
+     * `cells` mode, which its header marks with a class.
+     */
+    _findActiveHeader: string = null;
+
     // Kept alive, as the primary reader `getColumn()` is often called outside of a reaction.
     @computed({keepAlive: true})
     private get leafColumnMap(): Map<string, Column> {
@@ -1275,6 +1287,23 @@ export class GridModel extends HoistModel implements GridLikeModel {
         });
         agApi.onGroupExpandedOrCollapsed();
         this.noteAgExpandStateChange();
+    }
+
+    /**
+     * Expand a grouped or tree grid one level past `expandLevel`, or collapse it if `expandLevel`
+     * already opens every level. Repeated calls step through every level, then back to collapsed.
+     *
+     * Each call leaves the grid uniformly expanded. Steps are taken from `expandLevel`, which rows
+     * opened or closed by hand do not change.
+     */
+    cycleExpandLevel() {
+        this.expandToLevel(this.nextExpandLevel);
+    }
+
+    /** The level the next call to {@link cycleExpandLevel} will expand to, or 0 to collapse. */
+    get nextExpandLevel(): number {
+        const {expandLevel, maxDepth} = this;
+        return expandLevel < 0 || expandLevel >= maxDepth ? 0 : expandLevel + 1;
     }
 
     /**

@@ -132,7 +132,21 @@ gridModel.setGroupBy(['region']);
 gridModel.expandAll();
 gridModel.collapseAll();
 gridModel.expandToLevel(2);
+gridModel.cycleExpandLevel();  // One level past expandLevel, or collapse all once fully expanded
 ```
+
+For a grouped grid, add `expandCycleButton()` to a toolbar. Each click expands the grid one level
+past its `expandLevel`, and the click after full expansion collapses it. Every click leaves the grid
+uniformly expanded, so rows opened or closed by hand do not change the next step. On desktop, its
+tooltip names the next step, using `levelLabels` when set ("Expand to Trader").
+
+A tree grid needs no button. The icon in its tree column header steps through levels the same way.
+At either end of the cycle it follows rows changed by hand. If most were opened from a collapsed
+grid, it collapses them. If most were closed from a fully expanded grid, it expands them again. Set
+`headerHasExpandCollapse: false` on the tree column to remove it.
+
+`expandToLevelButton()` shows a menu of the labelled levels instead. Use it when users need to jump
+straight to a named level.
 
 ### Column Groups
 
@@ -223,6 +237,62 @@ new GridModel({
 A `filterable` column gets a filter with default config even if `fieldSpecs` omits its field, as
 long as that field exists in the bound Store or View.
 List only the fields that need custom config. Set `filterable: false` to disable a column's filter.
+
+### Finding
+
+The desktop `gridFindField` finds text in a grid without filtering it. It binds to the nearest
+`GridModel` in context, or to the one given as `gridModel`. Its `mode` prop sets what it finds:
+
+- `rows` (the default) finds matching **records** and selects them, so the grid needs selection
+  enabled. It matches record fields like `StoreFilterField`, with `matchMode`, `includeFields`
+  and `excludeFields`.
+- `cells` finds matching **cells** and moves between them, like Excel's Find. Set
+  `includeHeaders` to find column headers too. It selects the row of each matching cell if the
+  grid has selection enabled, and works without it. It suits wide grids, and grids where a user
+  looks for a value rather than a record.
+
+```typescript
+panel({
+    tbar: [gridFindField({mode: 'cells', enableHotkey: true}), filler(), exportButton()],
+    children: grid()
+});
+```
+
+In `cells` mode:
+
+- **Matching** finds the query in each cell, ignoring case - anywhere in its value by default,
+  or as `matchMode` sets. A cell matches on its value, as described below, as Excel's Find does
+  by default. It searches the same fields as `rows` mode: the store fields
+  of the visible columns, limited by `includeFields` / `excludeFields`. Hidden columns are
+  skipped, as they have no cell to move to. Columns inside a collapsed column group are
+  searched. Cells match in every row, including rows scrolled out of view or inside collapsed
+  row groups. Group rows and pinned summary rows are not searched.
+- **Headers** are searched only with `includeHeaders`. A column matches on its own header or on
+  any column group above it.
+- **Order** puts header matches first, as Excel treats headers as its first row. Cell matches
+  follow, row by row and left to right.
+- **Keys** - Enter and Shift+Enter (or the up and down arrows) step forward and back, wrapping at
+  either end. The keys keep working after a click on the step buttons, which never take focus.
+  Each step starts from the cell the user last focused, else the selected row. Esc
+  clears the search and focuses the matched cell.
+- **Moving** - the active match, cell or header, is outlined. A step to a cell selects its row,
+  if the grid has selection enabled, and expands any collapsed row group above it. A step to a
+  column that a collapsed column group hides expands that group.
+
+`StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
+value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields
+match on the text their column shows, as a raw date does not read as one. Matching raw values
+keeps a search over a large grid fast, as no cell is rendered.
+
+Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched,
+dates included.
+
+In either mode, **Ctrl+F** (Cmd+F on Mac) focuses a field set with `enableHotkey`, in place of
+the browser's find. The focused component and any app key handlers see the key first, and one
+that handles it - by stopping the event or calling `preventDefault()` - keeps it. With several
+fields on screen, Ctrl+F picks the one whose grid has focus, else the next one after the focused
+element in focus order, wrapping to the first. Fields that are covered, as by a dialog, or off
+screen are skipped. If no field can take focus, the browser handles the key.
 
 ### Inline Editing
 
@@ -470,8 +540,15 @@ Key categories of `ColumnSpec` properties:
 | Tree | `isTreeColumn`, `headerHasExpandCollapse`                                                                    |
 | Autosize | `autosizable`, `autosizeIncludeHeader`, `autosizeIncludeHeaderIcons`, `autosizeMinWidth`, `autosizeMaxWidth` |
 
-\* `description` defaults from `Field.description` and serves as the default for both
-`headerTooltip` and `chooserDescription` when those are not explicitly set.
+\* `description` defaults from `Field.description` and serves as the default for
+`chooserDescription` when that is not explicitly set.
+
+**Header tooltips** - a column with no `headerTooltip` gets a default tooltip. It shows the
+`displayName` in bold, with the `description` below when there is one. Without a description, it
+shows only when the header label does not show the full `displayName` already: an abbreviated
+`headerName`, an icon, or a label truncated to fit its width. A blank header shows none. A
+`ColumnGroup` does the same with its `chooserName`. Set `headerTooltip: null` for no tooltip at all.
+ag-Grid's tool panels and drop zones show the `description` as plain text.
 
 ## Extension Points
 

@@ -13,20 +13,14 @@ import {Icon} from '@xh/hoist/icon';
 import {columnHeaderFilter, ColumnHeaderFilterModel} from '@xh/hoist/dynamics/desktop';
 import {createObservableRef} from '@xh/hoist/utils/react';
 import {debounced, consumeEvent} from '@xh/hoist/utils/js';
+import {nextExpandStepTitle} from './Utils';
 import {olderThan} from '@xh/hoist/utils/datetime';
-import {
-    filter,
-    size,
-    findIndex,
-    isEmpty,
-    isFunction,
-    isFinite,
-    isUndefined,
-    isString
-} from 'lodash';
+import {filter, size, findIndex, isEmpty, isFunction, isFinite} from 'lodash';
 import classNames from 'classnames';
+import {useDefaultHeaderTooltip} from './HeaderTooltip';
 
 import type {ReactNode} from 'react';
+import {useRef} from 'react';
 
 import type {IHeaderParams, AgColumn} from '@xh/hoist/kit/ag-grid';
 
@@ -48,9 +42,18 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
     className: 'xh-grid-header',
     model: creates(() => ColumnHeaderModel),
 
-    render({className, model, enableMenu, showColumnMenu, displayName}) {
+    render({className, model, enableMenu, showColumnMenu, setTooltip, api, displayName}) {
         const {gridModel, xhColumn} = model,
-            {isDesktop} = XH;
+            labelRef = useRef<HTMLSpanElement>(null);
+
+        useDefaultHeaderTooltip({
+            setTooltip,
+            api,
+            labelRef,
+            owner: xhColumn,
+            name: xhColumn?.displayName,
+            description: xhColumn?.description
+        });
 
         const sortIcon = () => {
             const {abs, sort} = model.activeGridSorter ?? {};
@@ -80,8 +83,7 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
         };
 
         const expandCollapseIcon = () => {
-            const {xhColumn} = model,
-                {store} = model.gridModel;
+            const {store} = gridModel;
             if (
                 !xhColumn ||
                 !xhColumn.isTreeColumn ||
@@ -92,13 +94,12 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
                 return null;
             }
 
-            const icon = model.majorityIsExpanded
-                ? Icon.groupRowExpanded({prefix: 'fal'})
-                : Icon.groupRowCollapsed({prefix: 'fal'});
-
             return div({
                 className: 'xh-grid-header-expand-collapse-icon',
-                children: icon,
+                title: XH.isDesktop ? model.expandCollapseTitle : null,
+                children: model.showsExpanded
+                    ? Icon.groupRowExpanded({prefix: 'fal'})
+                    : Icon.groupRowCollapsed({prefix: 'fal'}),
                 onClick: model.onExpandOrCollapse,
                 onTouchStart: model.onExpandOrCollapse
             });
@@ -119,19 +120,6 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
                 : xhColumn.headerName;
         }
 
-        // If no app tooltip dynamically toggle a tooltip to display elided header
-        let onMouseEnter = null;
-        if (isDesktop && isUndefined(xhColumn?.headerTooltip)) {
-            onMouseEnter = ({target: el}) => {
-                if (el.offsetWidth < el.scrollWidth) {
-                    const title = isString(headerElem) ? headerElem : displayName;
-                    el.setAttribute('title', title);
-                } else {
-                    el.removeAttribute('title');
-                }
-            };
-        }
-
         return div({
             className: classNames(className, extraClasses),
             onClick: model.onClick,
@@ -142,7 +130,7 @@ export const columnHeader = hoistCmp.factory<ColumnHeaderProps>({
 
             children: [
                 expandCollapseIcon(),
-                span({onMouseEnter, children: headerElem}),
+                span({ref: labelRef, children: headerElem}),
                 sortIcon(),
                 menuIcon()
             ]
@@ -241,19 +229,49 @@ class ColumnHeaderModel extends HoistModel {
         return !isEmpty(expandState) && size(expandState) > store.rootCount / 2;
     }
 
+    // What the next click does. At either end of the cycle, rows opened or closed by hand decide.
+    get nextAction(): 'collapseAll' | 'expandAll' | 'cycle' {
+        const {gridModel, majorityIsExpanded} = this;
+        if (gridModel.expandLevel === 0 && majorityIsExpanded) return 'collapseAll';
+        if (gridModel.nextExpandLevel === 0 && !majorityIsExpanded) return 'expandAll';
+        return 'cycle';
+    }
+
+    get showsExpanded(): boolean {
+        const {nextAction} = this;
+        return (
+            nextAction === 'collapseAll' ||
+            (nextAction === 'cycle' && this.gridModel.expandLevel !== 0)
+        );
+    }
+
+    get expandCollapseTitle(): string {
+        switch (this.nextAction) {
+            case 'collapseAll':
+                return 'Collapse all';
+            case 'expandAll':
+                return 'Expand all';
+            default:
+                return nextExpandStepTitle(this.gridModel);
+        }
+    }
+
     // Desktop click handling
     onMouseDown = () => {
         this._lastMouseDown = Date.now();
     };
 
     onExpandOrCollapse = e => {
-        const {gridModel, majorityIsExpanded} = this;
+        const {gridModel} = this;
 
         consumeEvent(e);
-        if (majorityIsExpanded) {
-            gridModel.collapseAll();
-        } else {
-            gridModel.expandAll();
+        switch (this.nextAction) {
+            case 'collapseAll':
+                return gridModel.collapseAll();
+            case 'expandAll':
+                return gridModel.expandAll();
+            default:
+                return gridModel.cycleExpandLevel();
         }
     };
 

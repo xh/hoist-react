@@ -15,6 +15,79 @@
 
 ## 92.0.0-SNAPSHOT - unreleased
 
+## 91.2.0 - 2026-11-27
+
+### 🎁 New Features
+
+* The expand/collapse icon in a tree column header now steps through levels the same way, and its
+  tooltip names the next step. Use the grid context menu's "Expand All" to open every level at once.
+* Added `ExpandCycleButton`, now the recommended toolbar control for grouped grids. Each click
+  expands one more level, or collapses all once fully expanded. See `GridModel.cycleExpandLevel()`.
+* `runner().span()`, `runner().timer()` and `runner().counter()` accept `useNamePrefix: false` to
+  use a name as given, without the caller's `telemetryPrefix`. This matches the `useNamePrefix`
+  option in hoist-core.
+* `runner().span()`, `runner().timer()` and `runner().counter()` all take either a name with
+  optional tags or a config object. `span(name, tags)` and `timer()` / `counter()` with a
+  `MetricConfig` are new.
+
+### 🐞 Bug Fixes
+
+* Fixed the `DateInput` calendar's month and year menus running under its previous/next arrows with
+  wider fonts such as Inter.
+* Fixed `BaseOAuthClient` auto-refresh to skip lazy access tokens until the app first loads them.
+  The timer previously requested every configured token, including lazy tokens a user may not be
+  permitted to get.
+* Fixed Blueprint popovers, menus, tooltips and dialogs rendering in the system font instead of
+  `--xh-font-family`.
+* `runner().timer()` and `runner().counter()` now prepend the caller's `telemetryPrefix` to metric
+  names, as they already did for span names. A name that already starts with the prefix is used as
+  given. Apps that passed short metric names from a class with a `telemetryPrefix` will see those
+  metrics renamed.
+
+### ✨ Styles
+
+* Restyled menu headings as small, muted, uppercase labels, and fixed their spacing and alignment in
+  grid context menus. Added `--xh-menu-heading-*` vars to customize them.
+* Matched the font weight of grid menu items to other menus. Added `--xh-menu-item-font-weight` to
+  customize it.
+
+## 91.1.0 - 2026-11-24
+
+### 🎁 New Features
+
+* Enhanced `ChangelogDialog` to render release notes as markdown, so code spans, links, bold text
+  and sub-bullets show as written. Apps need `@xh/hoist-dev-utils` 16.6, which also keeps wrapped
+  lines. Older builds supply plain text, which the dialog shows as before.
+* Refreshed the `ChangelogDialog` layout. Each version shows its number, release date and a
+  "Current" or "Unreleased" tag, with a header that stays in view while its notes scroll. Section
+  headings show an icon and intent color, and links open in a new tab. `ChangelogVersion` adds
+  `date` and `isUnreleased`.
+
+### 🐞 Bug Fixes
+
+* Fixed `ChangelogService` showing the "What's New" prompt for an unreleased SNAPSHOT version, which
+  a user could never mark as read. The prompt now tracks the latest released version.
+* Addressed potential memory leaks:
+    * Grid column header filters could retain models after closing.
+    * Mobile `Navigator` could retain pages replaced by a route change.
+    * `Sparkline` tooltips could retain first-render props.
+    * `DashContainer` could retain old layouts after a rebuild.
+    * Hoist components could retain their first-render props until unmount.
+    * `useOnResize`, `useOnVisibleChange` and `useOnScroll` could hold on to the callback from the
+      first render rather than the latest one.
+* Fixed mobile `GroupingChooser` button rendering without its label, a regression in v91.
+* Fixed mobile `Button` ignoring `children`. It now renders them after `text`, as the desktop
+  `Button` does.
+* Fixed mobile `Button` ignoring a margin set by an app or component class, a regression in v90.
+
+### ⚙️ Technical
+
+* Moved changelog entries to fragments. Each pull request adds its entries to a file in
+  `changelog.d/`, and a release assembles them into `CHANGELOG.md` with `pnpm changelog release`.
+  See `docs/changelog-format.md`.
+* `InstanceManager` now holds models, stores, cubes and views weakly, so models that are never
+  destroyed can still be garbage collected.
+
 ## 91.0.0 - 2026-11-20
 
 ### 💥 Breaking Changes (upgrade difficulty: 🟠 MEDIUM - CSS variables)
@@ -99,9 +172,6 @@ detailed, step-by-step upgrade instructions with before/after code examples.
 
 ### 🐞 Bug Fixes
 
-* Fixed desktop submenus clipping to the popover that holds their parent menu, as in the
-  `ViewManager` menu and `MenuButton` menus. Submenus now render in a portal, as context menu
-  submenus already did.
 * Fixed mobile `FormField` ignoring the `--xh-form-field-inline-label-*` custom properties for
   inline labels - it referenced stale names left behind by an earlier rename.
 * Fixed `StatCard` titles and values not lining up across a `StatCardStrip` whose cards differ in

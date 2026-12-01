@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnRenderer, ColumnOrGroup, GroupRowRenderer} from '@xh/hoist/cmp/grid';
+import type {ColumnRenderer, ColumnOrGroup, GridModel, GroupRowRenderer} from '@xh/hoist/cmp/grid';
 import {Column} from '@xh/hoist/cmp/grid';
 import type {StoreRecord} from '@xh/hoist/data';
 import type {HeaderClassParams} from '@xh/hoist/kit/ag-grid';
@@ -78,6 +78,40 @@ export function getAgHeaderClassFn(column: ColumnOrGroup): (params: HeaderClassP
             r.push('xh-column-header--hoverable');
         }
 
+        if (column instanceof Column && gridModel._findActiveHeader === column.colId) {
+            r.push('xh-column-header--find-active');
+        }
+
         return r;
+    };
+}
+
+/**
+ * Describe the step {@link GridModel.cycleExpandLevel} will take next, for use as a tooltip.
+ * @internal
+ */
+export function nextExpandStepTitle(gridModel: GridModel): string {
+    const {nextExpandLevel: level, maxDepth, resolvedLevelLabels} = gridModel;
+    if (level === 0) return 'Collapse all';
+    if (level >= maxDepth) return 'Expand all';
+
+    const label = resolvedLevelLabels?.[level];
+    return label ? `Expand to ${label}` : 'Expand one level';
+}
+
+/**
+ * Wrap an icon's HTML for ag-Grid's `icons` option. The HTML is parsed once, and each call returns
+ * a clone - the efficient way to supply icons that ag-Grid renders on every row.
+ * @internal
+ */
+export function agIcon(html: string): () => Node {
+    let el: Node = null;
+    return () => {
+        if (!el) {
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            el = template.content.firstChild;
+        }
+        return el.cloneNode(true);
     };
 }

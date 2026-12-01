@@ -10,15 +10,6 @@
   max-height: 500px;
   max-height: 80dvh;
 
-  &__title {
-    padding: var(--xh-spacing-half);
-    color: var(--xh-appbar-title-text-color);
-    font-size: var(--xh-font-size-small);
-    text-align: center;
-    background-color: var(--xh-appbar-bg);
-    border-bottom: var(--xh-border-solid);
-  }
-
   &__list {
     overflow-y: auto !important;
     border: var(--xh-menu-border);
@@ -37,11 +28,16 @@
 
     // Non-interactive heading - see MenuHeading.
     &__heading {
-      padding: var(--xh-spacing) var(--xh-spacing-double) var(--xh-spacing-half) var(--xh-spacing);
+      padding: var(--xh-menu-heading-padding-top) var(--xh-spacing-double)
+        var(--xh-menu-heading-padding-bottom) var(--xh-spacing);
       font-size: var(--xh-menu-heading-font-size);
       font-weight: var(--xh-menu-heading-font-weight);
+      letter-spacing: var(--xh-menu-heading-letter-spacing);
+      text-transform: var(--xh-menu-heading-text-transform);
       color: var(--xh-menu-heading-text-color);
-      background-color: var(--xh-menu-bg);
+      // Layered over the menu bg, so a translucent heading bg still hides the content beneath.
+      background:
+        linear-gradient(var(--xh-menu-heading-bg), var(--xh-menu-heading-bg)), var(--xh-menu-bg);
       border-bottom: var(--xh-menu-heading-border);
     }
 
@@ -53,7 +49,10 @@
       margin: 0;
       padding: 0 var(--xh-spacing-double) 0 var(--xh-spacing);
       font-size: var(--xh-menu-item-font-size);
+      font-weight: var(--xh-menu-item-font-weight);
       color: var(--xh-menu-item-text-color);
+      // An item with an `href` renders as a link - keep it looking like the other items.
+      text-decoration: none;
       background-color: var(--xh-menu-bg);
       transition: background-color 0.2s linear;
 
@@ -75,6 +74,14 @@
         padding: var(--xh-spacing-half) 0;
         min-height: var(--xh-menu-item-height);
         line-height: 1.2em;
+      }
+
+      // Holds `MenuItem.rightElement`.
+      &__right {
+        display: flex;
+        flex: none;
+        align-items: center;
+        margin-left: var(--xh-spacing);
       }
     }
   }
