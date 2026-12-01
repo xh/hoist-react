@@ -468,14 +468,6 @@ export type ColumnExcelFormatFn<T = any> = (value: T, context: CellContext) => s
 export type ColumnSortValueFn<T = any> = (value: T, context: CellContext) => any;
 
 /**
- * Function to return a value for `StoreFilterField` and `GridFindField` to match a query against.
- * @param value - the record's value for the column's field.
- * @param context - additional data about the column, row and GridModel.
- * @returns value to match, as text.
- */
-export type ColumnSearchValueFn<T = any> = (value: T, context: CellContext) => any;
-
-/**
  * Function to generate grid cell CSS classes.
  * @param value - cell data value (column + row).
  * @param context - additional data about the column, row and GridModel.

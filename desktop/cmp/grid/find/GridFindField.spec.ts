@@ -155,18 +155,6 @@ describe('GridFindField', () => {
             expect(find.countLabel()).toBe('0/0');
         });
 
-        it("matches a column's searchValue in place of its raw value", async () => {
-            const {gridModel, find} = await renderAsync({
-                columns: [{field: 'name'}, {field: 'qty', searchValue: QTY_TEXT}]
-            });
-
-            await find.typeAsync('1,234');
-            expect(find.countLabel()).toBe('1/1');
-            expect(activeMatch(gridModel)).toBe('2:qty');
-            await find.typeAsync('1234');
-            expect(find.countLabel()).toBe('0/0');
-        });
-
         it('searches only the store fields of visible columns, as rows mode does', async () => {
             const {find} = await renderAsync({
                 columns: [
@@ -316,19 +304,6 @@ describe('GridFindField', () => {
             await find.typeAsync('gam');
             await waitFor(() => expect(gridModel.selectedId).toBe(3));
             expect(gridModel._findActiveCell).toBeNull();
-        });
-
-        it("matches a column's searchValue", async () => {
-            const {gridModel, find} = await renderAsync(
-                {
-                    selModel: 'single',
-                    columns: [{field: 'name'}, {field: 'qty', searchValue: QTY_TEXT}]
-                },
-                {mode: undefined}
-            );
-
-            await find.typeAsync('1,234');
-            await waitFor(() => expect(gridModel.selectedId).toBe(2));
         });
 
         it('matches columns in a collapsed column group', async () => {

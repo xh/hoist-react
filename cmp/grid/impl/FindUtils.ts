@@ -9,7 +9,7 @@ import {Column} from '@xh/hoist/cmp/grid';
 import type {Store, StoreRecord} from '@xh/hoist/data';
 import {stripTags} from '@xh/hoist/utils/js';
 import {renderToStaticMarkup} from '@xh/hoist/utils/react';
-import {get, isEmpty, isFunction, isNil, toString, uniq, unescape} from 'lodash';
+import {get, isFunction, isNil, toString, unescape} from 'lodash';
 import {isValidElement} from 'react';
 
 /** Reads text from a record for a find or filter field to match. @internal */
@@ -20,8 +20,8 @@ export type SearchTextGetter = (record: StoreRecord) => string;
  * if any of them gives matching text. Shared by `StoreFilterField` and both modes of
  * `GridFindField`, so all match the same way.
  *
- * Each searched column for the field reads its `searchValue` if set. Otherwise it reads the raw
- * value, or for a date, the text the column shows, as a raw date does not read as one.
+ * Each searched column for the field reads the raw value, or for a date, the text the column
+ * shows, as a raw date does not read as one.
  *
  * @param columns - the grid's searched columns for the field, or null if not bound to a grid.
  *      Without a grid, or with no searched column for the field, the raw value is read - except
@@ -33,24 +33,14 @@ export function getSearchTextGetters(
     store: Store,
     columns: Column[]
 ): SearchTextGetter[] {
-    // Use expensive get() only when needed to support dot-separated paths.
-    const getValue = fieldName.includes('.')
-            ? (rec: StoreRecord) => get(rec.data, fieldName)
-            : (rec: StoreRecord) => rec.data[fieldName],
-        raw: SearchTextGetter = rec => toString(getValue(rec));
-    if (!columns) return [raw];
-
     const type = store.getField(fieldName)?.type,
         isDate = type === 'date' || type === 'localDate';
-    if (isEmpty(columns)) return isDate ? [] : [raw];
+    if (columns && isDate) return columns.map(column => rec => getCellText(column, rec));
 
-    return uniq(
-        columns.map((column): SearchTextGetter => {
-            const {searchValue} = column;
-            if (searchValue) return rec => getSearchValueText(column, getValue(rec), rec);
-            return isDate ? rec => getCellText(column, rec) : raw;
-        })
-    );
+    // Use expensive get() only when needed to support dot-separated paths.
+    return fieldName.includes('.')
+        ? [rec => toString(get(rec.data, fieldName))]
+        : [rec => toString(rec.data[fieldName])];
 }
 
 /**
@@ -118,21 +108,6 @@ export function getCellText(column: Column, record: StoreRecord): string {
 //------------------------
 // Implementation
 //------------------------
-// A column's `searchValue`, read as `sortValue` is - a field name, falling back to the value, or a
-// function. Empty if the function throws.
-function getSearchValueText(column: Column, value: unknown, record: StoreRecord): string {
-    const {searchValue, gridModel} = column;
-    try {
-        return toString(
-            isFunction(searchValue)
-                ? searchValue(value, {record, column, gridModel})
-                : (record.data[searchValue] ?? value)
-        );
-    } catch {
-        return '';
-    }
-}
-
 // Plain text for a header or cell value. A React element is always rendered and stripped of its
 // tags, and a string only when it holds a renderer's markup.
 function toText(value: unknown, isMarkup: boolean): string {

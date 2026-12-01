@@ -11,8 +11,7 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 import {storeFilterField} from './StoreFilterField';
 
 /**
- * `StoreFilterField` filters its store on each record's raw values, or on a column's
- * `searchValue` where the bound grid sets one.
+ * `StoreFilterField` filters its store on each record's raw values.
  */
 describe('StoreFilterField', () => {
     beforeAll(() => initTestAppAsync());
@@ -22,13 +21,6 @@ describe('StoreFilterField', () => {
 
         await filterTo('1234', [2]);
         await filterTo('1,234', []);
-    });
-
-    it("filters on a column's searchValue in place of its raw value", async () => {
-        const filterTo = await renderAsync({field: 'qty', searchValue: fmtQty});
-
-        await filterTo('1,234', [2]);
-        await filterTo('1234', []);
     });
 });
 

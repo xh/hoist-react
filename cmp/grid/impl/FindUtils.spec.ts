@@ -113,36 +113,18 @@ describe('getCellText', () => {
 describe('getSearchTextGetters', () => {
     const qtyCol = {field: 'qty', renderer: numberRenderer({precision: 2})},
         dateCol = {field: 'tradeDate', renderer: dateRenderer()},
-        data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null, label: 'Big'};
+        data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null};
 
     it('reads the raw value, not the text a renderer shows', () => {
         expect(searchTexts('qty', [qtyCol], data)).toEqual(['1234.5']);
     });
 
-    it("reads a column's searchValue, given as a function or a field name", () => {
-        const fmt = (v: number) => 'USD ' + v.toFixed(2);
-        expect(searchTexts('qty', [{...qtyCol, searchValue: fmt}], data)).toEqual(['USD 1234.50']);
-        expect(searchTexts('qty', [{...qtyCol, searchValue: 'label'}], data)).toEqual(['Big']);
+    it('reads the raw value once, however many columns show the field', () => {
+        expect(searchTexts('qty', [qtyCol, {...qtyCol, colId: 'qty2'}], data)).toEqual(['1234.5']);
     });
 
-    it('falls back to the value when a searchValue field is empty', () => {
-        expect(searchTexts('qty', [{...qtyCol, searchValue: 'note'}], data)).toEqual(['1234.5']);
-    });
-
-    it('reads each column for a field, without repeating the raw value', () => {
-        const cols = [
-            qtyCol,
-            {...qtyCol, colId: 'qty2'},
-            {...qtyCol, colId: 'qty3', searchValue: 'label'}
-        ];
-        expect(searchTexts('qty', cols, data)).toEqual(['1234.5', 'Big']);
-    });
-
-    it('reads a date as the text shown, unless its column sets a searchValue', () => {
+    it('reads a date as the text shown', () => {
         expect(searchTexts('tradeDate', [dateCol], data)).toEqual(['2026-01-15']);
-        expect(searchTexts('tradeDate', [{...dateCol, searchValue: () => 'Jan'}], data)).toEqual([
-            'Jan'
-        ]);
         expect(searchTexts('tradeDate', [], data)).toEqual([]);
     });
 
@@ -151,12 +133,8 @@ describe('getSearchTextGetters', () => {
         expect(searchTexts('qty', [], data)).toEqual(['1234.5']);
     });
 
-    it('reads a missing value, or a searchValue function that throws, as empty', () => {
-        const thrower = () => {
-            throw new Error('boom');
-        };
+    it('reads a missing value as empty', () => {
         expect(searchTexts('note', [{field: 'note'}], data)).toEqual(['']);
-        expect(searchTexts('qty', [{...qtyCol, searchValue: thrower}], data)).toEqual(['']);
     });
 });
 

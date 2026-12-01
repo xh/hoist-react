@@ -5,9 +5,6 @@
   to a column inside a collapsed column group expands the group. Set `includeHeaders` to find
   column headers too. The default `rows` mode finds and selects matching records, as before.
 * Added `GridFindField.enableHotkey` to let Ctrl+F focus the field in place of the browser's find.
-* Added `Column.searchValue`, a field name or function giving the value that `StoreFilterField` and
-  `GridFindField` match for the column, in place of its raw value. Use it to match a formatted
-  number or the display name of a code.
 
 ### 🐞 Bug Fixes
 

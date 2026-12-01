@@ -284,22 +284,8 @@ value, so a number matches on its digits, as `1234.5`, not as a renderer shows i
 match on the text their column shows, as a raw date does not read as one. Matching raw values
 keeps a search over a large grid fast, as no cell is rendered.
 
-To match a column on something else, set its `searchValue` - a sibling of `sortValue` and
-`exportValue`. Give a field name to match that field's value, or a function that returns the
-value to match:
-
-```typescript
-{
-    field: 'mktVal',
-    renderer: millionsRenderer({precision: 3}),
-    // Match the figure as shown, in millions.
-    searchValue: v => fmtMillions(v, {precision: 3, asString: true})
-}
-```
-
-A `searchValue` replaces the raw value for that column, including on a date column. It runs on
-every record at each search, so keep it cheap. Without a grid, as for a `StoreFilterField` bound
-only to a store, raw values are matched.
+Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched,
+dates included.
 
 In either mode, **Ctrl+F** (Cmd+F on Mac) focuses a field set with `enableHotkey`, in place of
 the browser's find. The focused component and any app key handlers see the key first, and one
@@ -546,7 +532,7 @@ Key categories of `ColumnSpec` properties:
 | Identity | `field`, `colId` (unique), `displayName`, `description`                                                      |
 | Display | `headerName`, `headerTooltip`, `width`, `flex`, `minWidth`, `maxWidth`, `hidden`, `align`, `groupShowMode` |
 | Sorting | `sortable`, `sortingOrder`, `absSort`, `sortValue`, `sortToBottom`, `comparator`                             |
-| Filtering | `filterable`, `searchValue`                                                                                  |
+| Filtering | `filterable`                                                                                                 |
 | Editing | `editable`, `editor`, `editorIsPopup`                                                                        |
 | Export | `exportName`, `exportValue`, `excludeFromExport`, `excelFormat`, `excelWidth`                                |
 | Chooser | `chooserName`, `chooserGroup`, `chooserDescription`\*, `excludeFromChooser`, `hideable`                      |
