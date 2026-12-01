@@ -8,7 +8,7 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
-import {formField} from '@xh/hoist/desktop/cmp/form';
+import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
 import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
@@ -55,6 +55,11 @@ describe('FormField (desktop)', () => {
         expect(control.container.querySelector('.xh-switch-input').parentElement.tagName).toBe(
             'SPAN'
         );
+    });
+
+    it('shows a read-only list of plain values as a comma-separated list, and objects as JSON', () => {
+        expect(defaultReadonlyRenderer(['Red', 'Green'])).toBe('Red, Green');
+        expect(defaultReadonlyRenderer([{id: 1}])).toBe(JSON.stringify([{id: 1}], null, 2));
     });
 
     it.each<[string, string, () => ReactElement]>([
