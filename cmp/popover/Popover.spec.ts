@@ -191,6 +191,20 @@ describe('Popover', () => {
         await waitFor(() => expect(screen.queryByText('Done')).toBeNull());
     });
 
+    it('moves focus to its target as a dismiss click closes it, for a dialog it opens to return to', async () => {
+        render(
+            withPopover({
+                content: createElement('button', {className: 'xh-popover-dismiss'}, 'Done')
+            })
+        );
+        fireEvent.click(screen.getByText('Open'));
+        const done = await screen.findByText('Done');
+        act(() => done.focus());
+
+        fireEvent.click(done);
+        expect(document.activeElement).toBe(screen.getByText('Open'));
+    });
+
     it('stays open while a popover opened from within it is used', async () => {
         render(
             withPopover({

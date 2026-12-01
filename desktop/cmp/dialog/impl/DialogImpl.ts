@@ -20,7 +20,7 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
-import {useId} from 'react';
+import {useId, useInsertionEffect, useRef} from 'react';
 import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
@@ -73,6 +73,16 @@ const dialogInner = hoistCmp.factory<DialogProps>({
             });
 
         useBodyScrollLock(isOpen);
+
+        // Floating UI records the focused element in a layout effect, after a child with `autoFocus`
+        // has taken focus. Record it here instead, before any layout work, to return focus to it.
+        const returnFocusRef = useRef<HTMLElement>(null);
+        useInsertionEffect(() => {
+            if (!isOpen) return;
+            const {activeElement} = document;
+            returnFocusRef.current =
+                activeElement === document.body ? null : (activeElement as HTMLElement);
+        }, [isOpen]);
 
         // The dialog is the innermost layer receiving the key, as any popover within it stops Escape
         // from propagating once it has closed itself.
@@ -134,7 +144,7 @@ const dialogInner = hoistCmp.factory<DialogProps>({
                             context,
                             modal: enforceFocus,
                             initialFocus: autoFocus ? refs.floating : -1,
-                            returnFocus: shouldReturnFocusOnClose,
+                            returnFocus: shouldReturnFocusOnClose ? returnFocusRef : false,
                             closeOnFocusOut: false,
                             children: dialogEl
                         })
