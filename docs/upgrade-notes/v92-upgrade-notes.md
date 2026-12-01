@@ -18,6 +18,8 @@ Desktop overlays and controls look and behave as before, with keyboard and focus
 - **Intent color variables changed (required if your app CSS sets `--xh-intent-*-h/-s/-l*`)** - see
   Step 5. Set one fill color for each intent.
 - **Material color functions removed (required if your app SCSS calls `mc()`)** - see Step 6.
+- **Input box variables renamed (required if your app CSS sets or reads them)** - see Step 7. The
+  `--xh-form-field-*` vars that draw an input's edge are now `--xh-input-*`. A codemod renames them.
 
 The most significant impacts are:
 
@@ -27,10 +29,10 @@ The most significant impacts are:
   buttons by title no longer matches buttons that set `tooltip`.
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
   or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
-  fills it. See Step 7.
+  fills it. See Step 8.
 - **Compact toolbars and headers size their buttons and inputs.** Compact items are 24px, in a
   28px bar. App CSS that styles buttons or inputs in a compact toolbar should set the size tokens.
-  See Step 7.
+  See Step 8.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 
@@ -428,7 +430,73 @@ follow the light and dark themes and any re-tint, and Material colors do not.
 As a last resort, add `sass-material-colors` to your app's own dependencies and define the functions
 you use. Treat this as a stopgap. Those colors will not match the Hoist themes.
 
-### 7. Check the UI
+### 7. Rename Input Box Variables
+
+Skip this step if your app CSS sets or reads none of the `--xh-form-field-*` variables below.
+
+The variables that draw an input's edge style the input, not `FormField`, so Hoist renamed them to
+`--xh-input-*`. Each is named for the color or width an app sets. Hoist draws the edge as an inset
+box-shadow, and the `-box-shadow` vars compose it from those colors and widths. The old names are
+gone, with no aliases. Run the codemod from `client-app` to rename them:
+
+```bash
+node node_modules/@xh/hoist/docs/codemod/v92/codemod-css-vars.mjs src
+```
+
+It renames each variable in stylesheets and code. It lists a name built with SCSS interpolation and
+each Markdown line that names an old variable. Pass `--dry` to see the report without writing.
+
+| v91 | v92 |
+|-----|-----|
+| `--xh-form-field-box-shadow` | `--xh-input-box-shadow` |
+| `--xh-form-field-box-shadow-color-top` | `--xh-input-border-color` |
+| `--xh-form-field-box-shadow-color-bottom` | `--xh-input-border-color` |
+| `--xh-form-field-focused-border-color` | `--xh-input-focused-border-color` |
+| `--xh-form-field-focused-box-shadow` | `--xh-input-focused-box-shadow` |
+| `--xh-form-field-invalid-border` | `--xh-input-invalid-border` |
+| `--xh-form-field-invalid-border-color` | `--xh-input-invalid-border-color` |
+| `--xh-form-field-invalid-border-width` | `--xh-input-invalid-border-width` |
+| `--xh-form-field-invalid-box-shadow` | `--xh-input-invalid-box-shadow` |
+| `--xh-form-field-warning-border` | `--xh-input-warning-border` |
+| `--xh-form-field-warning-border-color` | `--xh-input-warning-border-color` |
+| `--xh-form-field-warning-border-width` | `--xh-input-warning-border-width` |
+| `--xh-form-field-warning-box-shadow` | `--xh-input-warning-box-shadow` |
+| `--xh-form-field-info-border` | `--xh-input-info-border` |
+| `--xh-form-field-info-border-color` | `--xh-input-info-border-color` |
+| `--xh-form-field-info-border-width` | `--xh-input-info-border-width` |
+| `--xh-form-field-info-box-shadow` | `--xh-input-info-box-shadow` |
+
+The input edge draws in one color, so the `-top` and `-bottom` colors merge into
+`--xh-input-border-color`. The codemod keeps one declaration where a rule set both to the same
+value, and lists a rule that set them to different values.
+
+New variables set the parts of the edge that were fixed before: `--xh-input-border-width`,
+`--xh-input-hover-border-color` and `--xh-input-focused-border-width`. The validation widths
+default to `--xh-input-border-width`.
+
+The `FormField` label, message and layout variables keep their names, as do the validation
+message colors, such as `--xh-form-field-invalid-text-color`.
+
+Before:
+
+```scss
+body.xh-app {
+  --xh-form-field-box-shadow-color-top: #b0b8c0;
+  --xh-form-field-box-shadow-color-bottom: #b0b8c0;
+  --xh-form-field-focused-border-color: var(--xh-orange);
+}
+```
+
+After:
+
+```scss
+body.xh-app {
+  --xh-input-border-color: #b0b8c0;
+  --xh-input-focused-border-color: var(--xh-orange);
+}
+```
+
+### 8. Check the UI
 
 Button styles come from one stylesheet for both platforms, built on CSS variables. Tune buttons
 with `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding` and
@@ -608,8 +676,8 @@ checkbox, switch and radio controls, on both platforms:
 
 - An invalid, warning or info input draws a single inset edge in the state color, in place of a
   1px border. The field keeps its size, and its focus ring takes the state color. App CSS that set
-  a validation `border` on an input should set the `--xh-form-field-invalid-border-color` and
-  `--xh-form-field-invalid-border-width` vars, or their `warning` and `info` versions, instead.
+  a validation `border` on an input should set the `--xh-input-invalid-border-color` and
+  `--xh-input-invalid-border-width` vars, or their `warning` and `info` versions, instead.
 - A disabled input takes `--xh-input-disabled-bg` and `--xh-input-disabled-text-color`. Mobile
   inputs used to fade their value, and the Picker, IconPicker, DateRangePicker and GroupingChooser
   triggers used to fade as a whole. Mobile no longer sets its own values for these vars.
@@ -707,10 +775,13 @@ After completing all steps:
   mobile `menuButton` passes a menu `title` (Step 4).
 - [ ] App CSS sets no `--xh-intent-*-h`, `-s` or `-l*` variable (Step 5).
 - [ ] App SCSS compiles with no call to `mc()`, `mc-muted()` or `mc-trans()` (Step 6).
+- [ ] App CSS and code name no `--xh-form-field-*` input box variable, and the input box
+  codemod report has been reviewed (Step 7).
 
 ## Reference
 
 - [Toolbox on GitHub](https://github.com/xh/toolbox) - canonical example of a Hoist app.
 - [`codemod-bp6-classes.mjs`](../codemod/v92/codemod-bp6-classes.mjs) - the Blueprint class
   codemod.
+- [`codemod-css-vars.mjs`](../codemod/v92/codemod-css-vars.mjs) - the input box variable codemod.
 - [`cmp/popover/README.md`](../../cmp/popover/README.md) - Hoist's `Popover` and `Tooltip`.
