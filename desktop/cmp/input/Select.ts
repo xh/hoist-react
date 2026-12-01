@@ -6,12 +6,22 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {box, div, fragment, hbox, span} from '@xh/hoist/cmp/layout';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import type {Awaitable, HoistProps, LayoutProps, PlainObject, SelectOption} from '@xh/hoist/core';
+import type {
+    Awaitable,
+    ComponentSize,
+    HoistProps,
+    LayoutProps,
+    PlainObject,
+    SelectOption,
+    StyleProps
+} from '@xh/hoist/core';
 import {createElement, hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
+import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
 import {
     reactAsyncCreatableSelect,
     reactAsyncSelect,
@@ -21,7 +31,7 @@ import {
 import {action, observable, bindableRef} from '@xh/hoist/mobx';
 import {debouncePromise, wait, waitFor} from '@xh/hoist/promise';
 import {elemWithin, getTestId, mergeDeep, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutProps, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {castArray, escapeRegExp, isEmpty, isEqual, isNil, isPlainObject, noop} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -32,7 +42,7 @@ import './Select.scss';
 
 export const MENU_PORTAL_ID = 'xh-select-input-portal';
 
-export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     /** True to focus the control on render. */
     autoFocus?: boolean;
 
@@ -189,11 +199,18 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps {
      * Escape-hatch props passed directly to react-select. Use with care - not all props
      * in the react-select API are guaranteed to be supported by this Hoist component,
      * and providing them directly can interfere with the implementation of this class.
+     * Typed for any option type, so a custom component can type its own options.
      */
-    rsOptions?: PlainObject;
+    rsOptions?: Partial<ReactSelectProps<any>>;
 
     /** True to select contents when control receives focus. */
     selectOnFocus?: boolean;
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
 
     /** Field on provided options for sourcing each option's value (default `value`). */
     valueField?: string;
@@ -230,7 +247,7 @@ export const [Select, select] = hoistCmp.withFactory<SelectProps>({
     displayName: 'Select',
     className: 'xh-select',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SelectInputModel);
+        return useHoistInputModel(cmp, props, ref, SelectInputModel, useInputSize(props.size));
     }
 });
 (Select as any).hasLayoutSupport = true;
@@ -799,8 +816,9 @@ class SelectInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
-    const {width, height, ...layoutProps} = getLayoutProps(props),
-        rsProps: PlainObject = {
+    const {height} = getLayoutProps(props),
+        // `leftIcon` is a Hoist prop, read back by the value container through `selectProps`.
+        rsProps: ReactSelectProps<SelectOption> & {leftIcon?: ReactElement} = {
             value: model.renderValue,
 
             autoFocus: props.autoFocus,
@@ -906,9 +924,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
         },
         testId: props.testId,
         domAttrs: props.domAttrs,
-        ...layoutProps,
-        width: withDefault(width, 200),
-        height: height,
+        style: getLayoutStyle(props),
         ref
     });
 });

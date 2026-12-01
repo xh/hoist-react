@@ -5,6 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../../cmp/input/impl/InputBox';
+@use '../../../cmp/input/impl/InputRoot';
+@use '../../../cmp/input/impl/SelectBox';
+
 // Host div for Select option menu portal.
 #xh-select-input-portal {
   z-index: 30002;
@@ -12,6 +16,8 @@
 }
 
 .xh-select {
+  @include InputRoot.input-root;
+
   // Outer div of the actual react-select control, causing it to fill its box.
   > div {
     flex: 1;
@@ -22,14 +28,10 @@
   // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
   .xh-select {
     &__control {
-      background: var(--xh-input-bg);
-      border: none;
-      min-height: var(--xh-input-height);
-
-      // Fade the value and indicators as the other inputs fade theirs. The well keeps its color.
-      &--is-disabled > * {
-        opacity: 0.5;
-      }
+      @include InputBox.input-box(
+        '.xh-select__control--is-focused',
+        '.xh-select__control--is-disabled'
+      );
     }
 
     &__placeholder {
@@ -41,17 +43,7 @@
       color: var(--xh-input-text-color);
     }
 
-    &__indicators > div {
-      display: flex;
-      align-items: flex-end;
-    }
-
-    &__indicator {
-      padding: 0 8px 0 0;
-      width: 20px;
-      color: var(--xh-text-color-muted);
-      font-size: var(--xh-font-size-large);
-    }
+    @include SelectBox.select-edges;
 
     &__indicator-separator {
       background-color: var(--xh-border-color);

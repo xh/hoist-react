@@ -10,6 +10,7 @@ import type {BoxProps, HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {Icon} from '@xh/hoist/icon';
 import {filterConsecutiveToolbarSeparators} from '@xh/hoist/utils/impl';
 import {throwIf} from '@xh/hoist/utils/js';
@@ -101,9 +102,13 @@ export const [Toolbar, toolbar] = hoistCmp.withFactory<ToolbarProps, ToolbarDefa
                 vertical ? 'xh-toolbar--vertical' : null,
                 overflow ? 'xh-toolbar--overflow' : null
             ),
-            children: overflow
-                ? overflowBox({children: items, minVisibleItems, collapseFrom})
-                : items
+            // A compact toolbar makes the buttons and inputs in it compact.
+            children: componentSizeProvider({
+                value: compact ? ('compact' as const) : null,
+                children: overflow
+                    ? overflowBox({children: items, minVisibleItems, collapseFrom})
+                    : items
+            })
         });
     }
 });

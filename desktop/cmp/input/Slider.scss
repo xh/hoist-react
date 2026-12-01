@@ -5,6 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use '../../../cmp/input/impl/InputRoot';
+
 //-----------------------------------------------
 // Base slider styles
 //-----------------------------------------------
@@ -47,7 +49,13 @@
   border-radius: 4px;
   overflow: hidden;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+// OS contrast themes (forced colors) replace page colors and drop box-shadows. The track takes a
+// border and the progress a system color, so both stay visible.
+@media (forced-colors: active) {
+  .xh-slider__track {
+    border: 1px solid ButtonBorder;
+  }
+
   .xh-slider__progress {
     background: ButtonText;
   }
@@ -73,10 +81,10 @@
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px rgb(17 20 24 / 0.2);
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-slider__handle:active,
   .xh-slider__handle.xh-slider__handle--active {
-    background: highlight;
+    background: Highlight;
   }
 }
 .xh-slider__handle:disabled {
@@ -90,9 +98,9 @@
 .xh-slider__handle:disabled.xh-slider__handle--active:hover {
   background-color: oklch(from var(--xh-base-text-color-muted) l c h / 0.28);
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-slider__handle {
-    border: 1px solid buttonborder;
+    border: 1px solid ButtonBorder;
   }
 }
 .xh-slider__handle {
@@ -128,9 +136,9 @@
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px rgb(17 20 24 / 0.2);
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-slider__handle.xh-slider__handle--active {
-    background: highlight;
+    background: Highlight;
   }
 }
 .xh-slider__handle.xh-slider__handle--active {
@@ -268,6 +276,11 @@
 }
 
 .xh-slider {
+  @include InputRoot.input-root;
+
+  // Less the default 20px side padding, so the slider's natural width includes it.
+  contain-intrinsic-inline-size: calc(var(--xh-input-natural-width) - 40px);
+
   // The handle sits flush with the top of the slider, and the wrapper clips its content. Leave room
   // for the handle's focus ring and shadow.
   padding-top: 2px;
@@ -368,9 +381,14 @@
     }
   }
 
-  // A compact toolbar caps inputs at its item height, which hides the labels of a labeled slider.
-  // Center an unlabeled one, which is 16px, less the 2px top padding above.
-  .xh-toolbar--compact & .xh-slider__body--unlabeled {
-    margin-top: calc((var(--xh-toolbar-compact-item-height) - 16px) / 2 - 2px);
+  // A compact toolbar caps the slider at its item height, which hides the labels of a labeled
+  // slider. Center an unlabeled one, which is 16px, less the 2px top padding above.
+  .xh-toolbar--compact & {
+    max-height: var(--xh-toolbar-compact-item-height);
+    min-height: var(--xh-toolbar-compact-item-height);
+
+    .xh-slider__body--unlabeled {
+      margin-top: calc((var(--xh-toolbar-compact-item-height) - 16px) / 2 - 2px);
+    }
   }
 }

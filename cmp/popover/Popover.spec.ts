@@ -57,6 +57,19 @@ describe('Popover', () => {
         expect(isActive()).toBe(false);
     });
 
+    it.each<[PopoverProps['matchTargetWidth'], 'width' | 'minWidth']>([
+        [true, 'width'],
+        ['min', 'minWidth']
+    ])('sizes to its target with matchTargetWidth %s', async (matchTargetWidth, prop) => {
+        render(withPopover({isOpen: true, matchTargetWidth}));
+        const floating = (await screen.findByText('Body')).closest<HTMLElement>(
+            '.xh-popover__floating'
+        );
+        const other = prop === 'width' ? 'minWidth' : 'width';
+        await waitFor(() => expect(floating.style[prop]).toMatch(/px$/));
+        expect(floating.style[other]).toBe('');
+    });
+
     it('targets the child of a fragment given as its target', async () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
         render(withPopover({children: createElement(Fragment, null, target())}));

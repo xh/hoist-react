@@ -316,6 +316,8 @@ export interface ColumnSpec {
 
     /**
      * Set to true to call attention to cell changes by flashing the cell's background color.
+     * Each flash restyles the cell on every frame while it fades, so on a grid with frequent
+     * updates this can add noticeable rendering cost.
      */
     highlightOnChange?: boolean;
 
@@ -877,13 +879,15 @@ export class Column {
                     if (!editing) return false;
 
                     // Let the editor's Select handle keys (Enter/Esc/arrows) while its menu
-                    // is open, instead of having ag-grid commit or cancel the edit.
+                    // is open, instead of having ag-grid commit or cancel the edit. Let the
+                    // DateEditor's calendar take Escape while it is open, so Escape closes only
+                    // the calendar. ag-grid reads these before the input's own key handler runs.
                     const {colId} = this,
                         {agApi} = this.gridModel,
-                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any;
-                    if (editor?.componentInstance?.reactSelect?.props?.menuIsOpen) {
-                        return true;
-                    }
+                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any,
+                        input = editor?.componentInstance;
+                    if (input?.reactSelect?.props?.menuIsOpen) return true;
+                    if (event.key === 'Escape' && input?.popoverOpen) return true;
 
                     // Allow shift+enter to add newlines in certain editors
                     if (event.shiftKey && event.key === 'Enter') return true;
@@ -1016,6 +1020,11 @@ export class Column {
             ret.cellClassRules = {...flagRules, ...ret.cellClassRules};
         }
 
+        ret.cellClassRules = {
+            ...ret.cellClassRules,
+            'xh-cell--find-active': this.agIsFindActiveCell
+        };
+
         // Finally, apply explicit app requests.  The customer is always right....
         const spec = {...ret, ...agOptions};
 
@@ -1074,6 +1083,15 @@ export class Column {
 
             // Add wrapping span for styling purposes
             return span({className: 'xh-cell-inner-wrapper', children: ret});
+        };
+    }
+
+    // Marks the cell holding the active match of a GridFindField in `cells` mode.
+    @computeOnce
+    private get agIsFindActiveCell(): ColumnCellClassRuleFn {
+        return ({data}) => {
+            const cell = this.gridModel._findActiveCell;
+            return !!cell && !!data && cell.recordId === data.id && cell.colId === this.colId;
         };
     }
 

@@ -35,13 +35,14 @@
     margin: 0 var(--xh-spacing) 0 var(--xh-spacing-half);
   }
 
-  // Header "tool" buttons.
-  .xh-button--minimal.xh-button--intent-none {
+  // Header "tool" buttons. A trigger drawn as an input keeps the input look.
+  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
     color: var(--xh-panel-title-text-color) !important;
   }
 
-  // Ensure text color correct for checkbox and switch controls, e.g. a switch in headerItems
-  .xh-control {
+  // Ensure text color correct for checkbox and switch controls, e.g. a switch in headerItems.
+  // A disabled control keeps its own dimmed color.
+  .xh-control:not(.xh-control--disabled) {
     color: var(--xh-panel-title-text-color);
   }
 
@@ -50,8 +51,7 @@
   &--intent {
     --xh-panel-title-text-color: var(--xh-panel-title-intent-text-color);
 
-    .xh-button--minimal,
-    .xh-button--outlined {
+    :is(.xh-button--minimal, .xh-button--outlined):where(:not(.xh-button--as-input)) {
       color: var(--xh-panel-title-text-color) !important;
       border-color: var(--xh-panel-title-text-color) !important;
       background-color: transparent !important;
@@ -117,14 +117,16 @@
   &--compact {
     height: var(--xh-title-compact-height);
     font-size: var(--xh-title-compact-font-size);
-    padding: 0 0 0 var(--xh-spacing-half);
+    // Even padding at each end, so the title icon and the last tool sit about as far from their
+    // edges.
+    padding: 0 var(--xh-spacing-half);
 
     .xh-panel-header__title {
       font-size: var(--xh-title-compact-font-size);
     }
 
     &.xh-vbox {
-      padding: var(--xh-spacing-half) 0 0 0;
+      padding: var(--xh-spacing-half) 0;
       width: var(--xh-title-compact-height);
     }
   }

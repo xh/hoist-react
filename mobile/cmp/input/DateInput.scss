@@ -1,40 +1,19 @@
-.xh-date-input {
-  background: var(--xh-input-bg);
-  align-items: center;
+@use '../../../cmp/input/impl/InputRoot';
 
-  & > svg {
-    margin: 0 6px;
-    flex: none;
-  }
+// The root takes the layout props, and the box fills it.
+.xh-date-input {
+  @include InputRoot.input-group-root;
 
   // Read-only display of the formatted value - tap to open the calendar picker.
   &__display {
-    flex: 1;
-    min-width: 0;
-    height: var(--xh-input-height);
-    line-height: var(--xh-input-height);
-    padding: 0 var(--xh-spacing);
-    white-space: nowrap;
     overflow: hidden;
+    line-height: var(--xh-input-height);
+    white-space: nowrap;
     text-overflow: ellipsis;
 
     &--disabled {
-      opacity: 0.5;
+      color: var(--xh-input-disabled-text-color);
     }
-  }
-
-  &__picker-button {
-    flex: none;
-    margin: 0 6px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-
-  &__clear-button {
-    padding-right: 8px;
-    padding-left: 0;
-    color: var(--xh-text-color-muted) !important;
   }
 
   &__picker-dialog {

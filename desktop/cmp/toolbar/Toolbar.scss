@@ -54,6 +54,12 @@
       margin-left: calc(var(--xh-toolbar-item-spacing) * 2);
       margin-right: var(--xh-toolbar-item-spacing);
     }
+
+    // A checkbox or switch label pads its end as a minimal button pads its text, so the next item
+    // sits as far from the label as it would from a button's text.
+    .xh-control:not(.xh-control--align-right) {
+      padding-inline-end: var(--xh-spacing-half);
+    }
   }
 
   // Vertical mode
@@ -79,7 +85,7 @@
     }
   }
 
-  // Compact mode
+  // Compact mode. Buttons and inputs take the compact size from the toolbar, through context.
   &--compact {
     font-size: var(--xh-toolbar-compact-font-size);
     // Tighten up padding on edges and between items.
@@ -103,119 +109,14 @@
         width: 12px;
       }
     }
-
-    // Compact toolbar buttons
-    --xh-button-gap: 4px;
-    --xh-button-height: var(--xh-toolbar-compact-item-height);
-    --xh-button-padding: 3px var(--xh-spacing-half);
-    --xh-button-minimal-padding: 3px var(--xh-spacing-half);
-    --xh-button-font-size: var(--xh-toolbar-compact-font-size);
-
-    button.xh-button {
-      max-height: var(--xh-toolbar-compact-item-height);
-    }
-
-    // Compact toolbar inputs
-    .xh-input {
-      max-height: var(--xh-toolbar-compact-item-height);
-      min-height: var(--xh-toolbar-compact-item-height);
-
-      .xh-input-group {
-        // This padding reserves space for a left-icon - default 30px overly wide in compact mode.
-        :is(.xh-input-group__input, .xh-text-area):not(:first-child) {
-          padding-left: 20px;
-        }
-
-        > input {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-        }
-
-        // Buttons inside other input elements
-        .xh-button {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-          margin: 0 !important;
-        }
-
-        // Inline input icons made smaller, lighter, and alignment tweaked.
-        svg {
-          font-size: var(--xh-toolbar-compact-font-size);
-          margin: 5px 2px 5px 4px;
-          opacity: 0.6;
-        }
-      }
-
-      // Base styles align control indicators to text, overhanging a compact bar - flex to center.
-      &.xh-switch-input,
-      &.xh-check-box,
-      &.xh-radio-input .xh-radio-input-option {
-        display: flex;
-        align-items: center;
-        padding-inline-start: 0;
-
-        .xh-control__indicator {
-          margin: 0 var(--xh-spacing-half) 0 0;
-        }
-
-        &.xh-control--align-right {
-          flex-direction: row-reverse;
-          padding-right: 0;
-
-          .xh-control__indicator {
-            float: none;
-            margin: 0 0 0 var(--xh-spacing-half);
-          }
-        }
-      }
-
-      &.xh-select {
-        display: flex;
-        align-items: center;
-
-        .xh-select__control {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-
-          // Matched to other inline input icons (above).
-          &__left-icon {
-            font-size: var(--xh-toolbar-compact-font-size);
-            margin: 5px 2px 5px 4px;
-            opacity: 0.6;
-          }
-        }
-
-        .xh-select__value-container {
-          max-height: var(--xh-toolbar-compact-item-height);
-          min-height: var(--xh-toolbar-compact-item-height);
-
-          // No need for padding if there is a leading leftIcon.
-          &:not(:first-child) {
-            padding-left: 0;
-          }
-
-          & > * {
-            margin-top: 0;
-            margin-bottom: 0;
-            padding-top: 0;
-            padding-bottom: 0;
-          }
-
-          // Ensure multi-val tags fit w/o scrolling.
-          .xh-select__multi-value__label {
-            padding: 2px 0 0 4px;
-          }
-        }
-      }
-    }
   }
 
-  // Form field margins (if set) are not desired within Toolbars.
-  .xh-control {
-    margin-bottom: 0;
+  // A radio input lays out its options in a row.
+  .xh-radio-input {
+    display: flex;
 
-    &.xh-control--inline {
-      margin-right: 0;
+    .xh-radio-input-option {
+      margin-inline-end: var(--xh-spacing-double);
     }
   }
 }

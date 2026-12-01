@@ -77,6 +77,10 @@
 // Secondary text, such as a shortcut hint, at the right of an item.
 .xh-menu-item .xh-menu-item__label {
   color: var(--xh-text-color-muted);
+  // One line tall, with a control centered on it, so a compact button can't grow the item.
+  display: flex;
+  align-items: center;
+  height: 1lh;
 }
 
 .xh-menu-item::before,

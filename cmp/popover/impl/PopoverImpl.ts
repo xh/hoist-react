@@ -24,6 +24,7 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import {
@@ -419,11 +420,14 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                         minimal
                             ? null
                             : popoverArrow(arrowRef, floating.placement, middlewareData.arrow),
-                        // Buttons in popover content keep their own look, not that of a group the
-                        // target sits in.
+                        // Buttons and inputs in popover content keep their own look, not that of a
+                        // group or toolbar the target sits in.
                         div({
                             className: 'xh-popover__content',
-                            children: buttonGroupContextProvider({value: null, children: content})
+                            children: buttonGroupContextProvider({
+                                value: null,
+                                children: componentSizeProvider({value: null, children: content})
+                            })
                         })
                     ]
                 })
@@ -592,7 +596,11 @@ function buildMiddleware({
         ret.push(
             size({
                 apply({rects, elements}) {
-                    elements.floating.style.width = `${rects.reference.width}px`;
+                    const {style} = elements.floating,
+                        width = `${rects.reference.width}px`,
+                        isMin = matchTargetWidth === 'min';
+                    style.width = isMin ? '' : width;
+                    style.minWidth = isMin ? width : '';
                 }
             })
         );

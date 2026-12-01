@@ -19,7 +19,7 @@
 * Added CSS variables for chart colors, scrollbar shape and hover color, the panel title border
   and `DashCanvas` widget headers. `--xh-checkbox-border-color` sets the checkbox and desktop
   radio ring, `--xh-slider-handle-disabled-bg` the handle of a disabled slider and
-  `--xh-form-field-hover-box-shadow` the hover outline of an input.
+  `--xh-input-hover-border-color` the hover edge of an input.
 * Added a shared caps label style: the `.xh-caps` class and four `--xh-caps-*` variables for text
   transform, letter spacing, weight and size. `--xh-form-field-label-letter-spacing` lets an app
   set form labels in caps with two vars. `--xh-separator-label-font-weight` and

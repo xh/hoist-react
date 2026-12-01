@@ -24,17 +24,18 @@ import './SegmentedControl.scss';
 
 export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
     /**
-     * True (default) to render all segments at an equal width when {@link fill} is enabled,
-     * dividing the available width into equal parts regardless of label length - the conventional
-     * segmented-control appearance. Set false to instead size each segment to its content and
-     * share only the leftover space, so a longer label yields a wider segment. No effect when
-     * `fill` is false. Either way, a label too wide for its segment truncates with an ellipsis.
+     * True (default) to give every segment an equal share of a stretched control, whatever its
+     * label length. Set false to size each segment to its label and share only the leftover space.
+     * Applies only when the control stretches - see `fill`. A label too wide for its segment
+     * truncates with an ellipsis.
      */
     equalSegmentWidths?: boolean;
 
     /**
-     * True (default) to stretch the control to fill available width. Set false to size the control
-     * to its options. See `equalSegmentWidths` for how the filled width is divided up.
+     * True (default) to stretch the control across a parent that stacks it, such as a form, a vbox
+     * or a block. Its segments then share that width, as `equalSegmentWidths` sets. In a row, such
+     * as a toolbar or an hbox, the control keeps its content width either way. Set false to size
+     * the control to its options in any parent.
      */
     fill?: boolean;
 

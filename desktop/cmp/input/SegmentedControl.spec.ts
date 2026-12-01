@@ -71,6 +71,13 @@ describe('SegmentedControl (desktop)', () => {
         expect(el.style.flexGrow).toBe('2');
         expect(el.hasAttribute('width')).toBe(false);
     });
+
+    it('treats the deprecated compact flag as size compact', () => {
+        renderBound('week', {options, compact: true});
+        expect(screen.getByRole('radiogroup').parentElement.classList).toContain(
+            'xh-input--compact'
+        );
+    });
 });
 
 //------------------

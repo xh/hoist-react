@@ -131,7 +131,7 @@ the element and state:
 | `--xh-grid-header-font-size` | grid | header | | font-size |
 | `--xh-grid-row-hover-bg` | grid | row | hover | bg |
 | `--xh-button-active-text-color` | button | | active | text-color |
-| `--xh-form-field-focused-border-color` | form-field | | focused | border-color |
+| `--xh-input-focused-border-color` | input | | focused | border-color |
 
 Conventions within that grammar:
 
@@ -175,8 +175,9 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Form Field, Input, Loading Indicator, Mask, Menu, Popover,
-  Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and Viewport.
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+  Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
+  Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
 * Panel, including Panel Splitter and Collapsed Strip.
 * Resizable Splitter, which `DashContainer` and `SplitTreeMap` use.

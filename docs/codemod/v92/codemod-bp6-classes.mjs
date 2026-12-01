@@ -120,7 +120,7 @@ const COMPONENTS = {
     }],
     'input-action': ['xh-input-group__right-element'],
     'input-left-container': ['xh-input-group__left-element'],
-    'text-area': ['xh-text-area'],
+    'text-area': ['xh-text-area__input'],
     'control': ['xh-control', {
         disabled: 'xh-control--disabled', inline: 'xh-control--inline',
         'align-left': 'xh-control--align-left', 'align-right': 'xh-control--align-right'
@@ -161,7 +161,7 @@ const COMPONENTS = {
 
 // Classes with more than one Hoist equivalent, reported with a hint.
 const AMBIGUOUS = {
-    'input': '`xh-input-group__input` on an InputGroup input, `xh-text-area` on a TextArea',
+    'input': '`xh-input-group__input` on an InputGroup input, `xh-text-area__input` on a TextArea',
     'overlay': '`xh-dialog__overlay` on a Dialog, `xh-overlay` on an Overlay',
     'overlay-content': '`xh-dialog__container` on a Dialog, `xh-overlay__content` on an Overlay',
     'overlay-backdrop': '`xh-dialog__backdrop`, `xh-overlay__backdrop` or `xh-popover__content-overlay`',
