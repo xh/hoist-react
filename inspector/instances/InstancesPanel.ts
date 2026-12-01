@@ -187,7 +187,6 @@ const propertiesGridBar = hoistCmp.factory<InstancesModel>(({model}) => {
             button({
                 text: 'Load getters',
                 icon: Icon.ellipsisHorizontal(),
-                outlined: true,
                 onClick: () => model.loadAllCurrentGetters()
             }),
             filler(),
