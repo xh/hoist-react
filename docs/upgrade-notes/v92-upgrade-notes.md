@@ -210,10 +210,10 @@ import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 
 `@xh/hoist/mobile/cmp/menu` is gone. `@xh/hoist/desktop/cmp/menu` still exports `Menu`.
 
-`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput`
-are shared the same way. Import them from `@xh/hoist/cmp/input`, with their `*Props` types. The
-desktop and mobile input packages no longer export them. Mobile gains `RadioInput`, and desktop
-gains `SearchInput`. Find them:
+`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Select`, `Checkbox`, `SwitchInput` and
+`RadioInput` are shared the same way. Import them from `@xh/hoist/cmp/input`, with their `*Props`
+types. The desktop and mobile input packages no longer export them. Mobile gains `RadioInput`, and
+desktop gains `SearchInput`. Find them:
 
 ```bash
 grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/input" src
@@ -222,14 +222,14 @@ grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/input" src
 Before:
 
 ```typescript
-import {select, textInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
 ```
 
 After:
 
 ```typescript
-import {textInput} from '@xh/hoist/cmp/input';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 ```
 
 The shared buttons behave the same on both platforms, so mobile apps see some changes:

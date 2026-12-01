@@ -8,5 +8,4 @@ export * from './JsonInput';
 export * from './Picker';
 export * from './RadioCardInput';
 export * from './SegmentedControl';
-export * from './Select';
 export * from './Slider';

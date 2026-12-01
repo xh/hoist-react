@@ -3,8 +3,8 @@
 * Rebuilt Hoist's inputs on one input box, one width model and one size system, shared by desktop
   and mobile. Steps 3 and 8 of the v92 upgrade notes cover each change, and Step 9 lists what to
   check.
-    * `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Checkbox`, `SwitchInput` and
-      `RadioInput` are now one component each for desktop and mobile. Import them from
+    * `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Select`, `Checkbox`, `SwitchInput`
+      and `RadioInput` are now one component each for desktop and mobile. Import them from
       `@xh/hoist/cmp/input`. The mobile versions render the desktop markup, so their old element
       classes are gone.
     * Inputs take their width from CSS, in place of fixed desktop widths. An input fills a parent
@@ -34,6 +34,8 @@
 * Added `RadioInput` to mobile and `SearchInput` to desktop. Mobile text inputs, `Checkbox` and
   `SwitchInput` gain the desktop props they lacked, such as `leftElement`, `rightElement`, `label`
   and `labelSide`.
+* Mobile `Select` gains the desktop features it lacked, such as `enableMulti`, `enableWindowed`,
+  `enableClear`, `leftIcon` and `valueRenderer`.
 * Added `size` to `Picker`, `IconPicker`, `DateRangePicker`, `SegmentedControl` and `IntentInput`.
   `ButtonGroupInput` and `CheckboxButton` follow a compact row too.
 * Added `TextInput.inputMode`, to pick the on-screen keyboard on touch devices.

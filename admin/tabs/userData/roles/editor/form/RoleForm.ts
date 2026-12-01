@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textArea, textInput} from '@xh/hoist/cmp/input';
+import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {form} from '@xh/hoist/cmp/form';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
@@ -15,7 +15,6 @@ import {hoistCmp, uses} from '@xh/hoist/core';
 import {banner} from '@xh/hoist/desktop/cmp/banner';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {select} from '@xh/hoist/desktop/cmp/input';
 import './RoleForm.scss';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {recordActionBar} from '@xh/hoist/desktop/cmp/record';

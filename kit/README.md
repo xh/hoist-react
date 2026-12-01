@@ -146,7 +146,7 @@ Hoist's own component packages import from Kit. Application code should almost n
 
 ```typescript
 // ✅ Do: Import Hoist's component wrappers
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 
 // ❌ Don't: Import from Kit directly in application code
 import {reactSelect} from '@xh/hoist/kit/react-select';
