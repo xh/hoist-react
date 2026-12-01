@@ -33,7 +33,9 @@
 .xh-segmented-control__option {
   border-radius: 4px;
   cursor: pointer;
-  // The control's size sets its font. See the size rules below.
+  // The control's size sets its font. See the size rules below. A native button takes the
+  // browser's font family, so set the app's.
+  font-family: inherit;
   font-size: inherit;
   padding: 4px calc(4px * 2);
   text-align: left;

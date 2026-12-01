@@ -94,6 +94,8 @@
     border: none;
     border-radius: var(--xh-border-radius);
     background: none;
+    // A native button takes the browser's font, which sizes the icons differently by browser.
+    font: inherit;
     color: var(--xh-text-color);
     cursor: pointer;
 
