@@ -210,13 +210,12 @@ function fitLabels(el: HTMLElement) {
         if (shift) label.style.translate = `${shift}px`;
     });
 
-    const valueRects = handleLabels.map(label => label.getBoundingClientRect());
-    axisLabels.forEach(label => {
-        const rect = label.getBoundingClientRect();
-        if (valueRects.some(it => rect.left < it.right && rect.right > it.left)) {
-            label.style.visibility = 'hidden';
-        }
-    });
+    const valueRects = handleLabels.map(label => label.getBoundingClientRect()),
+        covered = axisLabels.filter(label => {
+            const rect = label.getBoundingClientRect();
+            return valueRects.some(it => rect.left < it.right && rect.right > it.left);
+        });
+    covered.forEach(label => (label.style.visibility = 'hidden'));
 }
 
 //-----------------------
