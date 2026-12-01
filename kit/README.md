@@ -22,6 +22,7 @@ used by Hoist. It serves two purposes:
 ```
 kit/
 ├── ag-grid/              # ag-Grid install function + type re-exports
+├── floating-ui/          # Element factories for Floating UI components
 ├── golden-layout/        # GoldenLayout v1.5.9 with React 18 patches
 ├── highcharts/           # Highcharts install function with default config
 ├── pdfjs/                # Lazy loader for pdf.js (optional peer dependency)
