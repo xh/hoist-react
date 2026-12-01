@@ -50,12 +50,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  .xh-text-input {
-    width: 100%;
-    border: var(--xh-border-solid);
-    border-radius: var(--xh-border-radius);
-  }
-
   &__warning,
   &__message {
     text-align: center;
@@ -66,7 +60,7 @@
 
   &__warning {
     background-color: var(--xh-red-muted);
-    color: white;
+    color: var(--xh-white);
   }
 
   &__message {
@@ -74,7 +68,7 @@
   }
 
   &__submit {
+    width: 100%;
     margin-top: var(--xh-spacing);
-    padding: var(--xh-spacing-double) 0;
   }
 }

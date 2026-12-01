@@ -13,9 +13,10 @@
   }
 }
 
+// The muted named orange takes a white label, like the header buttons.
 .xh-inspector-panel-header {
-  background-color: hsl(33, 93%, 40%);
-  color: white;
+  background-color: var(--xh-orange-muted);
+  color: var(--xh-white);
 }
 
 // Popped-out window layout - these rules reach the child window via its synced stylesheets.

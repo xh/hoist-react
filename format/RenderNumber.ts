@@ -18,7 +18,7 @@ import {
     fmtThousands
 } from './FormatNumber';
 import {createRenderer, type TextRenderer} from './FormatUtils';
-import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO} from './impl/Utils';
+import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtNumber} and friends, for `Column.renderer`. Each takes the
@@ -100,6 +100,7 @@ function createNumberTextRenderer<O extends NumberFormatOptions>(
     fmtDefaults: {ledger?: boolean} = {}
 ): (opts?: NumberTextRendererOptions<O>) => TextRenderer<number> {
     return opts => {
+        throwIfMarkupOptions(opts, ['withSignGlyph', 'tooltip', 'asHtml']);
         const {
                 colorSpec = false,
                 ledger = fmtDefaults.ledger ?? false,

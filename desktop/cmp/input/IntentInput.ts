@@ -6,14 +6,15 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, htmlButton} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {computed} from '@xh/hoist/mobx';
-import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {apiDeprecated, getTestId, TEST_ID} from '@xh/hoist/utils/js';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, filter, isEmpty} from 'lodash';
 import type {KeyboardEvent} from 'react';
@@ -21,8 +22,8 @@ import './IntentInput.scss';
 
 export const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
 
-export interface IntentInputProps extends HoistProps, HoistInputProps {
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+export interface IntentInputProps extends HoistProps, HoistInputProps, LayoutProps {
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /**
@@ -44,6 +45,12 @@ export interface IntentInputProps extends HoistProps, HoistInputProps {
      * their accessible label, so an unlabelled control remains identifiable.
      */
     showNames?: boolean;
+
+    /**
+     * Size of the swatches and names. Defaults to the size of a compact toolbar or panel header
+     * that holds it, else `standard`.
+     */
+    size?: ComponentSize;
 }
 
 /**
@@ -61,7 +68,14 @@ export const [IntentInput, intentInput] = hoistCmp.withFactory<IntentInputProps>
     displayName: 'IntentInput',
     className: 'xh-intent-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, IntentInputModel);
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'IntentInput'
+        });
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, IntentInputModel, size);
     }
 });
 (IntentInput as any).hasLayoutSupport = true;
@@ -142,6 +156,7 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
         // Consumed by this component
         compact,
         showNames,
+        size,
         testId,
         domAttrs,
         // Remainder passed to the container div
@@ -152,17 +167,13 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
 
     return div({
         ...rest,
-        className: classNames(
-            className,
-            compact && 'xh-intent-input--compact',
-            showNames && 'xh-intent-input--with-names'
-        ),
+        className: classNames(className, showNames && 'xh-intent-input--with-names'),
         ref,
         role: 'radiogroup',
         onFocus: model.onFocus,
         onBlur: model.onBlur,
         onKeyDown: disabled ? null : model.onKeyDown,
-        ...getLayoutProps(props),
+        style: getLayoutStyle(props),
         [TEST_ID]: testId,
         ...domAttrs,
         children: model.options.map(intent => {
