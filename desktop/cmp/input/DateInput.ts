@@ -439,17 +439,26 @@ class DateInputModel extends HoistInputModel {
 }
 
 /**
+ * Width of the default format's text for each precision, in em, plus two digits of room, so the
+ * value does not run into the picker icon. Measured for Inter, whose digits are tabular. The
+ * date format is 6.5em, with the minutes 9.65em and with the seconds 11.2em.
+ */
+const TEXT_WIDTH_EM = {day: 7.8, minute: 10.95, second: 12.5};
+
+/**
  * Natural width, to fit the default format for the precision and the picker icon, plus any clear
- * button and left icon. Each extra icon adds its 1em size and `--xh-icon-gap`,
- * so the width follows the input's font size and spacing. Rounded up to a multiple of 10px, to
- * match other inputs.
+ * button and left icon. The text and icons are in em, and the padding, inset and gap come from
+ * the input tokens, so the width follows the input's size. Each extra icon adds its 1em size and
+ * `--xh-icon-gap`. Rounded up to a multiple of 10px, to match other inputs. At the standard 13px
+ * font, this is 140px for a date, 180px with minutes and 200px with seconds.
  */
 function naturalWidth(timePrecision: 'second' | 'minute', props: DateInputProps): string {
-    const base = timePrecision === 'second' ? 200 : timePrecision === 'minute' ? 180 : 140,
+    const textEm = TEXT_WIDTH_EM[timePrecision ?? 'day'],
         icons = (props.enableClear ? 1 : 0) + (props.leftIcon ? 1 : 0);
-    return icons
-        ? `round(up, ${base}px + ${icons} * (1em + var(--xh-icon-gap)), 10px)`
-        : `${base}px`;
+    return (
+        `round(up, var(--xh-input-padding-x) + ${textEm}em + var(--xh-icon-gap) + 1em + ` +
+        `var(--xh-input-icon-inset) + ${icons} * (1em + var(--xh-icon-gap)), 10px)`
+    );
 }
 
 const cmp = hoistCmp.factory<DateInputProps & {model: DateInputModel; inputSize: InputSize}>(

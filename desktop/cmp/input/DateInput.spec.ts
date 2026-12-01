@@ -110,10 +110,16 @@ describe('DateInput', () => {
             expect(root.querySelector<HTMLElement>('.xh-text-input').style.minWidth).toBe('');
         });
 
-        it('fills by default, and sets a natural width that fits its format', () => {
-            const root = renderRoot({timePrecision: 'minute'});
-            expect(root.style.width).toBe('');
-            expect(root.style.getPropertyValue('--xh-input-natural-width')).toBe('180px');
+        // jsdom does not resolve the width, which the browser computes from the font and tokens.
+        it('fills by default, and sets a font-relative natural width for its format', () => {
+            const width = (props: object) =>
+                    renderRoot(props).style.getPropertyValue('--xh-input-natural-width'),
+                day = width({}),
+                minute = width({timePrecision: 'minute'});
+            expect(renderRoot({}).style.width).toBe('');
+            expect(day).toContain('em');
+            expect(day).toContain('var(--xh-input-padding-x)');
+            expect(minute).not.toBe(day);
         });
     });
 
