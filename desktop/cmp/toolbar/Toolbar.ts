@@ -5,17 +5,19 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {filler, fragment, hbox, vbox} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {BoxProps, HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import {Icon} from '@xh/hoist/icon';
-import {overflowList, popover} from '@xh/hoist/kit/blueprint';
 import {filterConsecutiveToolbarSeparators} from '@xh/hoist/utils/impl';
 import {throwIf} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';
 import {Children} from 'react';
+import {overflowList} from './impl/OverflowList';
 import './Toolbar.scss';
 import {toolbarSeparator} from './ToolbarSep';
 
@@ -100,9 +102,13 @@ export const [Toolbar, toolbar] = hoistCmp.withFactory<ToolbarProps, ToolbarDefa
                 vertical ? 'xh-toolbar--vertical' : null,
                 overflow ? 'xh-toolbar--overflow' : null
             ),
-            children: overflow
-                ? overflowBox({children: items, minVisibleItems, collapseFrom})
-                : items
+            // A compact toolbar makes the buttons and inputs in it compact.
+            children: componentSizeProvider({
+                value: compact ? ('compact' as const) : null,
+                children: overflow
+                    ? overflowBox({children: items, minVisibleItems, collapseFrom})
+                    : items
+            })
         });
     }
 });
@@ -119,8 +125,7 @@ const overflowBox = hoistCmp.factory({
             $items: Children.toArray(children),
             minVisibleItems,
             collapseFrom,
-            visibleItemRenderer: item => item,
-            overflowRenderer: overflowButton
+            overflowRenderer: items => overflowButton(items)
         });
     }
 });

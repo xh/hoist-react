@@ -5,8 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {hoistCmp, XH} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 
@@ -25,7 +25,7 @@ export const [LaunchAdminButton, launchAdminButton] = hoistCmp.withFactory<Launc
         return button({
             ref,
             icon: Icon.wrench(),
-            title: 'Launch admin client...',
+            tooltip: props.title ? null : 'Launch admin client...',
             onClick: () => XH.appContainerModel.openAdmin(),
             ...props
         });

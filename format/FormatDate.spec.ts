@@ -201,12 +201,13 @@ describe('dateTextRenderer and friends', () => {
         expect(dateTextRenderer()('not a date')).toBe('');
     });
 
-    it('reject options that need markup at compile time', () => {
-        // Each line is a compile error - `pnpm typecheck` fails if one stops being one.
+    it('reject options that need markup', () => {
+        // Each line is a compile error - `pnpm typecheck` fails if one stops being one. Options
+        // that would yield markup also throw at runtime, for options built from config.
         // @ts-expect-error - tooltip
-        dateTextRenderer({tooltip: () => 'tip'});
+        expect(() => dateTextRenderer({tooltip: () => 'tip'})).toThrow('tooltip');
         // @ts-expect-error - asHtml
-        dateTimeTextRenderer({asHtml: true});
+        expect(() => dateTimeTextRenderer({asHtml: true})).toThrow('asHtml');
         // @ts-expect-error - an element for nullDisplay
         compactDateTextRenderer({nullDisplay: span('-')});
     });

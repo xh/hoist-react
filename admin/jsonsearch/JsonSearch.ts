@@ -5,19 +5,21 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import {textInput} from '@xh/hoist/cmp/input';
 import {errorMessage} from '@xh/hoist/cmp/error';
 import type {GridConfig} from '@xh/hoist/cmp/grid';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {a, box, filler, fragment, hframe, label, li, p, span, ul, vbox} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, SelectOption} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {buttonGroupInput, jsonInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
+import {buttonGroupInput, jsonInput, select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, popover} from '@xh/hoist/kit/blueprint';
+import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 import {pluralize} from '@xh/hoist/utils/js';
 import {startCase} from 'lodash';
 import {JsonSearchImplModel} from './impl/JsonSearchImplModel';
@@ -165,7 +167,6 @@ const pathField = hoistCmp.factory<JsonSearchImplModel>({
             leftIcon: Icon.search(),
             enableClear: true,
             placeholder: 'Provide a JSON Path expression to evaluate',
-            width: null,
             flex: 1,
             onKeyDown: e => {
                 if (e.key === 'Enter') model.loadMatchingDocsAsync();
