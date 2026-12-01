@@ -52,10 +52,11 @@ export interface GridCell {
  * record follows the start cell of the newest range, so a panel bound to the selection shows one
  * record while the user extends a range. Ranges never become selected records.
  *
- * Ranges are cleared when the user sorts or filters, when data is loaded, when rows are added or
- * removed, when `groupBy` or the expanded tree nodes change, and when the selected record is
- * changed by anything other than the ranges themselves. Ranges are kept through in-place value
- * updates, with `ranges` updated to the latest records, unless the update moves rows.
+ * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
+ * change, when the rows a range covers change, and when the selected record is changed by anything
+ * other than the ranges themselves. Ranges are kept through in-place value updates, including a
+ * `loadData()` that only changes values, with `ranges` updated to the latest records. Clearing the
+ * ranges leaves the selected record as it is, so it stays selected through a sort.
  *
  * Requires ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only, and not
  * supported with `selModel` mode `multiple`.
@@ -111,9 +112,7 @@ export class GridCellSelectionModel extends HoistModel {
     // Record and column ids of each of `ranges`, for constant-time lookups.
     private rangeKeys: RangeKeys[] = [];
 
-    // Ranges as last read from ag-Grid. The same as `ranges`, except during a drag, when `ranges`
-    // is updated only as the drag starts and ends.
-    private agRanges: GridCellRange[] = [];
+    // True between the start and end of a drag, while `ranges` holds the range as the drag started.
     private isDragging = false;
 
     constructor(gridModel: GridModel) {
@@ -127,8 +126,7 @@ export class GridCellSelectionModel extends HoistModel {
                     gridModel.sortBy,
                     gridModel.groupBy,
                     gridModel.expandState,
-                    store.filter,
-                    store.lastLoaded
+                    store.filter
                 ],
                 run: () => this.clear()
             },
@@ -164,30 +162,23 @@ export class GridCellSelectionModel extends HoistModel {
     /**
      * Read the ranges from ag-Grid and move the selected record to the start cell of the newest
      * range. Called by `Grid` on each ag-Grid `cellSelectionChanged` event, passing its `started`
-     * and `finished` flags. Pass `syncSelection: false` to keep the selected record, as for select
-     * all.
+     * and `finished` flags.
      * @internal
      */
     @action
-    noteAgRangesChanged(opts: {syncSelection: boolean; started: boolean; finished: boolean}) {
-        const {syncSelection, started, finished} = opts,
-            ranges = this.readAgRanges();
-        this.agRanges = ranges;
+    noteAgRangesChanged(opts: {started: boolean; finished: boolean}) {
+        const {started, finished} = opts;
         this.isDragging = !finished;
 
         // ag-Grid reports each cell crossed during a drag. The drag cannot move the start of the
-        // range, so `ranges` and the selected record are updated only as it starts and ends.
+        // range, so the ranges are read only as it starts and ends.
         if (!started && !finished) return;
 
+        const ranges = this.readAgRanges();
         this.setRanges(ranges);
         if (isEmpty(ranges)) return;
 
         const {selModel} = this.gridModel;
-        if (!syncSelection) {
-            this.anchorSelectionId = selModel.selectedId;
-            return;
-        }
-
         this.anchorSelectionId = this.getAnchorSelectionId();
         if (!selModel.isEnabled || this.isSelectionInSync()) return;
         if (this.anchorSelectionId == null) {
@@ -199,20 +190,19 @@ export class GridCellSelectionModel extends HoistModel {
 
     /**
      * Re-read the ranges after ag-Grid rows change. Clears the ranges if any now covers different
-     * rows, otherwise picks up the latest record instances for in-place updates.
+     * rows, otherwise picks up the latest record instances for in-place updates. Skipped during a
+     * drag, which re-reads the ranges as it ends.
      * @internal
      */
     noteAgRowsChanged() {
-        if (isEmpty(this.agRanges) || !this.isEnabled) return;
+        if (this.isEmpty || !this.isEnabled || this.isDragging) return;
         const ranges = this.readAgRanges(),
             toIds = (rs: GridCellRange[]) => rs.map(r => r.records.map(it => it.id));
 
-        if (!isEqual(toIds(ranges), toIds(this.agRanges))) {
-            this.clear();
-        } else if (this.isDragging) {
-            this.agRanges = ranges;
-        } else {
+        if (isEqual(toIds(ranges), toIds(this.ranges))) {
             this.setRanges(ranges);
+        } else {
+            this.clear();
         }
     }
 
@@ -228,7 +218,6 @@ export class GridCellSelectionModel extends HoistModel {
     //------------------------
     @action
     private setRanges(ranges: GridCellRange[]) {
-        this.agRanges = ranges;
         if (isEmpty(ranges) && isEmpty(this.ranges)) return;
         this.rangeKeys = ranges.map(({records, columns}) => ({
             recordIds: new Set(records.map(it => it.id)),

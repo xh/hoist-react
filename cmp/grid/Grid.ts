@@ -138,9 +138,7 @@ export const [Grid, grid] = hoistCmp.withFactory<GridProps>({
             ],
             testId,
             onKeyDown: impl.onKeyDown,
-            onKeyDownCapture: impl.onKeyDownCapture,
             onMouseDown: impl.onViewMouseDown,
-            onMouseDownCapture: impl.onMouseDownCapture,
             ref: useComposedRefs(impl.viewRef, model.viewRef, ref)
         });
 
@@ -741,14 +739,8 @@ export class GridLocalModel extends HoistModel {
             model.noteAgExpandStateChange();
         }
 
-        const {cellSelectionModel} = model;
-        if (cellSelectionModel) {
-            if (!isEmpty(transaction.add) || !isEmpty(transaction.remove)) {
-                cellSelectionModel.clear();
-            } else if (!isEmpty(transaction.update)) {
-                cellSelectionModel.noteAgRowsChanged();
-            }
-        }
+        // Re-read after the summary rows update, which `onModelUpdated` runs before.
+        model.cellSelectionModel?.noteAgRowsChanged();
 
         model._syncedRs = newRs;
         this.rowHeightSupport.noteRecordsAdded(transaction.add);
@@ -824,11 +816,7 @@ export class GridLocalModel extends HoistModel {
     onCellSelectionChanged = ({started, finished}: CellSelectionChangedEvent) => {
         const {cellSelectionModel} = this.model;
         if (cellSelectionModel?.isEnabled) {
-            cellSelectionModel.noteAgRangesChanged({
-                syncSelection: !this.isSelectingAllCells,
-                started,
-                finished
-            });
+            cellSelectionModel.noteAgRangesChanged({started, finished});
         }
     };
 
@@ -964,19 +952,6 @@ export class GridLocalModel extends HoistModel {
         }
     };
 
-    // Select all keeps the selected record, as in Excel, rather than moving it to the first row.
-    // ag-Grid reports range changes asynchronously, so hold the flag until the user's next input.
-    // Set in the capture phase, as ag-Grid handles keys and clicks before they bubble.
-    private isSelectingAllCells = false;
-
-    onKeyDownCapture = evt => {
-        this.isSelectingAllCells = (evt.ctrlKey || evt.metaKey) && evt.key === 'a';
-    };
-
-    onMouseDownCapture = () => {
-        this.isSelectingAllCells = false;
-    };
-
     onKeyDown = evt => {
         const {model} = this,
             {selModel} = model;
@@ -994,7 +969,9 @@ export class GridLocalModel extends HoistModel {
             {node, event} = evt,
             {selModel, treeMode, clicksToExpand, agApi} = model;
 
-        if (evt.rowPinned) {
+        // With cell selection on, the ranges set the selection - including a Shift+click that
+        // extends a range from a body row into a pinned row.
+        if (evt.rowPinned && !model.cellSelectionModel?.isEnabled) {
             selModel.clear();
         }
 

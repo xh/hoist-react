@@ -250,10 +250,13 @@ group row has a null `startRecord`, and the grid has no selected record while it
 range. Copy writes a group row as a line of empty cells, so the copied lines match the grid's rows.
 
 Ranges are spans of rows, so Hoist clears them whenever the rows they cover could change: on a sort,
-filter, data load, `groupBy` change, tree expand or collapse, rows added or removed, or a re-sort
-from live updates. It also clears them when app code changes the selected record. In-place value
-updates keep the ranges, and `ranges` picks up the updated records. A right-click inside a range
+filter, `groupBy` change, tree expand or collapse, or when rows are added, removed or re-sorted
+within a range. It also clears them when app code changes the selected record. In-place value
+updates keep the ranges, including a `loadData()` refresh that only changes values, and `ranges`
+picks up the updated records. Clearing the ranges leaves the selected record as it is. After a sort,
+the record stays selected, as in any grid, even if its row has moved out of view. A right-click inside a range
 keeps it, so the context menu can copy it. A right-click outside selects that record and clears it.
+Ctrl/Cmd+A selects the record in its first row, like any other new range.
 
 In editable grids, Delete clears every editable cell in the ranges, as in Excel. ag-Grid applies
 each column's `editable` check and `setValueFn`, so the cleared values are ordinary Store
