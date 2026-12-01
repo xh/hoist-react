@@ -1353,7 +1353,7 @@ body {
   --xh-title-icon-size: var(--xh-title-font-size);
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
-  --xh-title-compact-height: 28px;
+  --xh-title-compact-height: calc(var(--xh-button-compact-height) + 4px);
 
   &:where(.xh-mobile) {
     --xh-title-font-size: var(--xh-font-size);
@@ -1376,8 +1376,9 @@ body {
   --xh-toolbar-separator-color: var(--xh-neutral-6);
   --xh-toolbar-text-color: var(--xh-text-color);
   --xh-toolbar-compact-font-size: var(--xh-font-size-compact);
-  --xh-toolbar-compact-min-size: 28px;
-  --xh-toolbar-compact-item-height: calc(var(--xh-toolbar-compact-min-size) - 4px);
+  // Compact bars fit a compact button with 2px clear above and below.
+  --xh-toolbar-compact-min-size: calc(var(--xh-button-compact-height) + 4px);
+  --xh-toolbar-compact-item-height: var(--xh-button-compact-height);
 
   &:where(.xh-mobile) {
     // Larger toolbars on mobile to account for relatively larger inputs that can be nested within them.
