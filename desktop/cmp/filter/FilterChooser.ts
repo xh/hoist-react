@@ -12,7 +12,7 @@ import {hoistCmp, HoistModel, lookup, useLocalModel, uses} from '@xh/hoist/core'
 import {bindable} from '@xh/hoist/mobx';
 import {button} from '@xh/hoist/cmp/button';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';

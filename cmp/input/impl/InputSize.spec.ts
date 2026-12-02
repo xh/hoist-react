@@ -8,7 +8,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
-import {checkbox, searchInput, textInput} from '@xh/hoist/cmp/input';
+import {checkbox, searchInput, select, textInput} from '@xh/hoist/cmp/input';
 import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize} from '@xh/hoist/core';
@@ -22,8 +22,7 @@ import {
     iconPicker,
     intentInput,
     picker,
-    segmentedControl,
-    select
+    segmentedControl
 } from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
