@@ -6,12 +6,12 @@
  */
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {GroupingChooserLocalModel} from '@xh/hoist/cmp/grouping/impl/GroupingChooserLocalModel';
+import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import {
     box,
     div,
     filler,
     frame,
-    hbox,
     hframe,
     placeholder,
     vbox,
@@ -29,7 +29,6 @@ import '@xh/hoist/desktop/register';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
-import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
 import {elemWithin, getTestId} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -125,7 +124,6 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
             ...layoutProps,
             children: popover({
                 isOpen,
-                popoverRef: impl.popoverRef,
                 popoverClassName: `xh-grouping-chooser-popover xh-grouping-chooser-popover--${favesClassNameMod}`,
                 // Left align editor to keep in place when button changing size when commitOnChange: true
                 position: `${popoverPosition}-left`,
@@ -240,8 +238,7 @@ const editor = hoistCmp.factory<GroupingChooserLocalModel>({
                     children: editorTitle,
                     omit: isNil(editorTitle)
                 }),
-                dimensionList({emptyText}),
-                addDimensionControl()
+                dimensionList({emptyText})
             ]
         });
     }
@@ -249,31 +246,19 @@ const editor = hoistCmp.factory<GroupingChooserLocalModel>({
 
 const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
     render({model, emptyText}) {
-        if (isEmpty(model.pendingValue)) {
-            return model.parentModel.allowEmpty
-                ? hbox({
-                      className: 'xh-grouping-chooser__row',
-                      children: [filler(), emptyText, filler()]
-                  })
-                : null;
-        }
-
-        return dragDropContext({
-            onDragEnd: result => model.onDragEnd(result),
-            children: droppable({
-                droppableId: 'dimension-list',
-                children: dndProps =>
-                    div({
-                        ref: dndProps.innerRef,
-                        className: 'xh-grouping-chooser__list',
-                        children: [
-                            ...model.pendingValue.map((dimension, idx) =>
-                                dimensionRow({dimension, idx})
-                            ),
-                            dndProps.placeholder
-                        ]
-                    })
-            })
+        const {parentModel} = model;
+        return sortableList({
+            className: 'xh-grouping-chooser__list',
+            value: model.pendingValue,
+            itemKey: dim => dim,
+            getItemLabel: dim => parentModel.getDimDisplayName(dim),
+            emptyText: parentModel.allowEmpty ? emptyText : null,
+            showRemoveOnHover: true,
+            onReorder: e => model.movePendingDimToIndex(e.item, e.toIndex),
+            onRemove: e => model.removePendingDimAtIdx(e.index),
+            onAdd: e => model.addPendingDim(e.item),
+            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index}),
+            addRenderer: model.isAddEnabled ? ({add}) => addLevelSelect({add}) : null
         });
     }
 });
@@ -283,118 +268,35 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
         // The options for this select include its current value
         const options = model.getDimSelectOpts([...model.availableDims, dimension]);
 
-        return draggable({
-            key: dimension,
-            draggableId: dimension,
-            index: idx,
-            children: (dndProps, dndState) => {
-                // Because the popover uses css transforms to position itself,
-                // we need to adjust the draggable's transform to account for this.
-                //
-                // The below workaround is based on approaches discussed on this thread:
-                // https://github.com/atlassian/react-beautiful-dnd/issues/128
-                let transform = dndProps.draggableProps.style.transform;
-                if (dndState.isDragging || dndState.isDropAnimating) {
-                    let rowValues = parseTransform(transform),
-                        pPos = model.popoverRef.current.getBoundingClientRect(),
-                        popoverValues = {
-                            x: pPos.left,
-                            y: pPos.top
-                        };
-
-                    // Account for drop animation
-                    if (dndState.isDropAnimating) {
-                        const {x, y} = dndState.dropAnimation.moveTo;
-                        rowValues = [x, y];
-                    }
-
-                    // Subtract the popover's X / Y translation from the row's
-                    if (!isEmpty(rowValues)) {
-                        const x = rowValues[0] - popoverValues.x,
-                            y = rowValues[1] - popoverValues.y;
-                        transform = `translate(${x}px, ${y}px)`;
-                    }
-                }
-
-                return div({
-                    key: dimension,
-                    className: classNames(
-                        'xh-grouping-chooser__row',
-                        dndState.isDragging ? 'xh-grouping-chooser__row--dragging' : null
-                    ),
-                    children: [
-                        div({
-                            className: 'xh-grouping-chooser__row__grabber',
-                            children: Icon.grip({prefix: 'fal'}),
-                            ...dndProps.dragHandleProps,
-                            tabIndex: -1
-                        }),
-                        select({
-                            className: 'xh-grouping-chooser__row__select',
-                            options,
-                            value: dimension,
-                            flex: 1,
-                            hideDropdownIndicator: true,
-                            onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
-                        }),
-                        button({
-                            icon: Icon.delete(),
-                            intent: 'danger',
-                            tabIndex: -1,
-                            className: 'xh-grouping-chooser__row__remove-btn',
-                            onClick: () => model.removePendingDimAtIdx(idx)
-                        })
-                    ],
-                    ref: dndProps.innerRef,
-                    ...dndProps.draggableProps,
-                    style: {
-                        ...dndProps.draggableProps.style,
-                        transform
-                    }
-                });
-            }
-        });
-    }
-});
-
-const addDimensionControl = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model}) {
-        if (!model.isAddEnabled) return null;
-
-        const options = model.getDimSelectOpts();
         return div({
-            className: 'xh-grouping-chooser__add-control',
-            children: [
-                div({
-                    className: 'xh-grouping-chooser__add-control__icon',
-                    children: Icon.grip({prefix: 'fal'})
-                }),
-                select({
-                    // By changing the key each time the options change, we can
-                    // ensure the Select loses its internal input state.
-                    key: JSON.stringify(options),
-                    options,
-                    placeholder: 'Add level...',
-                    flex: 1,
-                    hideDropdownIndicator: true,
-                    hideSelectedOptionCheck: true,
-                    onChange: newDim => model.addPendingDim(newDim)
-                })
-            ]
+            className: 'xh-grouping-chooser__row',
+            children: select({
+                className: 'xh-grouping-chooser__row__select',
+                options,
+                value: dimension,
+                flex: 1,
+                onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
+            })
         });
     }
 });
 
-/**
- * Extract integer values from CSS transform string. Works for both `translate` and `translate3d`.
- * e.g. `translate3d(250px, 150px, 0px) -> [250, 150, 0]`
- */
-function parseTransform(transformStr: string): number[] {
-    return transformStr
-        ?.replace('3d', '')
-        .match(/[-]{0,1}[\d]*[.]{0,1}[\d]+/g)
-        ?.map(it => parseInt(it));
-}
+const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
+    render({model, add}) {
+        const options = model.getDimSelectOpts();
+        return select({
+            // A new key when the options change clears the select's typed text.
+            key: JSON.stringify(options),
+            options,
+            placeholder: 'Add level...',
+            leftIcon: Icon.add(),
+            flex: 1,
+            hideDropdownIndicator: true,
+            hideSelectedOptionCheck: true,
+            onChange: add
+        });
+    }
+});
 
 //------------------
 // Favorites
