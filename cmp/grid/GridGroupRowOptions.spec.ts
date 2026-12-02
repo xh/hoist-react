@@ -21,12 +21,10 @@ describe('Grid group row options', () => {
             {agApi} = gridModel,
             params = () => agApi.getGridOption('groupRowRendererParams');
         expect(params().suppressCount).toBe(false);
-        const redrawRows = vi.spyOn(agApi, 'redrawRows');
 
         gridModel.showGroupRowCounts = false;
 
         await waitFor(() => expect(params().suppressCount).toBe(true));
-        expect(redrawRows).toHaveBeenCalled();
 
         gridModel.showGroupRowCounts = true;
         await waitFor(() => expect(params().suppressCount).toBe(false));

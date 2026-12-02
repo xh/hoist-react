@@ -556,8 +556,8 @@ export class GridLocalModel extends HoistModel {
             run: ([agApi, show]) => {
                 const params = agApi?.getGridOption('groupRowRendererParams');
                 if (!params || params.suppressCount === !show) return;
+                // ag-Grid redraws its rows when this option changes.
                 agApi.setGridOption('groupRowRendererParams', {...params, suppressCount: !show});
-                agApi.redrawRows();
             }
         };
     }
