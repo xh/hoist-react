@@ -1,7 +1,7 @@
 ### 🎁 New Features
 
-* Added `CubeGridConfig.labelColumn`, also settable on `CubeGridModel`, to merge overrides such as a
-  `renderer` into the default label column - for example to format a typed dimension value.
+* Added `CubeGridConfig.labelColumnSpec`, also settable on `CubeGridModel`, to merge overrides such
+  as a `renderer` into the default label column - for example to format a typed dimension value.
 
 ### 🐞 Bug Fixes
 

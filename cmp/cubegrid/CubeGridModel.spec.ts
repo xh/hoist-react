@@ -86,15 +86,15 @@ describe('CubeGridModel', () => {
             expect(chooserName()).toBe('Group');
         });
 
-        it('names the label column in the column chooser after a labelColumn headerName', () => {
-            const model = createModel({query: PLAIN_QUERY, labelColumn: {headerName: 'Book'}});
+        it('names the label column in the column chooser after a labelColumnSpec headerName', () => {
+            const model = createModel({query: PLAIN_QUERY, labelColumnSpec: {headerName: 'Book'}});
             expect(model.gridModel.getColumn('cubeLabel').chooserName).toBe('Book');
         });
 
-        it('merges labelColumn over the default label column, and follows a change to it', () => {
+        it('merges labelColumnSpec over the default label column, and follows a change to it', () => {
             const model = createModel({
                     query: PLAIN_QUERY,
-                    labelColumn: {
+                    labelColumnSpec: {
                         renderer: (v, {record}) => `${record.data.cubeDimension}: ${v}`,
                         width: 200
                     }
@@ -112,7 +112,13 @@ describe('CubeGridModel', () => {
             });
             expect(render()).toBe('region: US');
 
-            model.labelColumn = {field: 'other', isTreeColumn: false, headerName: 'Group'};
+            // The type leaves out `field` and `isTreeColumn` - a spec that gets past it still loses.
+            const spec: Partial<ColumnSpec> = {
+                field: 'other',
+                isTreeColumn: false,
+                headerName: 'Group'
+            };
+            model.labelColumnSpec = spec;
 
             expect(gridModel.getColumn('cubeLabel')).toMatchObject({
                 isTreeColumn: true,

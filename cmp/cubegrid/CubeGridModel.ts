@@ -61,12 +61,11 @@ export interface CubeGridConfig {
 
     /**
      * Overrides for the default label column, merged over its spec - such as a `renderer` or
-     * `width`. Its `field` and `isTreeColumn` stay fixed. A renderer receives `cubeLabel`, the label
-     * as text - read `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the
-     * dimension it groups by. Ignored when `columns` include a tree column. A later change to
-     * `width`, `pinned` or `hidden` does not apply, as the grid keeps its column state.
+     * `width`. A renderer receives `cubeLabel`, the label as text - read
+     * `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the dimension it
+     * groups by. Ignored when `columns` include a tree column.
      */
-    labelColumn?: Partial<ColumnSpec>;
+    labelColumnSpec?: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     /**
      * Config for the underlying GridModel. `store`, `treeMode` and `columns` are managed by this
@@ -106,7 +105,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     readonly view: View;
 
     @bindableRef accessor columns: Array<ColumnSpec | ColumnGroupSpec>;
-    @bindableRef accessor labelColumn: Partial<ColumnSpec>;
+    @bindableRef accessor labelColumnSpec: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     //------------------------
     // Child Models
@@ -122,7 +121,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         cube,
         query,
         columns = [],
-        labelColumn = null,
+        labelColumnSpec = null,
         gridConfig,
         pivotConfig
     }: CubeGridConfig) {
@@ -136,7 +135,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.view = view ?? this.markManaged(cube.createView({query, connect: true}));
 
         this.columns = columns;
-        this.labelColumn = labelColumn;
+        this.labelColumnSpec = labelColumnSpec;
         this.pivotModel = new CubeGridPivotModel(pivotConfig ?? {}, this);
 
         this.store = this.view.createStore({connect: true});
@@ -223,7 +222,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
             track: () => [
                 this.view.result.paths,
                 this.columns,
-                this.labelColumn,
+                this.labelColumnSpec,
                 this.labelChooserName,
                 ...this.pivotModel.regionDeps
             ],
@@ -377,14 +376,15 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         return {
             pinned: 'left',
             headerName: () => this.rowLevelLabels.join(' › '),
-            displayName: isString(this.labelColumn?.headerName)
-                ? this.labelColumn.headerName
+            displayName: isString(this.labelColumnSpec?.headerName)
+                ? this.labelColumnSpec.headerName
                 : this.labelChooserName,
             // Sort on the raw value behind the stringified label. A field, not a function, so
             // `GridTransactionManager` can prove a tick leaves row order alone.
             sortValue: 'cubeLabelValue',
             renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v),
-            ...this.labelColumn,
+            // The fixed keys follow, so they win even over a spec that gets past the type.
+            ...this.labelColumnSpec,
             field: 'cubeLabel',
             isTreeColumn: true
         };
