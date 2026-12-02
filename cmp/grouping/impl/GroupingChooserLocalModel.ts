@@ -10,6 +10,7 @@ import {HoistModel, lookup} from '@xh/hoist/core';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {createObservableRef} from '@xh/hoist/utils/react';
 import {compact, difference, isEmpty, isEqual, sortBy} from 'lodash';
+import {createRef} from 'react';
 import {GroupingChooserModel} from '../GroupingChooserModel';
 
 /**
@@ -30,6 +31,7 @@ export class GroupingChooserLocalModel extends HoistModel {
 
     /** Used by desktop for DnD transform correction. */
     popoverRef = createObservableRef<HTMLElement>();
+    viewRef = createRef<HTMLDivElement>();
 
     override onLinked() {
         this.addReaction({
