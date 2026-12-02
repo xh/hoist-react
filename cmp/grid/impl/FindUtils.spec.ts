@@ -7,7 +7,7 @@
 import {type ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {span} from '@xh/hoist/cmp/layout';
 import {getFilterRegex} from '@xh/hoist/data';
-import {dateRenderer, dateTextRenderer, numberRenderer, numberTextRenderer} from '@xh/hoist/format';
+import {dateRenderer, numberRenderer} from '@xh/hoist/format';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 import {getCellText, getSearchTextGetters, isHeaderMatch} from './FindUtils';
@@ -112,32 +112,25 @@ describe('getCellText', () => {
 
 describe('getSearchTextGetters', () => {
     const qtyCol = {field: 'qty', renderer: numberRenderer({precision: 2})},
-        qtyTextCol = {field: 'qty', textRenderer: numberTextRenderer({precision: 2})},
         dateCol = {field: 'tradeDate', renderer: dateRenderer()},
-        dateTextCol = {field: 'tradeDate', textRenderer: dateTextRenderer({fmt: 'D MMM YYYY'})},
         data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null};
 
-    it('reads the text a text renderer shows, not the raw value', () => {
-        expect(searchTexts('qty', [qtyTextCol], data)).toEqual(['1,234.50']);
-        expect(searchTexts('tradeDate', [dateTextCol], data)).toEqual(['15 Jan 2026']);
+    it('reads the raw value, not the text a renderer shows', () => {
+        expect(searchTexts('qty', [qtyCol], data)).toEqual(['1234.5']);
     });
 
-    it('reads the raw value for a column without a text renderer, once for all of them', () => {
+    it('reads the raw value once, however many columns show the field', () => {
         expect(searchTexts('qty', [qtyCol, {...qtyCol, colId: 'qty2'}], data)).toEqual(['1234.5']);
-        expect(searchTexts('qty', [qtyTextCol, {...qtyCol, colId: 'qty2'}], data)).toEqual([
-            '1,234.50',
-            '1234.5'
-        ]);
+    });
+
+    it('reads a date as the text shown', () => {
+        expect(searchTexts('tradeDate', [dateCol], data)).toEqual(['2026-01-15']);
+        expect(searchTexts('tradeDate', [], data)).toEqual([]);
     });
 
     it('reads the raw value without a grid, or without a column for the field', () => {
-        expect(searchTexts('qty', [qtyTextCol], data, false)).toEqual(['1234.5']);
+        expect(searchTexts('qty', [qtyCol], data, false)).toEqual(['1234.5']);
         expect(searchTexts('qty', [], data)).toEqual(['1234.5']);
-    });
-
-    it('reads a raw date as YYYY-MM-DD', () => {
-        expect(searchTexts('tradeDate', [dateCol], data)).toEqual(['2026-01-15']);
-        expect(searchTexts('tradeDate', [], data, false)).toEqual(['2026-01-15']);
     });
 
     it('reads a missing value as empty', () => {

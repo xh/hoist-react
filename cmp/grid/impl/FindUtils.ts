@@ -7,10 +7,9 @@
 import type {ColumnOrGroup, GridModel} from '@xh/hoist/cmp/grid';
 import {Column} from '@xh/hoist/cmp/grid';
 import type {Store, StoreRecord} from '@xh/hoist/data';
-import {fmtDate} from '@xh/hoist/format';
 import {stripTags} from '@xh/hoist/utils/js';
 import {renderToStaticMarkup} from '@xh/hoist/utils/react';
-import {filter, get, isEmpty, isFunction, isNil, toString, unescape} from 'lodash';
+import {get, isFunction, isNil, toString, unescape} from 'lodash';
 import {isValidElement} from 'react';
 
 /** Reads text from a record for a find or filter field to match. @internal */
@@ -21,12 +20,12 @@ export type SearchTextGetter = (record: StoreRecord) => string;
  * if any of them gives matching text. Shared by `StoreFilterField` and both modes of
  * `GridFindField`, so all match the same way.
  *
- * Each match what a cell shows. A searched column with a `textRenderer` reads its text, so a number
- * matches as formatted. Other columns show the raw value, which is read once for all of them.
+ * Each searched column for the field reads the raw value, or for a date, the text the column
+ * shows, as a raw date does not read as one.
  *
  * @param columns - the grid's searched columns for the field, or null if not bound to a grid.
- *      Without a grid, or with no searched column for the field, the raw value is read, and a date
- *      reads as `YYYY-MM-DD`.
+ *      Without a grid, or with no searched column for the field, the raw value is read - except
+ *      for a date with a grid, which cannot match without a column to show it.
  * @internal
  */
 export function getSearchTextGetters(
@@ -34,12 +33,14 @@ export function getSearchTextGetters(
     store: Store,
     columns: Column[]
 ): SearchTextGetter[] {
-    const textColumns = filter(columns, it => !!it.textRenderer && !it.renderer),
-        ret: SearchTextGetter[] = textColumns.map(column => rec => getCellText(column, rec));
-    if (isEmpty(columns) || textColumns.length < columns.length) {
-        ret.push(getRawTextGetter(fieldName, store));
-    }
-    return ret;
+    const type = store.getField(fieldName)?.type,
+        isDate = type === 'date' || type === 'localDate';
+    if (columns && isDate) return columns.map(column => rec => getCellText(column, rec));
+
+    // Use expensive get() only when needed to support dot-separated paths.
+    return fieldName.includes('.')
+        ? [rec => toString(get(rec.data, fieldName))]
+        : [rec => toString(rec.data[fieldName])];
 }
 
 /**
@@ -107,20 +108,6 @@ export function getCellText(column: Column, record: StoreRecord): string {
 //------------------------
 // Implementation
 //------------------------
-function getRawTextGetter(fieldName: string, store: Store): SearchTextGetter {
-    // Use expensive get() only when needed to support dot-separated paths.
-    const read = fieldName.includes('.')
-        ? (rec: StoreRecord) => get(rec.data, fieldName)
-        : (rec: StoreRecord) => rec.data[fieldName];
-
-    // A Date otherwise reads as a long string, with the day and time zone names in it.
-    if (store.getField(fieldName)?.type !== 'date') return rec => toString(read(rec));
-    return rec => {
-        const value = read(rec);
-        return value instanceof Date ? (fmtDate(value, 'YYYY-MM-DD') as string) : toString(value);
-    };
-}
-
 // Plain text for a header or cell value. A React element is always rendered and stripped of its
 // tags, and a string only when it holds a renderer's markup.
 function toText(value: unknown, isMarkup: boolean): string {

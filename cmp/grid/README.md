@@ -313,13 +313,13 @@ In `cells` mode:
   A step expands any collapsed row or column group that hides the match. A header match is
   outlined, and clears the cell ranges.
 
-`StoreFilterField` and `GridFindField`, in both modes, match a query against what each cell shows,
-as Google Sheets does. A column with a `textRenderer` matches its text, so a number matches as
-formatted: `1,234.50` or `(5,625)`, not `1234.5`. Other columns show the raw value, and match on it.
-A React `renderer` is never rendered to match, which keeps a search over a large grid fast.
+`StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
+value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields
+match on the text their column shows, as a raw date does not read as one. Matching raw values
+keeps a search over a large grid fast, as no cell is rendered.
 
-Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched, and a
-date matches as `YYYY-MM-DD`.
+Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched,
+dates included.
 
 In either mode, **Ctrl+F** (Cmd+F on Mac) focuses a field set with `enableHotkey`, in place of
 the browser's find. The focused component and any app key handlers see the key first, and one
