@@ -215,10 +215,10 @@ import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 
 `@xh/hoist/mobile/cmp/menu` is gone. `@xh/hoist/desktop/cmp/menu` still exports `Menu`.
 
-`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput`
-are shared the same way. Import them from `@xh/hoist/cmp/input`, with their `*Props` types. The
-desktop and mobile input packages no longer export them. Mobile gains `RadioInput`, and desktop
-gains `SearchInput`. Find them:
+`TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Select`, `Checkbox`, `SwitchInput` and
+`RadioInput` are shared the same way. Import them from `@xh/hoist/cmp/input`, with their `*Props`
+types. The desktop and mobile input packages no longer export them. Mobile gains `RadioInput`, and
+desktop gains `SearchInput`. Find them:
 
 ```bash
 grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/input" src
@@ -227,15 +227,19 @@ grep -rn "@xh/hoist/\(desktop\|mobile\)/cmp/input" src
 Before:
 
 ```typescript
-import {select, textInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, select, textInput} from '@xh/hoist/desktop/cmp/input';
 ```
 
 After:
 
 ```typescript
-import {textInput} from '@xh/hoist/cmp/input';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 ```
+
+Mobile `Select.title` is now `fullscreenTitle`, as it titles only the full-screen view of
+`enableFullscreen`. `Select.fullScreenZIndex` is now `fullscreenZIndex`, to match. The app's
+typecheck finds each prop to rename.
 
 The shared buttons behave the same on both platforms, so mobile apps see some changes:
 
@@ -1058,6 +1062,10 @@ validation and disabled looks for now.
   button by default, and `TextArea` commits on Enter.
 - `FormField`'s default read-only renderer shows an array of plain values as `a, b`. Desktop showed
   JSON, and mobile showed `a,b`. Update test assertions that read these values.
+- A mobile `Select` opens its menu at z-index 999, as on desktop, in place of 30002. If an app puts
+  a `Select` in its own container with a z-index above 999, its menu now opens behind that
+  container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
+  `enableFullscreen` is not affected.
 
 ## Verification Checklist
 
