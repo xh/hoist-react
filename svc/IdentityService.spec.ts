@@ -40,8 +40,6 @@ describe('IdentityService', () => {
         await initTestAppAsync();
         bootRequests = [...hoistCore.requests];
 
-        // Boot saves the initial sizing mode - send it now, so tests see only their own changes.
-        await XH.prefService.pushPendingAsync();
         hoistCore.clearRequests();
     });
 
