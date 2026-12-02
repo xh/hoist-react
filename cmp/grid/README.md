@@ -227,9 +227,9 @@ const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
 
 // All observable
 const {cellSelectionModel} = gridModel;
-cellSelectionModel.ranges;  // GridCellRange[] - records and columns per range, newest last
+cellSelectionModel.ranges;      // GridCellRange[] - records and columns per range, newest last
 cellSelectionModel.activeCell;  // GridCell - where the newest range started, as in Excel
-cellSelectionModel.cells;   // GridCell[] - each selected cell once. Built on each read.
+cellSelectionModel.cells;       // GridCell[] - each selected cell once. Built on each read.
 cellSelectionModel.isCellSelected(record, colId);
 cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the range and selects it
 cellSelectionModel.clear();

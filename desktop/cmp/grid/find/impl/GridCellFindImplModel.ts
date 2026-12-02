@@ -38,12 +38,6 @@ type FindKey = [row: number, col: number];
  * @internal
  */
 export class GridCellFindImplModel extends BaseGridFindImplModel {
-    /** Matches in display order, or null if no query is applied. */
-    @observableRef accessor matches: FindMatch[] = null;
-
-    /** Index into `matches` of the active match, or null if none is active. */
-    @observable accessor activeIdx: number = null;
-
     get matchMode(): FilterMatchMode {
         return this.componentProps.matchMode ?? 'any';
     }
@@ -67,10 +61,6 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         const {matches, activeIdx} = this;
         return activeIdx == null ? null : (matches?.[activeIdx] ?? null);
     }
-
-    // Display-order positions of the records and columns searched by the latest update.
-    private rowOrdinals = new Map<StoreRecordId, number>();
-    private colOrdinals = new Map<string, number>();
 
     override onLinked() {
         super.onLinked();
@@ -163,6 +153,19 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         this.clearMatches();
         super.destroy();
     }
+
+    //------------------------
+    // Implementation State
+    //------------------------
+    // Matches in display order, or null if no query is applied.
+    @observableRef private accessor matches: FindMatch[] = null;
+
+    // Index into `matches` of the active match, or null if none is active.
+    @observable private accessor activeIdx: number = null;
+
+    // Display-order positions of the records and columns searched by the latest update.
+    private rowOrdinals = new Map<StoreRecordId, number>();
+    private colOrdinals = new Map<string, number>();
 
     //------------------------
     // Matching

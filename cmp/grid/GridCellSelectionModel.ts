@@ -119,15 +119,6 @@ export class GridCellSelectionModel extends HoistModel {
         return ret;
     }
 
-    // Id of the record the grid should select for the current ranges - see `isSelectionInSync`.
-    private anchorSelectionId: StoreRecordId = null;
-
-    // Record and column ids of each of `ranges`, for constant-time lookups.
-    private rangeKeys: RangeKeys[] = [];
-
-    // True between the start and end of a drag, while `ranges` holds the range as the drag started.
-    private isDragging = false;
-
     constructor(gridModel: GridModel) {
         super();
         this.gridModel = gridModel;
@@ -300,6 +291,15 @@ export class GridCellSelectionModel extends HoistModel {
     //------------------------
     // Implementation
     //------------------------
+    // Id of the record the grid should select for the current ranges - see `isSelectionInSync`.
+    private anchorSelectionId: StoreRecordId = null;
+
+    // Record and column ids of each of `ranges`, for constant-time lookups.
+    private rangeKeys: RangeKeys[] = [];
+
+    // True between the start and end of a drag, while `ranges` holds the range as the drag started.
+    private isDragging = false;
+
     @action
     private setRanges(ranges: GridCellRange[], activeCell: GridCell = null) {
         if (isEmpty(ranges) && isEmpty(this.ranges)) return;
