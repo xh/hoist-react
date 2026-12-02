@@ -248,6 +248,10 @@ the contracts of the component layer itself, such as how `hoistCmp` factories pa
 resolve models. Use [React Testing Library](https://testing-library.com/react). The setup unmounts
 rendered components after each test.
 
+To press an element as a mouse does - pointerdown, mousedown, then click - call `press()` from
+`@xh/hoist/test-support/dom`. Popovers close on the press, before any click, so `fireEvent.click()`
+alone never reaches that path.
+
 To test what reaches ag-Grid - a `Grid`'s column defs, cell classes, row heights - and what
 ag-Grid renders from it, call `installAgGridForTests()` from `@xh/hoist/test-support/agGrid` in
 `beforeAll`, after `initTestAppAsync()`. It registers ag-Grid's community modules and installs
@@ -327,9 +331,8 @@ hoist-react 89 and hoist-dev-utils 16.1 - see [Version Compatibility](./version-
 4. Write each spec beside the code it tests, as `Foo.spec.ts` for `Foo.ts`, and run `pnpm test`.
 
 `configureVitest()` compiles specs with the same SWC settings and build constants as the app
-build, and loads the kit's setup file. The hoist-dev-utils README lists its options. An app's
-`testWithHoist` script runs specs against a local hoist-react checkout, and `XH_INLINE_PACKAGES`
-works with plain `pnpm test` - see
+build, and loads the kit's setup file. The hoist-dev-utils README lists its options. `pnpm test`
+runs specs against any local checkouts listed in the app's `xh-checkouts.local.json` - see
 [Running Against a Local Checkout](./compilation-notes.md#running-against-a-local-checkout).
 React Testing Library is required even if no spec renders, because the kit's setup unmounts
 rendered components after each test.

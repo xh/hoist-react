@@ -340,8 +340,8 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0(supports-color@8.1.1)
       '@xh/hoist-dev-utils':
-        specifier: ^16.6.0
-        version: 16.6.0(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)
+        specifier: next
+        version: 17.0.0-SNAPSHOT.1796237069373(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)
       '@xh/hoist-docs-builder':
         specifier: ^1.1.0
         version: 1.1.0
@@ -1289,8 +1289,8 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@rsbuild/core@2.3.1':
-    resolution: {integrity: sha512-dv5tL7djb8ex5z4sqnDmUbd5PnGNr/CXuFfiMD4RkUsF1JEZZkGH8lc+QW4fqYQIHM7RTvcMUakgvwVU/O9WMw==}
+  '@rsbuild/core@2.3.6':
+    resolution: {integrity: sha512-IVuWh/0DO6XT8075eCAzxWIcVGA7c4xKggf/VEePq3yXqEiU302n6OVGD7uCxQwPaB4R9ViX4cAqalcQV/sxKQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1783,9 +1783,17 @@ packages:
   '@xh/eslint-config@8.1.0':
     resolution: {integrity: sha512-RcBbyvh2Gq/yKZzv8pYA9vU/0Cc6839EMBb39NBHZr4ZUXZz978WCzHmZqHXL1X4iS3dk/fDL/1S9xICa+0NTg==}
 
-  '@xh/hoist-dev-utils@16.6.0':
-    resolution: {integrity: sha512-rZy/jjjpqqgH/DgwksQVx8YqPJ5ekxg1ElAggZcBUqqNoJeN1qkOIVLmq5cO0syBqoq34I00lJZSwqMFmrWTpA==}
-    engines: {node: '>=22.15.0'}
+  '@xh/eslint-config@8.2.0':
+    resolution: {integrity: sha512-P6tb/MIXHUfLveo29DJE/U4WxiNYIxHckHTo6uHZyBTN+RQHpsSX1o2/hgnLmZum/z4p/86gBl8WLcN3mrrVCg==}
+
+  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796237069373':
+    resolution: {integrity: sha512-x47MItMS6SnSvuMmOoaAk11jfSoyyYDjqJASJHspcHOtJE94+uUMaKyfV/006O4mCNWOwovxniYu35XQAL6tWw==}
+    engines: {node: '>=22.18.0'}
+    hasBin: true
+
+  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796237069373':
+    resolution: {integrity: sha512-hVz8+GfF3BjlPf4MDd7RyfmuU0LpL8z5eFVHBDuzaiNAQsO0gsRd9wMnoMTb6f31DvsjbsCwjU7zkgMRx4rfbQ==}
+    engines: {node: '>=22.18.0'}
     hasBin: true
 
   '@xh/hoist-docs-builder@1.1.0':
@@ -3088,8 +3096,8 @@ packages:
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
 
-  remove-markdown@0.6.4:
-    resolution: {integrity: sha512-BompiLClzjfh46irZmzv+1Q61jZYlKN3iq/hzae9EOUwf7ctr/5wpD4qwgn/FWDAYE18RORO7z/yr+HXZJCY8Q==}
+  remove-markdown@0.8.3:
+    resolution: {integrity: sha512-B2PYknDk2T0TiXJN89o/lqTMfMjDXEHItIU50mXrT7zlIdpfEXc1WV6/zwe0M/cWZlEPsWK/Cz7O444VGPJ27g==}
 
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
@@ -4800,7 +4808,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@rsbuild/core@2.3.1(core-js@3.51.0)':
+  '@rsbuild/core@2.3.6(core-js@3.51.0)':
     dependencies:
       '@rspack/core': 2.3.4(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
@@ -4809,22 +4817,22 @@ snapshots:
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
 
-  '@rsbuild/plugin-basic-ssl@2.0.0(@rsbuild/core@2.3.1(core-js@3.51.0))':
+  '@rsbuild/plugin-basic-ssl@2.0.0(@rsbuild/core@2.3.6(core-js@3.51.0))':
     dependencies:
       selfsigned: 5.5.0
     optionalDependencies:
-      '@rsbuild/core': 2.3.1(core-js@3.51.0)
+      '@rsbuild/core': 2.3.6(core-js@3.51.0)
 
-  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.1(core-js@3.51.0))(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
+  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.6(core-js@3.51.0))(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
     dependencies:
       '@rspack/plugin-react-refresh': 2.0.3(@rspack/core@2.3.4(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       react-refresh: 0.19.0
     optionalDependencies:
-      '@rsbuild/core': 2.3.1(core-js@3.51.0)
+      '@rsbuild/core': 2.3.6(core-js@3.51.0)
     transitivePeerDependencies:
       - '@rspack/core'
 
-  '@rsbuild/plugin-sass@2.0.1(@rsbuild/core@2.3.1(core-js@3.51.0))':
+  '@rsbuild/plugin-sass@2.0.1(@rsbuild/core@2.3.6(core-js@3.51.0))':
     dependencies:
       deepmerge: 4.3.1
       loader-utils: 2.0.4
@@ -4832,7 +4840,7 @@ snapshots:
       reduce-configs: 2.0.1
       sass-embedded: 1.108.2
     optionalDependencies:
-      '@rsbuild/core': 2.3.1(core-js@3.51.0)
+      '@rsbuild/core': 2.3.6(core-js@3.51.0)
 
   '@rspack/binding-darwin-arm64@2.3.4':
     optional: true
@@ -5279,21 +5287,38 @@ snapshots:
       - jiti
       - supports-color
 
-  '@xh/hoist-dev-utils@16.6.0(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)':
+  '@xh/eslint-config@8.2.0(supports-color@8.1.1)':
     dependencies:
-      '@rsbuild/core': 2.3.1(core-js@3.51.0)
-      '@rsbuild/plugin-basic-ssl': 2.0.0(@rsbuild/core@2.3.1(core-js@3.51.0))
-      '@rsbuild/plugin-react': 2.1.1(@rsbuild/core@2.3.1(core-js@3.51.0))(@rspack/core@2.3.4(@swc/helpers@0.5.24))
-      '@rsbuild/plugin-sass': 2.0.1(@rsbuild/core@2.3.1(core-js@3.51.0))
+      '@eslint/js': 10.0.1(eslint@10.16.0(supports-color@8.1.1))
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      eslint: 10.16.0(supports-color@8.1.1)
+      eslint-plugin-react-hooks: 7.1.1(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)
+      globals: 17.14.0
+      typescript: 6.0.3
+      typescript-eslint: 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - jiti
+      - supports-color
+
+  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796237069373': {}
+
+  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796237069373(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)':
+    dependencies:
+      '@rsbuild/core': 2.3.6(core-js@3.51.0)
+      '@rsbuild/plugin-basic-ssl': 2.0.0(@rsbuild/core@2.3.6(core-js@3.51.0))
+      '@rsbuild/plugin-react': 2.1.1(@rsbuild/core@2.3.6(core-js@3.51.0))(@rspack/core@2.3.4(@swc/helpers@0.5.24))
+      '@rsbuild/plugin-sass': 2.0.1(@rsbuild/core@2.3.6(core-js@3.51.0))
       '@types/lodash': 4.17.28
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
-      '@xh/eslint-config': 8.1.0(supports-color@8.1.1)
+      '@xh/eslint-config': 8.2.0(supports-color@8.1.1)
+      '@xh/hoist-cli': 17.0.0-SNAPSHOT.1796237069373
       lodash: 4.18.1
-      remove-markdown: 0.6.4
+      remove-markdown: 0.8.3
       sass-embedded: 1.108.2
       semver: 7.8.6
-      type-fest: 5.10.0
+      type-fest: 6.0.3
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
       - '@rspack/core'
@@ -6786,7 +6811,7 @@ snapshots:
       mdast-util-to-markdown: 2.2.5
       unified: 11.0.5
 
-  remove-markdown@0.6.4: {}
+  remove-markdown@0.8.3: {}
 
   require-from-string@2.0.2: {}
 
