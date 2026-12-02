@@ -27,7 +27,7 @@ export interface BaseFormFieldProps extends HoistProps<FieldModel>, BoxProps {
 
     /**
      * Renders the field's input in edit mode. Called with the input FormField has set up - bound
-     * to the field, sized, and given the id the label points at - and returns what to show: the
+     * to the field and given the id the label points at - and returns what to show: the
      * input itself, a wrapper around it, or something else in its place, such as a chip for a
      * value the input can't edit. A replacement that should stay reachable by the label and by
      * `FieldModel.focus()` takes `id: input.props.id` and `ref: model.boundInputRef`.

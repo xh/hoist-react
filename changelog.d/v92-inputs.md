@@ -1,7 +1,7 @@
 ### 💥 Breaking Changes
 
 * Rebuilt Hoist's inputs on one input box, one width model and one size system, shared by desktop
-  and mobile. Steps 3 and 8 of the v92 upgrade notes cover each change, and Step 9 lists what to
+  and mobile. Steps 3 and 8 of the v92 upgrade notes cover each change, and Step 10 lists what to
   check.
     * `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Select`, `Checkbox`, `SwitchInput`
       and `RadioInput` are now one component each for desktop and mobile. Import them from

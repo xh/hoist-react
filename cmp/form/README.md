@@ -592,7 +592,7 @@ They show only while the field isn't readonly, and FormField keys them. On deskt
 `rightItemsWidth` reserves their width on every inline field, with or without items, so a form's
 inputs end at one edge.
 
-`inputRenderer` gets the input FormField has bound, sized and given the label's id, and returns what
+`inputRenderer` gets the input FormField has bound and given the label's id, and returns what
 to show: the input, a wrapper around it, or a replacement such as a chip. It isn't called while the
 field is readonly - pair it with `readonlyRenderer`. Both props can be set form-wide through
 `fieldDefaults`, where a function receives each field's model.
