@@ -139,7 +139,7 @@ The Navigator supports swipe-back gestures for backward navigation.
 ### Input Components (`/cmp/input/`)
 
 Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput`,
-`SearchInput`, `Checkbox`, `SwitchInput` and `RadioInput` are shared with desktop. Import them from
+`SearchInput`, `Select`, `Checkbox`, `SwitchInput` and `RadioInput` are shared with desktop. Import them from
 [`/cmp/input/`](../cmp/input/README.md). This package does not export them. In a mobile app the
 text inputs fill their parent's width by default, and the controls draw larger.
 
@@ -149,7 +149,7 @@ text inputs fill their parent's width by default, and the controls draw larger.
 | `TextArea` | Multi-line text entry |
 | `NumberInput` | Numeric input with a decimal keyboard |
 | `DateInput` | Date picker with native mobile controls |
-| `Select` | Selection with mobile-friendly picker. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
+| `Select` | Selection from a dropdown list. Type-to-search is off by default, so a tap does not open the keyboard. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
 | `Checkbox` | Checkbox control |
 | `CheckboxButton` | Button-style checkbox |
 | `SwitchInput` | Toggle switch |
@@ -159,8 +159,7 @@ text inputs fill their parent's width by default, and the controls draw larger.
 | `Label` | Form label |
 
 ```typescript
-import {searchInput, textInput} from '@xh/hoist/cmp/input';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {searchInput, select, textInput} from '@xh/hoist/cmp/input';
 
 formField({
     field: 'name',
@@ -431,8 +430,7 @@ class AppModel extends HoistModel {
 ```typescript
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -478,12 +476,12 @@ dependencies, and components that won't render correctly in a mobile context.
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {TabContainerModel} from '@xh/hoist/cmp/tab';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {dateInput} from '@xh/hoist/mobile/cmp/input';
 import {formField} from '@xh/hoist/mobile/cmp/form';
 
 // ❌ Don't: Import desktop components in a mobile app
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 ```
 
