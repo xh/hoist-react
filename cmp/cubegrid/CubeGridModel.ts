@@ -65,9 +65,10 @@ export interface CubeGridConfig {
      * `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the dimension it
      * groups by. Ignored when `columns` include a tree column.
      *
-     * The column is named "Label" in the column chooser, filters and errors. A string `headerName`
-     * names it there and in the header. A `displayName` names it there and keeps the header's
-     * dimension names.
+     * The column is named "Label" in the column chooser. A string `headerName` names it there and
+     * in the header. A `displayName` names it there and keeps the header's dimension names. The
+     * header's tooltip shows the dimension names in full, unless a `headerTooltip` or
+     * `description` replaces them.
      */
     labelColumnSpec?: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
@@ -370,18 +371,21 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     }
 
     private buildLabelColumn(): ColumnSpec {
+        const spec = this.labelColumnSpec ?? {},
+            // The header's tooltip is its own text - the dimension names in full, which the column
+            // often clips - unless the app gives the column a tooltip or description of its own.
+            showHeaderText = spec.headerTooltip === undefined && spec.description == null;
         return {
             pinned: 'left',
             headerName: () => this.rowLevelLabels.join(' › '),
-            displayName: isString(this.labelColumnSpec?.headerName)
-                ? this.labelColumnSpec.headerName
-                : 'Label',
+            displayName: isString(spec.headerName) ? spec.headerName : 'Label',
             // Sort on the raw value behind the stringified label. A field, not a function, so
             // `GridTransactionManager` can prove a tick leaves row order alone.
             sortValue: 'cubeLabelValue',
             renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v),
             // The fixed keys follow, so they win even over a spec that gets past the type.
-            ...this.labelColumnSpec,
+            ...spec,
+            agOptions: showHeaderText ? {headerTooltip: true, ...spec.agOptions} : spec.agOptions,
             field: 'cubeLabel',
             isTreeColumn: true
         };

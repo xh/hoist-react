@@ -83,6 +83,33 @@ describe('CubeGridModel', () => {
             expect(chooserName()).toBe('Label');
         });
 
+        it('shows the label column header text, the row dimensions, as its tooltip', () => {
+            const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
+                agSpec = () => model.gridModel.getColumn('cubeLabel').getAgSpec(),
+                // The header as ag-Grid displays it - what a `true` headerTooltip shows.
+                displayed = () => (agSpec().headerValueGetter as (params: unknown) => string)(null);
+            expect(agSpec().headerTooltip).toBe(true);
+            expect(displayed()).toBe('Region › Sector');
+
+            model.view.updateQuery({dimensions: ['book']});
+            expect(displayed()).toBe('Book');
+        });
+
+        it("leaves the label column header tooltip to an app's own tooltip or description", () => {
+            const byTooltip = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {headerTooltip: 'Positions by region'}
+                }),
+                byDescription = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {description: 'Grouped positions'}
+                }),
+                tooltipOf = (model: CubeGridModel) =>
+                    model.gridModel.getColumn('cubeLabel').getAgSpec().headerTooltip;
+            expect(tooltipOf(byTooltip)).toBe('Positions by region');
+            expect(tooltipOf(byDescription)).toBe('Grouped positions');
+        });
+
         it('names the label column after a labelColumnSpec headerName or displayName', () => {
             const byHeader = createModel({
                 query: PLAIN_QUERY,
