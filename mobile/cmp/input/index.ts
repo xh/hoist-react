@@ -9,4 +9,3 @@ export * from './ButtonGroupInput';
 export * from './CheckboxButton';
 export * from './DateInput';
 export * from './SegmentedControl';
-export * from './Select';
