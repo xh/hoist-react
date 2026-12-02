@@ -228,19 +228,25 @@ const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
 // All observable
 const {cellSelectionModel} = gridModel;
 cellSelectionModel.ranges;  // GridCellRange[] - records and columns per range, newest last
+cellSelectionModel.activeCell;  // GridCell - where the newest range started, as in Excel
 cellSelectionModel.cells;   // GridCell[] - each selected cell once. Built on each read.
 cellSelectionModel.isCellSelected(record, colId);
+cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the range and selects it
 cellSelectionModel.clear();
 ```
 
-The selected record follows the start cell of the newest range, so a detail panel bound to the
-selection stays on one record while the user drags. `selModel` mode `multiple` is not supported.
+The selected record follows the active cell, so a detail panel bound to the selection stays on one
+record while the user drags. `selModel` mode `multiple` is not supported.
 
-Hoist clears the ranges when the rows they cover could change: on a sort, filter, `groupBy` change,
-tree expand or collapse, or rows added, removed or moved within a range. It also clears them when
-app code changes the selected record. In-place value updates keep the ranges. In editable grids,
-Delete clears the editable cells in the ranges, as Store modifications that `store.revert()` can
-undo.
+A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
+by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
+
+Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
+or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
+are shown, hidden, pinned or moved or a column group expands or collapses. It also clears them when
+app code changes the selected record. In-place value updates and column resizes keep the ranges. In
+editable grids, Delete clears the editable cells in the ranges, as Store modifications that
+`store.revert()` can undo.
 
 ### Filtering
 
@@ -272,15 +278,17 @@ The desktop `gridFindField` finds text in a grid without filtering it. It binds 
 - `rows` (the default) finds matching **records** and selects them, so the grid needs selection
   enabled. It matches record fields like `StoreFilterField`, with `matchMode`, `includeFields`
   and `excludeFields`.
-- `cells` finds matching **cells** and moves between them, like Excel's Find. Set
-  `includeHeaders` to find column headers too. It selects the row of each matching cell if the
-  grid has selection enabled, and works without it. It suits wide grids, and grids where a user
-  looks for a value rather than a record.
+- `cells` finds matching **cells** and selects them in turn, like Excel's Find. Set
+  `includeHeaders` to find column headers too. It needs the grid's `cellSelectionModel` - see
+  [Cell Range Selection](#cell-range-selection) - and so ag-Grid Enterprise. It suits wide grids,
+  and grids where a user looks for a value rather than a record.
 
 ```typescript
+const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+
 panel({
     tbar: [gridFindField({mode: 'cells', enableHotkey: true}), filler(), exportButton()],
-    children: grid()
+    children: grid({model: gridModel})
 });
 ```
 
@@ -299,11 +307,11 @@ In `cells` mode:
   follow, row by row and left to right.
 - **Keys** - Enter and Shift+Enter (or the up and down arrows) step forward and back, wrapping at
   either end. The keys keep working after a click on the step buttons, which never take focus.
-  Each step starts from the cell the user last focused, else the selected row. Esc
-  clears the search and focuses the matched cell.
-- **Moving** - the active match, cell or header, is outlined. A step to a cell selects its row,
-  if the grid has selection enabled, and expands any collapsed row group above it. A step to a
-  column that a collapsed column group hides expands that group.
+  Each step starts from the cell the user last selected, else the selected row. Esc clears the
+  search and focuses the matched cell.
+- **Moving** - a step to a cell selects it, as a one-cell range, which also selects its record.
+  A step expands any collapsed row or column group that hides the match. A header match is
+  outlined, and clears the cell ranges.
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
 value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields

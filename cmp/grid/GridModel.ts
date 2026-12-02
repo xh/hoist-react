@@ -50,6 +50,7 @@ import {
 import {ColChooserModel as MobileColChooserModel} from '@xh/hoist/dynamics/mobile';
 import {Icon} from '@xh/hoist/icon';
 import type {
+    AgColumn,
     AgColumnState,
     CellClickedEvent,
     CellContextMenuEvent,
@@ -183,10 +184,10 @@ export interface GridConfig {
      * True to let users select ranges of cells, as in Excel, and copy them with Ctrl/Cmd+C.
      * Read the ranges from {@link GridModel.cellSelectionModel}. Default false.
      *
-     * The selected record follows the start cell of the newest range. Requires ag-Grid Enterprise
-     * with `CellSelectionModule` registered. Desktop only. Not supported with `selModel` mode
-     * `multiple` - cell selection is turned off with a warning in that case. Ranges and the
-     * focused cell are always outlined, overriding `showCellFocus: false`.
+     * The selected record follows the active cell, where the newest range started. Requires
+     * ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only. Not supported with
+     * `selModel` mode `multiple` - cell selection is turned off with a warning in that case. Ranges
+     * and the focused cell are always outlined, overriding `showCellFocus: false`.
      */
     cellSelectionModel?: boolean;
 
@@ -646,12 +647,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
     @observableRef accessor _syncedRs: RecordSet = null;
 
     /**
-     * @internal - cell holding the active match of a `GridFindField` in `cells` mode, which each
-     * Column marks with a cell class. Not observable, as every cell render reads it.
-     */
-    _findActiveCell: {recordId: StoreRecordId; colId: string} = null;
-
-    /**
      * @internal - colId of the column whose header holds the active match of a `GridFindField` in
      * `cells` mode, which its header marks with a class.
      */
@@ -1103,6 +1098,37 @@ export class GridModel extends HoistModel implements GridLikeModel {
             agApi.ensureIndexVisible(max(indices));
             agApi.ensureIndexVisible(min(indices), position);
         }
+    }
+
+    /**
+     * Scroll to ensure the given column is visible.
+     *
+     * A column hidden by a collapsed column group is first revealed by expanding the group, or for
+     * a column shown only while its group is collapsed, by collapsing it.
+     */
+    async ensureColumnVisibleAsync(colId: string) {
+        await this.whenReadyAsync();
+        if (!this.isReady) return;
+
+        const {agApi} = this,
+            agColumn = agApi.getColumn(colId);
+        if (!agColumn?.isVisible()) return;
+
+        let child: AgColumn | ReturnType<AgColumn['getOriginalParent']> = agColumn,
+            isChanged = false;
+        for (let group = agColumn.getOriginalParent(); group; group = group.getOriginalParent()) {
+            const show = child.getColumnGroupShow(),
+                expand = show === 'open' ? true : show === 'closed' ? false : null;
+            if (expand != null && group.isExpanded() !== expand) {
+                this.setColumnGroupExpanded(group.getGroupId(), expand);
+                isChanged = true;
+            }
+            child = group;
+        }
+
+        // Let the grid apply the column group change before scrolling.
+        if (isChanged) await wait();
+        agApi.ensureColumnVisible(colId);
     }
 
     /** True if any records are selected. */

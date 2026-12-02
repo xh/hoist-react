@@ -5,11 +5,11 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-grid';
-import {HoistModel} from '@xh/hoist/core';
-import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
-import {action, observable, observableRef} from '@xh/hoist/mobx';
+import {HoistModel, type Some} from '@xh/hoist/core';
+import {StoreRecord, type StoreRecordId, type StoreRecordOrId} from '@xh/hoist/data';
+import {action, compareStructural, observable, observableRef} from '@xh/hoist/mobx';
 import {shallowEqualArrays} from '@xh/hoist/utils/impl';
-import {compact, isEmpty, isEqual, last} from 'lodash';
+import {castArray, compact, isEmpty, isEqual, isString, last, max, min} from 'lodash';
 import type {Column} from './columns/Column';
 import type {GridModel} from './GridModel';
 
@@ -18,44 +18,48 @@ import type {GridModel} from './GridModel';
  */
 export interface GridCellRange {
     /**
-     * Records of the rows the range covers, in display order. Includes docked summary records.
-     * Group rows in a grid with `groupBy` have no record and are left out, so a range over group
-     * rows only has no records.
+     * Records of the displayed rows the range covers, in display order. Includes docked summary
+     * records. Children of collapsed rows are not displayed, so are left out. Group rows in a grid
+     * with `groupBy` have no record and are left out too, so a range over group rows only has no
+     * records.
      */
     records: StoreRecord[];
 
-    /** Columns the range covers, in display order. */
-    columns: Column[];
-
     /**
-     * Record of the cell where the range started. Null if the range started on a group row, which
-     * has no record - the grid then has no selected record. Read the range's cells from `records`
-     * and `columns`, which are set either way.
+     * Displayed columns the range covers, in display order. Columns hidden by a collapsed column
+     * group are left out.
      */
-    startRecord: StoreRecord;
-
-    /** Column of the cell where the range started. */
-    startColumn: Column;
+    columns: Column[];
 }
 
-/** A single cell within a {@link GridCellRange}. */
+/** Options for {@link GridCellSelectionModel.selectRangeAsync}. */
+export interface GridSelectRangeOptions {
+    /**
+     * True (default) to scroll to the range, first expanding any row or column group that hides
+     * its records or columns. Records and columns that are not displayed are left out.
+     */
+    ensureVisible?: boolean;
+}
+
+/** A single cell of a {@link Grid}. */
 export interface GridCell {
     record: StoreRecord;
     column: Column;
 }
 
 /**
- * Cell range selection state for a {@link GridModel}, created when `GridConfig.cellSelectionModel` is
- * set. Available as `GridModel.cellSelectionModel`.
+ * Cell range selection state for a {@link GridModel}, created when
+ * `GridConfig.cellSelectionModel` is set. Available as `GridModel.cellSelectionModel`.
  *
  * Users select ranges of cells by clicking, dragging, Shift+clicking and Shift+arrowing, and add
  * further ranges with Ctrl/Cmd+click. Ctrl/Cmd+C copies the selected cells. The grid's selected
- * record follows the start cell of the newest range, so a panel bound to the selection shows one
- * record while the user extends a range. Ranges never become selected records.
+ * record follows the `activeCell`, so a panel bound to the selection shows one record while the
+ * user extends a range. Ranges never become selected records.
  *
  * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
- * change, when the rows a range covers change, and when the selected record is changed by anything
- * other than the ranges themselves. Ranges are kept through in-place value updates, including a
+ * change, when the rows a range covers change, when columns are shown, hidden, pinned or moved or
+ * a column group expands or collapses, and when the selected record is changed by anything other
+ * than the ranges themselves. Ranges are kept through in-place value updates, including a
  * `loadData()` that only changes values, with `ranges` updated to the latest records. Clearing the
  * ranges leaves the selected record as it is, so it stays selected through a sort.
  *
@@ -75,6 +79,13 @@ export class GridCellSelectionModel extends HoistModel {
 
     /** Selected ranges, oldest first. The last range is the newest. */
     @observableRef accessor ranges: GridCellRange[] = [];
+
+    /**
+     * The cell where the newest range started, which a drag, Shift+click or Shift+arrow extends
+     * from - Excel's active cell. Null with no ranges, or if the newest range started on a group
+     * row, which has no record.
+     */
+    @observableRef accessor activeCell: GridCell = null;
 
     /** True if no cells are selected. */
     get isEmpty(): boolean {
@@ -132,6 +143,16 @@ export class GridCellSelectionModel extends HoistModel {
                 run: () => this.clear()
             },
             {
+                // A range keeps the columns it started with, so a column shown, hidden, pinned or
+                // moved within it would leave a gap, or a hidden column, in it. Widths don't count.
+                track: () => [
+                    gridModel.columnGroupState,
+                    gridModel.columnState.map(it => [it.colId, it.hidden, it.pinned])
+                ],
+                run: () => this.clear(),
+                equals: compareStructural
+            },
+            {
                 track: () => selModel.selectedIds,
                 run: () => {
                     if (!this.isEmpty && !this.isSelectionInSync()) this.clear();
@@ -158,13 +179,62 @@ export class GridCellSelectionModel extends HoistModel {
         this.setRanges([]);
     }
 
+    /**
+     * Replace the ranges with one range, whose top-left cell becomes the `activeCell`. A range has
+     * no gaps, so it covers every row from the first of `records` to the last, and every column
+     * from the first of `columns` to the last, in display order - including any group rows and
+     * columns between them.
+     * @param range - records, or ids, and columns, or colIds, to cover.
+     */
+    async selectRangeAsync(
+        range: {records: Some<StoreRecordOrId>; columns: Some<string | Column>},
+        opts: GridSelectRangeOptions = {}
+    ) {
+        const {gridModel} = this,
+            {store} = gridModel,
+            {ensureVisible = true} = opts,
+            records = compact(
+                castArray(range.records).map(it =>
+                    it instanceof StoreRecord ? it : store.getById(it)
+                )
+            ),
+            colIds = castArray(range.columns).map(it => (isString(it) ? it : it.colId));
+        if (!this.isEnabled || isEmpty(records) || isEmpty(colIds)) return;
+
+        if (ensureVisible) {
+            // Each call scrolls to its column - end on the first.
+            for (const colId of [...colIds].reverse()) {
+                await gridModel.ensureColumnVisibleAsync(colId);
+            }
+            await gridModel.ensureRecordsVisibleAsync(records);
+        }
+
+        const {agApi} = gridModel,
+            rowIndices = records
+                .map(it => agApi?.getRowNode(it.agId)?.rowIndex)
+                .filter(it => it != null),
+            displayedColIds = agApi?.getAllDisplayedColumns().map(it => it.getColId()) ?? [],
+            colIdxs = colIds.map(it => displayedColIds.indexOf(it)).filter(it => it >= 0);
+        if (isEmpty(rowIndices) || isEmpty(colIdxs)) return;
+
+        agApi.clearCellSelection();
+        agApi.addCellRange({
+            rowStartIndex: min(rowIndices),
+            rowEndIndex: max(rowIndices),
+            columnStart: displayedColIds[min(colIdxs)],
+            columnEnd: displayedColIds[max(colIdxs)]
+        });
+        // ag-Grid reports the change asynchronously - read it now, so this resolves with it done.
+        this.noteAgRangesChanged({started: true, finished: true});
+    }
+
     //------------------------
     // Grid integration
     //------------------------
     /**
-     * Read the ranges from ag-Grid and move the selected record to the start cell of the newest
-     * range. Called by `Grid` on each ag-Grid `cellSelectionChanged` event, passing its `started`
-     * and `finished` flags.
+     * Read the ranges from ag-Grid and move the selected record to the active cell. Called by
+     * `Grid` on each ag-Grid `cellSelectionChanged` event, passing its `started` and `finished`
+     * flags.
      * @internal
      */
     @action
@@ -178,7 +248,7 @@ export class GridCellSelectionModel extends HoistModel {
         if (!started && !finished) return;
 
         const ranges = this.readAgRanges();
-        this.setRanges(ranges);
+        this.setRanges(ranges, this.readAgActiveCell());
         if (isEmpty(ranges)) return;
 
         const {selModel} = this.gridModel;
@@ -213,7 +283,7 @@ export class GridCellSelectionModel extends HoistModel {
         const isUnchanged = ranges.every((it, idx) =>
             shallowEqualArrays(it.records, this.ranges[idx].records)
         );
-        if (!isUnchanged) this.setRanges(ranges);
+        if (!isUnchanged) this.setRanges(ranges, this.readAgActiveCell());
     }
 
     /** @internal */
@@ -230,23 +300,22 @@ export class GridCellSelectionModel extends HoistModel {
     // Implementation
     //------------------------
     @action
-    private setRanges(ranges: GridCellRange[]) {
+    private setRanges(ranges: GridCellRange[], activeCell: GridCell = null) {
         if (isEmpty(ranges) && isEmpty(this.ranges)) return;
         this.rangeKeys = ranges.map(({records, columns}) => ({
             recordIds: new Set(records.map(it => it.id)),
             colIds: new Set(columns.map(it => it.colId))
         }));
         this.ranges = ranges;
+        this.activeCell = activeCell;
         if (isEmpty(ranges)) this.anchorSelectionId = null;
     }
 
-    // The anchor rule: the selected record is the record at the start of the newest range. A start
-    // in a pinned row, or in a group row, selects nothing, as a click there does.
+    // The anchor rule: the selected record is the record of the active cell. An active cell in a
+    // pinned row, or in a group row, selects nothing, as a click there does.
     private getAnchorSelectionId(): StoreRecordId {
-        const {agApi} = this.gridModel,
-            startRow = last(agApi?.getCellRanges())?.startRow;
-        if (!startRow || startRow.rowPinned) return null;
-        return this.nodeAt(startRow, agApi)?.data?.id ?? null;
+        const startRow = last(this.gridModel.agApi?.getCellRanges())?.startRow;
+        return startRow?.rowPinned ? null : (this.activeCell?.record.id ?? null);
     }
 
     private isSelectionInSync(): boolean {
@@ -263,7 +332,7 @@ export class GridCellSelectionModel extends HoistModel {
 
     private toGridCellRange(range: CellRange, agApi: GridApi): GridCellRange {
         const {gridModel} = this,
-            {startRow, endRow, startColumn} = range;
+            {startRow, endRow} = range;
         if (!startRow || !endRow) return null;
 
         const columns = compact(range.columns.map(it => gridModel.getColumn(it.getColId())));
@@ -281,12 +350,18 @@ export class GridCellSelectionModel extends HoistModel {
             if (record) records.push(record);
         }
 
-        return {
-            records,
-            columns,
-            startRecord: this.nodeAt(startRow, agApi)?.data ?? null,
-            startColumn: gridModel.getColumn(startColumn.getColId()) ?? columns[0]
-        };
+        return {records, columns};
+    }
+
+    private readAgActiveCell(): GridCell {
+        const {gridModel} = this,
+            {agApi} = gridModel,
+            range = last(agApi?.getCellRanges());
+        if (!range?.startRow) return null;
+
+        const record: StoreRecord = this.nodeAt(range.startRow, agApi)?.data,
+            column = gridModel.getColumn(range.startColumn.getColId());
+        return record && column ? {record, column} : null;
     }
 
     // Rows in display order: pinned top, then body, then pinned bottom.

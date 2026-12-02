@@ -266,8 +266,10 @@
     --ag-column-border: 1px solid var(--xh-grid-border-color);
   }
 
+  // A transparent border, not `none`, so a focus or range border colors it without narrowing the
+  // cell and shifting its content.
   &--no-cell-borders {
-    --ag-column-border: none;
+    --ag-column-border: 1px solid transparent;
   }
 
   // Cell focus draws from `rangeSelectionBorderColor`, so hiding it is a matter of going transparent
