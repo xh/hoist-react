@@ -156,6 +156,13 @@ describe('Slider', () => {
 
             expect(visibleAxisLabels()).toEqual(['0', '50', '100']);
         });
+
+        it('hides each axis label that the value label covers on a vertical slider', () => {
+            stubLabelLayout();
+            renderSlider(30, {...scale, vertical: true});
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '75', '100']);
+        });
     });
 
     describe('scale', () => {
@@ -263,19 +270,30 @@ class ValueModel extends HoistModel {
 }
 
 /**
- * Lay labels out along a 200px slider at 2px per unit, 16px wide and centered on their value, as a
- * browser would for a 0-100 scale. jsdom has no layout of its own.
+ * Lay labels out along a 200px slider at 2px per unit, 16px square and centered on their value, as
+ * a browser would for a 0-100 scale. A vertical slider runs bottom to top. jsdom has no layout of
+ * its own.
  */
 function stubLabelLayout() {
-    const rect = (left: number, width: number) =>
-            ({left, right: left + width, width, top: 0, bottom: 0, height: 0}) as DOMRect,
+    const rect = (left: number, top: number, size: number) =>
+            ({
+                left,
+                top,
+                right: left + size,
+                bottom: top + size,
+                width: size,
+                height: size
+            }) as DOMRect,
         spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
             this: HTMLElement
         ) {
-            if (this.classList.contains('xh-slider')) return rect(0, 200);
-            if (!this.classList.contains('xh-slider__label')) return rect(0, 0);
-            const shift = parseFloat(this.style.translate) || 0;
-            return rect(parseFloat(this.textContent) * 2 - 8 + shift, 16);
+            if (this.classList.contains('xh-slider')) return rect(0, 0, 200);
+            if (!this.classList.contains('xh-slider__label')) return rect(0, 0, 0);
+            const offset = parseFloat(this.textContent) * 2,
+                shift = parseFloat(this.style.translate) || 0;
+            return this.closest('.xh-slider__body--vertical')
+                ? rect(0, 200 - offset - 8, 16)
+                : rect(offset - 8 + shift, 0, 16);
         });
     onTestFinished(() => spy.mockRestore());
 }
