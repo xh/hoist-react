@@ -11,7 +11,7 @@ import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import type {AgColumn} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {compact, findLastIndex, isEmpty, isEqual, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, last, min, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -300,17 +300,35 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     }
 
     // Key of the grid's active cell, else of the active match, else the start of the selected row,
-    // else null. The active cell moves when the user selects another cell.
+    // else null. The active cell moves when the user selects another cell. A range started on a
+    // group row has no active cell - the group row sits above its first record, so starts its row.
     private getAnchorKey(activeMatch: FindMatch): FindKey {
         const {rowOrdinals, colOrdinals, innerGridModel} = this,
-            {activeCell} = innerGridModel.cellSelectionModel,
-            activeRow = activeCell ? rowOrdinals.get(activeCell.record.id) : null;
-        if (activeRow != null) return [activeRow, colOrdinals.get(activeCell.column.colId) ?? -1];
+            {cellSelectionModel} = innerGridModel,
+            {activeCell} = cellSelectionModel;
+        if (activeCell) {
+            const row = rowOrdinals.get(activeCell.record.id);
+            if (row != null) return [row, colOrdinals.get(activeCell.column.colId) ?? -1];
+        } else if (!cellSelectionModel.isEmpty) {
+            const row = this.getRangeGroupRowOrdinal();
+            if (row != null) return [row, -1];
+        }
         if (activeMatch) return this.keyOf(activeMatch);
 
         const record = innerGridModel.selectedRecord,
             row = record ? rowOrdinals.get(record.id) : null;
         return row != null ? [row, -1] : null;
+    }
+
+    // Display-order position of the first record under the group row the newest range starts on.
+    private getRangeGroupRowOrdinal(): number {
+        const {agApi} = this.innerGridModel,
+            startRow = last(agApi?.getCellRanges())?.startRow;
+        if (!startRow || startRow.rowPinned) return null;
+
+        const node = agApi.getDisplayedRowAtIndex(startRow.rowIndex),
+            ordinals = (node?.allLeafChildren ?? []).map(it => this.rowOrdinals.get(it.data?.id));
+        return min(ordinals.filter(it => it != null)) ?? null;
     }
 
     //------------------------
