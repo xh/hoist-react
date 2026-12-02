@@ -7,9 +7,9 @@ These abstractions define the common behavior for all form inputs across platfor
 value binding, change/commit lifecycle, focus management, and validation display.
 
 It also holds the inputs that both platforms share: the text inputs `TextInput`, `TextArea`,
-`NumberInput` and `SearchInput`, and the controls `Checkbox`, `SwitchInput` and `RadioInput`.
-Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the same base
-classes to provide components like Select and DateInput. Import the shared inputs from
+`NumberInput` and `SearchInput`, `Select`, and the controls `Checkbox`, `SwitchInput` and
+`RadioInput`. Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the
+same base classes to provide components like DateInput and Picker. Import the shared inputs from
 `@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
