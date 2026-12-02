@@ -7,16 +7,7 @@
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {GroupingChooserLocalModel} from '@xh/hoist/cmp/grouping/impl/GroupingChooserLocalModel';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
-import {
-    box,
-    div,
-    filler,
-    frame,
-    hframe,
-    placeholder,
-    vbox,
-    vframe
-} from '@xh/hoist/cmp/layout';
+import {box, div, filler, frame, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize, Side} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
@@ -30,7 +21,7 @@ import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
 import {elemWithin, getTestId} from '@xh/hoist/utils/js';
-import {splitLayoutProps} from '@xh/hoist/utils/react';
+import {composeRefs, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isEmpty, isNil} from 'lodash';
 import './GroupingChooser.scss';
@@ -119,7 +110,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
         popoverWidth = popoverWidth || (persistFavorites && !favesTB ? 500 : 250);
 
         return box({
-            ref,
+            ref: ref ? composeRefs(ref, impl.viewRef) : impl.viewRef,
             className: classNames(className, inputSize.className),
             ...layoutProps,
             children: popover({
@@ -159,13 +150,14 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                     testId
                 }),
                 onInteraction: (nextOpenState, e) => {
-                    if (
-                        isOpen &&
-                        nextOpenState === false &&
-                        e?.target &&
-                        !elemWithin(e.target as HTMLElement, 'xh-grouping-chooser-button')
-                    ) {
-                        impl.commitPendingValueAndClose();
+                    if (isOpen && nextOpenState === false) {
+                        // Clicks on this instance's own button toggle via its onClick.
+                        const target = e?.target as HTMLElement,
+                            onTrigger =
+                                target &&
+                                elemWithin(target, 'xh-grouping-chooser-button') &&
+                                impl.viewRef.current?.contains(target);
+                        if (!onTrigger) impl.commitPendingValueAndClose(); // Incl. route change
                     }
                 }
             })
