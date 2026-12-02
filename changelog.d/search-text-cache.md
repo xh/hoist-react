@@ -1,6 +1,9 @@
 ### 🎁 New Features
 
-* `StoreFilterField` and `GridFindField` ignore commas between digits, so `1234` finds `1,234`.
+* `StoreFilterField` and `GridFindField` now match what each cell shows: the text of a column's
+  `textRenderer`, else the raw value. A number matches as formatted, such as `1,234.50`, and no
+  longer on hidden digits. Commas between digits are optional, so `1234` finds `1,234`. Without a
+  grid, a date matches as `YYYY-MM-DD`.
 
 ### ⚙️ Technical
 
