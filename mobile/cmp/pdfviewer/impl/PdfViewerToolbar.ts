@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {textInput} from '@xh/hoist/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
 import {filler, fragment, span} from '@xh/hoist/cmp/layout';
 import {PdfFindInputModel} from '@xh/hoist/cmp/pdfviewer/impl/PdfFindInputModel';
 import {getZoomOptions} from '@xh/hoist/cmp/pdfviewer/impl/ZoomOptions';
@@ -14,7 +14,6 @@ import type {HoistModel} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/mobile/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/mobile/cmp/toolbar';
 import '@xh/hoist/mobile/register';
 import {isString} from 'lodash';
