@@ -4,6 +4,7 @@ export * from './HoistInputProps';
 export * from './NumberInput';
 export * from './RadioInput';
 export * from './SearchInput';
+export * from './Select';
 export type * from './SegmentedControlOption';
 export * from './SwitchInput';
 export * from './TextArea';

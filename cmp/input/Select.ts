@@ -4,9 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistInputProps} from '@xh/hoist/cmp/input';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {button} from '@xh/hoist/cmp/button';
 import {box, div, fragment, hbox, span} from '@xh/hoist/cmp/layout';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {
@@ -19,7 +17,6 @@ import type {
     StyleProps
 } from '@xh/hoist/core';
 import {createElement, hoistCmp, XH} from '@xh/hoist/core';
-import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
 import {
@@ -28,19 +25,24 @@ import {
     reactCreatableSelect,
     reactSelect
 } from '@xh/hoist/kit/react-select';
-import {action, observable, bindableRef} from '@xh/hoist/mobx';
+import {action, bindable, bindableRef, observable} from '@xh/hoist/mobx';
 import {debouncePromise, wait, waitFor} from '@xh/hoist/promise';
 import {elemWithin, getTestId, mergeDeep, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {createObservableRef, getLayoutProps, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {castArray, escapeRegExp, isEmpty, isEqual, isNil, isPlainObject, noop} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
+import {createPortal} from 'react-dom';
 import {components} from 'react-select';
+import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
+import type {HoistInputProps} from './HoistInputProps';
 import {calcWindowedMenuWidth} from './impl/CalcWindowedMenuWidth';
+import {useInputSize} from './impl/InputSize';
 import {countOptions, WindowedMenuList, WINDOWED_OPTION_THRESHOLD} from './impl/WindowedMenuList';
 import './Select.scss';
 
 export const MENU_PORTAL_ID = 'xh-select-input-portal';
+const FULLSCREEN_PORTAL_ID = 'xh-select-input-fullscreen-portal';
 
 export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     /** True to focus the control on render. */
@@ -68,17 +70,27 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
     enableCreate?: boolean;
 
     /**
-     * True (default) to enable type-to-search keyboard input. False to disable keyboard input,
-     * showing the dropdown menu on click.
+     * True to enable type-to-search keyboard input. False to disable keyboard input, showing the
+     * dropdown menu on click. Defaults to true on desktop and false on mobile, where keyboard input
+     * opens the on-screen keyboard. On mobile, consider `enableFullscreen` with it.
      */
     enableFilter?: boolean;
+
+    /**
+     * True to render the select in a full-screen view when focused, with a header that shows
+     * `fullscreenTitle` and a button to close it. Intended for mobile with `enableFilter` or
+     * `enableCreate`, as it keeps the control in the top half of the viewport, above the on-screen
+     * keyboard.
+     */
+    enableFullscreen?: boolean;
 
     /** True to allow entry/selection of multiple values - "tag picker" style. */
     enableMulti?: boolean;
 
     /**
      * True to enable tooltips on selected values. Enable when the space available to the
-     * component might not support showing the value's full text.
+     * component might not support showing the value's full text. Ignored on mobile, which shows
+     * no tooltips.
      */
     enableTooltips?: boolean;
 
@@ -111,9 +123,18 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
      */
     filterFn?: (opt: SelectOption, inputVal: string) => boolean;
 
+    /** Text to display in the header of the full-screen view. See `enableFullscreen`. */
+    fullscreenTitle?: string;
+
+    /**
+     * z-index of the full-screen view, for a select with `enableFullscreen` inside a component
+     * with a higher z-index.
+     */
+    fullscreenZIndex?: number;
+
     /**
      * True to hide the dropdown indicator, i.e. the down-facing arrow at the right of the Select.
-     * Defaults to true on tablets, false on desktop.
+     * Defaults to true in a desktop app on a tablet, else false.
      */
     hideDropdownIndicator?: boolean;
 
@@ -208,7 +229,7 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
 
     /**
      * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
-     * else `standard`.
+     * else `standard`. Desktop only: mobile inputs have one size.
      */
     size?: ComponentSize;
 
@@ -240,6 +261,7 @@ export interface SelectProps extends HoistProps, HoistInputProps, LayoutProps, S
  *      + Custom dropdown option renderers
  *      + User-created ad-hoc entries
  *      + Windowed rendering of large option lists, for improved performance.
+ *      + A full-screen view, for entry above the mobile keyboard.
  *
  * Built on {@link https://react-select.com|react-select}.
  */
@@ -264,6 +286,9 @@ class SelectInputModel extends HoistInputModel {
 
     @observable accessor windowedMenuWidth: number = null;
 
+    // True while the full-screen view is showing. See `enableFullscreen`.
+    @bindable accessor fullscreen = false;
+
     // Prop-backed convenience getters
     get asyncMode(): boolean {
         return !!this.componentProps.queryFn;
@@ -286,7 +311,15 @@ class SelectInputModel extends HoistInputModel {
     }
 
     get filterMode(): boolean {
-        return this.componentProps.enableFilter ?? true;
+        return this.componentProps.enableFilter ?? !XH.isMobileApp;
+    }
+
+    get fullscreenMode(): boolean {
+        return !!this.componentProps.enableFullscreen;
+    }
+
+    get tooltipsMode(): boolean {
+        return !!this.componentProps.enableTooltips && !XH.isMobileApp;
     }
 
     get selectOnFocus(): boolean {
@@ -297,7 +330,7 @@ class SelectInputModel extends HoistInputModel {
     }
 
     get hideDropdownIndicator(): boolean {
-        return this.componentProps.hideDropdownIndicator ?? XH.isTablet;
+        return this.componentProps.hideDropdownIndicator ?? (XH.isTablet && !XH.isMobileApp);
     }
 
     get hideSelectedOptions(): boolean {
@@ -347,6 +380,17 @@ class SelectInputModel extends HoistInputModel {
                 fireImmediately: true
             });
         }
+
+        if (this.fullscreenMode) {
+            // Focus the control once it renders in the full-screen view.
+            this.addReaction({
+                track: () => this.fullscreen,
+                run: fullscreen => {
+                    if (fullscreen) this.focus();
+                },
+                delay: 1
+            });
+        }
     }
 
     reactSelectRef = createObservableRef<any>();
@@ -390,6 +434,8 @@ class SelectInputModel extends HoistInputModel {
             this.inputValueChangedSinceSelect = false;
         }
         this.noteValueChange(opt);
+        // A multi-select stays full-screen for more picks, until its header button closes it.
+        if (!this.multiMode) this.fullscreen = false;
     };
 
     // Scroll selected option into view on open - react-select's own does not fire for portalled
@@ -426,6 +472,7 @@ class SelectInputModel extends HoistInputModel {
 
     @action
     override noteFocused() {
+        if (this.fullscreenMode) this.fullscreen = true;
         if (this.manageInputValue) {
             const {renderValue} = this;
             this.inputValue = renderValue ? renderValue.label : null;
@@ -614,8 +661,14 @@ class SelectInputModel extends HoistInputModel {
     // Async
     //------------------------
     doQueryAsync = async query => {
-        const rawOpts = await this.componentProps.queryFn(query);
-        return this.normalizeOptions(rawOpts);
+        try {
+            const rawOpts = await this.componentProps.queryFn(query);
+            return this.normalizeOptions(rawOpts);
+        } catch (e) {
+            // react-select swallows a failed query and shows no options, so log it here.
+            this.logError(e);
+            throw e;
+        }
     };
 
     // Option(s) backing the current selection, as produced by toInternal() above.
@@ -754,7 +807,7 @@ class SelectInputModel extends HoistInputModel {
     }
 
     getMultiValueLabelCmp() {
-        return this.componentProps.enableTooltips
+        return this.tooltipsMode
             ? props => {
                   props = this.withTooltip(props, 'xh-select__tooltip__target');
                   return createElement(components.MultiValueLabel, props);
@@ -770,7 +823,7 @@ class SelectInputModel extends HoistInputModel {
     }
 
     getSingleValueCmp() {
-        return this.componentProps.enableTooltips
+        return this.tooltipsMode
             ? props => {
                   props = this.withTooltip(props, 'xh-select__tooltip__target');
                   return createElement(components.SingleValue, props);
@@ -803,6 +856,18 @@ class SelectInputModel extends HoistInputModel {
         return portal;
     }
 
+    getOrCreateFullscreenPortalDiv() {
+        const id = FULLSCREEN_PORTAL_ID;
+        let portal = document.getElementById(id);
+        if (!portal) {
+            portal = document.createElement('div');
+            portal.id = id;
+            document.body.appendChild(portal);
+        }
+        portal.style.zIndex = withDefault(this.componentProps.fullscreenZIndex, null);
+        return portal;
+    }
+
     private withTooltip(props: PlainObject, className: string): PlainObject {
         return {
             ...props,
@@ -832,8 +897,10 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
             // Explicit false ensures consistent default for single and multi-value instances.
             isClearable: withDefault(props.enableClear, false),
             menuPlacement: withDefault(props.menuPlacement, 'auto'),
+            // On touch devices, keep the page from scrolling under an open menu.
+            menuShouldBlockScroll: XH.isMobileApp,
             noOptionsMessage: model.noOptionsMessageFn,
-            openMenuOnFocus: props.openMenuOnFocus,
+            openMenuOnFocus: props.openMenuOnFocus || model.fullscreen,
             placeholder: withDefault(props.placeholder, 'Select...'),
             tabIndex: props.tabIndex,
 
@@ -854,8 +921,10 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
             },
 
             // A shared div is created lazily here as needed, appended to the body, and assigned
-            // a high z-index to ensure options menus render over dialogs or other modals.
-            menuPortalTarget: model.getOrCreatePortalDiv(),
+            // a high z-index to ensure options menus render over dialogs or other modals. The
+            // full-screen view renders its menu inline, so the menu stays above the view at any
+            // `fullscreenZIndex`.
+            menuPortalTarget: model.fullscreen ? null : model.getOrCreatePortalDiv(),
 
             inputId: props.id,
             classNamePrefix: 'xh-select',
@@ -903,7 +972,7 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
     const factory = model.getSelectFactory();
     mergeDeep(rsProps, props.rsOptions);
 
-    return box({
+    const root = box({
         children: factory(rsProps),
         className: classNames(className, height ? 'xh-select--has-height' : null),
         onKeyDown: e => {
@@ -924,7 +993,35 @@ const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, re
         },
         testId: props.testId,
         domAttrs: props.domAttrs,
-        style: getLayoutStyle(props),
+        // The full-screen view sizes the control itself, so it drops the layout props.
+        style: model.fullscreen ? null : getLayoutStyle(props),
         ref
     });
+
+    return model.fullscreen
+        ? createPortal(
+              fullscreenView({model, title: props.fullscreenTitle, children: root}),
+              model.getOrCreateFullscreenPortalDiv()
+          )
+        : root;
 });
+
+const fullscreenView = hoistCmp.factory<SelectInputModel>(({model, title, children}) =>
+    div({
+        className: 'xh-select__fullscreen-wrapper',
+        children: [
+            hbox({
+                className: 'xh-select__fullscreen-header',
+                children: [
+                    button({
+                        icon: Icon.chevronLeft(),
+                        minimal: true,
+                        onClick: () => (model.fullscreen = false)
+                    }),
+                    span(title)
+                ]
+            }),
+            children
+        ]
+    })
+);
