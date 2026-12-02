@@ -336,29 +336,18 @@
   --ag-range-selection-background-color: var(--xh-grid-range-bg);
 }
 
-// Give cells a 1px transparent right border for a range to color. A `none` column border would draw
-// a range's right edge 3px wide, at the browser's default width, and shift the cell's content.
-.xh-grid--cell-selection .xh-ag-grid--no-cell-borders {
-  --ag-column-border: 1px solid transparent;
-}
-
-// Range and focus edges take precedence over the borders of column groups, which are set above as
-// shorthands at the same specificity.
+// Range edges, and the outline of a focused cell outside any range, take precedence over the
+// borders of column groups, and over the `--no-cell-focus` rule in AgGrid.scss that resets a
+// focused cell's right border. A focused cell inside a range gets no outline of its own.
 .xh-grid--cell-selection .xh-ag-grid .ag-cell {
   &.ag-cell-range-left,
   &.ag-cell-range-single-cell,
-  &.ag-cell-focus {
+  &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
     border-left-color: var(--ag-range-selection-border-color);
   }
 
   &.ag-cell-range-right,
   &.ag-cell-range-single-cell,
-  &.ag-cell-focus {
-    border-right-color: var(--ag-range-selection-border-color);
-  }
-
-  // Outline a focused cell outside any range on all sides, overriding the `--no-cell-focus` rule
-  // in AgGrid.scss that resets its right border.
   &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
     border-right-color: var(--ag-range-selection-border-color);
   }
