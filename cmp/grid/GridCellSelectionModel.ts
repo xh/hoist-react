@@ -312,10 +312,10 @@ export class GridCellSelectionModel extends HoistModel {
     }
 
     // The anchor rule: the selected record is the record of the active cell. An active cell in a
-    // pinned summary row, or in a group row, selects nothing, as a click there does.
+    // pinned row, or in a group row, selects nothing, as a click there does.
     private getAnchorSelectionId(): StoreRecordId {
-        const record = this.activeCell?.record;
-        return record && !record.isSummary ? record.id : null;
+        const startRow = last(this.gridModel.agApi?.getCellRanges())?.startRow;
+        return startRow?.rowPinned ? null : (this.activeCell?.record.id ?? null);
     }
 
     private isSelectionInSync(): boolean {
