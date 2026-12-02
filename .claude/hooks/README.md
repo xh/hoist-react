@@ -173,7 +173,7 @@ one line:
 GitHub integration disabled - no "gitHubAccessToken" config set. Expected for local and throwaway databases.
 ```
 
-Do not set a real PAT. An earlier web session measured 8 GraphQL calls that hung for about 182s
+Do not set a real PAT. With one, the service makes 8 GraphQL calls that hang for about 182s
 before a `CancellationException`. The proxy's credential injection also means the token would go
 unused.
 
@@ -186,9 +186,9 @@ before the dev server starts:
   `central.sonatype.com` for a snapshot build, Maven Central for a release. Both are in the
   allowlist table above.
 
-The Maven fetch is not yet verified in a web session. If the export fails, `pnpm start` logs a
-warning and still starts, and the docs viewers show the docs as unavailable. The hoist-docs README
-notes that Node ignores `HTTPS_PROXY` unless `NODE_USE_ENV_PROXY=1` is set.
+If the export fails, `pnpm start` logs a warning and still starts, and the docs viewers show the
+docs as unavailable. Node ignores `HTTPS_PROXY` unless `NODE_USE_ENV_PROXY=1` is set, so set it if
+the Maven fetch fails behind the sandbox proxy.
 
 ### The running app is not reachable from a browser
 

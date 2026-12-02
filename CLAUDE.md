@@ -457,9 +457,10 @@ instead:
 xh-server start --agent-login
 ```
 
-Always use exactly `agent@xh.io` / `localDevOnly`, never a generated password. Then the developer
-and other agents can sign in to any throwaway server they find. The user exists only in a local
-in-memory database, so the password protects nothing.
+`--agent-login` takes the user and password from Toolbox's
+[`xh-server.json`](https://github.com/xh/toolbox/blob/develop/xh-server.json). Read them from
+that file, and never set a login of your own. The developer and other agents can then sign in to
+any throwaway server they find.
 
 Startup logs `Local admin user available as per instanceConfig`. Then log in by POSTing the
 credentials to `/api/xh/login` from a page on `localhost:3000` (a form fill can be blocked by
