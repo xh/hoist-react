@@ -8,10 +8,11 @@ sessions on this repo. They no-op in local sessions.
   `pnpm typecheck` work out of the box. Degrades gracefully (with a warning) if the environment
   is missing the configuration below.
 * **`setup-toolbox.sh`** - on-demand (not run at session start). Clones `xh/toolbox` as a sibling
-  of this checkout and writes a `toolbox/.env` for a fully self-contained run - transient H2
-  in-memory database and form-based login, no MySQL or OAuth required. Lists this checkout in
+  of this checkout, installs its client dependencies, and lists this checkout in
   `toolbox/xh-checkouts.local.json`, so Toolbox builds hoist-react from this source. Enables live
-  verification of hoist-react changes via `./gradlew bootRun` + `pnpm start`.
+  verification of hoist-react changes with `xh-server start --agent-login`, a fully
+  self-contained run - transient H2 in-memory database and form-based login, no MySQL or OAuth
+  required.
 
 ## Required environment configuration (claude.ai/code)
 
@@ -170,7 +171,7 @@ config defaults to `none` on the fresh H2 database. `GitHubService` then makes n
 one line:
 
 ```
-GitHub integration disabled - no "gitHubAccessToken" config set. Expected for local and throwaway databases.
+GitHubService [INFO] | GitHub integration disabled - no "gitHubAccessToken" config set. Expected for local and throwaway databases.
 ```
 
 Do not set a real PAT. With one, the service makes 8 GraphQL calls that hang for about 182s
@@ -198,10 +199,11 @@ screenshots. Chromium is pre-installed at `/opt/pw-browsers` with `PLAYWRIGHT_BR
 already pointing at it - do not run `playwright install`. The `playwright` npm package itself is
 not present in either repo and needs a one-off `npm i playwright` in a scratch directory.
 
-Poll the dev server for readiness rather than waiting on a line in its log:
+Wait for both servers with `xh-server wait` rather than polling or watching a log. It returns when
+they are up, and fails fast with a log tail if one exits:
 
 ```bash
-curl -s -m 30 -o /dev/null -w '%{http_code}' http://localhost:3000/app
+pnpm exec xh-server wait
 ```
 
 Expect a first-compile time of roughly 60-90s.
