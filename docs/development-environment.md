@@ -77,7 +77,8 @@ application (via Rsbuild and its dev server).
   https://nodejs.dev/ or use a tool (recommended) such as Homebrew or NVM (node-version-manager) to
   install and update your local node versions.
 - Ensure that node is on your path via `node --version`.
-- `@xh/hoist-dev-utils` 17 and `@xh/hoist-cli` require Node 22.18 or later.
+- Each `@xh/hoist-dev-utils` release sets a minimum Node version - see
+  [Version Compatibility](./version-compatibility.md#reverse-lookup-hoist-dev-utils--hoist-react).
 
 ### Package manager (pnpm, yarn, or npm)
 
