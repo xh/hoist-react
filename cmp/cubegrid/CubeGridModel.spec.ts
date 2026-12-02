@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
+import type {ColumnHeaderNameFn, ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {ColumnGroup} from '@xh/hoist/cmp/grid';
 import {ColumnWidthCalculator} from '@xh/hoist/cmp/grid/impl/ColumnWidthCalculator';
 import {getAgGridMenuItems} from '@xh/hoist/cmp/grid/impl/MenuSupport';
@@ -72,6 +72,87 @@ describe('CubeGridModel', () => {
                 isTreeColumn: true,
                 pinned: 'left'
             });
+        });
+
+        it('names the label column Label in the column chooser, whatever the row dimensions', () => {
+            const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
+                chooserName = () => model.gridModel.getColumn('cubeLabel').chooserName;
+            expect(chooserName()).toBe('Label');
+
+            model.view.updateQuery({dimensions: null, includeLeaves: true});
+            expect(chooserName()).toBe('Label');
+        });
+
+        it('shows the label column header text, the row dimensions, as its tooltip', () => {
+            const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
+                agSpec = () => model.gridModel.getColumn('cubeLabel').getAgSpec(),
+                // The header as ag-Grid displays it - what a `true` headerTooltip shows.
+                displayed = () => (agSpec().headerValueGetter as (params: unknown) => string)(null);
+            expect(agSpec().headerTooltip).toBe(true);
+            expect(displayed()).toBe('Region › Sector');
+
+            model.view.updateQuery({dimensions: ['book']});
+            expect(displayed()).toBe('Book');
+        });
+
+        it('merges labelColumnSpec agOptions with the label column header tooltip', () => {
+            const agSpecWith = (agOptions: PlainObject) =>
+                createModel({query: PLAIN_QUERY, labelColumnSpec: {agOptions}})
+                    .gridModel.getColumn('cubeLabel')
+                    .getAgSpec();
+            expect(agSpecWith({cellClass: 'x'})).toMatchObject({
+                cellClass: 'x',
+                headerTooltip: true
+            });
+            expect(agSpecWith({headerTooltip: 'Positions'}).headerTooltip).toBe('Positions');
+        });
+
+        it('names the label column after a labelColumnSpec displayName', () => {
+            // The header stays on the row dimensions.
+            const {gridModel} = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {displayName: 'Position'}
+                }),
+                column = gridModel.getColumn('cubeLabel');
+            expect(column.chooserName).toBe('Position');
+            const headerName = column.headerName as ColumnHeaderNameFn;
+            expect(headerName({column, gridModel, agParams: null})).toBe('Region');
+        });
+
+        it('merges labelColumnSpec over the default label column, and follows a change to it', () => {
+            const model = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {
+                        renderer: (v, {record}) => `${record.data.cubeDimension}: ${v}`,
+                        width: 200
+                    }
+                }),
+                {gridModel} = model,
+                record = gridModel.store.records.find(it => it.data.cubeLabel === 'US'),
+                render = () => {
+                    const column = gridModel.getColumn('cubeLabel');
+                    return column.renderer('US', {record, column, gridModel});
+                };
+            expect(gridModel.getColumn('cubeLabel')).toMatchObject({
+                width: 200,
+                isTreeColumn: true,
+                pinned: 'left'
+            });
+            expect(render()).toBe('region: US');
+
+            // The type leaves out `field` and `isTreeColumn` - a spec that gets past it still loses.
+            const spec: Partial<ColumnSpec> = {
+                field: 'other',
+                isTreeColumn: false,
+                headerName: 'Group'
+            };
+            model.labelColumnSpec = spec;
+
+            expect(gridModel.getColumn('cubeLabel')).toMatchObject({
+                isTreeColumn: true,
+                headerName: 'Group'
+            });
+            expect(render()).toBe('US');
         });
 
         it('lets a fixed tree column replace the default label column', () => {
