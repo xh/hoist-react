@@ -89,6 +89,12 @@
     min-width: var(--xh-tab-switcher-vertical-min-width);
     padding: var(--xh-tab-switcher-vertical-padding);
 
+    // Scroll the tabs vertically when they don't fit, whether or not overflow is enabled.
+    .xh-tab-switcher__scroll {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
     // Make overflow button full width
     .xh-popover__target-wrapper {
       display: block;
