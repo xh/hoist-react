@@ -248,6 +248,10 @@ the contracts of the component layer itself, such as how `hoistCmp` factories pa
 resolve models. Use [React Testing Library](https://testing-library.com/react). The setup unmounts
 rendered components after each test.
 
+To press an element as a mouse does - pointerdown, mousedown, then click - call `press()` from
+`@xh/hoist/test-support/dom`. Popovers close on the press, before any click, so `fireEvent.click()`
+alone never reaches that path.
+
 To test what reaches ag-Grid - a `Grid`'s column defs, cell classes, row heights - and what
 ag-Grid renders from it, call `installAgGridForTests()` from `@xh/hoist/test-support/agGrid` in
 `beforeAll`, after `initTestAppAsync()`. It registers ag-Grid's community modules and installs
