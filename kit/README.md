@@ -29,6 +29,7 @@ kit/
 ├── pdfjs/                # Lazy loader for pdf.js (optional peer dependency)
 ├── react-day-picker/     # Calendar for desktop and mobile DateInput, with shared theme
 ├── react-dropzone/       # File drop zone re-export
+├── react-grid-layout/    # Grid layout re-exports with element factories and its stylesheet
 ├── react-markdown/       # Markdown renderer re-export
 ├── react-select/         # Select variants (async, creatable, windowed)
 └── swiper/               # Touch slider re-export for mobile
@@ -121,6 +122,7 @@ with several patches applied directly to GoldenLayout's internal classes:
 | dnd-kit (`@dnd-kit/react`, `@dnd-kit/dom`) | `dnd-kit/` | SortableList, DynamicTabSwitcher, GroupingChooser, mobile ColChooser | `dragDropProvider` and `useSortable`. Prefer `SortableList` - see [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | react-day-picker | `react-day-picker/` | Desktop and mobile DateInput | `DayPicker` calendar (v10) and the stylesheet that themes it for both platforms |
 | react-dropzone | `react-dropzone/` | FileChooser | File drop zone via `Dropzone` component |
+| react-grid-layout | `react-grid-layout/` | DashCanvas | Draggable, resizable grid via `ReactGridLayout`, with `GridBackground` and the compactors |
 | react-markdown | `react-markdown/` | Markdown display | `ReactMarkdown` component for rendering markdown content |
 | Swiper | `swiper/` | Mobile TabContainer | Touch slider with creative effect for swipeable tabs |
 
