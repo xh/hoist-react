@@ -64,6 +64,10 @@ export interface CubeGridConfig {
      * `width`. A renderer receives `cubeLabel`, the label as text - read
      * `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the dimension it
      * groups by. Ignored when `columns` include a tree column.
+     *
+     * The column is named "Label" in the column chooser, filters and errors. A string `headerName`
+     * names it there and in the header. A `displayName` names it there and keeps the header's
+     * dimension names.
      */
     labelColumnSpec?: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
@@ -223,7 +227,6 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
                 this.view.result.paths,
                 this.columns,
                 this.labelColumnSpec,
-                this.labelChooserName,
                 ...this.pivotModel.regionDeps
             ],
             run: () => this.rebuildColumns()
@@ -251,12 +254,6 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     // use, so it follows the query.
     private get rowLevelLabels(): string[] {
         return map(this.query.dimensions, 'displayName');
-    }
-
-    // A plain string for the chooser and other labels, unlike the header - tracked by
-    // `columnsReaction` so a regroup rebuilds it.
-    private get labelChooserName(): string {
-        return this.rowLevelLabels.join(' › ') || 'Group';
     }
 
     // In a header menu, `expandCollapse` expands the pivot columns, and shows only over them. It
@@ -378,7 +375,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
             headerName: () => this.rowLevelLabels.join(' › '),
             displayName: isString(this.labelColumnSpec?.headerName)
                 ? this.labelColumnSpec.headerName
-                : this.labelChooserName,
+                : 'Label',
             // Sort on the raw value behind the stringified label. A field, not a function, so
             // `GridTransactionManager` can prove a tick leaves row order alone.
             sortValue: 'cubeLabelValue',

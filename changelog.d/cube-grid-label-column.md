@@ -5,5 +5,5 @@
 
 ### 🐞 Bug Fixes
 
-* Fixed the column chooser listing `CubeGridModel`'s default label column as "Cube Label". It now
-  takes the names of the row dimensions, as the header does, or "Group" when there are none.
+* Fixed the column chooser listing `CubeGridModel`'s default label column as "Cube Label". It is
+  now "Label", or the name an app gives it through `labelColumnSpec`.

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
+import type {ColumnHeaderNameFn, ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {ColumnGroup} from '@xh/hoist/cmp/grid';
 import {ColumnWidthCalculator} from '@xh/hoist/cmp/grid/impl/ColumnWidthCalculator';
 import {getAgGridMenuItems} from '@xh/hoist/cmp/grid/impl/MenuSupport';
@@ -74,21 +74,31 @@ describe('CubeGridModel', () => {
             });
         });
 
-        it('names the label column in the column chooser as its header does, through a regroup', () => {
+        it('names the label column Label in the column chooser, whatever the row dimensions', () => {
             const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
                 chooserName = () => model.gridModel.getColumn('cubeLabel').chooserName;
-            expect(chooserName()).toBe('Region › Sector');
-
-            model.view.updateQuery({dimensions: ['book']});
-            expect(chooserName()).toBe('Book');
+            expect(chooserName()).toBe('Label');
 
             model.view.updateQuery({dimensions: null, includeLeaves: true});
-            expect(chooserName()).toBe('Group');
+            expect(chooserName()).toBe('Label');
         });
 
-        it('names the label column in the column chooser after a labelColumnSpec headerName', () => {
-            const model = createModel({query: PLAIN_QUERY, labelColumnSpec: {headerName: 'Book'}});
-            expect(model.gridModel.getColumn('cubeLabel').chooserName).toBe('Book');
+        it('names the label column after a labelColumnSpec headerName or displayName', () => {
+            const byHeader = createModel({
+                query: PLAIN_QUERY,
+                labelColumnSpec: {headerName: 'Book'}
+            });
+            expect(byHeader.gridModel.getColumn('cubeLabel').chooserName).toBe('Book');
+
+            // A displayName leaves the header on the row dimensions.
+            const {gridModel} = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {displayName: 'Position'}
+                }),
+                column = gridModel.getColumn('cubeLabel');
+            expect(column.chooserName).toBe('Position');
+            const headerName = column.headerName as ColumnHeaderNameFn;
+            expect(headerName({column, gridModel, agParams: null})).toBe('Region');
         });
 
         it('merges labelColumnSpec over the default label column, and follows a change to it', () => {
