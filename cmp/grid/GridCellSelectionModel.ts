@@ -7,7 +7,7 @@
 import type {CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-grid';
 import {HoistModel, type Some} from '@xh/hoist/core';
 import {StoreRecord, type StoreRecordId, type StoreRecordOrId} from '@xh/hoist/data';
-import {action, observable, observableRef} from '@xh/hoist/mobx';
+import {action, compareStructural, observable, observableRef} from '@xh/hoist/mobx';
 import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {castArray, compact, isEmpty, isEqual, isString, last, max, min} from 'lodash';
 import type {Column} from './columns/Column';
@@ -18,13 +18,17 @@ import type {GridModel} from './GridModel';
  */
 export interface GridCellRange {
     /**
-     * Records of the rows the range covers, in display order. Includes docked summary records.
-     * Group rows in a grid with `groupBy` have no record and are left out, so a range over group
-     * rows only has no records.
+     * Records of the displayed rows the range covers, in display order. Includes docked summary
+     * records. Children of collapsed rows are not displayed, so are left out. Group rows in a grid
+     * with `groupBy` have no record and are left out too, so a range over group rows only has no
+     * records.
      */
     records: StoreRecord[];
 
-    /** Columns the range covers, in display order. */
+    /**
+     * Displayed columns the range covers, in display order. Columns hidden by a collapsed column
+     * group are left out.
+     */
     columns: Column[];
 }
 
@@ -44,8 +48,8 @@ export interface GridCell {
 }
 
 /**
- * Cell range selection state for a {@link GridModel}, created when `GridConfig.cellSelectionModel` is
- * set. Available as `GridModel.cellSelectionModel`.
+ * Cell range selection state for a {@link GridModel}, created when
+ * `GridConfig.cellSelectionModel` is set. Available as `GridModel.cellSelectionModel`.
  *
  * Users select ranges of cells by clicking, dragging, Shift+clicking and Shift+arrowing, and add
  * further ranges with Ctrl/Cmd+click. Ctrl/Cmd+C copies the selected cells. The grid's selected
@@ -53,8 +57,9 @@ export interface GridCell {
  * user extends a range. Ranges never become selected records.
  *
  * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
- * change, when the rows a range covers change, and when the selected record is changed by anything
- * other than the ranges themselves. Ranges are kept through in-place value updates, including a
+ * change, when the rows a range covers change, when columns are shown, hidden or moved or a column
+ * group expands or collapses, and when the selected record is changed by anything other than the
+ * ranges themselves. Ranges are kept through in-place value updates, including a
  * `loadData()` that only changes values, with `ranges` updated to the latest records. Clearing the
  * ranges leaves the selected record as it is, so it stays selected through a sort.
  *
@@ -138,6 +143,16 @@ export class GridCellSelectionModel extends HoistModel {
                 run: () => this.clear()
             },
             {
+                // A range keeps the columns it started with, so a column shown, hidden or moved
+                // within it would leave a gap, or a hidden column, in it. Widths don't count.
+                track: () => [
+                    gridModel.columnGroupState,
+                    gridModel.columnState.map(it => [it.colId, it.hidden])
+                ],
+                run: () => this.clear(),
+                equals: compareStructural
+            },
+            {
                 track: () => selModel.selectedIds,
                 run: () => {
                     if (!this.isEmpty && !this.isSelectionInSync()) this.clear();
@@ -209,7 +224,7 @@ export class GridCellSelectionModel extends HoistModel {
             columnStart: displayedColIds[min(colIdxs)],
             columnEnd: displayedColIds[max(colIdxs)]
         });
-        // ag-Grid reports the change asynchronously - read it now, so this resolves with it applied.
+        // ag-Grid reports the change asynchronously - read it now, so this resolves with it done.
         this.noteAgRangesChanged({started: true, finished: true});
     }
 
@@ -217,8 +232,9 @@ export class GridCellSelectionModel extends HoistModel {
     // Grid integration
     //------------------------
     /**
-     * Read the ranges from ag-Grid and move the selected record to the active cell. Called by `Grid` on each ag-Grid `cellSelectionChanged` event, passing its `started`
-     * and `finished` flags.
+     * Read the ranges from ag-Grid and move the selected record to the active cell. Called by
+     * `Grid` on each ag-Grid `cellSelectionChanged` event, passing its `started` and `finished`
+     * flags.
      * @internal
      */
     @action

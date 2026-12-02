@@ -238,11 +238,15 @@ cellSelectionModel.clear();
 The selected record follows the active cell, so a detail panel bound to the selection stays on one
 record while the user drags. `selModel` mode `multiple` is not supported.
 
-Hoist clears the ranges when the rows they cover could change: on a sort, filter, `groupBy` change,
-tree expand or collapse, or rows added, removed or moved within a range. It also clears them when
-app code changes the selected record. In-place value updates keep the ranges. In editable grids,
-Delete clears the editable cells in the ranges, as Store modifications that `store.revert()` can
-undo.
+A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
+by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
+
+Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
+or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
+are shown, hidden or moved or a column group expands or collapses. It also clears them when app code
+changes the selected record. In-place value updates and column resizes keep the ranges. In editable
+grids, Delete clears the editable cells in the ranges, as Store modifications that `store.revert()`
+can undo.
 
 ### Filtering
 
