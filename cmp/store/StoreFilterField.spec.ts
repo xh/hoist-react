@@ -6,8 +6,8 @@
  */
 import {type ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, waitFor} from '@testing-library/react';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
+import {act, fireEvent, render, waitFor} from '@testing-library/react';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 import {storeFilterField} from './StoreFilterField';
 
 /**
@@ -24,11 +24,27 @@ describe('StoreFilterField', () => {
         await filterTo('1,234', []);
     });
 
-    it('filters on the text a text renderer shows, not the raw value', async () => {
+    it('filters on the text a text renderer shows, with or without its commas', async () => {
         const filterTo = await renderAsync({field: 'qty', textRenderer: fmtQty});
 
         await filterTo('1,234', [2]);
-        await filterTo('1234', []);
+        await filterTo('1234', [2]);
+        await filterTo('1,2', [2]);
+    });
+
+    it('formats each cell once while focused, and again after losing focus', async () => {
+        const textRenderer = vi.fn(fmtQty),
+            filterTo = await renderAsync({field: 'qty', textRenderer}),
+            input = document.querySelector('.xh-store-filter-field input') as HTMLInputElement;
+
+        act(() => input.focus());
+        await filterTo('1', [1, 2]);
+        await filterTo('12', [2]);
+        expect(textRenderer).toHaveBeenCalledTimes(2);
+
+        act(() => input.blur());
+        await filterTo('1', [1, 2]);
+        expect(textRenderer).toHaveBeenCalledTimes(4);
     });
 });
 

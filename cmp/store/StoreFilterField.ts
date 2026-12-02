@@ -10,6 +10,7 @@ import {hoistCmp, useLocalModel, XH} from '@xh/hoist/core';
 import type {FilterMatchMode, FilterTestFn, Store} from '@xh/hoist/data';
 import {storeFilterFieldImpl as desktopStoreFilterFieldImpl} from '@xh/hoist/dynamics/desktop';
 import {storeFilterFieldImpl as mobileStoreFilterFieldImpl} from '@xh/hoist/dynamics/mobile';
+import {useComposedRefs} from '@xh/hoist/utils/react';
 import {StoreFilterFieldImplModel} from './impl/StoreFilterFieldImplModel';
 
 export interface StoreFilterFieldProps extends DefaultHoistProps {
@@ -105,10 +106,16 @@ export const [StoreFilterField, storeFilterField] = hoistCmp.withFactory<StoreFi
     displayName: 'StoreFilterField',
     className: 'xh-store-filter-field',
 
-    render(props) {
-        const model = useLocalModel(StoreFilterFieldImplModel);
+    render(props, ref) {
+        const model = useLocalModel(StoreFilterFieldImplModel),
+            implProps = {
+                ...props,
+                model,
+                bind: 'filterText',
+                ref: useComposedRefs(model.inputRef, ref)
+            };
         return XH.isMobileApp
-            ? mobileStoreFilterFieldImpl({...props, model, bind: 'filterText'})
-            : desktopStoreFilterFieldImpl({...props, model, bind: 'filterText'});
+            ? mobileStoreFilterFieldImpl(implProps)
+            : desktopStoreFilterFieldImpl(implProps);
     }
 });

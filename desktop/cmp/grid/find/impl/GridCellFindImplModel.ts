@@ -188,7 +188,9 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
             ),
             searchedIds = new Set(columns.map(it => it.colId)),
             {store} = gridModel,
-            getters = columns.map(it => getSearchTextGetters(it.field, store, [it])),
+            getters = columns.map(it =>
+                getSearchTextGetters(it.field, store, [it], this.textCache)
+            ),
             records = gridModel.getSortedRecords(),
             prevActive = this.activeMatch,
             matches: FindMatch[] = [];

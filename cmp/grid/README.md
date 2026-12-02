@@ -315,8 +315,10 @@ In `cells` mode:
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against what each cell shows,
 as Google Sheets does. A column with a `textRenderer` matches its text, so a number matches as
-formatted: `1,234.50` or `(5,625)`, not `1234.5`. Other columns show the raw value, and match on it.
-A React `renderer` is never rendered to match, which keeps a search over a large grid fast.
+formatted: `1,234.50` or `(5,625)`, not `1234.5`. Commas between digits are optional, so `1234` also
+finds `1,234`. Other columns show the raw value, and match on it. A React `renderer` is never
+rendered to match. Each field keeps the text it reads until it loses focus, so searches after the
+first in a large grid are fast, as is a filter rerun when unchanged records reload.
 
 Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched, and a
 date matches as `YYYY-MM-DD`.

@@ -124,7 +124,7 @@ describe('GridFindField', () => {
             expect(find.countLabel()).toBe('0/0');
         });
 
-        it('matches the text a text renderer shows, not the raw value', async () => {
+        it('matches the text a text renderer shows, with or without its commas', async () => {
             const {find} = await renderAsync({
                 columns: [{field: 'name'}, {field: 'qty', textRenderer: QTY_TEXT}]
             });
@@ -132,7 +132,7 @@ describe('GridFindField', () => {
             await find.typeAsync('1,234');
             expect(find.countLabel()).toBe('1/1');
             await find.typeAsync('1234');
-            expect(find.countLabel()).toBe('0/0');
+            expect(find.countLabel()).toBe('1/1');
         });
 
         it('searches only the store fields of visible columns, as rows mode does', async () => {

@@ -9,8 +9,8 @@ import {span} from '@xh/hoist/cmp/layout';
 import {getFilterRegex} from '@xh/hoist/data';
 import {dateRenderer, dateTextRenderer, numberRenderer, numberTextRenderer} from '@xh/hoist/format';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
-import {getCellText, getSearchTextGetters, isHeaderMatch} from './FindUtils';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {getCellText, getSearchTextGetters, isHeaderMatch, SearchTextCache} from './FindUtils';
 
 /**
  * Text matching shared by `StoreFilterField` and `GridFindField` - the text each field of a record
@@ -118,14 +118,21 @@ describe('getSearchTextGetters', () => {
         data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null};
 
     it('reads the text a text renderer shows, not the raw value', () => {
-        expect(searchTexts('qty', [qtyTextCol], data)).toEqual(['1,234.50']);
-        expect(searchTexts('tradeDate', [dateTextCol], data)).toEqual(['15 Jan 2026']);
+        expect(searchTexts('qty', [qtyTextCol], data)).toEqual(['1,234.50', '1234.50']);
+        expect(searchTexts('tradeDate', [dateTextCol], data)[0]).toBe('15 Jan 2026');
+    });
+
+    it('also reads text without commas between digits, so 1234 finds 1,234', () => {
+        expect(searchTexts('qty', [qtyTextCol], data)[1]).toBe('1234.50');
+        const label = {field: 'note', textRenderer: () => 'Smith,John 1,000'};
+        expect(searchTexts('note', [label], data)[1]).toBe('Smith,John 1000');
     });
 
     it('reads the raw value for a column without a text renderer, once for all of them', () => {
         expect(searchTexts('qty', [qtyCol, {...qtyCol, colId: 'qty2'}], data)).toEqual(['1234.5']);
         expect(searchTexts('qty', [qtyTextCol, {...qtyCol, colId: 'qty2'}], data)).toEqual([
             '1,234.50',
+            '1234.50',
             '1234.5'
         ]);
     });
@@ -142,6 +149,31 @@ describe('getSearchTextGetters', () => {
 
     it('reads a missing value as empty', () => {
         expect(searchTexts('note', [{field: 'note'}], data)).toEqual(['']);
+    });
+});
+
+describe('SearchTextCache', () => {
+    it('renders each cell once until cleared, and a changed record again', () => {
+        const textRenderer = vi.fn((v: number) => `${v} units`),
+            gridModel = createGridModel(
+                [{field: 'qty', textRenderer}],
+                [{name: 'qty', type: 'number'}]
+            );
+        gridModel.loadData([{id: 1, qty: 5}]);
+        const column = gridModel.getColumn('qty'),
+            cache = new SearchTextCache(),
+            read = () => cache.getCellTexts(column, gridModel.store.getById(1))[0];
+
+        expect([read(), read()]).toEqual(['5 units', '5 units']);
+        expect(textRenderer).toHaveBeenCalledTimes(1);
+
+        cache.clear();
+        read();
+        expect(textRenderer).toHaveBeenCalledTimes(2);
+
+        gridModel.store.modifyRecords({id: 1, qty: 6});
+        expect(read()).toBe('6 units');
+        expect(textRenderer).toHaveBeenCalledTimes(3);
     });
 });
 
@@ -165,7 +197,8 @@ function searchTexts(
         getters = getSearchTextGetters(
             field,
             gridModel.store,
-            withGrid ? gridModel.getLeafColumns().filter(it => it.field === field) : null
+            withGrid ? gridModel.getLeafColumns().filter(it => it.field === field) : null,
+            new SearchTextCache()
         );
     return getters.map(fn => fn(record));
 }

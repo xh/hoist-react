@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {Column, GridLikeModel, GridModel} from '@xh/hoist/cmp/grid';
+import {SearchTextCache} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
@@ -31,6 +32,9 @@ export abstract class BaseGridFindImplModel
     @bindable accessor query: string = null;
 
     inputRef = createObservableRef<TextInputModel>();
+
+    /** Text renderer output read by searches, cleared when the input loses focus. */
+    readonly textCache = new SearchTextCache();
 
     abstract get hasResults(): boolean;
     abstract get countLabel(): string;
@@ -69,6 +73,12 @@ export abstract class BaseGridFindImplModel
     }
 
     override onLinked() {
+        this.addReaction({
+            track: () => this.hasFocus,
+            run: hasFocus => {
+                if (!hasFocus) this.textCache.clear();
+            }
+        });
         this.addReaction({
             track: () => !!this.componentProps.enableHotkey,
             run: enable =>
