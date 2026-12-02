@@ -4,16 +4,9 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {numberInput, textArea, textInput} from '@xh/hoist/cmp/input';
+import {numberInput, select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
-import {
-    codeInput,
-    dateInput,
-    iconPicker,
-    picker,
-    select,
-    slider
-} from '@xh/hoist/desktop/cmp/input';
+import {codeInput, dateInput, iconPicker, picker, slider} from '@xh/hoist/desktop/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {render} from '@testing-library/react';

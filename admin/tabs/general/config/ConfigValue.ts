@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {numberInput, textInput} from '@xh/hoist/cmp/input';
+import {numberInput, select, textInput} from '@xh/hoist/cmp/input';
 import type {FormModel} from '@xh/hoist/cmp/form';
 import {placeholder, span} from '@xh/hoist/cmp/layout';
 import type {TabConfig} from '@xh/hoist/cmp/tab';
@@ -14,7 +14,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {CodeInputLineStyles} from '@xh/hoist/desktop/cmp/input';
-import {jsonInput, select} from '@xh/hoist/desktop/cmp/input';
+import {jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {observableRef} from '@xh/hoist/mobx';
 import classNames from 'classnames';
