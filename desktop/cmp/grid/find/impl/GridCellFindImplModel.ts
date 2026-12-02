@@ -34,7 +34,7 @@ type FindKey = [row: number, col: number];
  * Matches run in one sequence, as in Excel, where headers are the cells of the first row: matching
  * headers first, then matching cells row by row, left to right. Columns hidden by a collapsed
  * column group are searched in their place, and a step to one expands the group. Cells match on
- * their raw value, or for a date, the text shown.
+ * what they show - the text of a column's `textRenderer`, else the raw value.
  * @internal
  */
 export class GridCellFindImplModel extends BaseGridFindImplModel {
@@ -188,7 +188,9 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
             ),
             searchedIds = new Set(columns.map(it => it.colId)),
             {store} = gridModel,
-            getters = columns.map(it => getSearchTextGetters(it.field, store, [it])),
+            getters = columns.map(it =>
+                getSearchTextGetters(it.field, store, [it], this.textCache)
+            ),
             records = gridModel.getSortedRecords(),
             prevActive = this.activeMatch,
             matches: FindMatch[] = [];

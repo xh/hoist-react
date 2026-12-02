@@ -131,7 +131,7 @@ export class GridFindFieldImplModel extends BaseGridFindImplModel {
             {store} = innerGridModel,
             searchCols = this.getSearchColumns(),
             valGetters = flatMap(activeFields, field =>
-                getSearchTextGetters(field, store, filter(searchCols, {field}))
+                getSearchTextGetters(field, store, filter(searchCols, {field}), this.textCache)
             );
 
         this.results = this.getRecords()
