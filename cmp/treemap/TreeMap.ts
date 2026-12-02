@@ -207,7 +207,11 @@ class TreeMapLocalModel extends HoistModel {
         // instead create when it becomes visible
         if (parentDims.width === 0 || parentDims.height === 0) return;
 
-        assign(config.chart, parentDims, {renderTo: chartElem});
+        // Highcharts observes the element it renders into, and never stops observing it, even
+        // once the chart is destroyed. Each build gets its own element, dropped with the chart.
+        const renderTo = document.createElement('div');
+        chartElem.appendChild(renderTo);
+        assign(config.chart, parentDims, {renderTo});
         this.withDebug(['Creating new TreeMap', `${newData.length} records`], () => {
             this.chart = Highcharts.chart(config);
         });
@@ -279,6 +283,7 @@ class TreeMapLocalModel extends HoistModel {
     destroyHighChart() {
         this.chart?.destroy();
         this.chart = null;
+        this.chartRef.current?.replaceChildren();
     }
 
     //----------------------
