@@ -351,8 +351,7 @@ panel({
 
 ```typescript
 import {form, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, textArea} from '@xh/hoist/cmp/input';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, textArea} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -537,7 +536,7 @@ register their models (or have no models at all).
 | [`desktop/cmp/form/FormField.ts`](../desktop/cmp/form/FormField.ts) | Desktop `FormField` with automatic testId generation from field names |
 | [`cmp/button/Button.ts`](../cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a native element |
 | [`cmp/input/TextInput.ts`](../cmp/input/TextInput.ts) | Input with sub-testId on clear button |
-| [`desktop/cmp/input/Select.ts`](../desktop/cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
+| [`cmp/input/Select.ts`](../cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
 | [`cmp/input/RadioInput.ts`](../cmp/input/RadioInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/input/RadioCardInput.ts`](../desktop/cmp/input/RadioCardInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/tab/impl/TabContainer.ts`](../desktop/cmp/tab/impl/TabContainer.ts) | TabContainer with sub-testIds for tabs and switcher |
