@@ -168,7 +168,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                                 target &&
                                 elemWithin(target, 'xh-grouping-chooser-button') &&
                                 impl.viewRef.current?.contains(target);
-                        if (!onTrigger) impl.commitPendingValueAndClose();
+                        if (!onTrigger) impl.commitPendingValueAndClose(); // Incl. route change
                     }
                 }
             })
