@@ -12,9 +12,8 @@
 # Then lists this checkout in toolbox/xh-checkouts.local.json, so Toolbox builds hoist-react from
 # this source.
 #
-# Also clones xh/hoist-core as a sibling, so Toolbox's Docs tab resolves hoist-core content from
-# disk rather than the GitHub API, and (in web sessions only) installs a Gradle init script that
-# mirrors Maven Central. Both work around sandbox restrictions documented in README.md.
+# In web sessions only, also installs a Gradle init script that mirrors Maven Central. This works
+# around a sandbox restriction documented in README.md.
 #
 # Requires the same environment configuration as session-start.sh, plus the Gradle/Maven domains
 # in the network policy - see README.md in this directory. After running, start the app with:
@@ -26,7 +25,6 @@ set -euo pipefail
 
 HOIST_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 TOOLBOX_DIR="$(dirname "$HOIST_DIR")/toolbox"
-HOIST_CORE_DIR="$(dirname "$HOIST_DIR")/hoist-core"
 GRADLE_INIT_SCRIPT="$HOME/.gradle/init.d/central-mirror.gradle"
 
 if [ ! -d "$TOOLBOX_DIR/.git" ]; then
@@ -38,19 +36,6 @@ else
     echo "setup-toolbox: found existing toolbox checkout at $TOOLBOX_DIR - updating..."
     git -C "$TOOLBOX_DIR" pull --ff-only \
         || echo 'setup-toolbox: WARNING - could not fast-forward toolbox; continuing with the existing checkout.' >&2
-fi
-
-# Toolbox's DocsService serves hoist-react and hoist-core docs, preferring a local sibling
-# checkout (`../<repo>/docs/README.md`) and falling back to the GitHub API. That fallback is
-# blocked in a web session for any repo outside the session's scope, so clone hoist-core to keep
-# the Docs tab working. Plain git clone over github.com needs no API access. Harmless to the
-# build: Toolbox only composite-builds a hoist-core checkout that xh-checkouts.local.json lists,
-# and this script lists hoist-react alone.
-if [ ! -d "$HOIST_CORE_DIR/.git" ]; then
-    echo "setup-toolbox: cloning xh/hoist-core to $HOIST_CORE_DIR (for the Docs tab)..."
-    git clone --depth 1 https://github.com/xh/hoist-core "$HOIST_CORE_DIR"
-else
-    echo "setup-toolbox: found existing hoist-core checkout at $HOIST_CORE_DIR."
 fi
 
 if [ ! -f "$TOOLBOX_DIR/.env" ]; then
@@ -113,7 +98,7 @@ fi
 echo 'setup-toolbox: installing toolbox client dependencies...'
 (cd "$TOOLBOX_DIR/client-app" && pnpm install)
 
-# Toolbox's dev server and unit tests build hoist-react from the checkout that
+# Toolbox's dev server, unit tests and docs viewers read hoist-react from the checkout that
 # xh-checkouts.local.json lists. The command comes with Toolbox's hoist-dev-utils.
 echo "setup-toolbox: pointing toolbox at the hoist-react checkout in $HOIST_DIR..."
 (cd "$TOOLBOX_DIR/client-app" && pnpm exec xh-checkouts set hoist-react "$HOIST_DIR")
