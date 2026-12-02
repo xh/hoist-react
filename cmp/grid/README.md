@@ -243,10 +243,10 @@ by a collapsed column group, are not part of it, unlike in Excel. Copy and Delet
 
 Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
 or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
-are shown, hidden or moved or a column group expands or collapses. It also clears them when app code
-changes the selected record. In-place value updates and column resizes keep the ranges. In editable
-grids, Delete clears the editable cells in the ranges, as Store modifications that `store.revert()`
-can undo.
+are shown, hidden, pinned or moved or a column group expands or collapses. It also clears them when
+app code changes the selected record. In-place value updates and column resizes keep the ranges. In
+editable grids, Delete clears the editable cells in the ranges, as Store modifications that
+`store.revert()` can undo.
 
 ### Filtering
 

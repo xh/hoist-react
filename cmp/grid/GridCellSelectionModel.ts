@@ -57,9 +57,9 @@ export interface GridCell {
  * user extends a range. Ranges never become selected records.
  *
  * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
- * change, when the rows a range covers change, when columns are shown, hidden or moved or a column
- * group expands or collapses, and when the selected record is changed by anything other than the
- * ranges themselves. Ranges are kept through in-place value updates, including a
+ * change, when the rows a range covers change, when columns are shown, hidden, pinned or moved or
+ * a column group expands or collapses, and when the selected record is changed by anything other
+ * than the ranges themselves. Ranges are kept through in-place value updates, including a
  * `loadData()` that only changes values, with `ranges` updated to the latest records. Clearing the
  * ranges leaves the selected record as it is, so it stays selected through a sort.
  *
@@ -143,11 +143,11 @@ export class GridCellSelectionModel extends HoistModel {
                 run: () => this.clear()
             },
             {
-                // A range keeps the columns it started with, so a column shown, hidden or moved
-                // within it would leave a gap, or a hidden column, in it. Widths don't count.
+                // A range keeps the columns it started with, so a column shown, hidden, pinned or
+                // moved within it would leave a gap, or a hidden column, in it. Widths don't count.
                 track: () => [
                     gridModel.columnGroupState,
-                    gridModel.columnState.map(it => [it.colId, it.hidden])
+                    gridModel.columnState.map(it => [it.colId, it.hidden, it.pinned])
                 ],
                 run: () => this.clear(),
                 equals: compareStructural
