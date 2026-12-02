@@ -5,11 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-@use '../../../cmp/input/impl/InputBox';
-@use '../../../cmp/input/impl/InputRoot';
-@use '../../../cmp/input/impl/SelectBox';
+@use 'impl/InputBox';
+@use 'impl/InputRoot';
+@use 'impl/SelectBox';
 
-// Host div for Select option menu portal.
+// Host div for the option menu portal. Its z-index puts the menu over dialogs, popovers and the
+// full-screen view.
 #xh-select-input-portal {
   z-index: 999;
   position: absolute;
@@ -167,6 +168,12 @@
       }
     }
   }
+
+  // A touch has no hover, so mobile leaves the option under the finger unfilled.
+  &.xh-mobile .xh-select__option--is-focused {
+    color: inherit;
+    background: none;
+  }
 }
 
 // In a toolbar or panel header, a multi-value select scrolls its chips within the input height,
@@ -174,4 +181,43 @@
 :is(.xh-toolbar, .xh-panel-header) .xh-select__value-container--is-multi {
   max-height: var(--xh-input-height);
   overflow-y: auto !important;
+}
+
+//---------------
+// Full-screen view
+//---------------
+#xh-select-input-fullscreen-portal {
+  z-index: 22;
+
+  .xh-select {
+    margin: var(--xh-spacing);
+
+    &__fullscreen-wrapper {
+      position: absolute;
+      z-index: inherit;
+      inset: 0;
+      background: var(--xh-bg);
+    }
+
+    &__fullscreen-header {
+      align-items: center;
+      gap: var(--xh-spacing-half);
+      min-height: var(--xh-appbar-height);
+      padding: var(--xh-spacing-half) var(--xh-spacing) var(--xh-spacing-half) 0;
+      background-color: var(--xh-appbar-bg);
+      color: var(--xh-appbar-title-text-color);
+
+      > span {
+        flex: 1;
+        font-size: var(--xh-appbar-title-font-size);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .xh-button {
+        color: inherit;
+      }
+    }
+  }
 }
