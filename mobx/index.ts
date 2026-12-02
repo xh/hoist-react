@@ -15,6 +15,7 @@ import {
     computed,
     computedStruct,
     configure,
+    createAtom,
     extendObservable,
     isComputedProp,
     isObservableProp,
@@ -46,6 +47,7 @@ export {
     compareStructural,
     computed,
     computedStruct,
+    createAtom,
     extendObservable,
     isComputedProp,
     isObservableProp,
@@ -61,6 +63,12 @@ export {
     untracked,
     when
 };
-export type {IAutorunOptions, IEqualsComparer, IReactionDisposer, IReactionOptions} from 'mobx';
+export type {
+    IAtom,
+    IAutorunOptions,
+    IEqualsComparer,
+    IReactionDisposer,
+    IReactionOptions
+} from 'mobx';
 
 export * from './decorators';

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {numberInput, textInput} from '@xh/hoist/cmp/input';
+import {numberInput, select, textInput} from '@xh/hoist/cmp/input';
 import {filler, fragment, span} from '@xh/hoist/cmp/layout';
 import {PdfFindInputModel} from '@xh/hoist/cmp/pdfviewer/impl/PdfFindInputModel';
 import {getZoomOptions} from '@xh/hoist/cmp/pdfviewer/impl/ZoomOptions';
@@ -13,7 +13,6 @@ import type {PdfViewerToolbarItem} from '@xh/hoist/cmp/pdfviewer/Types';
 import type {HoistModel} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
