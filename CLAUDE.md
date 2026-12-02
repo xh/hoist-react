@@ -425,36 +425,42 @@ hoist-react as a dependency.
 
 ### Running Toolbox against this checkout
 
-To see a hoist-react change in a real browser, run Toolbox with this checkout compiled inline:
+To see a hoist-react change in a real browser, run Toolbox with this checkout compiled inline.
+Toolbox builds each library that its gitignored `xh-checkouts.local.json` lists from a local
+checkout. Run these commands in the Toolbox checkout, or pass `--dir <path of Toolbox>`:
 
-- **Client** - `cd ../toolbox/client-app && pnpm startWithHoist` serves `http://localhost:3000`
-  and rebuilds when files here change. The page reloads after each rebuild.
-- **Server** - `cd ../toolbox && ./gradlew bootRun` serves the Grails API on port 8080, against
-  the developer's MySQL and login by default.
+1. `xh-checkouts set hoist-react <absolute path of this checkout>` points Toolbox at this
+   checkout. Without a path, `set` picks the hoist-react worktree paired by name with a Toolbox
+   worktree, else the `hoist-react` checkout next to Toolbox. `xh-checkouts show` lists the path
+   and branch in use.
+2. `xh-server start` starts both servers in the background, and `xh-server wait` returns when
+   they are up. Rsbuild serves `http://localhost:3000` and rebuilds when files here change. The
+   page reloads after each rebuild. Grails serves the API on port 8080, against the developer's
+   MySQL and login by default.
 
-From a worktree of this repo, `../toolbox` does not resolve. Run both commands in the Toolbox
-checkout, and start the client with
-`XH_HOIST_REACT_PATH=<absolute path of this worktree> pnpm startWithHoist`. Without it, Toolbox
-builds the `hoist-react` checkout next to its own repo, not the worktree. The build banner shows
-the path and branch in use.
+Run `xh-server status` first. It shows which servers already run, their ports and the checkouts
+they started with. A Toolbox worktree gets its own port pair, such as 3001 and 8081. A running
+server keeps the checkouts it started with, so run `xh-server restart` after you change them.
 
-Check first whether both are already running (`curl -s -o /dev/null -w '%{http_code}'
-http://localhost:3000/admin/` and the same for `:8080`). Leave servers you did not start running
-when you finish - another session may depend on them.
+Leave servers you did not start running when you finish - another session may depend on them.
+The checkouts file is shared by every session that uses that Toolbox checkout, so do not change
+an entry that another session set.
+
+Both commands ship in `@xh/hoist-cli`. If they are not on the `PATH`, run them from Toolbox's
+`client-app/node_modules/.bin`.
 
 If you need to log in yourself and have no session to use, never enter the developer's
-credentials. Start the server on a throwaway in-memory H2 database with a temporary admin instead:
+credentials. Start the servers with a throwaway in-memory H2 database and a temporary admin
+instead:
 
 ```bash
-cd ../toolbox
-APP_TOOLBOX_USE_H2=true APP_TOOLBOX_OAUTH_PROVIDER=NONE \
-APP_TOOLBOX_BOOTSTRAP_ADMIN_USER=agent@xh.io \
-APP_TOOLBOX_BOOTSTRAP_ADMIN_PASSWORD=localDevOnly ./gradlew bootRun
+xh-server start --agent-login
 ```
 
-Always use exactly `agent@xh.io` / `localDevOnly`, never a generated password. Then the developer
-and other agents can sign in to any throwaway server they find. The user exists only in a local
-in-memory database, so the password protects nothing.
+`--agent-login` takes the user and password from Toolbox's
+[`xh-server.json`](https://github.com/xh/toolbox/blob/develop/xh-server.json). Read them from
+that file, and never set a login of your own. The developer and other agents can then sign in to
+any throwaway server they find.
 
 Startup logs `Local admin user available as per instanceConfig`. Then log in by POSTing the
 credentials to `/api/xh/login` from a page on `localhost:3000` (a form fill can be blocked by

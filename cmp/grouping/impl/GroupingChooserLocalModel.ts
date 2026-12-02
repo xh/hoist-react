@@ -9,6 +9,7 @@ import type {SelectOption} from '@xh/hoist/core';
 import {HoistModel, lookup} from '@xh/hoist/core';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {compact, difference, isEmpty, isEqual, sortBy} from 'lodash';
+import {createRef} from 'react';
 import {GroupingChooserModel} from '../GroupingChooserModel';
 
 /**
@@ -26,6 +27,8 @@ export class GroupingChooserLocalModel extends HoistModel {
 
     @observableRef accessor pendingValue: string[] = [];
     @observable accessor editorIsOpen: boolean = false;
+
+    viewRef = createRef<HTMLDivElement>();
 
     override onLinked() {
         this.addReaction({

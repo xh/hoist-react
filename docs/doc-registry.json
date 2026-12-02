@@ -469,7 +469,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Local development environment setup for Hoist and app developers.",
-            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server"]
+            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server", "xh-server", "xh-checkouts", "@xh/hoist-cli"]
         },
         {
             "id": "docs/unit-testing.md",
@@ -485,7 +485,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Notes on TypeScript/SWC compilation, build tooling internals, and running an app against a local hoist-react checkout.",
-            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "inline Hoist", "inline packages", "startWithHoist", "testWithHoist", "XH_HOIST_REACT_PATH", "XH_INLINE_PACKAGES"]
+            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "local checkouts", "inline Hoist", "xh-checkouts", "xh-checkouts.local.json", "XH_CHECKOUTS", "xh-server", "@xh/hoist-cli"]
         },
         {
             "id": "docs/changelog-format.md",

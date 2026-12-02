@@ -62,7 +62,8 @@ export interface GridFindFieldProps extends TextInputProps, LayoutProps {
 
     /**
      * What this field finds - matching rows, which it selects, or matching cells, which it moves
-     * between. Read once, when the field mounts. Default 'rows'.
+     * between. Mode `cells` requires `GridConfig.cellSelectionModel`. Read once, when the field
+     * mounts. Default 'rows'.
      */
     mode?: GridFindFieldMode;
 
@@ -105,10 +106,11 @@ export interface GridFindFieldProps extends TextInputProps, LayoutProps {
  * to one expands its group. Cells match across all rows, including those scrolled out of view or
  * within collapsed row groups, and are visited row by row, left to right. With `includeHeaders`,
  * column headers are searched too, and their matches come first. A column matches on its own
- * header or that of any group above it. Each step starts from the cell the user last focused in
- * the grid, or from the selected row. The active match is outlined, and if the grid has selection
- * enabled, the row of a matching cell is selected. Esc clears the search and focuses the matched
- * cell, or for a header, that column's cell in the focused row.
+ * header or that of any group above it. Each step starts from the cell the user last selected in
+ * the grid, or from the selected row. Each matching cell is selected in turn, as a cell range, and
+ * a matching header is outlined. Esc clears the search and focuses the matched cell, or for a
+ * header, that column's cell in the focused row. Mode `cells` requires
+ * `GridConfig.cellSelectionModel`, and so ag-Grid Enterprise.
  *
  * This component supports all props available to TextInput and will pass them along to its
  * underlying TextInput.

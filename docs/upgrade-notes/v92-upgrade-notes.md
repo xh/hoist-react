@@ -56,6 +56,7 @@ Before starting, ensure:
 
 - [ ] Running hoist-react v91.x. An app upgrading from an earlier version should complete the
   prior upgrade notes first.
+- [ ] **Node.js >= 22.18**, locally and in CI - required by `@xh/hoist-dev-utils` 17.
 
 ## Upgrade Steps
 
@@ -87,6 +88,12 @@ After:
 
 Upgrade both together. dev-utils 17 drops the Blueprint icon stubs and requires hoist-react 92.
 See [Version Compatibility](../version-compatibility.md).
+
+dev-utils 17 has breaking changes of its own. It replaces the `startWithHoist` and `testWithHoist`
+scripts, the `inlineHoist` option and Gradle's `runHoistInline` flag with one file of local
+checkouts, `xh-checkouts.local.json`. Follow the
+[dev-utils v17 upgrade notes](https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v17-upgrade-notes.md)
+to update the app's scripts, Rsbuild config and Gradle build.
 
 Then run `pnpm install`, `yarn install`, or `npm install`.
 
@@ -1109,6 +1116,8 @@ After completing all steps:
 ## Reference
 
 - [Toolbox on GitHub](https://github.com/xh/toolbox) - canonical example of a Hoist app.
+- [hoist-dev-utils v17 upgrade notes](https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v17-upgrade-notes.md) -
+  the scripts, Rsbuild config and Gradle build for local checkouts.
 - [`codemod-bp6-classes.mjs`](../codemod/v92/codemod-bp6-classes.mjs) - the Blueprint class
   codemod.
 - [`codemod-css-vars.mjs`](../codemod/v92/codemod-css-vars.mjs) - the input box variable codemod.
