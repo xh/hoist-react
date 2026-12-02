@@ -99,6 +99,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
                 // Rows or columns that change in content, order or visibility change the matches.
                 track: () => [
                     innerGridModel.agApi,
+                    innerGridModel.cellSelectionModel.isEnabled,
                     innerGridModel.store.records,
                     innerGridModel.sortBy,
                     innerGridModel.groupBy,
@@ -175,7 +176,8 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     private updateMatches(isNewQuery: boolean) {
         const {query, innerGridModel: gridModel} = this,
             agApi = gridModel?.agApi;
-        if (!query || !agApi) {
+        // Find nothing without ag-Grid Enterprise, as a match is shown by selecting it as a range.
+        if (!query || !agApi || !gridModel.cellSelectionModel.isEnabled) {
             this.clearMatches();
             return;
         }
