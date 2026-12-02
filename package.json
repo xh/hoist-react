@@ -136,7 +136,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/ui": "^5.1.2",
     "@xh/eslint-config": "^8.1.0",
-    "@xh/hoist-dev-utils": "^16.6.0",
+    "@xh/hoist-dev-utils": "next",
     "@xh/hoist-docs-builder": "^1.1.0",
     "ag-grid-community": "~36.3.0",
     "ag-grid-react": "~36.3.0",
