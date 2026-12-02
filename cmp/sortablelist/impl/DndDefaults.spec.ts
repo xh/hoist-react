@@ -181,7 +181,7 @@ describe('drag start cost', () => {
 });
 
 /**
- * PointerSensor hears Escape only once it bubbles to the body. A Blueprint overlay - a popover, a
+ * PointerSensor hears Escape only once it bubbles to the body. A Hoist overlay - a popover, a
  * dialog - stops it first and closes instead, so a pointer drag inside one couldn't be cancelled.
  */
 describe('CancelOnEscape', () => {

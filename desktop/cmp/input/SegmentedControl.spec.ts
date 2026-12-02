@@ -65,64 +65,19 @@ describe('SegmentedControl (desktop)', () => {
         expect(radio.querySelector('.xh-segmented-control__option-text')).toBeNull();
     });
 
-    // A two-option control with `toggleOnClick` stands in for a switch - On / Off, Show / Hide - so
-    // any click on it must flip the value, as a switch would.
-    describe('toggleOnClick', () => {
-        it('flips the value when the selected segment is clicked', () => {
-            const {model, el} = renderToggle(true);
+    it('applies layout props as styles, not HTML attributes', () => {
+        renderBound('week', {options, width: 150, flexGrow: 2});
+        const el = screen.getByRole('radiogroup').parentElement;
+        expect(el.style.width).toBe('150px');
+        expect(el.style.flexGrow).toBe('2');
+        expect(el.hasAttribute('width')).toBe(false);
+    });
 
-            fireEvent.click(segment(el, 'On'));
-            expect(model.value).toBe(false);
-            fireEvent.click(segment(el, 'Off'));
-            expect(model.value).toBe(true);
-        });
-
-        it('selects the clicked segment when it is not selected', () => {
-            const {model, el} = renderToggle(true);
-
-            fireEvent.click(segment(el, 'Off'));
-            expect(model.value).toBe(false);
-        });
-
-        it('flips the value on a click on the tray between segments', () => {
-            const {model, el} = renderToggle(false);
-
-            fireEvent.click(el);
-            expect(model.value).toBe(true);
-        });
-
-        it('selects the clicked segment when nothing is selected yet', () => {
-            const {model, el} = renderToggle(null);
-
-            fireEvent.click(segment(el, 'Off'));
-            expect(model.value).toBe(false);
-        });
-
-        // jsdom doesn't turn Space or Enter into a click on a focused button, as browsers do, so
-        // this checks what they rely on: the selected segment is the tab stop, and its click flips.
-        it('keeps the selected segment as the only tab stop, for Space and Enter to flip', () => {
-            const {model, el} = renderToggle(true),
-                stops = Array.from(el.querySelectorAll('button')).filter(b => b.tabIndex === 0);
-
-            expect(stops).toEqual([segment(el, 'On')]);
-            fireEvent.click(stops[0]);
-            expect(model.value).toBe(false);
-            expect(el.querySelector('button[tabindex="0"]')).toBe(segment(el, 'Off'));
-        });
-
-        it('does not toggle without the prop, with three options, or when disabled', () => {
-            const plain = renderToggle(true, {toggleOnClick: false});
-            fireEvent.click(segment(plain.el, 'On'));
-            expect(plain.model.value).toBe(true);
-
-            const three = renderToggle('a', {options: ['a', 'b', 'c']});
-            fireEvent.click(segment(three.el, 'a'));
-            expect(three.model.value).toBe('a');
-
-            const disabled = renderToggle(true, {disabled: true});
-            fireEvent.click(disabled.el);
-            expect(disabled.model.value).toBe(true);
-        });
+    it('treats the deprecated compact flag as size compact', () => {
+        renderBound('week', {options, compact: true});
+        expect(screen.getByRole('radiogroup').parentElement.classList).toContain(
+            'xh-input--compact'
+        );
     });
 });
 
@@ -130,31 +85,107 @@ describe('SegmentedControl (desktop)', () => {
 // Helpers
 //------------------
 class FormModel extends HoistModel {
-    @bindable accessor value: any;
+    @bindable accessor value: string;
 
-    constructor(value: any) {
+    constructor(value: string) {
         super();
         this.value = value;
     }
 }
 
-function renderBound(value: any, props: any) {
+function renderBound(value: string, props: any) {
     const model = new FormModel(value);
     onTestFinished(() => model.destroy());
-    const {container} = render(segmentedControl({model, bind: 'value', ...props})),
-        el = container.querySelector<HTMLElement>('.xh-segmented-control');
-    return {model, el};
+    render(segmentedControl({model, bind: 'value', ...props}));
+    return {model};
 }
 
-function renderToggle(value: any, props: Partial<SegmentedControlProps> = {}) {
-    return renderBound(value, {
-        toggleOnClick: true,
-        options: [
-            {value: true, label: 'On'},
-            {value: false, label: 'Off'}
-        ],
-        ...props
+/**
+ * A two-option SegmentedControl with `toggleOnClick` stands in for a switch on desktop - On / Off,
+ * Show / Hide - so any click on it must flip the value, as a switch would.
+ */
+describe('SegmentedControl toggleOnClick (desktop)', () => {
+    beforeAll(() => initTestAppAsync());
+
+    it('flips the value when the selected segment is clicked', () => {
+        const {model, el} = renderControl(true, {toggleOnClick: true});
+
+        fireEvent.click(segment(el, 'On'));
+        expect(model.value).toBe(false);
+        fireEvent.click(segment(el, 'Off'));
+        expect(model.value).toBe(true);
     });
+
+    it('selects the clicked segment when it is not selected', () => {
+        const {model, el} = renderControl(true, {toggleOnClick: true});
+
+        fireEvent.click(segment(el, 'Off'));
+        expect(model.value).toBe(false);
+    });
+
+    it('flips the value on a click on the tray between segments', () => {
+        const {model, el} = renderControl(false, {toggleOnClick: true});
+
+        fireEvent.click(el);
+        expect(model.value).toBe(true);
+    });
+
+    it('selects the clicked segment when nothing is selected yet', () => {
+        const {model, el} = renderControl(null, {toggleOnClick: true});
+
+        fireEvent.click(segment(el, 'Off'));
+        expect(model.value).toBe(false);
+    });
+
+    // jsdom doesn't turn Space or Enter into a click on a focused button, as browsers do, so
+    // this checks what they rely on: the selected segment is the tab stop, and its click flips.
+    it('keeps the selected segment as the only tab stop, for Space and Enter to flip', () => {
+        const {model, el} = renderControl(true, {toggleOnClick: true}),
+            stops = Array.from(el.querySelectorAll('button')).filter(b => b.tabIndex === 0);
+
+        expect(stops).toEqual([segment(el, 'On')]);
+        fireEvent.click(stops[0]);
+        expect(model.value).toBe(false);
+        expect(el.querySelector('button[tabindex="0"]')).toBe(segment(el, 'Off'));
+    });
+
+    it('does not toggle without the prop, with three options, or when disabled', () => {
+        const plain = renderControl(true, {});
+        fireEvent.click(segment(plain.el, 'On'));
+        expect(plain.model.value).toBe(true);
+
+        const three = renderControl('a', {
+            toggleOnClick: true,
+            options: ['a', 'b', 'c']
+        });
+        fireEvent.click(segment(three.el, 'a'));
+        expect(three.model.value).toBe('a');
+
+        const disabled = renderControl(true, {toggleOnClick: true, disabled: true});
+        fireEvent.click(disabled.el);
+        expect(disabled.model.value).toBe(true);
+    });
+});
+
+class ValueModel extends HoistModel {
+    @bindable accessor value: any;
+}
+
+function renderControl(value: any, props: Partial<SegmentedControlProps>) {
+    const model = new ValueModel();
+    model.value = value;
+    const el = render(
+        segmentedControl({
+            model,
+            bind: 'value',
+            options: [
+                {value: true, label: 'On'},
+                {value: false, label: 'Off'}
+            ],
+            ...props
+        } as SegmentedControlProps)
+    ).container.querySelector<HTMLElement>('.xh-segmented-control');
+    return {model, el};
 }
 
 function segment(el: HTMLElement, label: string): HTMLElement {

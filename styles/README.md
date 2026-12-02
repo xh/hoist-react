@@ -71,8 +71,8 @@ mobile-only values.
 #### Base vs. Derived Variables
 
 Many variables derive from others. For example, `--xh-spacing-half` derives from `--xh-spacing`,
-`--xh-grid-header-bg` from `--xh-grid-bg`, and `--xh-intent-primary` from the
-`--xh-intent-primary-*` HSL components. CSS resolves a `var()` reference on the element that
+`--xh-grid-header-bg` from `--xh-grid-bg`, and `--xh-intent-primary-darker` from
+`--xh-intent-primary`. CSS resolves a `var()` reference on the element that
 declares the referencing variable, and descendants inherit the *resolved* value. Hoist declares
 all of these variables on `body`, which has two results:
 
@@ -131,7 +131,7 @@ the element and state:
 | `--xh-grid-header-font-size` | grid | header | | font-size |
 | `--xh-grid-row-hover-bg` | grid | row | hover | bg |
 | `--xh-button-active-text-color` | button | | active | text-color |
-| `--xh-form-field-focused-border-color` | form-field | | focused | border-color |
+| `--xh-input-focused-border-color` | input | | focused | border-color |
 
 Conventions within that grammar:
 
@@ -163,6 +163,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | Category | Prefix Pattern | Examples |
 |----------|---------------|----------|
 | **Core Colors** | `--xh-{color}` | `--xh-blue`, `--xh-gray-dark`, `--xh-red-muted` |
+| **Neutral Ramp** | `--xh-neutral-*` | `--xh-neutral-0` to `--xh-neutral-11`, `--xh-neutral-hue`, `--xh-neutral-tint` |
 | **Intent Colors** | `--xh-intent-{intent}-*` | `--xh-intent-primary`, `--xh-intent-danger-lighter` |
 | **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color` | `--xh-pos-val-color`, `--xh-neg-val-color` |
 | **Background** | `--xh-bg*` | `--xh-bg`, `--xh-bg-alt`, `--xh-bg-highlight` |
@@ -174,8 +175,9 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Form Field, Input, Loading Indicator, Mask, Menu, Popover,
-  Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and Viewport.
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+  Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
+  Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
 * Panel, including Panel Splitter and Collapsed Strip.
 * Resizable Splitter, which `DashContainer` and `SplitTreeMap` use.
@@ -200,45 +202,14 @@ body.xh-app { --xh-spacing: 8; }
 ```
 
 Only true ratios are unitless: the `-mult` scale factors, line-height ratios, opacities, font
-weights, and the intent HSL components. In development mode, Hoist logs a warning at startup if a
+weights, and the neutral ramp seeds. In development mode, Hoist logs a warning at startup if a
 size variable resolves to a bare number.
 
-### Intent Color System
+### Theme Colors
 
-Intent colors (neutral, primary, success, warning, danger) use an HSL decomposition. One hue and
-saturation definition supports several lightness variants:
-
-```scss
-// Base HSL components - override these to shift an entire intent palette
---xh-intent-primary-h: 206;
---xh-intent-primary-s: 100%;
---xh-intent-primary-l3: 30%;
-
-// Composed into named variants (derived automatically)
---xh-intent-primary: hsl(var(--xh-intent-primary-h), var(--xh-intent-primary-s), var(--xh-intent-primary-l3));
---xh-intent-primary-darker: hsl(..., var(--xh-intent-primary-l2));
---xh-intent-primary-lighter: hsl(..., var(--xh-intent-primary-l4));
---xh-intent-primary-trans1: hsla(..., var(--xh-intent-a1));   // Semi-transparent
-```
-
-Each intent provides seven usable variants: `-darkest`, `-darker`, (base), `-lighter`, `-lightest`,
-`-trans1`, and `-trans2`. Component styles get a full palette, and apps do not need to define
-every shade. An override of the hue alone (`--xh-intent-primary-h`) shifts all derived variants.
-
-### Material Design Color Functions
-
-The framework defaults for core colors come from the Google Material Design palette. Hoist reads
-that palette through the `sass-material-colors` library and three SCSS helper functions:
-
-```scss
-@function mc($color-name, $color-variant) { ... }         // e.g. mc('blue', '700')
-@function mc-muted($color-name, $color-variant, ...) { ... }  // Desaturated + lightened
-@function mc-trans($color-name, $color-variant, ...) { ... }  // Semi-transparent
-```
-
-These functions run **at compile time** to generate static CSS default values. Only `vars.scss`
-calls them, to seed defaults. Component SCSS files and application stylesheets read CSS custom
-properties, never these functions.
+Theme colors come from a neutral gray ramp, a fixed selection blue and one fill color per intent.
+See [Theming](../docs/theming.md) for these color roles, the contrast rules and recipes to re-skin
+a theme.
 
 ## Dark Theme
 
@@ -255,10 +226,10 @@ Hoist switches to its dark theme by toggling a CSS class on the `<body>` element
 
 ```scss
 // vars.scss - framework defaults
---xh-bg: white;
+--xh-bg: var(--xh-neutral-0);
 
 &:where(.xh-dark) {
-    --xh-bg: var(--xh-black);
+    --xh-bg: var(--xh-neutral-1);
 }
 ```
 
@@ -291,14 +262,12 @@ needs dark-specific styling that a variable swap cannot express. In that case, i
 the `.xh-dark &` selector pattern:
 
 ```scss
-.xh-grid-menu-option {
-    &--intent-success {
-        color: var(--xh-intent-success-darker);
-    }
+.xh-tags-renderer {
+    &__tag {
+        --tag-bg: var(--xh-intent-neutral);
 
-    .xh-dark & {
-        &--intent-success {
-            color: var(--xh-intent-success-lighter);
+        .xh-dark & {
+            --tag-bg: var(--xh-intent-neutral-darkest);
         }
     }
 }
@@ -307,15 +276,14 @@ the `.xh-dark &` selector pattern:
 ### Mobile Variants
 
 Several variables also have `&:where(.xh-mobile)` overrides with platform-specific defaults, for
-example larger font sizes, taller toolbars, and different AppBar colors. These combine with the
-dark theme:
+example larger font sizes and taller toolbars. These combine with the dark theme:
 
 ```scss
 &:where(.xh-mobile) {
     --xh-font-size: 16px;
 
     &:where(.xh-dark) {
-        --xh-appbar-bg: #{mc('blue-grey', '700')};
+        --xh-popover-box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7);
     }
 }
 ```
@@ -423,9 +391,9 @@ when it does the job. The table lists every class:
 
 | Category | Classes | Effect |
 |----------|---------|--------|
-| **Text colors** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue`, `.xh-blue-dark`, `.xh-blue-light`, `.xh-blue-muted`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-green`, `.xh-green-muted`, `.xh-orange`, `.xh-orange-muted`, `.xh-red`, `.xh-red-muted`, `.xh-yellow`, `.xh-yellow-light`, `.xh-transparent` | Text color from the matching `--xh-*` var |
+| **Text colors** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue`, `.xh-blue-dark`, `.xh-blue-light`, `.xh-blue-muted`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-green`, `.xh-green-muted`, `.xh-orange`, `.xh-orange-muted`, `.xh-red`, `.xh-red-muted`, `.xh-yellow`, `.xh-yellow-light`, `.xh-transparent` | The matching `--xh-*` var as the color. A named color is a fill shade, so for text in a named color read `--xh-<hue>-text-color`. |
 | **Theme text** | `.xh-text-color`, `.xh-text-color-accent`, `.xh-text-color-muted` | Theme text colors |
-| **Intents** | `.xh-intent-primary`, `.xh-intent-success`, `.xh-intent-warning`, `.xh-intent-danger` | Intent text color |
+| **Intents** | `.xh-intent-primary`, `.xh-intent-success`, `.xh-intent-warning`, `.xh-intent-danger` | Intent fill as the color, for icons. Intent text reads `--xh-intent-*-text-color`. |
 | **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with white text |
 | **Pos/Neg** | `.xh-pos-val`, `.xh-neg-val`, `.xh-neutral-val` | Colors for positive, negative and zero values |
 | **File icons** | `.xh-file-icon-excel`, `.xh-file-icon-mail`, `.xh-file-icon-pdf`, `.xh-file-icon-powerpoint`, `.xh-file-icon-word` | Brand colors for file-type icons |
@@ -435,6 +403,7 @@ when it does the job. The table lists every class:
 | **Border sides** | `.xh-border-top`, `.xh-border-right`, `.xh-border-bottom`, `.xh-border-left` | Solid border on one side |
 | **Corners** | `.xh-rounded` | Rounded corners only, with no border. Use on a box with a background. |
 | **Typography** | `.xh-bold`, `.xh-font-family-headings`, `.xh-font-family-mono`, `.xh-font-size-large`, `.xh-font-size-small` | Font weight, family and size |
+| **Caps labels** | `.xh-caps` | The small uppercase label look, from the `--xh-caps-*` vars |
 | **Padding** | `.xh-pad`, `.xh-pad-half`, `.xh-pad-double`, `.xh-pad-top`, `.xh-pad-right`, `.xh-pad-bottom`, `.xh-pad-left`, `.xh-pad-lr`, `.xh-pad-tb`, `.xh-pad-none` | Padding from `--xh-spacing` |
 | **Margin** | `.xh-margin`, `.xh-margin-half`, `.xh-margin-double`, `.xh-margin-top`, `.xh-margin-right`, `.xh-margin-bottom`, `.xh-margin-left`, `.xh-margin-lr`, `.xh-margin-tb`, `.xh-margin-none` | Margin from `--xh-spacing` |
 | **Patterns** | `.xh-tiled-bg` | Lightly tiled background, with a dark theme variant |
@@ -448,6 +417,20 @@ When two classes set the same property, the one later in `XH.scss` wins. The `-n
 last in their groups, so `xh-pad xh-pad-none` has no padding. Classes that set different properties
 combine, so `xh-border xh-rounded` matches `xh-border-rounded`.
 
+### Caps Labels
+
+For the small uppercase label look, use the `.xh-caps` class or the four `--xh-caps-*` vars for
+text transform, letter spacing, weight and size. Never write `text-transform: uppercase` or
+`letter-spacing` by hand. Menu headings and vertical tab group headers read these vars. Form labels
+stay in sentence case. To opt them into caps:
+
+```scss
+body.xh-app {
+  --xh-form-field-label-text-transform: var(--xh-caps-text-transform);
+  --xh-form-field-label-letter-spacing: var(--xh-caps-letter-spacing);
+}
+```
+
 ## SCSS Usage in Hoist
 
 ### What Hoist Uses
@@ -458,8 +441,8 @@ Hoist uses a limited subset of SCSS features on purpose:
 |---------|-------|---------|
 | **Nesting** | Extensively - for BEM selectors and scoping | `&__header { ... }` |
 | **`&` parent selector** | Core to BEM pattern | `&--collapsed`, `&__content` |
-| **`@use` / `@import`** | Module imports | `@use 'vars';`, `@use 'sass:color';` |
-| **Functions** | Color manipulation in `vars.scss` | `mc()`, `mc-muted()`, `mc-trans()` |
+| **`@use` / `@import`** | Module imports | `@use 'vars';`, `@use 'sass:math';` |
+| **Functions** | Rare, for string helpers | `inline-svg()` in `helpers.scss` |
 | **`@mixin` / `@include`** | Sparingly, for reusable patterns | Grid border mixins |
 | **`@for` loops** | Rare, for generating depth-based styles | Tree grid row-level backgrounds |
 | **`calc()`** | Frequently, with CSS vars | `calc(var(--xh-spacing) * 2)` |
@@ -572,6 +555,7 @@ Tooltips are popovers too, but they read their own `--xh-tooltip-*` vars.
 - [`/cmp/`](../cmp/README.md) - Component SCSS files that consume `--xh-*` vars
 - [`/desktop/`](../desktop/README.md) - Desktop-specific component styles
 - [`/mobile/`](../mobile/README.md) - Mobile-specific component styles
+- [Theming](../docs/theming.md) - Neutral ramp, surfaces, intent colors and contrast rules
 - [Coding Conventions](../docs/coding-conventions.md) - CSS class naming rules (`xh-` prefix,
   BEM, `--xh-*` variable namespace)
 

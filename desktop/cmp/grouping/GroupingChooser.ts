@@ -7,13 +7,23 @@
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {GroupingChooserLocalModel} from '@xh/hoist/cmp/grouping/impl/GroupingChooserLocalModel';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
-import {box, div, filler, frame, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {
+    box,
+    div,
+    filler,
+    frame,
+    hframe,
+    placeholder,
+    vbox,
+    vframe
+} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {Side} from '@xh/hoist/core';
+import type {ComponentSize, Side} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import '@xh/hoist/desktop/register';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
@@ -47,6 +57,12 @@ export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> 
 
     /** Position of popover relative to target button. */
     popoverPosition?: 'bottom' | 'top';
+
+    /**
+     * Size of the trigger. Defaults to the size of a compact toolbar or panel header that holds
+     * it, else `standard`.
+     */
+    size?: ComponentSize;
 
     /**
      * Width in pixels of the popover menu itself.
@@ -83,6 +99,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
             popoverWidth,
             popoverMinHeight,
             popoverPosition = 'bottom',
+            size,
             styleButtonAsInput = true,
             testId,
             ...rest
@@ -90,6 +107,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
         ref
     ) {
         const impl = useLocalModel(GroupingChooserLocalModel),
+            inputSize = useInputSize(size),
             {value, allowEmpty, persistFavorites} = model,
             {editorIsOpen} = impl,
             isOpen = editorIsOpen,
@@ -102,7 +120,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
 
         return box({
             ref,
-            className,
+            className: classNames(className, inputSize.className),
             ...layoutProps,
             children: popover({
                 isOpen,
@@ -116,11 +134,15 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                     tabIndex: -1,
                     className: classNames(
                         'xh-grouping-chooser-button',
-                        styleButtonAsInput ? 'xh-grouping-chooser-button--as-input' : null
+                        styleButtonAsInput &&
+                            'xh-grouping-chooser-button--as-input xh-button--as-input'
                     ),
                     // Input mode relies on the `--as-input` class for its chrome, so renders
                     // minimal. Button mode renders outlined, to match the ViewManager trigger.
                     ...(styleButtonAsInput ? {minimal: true} : {outlined: true}),
+                    // Drawn as an input, the trigger takes its height, font and insets from the
+                    // input tokens.
+                    size: inputSize.size,
                     active: isOpen,
                     ...buttonProps,
                     onClick: () => impl.toggleEditor(),
@@ -248,18 +270,13 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
 
         return div({
             className: 'xh-grouping-chooser__row',
-            children: [
-                div({
-                    className: 'xh-grouping-chooser__row__select',
-                    children: select({
-                        options,
-                        value: dimension,
-                        flex: 1,
-                        width: null,
-                        onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
-                    })
-                })
-            ]
+            children: select({
+                className: 'xh-grouping-chooser__row__select',
+                options,
+                value: dimension,
+                flex: 1,
+                onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
+            })
         });
     }
 });
@@ -274,7 +291,6 @@ const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
             placeholder: 'Add level...',
             leftIcon: Icon.add(),
             flex: 1,
-            width: null,
             hideDropdownIndicator: true,
             hideSelectedOptionCheck: true,
             onChange: add

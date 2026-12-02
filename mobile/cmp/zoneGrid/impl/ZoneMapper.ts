@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {checkbox, select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/mobile/register';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {div, filler, hbox, hframe, span, vbox} from '@xh/hoist/cmp/layout';
@@ -11,7 +12,6 @@ import {ZoneMapperModel} from '@xh/hoist/cmp/zoneGrid/impl/ZoneMapperModel';
 import {hoistCmp, HoistModel, lookup, managed, useLocalModel, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {checkbox, select} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import {intersperse} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
@@ -146,8 +146,8 @@ const sortPicker = hoistCmp.factory<ZoneMapperModel>({
                     bind: 'sortByColId',
                     enableFilter: true,
                     enableFullscreen: true,
-                    title: 'Sorting',
-                    fullScreenZIndex: 10002,
+                    fullscreenTitle: 'Sorting',
+                    fullscreenZIndex: 10002,
                     flex: 1,
                     options: model.sortByOptions
                 }),

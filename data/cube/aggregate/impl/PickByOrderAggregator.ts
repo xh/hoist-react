@@ -23,7 +23,7 @@ export abstract class PickByOrderAggregator extends Aggregator {
     readonly orderField: string;
     private readonly _dependsOn: string[];
 
-    constructor({orderField}: {orderField: string}) {
+    constructor(orderField: string) {
         super();
         throwIf(!orderField, `${this.constructor.name} requires an orderField.`);
         this.orderField = orderField;

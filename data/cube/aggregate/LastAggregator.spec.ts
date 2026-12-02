@@ -73,8 +73,8 @@ describe('LastAggregator and FirstAggregator', () => {
     });
 
     it('require an order field', () => {
-        expect(() => new LastAggregator({orderField: null})).toThrow('orderField');
-        expect(() => new FirstAggregator({} as any)).toThrow('orderField');
+        expect(() => new LastAggregator(null)).toThrow('orderField');
+        expect(() => new FirstAggregator(undefined)).toThrow('orderField');
     });
 });
 
@@ -96,8 +96,8 @@ function createCube(data: PlainObject[] = PRICES): Cube {
             {name: 'symbol', isDimension: true},
             {name: 'date', type: 'localDate'},
             {name: 'price', type: 'number'},
-            {name: 'last', type: 'number', aggregator: new LastAggregator({orderField: 'date'})},
-            {name: 'first', type: 'number', aggregator: new FirstAggregator({orderField: 'date'})}
+            {name: 'last', type: 'number', aggregator: new LastAggregator('date')},
+            {name: 'first', type: 'number', aggregator: new FirstAggregator('date')}
         ],
         data: withPicks(data)
     });

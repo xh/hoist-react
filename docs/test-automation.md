@@ -211,11 +211,10 @@ When `TextInput` has `enableClear` and a `testId`, the clear button receives
 
 ### RadioInput (Options)
 
-`RadioInput` generates testIds for each radio option: `${testId}-${optionLabel}`, where
-`optionLabel` is derived from the option's `label` property (not `value`). Note that labels
-with spaces or special characters are included as-is — for example, an option with
-`label: 'High Risk'` would generate `data-testid="my-radio-High Risk"`. This can be surprising
-for test authors expecting normalized or slugified identifiers.
+`RadioInput` puts a testId on the native input of each option: `${testId}-${value}`, using the
+option's stringified `value`, not its label. An option with `value: 'highRisk'` gets
+`data-testid="my-radio-highRisk"`. The value is used as-is, so a value with spaces or special
+characters keeps them.
 
 ### RadioCardInput (Cards)
 
@@ -352,7 +351,7 @@ panel({
 
 ```typescript
 import {form, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, select, textArea} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, textArea} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -536,9 +535,9 @@ register their models (or have no models at all).
 | [`cmp/form/Form.ts`](../cmp/form/Form.ts) | `Form` component storing `testId` in context for child `FormField` components |
 | [`desktop/cmp/form/FormField.ts`](../desktop/cmp/form/FormField.ts) | Desktop `FormField` with automatic testId generation from field names |
 | [`cmp/button/Button.ts`](../cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a native element |
-| [`desktop/cmp/input/TextInput.ts`](../desktop/cmp/input/TextInput.ts) | Input with sub-testId on clear button |
-| [`desktop/cmp/input/Select.ts`](../desktop/cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
-| [`desktop/cmp/input/RadioInput.ts`](../desktop/cmp/input/RadioInput.ts) | Input with sub-testIds derived from option labels |
+| [`cmp/input/TextInput.ts`](../cmp/input/TextInput.ts) | Input with sub-testId on clear button |
+| [`cmp/input/Select.ts`](../cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
+| [`cmp/input/RadioInput.ts`](../cmp/input/RadioInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/input/RadioCardInput.ts`](../desktop/cmp/input/RadioCardInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/tab/impl/TabContainer.ts`](../desktop/cmp/tab/impl/TabContainer.ts) | TabContainer with sub-testIds for tabs and switcher |
 | [`desktop/cmp/rest/RestGrid.ts`](../desktop/cmp/rest/RestGrid.ts) | RestGrid with sub-testIds for inner grid and form |

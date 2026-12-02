@@ -7,18 +7,18 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {box} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent, LayoutProps, Some} from '@xh/hoist/core';
+import type {HoistProps, Intent, LayoutProps, Some, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {logWarn, withDefault} from '@xh/hoist/utils/js';
-import {composeRefs, getLayoutProps, useOnResize} from '@xh/hoist/utils/react';
+import {composeRefs, getLayoutStyle, useOnResize} from '@xh/hoist/utils/react';
 import {compact, first, isArray, isEmpty, last, omit, pick} from 'lodash';
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {useLayoutEffect, useRef} from 'react';
 import {sliderImpl, type SliderImplProps} from './impl/SliderImpl';
 import './Slider.scss';
 
-export interface SliderProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface SliderProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     value?: Some<number>;
 
     /** Color of the track fill. Defaults to `'primary'`. */
@@ -103,8 +103,7 @@ class SliderInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props),
-        scale = getSafeScale(props),
+    const scale = getSafeScale(props),
         boxRef = useRef<HTMLElement>(null),
         // The slider places its handles once it has measured them, after this effect runs.
         resizeRef = useOnResize(() => fitLabels(boxRef.current));
@@ -114,14 +113,22 @@ const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, re
 
     model.warnOfScaleChanges(scale.changes);
 
-    // Default padding, so the box does not clip the end handles and labels where they run past the
-    // ends of the track. Slider.scss sets the top and bottom padding of a horizontal slider.
-    if (!layoutProps.padding && !layoutProps.paddingLeft) layoutProps.paddingLeft = 20;
-    if (!layoutProps.padding && !layoutProps.paddingRight) layoutProps.paddingRight = 20;
-    if (props.vertical) {
-        if (!layoutProps.padding && !layoutProps.paddingTop) layoutProps.paddingTop = 12;
-        if (!layoutProps.padding && !layoutProps.paddingBottom) layoutProps.paddingBottom = 12;
-    }
+    // Defaults, which give way to `style` and the layout props. The padding keeps the box from
+    // clipping the end handles and labels, where they run past the ends of the track. Slider.scss
+    // sets the top and bottom padding of a horizontal slider. A vertical slider's track fills its
+    // height, 200px by default. A horizontal slider takes its default width from CSS.
+    const style = getLayoutStyle(props),
+        hasPadding = Object.keys(style).some(k => k.startsWith('padding')),
+        defaults: CSSProperties = {
+            ...(hasPadding ? {} : {paddingLeft: 20, paddingRight: 20}),
+            ...(props.vertical
+                ? {
+                      width: 200,
+                      height: 200,
+                      ...(hasPadding ? {} : {paddingTop: 12, paddingBottom: 12})
+                  }
+                : {})
+        };
 
     // The handles hold the `slider` role, so they take the accessible name from `domAttrs`. With
     // none, they point at the label FormField renders with an id derived from the input's id.
@@ -155,10 +162,7 @@ const cmp = hoistCmp.factory<SliderInputModel>(({model, className, ...props}, re
             handleHtmlProps: isRange ? {start: handleAttrs, end: handleAttrs} : handleAttrs
         }),
 
-        ...layoutProps,
-        // The track fills the wrapper along its length - its width, or its height when vertical.
-        width: withDefault(width, 200),
-        height: props.vertical ? withDefault(layoutProps.height, 200) : layoutProps.height,
+        style: {...defaults, ...style},
         className,
         testId: props.testId,
         domAttrs: omit(props.domAttrs, HANDLE_NAME_ATTRS),
@@ -206,13 +210,12 @@ function fitLabels(el: HTMLElement) {
         if (shift) label.style.translate = `${shift}px`;
     });
 
-    const valueRects = handleLabels.map(label => label.getBoundingClientRect());
-    axisLabels.forEach(label => {
-        const rect = label.getBoundingClientRect();
-        if (valueRects.some(it => rect.left < it.right && rect.right > it.left)) {
-            label.style.visibility = 'hidden';
-        }
-    });
+    const valueRects = handleLabels.map(label => label.getBoundingClientRect()),
+        covered = axisLabels.filter(label => {
+            const rect = label.getBoundingClientRect();
+            return valueRects.some(it => rect.left < it.right && rect.right > it.left);
+        });
+    covered.forEach(label => (label.style.visibility = 'hidden'));
 }
 
 //-----------------------

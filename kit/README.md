@@ -23,6 +23,7 @@ used by Hoist. It serves two purposes:
 kit/
 ├── ag-grid/              # ag-Grid install function + type re-exports
 ├── dnd-kit/              # Drag-and-drop provider and sortable hooks from @dnd-kit/react
+├── floating-ui/          # Element factories for Floating UI components
 ├── golden-layout/        # GoldenLayout v1.5.9 with React 18 patches
 ├── highcharts/           # Highcharts install function with default config
 ├── pdfjs/                # Lazy loader for pdf.js (optional peer dependency)
@@ -147,7 +148,7 @@ Hoist's own component packages import from Kit. Application code should almost n
 
 ```typescript
 // ✅ Do: Import Hoist's component wrappers
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 
 // ❌ Don't: Import from Kit directly in application code
 import {reactSelect} from '@xh/hoist/kit/react-select';

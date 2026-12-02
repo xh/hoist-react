@@ -11,7 +11,8 @@ import type {HoistProps, LayoutProps, MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, lookup, useLocalModel, uses} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
@@ -186,6 +187,8 @@ const popoverFilterChooser = hoistCmp.factory<FilterChooserProps>({
     model: uses(FilterChooserModel),
     render({model, className, ...props}, ref) {
         const impl = useLocalModel(FilterChooserLocalModel),
+            // The expanded popover takes the row's size, as the trigger does, so it covers it.
+            sizeClass = useInputSize(null).className,
             {popoverIsOpen} = impl,
             {popover: _popover, ...rest} = props,
             layoutProps = getLayoutProps(rest);
@@ -196,7 +199,7 @@ const popoverFilterChooser = hoistCmp.factory<FilterChooserProps>({
             ...layoutProps,
             children: popover({
                 isOpen: popoverIsOpen,
-                popoverClassName: 'xh-filter-chooser__popover',
+                popoverClassName: classNames('xh-filter-chooser__popover', sizeClass),
                 matchTargetWidth: true,
                 minimal: true,
                 position: 'bottom',

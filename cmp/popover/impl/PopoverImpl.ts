@@ -10,10 +10,6 @@ import {
     autoUpdate,
     type Boundary,
     flip,
-    FloatingFocusManager,
-    FloatingNode,
-    FloatingPortal,
-    FloatingTree,
     type Middleware,
     offset,
     type Placement,
@@ -28,7 +24,15 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {div, span} from '@xh/hoist/cmp/layout';
+import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
+import {
+    floatingFocusManager,
+    floatingNode,
+    floatingPortal,
+    floatingTree
+} from '@xh/hoist/kit/floating-ui';
 import {reaction} from '@xh/hoist/mobx';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {elementFromContent, usePortalContainer} from '@xh/hoist/utils/react';
@@ -46,7 +50,6 @@ import type {
 import {
     Children,
     cloneElement,
-    createElement as h,
     Fragment,
     isValidElement,
     useCallback,
@@ -64,6 +67,8 @@ const VIEWPORT_PADDING = 8;
 
 /** Elements whose click closes the popover that holds them. */
 const DISMISS_SELECTOR = '.xh-popover-dismiss';
+
+const buttonGroupContextProvider = elementFactory(ButtonGroupContext.Provider);
 
 /** Options for Hoist's own components built on the popover, beyond the public `PopoverProps`. */
 export interface PopoverImplProps extends PopoverProps {
@@ -89,7 +94,7 @@ export const popoverImpl = hoistCmp.factory<PopoverImplProps>({
     render(props) {
         const parentId = useFloatingParentNodeId(),
             impl = popoverInner(props);
-        return parentId == null ? h(FloatingTree, null, impl) : impl;
+        return parentId == null ? floatingTree(impl) : impl;
     }
 });
 
@@ -267,7 +272,13 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                     isDisabled = target.closest(
                         ':disabled, [aria-disabled=true], .xh-control--disabled, .xh-input-group--disabled, .xh-slider__body--disabled'
                     );
-                if (dismissEl && !isDisabled) setOpen(false, e);
+                if (!dismissEl || isDisabled) return;
+                // Return focus to the target now, before the popover unmounts, so a dialog the click
+                // opens returns focus to the target when it closes.
+                if (e.currentTarget.contains(document.activeElement)) {
+                    getFocusable(targetEl.current)?.focus();
+                }
+                setOpen(false, e);
             };
 
         // Hover handling. For `hover`, the pointer can move from target into the popover without it
@@ -326,10 +337,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return it to the target, so keyboard users keep their place.
                 if (hasFocus.current) {
                     hasFocus.current = false;
-                    const {activeElement} = document;
-                    if (!activeElement || activeElement === document.body) {
-                        focusTarget(targetEl.current);
-                    }
+                    focusTarget(targetEl.current);
                 }
                 onClosing?.(lastFloatingEl.current);
                 onClosed?.(lastFloatingEl.current);
@@ -386,78 +394,76 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
 
         let popup: ReactNode = null;
         if (open) {
-            const panel = h(
-                'div',
-                {
-                    ref: refs.setFloating,
-                    className: 'xh-popover__floating',
-                    style: floatingStyles,
-                    ...getFloatingProps({
-                        onKeyDown: onFloatingKeyDown,
-                        onClick: onFloatingClick,
-                        onFocus: () => (hasFocus.current = true),
-                        onBlur: (e: FocusEvent) => {
-                            hasFocus.current = e.currentTarget.contains(e.relatedTarget as Node);
-                        }
-                    }),
-                    ...floatingHoverHandlers
-                },
-                h(
-                    'div',
-                    {
-                        ref: mergedPanelRef,
-                        role: popupRole,
-                        className: classNames(
-                            'xh-popover__content-wrapper',
-                            `xh-popover__content-wrapper--${side}`,
-                            {
-                                'xh-popover__content-wrapper--minimal': minimal,
-                                'xh-popover__content-wrapper--match-target-width': matchTargetWidth
-                            },
-                            popoverClassName
-                        )
-                    },
-                    minimal
-                        ? null
-                        : popoverArrow(arrowRef, floating.placement, middlewareData.arrow),
-                    // Buttons in popover content keep their own look, not that of a group the
-                    // target sits in.
-                    h(
-                        'div',
-                        {className: 'xh-popover__content'},
-                        h(ButtonGroupContext.Provider, {value: null}, content)
-                    )
-                )
-            );
-
-            const layer = h(
-                'div',
-                {className: 'xh-popover__layer'},
-                hasBackdrop
-                    ? h('div', {
-                          ...backdropProps,
-                          className: classNames(
-                              'xh-popover__content-overlay',
-                              {'xh-popover__content-overlay--backdrop': backdrop},
-                              backdropProps?.className
-                          )
-                      })
-                    : null,
-                h(FloatingFocusManager, {
-                    context,
-                    modal: false,
-                    disabled: isHover || autoFocus === false,
-                    initialFocus: refs.floating,
-                    returnFocus: shouldReturnFocusOnClose,
-                    closeOnFocusOut: false,
-                    children: panel
+            const panel = div({
+                ref: refs.setFloating,
+                className: 'xh-popover__floating',
+                style: floatingStyles,
+                ...getFloatingProps({
+                    onKeyDown: onFloatingKeyDown,
+                    onClick: onFloatingClick,
+                    onFocus: () => (hasFocus.current = true),
+                    onBlur: (e: FocusEvent) => {
+                        hasFocus.current = e.currentTarget.contains(e.relatedTarget as Node);
+                    }
+                }),
+                ...floatingHoverHandlers,
+                children: div({
+                    ref: mergedPanelRef,
+                    role: popupRole,
+                    className: classNames(
+                        'xh-popover__content-wrapper',
+                        `xh-popover__content-wrapper--${side}`,
+                        {
+                            'xh-popover__content-wrapper--minimal': minimal,
+                            'xh-popover__content-wrapper--match-target-width': matchTargetWidth
+                        },
+                        popoverClassName
+                    ),
+                    children: [
+                        minimal
+                            ? null
+                            : popoverArrow(arrowRef, floating.placement, middlewareData.arrow),
+                        // Buttons and inputs in popover content keep their own look, not that of a
+                        // group or toolbar the target sits in.
+                        div({
+                            className: 'xh-popover__content',
+                            children: buttonGroupContextProvider({
+                                value: null,
+                                children: componentSizeProvider({value: null, children: content})
+                            })
+                        })
+                    ]
                 })
-            );
+            });
 
-            popup = usePortal ? h(FloatingPortal, {root: portalContainer}, layer) : layer;
+            const layer = div({
+                className: 'xh-popover__layer',
+                children: [
+                    div({
+                        omit: !hasBackdrop,
+                        ...backdropProps,
+                        className: classNames(
+                            'xh-popover__content-overlay',
+                            {'xh-popover__content-overlay--backdrop': backdrop},
+                            backdropProps?.className
+                        )
+                    }),
+                    floatingFocusManager({
+                        context,
+                        modal: false,
+                        disabled: isHover || autoFocus === false,
+                        initialFocus: refs.floating,
+                        returnFocus: shouldReturnFocusOnClose,
+                        closeOnFocusOut: false,
+                        children: panel
+                    })
+                ]
+            });
+
+            popup = usePortal ? floatingPortal({root: portalContainer, children: layer}) : layer;
         }
 
-        return h(FloatingNode, {id: nodeId}, target, popup);
+        return floatingNode({id: nodeId, children: [target, popup]});
     }
 });
 
@@ -515,30 +521,27 @@ function renderTarget({
     // A fragment cannot take the target props - target its single child, or wrap its children.
     if (isValidElement(child) && child.type === Fragment) {
         const fragChildren = Children.toArray((child.props as {children?: ReactNode}).children);
-        child = fragChildren.length === 1 ? fragChildren[0] : h('span', null, fragChildren);
+        child = fragChildren.length === 1 ? fragChildren[0] : span({children: fragChildren});
     }
-    if (!isValidElement(child)) child = h('span', null, child);
+    if (!isValidElement(child)) child = span({children: child});
     const el = child as ReactElement<any>;
 
-    return h(
-        targetTagName,
-        {
-            ...wrapperProps,
-            className: classNames(className, 'xh-popover__target-wrapper', {
-                'xh-popover__target-wrapper--open': open
-            }),
-            [TEST_ID]: testId
-        },
+    return createElement(targetTagName, {
+        ...wrapperProps,
+        className: classNames(className, 'xh-popover__target-wrapper', {
+            'xh-popover__target-wrapper--open': open
+        }),
+        [TEST_ID]: testId,
         // A disabled popover stays closed but leaves its target alone - a validation tooltip on a
         // valid field is disabled, and its input must stay usable.
-        cloneElement(el, {
+        children: cloneElement(el, {
             ...ariaProps,
             tabIndex: el.props.tabIndex ?? tabIndex,
             className: classNames(el.props.className, 'xh-popover__target', {
                 'xh-popover__target--active': isActive
             })
         })
-    );
+    });
 }
 
 // Keyboard activation for non-button targets. Buttons and links fire their own click.
@@ -555,12 +558,21 @@ function onTargetKeyDown(e: KeyboardEvent<HTMLElement>) {
     e.currentTarget.click();
 }
 
-function focusTarget(el: HTMLElement) {
-    const focusable = el?.matches('button, a[href], input, [tabindex]')
+function getFocusable(el: HTMLElement): HTMLElement {
+    return el?.matches('button, a[href], input, [tabindex]')
         ? el
         : el?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
-    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus.
-    if (focusable) window.setTimeout(() => focusable.focus(), 0);
+}
+
+function focusTarget(el: HTMLElement) {
+    const focusable = getFocusable(el);
+    if (!focusable) return;
+    // Deferred until the popover has unmounted, so its focus manager does not reclaim focus. Skipped
+    // if focus has gone elsewhere since, such as into a dialog the popover's action opened.
+    window.setTimeout(() => {
+        const {activeElement} = document;
+        if (!activeElement || activeElement === document.body) focusable.focus();
+    }, 0);
 }
 
 //------------------------
@@ -596,7 +608,11 @@ function buildMiddleware({
         ret.push(
             size({
                 apply({rects, elements}) {
-                    elements.floating.style.width = `${rects.reference.width}px`;
+                    const {style} = elements.floating,
+                        width = `${rects.reference.width}px`,
+                        isMin = matchTargetWidth === 'min';
+                    style.width = isMin ? '' : width;
+                    style.minWidth = isMin ? width : '';
                 }
             })
         );

@@ -5,9 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {HoistProps} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import {PortalContainerContext} from '@xh/hoist/utils/react';
-import {createElement} from 'react';
+
+const portalContainerContextProvider = elementFactory(PortalContainerContext.Provider);
 
 export interface PortalContainerProviderProps extends HoistProps {
     /** Element that popovers and other overlays within this provider render into. */
@@ -25,6 +26,6 @@ export const portalContainerProvider = hoistCmp.factory<PortalContainerProviderP
     observer: false,
 
     render({container, children}) {
-        return createElement(PortalContainerContext.Provider, {value: container}, children);
+        return portalContainerContextProvider({value: container, children});
     }
 });

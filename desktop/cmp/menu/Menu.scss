@@ -9,9 +9,7 @@
 // Base menu styles
 //-----------------------------------------------
 .xh-menu-list {
-  background: #ffffff;
   border-radius: 4px;
-  color: #1c2127;
   list-style: none;
   margin: 0;
   min-width: 180px;
@@ -20,13 +18,9 @@
 }
 
 .xh-menu-divider {
-  border-top: 1px solid rgba(17, 20, 24, 0.15);
+  border-top: 1px solid var(--xh-border-color);
   display: block;
   margin: 4px -4px;
-}
-
-.xh-dark .xh-menu-divider {
-  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .xh-menu-item {
@@ -80,14 +74,13 @@
   justify-content: center;
 }
 
+// Secondary text, such as a shortcut hint, at the right of an item.
 .xh-menu-item .xh-menu-item__label {
-  color: #5f6b7c;
-}
-
-.xh-menu-item::before,
-.xh-menu-item .xh-menu-item__icon,
-.xh-menu-item .xh-menu-item__submenu-icon {
-  color: #5f6b7c;
+  color: var(--xh-text-color-muted);
+  // One line tall, with a control centered on it, so a compact button can't grow the item.
+  display: flex;
+  align-items: center;
+  height: 1lh;
 }
 
 .xh-menu-item::before,
@@ -96,18 +89,13 @@
 }
 
 .xh-menu-item:hover {
-  background-color: rgba(143, 153, 168, 0.15);
   color: inherit;
   cursor: pointer;
   text-decoration: none;
 }
 
-.xh-menu-item:active {
-  background-color: rgba(143, 153, 168, 0.3);
-}
-
 .xh-menu-item:active .xh-menu-item__label {
-  color: #1c2127;
+  color: var(--xh-menu-item-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active .xh-menu-item__label {
@@ -115,19 +103,19 @@
 }
 
 .xh-menu-item.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.1);
-  color: #215db0;
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active::before,
 .xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
-  color: #215db0;
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: rgba(35, 133, 81, 0.1);
-  color: #1c6e42;
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
@@ -137,8 +125,8 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: rgba(200, 118, 25, 0.1);
-  color: #935610;
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
@@ -148,8 +136,8 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: rgba(205, 66, 70, 0.1);
-  color: #ac2f33;
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
@@ -158,15 +146,9 @@
   color: inherit;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-menu-item.xh-menu-item--active {
-    background-color: highlight;
-  }
-}
-
 .xh-menu-item.xh-menu-item--disabled {
   background-color: inherit !important;
-  color: rgba(95, 107, 124, 0.6) !important;
+  color: var(--xh-base-text-color-disabled) !important;
   cursor: not-allowed !important;
   outline: none !important;
 }
@@ -174,15 +156,11 @@
 .xh-menu-item.xh-menu-item--disabled::before,
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__submenu-icon {
-  color: rgba(95, 107, 124, 0.6) !important;
+  color: var(--xh-base-text-color-disabled) !important;
 }
 
 .xh-menu-item.xh-menu-item--disabled .xh-menu-item__label {
-  color: rgba(95, 107, 124, 0.6) !important;
-}
-
-.xh-menu-item.xh-menu-item--intent-primary {
-  color: #215db0;
+  color: var(--xh-base-text-color-disabled) !important;
 }
 
 .xh-menu-item.xh-menu-item--intent-primary::before,
@@ -192,39 +170,11 @@
   color: inherit;
 }
 
-.xh-menu-item.xh-menu-item--intent-primary:hover {
-  background-color: rgba(45, 114, 210, 0.1);
-}
-
-.xh-menu-item.xh-menu-item--intent-primary:active,
-.xh-menu-item.xh-menu-item--intent-primary.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.2);
-  color: #184a90;
-}
-
-.xh-menu-item.xh-menu-item--intent-success {
-  color: #1c6e42;
-}
-
 .xh-menu-item.xh-menu-item--intent-success::before,
 .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__submenu-icon,
 .xh-menu-item.xh-menu-item--intent-success .xh-menu-item__label {
   color: inherit;
-}
-
-.xh-menu-item.xh-menu-item--intent-success:hover {
-  background-color: rgba(35, 133, 81, 0.1);
-}
-
-.xh-menu-item.xh-menu-item--intent-success:active,
-.xh-menu-item.xh-menu-item--intent-success.xh-menu-item--active {
-  background-color: rgba(35, 133, 81, 0.2);
-  color: #165a36;
-}
-
-.xh-menu-item.xh-menu-item--intent-warning {
-  color: #935610;
 }
 
 .xh-menu-item.xh-menu-item--intent-warning::before,
@@ -234,35 +184,11 @@
   color: inherit;
 }
 
-.xh-menu-item.xh-menu-item--intent-warning:hover {
-  background-color: rgba(200, 118, 25, 0.1);
-}
-
-.xh-menu-item.xh-menu-item--intent-warning:active,
-.xh-menu-item.xh-menu-item--intent-warning.xh-menu-item--active {
-  background-color: rgba(200, 118, 25, 0.2);
-  color: #77450d;
-}
-
-.xh-menu-item.xh-menu-item--intent-danger {
-  color: #ac2f33;
-}
-
 .xh-menu-item.xh-menu-item--intent-danger::before,
 .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__icon,
 .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__submenu-icon,
 .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__label {
   color: inherit;
-}
-
-.xh-menu-item.xh-menu-item--intent-danger:hover {
-  background-color: rgba(205, 66, 70, 0.1);
-}
-
-.xh-menu-item.xh-menu-item--intent-danger:active,
-.xh-menu-item.xh-menu-item--intent-danger.xh-menu-item--active {
-  background-color: rgba(205, 66, 70, 0.2);
-  color: #8e292c;
 }
 
 button.xh-menu-item {
@@ -273,12 +199,8 @@ button.xh-menu-item {
 }
 
 .xh-menu-header {
-  border-top: 1px solid rgba(17, 20, 24, 0.15);
+  border-top: 1px solid var(--xh-border-color);
   margin: 4px -4px;
-}
-
-.xh-dark .xh-menu-header {
-  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .xh-menu-header {
@@ -290,12 +212,7 @@ button.xh-menu-item {
 }
 
 .xh-menu-header > h6 {
-  color: #1c2127;
   font-weight: 600;
-}
-
-.xh-dark .xh-menu-header > h6 {
-  color: #f6f7f9;
 }
 
 .xh-menu-header > h6 {
@@ -308,56 +225,32 @@ button.xh-menu-item {
   padding-top: 0;
 }
 
-.xh-dark .xh-menu-list {
-  background: #2f343c;
-  color: #f6f7f9;
-}
-
 .xh-dark .xh-menu-item {
   color: inherit;
-}
-
-.xh-dark .xh-menu-item .xh-menu-item__label {
-  color: #abb3bf;
-}
-
-.xh-dark .xh-menu-item::before,
-.xh-dark .xh-menu-item .xh-menu-item__icon,
-.xh-dark .xh-menu-item .xh-menu-item__submenu-icon {
-  color: #abb3bf;
 }
 
 .xh-dark .xh-menu-item:hover {
   color: inherit;
 }
 
-.xh-dark .xh-menu-item:hover .xh-menu-item__icon,
-.xh-dark .xh-menu-item:hover .xh-menu-item__submenu-icon {
-  color: #abb3bf;
-}
-
-.xh-dark .xh-menu-item:active {
-  background-color: rgba(143, 153, 168, 0.3);
-}
-
 .xh-dark .xh-menu-item:active .xh-menu-item__label {
-  color: #f6f7f9;
+  color: var(--xh-menu-item-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.2);
-  color: #8abbff;
+  background-color: var(--xh-intent-primary-trans1);
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active::before,
 .xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--active .xh-menu-item__submenu-icon {
-  color: #8abbff;
+  color: var(--xh-intent-primary-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: rgba(35, 133, 81, 0.2);
-  color: #72ca9b;
+  background-color: var(--xh-intent-success-trans1);
+  color: var(--xh-intent-success-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success::before,
@@ -369,8 +262,8 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: rgba(200, 118, 25, 0.2);
-  color: #fbb360;
+  background-color: var(--xh-intent-warning-trans1);
+  color: var(--xh-intent-warning-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning::before,
@@ -382,8 +275,8 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: rgba(205, 66, 70, 0.2);
-  color: #fa999c;
+  background-color: var(--xh-intent-danger-trans1);
+  color: var(--xh-intent-danger-text-color);
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger::before,
@@ -394,49 +287,11 @@ button.xh-menu-item {
   color: inherit;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-menu-item.xh-menu-item--active {
-    background-color: highlight;
-  }
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled {
-  color: rgba(171, 179, 191, 0.6) !important;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled::before,
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__icon,
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__submenu-icon {
-  color: rgba(171, 179, 191, 0.6) !important;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--disabled .xh-menu-item__label {
-  color: rgba(171, 179, 191, 0.6) !important;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-primary {
-  color: #8abbff;
-}
-
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary::before,
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__submenu-icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-primary .xh-menu-item__label {
   color: inherit;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-primary:hover {
-  background-color: rgba(45, 114, 210, 0.2);
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-primary:active,
-.xh-dark .xh-menu-item.xh-menu-item--intent-primary.xh-menu-item--active {
-  background-color: rgba(45, 114, 210, 0.3);
-  color: #99c4ff;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-success {
-  color: #72ca9b;
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--intent-success::before,
@@ -446,20 +301,6 @@ button.xh-menu-item {
   color: inherit;
 }
 
-.xh-dark .xh-menu-item.xh-menu-item--intent-success:hover {
-  background-color: rgba(35, 133, 81, 0.2);
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-success:active,
-.xh-dark .xh-menu-item.xh-menu-item--intent-success.xh-menu-item--active {
-  background-color: rgba(35, 133, 81, 0.3);
-  color: #7cd7a2;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-warning {
-  color: #fbb360;
-}
-
 .xh-dark .xh-menu-item.xh-menu-item--intent-warning::before,
 .xh-dark .xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-warning .xh-menu-item__submenu-icon,
@@ -467,44 +308,11 @@ button.xh-menu-item {
   color: inherit;
 }
 
-.xh-dark .xh-menu-item.xh-menu-item--intent-warning:hover {
-  background-color: rgba(200, 118, 25, 0.2);
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-warning:active,
-.xh-dark .xh-menu-item.xh-menu-item--intent-warning.xh-menu-item--active {
-  background-color: rgba(200, 118, 25, 0.3);
-  color: #f5c186;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-danger {
-  color: #fa999c;
-}
-
 .xh-dark .xh-menu-item.xh-menu-item--intent-danger::before,
 .xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__submenu-icon,
 .xh-dark .xh-menu-item.xh-menu-item--intent-danger .xh-menu-item__label {
   color: inherit;
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-danger:hover {
-  background-color: rgba(205, 66, 70, 0.2);
-}
-
-.xh-dark .xh-menu-item.xh-menu-item--intent-danger:active,
-.xh-dark .xh-menu-item.xh-menu-item--intent-danger.xh-menu-item--active {
-  background-color: rgba(205, 66, 70, 0.3);
-  color: #ffa1a4;
-}
-
-.xh-dark .xh-menu-divider,
-.xh-dark .xh-menu-header {
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.xh-dark .xh-menu-header > h6 {
-  color: #f6f7f9;
 }
 
 // Hold a menu item's text to one line, truncated with an ellipsis.
@@ -576,36 +384,34 @@ button.xh-menu-item {
     }
 
     &.xh-menu-item--intent-primary {
-      color: var(--xh-intent-primary);
+      color: var(--xh-intent-primary-text-color);
     }
 
     &.xh-menu-item--intent-success {
-      color: var(--xh-intent-success);
+      color: var(--xh-intent-success-text-color);
     }
 
     &.xh-menu-item--intent-warning {
-      color: var(--xh-intent-warning);
+      color: var(--xh-intent-warning-text-color);
     }
 
     &.xh-menu-item--intent-danger {
-      color: var(--xh-intent-danger);
+      color: var(--xh-intent-danger-text-color);
     }
 
-    .xh-dark & {
-      &.xh-menu-item--intent-primary {
-        color: var(--xh-intent-primary-lighter);
+    // Forced colors replace the fill that marks the focused or active item, so mark it with the
+    // system highlight. A disabled item keeps the base styles' inherited background.
+    @media (forced-colors: active) {
+      &:hover,
+      &:focus,
+      &[aria-expanded='true'],
+      &.xh-menu-item--active {
+        background-color: Highlight;
+        color: HighlightText;
       }
 
-      &.xh-menu-item--intent-success {
-        color: var(--xh-intent-success-lighter);
-      }
-
-      &.xh-menu-item--intent-warning {
-        color: var(--xh-intent-warning-lighter);
-      }
-
-      &.xh-menu-item--intent-danger {
-        color: var(--xh-intent-danger-lighter);
+      &.xh-menu-item--disabled {
+        color: GrayText !important;
       }
     }
   }
@@ -648,10 +454,6 @@ button.xh-menu-item {
   .xh-menu-item--submenu > .xh-popover__target-wrapper {
     display: block;
   }
-}
-
-.xh-dark .xh-menu-divider {
-  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 // A menu that fills a popover, such as a context menu or a `MenuButton` menu, takes its frame from

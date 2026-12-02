@@ -76,7 +76,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Configure local development environment | [Development Environment](./development-environment.md)                                                             |
 | Write or run unit tests, in an app or hoist-react | [Unit Testing](./unit-testing.md) |
 | Serve a Hoist library's docs through Hoist Docs | [Companion Library Docs](./companion-library-docs.md) |
-| Customize colors, fonts, spacing, or theme | [`/styles/`](../styles/README.md)                                                                                   |
+| Customize colors, fonts, spacing, or theme | [`/styles/`](../styles/README.md) + [Theming](./theming.md) |
 | Follow XH coding conventions | [Coding Conventions](./coding-conventions.md)                                                                       |
 | Check hoist-react / hoist-core / hoist-dev-utils version compatibility | [Version Compatibility](./version-compatibility.md)                                              |
 | Upgrade to a new major hoist-react version | [Upgrade Notes](#upgrade-notes)                                                                                     |
@@ -143,6 +143,7 @@ Cross-cutting documentation that spans multiple packages:
 | [Routing](./routing.md) | Client-side routing via RouterModel (Router5 wrapper) | RouterModel, getRoutes, XH.routerState, XH.navigate, route parameters, TabContainerModel route integration, NavigatorModel |
 | [Error Handling](./error-handling.md) | Centralized exception handling, display, and logging | XH.handleException, ExceptionDialog, catchDefault, alertType, toast, requireReload, ErrorBoundary, doLoadAsync |
 | [Telemetry & Observability](./telemetry.md) | Client-side tracing, metrics, activity tracking, and timed logging composed via the Runner chain | Runner, CallContext, TraceService, MetricsService, span, traceparent, sampling, telemetryPrefix, metrics, activity tracking |
+| [Theming](./theming.md) | Color system behind the light and dark themes, with recipes to re-skin a theme | neutral ramp, `--xh-neutral-hue`, `--xh-neutral-tint`, `--xh-bg`, `--xh-bg-alt`, intent colors, `-text-color`, contrast, dark theme |
 | [Test Automation](./test-automation.md) | Test automation support via testId selectors | testId, TestSupportProps, data-testid, getTestId, FormField auto-testId, XH.getModelByTestId |
 | [Coding Conventions](./coding-conventions.md) | Coding conventions for imports, naming, class structure, component patterns, null handling, async, error handling, logging, and CSS | conventions, code style, imports, naming, TypeScript, class structure, hoistCmp, exports, async, error handling, logging, CSS, BEM |
 | [Version Compatibility](./version-compatibility.md) | Reference mapping hoist-react releases to required/recommended hoist-core and hoist-dev-utils versions | version matrix, hoist-core pairing, hoist-dev-utils pairing, node version, upgrade requirements, compatibility |
@@ -193,7 +194,7 @@ breaking changes, before/after code examples, and verification checklists.
 
 | Version | Released | Difficulty | Key Changes |
 |---------|----------|------------|-------------|
-| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls, `bp6-*` class names removed with a codemod, `kit/react-beautiful-dnd` and `@hello-pangea/dnd` removed in favor of `SortableList` and `kit/dnd-kit`, `DynamicTabSwitcherModel.moveTab()` |
+| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls, `bp6-*` class names removed with a codemod. Inputs rebuilt on one shared box, width model and size system. `kit/react-beautiful-dnd` and `@hello-pangea/dnd` removed in favor of `SortableList` and `kit/dnd-kit` |
 | [v91](./upgrade-notes/v91-upgrade-notes.md) | 2026-11-20 | 🟠 MEDIUM | hoist-core >= 45.0.0, CSS custom property overhaul (override hooks removed, units in values, renamed vars), element factory `children` key - both with codemods, AG Grid 36.3 required, inline masks without a Blueprint overlay, `params`-only fetches sent as GET, MCP server and `hoist-docs` / `hoist-ts` CLIs moved to Hoist Docs |
 | [v90](./upgrade-notes/v90-upgrade-notes.md) | 2026-11-02 | 🟢 LOW | numbro removed (`formatConfig`), desktop `DateInput` on react-day-picker 10, Onsen UI removed from mobile, `Column.textRenderer` on built-in column specs, panel splitter redesign, renderer import paths, removed libraries |
 | [v89](./upgrade-notes/v89-upgrade-notes.md) | 2026-10-13 | 🟢 LOW | TypeScript 7 (strongly recommended), `GridFilterModelConfig.fieldSpecs` no longer an allow-list |

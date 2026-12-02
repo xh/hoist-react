@@ -7,34 +7,11 @@
 
 .xh-grouping-chooser {
   .xh-button.xh-grouping-chooser-button {
-    &--as-input {
-      background-color: var(--xh-input-bg) !important;
-      border: none;
-      box-shadow: var(--xh-form-field-box-shadow);
-      display: inline;
+    // Truncate a long label with an ellipsis, inside the flex row.
+    &--as-input > .xh-button__text {
+      min-width: 0;
       overflow: hidden;
-      padding-left: var(--xh-spacing) !important;
-      padding-right: var(--xh-spacing) !important;
       text-overflow: ellipsis;
-      white-space: nowrap;
-
-      & > .xh-icon {
-        color: var(--xh-text-color-muted);
-      }
-
-      // Preserve input-style box-shadow and add subtle surface highlight on hover/active —
-      // the base minimal button rules set `box-shadow: none` on these states, hiding the
-      // input outline in dark mode.
-      &:hover {
-        background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
-        box-shadow: var(--xh-form-field-box-shadow) !important;
-      }
-
-      &:active,
-      &.xh-popover__target--active {
-        background-color: color-mix(in srgb, var(--xh-input-bg) 88%, gray) !important;
-        box-shadow: var(--xh-form-field-box-shadow) !important;
-      }
     }
   }
 
@@ -89,13 +66,10 @@
     .xh-sortable-list__add {
       border-top: var(--xh-border-solid);
 
-      .xh-select__control {
+      // Text-like until focused, as the row selects below.
+      .xh-select__control:not(.xh-select__control--is-focused) {
         background: none;
         box-shadow: none;
-
-        &--is-focused {
-          box-shadow: var(--xh-form-field-focused-box-shadow);
-        }
       }
 
       .xh-select__control__left-icon {
@@ -113,9 +87,9 @@
 
     // Reads as a dropdown on hover - a tint, and its chevron - and while focused or open.
     &__select {
-      flex: 1;
-
-      .xh-select__control {
+      // Text-like until focused: no fill or edge. The extra class outweighs the input box's rest
+      // rule, so this does not rely on source order. Hover and focus keep the input box look.
+      .xh-select__control:not(.xh-select__control--is-focused) {
         cursor: pointer;
         background: none;
         border-radius: var(--xh-border-radius);

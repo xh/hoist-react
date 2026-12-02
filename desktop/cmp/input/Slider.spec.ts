@@ -116,9 +116,9 @@ describe('Slider', () => {
 
     describe('size', () => {
         // The track fills the wrapper along its length, so these set the length of the track.
-        it('defaults the width of a horizontal slider, and leaves its height to its content', () => {
+        it('takes the default width of a horizontal slider from CSS, and its height from content', () => {
             renderSlider(5);
-            expect(wrapper().style.width).toBe('200px');
+            expect(wrapper().style.width).toBe('');
             expect(wrapper().style.height).toBe('');
         });
 

@@ -8,6 +8,8 @@
 //-----------------------------------------------
 // Base segmented control styles
 //-----------------------------------------------
+// Option rings and shadows mix in fixed dark alpha, as standard buttons do, so they read on any
+// surface.
 .xh-segmented-control__option {
   flex-direction: row;
   display: inline-flex;
@@ -31,7 +33,10 @@
 .xh-segmented-control__option {
   border-radius: 4px;
   cursor: pointer;
-  font-size: 14px;
+  // The control's size sets its font. See the size rules below. A native button takes the
+  // browser's font family, so set the app's.
+  font-family: inherit;
+  font-size: inherit;
   padding: 4px calc(4px * 2);
   text-align: left;
   vertical-align: middle;
@@ -52,7 +57,6 @@
 }
 
 .xh-segmented-control__option.xh-segmented-control__option {
-  background-color: color-mix(in srgb, #5f6b7c 5%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 10%, transparent);
@@ -61,68 +65,51 @@
 
 .xh-segmented-control__option.xh-segmented-control__option:hover {
   background-clip: padding-box;
-  background-color: color-mix(in srgb, #404854 9%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
 }
 
 .xh-segmented-control__option.xh-segmented-control__option:active {
-  background-color: color-mix(in srgb, #383e47 16%, #fff);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-segmented-control__option.xh-segmented-control__option:active {
-    background: highlight;
+    background: Highlight;
   }
 }
 
 .xh-segmented-control__option.xh-segmented-control__option:disabled,
 .xh-segmented-control__option.xh-segmented-control__option.xh-segmented-control__option--disabled {
-  background-color: color-mix(in srgb, #8f99a8 20%, transparent);
+  background-color: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
   cursor: not-allowed;
   outline: none;
 }
 
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-segmented-control__option.xh-segmented-control__option {
-    border: 1px solid buttonborder;
+    border: 1px solid ButtonBorder;
   }
 }
 
-.xh-segmented-control__option:is(.xh-segmented-control--compact *) {
-  min-height: calc(4px * 6);
-  min-width: calc(4px * 6);
-  padding: 0 calc(4px * 2);
-}
-
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option {
-  background-color: color-mix(in srgb, #5f6b7c 40%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 20%, transparent);
-  color: #fff;
-}
-
-.xh-dark .xh-segmented-control__option.xh-segmented-control__option:hover,
-.xh-dark .xh-segmented-control__option.xh-segmented-control__option:active {
-  color: color-mix(in srgb, #404854 4%, #fff);
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:hover {
-  background-color: color-mix(in srgb, #404854 42%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 40%, transparent);
 }
 
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:active {
-  background-color: color-mix(in srgb, #383e47 30%, #111418);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent),
     0 1px 2px color-mix(in oklch, #111418 40%, transparent);
@@ -131,7 +118,7 @@
 .xh-dark .xh-segmented-control__option.xh-segmented-control__option:disabled,
 .xh-dark
   .xh-segmented-control__option.xh-segmented-control__option.xh-segmented-control__option--disabled {
-  background-color: color-mix(in srgb, #8f99a8 4%, transparent);
+  background-color: var(--xh-input-disabled-bg);
   box-shadow: none;
   color: var(--xh-base-text-color-disabled);
 }
@@ -147,14 +134,14 @@
 }
 
 .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover {
-  background-color: color-mix(in srgb, #404854 8%, transparent);
+  background-color: var(--xh-button-bg-darker);
   box-shadow: none;
   color: var(--xh-base-text-color);
   text-decoration: none;
 }
 
 .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
-  background-color: color-mix(in srgb, #383e47 16%, transparent);
+  background-color: var(--xh-button-bg-darkest);
   box-shadow: none;
   color: var(--xh-base-text-color);
 }
@@ -176,16 +163,15 @@
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover,
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
   box-shadow: none;
-  color: #fff;
   background: none;
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):hover {
-  background-color: color-mix(in srgb, #5f6b7c 24%, transparent);
+  background-color: var(--xh-button-bg-darker);
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):active {
-  background-color: color-mix(in srgb, #5f6b7c 49%, transparent);
+  background-color: var(--xh-button-bg-lighter);
 }
 
 .xh-dark .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled,
@@ -209,7 +195,6 @@
 
 .xh-segmented-control__options {
   border-radius: 4px;
-  background-color: #f6f7f9;
   gap: 2px;
   padding: 2px;
   display: flex;
@@ -223,66 +208,42 @@
   flex-grow: 1;
 }
 
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(
-    :not(.xh-segmented-control__option--selected)
-  ).xh-segmented-control__option {
-  background-color: #fff;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(
-    :not(.xh-segmented-control__option--selected)
-  ).xh-segmented-control__option {
-  background-color: #404854;
-}
-
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected) {
-  color: #5f6b7c;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected) {
-  color: #abb3bf;
-}
-
-.xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
-  color: #5f6b7c99;
-}
-
-.xh-dark
-  .xh-segmented-control__options
-  > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
-  color: #abb3bf99;
-}
-
-.xh-dark .xh-segmented-control__options {
-  background-color: #252a31;
-}
-
 //-----------------------------------------------
 // Hoist segmented control styles
 //-----------------------------------------------
 .xh-segmented-control {
+  // The inset of the options in the tray, and their side padding, by size. The size class on the
+  // root sets the input height and font, which the tray and options read.
+  --_inset: var(--xh-segmented-control-padding);
+  --_option-padding-x: 8px;
+
+  &.xh-input--compact {
+    --_inset: var(--xh-segmented-control-compact-padding);
+    --_option-padding-x: var(--xh-spacing-half);
+  }
+
+  &.xh-input--large {
+    --_inset: var(--xh-segmented-control-large-padding);
+    --_option-padding-x: var(--xh-spacing);
+  }
+
   .xh-segmented-control__options {
     background-color: var(--xh-segmented-control-bg);
     border-radius: var(--xh-segmented-control-border-radius);
-    padding: var(--xh-segmented-control-padding);
-    gap: var(--xh-segmented-control-padding);
+    padding: var(--_inset);
+    gap: var(--_inset);
 
-    // Size the tray to fit within a standard toolbar without growing it - toolbar min-size less
-    // its padding and border. Border-box sizing absorbs any tray border (outlined or validation),
-    // so these do not change the overall height. Buttons stretch to fill the tray's content box.
+    // The tray is the input height. Border-box sizing absorbs any tray border (outlined or
+    // validation), so these do not change the overall height. Buttons stretch to fill the tray's
+    // content box.
     box-sizing: border-box;
-    height: calc(var(--xh-toolbar-min-size) - var(--xh-spacing-half) * 2 - 1px);
+    height: var(--xh-input-height);
 
     // Labels never wrap - buttons have a fixed height, so a second line would spill out.
     > .xh-segmented-control__option {
       min-height: 0;
+      min-width: calc(var(--xh-input-height) - 2 * var(--_inset));
+      padding: 0 var(--_option-padding-x);
       white-space: nowrap;
     }
 
@@ -320,6 +281,11 @@
           }
         }
       }
+    }
+
+    // An unselected option disabled on its own fades, with or without an intent.
+    > .xh-segmented-control__option:not(.xh-segmented-control__option--selected):disabled {
+      color: var(--xh-base-text-color-disabled);
     }
   }
 
@@ -367,7 +333,7 @@
     > .xh-segmented-control__option + .xh-segmented-control__option::before {
       content: '';
       position: absolute;
-      left: calc(var(--xh-segmented-control-padding) / -2);
+      left: calc(var(--_inset) / -2);
       top: 20%;
       bottom: 20%;
       width: 1px;
@@ -387,35 +353,22 @@
     }
   }
 
-  // Compact mode - via the `compact` prop, or implicitly within a compact Toolbar, whose
-  // item height the standard sizing above would overflow.
-  &--compact .xh-segmented-control__options,
-  .xh-toolbar--compact & .xh-segmented-control__options {
-    padding: 0;
-    gap: 0;
-    height: var(--xh-toolbar-compact-item-height);
-
-    > .xh-segmented-control__option {
-      font-size: var(--xh-toolbar-compact-font-size);
-      padding: 0 var(--xh-spacing-half);
-
-      > svg:not(:last-child) {
-        margin-right: 4px;
-      }
-    }
+  // A compact option sets its icon closer to its label.
+  &.xh-input--compact .xh-segmented-control__option > svg:not(:last-child) {
+    margin-right: 4px;
   }
 
   // Validation borders
   &.xh-input--invalid .xh-segmented-control__options {
-    border: var(--xh-form-field-invalid-border);
+    border: var(--xh-input-invalid-border);
   }
 
   &.xh-input--warning .xh-segmented-control__options {
-    border: var(--xh-form-field-warning-border);
+    border: var(--xh-input-warning-border);
   }
 
   &.xh-input--info .xh-segmented-control__options {
-    border: var(--xh-form-field-info-border);
+    border: var(--xh-input-info-border);
   }
 
   // Disabled control, styled like other disabled inputs. Must follow the selected and intent rules
@@ -451,6 +404,15 @@
         }
       }
     }
+  }
+}
+
+// OS contrast themes (forced colors) replace the fill that marks the selected option, so it takes
+// the system highlight. Important, as the selected, intent and hover rules above outweigh it.
+@media (forced-colors: active) {
+  .xh-segmented-control__option.xh-segmented-control__option--selected {
+    background: Highlight !important;
+    color: HighlightText !important;
   }
 }
 

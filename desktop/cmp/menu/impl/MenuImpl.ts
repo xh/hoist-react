@@ -6,8 +6,10 @@
  */
 import type {PopoverProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
+import {div, h6, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {createElement, elementFactory, hoistCmp} from '@xh/hoist/core';
+import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
 import classNames from 'classnames';
 import {stopRightElementControlEvent} from '@xh/hoist/cmp/menu/impl/Menus';
 import '@xh/hoist/desktop/register';
@@ -20,7 +22,7 @@ import type {
     ReactNode,
     Ref
 } from 'react';
-import {createContext, createElement as h, useContext, useEffect, useRef, useState} from 'react';
+import {createContext, useContext, useEffect, useRef, useState} from 'react';
 import '../Menu.scss';
 
 /** A list of menu items, as rendered within a popover or a context menu. */
@@ -68,10 +70,12 @@ const CARET_RIGHT_PATH =
     'M11 8c0-.15-.07-.28-.17-.37l-4-3.5A.495.495 0 0 0 6 4.5v7a.495.495 0 0 0 .83.37l4-3.5c.1-.09.17-.22.17-.37';
 
 /** Set by a submenu for the menu list it holds, so ArrowLeft can close it. */
-const SubmenuContext = createContext<{close: () => void}>(null);
+const SubmenuContext = createContext<{close: () => void}>(null),
+    submenuContextProvider = elementFactory(SubmenuContext.Provider);
 
 /** Set by a menu list for its items - true while a typeahead search is in progress. */
-const TypeaheadContext = createContext<() => boolean>(null);
+const TypeaheadContext = createContext<() => boolean>(null),
+    typeaheadContextProvider = elementFactory(TypeaheadContext.Provider);
 
 /** Milliseconds after the last key typed before a typeahead search starts over. */
 const TYPEAHEAD_RESET_MS = 750;
@@ -128,21 +132,17 @@ export const menuList = hoistCmp.factory<MenuListProps>({
             navigateMenu(e, e.currentTarget, idx, typeahead.current);
         };
 
-        return h(
-            TypeaheadContext.Provider,
-            {value: () => typeahead.current.buffer !== ''},
-            h(
-                'ul',
-                {
-                    role: 'menu',
-                    ...rest,
-                    ref,
-                    onKeyDown: handleKeyDown,
-                    className: classNames(className, 'xh-menu-list')
-                },
+        return typeaheadContextProvider({
+            value: () => typeahead.current.buffer !== '',
+            children: ul({
+                role: 'menu',
+                ...rest,
+                ref,
+                onKeyDown: handleKeyDown,
+                className: classNames(className, 'xh-menu-list'),
                 children
-            )
-        );
+            })
+        });
     }
 });
 
@@ -214,64 +214,64 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
         };
 
         // Only an item with an `href` is a link, so a link in `rightElement` is not nested in one.
-        const itemEl = h(
-            htmlProps.href && !disabled ? 'a' : 'div',
-            {
-                role: 'menuitem',
-                ...htmlProps,
-                tabIndex: htmlProps.tabIndex ?? 0,
-                onKeyDown,
-                onMouseEnter: (e: MouseEvent<HTMLElement>) => {
-                    htmlProps.onMouseEnter?.(e);
-                    focusOnHover(e.currentTarget);
-                },
-                'aria-haspopup': hasSubmenu ? 'menu' : undefined,
-                'aria-expanded': hasSubmenu ? subOpen : undefined,
-                ...(disabled
-                    ? {
-                          'aria-disabled': true,
-                          href: undefined,
-                          onClick: undefined,
-                          onMouseDown: undefined,
-                          onMouseEnter: undefined,
-                          onMouseLeave: undefined,
-                          tabIndex: -1
-                      }
-                    : {}),
-                className: classNames(
-                    'xh-menu-item',
-                    intent ? `xh-menu-item--intent-${intent}` : null,
-                    {
-                        'xh-menu-item--active': active,
-                        'xh-menu-item--disabled': disabled,
-                        'xh-popover-dismiss': shouldDismissPopover && !disabled && !hasSubmenu
-                    },
-                    className
-                )
+        const itemEl = createElement(htmlProps.href && !disabled ? 'a' : 'div', {
+            role: 'menuitem',
+            ...htmlProps,
+            tabIndex: htmlProps.tabIndex ?? 0,
+            onKeyDown,
+            onMouseEnter: (e: MouseEvent<HTMLElement>) => {
+                htmlProps.onMouseEnter?.(e);
+                focusOnHover(e.currentTarget);
             },
-            icon != null
-                ? h('span', {className: 'xh-menu-item__icon', 'aria-hidden': true}, icon)
-                : null,
-            h('div', {className: 'xh-menu-item__text'}, text),
-            rightElement != null
-                ? h(
-                      'span',
-                      {
-                          className: 'xh-menu-item__label',
-                          onClick: stopRightElementControlEvent
-                      },
-                      rightElement
-                  )
-                : null,
-            hasSubmenu ? caretIcon() : null
-        );
+            'aria-haspopup': hasSubmenu ? 'menu' : undefined,
+            'aria-expanded': hasSubmenu ? subOpen : undefined,
+            ...(disabled
+                ? {
+                      'aria-disabled': true,
+                      href: undefined,
+                      onClick: undefined,
+                      onMouseDown: undefined,
+                      onMouseEnter: undefined,
+                      onMouseLeave: undefined,
+                      tabIndex: -1
+                  }
+                : {}),
+            className: classNames(
+                'xh-menu-item',
+                intent ? `xh-menu-item--intent-${intent}` : null,
+                {
+                    'xh-menu-item--active': active,
+                    'xh-menu-item--disabled': disabled,
+                    'xh-popover-dismiss': shouldDismissPopover && !disabled && !hasSubmenu
+                },
+                className
+            ),
+            children: [
+                span({
+                    omit: icon == null,
+                    className: 'xh-menu-item__icon',
+                    'aria-hidden': true,
+                    children: icon
+                }),
+                div({className: 'xh-menu-item__text', children: text}),
+                span({
+                    omit: rightElement == null,
+                    className: 'xh-menu-item__label',
+                    onClick: stopRightElementControlEvent,
+                    // Buttons and inputs here are compact, so they fit the item's row.
+                    children: componentSizeProvider({value: 'compact', children: rightElement})
+                }),
+                hasSubmenu ? caretIcon() : null
+            ]
+        });
 
-        if (!hasSubmenu) return h('li', {ref: liRef, role: 'none'}, itemEl);
+        if (!hasSubmenu) return li({ref: liRef, role: 'none', children: itemEl});
 
-        return h(
-            'li',
-            {ref: liRef, role: 'none', className: 'xh-menu-item--submenu'},
-            popoverImpl({
+        return li({
+            ref: liRef,
+            role: 'none',
+            className: 'xh-menu-item--submenu',
+            children: popoverImpl({
                 interactionKind: 'hover',
                 position: 'right-top',
                 minimal: true,
@@ -288,23 +288,18 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
                 // Shift up so the submenu's first item lines up with this one.
                 offset: {crossAxis: -5},
                 popoverClassName: classNames('xh-menu__submenu', popoverProps?.popoverClassName),
-                content: h(
-                    SubmenuContext.Provider,
-                    {
-                        value: {
-                            close: () => {
-                                setSubOpen(false);
-                                liRef.current
-                                    ?.querySelector<HTMLElement>('[role=menuitem]')
-                                    ?.focus();
-                            }
+                content: submenuContextProvider({
+                    value: {
+                        close: () => {
+                            setSubOpen(false);
+                            liRef.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus();
                         }
                     },
-                    menuList({children})
-                ),
+                    children: menuList({children})
+                }),
                 children: itemEl
             })
-        );
+        });
     }
 });
 
@@ -317,14 +312,11 @@ export const menuDivider = hoistCmp.factory<MenuDividerElementProps>({
     observer: false,
 
     render({className, title}) {
-        return h(
-            'li',
-            {
-                role: 'separator',
-                className: classNames(title ? 'xh-menu-header' : 'xh-menu-divider', className)
-            },
-            title ? h('h6', {className: 'xh-menu-header__title'}, title) : null
-        );
+        return li({
+            role: 'separator',
+            className: classNames(title ? 'xh-menu-header' : 'xh-menu-divider', className),
+            children: h6({omit: !title, className: 'xh-menu-header__title', children: title})
+        });
     }
 });
 
@@ -399,16 +391,15 @@ function focusOnHover(item: HTMLElement) {
 }
 
 function caretIcon() {
-    return h(
-        'span',
-        {
-            className: 'xh-menu-item__submenu-icon',
-            'aria-hidden': true
-        },
-        h(
-            'svg',
-            {'data-icon': 'caret-right', width: 16, height: 16, viewBox: '0 0 16 16'},
-            h('path', {d: CARET_RIGHT_PATH, fillRule: 'evenodd'})
-        )
-    );
+    return span({
+        className: 'xh-menu-item__submenu-icon',
+        'aria-hidden': true,
+        children: svg({
+            'data-icon': 'caret-right',
+            width: 16,
+            height: 16,
+            viewBox: '0 0 16 16',
+            children: path({d: CARET_RIGHT_PATH, fillRule: 'evenodd'})
+        })
+    });
 }

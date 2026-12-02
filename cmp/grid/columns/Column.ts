@@ -37,6 +37,7 @@ import type {CSSProperties, FunctionComponent, ReactElement, ReactNode} from 're
 import {createElement, forwardRef, isValidElement, useLayoutEffect, useRef} from 'react';
 import type {GridModel} from '../GridModel';
 import {GridSorter} from '../GridSorter';
+import {headerTooltipComponent} from '../impl/HeaderTooltip';
 import {getAgHeaderClassFn, withErrorCell} from '../impl/Utils';
 import type {
     ColumnCellClassFn,
@@ -117,8 +118,8 @@ export interface ColumnSpec {
 
     /**
      * Supplementary descriptive text for this Column. Sourced from the corresponding data
-     * `Field.description` if available. Used as the default value for `headerTooltip` and
-     * `chooserDescription` when those are not explicitly set.
+     * `Field.description` if available. Shown in the default header tooltip, and used as the
+     * default value for `chooserDescription` when that is not explicitly set.
      */
     description?: string;
 
@@ -129,7 +130,12 @@ export interface ColumnSpec {
      */
     headerName?: ColumnHeaderNameFn | ReactNode;
 
-    /** Tooltip text for grid header. Defaults from `description` when not explicitly set. */
+    /**
+     * Tooltip text for grid header. When not set, the header shows a default tooltip with the
+     * Column's `displayName` and `description`. Without a description, the default shows only
+     * when the header label does not already show the full `displayName` - an abbreviated, icon,
+     * or truncated label, but not a blank one. Set to null for no tooltip.
+     */
     headerTooltip?: string;
 
     /**
@@ -319,6 +325,8 @@ export interface ColumnSpec {
 
     /**
      * Set to true to call attention to cell changes by flashing the cell's background color.
+     * Each flash restyles the cell on every frame while it fades, so on a grid with frequent
+     * updates this can add noticeable rendering cost.
      */
     highlightOnChange?: boolean;
 
@@ -470,6 +478,15 @@ export interface ColumnSpec {
     /** Extra, app-specific data for the column. */
     appData?: PlainObject;
 }
+
+// ag-Grid tooltip locations within a row - all others show the column's header tooltip.
+const ROW_TOOLTIP_LOCATIONS: ITooltipParams['location'][] = [
+    'cell',
+    'cellEditor',
+    'cellFormula',
+    'fullRowEditor',
+    'fullWidthRow'
+];
 
 /**
  * Cross-platform definition and API for a standardized Grid column.
@@ -691,7 +708,7 @@ export class Column {
         // GridModel may have defaulted it from the field's `shortDisplayName` already.
         this.headerName = withDefault(headerName, this.displayName);
 
-        this.headerTooltip = withDefault(headerTooltip, this.description);
+        this.headerTooltip = headerTooltip;
         this.headerHasExpandCollapse = withDefault(headerHasExpandCollapse, true);
         this.headerAlign = headerAlign || align;
         this.headerClass = headerClass;
@@ -832,7 +849,10 @@ export class Column {
                     return isString(ret) ? ret : displayName;
                 },
                 headerClass: getAgHeaderClassFn(this),
-                headerTooltip: this.headerTooltip,
+                // A plain string, for ag-Grid's tool panels and drop zones. Without an explicit
+                // tooltip, ColumnHeader supplies a richer default for the grid header itself.
+                headerTooltip: withDefault(this.headerTooltip, this.description),
+                tooltipComponent: this.agTooltipComponent,
                 valueFormatter: this.agValueFormatter,
                 // Undefined keeps ag-Grid's current visibility on update.
                 hide: gridModel.isColumnHiddenByGrouping(this.colId) ? undefined : this.hidden,
@@ -871,13 +891,15 @@ export class Column {
                     if (!editing) return false;
 
                     // Let the editor's Select handle keys (Enter/Esc/arrows) while its menu
-                    // is open, instead of having ag-grid commit or cancel the edit.
+                    // is open, instead of having ag-grid commit or cancel the edit. Let the
+                    // DateEditor's calendar take Escape while it is open, so Escape closes only
+                    // the calendar. ag-grid reads these before the input's own key handler runs.
                     const {colId} = this,
                         {agApi} = this.gridModel,
-                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any;
-                    if (editor?.componentInstance?.reactSelect?.props?.menuIsOpen) {
-                        return true;
-                    }
+                        editor = agApi.getCellEditorInstances({columns: [colId]})[0] as any,
+                        input = editor?.componentInstance;
+                    if (input?.reactSelect?.props?.menuIsOpen) return true;
+                    if (event.key === 'Escape' && input?.popoverOpen) return true;
 
                     // Allow shift+enter to add newlines in certain editors
                     if (event.shiftKey && event.key === 'Enter') return true;
@@ -917,7 +939,11 @@ export class Column {
                           ? 'tooltip'
                           : null;
                   };
-            ret.tooltipComponent = this.agTooltipComponent;
+        } else {
+            // Required, not a default - the header tooltip sets `tooltipComponent` on every
+            // column, and ag-Grid shows that component on hover of a full-width group row unless
+            // cell tooltips are disabled outright.
+            ret.tooltip = false;
         }
 
         // Generate CSS classes for cells. Default alignment classes are mixed in with any
@@ -1022,6 +1048,11 @@ export class Column {
             ret.cellClassRules = {...flagRules, ...ret.cellClassRules};
         }
 
+        ret.cellClassRules = {
+            ...ret.cellClassRules,
+            'xh-cell--find-active': this.agIsFindActiveCell
+        };
+
         // Finally, apply explicit app requests.  The customer is always right....
         const spec = {...ret, ...agOptions};
 
@@ -1080,6 +1111,15 @@ export class Column {
 
             // Add wrapping span for styling purposes
             return span({className: 'xh-cell-inner-wrapper', children: ret});
+        };
+    }
+
+    // Marks the cell holding the active match of a GridFindField in `cells` mode.
+    @computeOnce
+    private get agIsFindActiveCell(): ColumnCellClassRuleFn {
+        return ({data}) => {
+            const cell = this.gridModel._findActiveCell;
+            return !!cell && !!data && cell.recordId === data.id && cell.colId === this.colId;
         };
     }
 
@@ -1156,11 +1196,14 @@ export class Column {
                 isCustom = !validationMessages && isElement,
                 validationCount = validationMessages?.length ?? 0;
 
+            // Any location outside a row - the grid header, ag-Grid's tool panels and drop zones -
+            // shows the header tooltip.
+            const isRowLevel = ROW_TOOLTIP_LOCATIONS.includes(location);
+
             useLayoutEffect(() => {
+                if (!isRowLevel) return;
                 let xhToolTipClassNames: string[];
-                if (location === 'header') {
-                    xhToolTipClassNames = ['ag-tooltip'];
-                } else if (isCustom) {
+                if (isCustom) {
                     xhToolTipClassNames = ['xh-grid-tooltip'];
                 } else {
                     xhToolTipClassNames = [
@@ -1178,9 +1221,9 @@ export class Column {
                 const container = wrapperRef.current?.closest('.ag-react-container');
                 container?.classList.add(...xhToolTipClassNames);
                 return () => container?.classList.remove(...xhToolTipClassNames);
-            }, [isCustom, validationCount, location]);
+            }, [isCustom, validationCount, isRowLevel]);
 
-            if (location === 'header') return div({ref: wrapperRef, children: this.headerTooltip});
+            if (!isRowLevel) return createElement(headerTooltipComponent, agParams);
             if (!hasRecord) return div();
 
             // Validation messages supersede the column's own tooltip - resolved above.

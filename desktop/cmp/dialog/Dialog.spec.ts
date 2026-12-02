@@ -68,6 +68,20 @@ describe('Dialog', () => {
         trigger.remove();
     });
 
+    it('returns focus to where it was on close when a child took focus on open', async () => {
+        const trigger = document.createElement('button');
+        document.body.appendChild(trigger);
+        trigger.focus();
+
+        const field = createElement('input', {'aria-label': 'Name', autoFocus: true}),
+            {rerender} = render(open({children: field}));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
+
+        rerender(open({isOpen: false, children: field}));
+        await waitFor(() => expect(document.activeElement).toBe(trigger));
+        trigger.remove();
+    });
+
     it('closes only a popover within it on Escape', async () => {
         const onClose = vi.fn();
         render(

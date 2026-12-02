@@ -24,6 +24,7 @@ import {getLayoutProps, getReactElementName, useComposedRefs} from '@xh/hoist/ut
 import classNames from 'classnames';
 import {
     first,
+    isArray,
     isDate,
     isEmpty,
     isFinite,
@@ -97,9 +98,9 @@ export interface FormFieldProps extends BaseFormFieldProps {
  * HoistInput and passing all props along to it.   At the very least, all custom inputs
  * must accept 'model' and 'bind' props in order to show and edit data.
  *
- * FormFields can be sized and otherwise customized via standard layout props. They will
- * adjust their child inputs to fill their available space (if appropriate given the input type),
- * so the recommended approach is to specify any sizing on the FormField (as opposed to the input).
+ * FormFields take the standard layout props. Text inputs, selects, pickers and other inputs that
+ * fill their parent fill the field. Size the field with its own layout props, and set `width` on
+ * the input only to make it narrower than the field.
  */
 export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     displayName: 'FormField',
@@ -220,7 +221,6 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       childId,
                       disabled,
                       displayNotValid: severityToDisplay === 'error',
@@ -238,8 +238,9 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     severityToDisplay && `xh-input--${severityToDisplay}`,
                     displayInvalid && 'xh-input--invalid'
                 ),
-                targetTagName:
-                    !blockChildren.includes(childElementName) || childWidth ? 'span' : 'div',
+                // A sizeable input needs a block target to fill the field. Other inputs, and an input
+                // with its own width, keep their size, and the tooltip stays beside them.
+                targetTagName: childIsSizeable && childWidth == null ? 'div' : 'span',
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
@@ -313,7 +314,10 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     children: [
                         inputRow
                             ? div({
-                                  className: 'xh-form-field__input-row',
+                                  className: classNames(
+                                      'xh-form-field__input-row',
+                                      !childIsSizeable && 'xh-form-field__input-row--block'
+                                  ),
                                   children: [childEl, rightItemsEl]
                               })
                             : childEl,
@@ -354,7 +358,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
     render({
         model,
         child,
-        childIsSizeable,
         childId,
         disabled,
         displayNotValid,
@@ -374,20 +377,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId: props.testId ?? testId
         };
-
-        // If a sizeable child input doesn't specify its own dimensions,
-        // the input should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if (childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-                overrides.flex = 1;
-            }
-
-            if (isUndefined(props.height)) {
-                overrides.height = null;
-            }
-        }
 
         if (displayNotValid && leftErrorIcon) {
             overrides.leftIcon = Icon.warningCircle();
@@ -409,6 +398,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isLocalDate(value)) return fmtDate(value);
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     if (isObjectLike(value)) return fmtJson(value);
 
     // ... pretty printing json strings as well.
@@ -424,8 +415,6 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     // Otherwise just fall back to string rendering
     return span(value?.toString());
 }
-
-const blockChildren = ['CodeInput', 'JsonInput', 'Select', 'TextInput'];
 
 function getValidChild(children) {
     const count = Children.count(children);

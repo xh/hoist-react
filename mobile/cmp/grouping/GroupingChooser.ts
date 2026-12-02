@@ -12,7 +12,7 @@ import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/mobile/register';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
@@ -132,19 +132,14 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
 
         return div({
             className: 'xh-grouping-chooser__row',
-            children: [
-                div({
-                    className: 'xh-grouping-chooser__row__select',
-                    children: select({
-                        options,
-                        value: dimension,
-                        flex: 1,
-                        width: null,
-                        hideDropdownIndicator: true,
-                        onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
-                    })
-                })
-            ]
+            children: select({
+                className: 'xh-grouping-chooser__row__select',
+                options,
+                value: dimension,
+                flex: 1,
+                hideDropdownIndicator: true,
+                onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
+            })
         });
     }
 });
@@ -158,7 +153,6 @@ const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
             options,
             placeholder: 'Add level...',
             flex: 1,
-            width: null,
             hideDropdownIndicator: true,
             hideSelectedOptionCheck: true,
             onChange: add

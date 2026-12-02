@@ -6,10 +6,10 @@
  */
 import type {FieldModel} from '@xh/hoist/cmp/form';
 import {form, FormModel} from '@xh/hoist/cmp/form';
+import {textInput} from '@xh/hoist/cmp/input';
 import {htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {FormFieldProps} from '@xh/hoist/mobile/cmp/form';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
 import type {ReactElement} from 'react';

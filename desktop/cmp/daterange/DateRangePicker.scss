@@ -14,14 +14,16 @@
 $drp-font-size-micro: 10px;
 $drp-font-size-secondary: 11px;
 $drp-icon-size: 12px;
+// The trigger's icon and range, relative to its font: 12px at 13px.
+$drp-trigger-small-font-size: calc(12em / 13);
 $drp-transition-dur: 120ms;
 
 // Uppercase header for a tab section or an input label.
 @mixin drp-micro-label {
   font-size: $drp-font-size-secondary;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--xh-caps-font-weight);
+  text-transform: var(--xh-caps-text-transform);
+  letter-spacing: var(--xh-caps-letter-spacing);
   color: var(--xh-text-color-muted);
 }
 
@@ -83,6 +85,14 @@ $drp-transition-dur: 120ms;
       min-width: 24px;
       padding-left: 4px;
       padding-right: 4px;
+
+      // Beside a trigger drawn as an input, take its height and font.
+      &.xh-date-range-picker__step-btn--as-input {
+        --xh-button-height: var(--xh-input-height);
+
+        padding-block: 0;
+        font-size: inherit;
+      }
     }
 
     &__trigger.xh-button.xh-button {
@@ -97,13 +107,13 @@ $drp-transition-dur: 120ms;
         white-space: nowrap;
       }
 
+      // The icon and range scale with the trigger's font.
       > .xh-icon {
-        font-size: $drp-icon-size;
+        font-size: $drp-trigger-small-font-size;
         opacity: 0.85;
       }
 
       .xh-date-range-picker__trigger-label {
-        font-size: var(--xh-font-size);
         font-weight: 500;
       }
 
@@ -118,35 +128,8 @@ $drp-transition-dur: 120ms;
         text-overflow: ellipsis;
         @include drp-date;
 
+        font-size: $drp-trigger-small-font-size;
         letter-spacing: -0.2px;
-      }
-
-      // Input styling for the trigger, matching GroupingChooser and Picker.
-      &.xh-date-range-picker__trigger--as-input {
-        background-color: var(--xh-input-bg) !important;
-        border: none;
-        box-shadow: var(--xh-form-field-box-shadow);
-        padding-left: var(--xh-spacing) !important;
-        padding-right: var(--xh-spacing) !important;
-
-        > .xh-icon {
-          color: var(--xh-text-color-muted);
-        }
-
-        // Preserve input-style box-shadow and add subtle surface highlight on hover/active -
-        // the base minimal button rules set `box-shadow: none` on these states, hiding the
-        // input outline in dark mode.
-        &:hover {
-          background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
-          box-shadow: var(--xh-form-field-box-shadow) !important;
-        }
-
-        &:active,
-        &.xh-button--active,
-        &.xh-popover__target--active {
-          background-color: color-mix(in srgb, var(--xh-input-bg) 88%, gray) !important;
-          box-shadow: var(--xh-form-field-box-shadow) !important;
-        }
       }
     }
 
@@ -433,15 +416,16 @@ $drp-transition-dur: 120ms;
     &__field {
       flex: 1;
 
-      .xh-date-input :is(.xh-input-group__input, .xh-text-area) {
+      .xh-date-input :is(.xh-input-group__input, .xh-text-area__input) {
         font-family: var(--xh-date-range-picker-date-font-family);
       }
 
       // Accents the field whose edge the next calendar click will set. Sets the box-shadow var
-      // itself, not the `-box-shadow-color-*` vars it derives from: derived vars resolve once, on
-      // `body`, so re-setting an upstream var on a descendant would not reach it.
+      // itself, not the `--xh-input-border-color` var it derives from: derived vars resolve once,
+      // on `body`, so re-setting an upstream var on a descendant would not reach it.
       &--armed {
-        --xh-form-field-box-shadow: inset 0 0 0 1px var(--xh-date-range-picker-accent-color);
+        --xh-input-box-shadow: inset 0 0 0 var(--xh-input-border-width)
+          var(--xh-date-range-picker-accent-color);
       }
     }
 

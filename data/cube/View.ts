@@ -51,7 +51,8 @@ import type {PivotCellField, PivotPath} from './pivot/PivotPath';
 import {BaseRow} from './row/BaseRow';
 import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
-import {AggregateRow, BucketRow, type ParentRow} from './row/ParentRow';
+import type {ParentRow} from './row/ParentRow';
+import {AggregateRow, BucketRow} from './row/ParentRow';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
 /**

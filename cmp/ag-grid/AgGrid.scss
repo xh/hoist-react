@@ -401,9 +401,9 @@
     }
   }
 
-  // Set checkbox controls to match grid size.
-  .xh-control .xh-control__indicator {
-    font-size: 1em;
+  // Size checkbox and radio controls to the grid font. The label padding follows.
+  .xh-control {
+    --xh-control-indicator-size: 1em;
   }
 }
 
@@ -438,6 +438,23 @@ body.xh-app {
     // No param equivalent for menu typography.
     font-family: var(--xh-font-family);
     font-size: var(--xh-menu-item-font-size);
+
+    // ag-Grid locks a submenu's min-width to its width when first placed, or to 200px if it is
+    // still empty then. Hoist's React menu items have not rendered by that point, so every submenu
+    // would take 200px. Let menus size to their items instead, above the floor of Hoist's own
+    // desktop menus (see Menu.scss).
+    &:has(> .ag-menu-list) {
+      min-width: 180px !important;
+    }
+
+    // ag-Grid lays out items as table rows. Give every cell but the text a token width, so the
+    // text column takes any spare width and the submenu caret stays at the right edge.
+    .ag-menu-option-icon,
+    .ag-menu-option-shortcut,
+    .ag-menu-option-popup-pointer {
+      width: 1px;
+      white-space: nowrap;
+    }
 
     // ag-Grid hardcodes a 500 weight on menu items, with no theme param to change it.
     .ag-menu-option {

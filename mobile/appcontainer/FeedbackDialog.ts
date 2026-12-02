@@ -4,13 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textArea} from '@xh/hoist/cmp/input';
 import {FeedbackDialogModel} from '@xh/hoist/appcontainer/FeedbackDialogModel';
 import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
 import {dialog} from '@xh/hoist/mobile/cmp/dialog';
-import {textArea} from '@xh/hoist/mobile/cmp/input';
 import './FeedbackDialog.scss';
 
 /**

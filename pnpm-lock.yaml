@@ -311,9 +311,6 @@ importers:
       router5-plugin-browser:
         specifier: ~8.0.1
         version: 8.0.1(router5@8.0.1)
-      sass-material-colors:
-        specifier: ~0.0.5
-        version: 0.0.5
       swiper:
         specifier: ~14.4.0
         version: 14.4.0
@@ -3253,9 +3250,6 @@ packages:
     resolution: {integrity: sha512-+T+jag2BFS2RKipKF80uCAuNztA8VC7T9PU716xMe9Ob1Su4uDZf9vj0JBeSxcQo1vy6EMdiwZFXTRmvuAhl0g==}
     engines: {node: '>=20.19.0'}
     hasBin: true
-
-  sass-material-colors@0.0.5:
-    resolution: {integrity: sha512-WqBonSUkR5U9xs9adPVIymIdcT2Ku7PN0Q57yFfcLHj/E63wDqZ/Y5i/m9RmkRyr/jmR85g6ZIS053fyAR8G2A==}
 
   sass@1.108.2:
     resolution: {integrity: sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==}
@@ -6943,8 +6937,6 @@ snapshots:
       sass-embedded-unknown-all: 1.108.2
       sass-embedded-win32-arm64: 1.108.2
       sass-embedded-win32-x64: 1.108.2
-
-  sass-material-colors@0.0.5: {}
 
   sass@1.108.2:
     dependencies:
