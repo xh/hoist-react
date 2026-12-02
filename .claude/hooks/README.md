@@ -9,8 +9,9 @@ sessions on this repo. They no-op in local sessions.
   is missing the configuration below.
 * **`setup-toolbox.sh`** - on-demand (not run at session start). Clones `xh/toolbox` as a sibling
   of this checkout and writes a `toolbox/.env` for a fully self-contained run - transient H2
-  in-memory database and form-based login, no MySQL or OAuth required. Enables live verification
-  of hoist-react changes via `./gradlew bootRun` + `pnpm startWithHoist`.
+  in-memory database and form-based login, no MySQL or OAuth required. Lists this checkout in
+  `toolbox/xh-checkouts.local.json`, so Toolbox builds hoist-react from this source. Enables live
+  verification of hoist-react changes via `./gradlew bootRun` + `pnpm start`.
 
 ## Required environment configuration (claude.ai/code)
 

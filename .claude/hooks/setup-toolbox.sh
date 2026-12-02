@@ -6,10 +6,11 @@
 #
 #   .claude/hooks/setup-toolbox.sh
 #
-# Clones xh/toolbox as a sibling of this hoist-react checkout - the layout `pnpm startWithHoist`
-# expects - and writes a toolbox/.env configured for a fully self-contained run: transient
-# in-memory H2 database and form-based login (no MySQL, no OAuth). See toolbox/.env.template
-# and the Toolbox README for background on these settings.
+# Clones xh/toolbox as a sibling of this hoist-react checkout and writes a toolbox/.env configured
+# for a fully self-contained run: transient in-memory H2 database and form-based login (no MySQL,
+# no OAuth). See toolbox/.env.template and the Toolbox README for background on these settings.
+# Then lists this checkout in toolbox/xh-checkouts.local.json, so Toolbox builds hoist-react from
+# this source.
 #
 # Also clones xh/hoist-core as a sibling, so Toolbox's Docs tab resolves hoist-core content from
 # disk rather than the GitHub API, and (in web sessions only) installs a Gradle init script that
@@ -19,7 +20,7 @@
 # in the network policy - see README.md in this directory. After running, start the app with:
 #
 #   1. Server: (cd ../toolbox && ./gradlew bootRun)                     # API on :8080
-#   2. Client: (cd ../toolbox/client-app && pnpm startWithHoist)        # dev server on :3000
+#   2. Client: (cd ../toolbox/client-app && pnpm start)                 # dev server on :3000
 #   3. Open http://localhost:3000/app - log in with the bootstrap admin credentials below.
 set -euo pipefail
 
@@ -43,8 +44,8 @@ fi
 # checkout (`../<repo>/docs/README.md`) and falling back to the GitHub API. That fallback is
 # blocked in a web session for any repo outside the session's scope, so clone hoist-core to keep
 # the Docs tab working. Plain git clone over github.com needs no API access. Harmless to the
-# build: Toolbox only composite-builds a sibling hoist-core when runHoistInline=true, which it
-# is not by default.
+# build: Toolbox only composite-builds a hoist-core checkout that xh-checkouts.local.json lists,
+# and this script lists hoist-react alone.
 if [ ! -d "$HOIST_CORE_DIR/.git" ]; then
     echo "setup-toolbox: cloning xh/hoist-core to $HOIST_CORE_DIR (for the Docs tab)..."
     git clone --depth 1 https://github.com/xh/hoist-core "$HOIST_CORE_DIR"
@@ -112,10 +113,15 @@ fi
 echo 'setup-toolbox: installing toolbox client dependencies...'
 (cd "$TOOLBOX_DIR/client-app" && pnpm install)
 
+# Toolbox's dev server and unit tests build hoist-react from the checkout that
+# xh-checkouts.local.json lists. The command comes with Toolbox's hoist-dev-utils.
+echo "setup-toolbox: pointing toolbox at the hoist-react checkout in $HOIST_DIR..."
+(cd "$TOOLBOX_DIR/client-app" && pnpm exec xh-checkouts set hoist-react "$HOIST_DIR")
+
 cat << EOF
 
 setup-toolbox: done. To run Toolbox:
   1. Server: (cd $TOOLBOX_DIR && ./gradlew bootRun)
-  2. Client: (cd $TOOLBOX_DIR/client-app && pnpm startWithHoist)
+  2. Client: (cd $TOOLBOX_DIR/client-app && pnpm start)
   3. Open http://localhost:3000/app - log in as agent@xh.io / localDevOnly
 EOF
