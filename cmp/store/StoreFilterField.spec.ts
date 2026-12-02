@@ -11,7 +11,8 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 import {storeFilterField} from './StoreFilterField';
 
 /**
- * `StoreFilterField` filters its store on each record's raw values.
+ * `StoreFilterField` filters its store on what each cell shows - the text of a column's
+ * `textRenderer`, else the raw value.
  */
 describe('StoreFilterField', () => {
     beforeAll(() => initTestAppAsync());
@@ -21,6 +22,13 @@ describe('StoreFilterField', () => {
 
         await filterTo('1234', [2]);
         await filterTo('1,234', []);
+    });
+
+    it('filters on the text a text renderer shows, not the raw value', async () => {
+        const filterTo = await renderAsync({field: 'qty', textRenderer: fmtQty});
+
+        await filterTo('1,234', [2]);
+        await filterTo('1234', []);
     });
 });
 
