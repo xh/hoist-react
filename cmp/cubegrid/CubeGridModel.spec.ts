@@ -95,29 +95,20 @@ describe('CubeGridModel', () => {
             expect(displayed()).toBe('Book');
         });
 
-        it("leaves the label column header tooltip to an app's own tooltip or description", () => {
-            const byTooltip = createModel({
-                    query: PLAIN_QUERY,
-                    labelColumnSpec: {headerTooltip: 'Positions by region'}
-                }),
-                byDescription = createModel({
-                    query: PLAIN_QUERY,
-                    labelColumnSpec: {description: 'Grouped positions'}
-                }),
-                tooltipOf = (model: CubeGridModel) =>
-                    model.gridModel.getColumn('cubeLabel').getAgSpec().headerTooltip;
-            expect(tooltipOf(byTooltip)).toBe('Positions by region');
-            expect(tooltipOf(byDescription)).toBe('Grouped positions');
+        it('merges labelColumnSpec agOptions with the label column header tooltip', () => {
+            const agSpecWith = (agOptions: PlainObject) =>
+                createModel({query: PLAIN_QUERY, labelColumnSpec: {agOptions}})
+                    .gridModel.getColumn('cubeLabel')
+                    .getAgSpec();
+            expect(agSpecWith({cellClass: 'x'})).toMatchObject({
+                cellClass: 'x',
+                headerTooltip: true
+            });
+            expect(agSpecWith({headerTooltip: 'Positions'}).headerTooltip).toBe('Positions');
         });
 
-        it('names the label column after a labelColumnSpec headerName or displayName', () => {
-            const byHeader = createModel({
-                query: PLAIN_QUERY,
-                labelColumnSpec: {headerName: 'Book'}
-            });
-            expect(byHeader.gridModel.getColumn('cubeLabel').chooserName).toBe('Book');
-
-            // A displayName leaves the header on the row dimensions.
+        it('names the label column after a labelColumnSpec displayName', () => {
+            // The header stays on the row dimensions.
             const {gridModel} = createModel({
                     query: PLAIN_QUERY,
                     labelColumnSpec: {displayName: 'Position'}
