@@ -29,6 +29,8 @@ Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running
 - **Input CSS and props changed (required if your app styles inputs or sizes them by hand)** - see
   Step 8. Remove sizes set by hand to fit a compact row, move CSS off removed classes, and style
   each input on its root or its box.
+- **FormField label class renamed (required if your app CSS targets `xh-form-field--inline`)** -
+  see Step 8. `FormField.labelSide` replaces the deprecated `inline` prop.
 
 The most significant impacts are:
 
@@ -851,6 +853,47 @@ Set both tokens on `body.xh-app`, because the derived tokens resolve on `body`. 
 buttons under it. These tokens tune the compact components within a standard app. They do not
 change the app-wide density.
 
+#### FormField Labels
+
+Desktop `FormField` takes a `labelSide` of `left` or `top`, as `PropertyTable` does. It replaces
+`inline`, which is deprecated for removal in v94 and still works. Replace `inline: true` with
+`labelSide: 'left'`, and drop `inline: false`. This applies to a field and to `fieldDefaults`. Find
+them:
+
+```bash
+grep -rnE "inline: (true|false)" src
+```
+
+`RadioInput` and `SwitchInput` also take `inline`. Change only the props of a `FormField` or a
+form's `fieldDefaults`.
+
+```typescript
+// Before
+form({fieldDefaults: {inline: true, labelWidth: 120}, children: [...]});
+
+// After
+form({fieldDefaults: {labelSide: 'left', labelWidth: 120}, children: [...]});
+```
+
+The `xh-form-field--inline` class is gone. A field has `xh-form-field--label-left` or
+`xh-form-field--label-top`. Find app CSS that names the old class:
+
+```bash
+grep -rn "xh-form-field--inline" src
+```
+
+A desktop `FormField` also takes a `size`, and follows the size of a compact toolbar or header. In
+a toolbar or panel header, a field changes in these ways:
+
+- It defaults to `labelSide: 'left'` and `minimal: true`. Set `minimal: false` to show validation
+  messages beside the input, in place of a tooltip.
+- Its label fits its text, in place of an 80px minimum width, with a gap before the input. An
+  explicit `labelWidth` still wins.
+- With `labelSide: 'top'`, the toolbar grows to fit the labels and lines up its other items with
+  the inputs.
+
+App CSS that set the gap, width or alignment of a toolbar field's label may no longer be needed.
+
 ### 9. Check the UI
 
 Start the app in development mode. Review it in both light and dark themes, and on mobile if
@@ -1012,6 +1055,8 @@ After completing all steps:
 
 - [ ] App CSS sets no `--xh-toolbar-compact-*` or `--xh-title-compact-height` override to size
   compact items (Step 8).
+- [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
+  `xh-form-field--inline` class (Step 8).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
 
 ## Reference

@@ -594,16 +594,33 @@ body {
   --xh-form-field-readonly-label-margin: var(--xh-form-field-label-margin);
   --xh-form-field-readonly-label-padding: var(--xh-form-field-label-padding);
 
-  // Label borders + padding - inline, both editable and readonly
+  // Label borders + padding - label on the left, both editable and readonly
   --xh-form-field-inline-label-border-bottom: var(--xh-form-field-label-border-bottom);
   --xh-form-field-inline-label-margin: 0; // Defaulted to zero for inline
   --xh-form-field-inline-label-padding: var(--xh-form-field-label-padding);
+  // Space between a label on the left and its input. A label in a form is at least the min width,
+  // so a column of labels lines up. A label in a row, such as a toolbar, fits its text.
+  --xh-form-field-inline-label-gap: 6px;
+  --xh-form-field-inline-label-min-width: 80px;
 
   // Messages (general info text + validation results)
   --xh-form-field-message-font-size: calc(var(--xh-font-size) * 0.885);
   --xh-form-field-message-line-height: 1.5em;
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
+
+  // Field sizes, for a FormField with `size`, or in a compact toolbar or header. The size class on
+  // the field sets the tokens above from these. Standard takes the tokens above.
+  --xh-form-field-compact-margin: 0 0 var(--xh-spacing-half) 0;
+  --xh-form-field-compact-label-font-size: var(--xh-font-size-compact);
+  --xh-form-field-compact-label-margin: 0 0 2px 0;
+  --xh-form-field-compact-inline-label-gap: 4px;
+  --xh-form-field-compact-message-font-size: var(--xh-font-size-compact);
+  --xh-form-field-large-margin: 0 0 calc(var(--xh-spacing) * 1.2) 0;
+  --xh-form-field-large-label-font-size: var(--xh-font-size);
+  --xh-form-field-large-label-margin: 0 0 4px 0;
+  --xh-form-field-large-inline-label-gap: 8px;
+  --xh-form-field-large-message-font-size: var(--xh-font-size);
 
   // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
   // the other input vars below.
