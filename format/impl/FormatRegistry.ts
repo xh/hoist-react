@@ -29,7 +29,7 @@ import {
     fmtQuantity,
     fmtThousands
 } from '../FormatNumber';
-import type {FormatRef, FormatRegistrationConfig} from '../Formats';
+import type {BuiltInFormatName, FormatRef, FormatRegistrationConfig} from '../Formats';
 import type {TextRenderer} from '../FormatUtils';
 import {
     compactDateRenderer,
@@ -295,7 +295,7 @@ export const formatRegistry = new FormatRegistry();
 type FormatOutput = 'node' | 'html' | 'text';
 
 interface FormatEntry {
-    base: FormatRegistrationConfig['base'];
+    base: BuiltInFormatName;
     opts: PlainObject;
     isApp?: boolean;
 }
@@ -307,7 +307,7 @@ interface BuiltInFormat {
     textRenderer: (opts?: PlainObject) => TextRenderer;
 }
 
-const BUILT_INS: Record<FormatRegistrationConfig['base'], BuiltInFormat> = {
+const BUILT_INS: Record<BuiltInFormatName, BuiltInFormat> = {
     number: {
         kind: 'number',
         fmt: fmtNumber,
