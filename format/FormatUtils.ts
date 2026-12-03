@@ -7,7 +7,13 @@
 
 import type {ColumnCellClassRuleFn} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
-import {RENDERER_SOURCE} from './impl/TextAlternative';
+
+/**
+ * Key under which `createRenderer` stores each renderer's formatter and options, read by the grid
+ * to suggest text renderers. TODO - consider removing in v95.
+ * @internal
+ */
+export const RENDERER_SOURCE = Symbol('rendererSource');
 
 /**
  * Generate a renderer for a given formatter function.

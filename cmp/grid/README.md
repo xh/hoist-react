@@ -413,8 +413,6 @@ grid, such as a pivoted `CubeGrid`, this can take seconds. For the `numberRender
 ```
 
 In development builds, `Column` logs a warning for each column whose renderer can swap this way.
-The optional [v92 text renderer codemod](../../docs/upgrade-notes/v92-upgrade-notes.md#10-optional-move-grid-columns-to-text-renderers)
-makes the swap across an app.
 
 ### Custom Renderers
 

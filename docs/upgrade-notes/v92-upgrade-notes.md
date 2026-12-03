@@ -12,7 +12,7 @@ desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors. Steps 4 and 5 run codemods.
 Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
-optional, and moves grid columns to faster text renderers with a codemod.
+optional, and moves grid columns to faster text renderers.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -987,25 +987,14 @@ validation and disabled looks for now.
 
 Text renderers render and autosize much faster than renderers. For the number and date renderer
 factories, the swap is a rename. See [Text Renderers](../../cmp/grid/README.md#text-renderers) in the
-grid README. In development builds, `Column` logs a warning for each column that can swap. Run the
-codemod from `client-app` to make the swap:
+grid README. In development builds, `Column` logs a warning for each column that can swap.
 
-```bash
-node node_modules/@xh/hoist/docs/codemod/v92/codemod-text-renderers.mjs src
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
 ```
-
-It swaps a call only when a text renderer supports its options, and updates the `@xh/hoist/format`
-import. It lists, with file and line, each call it leaves:
-
-- options that need markup: `withSignGlyph`, `labelCls`, `tooltip`, `asHtml`.
-- a `colorSpec` other than `true` or `false`, which may hold inline styles.
-- a `label`, `nullDisplay` or `zeroDisplay` that is not a literal, as it may be an element.
-- options passed as a variable or a spread.
-
-Keep the renderer for markup options. Move a `tooltip` option to `Column.tooltip`, then swap by
-hand. Pass `--dry` to see the report without writing, and `--exclude <path>` to skip a file that
-needs a renderer. The codemod matches any `renderer:` key, so run `tsc` afterwards to catch one
-that is not a grid column's. Then run your formatter over the changed files.
 
 ## Verification Checklist
 
@@ -1038,8 +1027,7 @@ After completing all steps:
 - [ ] App CSS sets no `--xh-toolbar-compact-*` or `--xh-title-compact-height` override to size
   compact items (Step 8).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
-- [ ] Optional: the text renderer codemod report has been reviewed, and the app logs no warning
-  that a column can use a text renderer (Step 10).
+- [ ] Optional: the app logs no warning that a column can use a text renderer (Step 10).
 
 ## Reference
 

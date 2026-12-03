@@ -4,40 +4,60 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {every, isPlainObject, isString} from 'lodash';
-import {isValidElement} from 'react';
+import type {Column} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
-import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from '../FormatDate';
+import {XH} from '@xh/hoist/core';
 import {
     fmtBillions,
+    fmtCompactDate,
+    fmtDate,
+    fmtDateTime,
+    fmtDateTimeSec,
     fmtMillions,
     fmtNumber,
     fmtPercent,
     fmtPrice,
     fmtQuantity,
-    fmtThousands
-} from '../FormatNumber';
+    fmtThousands,
+    fmtTime
+} from '@xh/hoist/format';
+import {RENDERER_SOURCE} from '@xh/hoist/format/FormatUtils';
+import {logWarn} from '@xh/hoist/utils/js';
+import {every, isPlainObject, isString} from 'lodash';
+import {isValidElement} from 'react';
 
 /**
- * Key under which `createRenderer` stores each renderer's formatter and options.
+ * In development mode, warn once per column whose renderer a text renderer can replace as is.
  * @internal
  */
-export const RENDERER_SOURCE = Symbol('rendererSource');
+export function maybeSuggestTextRenderer(column: Column) {
+    const {colId, renderer} = column;
+    if (!XH.isDevelopmentMode || suggestedColIds.has(colId)) return;
 
-/**
- * The name of the text renderer factory that can replace a renderer, if any: one built by
- * `createRenderer` over a formatter with a text renderer factory, with no option that needs markup.
- * @internal
- */
-export function getTextAlternative(renderer: any): string {
-    const source = renderer?.[RENDERER_SOURCE],
-        name = TEXT_FACTORY_NAMES.get(source?.formatter);
-    return name && canRenderAsText(source.opts) ? name : null;
+    const textFactoryName = getTextAlternative(renderer);
+    if (!textFactoryName) return;
+
+    suggestedColIds.add(colId);
+    logWarn(
+        `Column '${colId}' can use ${textFactoryName} as its textRenderer, for faster ` +
+            `rendering and autosize. See "Text Renderers" in the grid README.`,
+        column
+    );
 }
 
 //------------------------
 // Implementation
 //------------------------
+// The text renderer factory that can replace a renderer built by `createRenderer`, if any.
+function getTextAlternative(renderer: any): string {
+    const source = renderer?.[RENDERER_SOURCE],
+        name = TEXT_FACTORY_NAMES.get(source?.formatter);
+    return name && canRenderAsText(source.opts) ? name : null;
+}
+
+// Columns already warned that a text renderer can replace their renderer.
+const suggestedColIds = new Set<string>();
+
 const TEXT_FACTORY_NAMES = new Map<Function, string>([
     [fmtNumber, 'numberTextRenderer'],
     [fmtThousands, 'thousandsTextRenderer'],

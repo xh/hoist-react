@@ -16,7 +16,6 @@ import type {
     ValidationSeverity
 } from '@xh/hoist/data';
 import {genDisplayName, maxSeverity, StoreRecord} from '@xh/hoist/data';
-import {getTextAlternative} from '@xh/hoist/format/impl/TextAlternative';
 import {computeOnce, logDebug, logWarn, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
@@ -40,6 +39,7 @@ import type {GridModel} from '../GridModel';
 import {GridSorter} from '../GridSorter';
 import {headerTooltipComponent} from '../impl/HeaderTooltip';
 import {getAgHeaderClassFn, withErrorCell} from '../impl/Utils';
+import {maybeSuggestTextRenderer} from '../impl/SuggestTextRenderer';
 import type {
     ColumnCellClassFn,
     ColumnCellClassRuleFn,
@@ -745,7 +745,6 @@ export class Column {
 
         this.textRenderer = withErrorCell(textRenderer, this.displayName);
         this.renderer = withErrorCell(renderer, this.displayName);
-        this.suggestTextRenderer(renderer);
         this.rendererIsComplex = rendererIsComplex;
         this.highlightOnChange = highlightOnChange;
 
@@ -798,6 +797,7 @@ export class Column {
             this.agOptions.valueGetter,
             `Column '${this.colId}' uses valueGetter through agOptions. Remove and use custom getValueFn if needed.`
         );
+        maybeSuggestTextRenderer(this);
 
         if (!isEmpty(rest)) {
             const keys = keysIn(rest);
@@ -1366,22 +1366,6 @@ export class Column {
         return true;
     }
 
-    // Point developers at a text renderer where one can replace the renderer as is.
-    private suggestTextRenderer(renderer: ColumnRenderer) {
-        const {colId} = this;
-        if (!XH.isDevelopmentMode || suggestedColIds.has(colId)) return;
-
-        const textFactoryName = getTextAlternative(renderer);
-        if (!textFactoryName) return;
-
-        suggestedColIds.add(colId);
-        logWarn(
-            `Column '${colId}' can use ${textFactoryName} as its textRenderer, for faster ` +
-                `rendering and autosize. See "Text Renderers" in the grid README.`,
-            this
-        );
-    }
-
     private getSortValue(v, record) {
         const {sortValue, gridModel} = this;
         if (!sortValue) return v;
@@ -1391,9 +1375,6 @@ export class Column {
             : (record?.data[sortValue] ?? v);
     }
 }
-
-// Columns already warned that a text renderer can replace their renderer.
-const suggestedColIds = new Set<string>();
 
 //------------------------
 // Cell flag implementation
