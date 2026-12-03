@@ -156,6 +156,8 @@ export interface ChartPointEvent {
     value: number;
     /** Time of the point, as epoch ms. Time series charts only. */
     time?: number;
+    /** The point's raw category value. Category charts only. */
+    category?: any;
 }
 
 /** Tokens for a chart model's context menu: those of {@link ChartMenuToken}, plus two more. */
