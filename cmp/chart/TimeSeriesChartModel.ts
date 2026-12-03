@@ -5,7 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {isBoolean, isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, sortBy} from 'lodash';
-import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
+import {
+    type ContextMenuSpec,
+    HoistModel,
+    managed,
+    type PersistOptions,
+    type PlainObject
+} from '@xh/hoist/core';
 import type {PartialDeep} from 'type-fest';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {Store, StoreConfig, StoreRecord, StoreRecordId} from '@xh/hoist/data';
@@ -14,6 +20,8 @@ import {throwIf} from '@xh/hoist/utils/js';
 import {ChartModel} from './ChartModel';
 import {
     buildChartModelContextMenu,
+    type ChartMenuOwnerContext,
+    type ChartMenuOwnerToken,
     initChartPersist,
     parseChartStore
 } from './impl/ChartModelSupport';
@@ -75,8 +83,6 @@ import type {
 import type {
     ChartExportType,
     ChartLegendSpec,
-    ChartModelContextMenuSpec,
-    ChartModelMenuToken,
     ChartPointEvent,
     ChartSeriesState,
     ChartTooltipSpec,
@@ -162,7 +168,7 @@ export interface TimeSeriesChartConfig {
      * or tokens, or a function. Functions and items receive this model, not the internal
      * `ChartModel`. Supports the tokens of `ChartModel`, plus 'resetZoom' and 'restoreDefaults'.
      */
-    contextMenu?: ChartModelContextMenuSpec<TimeSeriesChartModel>;
+    contextMenu?: TimeSeriesChartContextMenuSpec;
 
     /** Called when a user clicks a point. */
     onPointClick?: (e: ChartPointEvent) => void;
@@ -173,6 +179,24 @@ export interface TimeSeriesChartConfig {
     /** See {@link HoistBase.xhName}. */
     xhName?: string;
 }
+
+/**
+ * Tokens for the context menu of a {@link TimeSeriesChartModel}: the `ChartMenuToken` tokens, plus
+ * 'resetZoom' and 'restoreDefaults'.
+ */
+export type TimeSeriesChartMenuToken = ChartMenuOwnerToken;
+
+/**
+ * Context passed to the context menu function of a {@link TimeSeriesChartModel}, and to each of its custom
+ * items.
+ */
+export interface TimeSeriesChartMenuContext extends ChartMenuOwnerContext<TimeSeriesChartModel> {}
+
+/** Context menu of a {@link TimeSeriesChartModel}: see {@link TimeSeriesChartConfig.contextMenu}. */
+export type TimeSeriesChartContextMenuSpec = ContextMenuSpec<
+    TimeSeriesChartMenuToken,
+    TimeSeriesChartMenuContext
+>;
 
 export interface TimeSeriesChartPersistOptions extends PersistOptions {
     /** Default 'chart'. */
@@ -187,7 +211,7 @@ export interface TimeSeriesChartPersistOptions extends PersistOptions {
 
 export interface TimeSeriesChartModelDefaults {
     /** Context menu for every chart that does not set its own. */
-    contextMenu?: ChartModelMenuToken[];
+    contextMenu?: TimeSeriesChartMenuToken[];
     /** Series defaults for every chart that does not set its own. */
     seriesDefaults?: Partial<TimeSeriesSpec>;
 }

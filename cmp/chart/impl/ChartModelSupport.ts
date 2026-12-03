@@ -6,9 +6,11 @@
  */
 import {isEmpty, isFunction, isNil, isObject, isString} from 'lodash';
 import {
+    type ContextMenuSpec,
     type HoistModel,
     isMenuHeading,
     isMenuItem,
+    type MenuContext,
     type MenuItemLike,
     PersistableState,
     PersistenceProvider,
@@ -22,9 +24,7 @@ import {bindMenuHeadingContext} from '@xh/hoist/cmp/menu/impl/Menus';
 import type {
     ChartContextMenuSpec,
     ChartMenuContext,
-    ChartModelContextMenuSpec,
-    ChartModelMenuContext,
-    ChartModelMenuToken
+    ChartMenuToken
 } from '@xh/hoist/cmp/chart/Types';
 
 /** A chart model that offers the 'resetZoom' and 'restoreDefaults' menu items. @internal */
@@ -32,6 +32,29 @@ export interface ChartMenuOwner extends HoistModel {
     resetZoom?(): void;
     restoreDefaults(): void;
 }
+
+/**
+ * Tokens for the context menu of a {@link ChartMenuOwner}: those of {@link ChartMenuToken}, plus
+ * 'resetZoom' and 'restoreDefaults'.
+ * @internal
+ */
+export type ChartMenuOwnerToken = ChartMenuToken | 'resetZoom' | 'restoreDefaults';
+
+/** Context passed to the context menu items of a {@link ChartMenuOwner}. @internal */
+export interface ChartMenuOwnerContext<M extends HoistModel> extends MenuContext {
+    /** The chart model. */
+    model: M;
+    /** The point closest to the mouse, or null. */
+    point: any;
+    /** Points hovered in each series. */
+    points: any[];
+}
+
+/** Context menu spec of a {@link ChartMenuOwner}. @internal */
+export type ChartMenuOwnerContextMenuSpec<M extends HoistModel> = ContextMenuSpec<
+    ChartMenuOwnerToken,
+    ChartMenuOwnerContext<M>
+>;
 
 /**
  * Use a Store as given, or create one from a config. A created store gets a generated id for
@@ -57,15 +80,15 @@ export function parseChartStore(owner: HoistModel, store: Store | StoreConfig): 
  * @internal
  */
 export function buildChartModelContextMenu<M extends ChartMenuOwner>(
-    spec: ChartModelContextMenuSpec<M>,
+    spec: ChartMenuOwnerContextMenuSpec<M>,
     model: M,
-    defaults: ChartModelMenuToken[]
+    defaults: ChartMenuOwnerToken[]
 ): ChartContextMenuSpec {
     if (spec === false) return false;
     if (isNil(spec) || spec === true) spec = defaults;
 
     return (e, internalCtx: ChartMenuContext) => {
-        const ctx: ChartModelMenuContext<M> = {
+        const ctx: ChartMenuOwnerContext<M> = {
                 contextMenuEvent: e,
                 model,
                 point: internalCtx?.point ?? null,
@@ -118,7 +141,7 @@ export function initChartPersist(
 //------------------
 function bindItem<M extends ChartMenuOwner>(
     item: MenuItemLike<any, any>,
-    ctx: ChartModelMenuContext<M>,
+    ctx: ChartMenuOwnerContext<M>,
     model: M
 ): MenuItemLike<any, any> {
     if (isString(item)) return parseToken(item, model);

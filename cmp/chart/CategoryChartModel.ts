@@ -5,7 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, uniqBy} from 'lodash';
-import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
+import {
+    type ContextMenuSpec,
+    HoistModel,
+    managed,
+    type PersistOptions,
+    type PlainObject
+} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {Highcharts} from '@xh/hoist/kit/highcharts';
@@ -35,6 +41,8 @@ import {
 } from './impl/CategoryOptions';
 import {
     buildChartModelContextMenu,
+    type ChartMenuOwnerContext,
+    type ChartMenuOwnerToken,
     initChartPersist,
     parseChartStore
 } from './impl/ChartModelSupport';
@@ -59,8 +67,6 @@ import {applyMergePatch, resolveChartColor} from './impl/ChartSpecSupport';
 import type {
     ChartExportType,
     ChartLegendSpec,
-    ChartModelContextMenuSpec,
-    ChartModelMenuToken,
     ChartPointEvent,
     ChartSeriesState,
     ChartTooltipSpec,
@@ -125,7 +131,7 @@ export interface CategoryChartConfig {
      * or tokens, or a function. Functions and items receive this model, not the internal
      * `ChartModel`. Supports the tokens of `ChartModel`, plus 'restoreDefaults'.
      */
-    contextMenu?: ChartModelContextMenuSpec<CategoryChartModel>;
+    contextMenu?: CategoryChartContextMenuSpec;
 
     /** Called when a user clicks a point. */
     onPointClick?: (e: ChartPointEvent) => void;
@@ -137,6 +143,21 @@ export interface CategoryChartConfig {
     xhName?: string;
 }
 
+/**
+ * Tokens for the context menu of a {@link CategoryChartModel}: the `ChartMenuToken` tokens, plus
+ * 'resetZoom' and 'restoreDefaults'.
+ */
+export type CategoryChartMenuToken = ChartMenuOwnerToken;
+
+/** Context passed to a {@link CategoryChartModel} context menu function and to each of its custom items. */
+export interface CategoryChartMenuContext extends ChartMenuOwnerContext<CategoryChartModel> {}
+
+/** Context menu of a {@link CategoryChartModel}: see {@link CategoryChartConfig.contextMenu}. */
+export type CategoryChartContextMenuSpec = ContextMenuSpec<
+    CategoryChartMenuToken,
+    CategoryChartMenuContext
+>;
+
 export interface CategoryChartPersistOptions extends PersistOptions {
     /** Default 'chart'. */
     path?: string;
@@ -146,7 +167,7 @@ export interface CategoryChartPersistOptions extends PersistOptions {
 
 export interface CategoryChartModelDefaults {
     /** Context menu for every chart that does not set its own. */
-    contextMenu?: ChartModelMenuToken[];
+    contextMenu?: CategoryChartMenuToken[];
     /** Series defaults for every chart that does not set its own. */
     seriesDefaults?: Partial<CategorySeriesSpec>;
 }

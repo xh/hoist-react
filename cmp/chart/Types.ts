@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {ChartModel} from '@xh/hoist/cmp/chart/ChartModel';
-import type {ContextMenuSpec, HoistModel, MenuContext, MenuToken} from '@xh/hoist/core';
+import type {ContextMenuSpec, MenuContext, MenuToken} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
 import type {FormatRef} from '@xh/hoist/format';
 
@@ -155,21 +155,3 @@ export interface ChartPointEvent {
     /** The point's raw category value. Category charts only. */
     category?: any;
 }
-
-/** Tokens for a chart model's context menu: those of {@link ChartMenuToken}, plus two more. */
-export type ChartModelMenuToken = ChartMenuToken | 'resetZoom' | 'restoreDefaults';
-
-/** Context passed to the context menu items of a declarative chart model. */
-export interface ChartModelMenuContext<M = HoistModel> extends MenuContext {
-    /** The chart model, such as a `TimeSeriesChartModel`. */
-    model: M;
-    /** The point closest to the mouse, or null. */
-    point: any;
-    /** Points hovered in each series. */
-    points: any[];
-}
-
-export type ChartModelContextMenuSpec<M = HoistModel> = ContextMenuSpec<
-    ChartModelMenuToken,
-    ChartModelMenuContext<M>
->;

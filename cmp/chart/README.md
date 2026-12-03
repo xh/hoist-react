@@ -428,7 +428,7 @@ the config clears its saved entry.
 
 The default menu holds the `ChartModel` defaults plus `resetZoom` and `restoreDefaults`. Change
 it for the app with `TimeSeriesChartModel.defaults.contextMenu`. A `contextMenu` function and
-each custom item get a `ChartModelMenuContext`, whose `model` is the `TimeSeriesChartModel`.
+each custom item get a `TimeSeriesChartMenuContext`, whose `model` is the `TimeSeriesChartModel`.
 The standard tokens act on the rendered chart.
 
 ### Text and escaping
@@ -633,5 +633,7 @@ sum field on a series that is not a waterfall, or that names the series' `field`
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
 percent share or a computed waterfall sum. The default context menu holds the `ChartModel`
 defaults plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
+A `contextMenu` function and each custom item get a `CategoryChartMenuContext`, whose `model` is
+the `CategoryChartModel`.
 
 [highcharts]: https://www.highcharts.com/
