@@ -8,6 +8,7 @@
 import type {StoreRecord} from '@xh/hoist/data';
 import {isEqual, map} from 'lodash';
 import type {Query} from '../Query';
+import {PivotCellRow} from '../pivot/PivotCellRow';
 import {BaseRow} from '../row/BaseRow';
 import {ExposedLeafRow, type LeafRow} from '../row/LeafRow';
 import type {ParentRow} from '../row/ParentRow';
@@ -113,12 +114,20 @@ export class RowCache {
     }
 
     /**
-     * Drop cached exposed leaves, whose data objects were minted against a leaf class since
-     * rebuilt. Parents are retained and rewired onto the fresh leaves on regeneration.
+     * Drop cached rows whose data objects were minted against a parent template or exposed-leaf
+     * class since rebuilt for a new pivot cell field set. Cell rows mint from their own template
+     * and are retained, rebound to fresh owners on regeneration, as are hidden leaves.
      */
-    invalidateExposedLeaves() {
-        this.rows.forEach((row, id) => {
-            if (row.isLeaf) this.rows.delete(id);
+    invalidateForCellFieldsChange() {
+        const {rows} = this,
+            dropLeaves = this.view.exposesLeaves;
+        rows.forEach((row, id) => {
+            if (row.isLeaf ? dropLeaves : !(row instanceof PivotCellRow)) {
+                rows.delete(id);
+            } else if (row.isLeaf) {
+                // Null the link into a dropped group row, so dead chains are not pinned.
+                row.parent = null;
+            }
         });
     }
 

@@ -56,10 +56,38 @@ describe('View', () => {
         it('builds no cell where no leaf lands', () => {
             const view = pivotView(createCube(TRADES));
 
-            // EU has no Energy trades - the slot is absent rather than zero.
-            expect(rowAt(view, 'EU')).toMatchObject({sum: 4, 'Tech>>sum': 4});
-            expect('Energy>>sum' in rowAt(view, 'EU')).toBe(false);
+            // EU has no Energy trades - the slot is null rather than zero. Every group row carries a
+            // slot for every cell field, keeping row data on one V8 shape.
+            expect(rowAt(view, 'EU')).toMatchObject({sum: 4, 'Tech>>sum': 4, 'Energy>>sum': null});
         });
+
+        it('mints every group row with the same keys, in the same order', () => {
+            const view = pivotView(createCube(TRADES)),
+                keys = Object.keys(rowAt(view));
+
+            expect(keys).toEqual(expect.arrayContaining(['Energy>>sum', 'Tech>>avg']));
+            groupRows(view).forEach(row => expect(Object.keys(row)).toEqual(keys));
+        });
+
+        it.each([
+            ['hidden', false],
+            ['exposed', true]
+        ])(
+            'keeps group rows on one shape when an update adds a pivot path, with leaves %s',
+            async (_, includeLeaves) => {
+                const cube = createCube(TRADES),
+                    view = pivotView(cube, {includeLeaves});
+
+                await cube.updateDataAsync({add: [trade(5, 'EU', 'Retail', 'A', 5)]});
+
+                const keys = Object.keys(rowAt(view));
+                expect(keys).toContain('Retail>>sum');
+                groupRows(view).forEach(row => expect(Object.keys(row)).toEqual(keys));
+                expect(rowAt(view, 'US')).toMatchObject({'Retail>>sum': null, 'Tech>>sum': 3});
+                expect(rowAt(view, 'EU')).toMatchObject({'Retail>>sum': 5, 'Tech>>sum': 4});
+                expectMatchesFresh(view, {...QUERY, includeLeaves});
+            }
+        );
 
         it('nests paths and subtotals for a second pivot dimension', () => {
             const view = pivotView(createCube(TRADES), {
@@ -145,11 +173,12 @@ describe('View', () => {
             const cube = createCube(TRADES),
                 view = pivotView(cube);
 
-            // US's only Energy trade becomes a Tech trade.
+            // US's only Energy trade becomes a Tech trade, leaving no Energy path at all.
             await cube.updateDataAsync([trade(3, 'US', 'Tech', 'A', 3)]);
 
             expect(view.diagnostics.update.last.type).toBe('fullUpdate');
-            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': 6, 'Energy>>sum': null});
+            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': 6});
+            expect('Energy>>sum' in rowAt(view, 'US')).toBe(false);
             expectMatchesFresh(view);
         });
 
@@ -189,7 +218,8 @@ describe('View', () => {
             expect(view.query.isPivoted).toBe(false);
             expect(view.result.paths).toEqual([]);
             expect(view.result.cellFields).toEqual([]);
-            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': null});
+            expect(rowAt(view, 'US')).toMatchObject({sum: 6});
+            expect('Tech>>sum' in rowAt(view, 'US')).toBe(false);
             expectMatchesFresh(view, {
                 ...QUERY,
                 pivot: {dimensions: [], measures: ['sum', 'avg']}
@@ -332,6 +362,18 @@ function rowAt(view: View, ...labels: string[]): ViewRowData {
     let [row] = view.result.rows;
     for (const label of labels) row = row?.children?.find(it => it.cubeLabel === label);
     return row;
+}
+
+/** Every aggregate row of the result, depth-first. */
+function groupRows(view: View): ViewRowData[] {
+    const ret: ViewRowData[] = [],
+        visit = (row: ViewRowData) => {
+            if (row.isCubeLeaf) return;
+            ret.push(row);
+            row.children?.forEach(visit);
+        };
+    view.result.rows.forEach(visit);
+    return ret;
 }
 
 /** Sum of a row's top-level cells for one measure - absent cells count as nothing. */

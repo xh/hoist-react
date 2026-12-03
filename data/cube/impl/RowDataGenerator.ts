@@ -27,8 +27,9 @@ import type {ViewRowData} from '../ViewRowData';
  *    generated class per query keeps all leaf datas on a single shape with monomorphic,
  *    inlinable reads.
  *
- * Pivoted views add two more shapes, driven by `PivotCells` since they track the pivot structure
- * rather than the query alone - see the Pivot section below.
+ * Pivoted views add a slot per pivot cell field to the parent template, and two more shapes,
+ * all driven by `PivotCells` since they track the pivot structure rather than the query alone -
+ * see the Pivot section below.
  *
  * @internal
  */
@@ -90,6 +91,11 @@ export class RowDataGenerator {
         };
         this.view.fields.forEach(({name}) => (rowData[name] = null));
 
+        // A slot for every pivot cell field, so `PivotCells` projects cells by overwrite. Rows
+        // gaining only their populated cells by keyed adds would diverge in shape and fall to
+        // dictionary mode.
+        this.cellFieldNames.forEach(name => (rowData[name] = null));
+
         // Convert into V8 fast-properties mode that we'll need to mint additional fast objects
         return {...rowData} as ViewRowData;
     }
@@ -143,13 +149,12 @@ export class RowDataGenerator {
     }
 
     /**
-     * Rebuild the exposed-leaf class if the cell field set has moved, returning true if it did.
-     * Called before any leaf is minted in a generation; the caller drops cached leaves on a true.
+     * Rebuild the parent template and exposed-leaf class if the cell field set has moved,
+     * returning true if it did. Called before any row is minted in a generation; the caller drops
+     * cached rows minted under the old shapes on a true.
      */
     onCellFieldsChange(): boolean {
-        if (!this.exposesLeaves || isEqual(this.cellFieldNames, this.cellFieldSignature())) {
-            return false;
-        }
+        if (isEqual(this.cellFieldNames, this.cellFieldSignature())) return false;
 
         this.init();
         return true;
