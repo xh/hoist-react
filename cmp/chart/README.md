@@ -1,0 +1,357 @@
+# Chart Package
+
+> **Status: DRAFT** - This document is awaiting review by an XH developer. Content may be
+> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
+
+## Overview
+
+The chart package draws charts with [Highcharts][highcharts]. It offers two kinds of model:
+
+| Model | Component | Use it for |
+|-------|-----------|------------|
+| `ChartModel` | `chart` | Any Highcharts chart. You write the Highcharts options and series. |
+| `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short definition. |
+
+`TimeSeriesChartModel` is a declarative model. Its definition is plain JSON, so an app can store
+it, load it, or take it from another tool. It renders through `ChartModel` and `chart`, so it
+shares their sizing, theme, context menu, export and clipboard support.
+
+All components in this package are cross-platform. The context menu shows on desktop only.
+
+Highcharts is not bundled with Hoist. An app installs it in `Bootstrap.ts` with
+`installHighcharts()`. See the [kit README](../../kit/README.md). `TimeSeriesChartModel` needs
+Highcharts Stock, so install it from `highcharts/highstock`. A time series chart in an app that
+loaded base Highcharts only shows an error placeholder and logs an error once.
+
+## Chart and ChartModel
+
+`ChartModel` holds a Highcharts options object and a list of series. Both are observable. The
+`chart` component builds a Highcharts chart from them and Hoist's light or dark theme.
+
+```typescript
+import {chart, ChartModel} from '@xh/hoist/cmp/chart';
+
+const chartModel = new ChartModel({
+    highchartsConfig: {
+        chart: {type: 'line'},
+        xAxis: {type: 'datetime'},
+        yAxis: {title: {text: 'Value'}}
+    }
+});
+
+chartModel.setSeries([{name: 'Series 1', data: [...]}]);
+
+panel({title: 'Values', children: chart({model: chartModel})});
+```
+
+| Member | Description |
+|--------|-------------|
+| `highchartsConfig` | Highcharts options, except `series`. Replace with `setHighchartsConfig()`, or deep-merge with `updateHighchartsConfig()`. A change rebuilds the chart. |
+| `series` | Highcharts series options. Set with `setSeries()`, empty with `clear()`. With the same series count, the chart updates in place. |
+| `contextMenu` | Desktop menu. True for the defaults in `ChartModel.defaults.contextMenu`, false for none, or a list of `ChartMenuToken`s and items. |
+| `highchart` | The live Highcharts chart, for reading only. |
+
+The `chart` component takes layout props and `aspectRatio`, a width-to-height ratio the chart
+keeps within its space. It builds the chart only once its container has a size. A chart that
+mounts hidden is built when it becomes visible.
+
+Use a raw `ChartModel` for chart types and options that no declarative model covers.
+
+## Time Series Charts
+
+### A first chart
+
+This example charts a fund's NAV against peer indexes, with daily drawdown in a second pane.
+The store holds one row per day and symbol.
+
+```typescript
+import {button} from '@xh/hoist/cmp/button';
+import {TimeSeriesChartModel, timeSeriesChart} from '@xh/hoist/cmp/chart';
+import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+
+class PerformanceModel extends HoistModel {
+    @managed chartModel = new TimeSeriesChartModel({
+        store: {
+            fields: [
+                {name: 'date', type: 'localDate'},
+                {name: 'fundNav', type: 'number', displayName: 'Fund'},
+                {name: 'drawdown', type: 'number', displayName: 'Drawdown'},
+                {name: 'symbol', type: 'string'},
+                {name: 'indexLevel', type: 'number'}
+            ]
+        },
+        persistWith: {localStorageKey: 'fundPerfChart'},
+        timeField: 'date',
+        panes: [{id: 'main', size: 3}, {id: 'dd', size: 1, title: 'Drawdown'}],
+        axes: [
+            {id: 'perf', pane: 'main', format: 'number'},
+            {id: 'dd', pane: 'dd', format: {id: 'percent', args: {precision: 1}}}
+        ],
+        series: [
+            {id: 'fund', field: 'fundNav', axis: 'perf', lineWidth: 2.5},
+            {id: 'peers', field: 'indexLevel', axis: 'perf', splitBy: 'symbol', dashStyle: 'dot'},
+            {id: 'dd', field: 'drawdown', axis: 'dd', type: 'area', excludeFromRebase: true}
+        ],
+        rebase: 'percent',
+        range: 'ytd',
+        rangePresets: ['mtd', 'ytd', {kind: 'relative', count: 3, unit: 'years'}, 'all'],
+        showNavigator: true,
+        valueLines: [{axis: 'dd', value: -0.1, label: 'Limit', color: 'negative'}],
+        onPointClick: e => this.showTrades(e.time, e.splitValue)
+    });
+
+    override async doLoadAsync(loadSpec: LoadSpec) {
+        const rows = await XH.fetchJson({url: 'api/fundPerformance', loadSpec});
+        this.chartModel.store.loadData(rows);
+    }
+
+    showTrades(time: number, symbol: string) {
+        // ...
+    }
+}
+
+export const performancePanel = hoistCmp.factory({
+    model: uses(PerformanceModel),
+
+    render({model}) {
+        const {chartModel} = model;
+        return panel({
+            title: 'Performance',
+            tbar: toolbar(
+                button({
+                    text: 'Rebase',
+                    active: chartModel.rebase != null,
+                    onClick: () => (chartModel.rebase = chartModel.rebase ? null : 'percent')
+                })
+            ),
+            children: timeSeriesChart({model: chartModel})
+        });
+    }
+});
+```
+
+The `peers` series has `splitBy: 'symbol'`, so the chart draws one series for each symbol in
+the data, with ids such as `peers|SPX`. The drawdown series sits in its own pane and keeps its
+values when the chart rebases.
+
+### Config and definition
+
+`TimeSeriesChartConfig` is one flat config. Its spec keys are the chart's definition, typed as
+`TimeSeriesChartSpec` and listed in `TIME_SERIES_CHART_SPEC_KEYS`. The other keys stay in code:
+
+| Key | Description |
+|-----|-------------|
+| `store` | A `Store`, or a `StoreConfig` for a store the model creates and owns. One record is one row. A `StoreConfig` without `idSpec` gets a generated id for each row. |
+| `seriesDefaults` | Defaults applied under every series spec, as `GridModel` applies `colDefaults`. |
+| `persistWith` | Persistence of the user's state. See [Persistence](#persistence). |
+| `contextMenu` | Desktop menu. See [Context menu](#context-menu). |
+| `onPointClick` | Called with a `ChartPointEvent` when a user clicks a point. |
+| `appData` | App-specific data. An unknown config key throws. |
+
+The definition keys:
+
+| Key | Description |
+|-----|-------------|
+| `timeField` | Required. The field that holds each row's time: a `Date`, a `LocalDate` or epoch ms. |
+| `series` | Required. Series in draw and legend order. See [Series](#series). |
+| `panes`, `axes` | Stacked panes and value axes. See [Panes and axes](#panes-and-axes). |
+| `title`, `subtitle` | Chart titles. |
+| `legend` | `{enabled, position}`. Shown by default when the chart has more than one series. |
+| `tooltip` | `{enabled, mode}`. `mode` is `'shared'` (default) or `'single'`. |
+| `collapseGaps` | True (default) to close gaps where no data exists, such as weekends. False for a true time scale. |
+| `rebase`, `rebaseFrom` | See [Rebase](#rebase). |
+| `range`, `rangePresets` | See [Range](#range). |
+| `showNavigator` | True to show the navigator below the chart. Default false. |
+| `crosshair` | `{enabled}`. Default true. |
+| `timeMarkers` | Vertical lines on the time axis: `{date, label, color}`. |
+| `timeBands` | Shaded time ranges: `{from, to, label, color}`. |
+| `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
+| `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
+
+### Series
+
+Each series reads one numeric `field` from the store. A series spec takes:
+
+| Key | Description |
+|-----|-------------|
+| `id` | Required and unique. Must not contain `\|`. |
+| `field` | Required. The value field. |
+| `name` | Default the field's `displayName`. |
+| `type` | `line` (default), `spline`, `step`, `area`, `areaspline` or `column`. |
+| `splitBy` | A field. The series becomes a template for one series per value of the field. |
+| `splitLimit` | Most series a split makes. Default 20. Extra values are dropped, and the model logs a warning. |
+| `pane`, `axis` | Where the series draws. See [Panes and axes](#panes-and-axes). |
+| `color` | A `ChartColor`. See [Colors](#colors). |
+| `colorBy` | `'sign'` draws values below zero in the negative color. |
+| `lineWidth`, `dashStyle` | Line style. `dashStyle` is `solid`, `dash` or `dot`. |
+| `excludeFromRebase` | True to keep raw values while the chart rebases. |
+| `format` | Tooltip format. Default the format of the series' axis. |
+| `hidden` | True to hide the series until a user shows it. |
+| `highchartsConfig` | Highcharts series options, deep-merged last. |
+
+`splitBy` partitions rows and never aggregates them. Aggregate in a `Cube` or on the server
+first. Each split series gets the id `<seriesId>|<value>` and the value as its name. Split
+values appear in order of first appearance in the store, so sort the store to set the order.
+
+### Panes and axes
+
+Panes stack vertically and share one time axis. Each pane has an `id`, a relative `size` and an
+optional `title`. A spec without panes gets one pane, `main`.
+
+Axes have an `id`, a `pane`, a `side`, a `title`, a `format`, `min`, `max` and a `type`
+(`linear` or `logarithmic`). An axis without a `pane` goes in the first pane. A pane without an
+axis gets one with the pane's id, on the right.
+
+A series draws on its `axis`. Without one, it draws on the first axis of its `pane`, or else on
+the first axis of the first pane.
+
+### Formats
+
+A `format` is a built-in id, an `{id, args}` object, or a function in code:
+
+```typescript
+format: 'millions'
+format: {id: 'percent', args: {precision: 1, withPlusSign: true}}
+format: (v, ctx) => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
+```
+
+The built-in ids are `number`, `percent`, `thousands`, `millions` and `billions`. Each one uses
+the Hoist formatter of that name. `args` takes the JSON-safe `NumberFormatOptions`. The scaled
+formats show their unit label unless `args` sets `label: false`. An unknown id formats as
+`number`, and validation reports it.
+
+A function format returns plain text or simple HTML. Use a function only in code, as it does not
+survive JSON.
+
+### Colors
+
+A `ChartColor` is one of:
+
+- `auto` (default) - the next free palette color.
+- `series1` to `series8` - a fixed palette color.
+- `positive`, `negative`, `neutral` - Hoist's value colors.
+- Any other CSS color, used as given.
+
+Named colors resolve from the theme's CSS variables, so a stored spec follows the light and dark
+themes. Each series without an explicit color takes a palette slot in order of first appearance,
+and keeps it for the life of the model. A split value keeps its color as data reloads and other
+values come and go.
+
+### Rebase
+
+`rebase` shows every series that allows it against a base point:
+
+- `'percent'` - the change from the base, in percent.
+- `'index100'` - each value as an index where the base is 100.
+
+`rebaseFrom` sets the base. `'visibleStart'` (default) rebases on the first visible point, so
+the base moves as the user zooms. This uses the native `compare` of Highcharts Stock. A date
+(`YYYY-MM-DD`) fixes the base at the first point on or after that date. The model computes that
+rebase itself.
+
+While a rebase is on, the axes and tooltips of rebased series show the rebase format, a signed
+percent or an index. Declared formats apply again when rebase is off. Put a series excluded
+from rebase on its own axis, so its axis keeps the declared format.
+
+### Range
+
+`range` is the visible window. It takes one of:
+
+- A preset token from `dateRangePresets`, such as `'mtd'`, `'ytd'` or `'all'`.
+- A `DateRangeSelection`, such as `{kind: 'relative', count: 3, unit: 'years'}`.
+- A `TimeWindow`, `{kind: 'window', start, end}` with ISO date-times, for a window inside a day.
+
+Presets and relative selections resolve against the last date in the data, not today. So
+`'ytd'` on data that ends last December means last year. A null range shows all data.
+
+`rangePresets` adds range buttons above the chart. A zoom, a navigator drag or a range button
+sets `range`. A zoom on daily data becomes a `custom` selection of whole days. A zoom on
+intraday data becomes a `TimeWindow`.
+
+### Definition and state
+
+The model keeps the definition apart from the user's state:
+
+| State | Set by | Methods |
+|-------|--------|---------|
+| `seriesState` | Legend clicks | `showSeries()`, `hideSeries()`, `setSeriesState()` |
+| `range` | Zoom, navigator, range buttons | `setRange()`, `resetZoom()` |
+| `rebase` | Code or the host UI | Assign `model.rebase` |
+| `showNavigator` | Code or the host UI | Assign `model.showNavigator` |
+
+`rebase`, `range` and `showNavigator` are also spec keys. The spec value is the default, and the
+model observable holds the live value. `restoreDefaults()` clears all state back to the
+definition. `resetZoom()` returns `range` to the definition's range.
+
+State changes apply in place on the live chart, without a rebuild. Definition changes may
+rebuild it. Write the definition with these methods:
+
+| Method | Effect |
+|--------|--------|
+| `getSpec()` | The definition as authored, with no defaults filled in. |
+| `setSpec(spec)` | Replace the whole definition. |
+| `updateSpec(patch)` | Merge a JSON Merge Patch. Objects merge key by key, arrays replace whole, null deletes a key. |
+| `addSeries(spec, index)`, `updateSeries(id, changes)`, `removeSeries(id)`, `setSeries(specs)` | Change the series list. |
+
+A definition write clears state only where the value under it changed. A series whose `hidden`
+changed, or that was removed, loses its state. A new `rebase`, `range` or `showNavigator`
+replaces the live value. A reorder of the series, or a `setSpec()` that repeats a value, keeps
+the user's state.
+
+Series state holds `{id, hidden}` entries. An entry for a split series is kept while the value
+is missing from the data, so a hidden symbol stays hidden after a reload. The model drops the
+oldest such entries beyond twice the template's `splitLimit`.
+
+Derived, read-only members:
+
+- `resolvedSeries` - every series, fixed and split, with defaults, state, layout and color.
+- `visibleSeries` - the series that are not hidden.
+- `visibleRange` - the window on screen as `{min, max}` in epoch ms.
+- `highchart` - the live Highcharts chart, for reading only.
+
+### Persistence
+
+`persistWith` takes the usual `PersistOptions`, plus:
+
+| Option | Default | Persists |
+|--------|---------|----------|
+| `path` | `'chart'` | The root path for the keys below. |
+| `persistSeries` | true | `seriesState`, at `<path>.series`. |
+| `persistRange` | true | `range`, at `<path>.range`. |
+| `persistRebase` | true | `rebase`, at `<path>.rebase`. |
+
+Each option also takes `PersistOptions` for its own key. Only state persists. The definition
+comes from code on every load, so a release that changes the chart reaches every user. State
+equal to the definition clears its saved entry.
+
+### Validation
+
+`validateTimeSeriesChartSpec(spec, {fields})` checks a spec without a model. It returns a list
+of problems, each prefixed by its path:
+
+```typescript
+validateTimeSeriesChartSpec(spec, {fields: store.fields});
+// ["series[1].field: unknown field 'navv'", "axes[0].format.id: unknown format 'bps'"]
+```
+
+It reports unknown keys, missing required keys, bad pane and axis references, duplicate ids,
+unknown format ids, bad ranges and unsafe colors. With `fields`, it also checks field names, and
+field types where known. The model runs the same check on every definition write, logs any
+problems, and draws what it can.
+
+### Context menu
+
+The default menu holds the `ChartModel` defaults plus `resetZoom` and `restoreDefaults`. Change
+it for the app with `TimeSeriesChartModel.defaults.contextMenu`. A `contextMenu` function and
+each custom item get a `ChartModelMenuContext`, whose `model` is the `TimeSeriesChartModel`.
+The standard tokens act on the rendered chart.
+
+### Text and escaping
+
+Titles, series names, split values and labels can come from data or from another tool. The
+model escapes them before Highcharts reads them as markup. A literal color must be a plain CSS
+color, or validation reports it and the series takes a palette color.
+
+[highcharts]: https://www.highcharts.com/
