@@ -61,12 +61,15 @@ const rangeBar = hoistCmp.factory<TimeSeriesChartModel>({
             children: buttonGroup({
                 minimal: true,
                 size: 'compact',
+                'aria-label': 'Range',
                 children: model.rangePresetButtons.map(({label, preset, selected}) =>
                     button({
                         key: label,
                         text: label,
                         active: selected,
                         intent: selected ? 'primary' : null,
+                        // The selected preset reads as a pressed toggle to assistive tech.
+                        'aria-pressed': selected,
                         onClick: () => model.setRange(preset)
                     })
                 )
