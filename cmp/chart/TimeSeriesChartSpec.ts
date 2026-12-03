@@ -15,6 +15,7 @@ import {
     SpecProblems,
     toEpochMs
 } from './impl/ChartSpecSupport';
+import {DEFAULT_PANE_ID} from './impl/TimeSeriesOptions';
 import type {
     ChartColor,
     ChartDashStyle,
@@ -125,7 +126,17 @@ export interface TimeSeriesAxisSpec extends ValueAxisSpec {
     pane?: string;
 }
 
-export type TimeSeriesType = 'line' | 'spline' | 'step' | 'area' | 'areaspline' | 'column';
+/** Series types of a time series chart. */
+export const TIME_SERIES_TYPES = [
+    'line',
+    'spline',
+    'step',
+    'area',
+    'areaspline',
+    'column'
+] as const;
+
+export type TimeSeriesType = (typeof TIME_SERIES_TYPES)[number];
 
 /** One time series - or, with `splitBy`, a template for one series per value. */
 export interface TimeSeriesSpec {
@@ -245,7 +256,7 @@ const specKeysComplete: [MissingSpecKeys] extends [never] ? true : never = true;
 void specKeysComplete;
 
 /** Keys of {@link TimeSeriesSpec}. */
-export const TIME_SERIES_SPEC_KEYS = [
+const TIME_SERIES_SPEC_KEYS = [
     'id',
     'name',
     'type',
@@ -263,15 +274,6 @@ export const TIME_SERIES_SPEC_KEYS = [
     'hidden',
     'highchartsConfig'
 ] as const satisfies readonly (keyof TimeSeriesSpec)[];
-
-export const TIME_SERIES_TYPES: TimeSeriesType[] = [
-    'line',
-    'spline',
-    'step',
-    'area',
-    'areaspline',
-    'column'
-];
 
 export interface ValidateTimeSeriesChartSpecOptions {
     /**
@@ -396,9 +398,6 @@ export function isValidTimeSeriesRange(range: unknown): boolean {
     }
     return parseDateRangeSelection(range, dateRangePresets) != null;
 }
-
-/** Id of the pane a spec gets when it declares none. */
-export const DEFAULT_PANE_ID = 'main';
 
 //------------------
 // Implementation

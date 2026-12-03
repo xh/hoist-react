@@ -8,14 +8,13 @@ import {isEmpty, isNil, keyBy, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
-import {
-    DEFAULT_PANE_ID,
-    type ResolvedTimeSeries,
-    type TimeSeriesAxisSpec,
-    type TimeSeriesChartSpec,
-    type TimeSeriesPaneSpec,
-    type TimeSeriesRebase,
-    type TimeSeriesSpec
+import type {
+    ResolvedTimeSeries,
+    TimeSeriesAxisSpec,
+    TimeSeriesChartSpec,
+    TimeSeriesPaneSpec,
+    TimeSeriesRebase,
+    TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
 import type {ChartLegendSpec, ChartTooltipSpec, ValueLineSpec} from '@xh/hoist/cmp/chart/Types';
 import {type ChartFormatFn, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
@@ -56,6 +55,9 @@ export interface TimeSeriesBuildInput {
     showNavigator: boolean;
     handlers?: TimeSeriesChartHandlers;
 }
+
+/** Id of the pane a spec gets when it declares none. @internal */
+export const DEFAULT_PANE_ID = 'main';
 
 /** Trigger name for extremes the model sets itself. @internal */
 export const MODEL_TRIGGER = 'xhChartModel';

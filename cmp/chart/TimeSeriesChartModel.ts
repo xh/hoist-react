@@ -18,6 +18,7 @@ import {
     sortBy
 } from 'lodash';
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
+import type {PartialDeep} from 'type-fest';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {Store, StoreConfig, StoreRecordId} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
@@ -403,7 +404,7 @@ export class TimeSeriesChartModel extends HoistModel {
      * replace whole, and null deletes a key.
      */
     @action
-    updateSpec(patch: PlainObject) {
+    updateSpec(patch: PartialDeep<TimeSeriesChartSpec>) {
         this.applySpec(applyMergePatch(this.getSpec(), patch));
     }
 
