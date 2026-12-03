@@ -158,7 +158,7 @@ export interface GridConfig {
 
     /**
      * Column configs to be set on all columns. Merges deeply, except that a column with its own
-     * `renderer` or `textRenderer` takes neither from the defaults.
+     * `renderer`, `textRenderer` or `format` takes none of them from the defaults.
      */
     colDefaults?: Partial<ColumnSpec>;
 
@@ -1988,13 +1988,15 @@ export class GridModel extends HoistModel implements GridLikeModel {
         config: Partial<ColumnSpec>,
         defaults: Partial<ColumnSpec>
     ): Partial<ColumnSpec> {
-        // A config's own tooltip, renderer or text renderer blocks the default, and is never
-        // deep-merged with it.
-        const {tooltip, renderer, textRenderer} = config ?? {};
-        if (tooltip || renderer || textRenderer) {
+        // A config's own tooltip, renderer, text renderer or format blocks the default, and is
+        // never deep-merged with it.
+        const {tooltip, renderer, textRenderer, format} = config ?? {};
+        if (tooltip || renderer || textRenderer || format) {
             defaults = {...defaults};
             if (tooltip) defaults.tooltip = null;
-            if (renderer || textRenderer) defaults.renderer = defaults.textRenderer = null;
+            if (renderer || textRenderer || format) {
+                defaults.renderer = defaults.textRenderer = defaults.format = null;
+            }
         }
         return defaultsDeep({}, config, defaults);
     }
