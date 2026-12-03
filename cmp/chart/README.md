@@ -125,7 +125,7 @@ class PerformanceModel extends HoistModel {
     });
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const rows = await XH.fetchJson({url: 'api/fundPerformance', loadSpec});
+        const rows = await XH.fetchJson({url: 'api/fundPerformance'}, {loadSpec});
         this.chartModel.store.loadData(rows);
     }
 
@@ -497,7 +497,7 @@ class SectorPnlModel extends HoistModel {
     });
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const rows = await XH.fetchJson({url: 'api/sectorPnl', loadSpec});
+        const rows = await XH.fetchJson({url: 'api/sectorPnl'}, {loadSpec});
         this.chartModel.store.loadData(rows);
     }
 
