@@ -5,7 +5,17 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {every, isBoolean, isFinite, isNil, isPlainObject, isString, keys, some} from 'lodash';
+import {
+    every,
+    isBoolean,
+    isFinite,
+    isNil,
+    isPlainObject,
+    isString,
+    keys,
+    mapValues,
+    some
+} from 'lodash';
 import type {
     CompactDateFormatRefOptions,
     DateFormatRefOptions,
@@ -18,8 +28,9 @@ import type {
  * The options of a format reference, one entry per option. The `Formats` option types, the
  * validator, the JSON Schema and the choice between text and markup all read this table.
  *
- * `schema` uses a small subset of JSON Schema - `type`, `const`, `minimum`, `maximum`, `anyOf`,
- * `properties` and `additionalProperties` - that {@link checkValue} interprets.
+ * `schema` uses a small subset of JSON Schema - `type`, `const`, `minimum`, `maximum`, `pattern`,
+ * `anyOf`, `properties` and `additionalProperties` - that {@link checkValue} interprets. Every
+ * option also takes null, which Hoist treats as no value and passes to the formatter as is.
  * @internal
  */
 export interface FormatOptionSpec {
@@ -36,18 +47,48 @@ export interface FormatOptionSpec {
 /** The kinds of built-in formatter, each with its own options. @internal */
 export type FormatKind = 'number' | 'quantity' | 'date' | 'compactDate';
 
-const BOOLEAN = {type: 'boolean'},
+const NULL = {type: 'null'},
+    BOOLEAN = {type: 'boolean'},
     STRING = {type: 'string'},
     PRECISION = {type: 'integer', minimum: 0, maximum: 12},
-    COLOR = {
-        anyOf: [STRING, {type: 'object', additionalProperties: {anyOf: [STRING, {type: 'number'}]}}]
-    };
+    // Markup that a reference adds to a cell's attributes - class names, and style objects that can
+    // only color text. Neither can load a resource, nor end the attribute or declaration.
+    CLASS_NAMES = {
+        type: 'string',
+        pattern: '^[A-Za-z0-9_ -]*$',
+        description: "CSS class names of letters, digits, '_', '-' and spaces"
+    },
+    STYLE_VALUE = {
+        anyOf: [
+            {type: 'number'},
+            {
+                type: 'string',
+                pattern: '^(?:(?:rgba?|hsla?|var)\\(|[A-Za-z0-9#%.-]+(?:[ ,)]|$)|[ ,)])*$',
+                description:
+                    "a CSS value of letters, digits, '#', '%', '.', ',', '-' and spaces, with no " +
+                    'function but rgb(), rgba(), hsl(), hsla() and var()'
+            }
+        ]
+    },
+    STYLE = {
+        type: 'object',
+        properties: {
+            color: STYLE_VALUE,
+            backgroundColor: STYLE_VALUE,
+            fontWeight: STYLE_VALUE,
+            fontStyle: STYLE_VALUE,
+            textDecoration: STYLE_VALUE,
+            opacity: STYLE_VALUE
+        },
+        additionalProperties: false
+    },
+    COLOR = {anyOf: [CLASS_NAMES, STYLE, NULL]};
 
-/** @internal */
-export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOptionSpec} = {
+const OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOptionSpec} = {
     // Number options
     precision: {
-        description: "Decimal places, or 'auto' to choose them by the size of the value.",
+        description:
+            "Decimal places, 'auto' to choose them by the size of the value, or null for full precision.",
         schema: {anyOf: [{const: 'auto'}, PRECISION]}
     },
     zeroPad: {
@@ -88,12 +129,12 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
     },
     labelCls: {
         description: 'CSS class of a span around the label.',
-        schema: STRING,
+        schema: CLASS_NAMES,
         needsMarkup: v => isString(v) && v !== ''
     },
     colorSpec: {
         description:
-            'True to color values by sign, or a CSS class or style object for pos, neg and neutral.',
+            'True to color values by sign, or a CSS class or a style object for pos, neg and neutral.',
         schema: {
             anyOf: [
                 BOOLEAN,
@@ -149,6 +190,12 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
     }
 };
 
+/** @internal */
+export const FORMAT_OPTION_SPECS = mapValues(OPTION_SPECS, it => ({
+    ...it,
+    schema: {anyOf: [...(it.schema.anyOf ?? [it.schema]), NULL]}
+})) as typeof OPTION_SPECS;
+
 const NUMBER_KEYS = keyList<NumberFormatRefOptions>()([
     'precision',
     'zeroPad',
@@ -193,7 +240,7 @@ export const FORMAT_KIND_OPTIONS: Record<FormatKind, readonly string[]> = {
  * @internal
  */
 export function checkValue(v: any, schema: PlainObject, path: string, problems: string[]) {
-    const {anyOf, properties, additionalProperties} = schema;
+    const {anyOf} = schema;
     if (anyOf) {
         // Report problems within an object, when it is the only branch of its type.
         const sameType = anyOf.filter(it => matchesType(v, it));
@@ -213,10 +260,12 @@ export function checkValue(v: any, schema: PlainObject, path: string, problems: 
     if (schema.type === 'object') {
         keys(v).forEach(key => {
             const keyPath = `${path}.${key}`,
-                keySchema = properties?.[key] ?? additionalProperties;
+                keySchema = keySchemaOf(schema, key);
             if (v[key] === undefined) return;
             if (!keySchema) {
-                problems.push(`${keyPath}: unknown key - expected ${keys(properties).join(', ')}`);
+                problems.push(
+                    `${keyPath}: unknown key - expected ${keys(schema.properties).join(', ')}`
+                );
             } else {
                 checkValue(v[key], keySchema, keyPath, problems);
             }
@@ -251,27 +300,36 @@ function matchesType(v: any, schema: PlainObject): boolean {
             return isFinite(v);
         case 'object':
             return isPlainObject(v);
+        case 'null':
+            return v === null;
         default:
             return !!schema.anyOf;
     }
 }
 
 function isValid(v: any, schema: PlainObject): boolean {
-    const {anyOf, minimum, maximum, properties, additionalProperties} = schema;
+    const {anyOf, minimum, maximum, pattern, properties, additionalProperties} = schema;
     if (anyOf) return anyOf.some(it => isValid(v, it));
     if ('const' in schema) return v === schema.const;
     if (!matchesType(v, schema)) return false;
     if (schema.type === 'integer' && !Number.isInteger(v)) return false;
     if (minimum != null && v < minimum) return false;
     if (maximum != null && v > maximum) return false;
+    if (pattern && !new RegExp(pattern).test(v)) return false;
     if (schema.type === 'object' && (properties || additionalProperties != null)) {
         return every(keys(v), key => {
             if (v[key] === undefined) return true;
-            const keySchema = properties?.[key] ?? additionalProperties;
+            const keySchema = keySchemaOf(schema, key);
             return !!keySchema && isValid(v[key], keySchema);
         });
     }
     return true;
+}
+
+/** The schema for a key of an object, from its own `properties` only, else from the rest. */
+function keySchemaOf(schema: PlainObject, key: string): PlainObject {
+    const {properties, additionalProperties} = schema;
+    return properties && Object.hasOwn(properties, key) ? properties[key] : additionalProperties;
 }
 
 function describeSchema(schema: PlainObject): string {
@@ -282,6 +340,7 @@ function describeSchema(schema: PlainObject): string {
         return parts.length ? `${parts.join(', ')} or ${last}` : last;
     }
     if ('const' in schema) return `'${schema.const}'`;
+    if (schema.pattern) return schema.description;
     switch (type) {
         case 'integer':
             if (minimum != null && maximum != null) {
@@ -290,6 +349,8 @@ function describeSchema(schema: PlainObject): string {
             return minimum != null ? `an integer of ${minimum} or more` : 'an integer';
         case 'object':
             return 'an object';
+        case 'null':
+            return 'null';
         default:
             return `a ${type}`;
     }

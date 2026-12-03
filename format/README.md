@@ -183,16 +183,29 @@ reference.
 | `date`, `dateTime`, `dateTimeSec`, `time` | `fmt`, `nullDisplay` |
 | `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
 
-`nullDisplay` and `zeroDisplay` take strings only, and `tooltip` takes `true` only. A `colorSpec`
-takes `true`, or a class name or style object for each of `pos`, `neg` and `neutral`. The types
-`NumberFormatRefOptions`, `QuantityFormatRefOptions`, `DateFormatRefOptions` and
-`CompactDateFormatRefOptions` list them.
+`nullDisplay` and `zeroDisplay` take strings only, and `tooltip` takes a boolean only. A
+`colorSpec` takes a boolean, or a class name or style object for each of `pos`, `neg` and
+`neutral`. The types `NumberFormatRefOptions`, `QuantityFormatRefOptions`, `DateFormatRefOptions`
+and `CompactDateFormatRefOptions` list them.
+
+Every option also takes null, which Hoist treats as no value. `Formats` passes null to the
+formatter as is, so `{name: 'number', precision: null}` formats as `fmtNumber(v, {precision: null})`,
+with full precision.
+
+A reference can add markup to a cell, so `Formats` limits it to markup that only styles text:
+
+- `labelCls` and the class names in a `colorSpec` take letters, digits, `_`, `-` and spaces.
+- A `colorSpec` style object takes only `color`, `backgroundColor`, `fontWeight`, `fontStyle`,
+  `textDecoration` and `opacity`.
+- A style value is a number, or a string of letters, digits, `#`, `%`, `.`, `,`, `-` and spaces.
+  The only functions it can call are `rgb()`, `rgba()`, `hsl()`, `hsla()` and `var()`. So it
+  cannot hold `;`, `:`, `/`, quotes, `url()` or a comment.
 
 Four options need markup, which plain text cannot draw: `withSignGlyph`, `labelCls`, `tooltip`,
 and a `colorSpec` with style objects.
 
-When it formats, `Formats` ignores an option that the formatter does not take, and an option with a
-bad value, with a console warning.
+When it formats, `Formats` ignores an option that the formatter does not take. It also ignores an
+option with a bad value, such as a disallowed style, and logs a console warning.
 
 ### Formatting and Outputs
 
@@ -237,7 +250,8 @@ columns: [
 ### Presets
 
 `Formats.register()` adds a preset - a name for a built-in format with options. `base` must be one
-of the built-in names. A reference to the preset can add options, which apply over the preset's.
+of the built-in names, and always names Hoist's stock formatter of that name, even after an app
+replaces that name. A reference to the preset can add options, which apply over the preset's.
 
 ```typescript
 Formats.register({name: 'pnl', base: 'number', precision: 0, ledger: true, colorSpec: true});
@@ -247,7 +261,8 @@ Formats.format(-1500, {name: 'pnl', precision: 2}); // (1,500.00) in red
 ```
 
 A name that already exists keeps its format, and Hoist logs a warning. Pass `replace: true` to
-replace it. That includes a built-in name, so an app can change what `'millions'` means. A second
+replace it. That includes a built-in name, so an app can change what a reference to `'millions'`
+renders. A preset with `base: 'millions'` still applies the stock millions formatter. A second
 registration of an app preset with the same `base` updates it without a warning, as when hot
 reload re-runs a module. `register()` throws for a bad `base` or a bad option.
 

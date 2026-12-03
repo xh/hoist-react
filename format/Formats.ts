@@ -78,7 +78,10 @@ export interface FormatRegistrationConfig extends FormatRefOptions {
     /** Name of the preset, as used in a {@link FormatRef}. */
     name: string;
 
-    /** The built-in format that the preset applies, with its own options. */
+    /**
+     * The built-in format that the preset applies, with its own options. Always Hoist's stock
+     * formatter of that name, even if the app has replaced the name with `replace: true`.
+     */
     base:
         | 'number'
         | 'thousands'
@@ -122,6 +125,10 @@ export const Formats = {
      * Formats.format(-1500, 'pnl');                     // (1,500) in red
      * Formats.format(-1500, {name: 'pnl', precision: 2}); // (1,500.00) in red
      * ```
+     *
+     * `base` names one of Hoist's stock formatters. A preset that replaces a built-in name, such as
+     * `{name: 'number', base: 'percent', replace: true}`, changes what a reference to that name
+     * renders, but a preset with `base: 'number'` still applies the stock number formatter.
      *
      * Pass `replace: true` to replace an existing format, including a built-in. Without it, a name
      * that already exists keeps its format and Hoist logs a console warning, so a name conflict
