@@ -109,16 +109,14 @@
     --_fg-active: var(--xh-white);
     --_border-color: var(--xh-intent-#{$intent});
 
-    // Active takes the lighter tint, so the intent label keeps 4.5:1 on it, and an inset edge to
-    // set it apart from hover.
+    // Active takes the solid fill and white label of a standard button. A tint does not set it
+    // apart from its neighbors, above all in the dark theme.
     &:is(.xh-button--minimal, .xh-button--outlined) {
       --_bg: transparent;
       --_bg-hover: var(--xh-intent-#{$intent}-trans1);
       --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
-      --_bg-active: var(--xh-intent-#{$intent}-trans1);
+      --_bg-active: var(--xh-intent-#{$intent});
       --_fg: var(--xh-intent-#{$intent}-text-color);
-      --_fg-active: var(--_fg);
-      --_shadow-active: inset 0 0 0 1px var(--xh-intent-#{$intent}-trans2);
     }
   }
 
