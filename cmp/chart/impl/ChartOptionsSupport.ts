@@ -89,13 +89,6 @@ export function buildValueLines(
 export const PLOT_LINE_Z_INDEX = 5;
 
 /**
- * Value axis options that both chart families share: ticks spaced closely enough that a short
- * axis, such as a lower pane, gets a tight range and not one padded out to a coarse tick.
- * @internal
- */
-export const VALUE_AXIS_DEFAULTS = {tickPixelInterval: 40};
-
-/**
  * Tooltip format of each series, by id: its own, else its axis', else 'number'.
  * @internal
  */

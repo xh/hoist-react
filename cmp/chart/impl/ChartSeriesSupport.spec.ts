@@ -102,6 +102,16 @@ describe('ChartSeriesSupport', () => {
             expect(Object.fromEntries(slots)).toEqual({'sym|SPX': 0, 'sym|NDX': 1, fund: 2});
         });
 
+        it('gives a new series a color that no other series on the chart draws', () => {
+            const slots = new Map<string, number>(),
+                ids = (list: string[]) => list.map(id => ({id}));
+            assignColorSlots(ids(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']), slots);
+            // Six values leave, three arrive: the palette wraps, but skips colors still drawn.
+            assignColorSlots(ids(['a', 'h', 'x', 'y', 'z']), slots);
+            const colorOf = (id: string) => slots.get(id) % 10;
+            expect(['a', 'h', 'x', 'y', 'z'].map(colorOf)).toEqual([0, 7, 8, 9, 1]);
+        });
+
         it('names all ten palette colors, and reports a name outside the palette', () => {
             expect(resolveChartColor('series10')).toBe('var(--xh-chart-color-10)');
             expect(resolveChartColor('series11', 2)).toBe('var(--xh-chart-color-3)');

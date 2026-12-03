@@ -24,8 +24,7 @@ import {
     legendItemCount,
     PLOT_LINE_Z_INDEX,
     seriesFormats,
-    tooltipRow,
-    VALUE_AXIS_DEFAULTS
+    tooltipRow
 } from './ChartOptionsSupport';
 import {
     escapeChartText,
@@ -367,7 +366,9 @@ function buildValueAxes(
             // Highcharts offsets each axis on a side by those before it, even in other panes. The
             // first axis on a side of a pane sits on the plot edge.
             ...(isFirstOnSide ? {offset: 0} : {}),
-            ...VALUE_AXIS_DEFAULTS,
+            // Ticks close enough that a short pane gets a tight range, not one padded out to a
+            // coarse tick.
+            tickPixelInterval: 40,
             type: axis.type ?? 'linear',
             min: axis.min ?? null,
             max: axis.max ?? null,

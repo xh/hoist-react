@@ -176,25 +176,26 @@ export function hasFieldValue(row: ChartRowLike, template: SeriesTemplateLike): 
 /**
  * Give each series that has no explicit color a palette slot, in order of first appearance, and
  * keep it. Mutates and returns `slots`, keyed by each entry's `id` - pass a `colorSlotKey` to
- * share a slot. Slots named by an explicit `seriesN` color in `series` are skipped while a free
- * slot remains.
+ * share a slot. A new series takes the next palette color not already drawn by another series in
+ * `series`, or named by an explicit `seriesN` color, while one is free. So a chart whose split
+ * values come and go keeps distinct colors.
  * @internal
  */
 export function assignColorSlots(
     series: {id: string; color?: ChartColor}[],
     slots: Map<string, number>
 ): Map<string, number> {
-    const reserved = new Set<number>();
+    const taken = new Set<number>();
     series.forEach(s => {
-        const slot = paletteSlotOf(s.color);
-        if (slot != null) reserved.add(slot);
+        const slot = paletteSlotOf(s.color) ?? slots.get(s.id);
+        if (slot != null) taken.add(slot % CHART_PALETTE_SIZE);
     });
 
     let next = slots.size ? max([...slots.values()]) + 1 : 0;
     series.forEach(s => {
         if (!needsSlot(s.color) || slots.has(s.id)) return;
-        while (reserved.size < CHART_PALETTE_SIZE && reserved.has(next % CHART_PALETTE_SIZE))
-            next++;
+        while (taken.size < CHART_PALETTE_SIZE && taken.has(next % CHART_PALETTE_SIZE)) next++;
+        taken.add(next % CHART_PALETTE_SIZE);
         slots.set(s.id, next++);
     });
     return slots;
