@@ -7,7 +7,8 @@
 import {
     type CategoryChartConfig,
     CategoryChartModel,
-    type CategoryChartPersistOptions
+    type CategoryChartPersistOptions,
+    validateCategoryChartSpec
 } from '@xh/hoist/cmp/chart';
 import {XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
@@ -272,6 +273,40 @@ describe('CategoryChartModel', () => {
     });
 
     describe('definition', () => {
+        // Hosts store a spec as JSON and load it back.
+        it('round-trips its spec through JSON, keeping the user state', () => {
+            const model = create({
+                title: 'P&L <by sector>',
+                type: 'waterfall',
+                categoryTitle: 'Sector',
+                series: [
+                    {
+                        id: 'pnl',
+                        field: 'pnl',
+                        axis: 'pnl',
+                        splitBy: 'fund',
+                        colorBy: 'sign',
+                        format: {id: 'millions', args: {precision: 1, label: false}},
+                        sumField: 'isTotal'
+                    },
+                    {id: 'ret', field: 'ret', axis: 'ret', type: 'line', lineWidth: 2}
+                ],
+                valueLines: [{axis: 'pnl', value: 5, label: 'Target'}],
+                highchartsConfig: {plotOptions: {series: {borderWidth: 0}}}
+            });
+            model.store.loadData(ROWS);
+            model.hideSeries('pnl|Beta');
+
+            const spec = model.getSpec(),
+                json = JSON.parse(JSON.stringify(spec));
+            expect(json).toEqual(spec);
+            model.setSpec(json);
+
+            expect(model.getSpec()).toEqual(spec);
+            expect(validateCategoryChartSpec(json)).toEqual([]);
+            expect(model.seriesState).toEqual([{id: 'pnl|Beta', hidden: true}]);
+        });
+
         it('returns the spec as authored, without defaults', () => {
             const model = create({title: 'P&L', stacking: 'normal'});
             expect(model.getSpec()).toEqual({

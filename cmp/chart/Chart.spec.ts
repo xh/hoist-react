@@ -84,6 +84,30 @@ describe('Chart', () => {
         expect(built.series[0].setData).toHaveBeenCalledWith([2], false);
     });
 
+    it('updates each series in place when their options change at the same count', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({highchartsConfig: {}, series: [{name: 'A', data: [1]}]});
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        render(chart({model}));
+        await settle();
+        const built = build.mock.results[0].value;
+        act(() => model.setSeries([{name: 'B', data: [2]}]));
+        await settle();
+        // A series type change at the same count also applies in place.
+        act(() => model.setSeries([{name: 'B', type: 'column', data: [2]}]));
+        await settle();
+
+        expect(build).toHaveBeenCalledTimes(1);
+        expect(built.series[0].update.mock.calls).toEqual([
+            [{name: 'B', data: [2]}, false],
+            [{name: 'B', type: 'column', data: [2]}, false]
+        ]);
+        expect(built.series[0].setData).not.toHaveBeenCalled();
+        expect(built.redraw).toHaveBeenCalledTimes(2);
+    });
+
     it('builds with Highcharts Stock when asked, or shows a placeholder without it', async () => {
         const {build} = installLeakyHighcharts(),
             model = new ChartModel({

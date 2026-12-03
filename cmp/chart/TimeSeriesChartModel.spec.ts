@@ -7,7 +7,8 @@
 import {
     type TimeSeriesChartConfig,
     TimeSeriesChartModel,
-    type TimeSeriesChartPersistOptions
+    type TimeSeriesChartPersistOptions,
+    validateTimeSeriesChartSpec
 } from '@xh/hoist/cmp/chart';
 import {XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
@@ -210,6 +211,42 @@ describe('TimeSeriesChartModel', () => {
     });
 
     describe('definition', () => {
+        // Hosts store a spec as JSON and load it back.
+        it('round-trips its spec through JSON, keeping the user state', () => {
+            const model = create({
+                title: 'Perf & risk',
+                panes: [
+                    {id: 'main', size: 3},
+                    {id: 'vol', title: 'Volume'}
+                ],
+                axes: [{id: 'px', format: {id: 'percent', args: {precision: 1}}, side: 'left'}],
+                series: [
+                    {id: 'fund', field: 'fund', axis: 'px', lineWidth: 2},
+                    {id: 'peers', field: 'nav', splitBy: 'symbol', linkedTo: 'fund', hidden: true}
+                ],
+                range: 'ytd',
+                rangePresets: ['mtd', {kind: 'relative', count: 3, unit: 'years'}],
+                rebase: 'percent',
+                rebaseFrom: '2026-01-01',
+                timeMarkers: [{date: '2026-01-02', label: 'Launch'}],
+                valueLines: [{axis: 'px', value: 0, color: 'negative'}],
+                highchartsConfig: {chart: {spacingTop: 4}}
+            });
+            model.store.loadData(ROWS);
+            model.hideSeries('fund');
+            model.setRange('mtd');
+
+            const spec = model.getSpec(),
+                json = JSON.parse(JSON.stringify(spec));
+            expect(json).toEqual(spec);
+            model.setSpec(json);
+
+            expect(model.getSpec()).toEqual(spec);
+            expect(validateTimeSeriesChartSpec(json)).toEqual([]);
+            expect(model.seriesState).toEqual([{id: 'fund', hidden: true}]);
+            expect(model.range).toBe('mtd');
+        });
+
         it('returns the spec as authored, without defaults', () => {
             const model = create({title: 'Perf', rangePresets: ['ytd']});
             expect(model.getSpec()).toEqual({
