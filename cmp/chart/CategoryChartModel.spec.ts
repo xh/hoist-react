@@ -156,6 +156,20 @@ describe('CategoryChartModel', () => {
             expect(colorOf('pnl|Gamma')).not.toBe(beta);
         });
 
+        it('gives a split value the same color in every template split by its field', () => {
+            const model = create({
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund'},
+                    {id: 'ret', field: 'ret', type: 'line', splitBy: 'fund'}
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.color]));
+            expect(colors['ret|Alpha']).toBe(colors['pnl|Alpha']);
+            expect(colors['ret|Beta']).toBe(colors['pnl|Beta']);
+            expect(colors['pnl|Beta']).not.toBe(colors['pnl|Alpha']);
+        });
+
         it('applies seriesDefaults under each series spec', () => {
             const model = create({seriesDefaults: {colorBy: 'sign'}});
             expect(model.resolvedSeries[0].spec).toMatchObject({colorBy: 'sign'});

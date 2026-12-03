@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEmpty, isNil, keyBy, sumBy} from 'lodash';
+import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
@@ -16,8 +16,9 @@ import type {
     TimeSeriesRebase,
     TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
-import type {ChartLegendSpec, ChartTooltipSpec, ValueLineSpec} from '@xh/hoist/cmp/chart/Types';
-import {type ChartFormatFn, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
+import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
+import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
+import {buildChartLegend, buildValueLines, seriesFormats, tooltipRow} from './ChartOptionsSupport';
 import {
     escapeChartText,
     mergeHighchartsConfig,
@@ -200,7 +201,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
         },
         title: {text: escapeChartText(spec.title)},
         subtitle: {text: escapeChartText(spec.subtitle)},
-        legend: buildLegend(spec.legend, series.length, handlers),
+        legend: buildChartLegend(spec.legend, series.length > 1, handlers.onLegendItemClick),
         tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
         // One-item array, so an app's `highchartsConfig.xAxis` array merges by index.
         xAxis: [
@@ -262,29 +263,6 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
 //------------------
 // Implementation
 //------------------
-function buildLegend(
-    legend: ChartLegendSpec,
-    seriesCount: number,
-    handlers: TimeSeriesChartHandlers
-): PlainObject {
-    const position = legend?.position ?? 'bottom',
-        vertical = position === 'left' || position === 'right';
-    return {
-        enabled: legend?.enabled ?? seriesCount > 1,
-        align: vertical ? position : 'center',
-        verticalAlign: vertical ? 'middle' : position,
-        layout: vertical ? 'vertical' : 'horizontal',
-        events: handlers.onLegendItemClick
-            ? {
-                  itemClick(e) {
-                      handlers.onLegendItemClick(e.legendItem?.options?.id);
-                      return false;
-                  }
-              }
-            : {}
-    };
-}
-
 function buildTooltip(
     tooltip: ChartTooltipSpec,
     series: ResolvedTimeSeries[],
@@ -292,7 +270,7 @@ function buildTooltip(
     intraday: boolean
 ): PlainObject {
     const shared = tooltip?.mode !== 'single',
-        formats = seriesFormats(series, layout),
+        formats = seriesFormats(series, layout.axes),
         dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
 
     // In a shared tooltip, rows of a later pane follow a line with that pane's title, if any.
@@ -327,24 +305,11 @@ function buildTooltip(
                     rows.push(`<span style="opacity:0.7">${paneTitles[pane]}</span>`);
                 }
                 lastPane = pane;
-                rows.push(`<span style="color:${p.color}">●</span> ${s.name}: <b>${value}</b>`);
+                rows.push(tooltipRow(p, value));
             });
             return [`<span>${String(fmtDate(this.x, dateFmt))}</span>`, ...rows].join('<br/>');
         }
     };
-}
-
-/** Tooltip format of each series: its own, else its axis', else 'number'. */
-function seriesFormats(
-    series: ResolvedTimeSeries[],
-    layout: TimeSeriesLayout
-): Record<string, ChartFormatFn> {
-    const axesById = keyBy(layout.axes, 'id'),
-        ret: Record<string, ChartFormatFn> = {};
-    series.forEach(s => {
-        ret[s.id] = resolveChartFormat(s.spec.format ?? axesById[s.axis]?.format ?? 'number');
-    });
-    return ret;
 }
 
 function buildValueAxes(
@@ -406,19 +371,6 @@ function buildValueAxes(
 function axisRebaseMode(axis: any): TimeSeriesRebase {
     const rebased = axis?.series?.find(s => s.visible && s.options.custom?.xhRebase);
     return rebased ? rebased.options.custom.xhRebase : null;
-}
-
-function buildValueLines(lines: ValueLineSpec[], axisId: string, firstAxisId: string) {
-    return (lines ?? [])
-        .filter(it => (it.axis ?? firstAxisId) === axisId)
-        .map(it => ({
-            value: it.value,
-            color: resolveChartColor(it.color ?? 'neutral'),
-            dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
-            width: 1,
-            zIndex: 3,
-            label: {text: escapeChartText(it.label), align: 'left', x: 4}
-        }));
 }
 
 function buildTimeMarkers(spec: Partial<TimeSeriesChartSpec>) {

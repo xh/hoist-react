@@ -1,0 +1,97 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {keyBy} from 'lodash';
+import type {PlainObject} from '@xh/hoist/core';
+import type {
+    ChartFormatLike,
+    ChartLegendSpec,
+    ValueAxisSpec,
+    ValueLineSpec
+} from '@xh/hoist/cmp/chart/Types';
+import {type ChartFormatFn, resolveChartFormat} from './ChartFormats';
+import {escapeChartText, resolveChartColor, toHighchartsDashStyle} from './ChartSpecSupport';
+
+/** The parts of a resolved series that the shared option builders read. @internal */
+export interface ResolvedSeriesLike {
+    id: string;
+    axis: string;
+    spec: {format?: ChartFormatLike};
+}
+
+/**
+ * Highcharts legend options. A legend click calls `onItemClick` with the series id, and leaves
+ * the series' visibility to the model. Pass null to let Highcharts toggle items itself.
+ * @internal
+ */
+export function buildChartLegend(
+    legend: ChartLegendSpec,
+    defaultEnabled: boolean,
+    onItemClick: (seriesId: string) => void
+): PlainObject {
+    const position = legend?.position ?? 'bottom',
+        vertical = position === 'left' || position === 'right';
+    return {
+        enabled: legend?.enabled ?? defaultEnabled,
+        align: vertical ? position : 'center',
+        verticalAlign: vertical ? 'middle' : position,
+        layout: vertical ? 'vertical' : 'horizontal',
+        events: onItemClick
+            ? {
+                  itemClick(e) {
+                      onItemClick(e.legendItem?.options?.id);
+                      return false;
+                  }
+              }
+            : {}
+    };
+}
+
+/**
+ * Highcharts plot lines for the value lines on one axis. A line with no `axis` goes on the
+ * first axis.
+ * @internal
+ */
+export function buildValueLines(
+    lines: ValueLineSpec[],
+    axisId: string,
+    firstAxisId: string
+): PlainObject[] {
+    return (lines ?? [])
+        .filter(it => (it.axis ?? firstAxisId) === axisId)
+        .map(it => ({
+            value: it.value,
+            color: resolveChartColor(it.color ?? 'neutral'),
+            dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
+            width: 1,
+            zIndex: 3,
+            label: {text: escapeChartText(it.label), align: 'left', x: 4}
+        }));
+}
+
+/**
+ * Tooltip format of each series, by id: its own, else its axis', else 'number'.
+ * @internal
+ */
+export function seriesFormats(
+    series: ResolvedSeriesLike[],
+    axes: ValueAxisSpec[]
+): Record<string, ChartFormatFn> {
+    const axesById = keyBy(axes, 'id'),
+        ret: Record<string, ChartFormatFn> = {};
+    series.forEach(s => {
+        ret[s.id] = resolveChartFormat(s.spec.format ?? axesById[s.axis]?.format ?? 'number');
+    });
+    return ret;
+}
+
+/**
+ * One row of a tooltip: the point's color marker, its series name and its formatted value.
+ * @internal
+ */
+export function tooltipRow(point: any, value: string): string {
+    return `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${value}</b>`;
+}

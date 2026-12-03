@@ -288,6 +288,16 @@ describe('TimeSeriesChartModel', () => {
             ]);
         });
 
+        it('ignores an invalid series state, with a warning', () => {
+            const model = create(),
+                warn = vi.spyOn(model, 'logWarn');
+            model.hideSeries('fund');
+            model.setSeriesState({id: 'fund'} as any);
+            model.setSeriesState([{id: 'fund', hidden: 'yes'}] as any);
+            expect(model.seriesState).toEqual([{id: 'fund', hidden: true}]);
+            expect(warn).toHaveBeenCalledTimes(2);
+        });
+
         it('restores defaults by clearing state', () => {
             const model = create({rebase: 'percent', range: 'ytd'});
             model.hideSeries('fund');

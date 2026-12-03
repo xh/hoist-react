@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isDate, isEmpty, keyBy} from 'lodash';
+import {isDate, isEmpty} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {StoreRecordId} from '@xh/hoist/data';
 import {fmtDate, fmtPercent} from '@xh/hoist/format';
@@ -16,14 +16,10 @@ import {
     type CategorySeriesType,
     type ResolvedCategorySeries
 } from '@xh/hoist/cmp/chart/CategoryChartSpec';
-import type {
-    ChartLegendSpec,
-    ChartTooltipSpec,
-    ValueAxisSpec,
-    ValueLineSpec
-} from '@xh/hoist/cmp/chart/Types';
+import type {ChartTooltipSpec, ValueAxisSpec} from '@xh/hoist/cmp/chart/Types';
 import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
-import {type ChartFormatFn, resolveChartFormat} from './ChartFormats';
+import {resolveChartFormat} from './ChartFormats';
+import {buildChartLegend, buildValueLines, seriesFormats, tooltipRow} from './ChartOptionsSupport';
 import {
     escapeChartText,
     mergeHighchartsConfig,
@@ -149,7 +145,12 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
         chart: {inverted: spec.type === 'bar'},
         title: {text: escapeChartText(spec.title)},
         subtitle: {text: escapeChartText(spec.subtitle)},
-        legend: buildLegend(spec.legend, isPie ? false : series.length > 1, handlers, isPie),
+        // A pie's legend lists its points, which Highcharts shows and hides itself.
+        legend: buildChartLegend(
+            spec.legend,
+            !isPie && series.length > 1,
+            isPie ? null : handlers.onLegendItemClick
+        ),
         tooltip: buildTooltip(spec, series, axes, categories),
         plotOptions: {
             series: {
@@ -219,32 +220,6 @@ function applySignColors(ret: PlainObject, spec: CategorySeriesSpec, type: strin
     }
 }
 
-function buildLegend(
-    legend: ChartLegendSpec,
-    defaultEnabled: boolean,
-    handlers: CategoryChartHandlers,
-    isPie: boolean
-): PlainObject {
-    const position = legend?.position ?? 'bottom',
-        vertical = position === 'left' || position === 'right';
-    return {
-        enabled: legend?.enabled ?? defaultEnabled,
-        align: vertical ? position : 'center',
-        verticalAlign: vertical ? 'middle' : position,
-        layout: vertical ? 'vertical' : 'horizontal',
-        // A pie's legend lists its points, which Highcharts shows and hides itself.
-        events:
-            handlers.onLegendItemClick && !isPie
-                ? {
-                      itemClick(e) {
-                          handlers.onLegendItemClick(e.legendItem?.options?.id);
-                          return false;
-                      }
-                  }
-                : {}
-    };
-}
-
 function buildTooltip(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
@@ -278,24 +253,11 @@ function buildTooltip(
                     if (withShare && p.percentage != null) {
                         value += ` (${fmtPercent(p.percentage / 100, {precision: 1, asHtml: true})})`;
                     }
-                    return `<span style="color:${p.color}">●</span> ${s.name}: <b>${value}</b>`;
+                    return tooltipRow(p, value);
                 });
             return [`<span>${header}</span>`, ...rows].join('<br/>');
         }
     };
-}
-
-/** Tooltip format of each series: its own, else its axis', else 'number'. */
-function seriesFormats(
-    series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
-): Record<string, ChartFormatFn> {
-    const axesById = keyBy(axes, 'id'),
-        ret: Record<string, ChartFormatFn> = {};
-    series.forEach(s => {
-        ret[s.id] = resolveChartFormat(s.spec.format ?? axesById[s.axis]?.format ?? 'number');
-    });
-    return ret;
 }
 
 function buildValueAxes(
@@ -327,17 +289,4 @@ function buildValueAxes(
             plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)
         };
     });
-}
-
-function buildValueLines(lines: ValueLineSpec[], axisId: string, firstAxisId: string) {
-    return (lines ?? [])
-        .filter(it => (it.axis ?? firstAxisId) === axisId)
-        .map(it => ({
-            value: it.value,
-            color: resolveChartColor(it.color ?? 'neutral'),
-            dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
-            width: 1,
-            zIndex: 3,
-            label: {text: escapeChartText(it.label), align: 'left', x: 4}
-        }));
 }

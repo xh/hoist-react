@@ -4,20 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {
-    defaultsDeep,
-    isBoolean,
-    isEmpty,
-    isEqual,
-    isFinite,
-    isNil,
-    isPlainObject,
-    isString,
-    keyBy,
-    omit,
-    pick,
-    uniqBy
-} from 'lodash';
+import {isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, uniqBy} from 'lodash';
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
@@ -50,10 +37,16 @@ import {
 import {
     assignColorSlots,
     clearSeriesState,
+    colorSlotKey,
+    hasFieldValue,
+    isValidSeriesState,
     pruneSeriesState,
     seriesIdsToClear,
+    type SplitSeries,
     splitRows,
+    splitValueKey,
     templateIdOf,
+    withSeriesDefaults,
     withSeriesHidden
 } from './impl/ChartSeriesSupport';
 import {applyMergePatch, resolveChartColor} from './impl/ChartSpecSupport';
@@ -165,10 +158,10 @@ export class CategoryChartModel extends HoistModel {
     /** The model of the rendered chart. @internal */
     @managed readonly chartModel: ChartModel;
 
-    //------------------------------------------------------------------
-    // Definition - read-only. Write with setSpec(), updateSpec() and the
-    // series methods. (observable)
-    //------------------------------------------------------------------
+    //------------------------------------------------------------------------------
+    // Definition - read-only. Write it with setSpec(), updateSpec() and the series
+    // methods, which validate it and keep the user's state in step.
+    //------------------------------------------------------------------------------
     @observableRef accessor title: string = null;
     @observableRef accessor subtitle: string = null;
     @observableRef accessor legend: ChartLegendSpec = null;
@@ -186,8 +179,8 @@ export class CategoryChartModel extends HoistModel {
     // State - the user's adjustments
     //---------------------------------
     /**
-     * Per-series overrides of the definition, by series id. Set with `setSeriesState()`,
-     * `showSeries()` and `hideSeries()`. (observable)
+     * Per-series overrides of the definition, by series id. Set with `showSeries()`,
+     * `hideSeries()` and `setSeriesState()`.
      */
     @observableRef accessor seriesState: ChartSeriesState[] = [];
 
@@ -202,12 +195,16 @@ export class CategoryChartModel extends HoistModel {
             axes = resolveCategoryAxes(spec),
             templatesById = keyBy(templates, 'id'),
             stateById = keyBy(seriesState, 'id'),
+            slotKeys = data.series.map(s => colorSlotKey(s, templatesById[s.templateId])),
             slots = assignColorSlots(
-                data.series.map(s => ({id: s.id, color: templatesById[s.templateId].color})),
+                data.series.map((s, idx) => ({
+                    id: slotKeys[idx],
+                    color: templatesById[s.templateId].color
+                })),
                 this.colorSlots
             );
 
-        return data.series.map(s => {
+        return data.series.map((s, idx) => {
             const seriesSpec = templatesById[s.templateId],
                 isSplit = s.id !== s.templateId,
                 hasColor = !isNil(seriesSpec.color) && seriesSpec.color !== 'auto';
@@ -216,13 +213,16 @@ export class CategoryChartModel extends HoistModel {
                 templateId: s.templateId,
                 splitValue: s.splitValue,
                 name: isSplit
-                    ? (s.splitValue ?? '[blank]').toString()
+                    ? splitValueKey(s.splitValue) || '[blank]'
                     : (seriesSpec.name ??
                       store.getField(seriesSpec.field)?.displayName ??
                       seriesSpec.field),
                 spec: seriesSpec,
                 ...resolveCategorySeriesLayout(seriesSpec, spec, axes),
-                color: resolveChartColor(hasColor ? seriesSpec.color : null, slots.get(s.id)),
+                color: resolveChartColor(
+                    hasColor ? seriesSpec.color : null,
+                    slots.get(slotKeys[idx])
+                ),
                 hidden: stateById[s.id]?.hidden ?? !!seriesSpec.hidden
             };
         });
@@ -264,9 +264,8 @@ export class CategoryChartModel extends HoistModel {
 
         this.xhName = xhName ?? null;
         this.store = parseChartStore(this, store);
-        this.seriesDefaults = defaultsDeep(
-            {},
-            seriesDefaults,
+        this.seriesDefaults = withSeriesDefaults(
+            seriesDefaults ?? {},
             CategoryChartModel.defaults.seriesDefaults
         );
         this.onPointClick = onPointClick ?? null;
@@ -385,10 +384,7 @@ export class CategoryChartModel extends HoistModel {
         this.setSeriesHidden(id, true);
     }
 
-    /**
-     * Replace the series state. A value that is not a list of `{id, hidden}` entries is logged
-     * and ignored.
-     */
+    /** Replace the series state. An invalid state is logged and ignored. */
     @action
     setSeriesState(state: ChartSeriesState[]) {
         if (!isValidSeriesState(state)) {
@@ -436,13 +432,13 @@ export class CategoryChartModel extends HoistModel {
         }
     };
 
-    /** Series specs with `seriesDefaults` applied, as `GridModel` applies `colDefaults`. */
+    /** Series specs with `seriesDefaults` applied. */
     @computed
     private get templates(): CategorySeriesSpec[] {
         const {seriesDefaults} = this;
         return isEmpty(seriesDefaults)
             ? this.series
-            : this.series.map(it => defaultsDeep({}, it, seriesDefaults));
+            : this.series.map(it => withSeriesDefaults(it, seriesDefaults));
     }
 
     /**
@@ -461,24 +457,18 @@ export class CategoryChartModel extends HoistModel {
                 records.map(rec => rec.data[categoryField]),
                 categoryLabel
             ),
-            series: CategoryData['series'] = [],
-            overflow: Record<string, number> = {},
             templatesById = keyBy(templates, 'id'),
+            // A waterfall sum row has no value of its own.
+            {series, overflow} = splitRows(
+                records,
+                templates,
+                (rec, t) =>
+                    hasFieldValue(rec, t) ||
+                    (resolveCategorySeriesLayout(t, spec, axes).type === 'waterfall' &&
+                        sumKind(rec, t) != null)
+            ),
             points: Record<string, CategoryPoint[]> = {},
             duplicates: Record<string, number> = {};
-
-        templates.forEach(t => {
-            const isWaterfall = resolveCategorySeriesLayout(t, spec, axes).type === 'waterfall',
-                // A waterfall sum row has no value of its own.
-                rows = records.filter(
-                    rec => isFinite(rec.data[t.field]) || (isWaterfall && sumKind(rec, t) != null)
-                ),
-                // Rows are filtered here, so splitRows must not filter them again by field.
-                template: CategorySeriesSpec = {...t, field: null},
-                split = splitRows(rows, [template]);
-            series.push(...split.series);
-            Object.assign(overflow, split.overflow);
-        });
 
         series.forEach(s => {
             const seriesSpec = templatesById[s.templateId],
@@ -643,18 +633,9 @@ export class CategoryChartModel extends HoistModel {
 // Implementation
 //------------------
 interface CategoryData {
-    series: ReturnType<typeof splitRows<StoreRecord>>['series'];
+    series: SplitSeries<StoreRecord>[];
     categories: any[];
     points: Record<string, CategoryPoint[]>;
-}
-
-function isValidSeriesState(state: unknown): state is ChartSeriesState[] {
-    return (
-        Array.isArray(state) &&
-        state.every(
-            it => isPlainObject(it) && isString(it.id) && (isNil(it.hidden) || isBoolean(it.hidden))
-        )
-    );
 }
 
 const DEFINITION_KEYS = CATEGORY_CHART_SPEC_KEYS.filter(it => it !== 'series');

@@ -9,6 +9,7 @@ import {describe, expect, it} from 'vitest';
 import {
     assignColorSlots,
     colorSlotKey,
+    hasFieldValue,
     splitRows,
     splitSeriesId,
     splitValueKey,
@@ -66,6 +67,20 @@ describe('ChartSeriesSupport', () => {
                 ['peers|SPX', [1]],
                 ['peers|NDX', [2, 4]]
             ]);
+        });
+
+        it('keeps rows that a custom row test accepts, such as waterfall sum rows', () => {
+            const rows = [
+                    {id: 1, data: {fund: 'A', pnl: 5}},
+                    {id: 2, data: {fund: 'A', pnl: null, total: true}},
+                    {id: 3, data: {fund: 'B', pnl: null}}
+                ],
+                {series} = splitRows(
+                    rows,
+                    [{id: 'pnl', field: 'pnl', splitBy: 'fund'}],
+                    (row, t) => hasFieldValue(row, t) || row.data.total === true
+                );
+            expect(series.map(it => [it.id, it.rows.map(r => r.id)])).toEqual([['pnl|A', [1, 2]]]);
         });
     });
 

@@ -4,7 +4,19 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {defaultsDeep, isDate, isEqual, isFinite, isNil, keyBy, max, partition} from 'lodash';
+import {
+    defaultsDeep,
+    isBoolean,
+    isDate,
+    isEqual,
+    isFinite,
+    isNil,
+    isPlainObject,
+    isString,
+    keyBy,
+    max,
+    partition
+} from 'lodash';
 import type {ChartColor, ChartSeriesState} from '@xh/hoist/cmp/chart/Types';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {CHART_PALETTE_SIZE, paletteSlotOf} from './ChartSpecSupport';
@@ -100,20 +112,24 @@ export function templateIdOf(seriesId: string): string {
 
 /**
  * Partition rows into series. A template with `splitBy` yields one series per distinct value, in
- * order of first appearance, up to its `splitLimit`. Rows are never aggregated. A row with no
- * number in the template's `field` is left out, so a store holding several kinds of row - one per
- * day and symbol, say - gives a fixed series only the rows that carry its field.
+ * order of first appearance, up to its `splitLimit`. Rows are never aggregated.
+ *
+ * By default a row with no number in the template's `field` is left out, so a store holding
+ * several kinds of row - one per day and symbol, say - gives a fixed series only the rows that
+ * carry its field. Pass `includeRow` to keep other rows too, such as waterfall sum rows, which
+ * need no value.
  * @internal
  */
-export function splitRows<R extends ChartRowLike>(
+export function splitRows<R extends ChartRowLike, T extends SeriesTemplateLike>(
     rows: R[],
-    templates: SeriesTemplateLike[]
+    templates: T[],
+    includeRow: (row: R, template: T) => boolean = hasFieldValue
 ): SplitResult<R> {
     const series: SplitSeries<R>[] = [],
         overflow: Record<string, number> = {};
 
     templates.forEach(t => {
-        const tRows = t.field ? rows.filter(row => isFinite(row.data[t.field])) : rows;
+        const tRows = rows.filter(row => includeRow(row, t));
         if (!t.splitBy) {
             series.push({id: t.id, templateId: t.id, splitValue: null, rows: tRows});
             return;
@@ -145,6 +161,15 @@ export function splitRows<R extends ChartRowLike>(
     });
 
     return {series, overflow};
+}
+
+/**
+ * True if a row has a number in the template's `field`, or the template has no field. The
+ * default row test of {@link splitRows}.
+ * @internal
+ */
+export function hasFieldValue(row: ChartRowLike, template: SeriesTemplateLike): boolean {
+    return !template.field || isFinite(row.data[template.field]);
 }
 
 /**
@@ -181,6 +206,20 @@ function needsSlot(color: ChartColor): boolean {
 //------------------------
 // Series state
 //------------------------
+/**
+ * True if a value is a valid `seriesState`: a list of `{id, hidden}` entries. Chart model setters
+ * log and ignore any other value, as persisted state may be stale or hand-edited.
+ * @internal
+ */
+export function isValidSeriesState(state: unknown): state is ChartSeriesState[] {
+    return (
+        Array.isArray(state) &&
+        state.every(
+            it => isPlainObject(it) && isString(it.id) && (isNil(it.hidden) || isBoolean(it.hidden))
+        )
+    );
+}
+
 /**
  * Set one series' `hidden` state. The entry is dropped when it matches the definition, so state
  * holds only what a user changed.

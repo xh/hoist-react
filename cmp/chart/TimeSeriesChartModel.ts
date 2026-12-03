@@ -4,23 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {
-    isBoolean,
-    isEmpty,
-    isEqual,
-    isFinite,
-    isNil,
-    isPlainObject,
-    isString,
-    keyBy,
-    omit,
-    pick,
-    sortBy
-} from 'lodash';
+import {isBoolean, isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, sortBy} from 'lodash';
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {PartialDeep} from 'type-fest';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
-import type {Store, StoreConfig, StoreRecordId} from '@xh/hoist/data';
+import type {Store, StoreConfig, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
 import {ChartModel} from './ChartModel';
@@ -33,8 +21,10 @@ import {
     assignColorSlots,
     clearSeriesState,
     colorSlotKey,
+    isValidSeriesState,
     pruneSeriesState,
     seriesIdsToClear,
+    type SplitSeries,
     splitRows,
     splitValueKey,
     templateIdOf,
@@ -422,7 +412,7 @@ export class TimeSeriesChartModel extends HoistModel {
 
     /** Merge changes into one series of the definition, as `updateSpec` does. */
     @action
-    updateSeries(id: string, changes: Partial<TimeSeriesSpec>) {
+    updateSeries(id: string, changes: PartialDeep<TimeSeriesSpec>) {
         const series = this.series.map(it => (it.id === id ? applyMergePatch(it, changes) : it));
         this.applySpec({...this.getSpec(), series});
     }
@@ -455,13 +445,16 @@ export class TimeSeriesChartModel extends HoistModel {
         this.setSeriesHidden(id, true);
     }
 
-    /** Replace the series state. */
+    /** Replace the series state. An invalid state is logged and ignored. */
     @action
     setSeriesState(state: ChartSeriesState[]) {
-        const valid = (Array.isArray(state) ? state : [])
-            .filter(it => isPlainObject(it) && isString(it.id))
-            .map(it => (isNil(it.hidden) ? {id: it.id} : {id: it.id, hidden: !!it.hidden}));
-        this.seriesState = this.prune(valid);
+        if (!isValidSeriesState(state)) {
+            this.logWarn('Ignoring invalid series state', state);
+            return;
+        }
+        this.seriesState = this.prune(
+            state.map(it => (isNil(it.hidden) ? {id: it.id} : {id: it.id, hidden: it.hidden}))
+        );
     }
 
     /** Set the visible window. Null for all data. An invalid range is logged and ignored. */
@@ -725,24 +718,26 @@ export class TimeSeriesChartModel extends HoistModel {
         ]);
     }
 
+    private logOverflow(overflow: Record<string, number>) {
+        Object.entries(overflow).forEach(([id, count]) =>
+            this.logWarnOnce(
+                `overflow:${id}:${count}`,
+                `Series '${id}' has ${count} more split value(s) than its splitLimit. They are not shown.`
+            )
+        );
+    }
+
     private logDuplicateTimes(seriesId: string) {
-        const key = `dup:${seriesId}`;
-        if (this.loggedWarnings.has(key)) return;
-        this.loggedWarnings.add(key);
-        this.logWarn(
+        this.logWarnOnce(
+            `duplicate:${seriesId}`,
             `Series '${seriesId}' has more than one row at the same time. Split it with 'splitBy', or aggregate the rows first.`
         );
     }
 
-    private logOverflow(overflow: Record<string, number>) {
-        Object.entries(overflow).forEach(([id, count]) => {
-            const key = `${id}:${count}`;
-            if (this.loggedWarnings.has(key)) return;
-            this.loggedWarnings.add(key);
-            this.logWarn(
-                `Series '${id}' has ${count} more split value(s) than its splitLimit. They are not shown.`
-            );
-        });
+    private logWarnOnce(key: string, msg: string) {
+        if (this.loggedWarnings.has(key)) return;
+        this.loggedWarnings.add(key);
+        this.logWarn(msg);
     }
 
     //------------------------------------
@@ -820,7 +815,7 @@ interface StateDefaults {
 }
 
 interface TimeSeriesData {
-    series: ReturnType<typeof splitRows>['series'];
+    series: SplitSeries<StoreRecord>[];
     points: Record<string, TimePoint[]>;
     recordIds: Record<string, StoreRecordId[]>;
     extent: TimeExtent;
