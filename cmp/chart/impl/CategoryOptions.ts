@@ -11,12 +11,12 @@ import {fmtDate, fmtPercent} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import {
     CATEGORY_SERIES_TYPES,
-    type CategoryChartSpec,
     type CategorySeriesSpec,
     type CategorySeriesType,
     type ResolvedCategorySeries
-} from '@xh/hoist/cmp/chart/CategoryChartSpec';
+} from '@xh/hoist/cmp/chart/CategoryChartTypes';
 import type {ChartTooltipSpec, ValueAxisSpec} from '@xh/hoist/cmp/chart/Types';
+import type {CategoryChartSpec} from './CategoryChartSpec';
 import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
 import {resolveChartFormat} from './ChartFormats';
 import {

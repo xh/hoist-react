@@ -7,9 +7,12 @@
 import {
     type TimeSeriesChartConfig,
     TimeSeriesChartModel,
-    type TimeSeriesChartPersistOptions,
-    validateTimeSeriesChartSpec
+    type TimeSeriesChartPersistOptions
 } from '@xh/hoist/cmp/chart';
+import {
+    type TimeSeriesChartSpec,
+    validateTimeSeriesChartSpec
+} from '@xh/hoist/cmp/chart/impl/TimeSeriesChartSpec';
 import {XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
@@ -18,9 +21,9 @@ import {initTestAppAsync} from '@xh/hoist/test-support';
 import {wait} from '@xh/hoist/promise';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-// TimeSeriesChartModel keeps a JSON definition and a user's state in two layers. These tests pin
-// the rules that keep the layers apart, since apps persist the state and hosts rewrite the
-// definition: a definition write must not wipe a user's state unless it changes what that state
+// TimeSeriesChartModel keeps its config and a user's state apart. These tests pin the rules that
+// keep them apart, since apps persist the state, and series methods and setSpec() change the
+// config: a config change must not wipe a user's state unless it changes what that state
 // overlays.
 describe('TimeSeriesChartModel', () => {
     beforeAll(() => initTestAppAsync());
@@ -136,7 +139,7 @@ describe('TimeSeriesChartModel', () => {
                 lineWidth: 1,
                 highchartsConfig: {stacking: 'normal', marker: {enabled: true, radius: 2}}
             });
-            expect(model.getSpec().series[0]).toEqual({
+            expect(model.series[0]).toEqual({
                 id: 'fund',
                 field: 'fund',
                 highchartsConfig: {marker: {enabled: true}}
@@ -211,9 +214,10 @@ describe('TimeSeriesChartModel', () => {
     });
 
     describe('definition', () => {
-        // Hosts store a spec as JSON and load it back.
-        it('round-trips its spec through JSON, keeping the user state', () => {
-            const model = create({
+        // Framework code may store a definition as JSON and load it back with setSpec().
+        it('takes a definition as JSON through setSpec, keeping the user state', () => {
+            const spec: TimeSeriesChartSpec = {
+                timeField: 'date',
                 title: 'Perf & risk',
                 panes: [
                     {id: 'main', size: 3},
@@ -231,45 +235,24 @@ describe('TimeSeriesChartModel', () => {
                 timeMarkers: [{date: '2026-01-02', label: 'Launch'}],
                 valueLines: [{axis: 'px', value: 0, color: 'negative'}],
                 highchartsConfig: {chart: {spacingTop: 4}}
-            });
+            };
+            const model = create(spec);
             model.store.loadData(ROWS);
             model.hideSeries('fund');
             model.setRange('mtd');
 
-            const spec = model.getSpec(),
-                json = JSON.parse(JSON.stringify(spec));
+            const json = JSON.parse(JSON.stringify(spec));
             expect(json).toEqual(spec);
+            expect(validateTimeSeriesChartSpec(json)).toEqual([]);
             model.setSpec(json);
 
-            expect(model.getSpec()).toEqual(spec);
-            expect(validateTimeSeriesChartSpec(json)).toEqual([]);
+            expect(model.panes).toEqual(spec.panes);
+            expect(model.axes).toEqual(spec.axes);
+            expect(model.series).toEqual(spec.series);
+            expect(model.highchartsConfig).toEqual(spec.highchartsConfig);
             expect(model.seriesState).toEqual([{id: 'fund', hidden: true}]);
             expect(model.range).toBe('mtd');
-        });
-
-        it('returns the spec as authored, without defaults', () => {
-            const model = create({title: 'Perf', rangePresets: ['ytd']});
-            expect(model.getSpec()).toEqual({
-                title: 'Perf',
-                timeField: 'date',
-                series: SERIES,
-                rangePresets: ['ytd']
-            });
-        });
-
-        it('merges updateSpec as a JSON Merge Patch: objects merge, arrays replace, null deletes', () => {
-            const model = create({title: 'Perf', legend: {enabled: true}});
-            model.updateSpec({
-                title: null,
-                legend: {position: 'top'},
-                series: [{id: 'fund', field: 'fund'}]
-            });
-            expect(model.getSpec()).toEqual({
-                timeField: 'date',
-                legend: {enabled: true, position: 'top'},
-                series: [{id: 'fund', field: 'fund'}]
-            });
-            expect(model.title).toBeNull();
+            expect(model.rebase).toBe('percent');
         });
 
         it('adds, updates and removes series', () => {
@@ -302,7 +285,7 @@ describe('TimeSeriesChartModel', () => {
 
             model.setSeries([...SERIES].reverse());
             model.updateSeries('peers', {dashStyle: 'dot'});
-            model.updateSpec({title: 'New'});
+            model.setSpec({timeField: 'date', series: model.series, title: 'New'});
 
             expect(model.seriesState).toEqual([
                 {id: 'fund', hidden: true},
@@ -330,23 +313,24 @@ describe('TimeSeriesChartModel', () => {
             model.setRange('mtd');
             model.setShowNavigator(true);
 
-            model.updateSpec({title: 'Same values', rebase: 'percent', range: 'ytd'});
+            model.setSpec(definition({title: 'Same values', rebase: 'percent', range: 'ytd'}));
             expect([model.rebase, model.range, model.showNavigator]).toEqual([
                 'index100',
                 'mtd',
                 true
             ]);
 
-            model.updateSpec({rebase: null, range: {kind: 'relative', count: 1, unit: 'years'}});
-            expect([model.rebase, model.range, model.showNavigator]).toEqual([
-                null,
-                {kind: 'relative', count: 1, unit: 'years'},
-                true
-            ]);
-            expect(model.getSpec().range).toEqual({kind: 'relative', count: 1, unit: 'years'});
+            const oneYear = {kind: 'relative', count: 1, unit: 'years'} as const;
+            model.setSpec(definition({range: oneYear}));
+            expect([model.rebase, model.range, model.showNavigator]).toEqual([null, oneYear, true]);
 
-            model.updateSpec({showNavigator: false});
+            model.setSpec(definition({range: oneYear, showNavigator: false}));
             expect(model.showNavigator).toBe(false);
+
+            // The new definition values are the ones restoreDefaults() returns to.
+            model.setRange('mtd');
+            model.restoreDefaults();
+            expect(model.range).toEqual(oneYear);
         });
 
         it('drops a state entry that matches the definition', () => {
@@ -470,7 +454,7 @@ describe('TimeSeriesChartModel', () => {
                 ytdMax = new Date(2026, 0, 2).getTime();
             model.store.loadData([{date: '2025-01-01', fund: 1}, ...ROWS]);
             model.hideSeries('fund');
-            model.updateSpec({title: 'Rebuilt'});
+            model.setSpec(definition({title: 'Rebuilt', range: 'ytd', rebase: 'percent'}));
 
             const {chartModel} = model;
             expect(chartModel.highchartsConfig.xAxis[0]).toMatchObject({min: ytdMin, max: ytdMax});
@@ -558,7 +542,7 @@ describe('TimeSeriesChartModel', () => {
         it('builds new chart options when the definition changes', () => {
             const model = create(),
                 config = model.chartModel.highchartsConfig;
-            model.updateSpec({title: 'New'});
+            model.setSpec(definition({title: 'New'}));
             expect(model.chartModel.highchartsConfig).not.toBe(config);
             expect(model.chartModel.highchartsConfig.title.text).toBe('New');
         });
@@ -711,6 +695,11 @@ const ROWS = [
     {date: '2026-01-02', fund: 101, symbol: 'SPX', nav: 51},
     {date: '2026-01-02', fund: 101, symbol: 'NDX', nav: 69}
 ];
+
+// A full definition for setSpec(): the one create() builds, with overrides.
+function definition(overrides: Partial<TimeSeriesChartSpec> = {}): TimeSeriesChartSpec {
+    return {timeField: 'date', series: SERIES, ...overrides};
+}
 
 function create(config: Partial<TimeSeriesChartConfig> = {}): TimeSeriesChartModel {
     const model = new TimeSeriesChartModel({

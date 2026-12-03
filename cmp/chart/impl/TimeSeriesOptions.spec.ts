@@ -4,7 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ResolvedTimeSeries, TimeSeriesChartSpec, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
+import type {ResolvedTimeSeries, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
+import type {TimeSeriesChartSpec} from '@xh/hoist/cmp/chart/impl/TimeSeriesChartSpec';
 import {describe, expect, it} from 'vitest';
 import {
     buildTimeSeriesOptions,

@@ -4,11 +4,15 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {type CategoryChartSpec, validateCategoryChartSpec} from '@xh/hoist/cmp/chart';
+import {
+    type CategoryChartSpec,
+    validateCategoryChartSpec
+} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
 import {describe, expect, it} from 'vitest';
 
-// The validator is the check a host runs on a stored or generated spec before it builds a chart.
-// Its messages are path-prefixed so a host can point at the bad key.
+// The model runs the validator on every definition it takes, and a host can run it on a stored or
+// generated spec before it builds a chart. Its messages are path-prefixed so a host can point at
+// the bad key.
 describe('validateCategoryChartSpec', () => {
     const fields = [
         {name: 'sector', type: 'string'},

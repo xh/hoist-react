@@ -14,7 +14,7 @@ import {
     resolveDateRange
 } from '@xh/hoist/cmp/daterange';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import type {TimeSeriesRange, TimeSeriesWindow} from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
+import type {TimeSeriesRange, TimeSeriesWindow} from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import {toEpochMs} from './ChartSpecSupport';
 
 /** The first and last time in the data, as epoch ms. @internal */

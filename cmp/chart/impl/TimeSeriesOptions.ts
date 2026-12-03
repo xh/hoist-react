@@ -11,11 +11,10 @@ import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
     ResolvedTimeSeries,
     TimeSeriesAxisSpec,
-    TimeSeriesChartSpec,
     TimeSeriesPaneSpec,
     TimeSeriesRebase,
     TimeSeriesSpec
-} from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
+} from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
 import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
@@ -34,6 +33,7 @@ import {
     toEpochMs,
     toHighchartsDashStyle
 } from './ChartSpecSupport';
+import type {TimeSeriesChartSpec} from './TimeSeriesChartSpec';
 import type {TimeExtent} from './TimeSeriesRange';
 
 /** A point as passed to Highcharts: `[time, value]`. @internal */

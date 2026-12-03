@@ -4,11 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {
-    CategoryChartSpec,
-    CategorySeriesSpec,
-    ResolvedCategorySeries
-} from '@xh/hoist/cmp/chart';
+import type {CategorySeriesSpec, ResolvedCategorySeries} from '@xh/hoist/cmp/chart';
+import type {CategoryChartSpec} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
 import {describe, expect, it} from 'vitest';
 import {
     buildCategoryOptions,

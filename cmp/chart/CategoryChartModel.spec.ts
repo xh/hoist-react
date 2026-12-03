@@ -7,9 +7,12 @@
 import {
     type CategoryChartConfig,
     CategoryChartModel,
-    type CategoryChartPersistOptions,
-    validateCategoryChartSpec
+    type CategoryChartPersistOptions
 } from '@xh/hoist/cmp/chart';
+import {
+    type CategoryChartSpec,
+    validateCategoryChartSpec
+} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
 import {type PlainObject, XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
@@ -18,9 +21,9 @@ import {initTestAppAsync} from '@xh/hoist/test-support';
 import {wait} from '@xh/hoist/promise';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-// CategoryChartModel keeps a JSON definition and a user's state in two layers. These tests pin
-// how rows become categories and series, and the rules that keep the layers apart, since apps
-// persist the state and hosts rewrite the definition.
+// CategoryChartModel keeps its config and a user's state apart. These tests pin how rows become
+// categories and series, and the rules that keep config and state apart, since apps persist the
+// state, and series methods and setSpec() change the config.
 describe('CategoryChartModel', () => {
     beforeAll(() => initTestAppAsync());
 
@@ -181,7 +184,7 @@ describe('CategoryChartModel', () => {
             const model = create();
             model.store.loadData(ROWS);
             const config = model.chartModel.highchartsConfig;
-            model.updateSpec({type: 'waterfall'});
+            model.setSpec(definition({type: 'waterfall'}));
             expect(model.waterfallUnavailable).toBe(true);
             expect(model.chartModel.highchartsConfig).toBe(config);
         });
@@ -268,7 +271,7 @@ describe('CategoryChartModel', () => {
                 dashStyle: 'dot',
                 highchartsConfig: {borderRadius: 3, zIndex: 5, borderWidth: 2}
             });
-            expect(model.getSpec().series[0]).toEqual({
+            expect(model.series[0]).toEqual({
                 id: 'pnl',
                 field: 'pnl',
                 highchartsConfig: {borderRadius: 3}
@@ -277,9 +280,11 @@ describe('CategoryChartModel', () => {
     });
 
     describe('definition', () => {
-        // Hosts store a spec as JSON and load it back.
-        it('round-trips its spec through JSON, keeping the user state', () => {
-            const model = create({
+        // Framework code may store a definition as JSON and load it back with setSpec().
+        it('takes a definition as JSON through setSpec, keeping the user state', () => {
+            const spec: CategoryChartSpec = {
+                categoryField: 'sector',
+                axes: AXES,
                 title: 'P&L <by sector>',
                 type: 'waterfall',
                 categoryTitle: 'Sector',
@@ -297,45 +302,22 @@ describe('CategoryChartModel', () => {
                 ],
                 valueLines: [{axis: 'pnl', value: 5, label: 'Target'}],
                 highchartsConfig: {plotOptions: {series: {borderWidth: 0}}}
-            });
+            };
+            const model = create(spec);
             model.store.loadData(ROWS);
             model.hideSeries('pnl|Beta');
 
-            const spec = model.getSpec(),
-                json = JSON.parse(JSON.stringify(spec));
+            const json = JSON.parse(JSON.stringify(spec));
             expect(json).toEqual(spec);
+            expect(validateCategoryChartSpec(json)).toEqual([]);
             model.setSpec(json);
 
-            expect(model.getSpec()).toEqual(spec);
-            expect(validateCategoryChartSpec(json)).toEqual([]);
+            expect(model.title).toBe(spec.title);
+            expect(model.type).toBe('waterfall');
+            expect(model.series).toEqual(spec.series);
+            expect(model.valueLines).toEqual(spec.valueLines);
+            expect(model.highchartsConfig).toEqual(spec.highchartsConfig);
             expect(model.seriesState).toEqual([{id: 'pnl|Beta', hidden: true}]);
-        });
-
-        it('returns the spec as authored, without defaults', () => {
-            const model = create({title: 'P&L', stacking: 'normal'});
-            expect(model.getSpec()).toEqual({
-                title: 'P&L',
-                categoryField: 'sector',
-                axes: AXES,
-                series: SERIES,
-                stacking: 'normal'
-            });
-        });
-
-        it('merges updateSpec as a JSON Merge Patch: objects merge, arrays replace, null deletes', () => {
-            const model = create({title: 'P&L', legend: {enabled: true}});
-            model.updateSpec({
-                title: null,
-                legend: {position: 'top'},
-                axes: null,
-                series: [{id: 'pnl', field: 'pnl'}]
-            });
-            expect(model.getSpec()).toEqual({
-                categoryField: 'sector',
-                legend: {enabled: true, position: 'top'},
-                series: [{id: 'pnl', field: 'pnl'}]
-            });
-            expect(model.title).toBeNull();
         });
 
         it('adds, updates and removes series', () => {
@@ -368,7 +350,13 @@ describe('CategoryChartModel', () => {
 
             model.setSeries([...SERIES].reverse());
             model.updateSeries('pnl', {colorBy: 'sign'});
-            model.updateSpec({title: 'New', type: 'area'});
+            model.setSpec({
+                categoryField: 'sector',
+                axes: AXES,
+                series: model.series,
+                title: 'New',
+                type: 'area'
+            });
 
             expect(model.seriesState).toEqual([
                 {id: 'ret', hidden: true},
@@ -456,7 +444,7 @@ describe('CategoryChartModel', () => {
             expect(chartModel.highchartsConfig).toBe(config);
             expect(chartModel.series).toBe(series);
 
-            model.updateSpec({stacking: 'percent'});
+            model.setSpec(definition({stacking: 'percent'}));
             expect(chartModel.highchartsConfig).not.toBe(config);
             expect(chartModel.series).not.toBe(series);
             expect(chartModel.series[0].stacking).toBe('percent');
@@ -680,6 +668,11 @@ const ROWS = [
     {sector: 'Energy', fund: 'Alpha', pnl: -4, ret: 0.02},
     {sector: 'Health', fund: 'Beta', pnl: 3, ret: 0.05}
 ];
+
+// A full definition for setSpec(): the one create() builds, with overrides.
+function definition(overrides: Partial<CategoryChartSpec> = {}): CategoryChartSpec {
+    return {categoryField: 'sector', axes: AXES, series: SERIES, ...overrides};
+}
 
 function create(config: Partial<CategoryChartConfig> = {}): CategoryChartModel {
     const model = new CategoryChartModel({

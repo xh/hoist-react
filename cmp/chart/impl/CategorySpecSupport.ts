@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {CategorySeriesSpec} from '@xh/hoist/cmp/chart/CategoryChartSpec';
+import type {CategorySeriesSpec} from '@xh/hoist/cmp/chart/CategoryChartTypes';
 
 /** Keys of a category series spec. @internal */
 export const CATEGORY_SERIES_SPEC_KEYS = [
