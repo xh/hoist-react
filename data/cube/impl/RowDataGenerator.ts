@@ -90,10 +90,6 @@ export class RowDataGenerator {
             _cubeLeafChildren: null
         };
         this.view.fields.forEach(({name}) => (rowData[name] = null));
-
-        // A slot for every pivot cell field, so `PivotCells` projects cells by overwrite. Rows
-        // gaining only their populated cells by keyed adds would diverge in shape and fall to
-        // dictionary mode.
         this.cellFieldNames.forEach(name => (rowData[name] = null));
 
         // Convert into V8 fast-properties mode that we'll need to mint additional fast objects
