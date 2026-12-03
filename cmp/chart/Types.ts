@@ -136,6 +136,7 @@ export interface ChartTooltipSpec {
 /** A value (y) axis. */
 export interface ValueAxisSpec {
     id: string;
+    /** Default 'right' in a time series chart, 'left' in a category chart. */
     side?: 'left' | 'right';
     title?: string;
     /** Format of the axis labels, and of tooltip values for series without their own format. */

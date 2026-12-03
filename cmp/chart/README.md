@@ -255,8 +255,9 @@ Panes stack vertically and share one time axis. Each pane has an `id`, a relativ
 optional `title`. A spec without panes gets one pane, `main`.
 
 Axes have an `id`, a `pane`, a `side`, a `title`, a `format`, `min`, `max` and a `type`
-(`linear` or `logarithmic`). An axis without a `pane` goes in the first pane. A pane without an
-axis gets one with the pane's id, on the right.
+(`linear` or `logarithmic`). An axis without a `side` sits on the right, where a time series
+chart reads best. A category chart puts it on the left instead. An axis without a `pane` goes in
+the first pane. A pane without an axis gets one with the pane's id, on the right.
 
 A series draws on its `axis`. Without one, it draws on the first axis of its `pane`, or else on
 the first axis of the first pane.
@@ -508,15 +509,15 @@ typed as `CategoryChartSpec` and listed in `CATEGORY_CHART_SPEC_KEYS`:
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
-| `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`, on the left. |
+| `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
 | `title`, `subtitle`, `legend`, `tooltip` | As for a time series chart. |
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
 | `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
 
 A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
-`colorBy`, `dashStyle`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as a time series
-spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
+`colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as a
+time series spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
 
 ### Categories and rows
 

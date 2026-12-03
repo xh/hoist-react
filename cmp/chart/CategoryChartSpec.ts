@@ -117,6 +117,8 @@ export interface CategorySeriesSpec {
      * waterfall also draws its sums `neutral`.
      */
     colorBy?: 'sign';
+    /** Line width in pixels, for line, spline and area series. */
+    lineWidth?: number;
     dashStyle?: ChartDashStyle;
     /** Format for tooltip values. Default the format of the series' axis. */
     format?: ChartFormatLike;
@@ -249,6 +251,7 @@ export function validateCategoryChartSpec(
         p.checkRef(series.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(series.color, `${path}.color`);
         p.checkEnum(series.colorBy, ['sign'], `${path}.colorBy`);
+        p.checkNumber(series.lineWidth, `${path}.lineWidth`);
         p.checkEnum(series.dashStyle, DASH_STYLES, `${path}.dashStyle`);
         p.checkFormat(series.format, `${path}.format`);
         p.checkBoolean(series.hidden, `${path}.hidden`);

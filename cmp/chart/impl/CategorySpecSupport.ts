@@ -17,6 +17,7 @@ export const CATEGORY_SERIES_SPEC_KEYS = [
     'axis',
     'color',
     'colorBy',
+    'lineWidth',
     'dashStyle',
     'format',
     'hidden',

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isDate, isEmpty} from 'lodash';
+import {isDate, isEmpty, isNil} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {StoreRecordId} from '@xh/hoist/data';
 import {fmtDate, fmtPercent} from '@xh/hoist/format';
@@ -133,6 +133,7 @@ export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
             ret.color = s.color;
             if (s.stacked) ret.stacking = spec.stacking;
             if (type === 'area' || type === 'areaspline') ret.fillOpacity = s.stacked ? 0.5 : 0.2;
+            if (!isNil(seriesSpec.lineWidth)) ret.lineWidth = seriesSpec.lineWidth;
             if (seriesSpec.dashStyle) ret.dashStyle = toHighchartsDashStyle(seriesSpec.dashStyle);
             if (seriesSpec.colorBy === 'sign') applySignColors(ret, seriesSpec, type);
         }

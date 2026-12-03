@@ -115,7 +115,10 @@ describe('CategoryOptions', () => {
                 },
                 series = [
                     resolved({id: 'pnl', axis: 'pnl'}, spec),
-                    resolved({id: 'ret', type: 'line', axis: 'ret', dashStyle: 'dash'}, spec)
+                    resolved(
+                        {id: 'ret', type: 'line', axis: 'ret', dashStyle: 'dash', lineWidth: 3},
+                        spec
+                    )
                 ],
                 opts = build({spec, series}),
                 built = buildCategorySeries(input({spec, series}));
@@ -124,6 +127,8 @@ describe('CategoryOptions', () => {
                 ['line', 'ret']
             ]);
             expect(built[1].dashStyle).toBe('Dash');
+            expect(built[1].lineWidth).toBe(3);
+            expect(built[0].lineWidth).toBeUndefined();
             expect(opts.yAxis.map(it => [it.id, it.opposite])).toEqual([
                 ['pnl', false],
                 ['ret', true]
