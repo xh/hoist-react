@@ -18,3 +18,5 @@
 
 * Fixed `Chart` building its Highcharts chart twice when its config and series count change
   together.
+* Fixed `Chart` rebuilding its Highcharts chart on the first `ChartModel.setSeries()` after it
+  builds. That change now applies in place, as later ones do.

@@ -48,6 +48,22 @@ describe('Chart', () => {
         expect(build.mock.calls[1][0].title.text).toBe('B');
     });
 
+    it('applies the first data change after it builds in place, without a rebuild', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({highchartsConfig: {}, series: [{name: 'A', data: [1]}]});
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        render(chart({model}));
+        await settle();
+        const built = build.mock.results[0].value;
+        act(() => model.setSeries([{name: 'A', data: [2]}]));
+        await settle();
+
+        expect(build).toHaveBeenCalledTimes(1);
+        expect(built.series[0].setData).toHaveBeenCalledWith([2], false);
+    });
+
     it('builds with Highcharts Stock when asked, or shows a placeholder without it', async () => {
         const {build} = installLeakyHighcharts(),
             model = new ChartModel({
@@ -92,7 +108,13 @@ function mockParentSize() {
 }
 
 function fakeChart(): any {
-    return {destroy: () => {}, fullscreen: {isOpen: false}, setSize: () => {}};
+    return {
+        destroy: () => {},
+        fullscreen: {isOpen: false},
+        setSize: () => {},
+        redraw: vi.fn(),
+        series: [{setData: vi.fn(), update: vi.fn()}]
+    };
 }
 
 // A fake Highcharts that records each chart's render target, which 12.x's setReflow() observes for good.

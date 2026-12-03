@@ -197,6 +197,8 @@ class ChartLocalModel extends HoistModel {
                     ? Highcharts.stockChart(config)
                     : Highcharts.chart(config);
             this.renderedInputs = this.renderInputs;
+            // The built chart holds the model's series, so the next change can apply in place.
+            this.prevSeriesConfig = this.model.series.map(it => omit(it, 'data'));
         }
     }
 
