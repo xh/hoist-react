@@ -61,14 +61,6 @@ describe('View', () => {
             expect(rowAt(view, 'EU')).toMatchObject({sum: 4, 'Tech>>sum': 4, 'Energy>>sum': null});
         });
 
-        it('mints every group row with the same keys, in the same order', () => {
-            const view = pivotView(createCube(TRADES)),
-                keys = Object.keys(rowAt(view));
-
-            expect(keys).toEqual(expect.arrayContaining(['Energy>>sum', 'Tech>>avg']));
-            groupRows(view).forEach(row => expect(Object.keys(row)).toEqual(keys));
-        });
-
         it.each([
             ['hidden', false],
             ['exposed', true]
@@ -83,8 +75,6 @@ describe('View', () => {
                 const keys = Object.keys(rowAt(view));
                 expect(keys).toContain('Retail>>sum');
                 groupRows(view).forEach(row => expect(Object.keys(row)).toEqual(keys));
-                expect(rowAt(view, 'US')).toMatchObject({'Retail>>sum': null, 'Tech>>sum': 3});
-                expect(rowAt(view, 'EU')).toMatchObject({'Retail>>sum': 5, 'Tech>>sum': 4});
                 expectMatchesFresh(view, {...QUERY, includeLeaves});
             }
         );

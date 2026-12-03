@@ -122,11 +122,12 @@ export class RowCache {
      */
     invalidateForCellFieldsChange(gained: boolean) {
         const {rows} = this,
-            dropLeaves = this.view.exposesLeaves;
+            {exposesLeaves} = this.view;
         rows.forEach((row, id) => {
-            if (row.isLeaf ? dropLeaves : gained && !(row instanceof PivotCellRow)) {
+            if (row instanceof PivotCellRow) return;
+            if (row.isLeaf ? exposesLeaves : gained) {
                 rows.delete(id);
-            } else if (row.isLeaf && gained) {
+            } else if (gained) {
                 // Null the link into a dropped group row, so dead chains are not pinned.
                 row.parent = null;
             }
