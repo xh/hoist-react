@@ -70,7 +70,8 @@ Use a raw `ChartModel` for chart types and options that no declarative model cov
 
 Both do nothing until the chart has rendered. Exports are built in the browser, so the app must
 register the Highcharts `exporting` and `offline-exporting` modules, and `export-data` for CSV.
-The context menu items for these actions call the same methods.
+The context menu items for these actions call the same methods. A declarative model's CSV holds
+series names and categories as written, such as `P&L`, not as the escaped text the chart draws.
 
 ```typescript
 button({text: 'Export', onClick: () => chartModel.localExportAsync('sector-pnl', 'png')});

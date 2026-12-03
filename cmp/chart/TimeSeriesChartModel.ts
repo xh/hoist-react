@@ -334,6 +334,7 @@ export class TimeSeriesChartModel extends HoistModel {
                 TimeSeriesChartModel.defaults.contextMenu
             ),
             highchartsConstructor: 'stockChart',
+            escapedText: true,
             xhName: this.childXhName('chartModel'),
             xhImpl: true
         });

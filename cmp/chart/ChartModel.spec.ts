@@ -5,6 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {CategoryChartModel, ChartModel, TimeSeriesChartModel} from '@xh/hoist/cmp/chart';
+import {unescapeCsvRows} from '@xh/hoist/cmp/chart/impl/ChartCsv';
+import {escapeChartText} from '@xh/hoist/cmp/chart/impl/ChartSpecSupport';
+import {installHighcharts} from '@xh/hoist/kit/highcharts';
 import {runInAction} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
@@ -113,6 +116,44 @@ describe('ChartModel', () => {
                 filename: 'nav'
             });
         });
+
+        // The models escape names and categories for Highcharts, which writes its CSV cells from
+        // that text as it is.
+        it('downloads CSV with names and categories as written, not as escaped', async () => {
+            const model = new CategoryChartModel({
+                    store: {fields: ['sector', {name: 'pnl', type: 'number', displayName: 'P&L'}]},
+                    categoryField: 'sector',
+                    title: 'Desk P&L',
+                    series: [{id: 'pnl', field: 'pnl'}]
+                }),
+                chart = csvChart(model.chartModel),
+                csv = captureDownloads();
+            onTestFinished(() => model.destroy());
+            model.store.loadData([
+                {sector: 'R&D', pnl: 1},
+                {sector: 'A &amp; B', pnl: 2},
+                {sector: '<b>"Q"</b>', pnl: 3}
+            ]);
+            runInAction(() => (model.chartModel.highchart = chart));
+
+            await model.localExportAsync(null, 'csv');
+
+            expect(csv.files).toEqual(['Desk P&L.csv']);
+            expect(await csv.text()).toBe(
+                ['"Sector","P&L"', '"R&D",1', '"A &amp; B",2', '"<b>""Q""</b>",3'].join('\n')
+            );
+            expect(chart.downloadCSV).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('unescapeCsvRows', () => {
+        it('reverses the escaping of chart text exactly, and doubles quotes for CSV', () => {
+            const texts = ['P&L', 'A &amp; B', `<a href="x">'q'</a>`, '&lt;'];
+            expect(unescapeCsvRows([texts.map(escapeChartText), [1, null]])).toEqual([
+                ['P&L', 'A &amp; B', `<a href=""x"">'q'</a>`, '&lt;'],
+                [1, null]
+            ]);
+        });
     });
 });
 
@@ -125,6 +166,60 @@ function create() {
     onTestFinished(() => model.destroy());
     runInAction(() => (model.highchart = chart));
     return {model, chart};
+}
+
+// A fake chart whose CSV follows Highcharts' export-data: rows from the built options and series,
+// an 'exportData' event on them, then each text cell wrapped in quotes as it is.
+function csvChart(chartModel: ChartModel) {
+    const listeners: ((e: {dataRows: any[][]}) => void)[] = [];
+    installHighcharts({
+        version: '12.4.0',
+        setOptions: () => {},
+        addEvent: (_, type: string, fn) => {
+            listeners.push(fn);
+            return () => listeners.splice(listeners.indexOf(fn), 1);
+        }
+    });
+    const getCSV = vi.fn(() => {
+        const {highchartsConfig: opts, series} = chartModel,
+            xAxis = opts.xAxis[0],
+            dataRows = [
+                [xAxis.title.text, ...series.map(s => s.name)],
+                ...xAxis.categories.map((c, idx) => [c, ...series.map(s => s.data[idx])])
+            ];
+        listeners.forEach(fn => fn({dataRows}));
+        return dataRows
+            .map(row => row.map(v => (typeof v === 'string' ? `"${v}"` : v)).join(','))
+            .join('\n');
+    });
+    return {
+        ...fakeChart(),
+        getCSV,
+        getFilename: () => chartModel.highchartsConfig.exporting.filename
+    };
+}
+
+// Records the files that downloadBlob saves. jsdom has no object URLs.
+function captureDownloads() {
+    const {createObjectURL, revokeObjectURL} = URL,
+        blobs: Blob[] = [],
+        click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:csv';
+    });
+    URL.revokeObjectURL = vi.fn();
+    onTestFinished(() => {
+        Object.assign(URL, {createObjectURL, revokeObjectURL});
+        click.mockRestore();
+    });
+    return {
+        get files() {
+            return click.mock.contexts.map(it => (it as HTMLAnchorElement).download);
+        },
+        // Without the byte order mark that Excel needs.
+        text: async () => (await blobs[0].text()).replace(/^\uFEFF/, '')
+    };
 }
 
 function fakeChart() {

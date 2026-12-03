@@ -11,6 +11,7 @@ import type {
     ChartMenuToken
 } from '@xh/hoist/cmp/chart/Types';
 import {getContextMenuItems} from '@xh/hoist/cmp/chart/impl/ChartContextMenuItems';
+import {getUnescapedCsv} from '@xh/hoist/cmp/chart/impl/ChartCsv';
 import type {PlainObject, Some} from '@xh/hoist/core';
 import {HoistModel, XH} from '@xh/hoist/core';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
@@ -35,6 +36,13 @@ interface ChartConfig {
      * @internal
      */
     highchartsConstructor?: 'chart' | 'stockChart';
+
+    /**
+     * True if the chart's options and series hold text escaped as HTML, as the declarative chart
+     * models build them. A CSV export then unescapes its text cells.
+     * @internal
+     */
+    escapedText?: boolean;
 
     /** @internal */
     xhImpl?: boolean;
@@ -84,6 +92,9 @@ export class ChartModel extends HoistModel {
     /** @internal */
     readonly highchartsConstructor: 'chart' | 'stockChart';
 
+    /** @internal */
+    readonly escapedText: boolean;
+
     /**
      * The HighCharts instance currently being displayed. This may be used for reading
      * information about the chart, but any mutations to the chart should
@@ -105,6 +116,7 @@ export class ChartModel extends HoistModel {
             series = [],
             contextMenu,
             highchartsConstructor = 'chart',
+            escapedText = false,
             xhName = null,
             xhImpl = false
         } = config ?? {};
@@ -115,6 +127,7 @@ export class ChartModel extends HoistModel {
         this.series = castArray(series);
         this.contextMenu = this.parseContextMenu(contextMenu);
         this.highchartsConstructor = highchartsConstructor;
+        this.escapedText = escapedText;
     }
 
     /**
@@ -180,12 +193,10 @@ export class ChartModel extends HoistModel {
         if (type !== 'csv') {
             const opts = {type: EXPORT_MIME_TYPES[type], ...(filename ? {filename} : {})};
             await chart.exportChartLocal(opts);
+        } else if (this.escapedText) {
+            downloadCsv(getUnescapedCsv(chart), filename ?? chart.getFilename());
         } else if (filename) {
-            // Highcharts' own CSV download takes no filename. Excel needs the byte order mark.
-            downloadBlob(
-                new Blob(['\uFEFF' + chart.getCSV(true)], {type: 'text/csv'}),
-                `${filename}.csv`
-            );
+            downloadCsv(chart.getCSV(true), filename);
         } else {
             chart.downloadCSV();
         }
@@ -211,6 +222,11 @@ export class ChartModel extends HoistModel {
             return getContextMenuItems(items, context);
         };
     }
+}
+
+function downloadCsv(csv: string, filename: string) {
+    // Highcharts' own CSV download takes no filename. Excel needs the byte order mark.
+    downloadBlob(new Blob(['\uFEFF' + csv], {type: 'text/csv'}), `${filename}.csv`);
 }
 
 const EXPORT_MIME_TYPES: Record<Exclude<ChartExportType, 'csv'>, string> = {

@@ -290,6 +290,7 @@ export class CategoryChartModel extends HoistModel {
                 this,
                 CategoryChartModel.defaults.contextMenu
             ),
+            escapedText: true,
             xhName: this.childXhName('chartModel'),
             xhImpl: true
         });
