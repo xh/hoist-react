@@ -16,6 +16,8 @@ import type {
     ValidationSeverity
 } from '@xh/hoist/data';
 import {genDisplayName, maxSeverity, StoreRecord} from '@xh/hoist/data';
+import type {FormatRef} from '@xh/hoist/format';
+import {formatRegistry} from '@xh/hoist/format/impl/FormatRegistry';
 import {computeOnce, logDebug, logWarn, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
@@ -278,7 +280,7 @@ export interface ColumnSpec {
      * and dates use the `numberTextRenderer` and `dateTextRenderer` factories from
      * `@xh/hoist/format` and their siblings, or the pre-built column specs (`number`, `date`,
      * `dateTime`, ... from `@xh/hoist/cmp/grid`), which bundle one with alignment and export
-     * formatting.
+     * formatting. For a format defined as data, set `format` instead.
      *
      * A text renderer may carry `cellClassRules` to style the cell by value, applied beneath the
      * column's own, as a renderer may. Set `rendererIsComplex` if it reads other fields of the
@@ -297,7 +299,8 @@ export interface ColumnSpec {
      *
      * For number and date formatting with markup options (`withSignGlyph`, styled labels, a
      * `colorSpec` with inline styles), the `numberRenderer` and `dateRenderer` factories from
-     * `@xh/hoist/format` accept formatting options and return a reusable renderer function.
+     * `@xh/hoist/format` accept formatting options and return a reusable renderer function. A
+     * `format` with `withSignGlyph`, `labelCls` or `tooltip` resolves to such a renderer.
      *
      * For custom rendering based on record data beyond this column's field, set
      * `rendererIsComplex: true` to ensure cells refresh on any record change.
@@ -305,6 +308,19 @@ export interface ColumnSpec {
      * See the grid package README (`cmp/grid/README.md`) for renderer patterns and examples.
      */
     renderer?: ColumnRenderer;
+
+    /**
+     * A named format for the cells of this column, as data - e.g. `'millions'` or
+     * `{name: 'percent', precision: 1, colorSpec: true}`. See {@link Formats}.
+     *
+     * The column takes the text renderer of that format with those options, as from
+     * `millionsTextRenderer(opts)`, or its renderer if an option needs markup (`withSignGlyph`,
+     * `labelCls` or `tooltip`). A number format aligns the column right unless it sets `align`.
+     *
+     * Resolved once, when the column is created, so register any presets it names at startup.
+     * Ignored when a `renderer` or `textRenderer` is set.
+     */
+    format?: FormatRef;
 
     /**
      * True if this column's renderer or text renderer relies on more than just the value of the field
@@ -564,6 +580,7 @@ export class Column {
     pinned: HSide;
     textRenderer: ColumnTextRenderer;
     renderer: ColumnRenderer;
+    format: FormatRef;
     rendererIsComplex: boolean;
     highlightOnChange: boolean;
     tooltip: boolean | ColumnTooltipFn;
@@ -640,6 +657,7 @@ export class Column {
             pinned,
             textRenderer,
             renderer,
+            format,
             rendererIsComplex,
             highlightOnChange,
             chooserName,
@@ -674,6 +692,14 @@ export class Column {
             appData,
             ...rest
         }: ColumnSpec = spec;
+
+        // A format applies only to a column with no renderer of its own.
+        this.format = format;
+        if (format && !renderer && !textRenderer) {
+            const resolved = formatRegistry.getColumnRenderers(format);
+            ({renderer, textRenderer} = resolved);
+            if (resolved.isNumber) align = withDefault(align, 'right');
+        }
 
         this.field = this.parseField(field);
         this.enableDotSeparatedFieldPath = withDefault(enableDotSeparatedFieldPath, true);

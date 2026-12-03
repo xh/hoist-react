@@ -85,7 +85,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Primary data grid built on ag-Grid.",
-            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField"]
+            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField", "column format", "named format"]
         },
         {
             "id": "cmp/cubegrid/README.md",
@@ -253,7 +253,7 @@
             "mcpCategory": "package",
             "viewerCategory": "utilities",
             "description": "Number, date, and miscellaneous formatting for grids and display.",
-            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
+            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "Formats", "FormatRef", "named format", "format reference", "JSON Schema", "Column.format", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
         },
         {
             "id": "appcontainer/README.md",
