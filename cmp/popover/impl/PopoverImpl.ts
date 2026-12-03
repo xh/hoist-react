@@ -24,7 +24,7 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import {
@@ -429,7 +429,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                             className: 'xh-popover__content',
                             children: buttonGroupContextProvider({
                                 value: null,
-                                children: componentSizeProvider({value: null, children: content})
+                                children: layoutProvider({reset: true, children: content})
                             })
                         })
                     ]

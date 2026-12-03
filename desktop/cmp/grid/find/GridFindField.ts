@@ -7,7 +7,7 @@
 import type {TextInputProps} from '@xh/hoist/cmp/input';
 import {textInput} from '@xh/hoist/cmp/input';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import {hbox} from '@xh/hoist/cmp/layout';
 import type {LayoutProps} from '@xh/hoist/core';
@@ -172,7 +172,7 @@ export const [GridFindField, gridFindField] = hoistCmp.withFactory<GridFindField
                     size: inputSize.size
                 }),
                 // The step buttons take the field's size, not the row's.
-                componentSizeProvider({value: inputSize.size, children: findFieldControls({impl})})
+                layoutProvider({size: inputSize.size, children: findFieldControls({impl})})
             ]
         });
     }
