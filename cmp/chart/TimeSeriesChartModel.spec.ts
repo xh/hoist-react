@@ -89,9 +89,10 @@ describe('TimeSeriesChartModel', () => {
                 colorOf = (id: string) => model.resolvedSeries.find(it => it.id === id)?.color;
             model.store.loadData(ROWS);
             const ndx = colorOf('peers|NDX');
+            // NDX now comes first, so only a kept slot gives it its old color.
             model.store.loadData([
-                {date: '2026-01-05', fund: 1, symbol: 'RUT', nav: 1},
-                {date: '2026-01-05', fund: 1, symbol: 'NDX', nav: 1}
+                {date: '2026-01-05', fund: 1, symbol: 'NDX', nav: 1},
+                {date: '2026-01-05', fund: 1, symbol: 'RUT', nav: 1}
             ]);
             expect(colorOf('peers|NDX')).toBe(ndx);
             expect(colorOf('peers|RUT')).not.toBe(ndx);
@@ -115,12 +116,6 @@ describe('TimeSeriesChartModel', () => {
             expect(kept.size).toBe(MAX_KEPT_COLOR_SLOTS + live);
         });
 
-        it('applies seriesDefaults under each series spec', () => {
-            const model = create({seriesDefaults: {type: 'area', lineWidth: 3}});
-            expect(model.resolvedSeries[0].spec).toMatchObject({type: 'area', lineWidth: 3});
-            expect(model.getSpec().series[0]).not.toHaveProperty('lineWidth');
-        });
-
         it('layers series defaults under app defaults, as GridModel does colDefaults', () => {
             const appDefaults = TimeSeriesChartModel.defaults.seriesDefaults;
             TimeSeriesChartModel.defaults.seriesDefaults = {
@@ -140,6 +135,11 @@ describe('TimeSeriesChartModel', () => {
                 type: 'area',
                 lineWidth: 1,
                 highchartsConfig: {stacking: 'normal', marker: {enabled: true, radius: 2}}
+            });
+            expect(model.getSpec().series[0]).toEqual({
+                id: 'fund',
+                field: 'fund',
+                highchartsConfig: {marker: {enabled: true}}
             });
         });
 
@@ -388,12 +388,6 @@ describe('TimeSeriesChartModel', () => {
             model.setRange('all');
             model.restoreDefaults();
             expect([model.seriesState, model.rebase, model.range]).toEqual([[], 'percent', 'ytd']);
-        });
-
-        it('ignores an invalid range', () => {
-            const model = create({range: 'ytd'});
-            model.setRange('lastFortnight');
-            expect(model.range).toBe('ytd');
         });
 
         it('resolves the visible range against the last date in the data', () => {

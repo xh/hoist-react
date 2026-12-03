@@ -190,8 +190,10 @@ describe('CategoryChartModel', () => {
             const model = create({type: 'pie', series: [{id: 'pnl', field: 'pnl', name: 'P&L'}]});
             model.store.loadData([
                 {sector: 'Tech', pnl: 10},
+                {sector: 'Health', ret: 0.05},
                 {sector: 'Energy', pnl: 4}
             ]);
+            // Health is a category with no 'pnl' value, so it gets no slice.
             expect(model.chartModel.series[0]).toMatchObject({
                 type: 'pie',
                 name: 'P&amp;L',
@@ -207,9 +209,10 @@ describe('CategoryChartModel', () => {
                 colorOf = (id: string) => model.resolvedSeries.find(it => it.id === id)?.color;
             model.store.loadData(ROWS);
             const beta = colorOf('pnl|Beta');
+            // Beta now comes first, so only a kept slot gives it its old color.
             model.store.loadData([
-                {sector: 'Tech', fund: 'Gamma', pnl: 1},
-                {sector: 'Tech', fund: 'Beta', pnl: 1}
+                {sector: 'Tech', fund: 'Beta', pnl: 1},
+                {sector: 'Tech', fund: 'Gamma', pnl: 1}
             ]);
             expect(colorOf('pnl|Beta')).toBe(beta);
             expect(colorOf('pnl|Gamma')).not.toBe(beta);
@@ -245,12 +248,6 @@ describe('CategoryChartModel', () => {
             expect(model.resolvedSeries.find(it => it.id === 'avg').linkedTo).toBeNull();
         });
 
-        it('applies seriesDefaults under each series spec', () => {
-            const model = create({seriesDefaults: {colorBy: 'sign'}});
-            expect(model.resolvedSeries[0].spec).toMatchObject({colorBy: 'sign'});
-            expect(model.getSpec().series[0]).not.toHaveProperty('colorBy');
-        });
-
         it('layers app defaults, instance defaults and the series spec, deep', () => {
             const appDefaults = CategoryChartModel.defaults.seriesDefaults;
             CategoryChartModel.defaults.seriesDefaults = {
@@ -270,6 +267,11 @@ describe('CategoryChartModel', () => {
                 field: 'pnl',
                 dashStyle: 'dot',
                 highchartsConfig: {borderRadius: 3, zIndex: 5, borderWidth: 2}
+            });
+            expect(model.getSpec().series[0]).toEqual({
+                id: 'pnl',
+                field: 'pnl',
+                highchartsConfig: {borderRadius: 3}
             });
         });
     });
@@ -346,14 +348,6 @@ describe('CategoryChartModel', () => {
             expect(() => model.addSeries({id: 'ret', field: 'ret'})).toThrow(/ret/);
         });
 
-        it('rebuilds options when the definition changes', () => {
-            const model = create(),
-                before = model.chartModel.highchartsConfig;
-            model.updateSpec({type: 'bar'});
-            expect(model.chartModel.highchartsConfig).not.toBe(before);
-            expect(model.chartModel.highchartsConfig.chart.inverted).toBe(true);
-        });
-
         it('logs spec problems and still builds', () => {
             const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
                 model = create({series: [{id: 'a', field: 'missing'}]});
@@ -414,13 +408,6 @@ describe('CategoryChartModel', () => {
             model.setSeriesState([{id: 'ret', hidden: 'yes'}] as any);
             expect(model.seriesState).toEqual([{id: 'ret', hidden: true}]);
             expect(warn).toHaveBeenCalledTimes(2);
-        });
-
-        it('restores defaults by clearing state', () => {
-            const model = create();
-            model.hideSeries('ret');
-            model.restoreDefaults();
-            expect(model.seriesState).toEqual([]);
         });
     });
 

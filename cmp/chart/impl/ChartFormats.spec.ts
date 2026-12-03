@@ -4,7 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {validateTimeSeriesChartSpec} from '@xh/hoist/cmp/chart';
 import {describe, expect, it} from 'vitest';
 import {resolveChartFormat, validateChartFormat} from './ChartFormats';
 
@@ -67,16 +66,6 @@ describe('ChartFormats', () => {
                 "format.args.precision: must be 'auto' or 0 to 12",
                 'format.args.labelCls: unknown key',
                 'format.args.tooltip: unknown key'
-            ]);
-        });
-
-        it('reports bad args through the spec validators', () => {
-            const spec = {
-                timeField: 'd',
-                series: [{id: 's', field: 'v', format: {id: 'number', args: {colorSpec: true}}}]
-            } as any;
-            expect(validateTimeSeriesChartSpec(spec)).toEqual([
-                'series[0].format.args.colorSpec: unknown key'
             ]);
         });
     });

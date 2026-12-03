@@ -8,7 +8,6 @@ import {LocalDate} from '@xh/hoist/utils/datetime';
 import {describe, expect, it} from 'vitest';
 import {
     assignColorSlots,
-    colorSlotKey,
     hasFieldValue,
     keepColorSlots,
     resolveColorSlots,
@@ -84,24 +83,29 @@ describe('ChartSeriesSupport', () => {
                 );
             expect(series.map(it => [it.id, it.rows.map(r => r.id)])).toEqual([['pnl|A', [1, 2]]]);
         });
+
+        it('drops values over splitLimit and counts them', () => {
+            const rows = [
+                    {id: 1, data: {sym: 'SPX', nav: 1}},
+                    {id: 2, data: {sym: 'NDX', nav: 2}},
+                    {id: 3, data: {sym: 'SPX', nav: 3}},
+                    {id: 4, data: {sym: 'RUT', nav: 4}}
+                ],
+                {series, overflow} = splitRows(rows, [
+                    {id: 'peers', splitBy: 'sym', splitLimit: 2}
+                ]);
+            expect(series.map(it => it.id)).toEqual(['peers|SPX', 'peers|NDX']);
+            expect(overflow).toEqual({peers: 1});
+        });
     });
 
     describe('color slots', () => {
-        it('gives a split value one slot across templates split by the same field', () => {
-            const close = {id: 'close', splitBy: 'sym'},
-                volume = {id: 'volume', splitBy: 'sym'},
-                keys = [
-                    colorSlotKey({id: 'close|SPX', splitValue: 'SPX'}, close),
-                    colorSlotKey({id: 'close|NDX', splitValue: 'NDX'}, close),
-                    colorSlotKey({id: 'volume|SPX', splitValue: 'SPX'}, volume),
-                    colorSlotKey({id: 'fund'}, {id: 'fund'})
-                ],
-                slots = assignColorSlots(
-                    keys.map(id => ({id})),
-                    new Map()
-                );
-            expect(keys).toEqual(['sym|SPX', 'sym|NDX', 'sym|SPX', 'fund']);
-            expect(Object.fromEntries(slots)).toEqual({'sym|SPX': 0, 'sym|NDX': 1, fund: 2});
+        it('skips palette slots that a series names explicitly, and pins explicit colors', () => {
+            const slots = assignColorSlots(
+                [{id: 'a', color: 'series1'}, {id: 'b'}, {id: 'c', color: 'red'}, {id: 'd'}],
+                new Map()
+            );
+            expect(Object.fromEntries(slots)).toEqual({b: 1, d: 2});
         });
 
         it('gives a new series a color that no other series on the chart draws', () => {

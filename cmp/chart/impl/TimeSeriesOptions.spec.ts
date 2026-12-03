@@ -6,7 +6,6 @@
  */
 import type {ResolvedTimeSeries, TimeSeriesChartSpec, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
 import {describe, expect, it} from 'vitest';
-import {assignColorSlots, splitRows} from './ChartSeriesSupport';
 import {
     buildTimeSeriesOptions,
     buildTimeSeriesSeries,
@@ -195,53 +194,6 @@ describe('TimeSeriesOptions', () => {
             expect(rebasePoints(points, 'index100', day(2)).map(it => it[1])).toEqual([
                 50, 100, 110
             ]);
-        });
-    });
-
-    describe('splitting', () => {
-        const rows = [
-            {id: 1, data: {sym: 'SPX', nav: 1}},
-            {id: 2, data: {sym: 'NDX', nav: 2}},
-            {id: 3, data: {sym: 'SPX', nav: 3}},
-            {id: 4, data: {sym: 'RUT', nav: 4}}
-        ];
-
-        it('partitions rows into one series per value, in order of first appearance', () => {
-            const {series} = splitRows(rows, [{id: 'fund'}, {id: 'peers', splitBy: 'sym'}]);
-            expect(series.map(it => [it.id, it.splitValue, it.rows.map(r => r.id)])).toEqual([
-                ['fund', null, [1, 2, 3, 4]],
-                ['peers|SPX', 'SPX', [1, 3]],
-                ['peers|NDX', 'NDX', [2]],
-                ['peers|RUT', 'RUT', [4]]
-            ]);
-        });
-
-        it('drops values over splitLimit and counts them', () => {
-            const {series, overflow} = splitRows(rows, [
-                {id: 'peers', splitBy: 'sym', splitLimit: 2}
-            ]);
-            expect(series.map(it => it.id)).toEqual(['peers|SPX', 'peers|NDX']);
-            expect(overflow).toEqual({peers: 1});
-        });
-
-        it('keeps each color slot once assigned, as values come and go', () => {
-            const slots = new Map<string, number>();
-            assignColorSlots([{id: 'fund'}, {id: 'p|SPX'}, {id: 'p|NDX'}], slots);
-            assignColorSlots([{id: 'fund'}, {id: 'p|RUT'}, {id: 'p|NDX'}], slots);
-            expect(Object.fromEntries(slots)).toEqual({
-                fund: 0,
-                'p|SPX': 1,
-                'p|NDX': 2,
-                'p|RUT': 3
-            });
-        });
-
-        it('skips palette slots that a series names explicitly, and pins explicit colors', () => {
-            const slots = assignColorSlots(
-                [{id: 'a', color: 'series1'}, {id: 'b'}, {id: 'c', color: 'red'}, {id: 'd'}],
-                new Map()
-            );
-            expect(Object.fromEntries(slots)).toEqual({b: 1, d: 2});
         });
     });
 

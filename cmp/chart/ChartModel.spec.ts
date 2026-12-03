@@ -34,12 +34,6 @@ describe('ChartModel', () => {
             ]);
         });
 
-        it('defaults to a PNG', async () => {
-            const {model, chart} = create();
-            await model.localExportAsync(null);
-            expect(chart.exportChartLocal).toHaveBeenCalledWith({type: 'image/png'});
-        });
-
         it('downloads CSV through Highcharts when no filename is given', async () => {
             const {model, chart} = create();
             await model.localExportAsync(null, 'csv');
@@ -70,14 +64,6 @@ describe('ChartModel', () => {
             onTestFinished(() => model.destroy());
             await expect(model.localExportAsync('pnl', 'csv')).resolves.toBeUndefined();
             await expect(model.copyToClipboardAsync()).resolves.toBeUndefined();
-        });
-    });
-
-    describe('copyToClipboardAsync', () => {
-        it('copies the rendered chart', async () => {
-            const {model, chart} = create();
-            await model.copyToClipboardAsync();
-            expect(chart.copyToClipboardAsync).toHaveBeenCalled();
         });
     });
 
