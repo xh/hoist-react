@@ -51,6 +51,7 @@ import {
 } from './impl/ChartSeriesSupport';
 import {applyMergePatch, resolveChartColor} from './impl/ChartSpecSupport';
 import type {
+    ChartExportType,
     ChartLegendSpec,
     ChartModelContextMenuSpec,
     ChartModelMenuToken,
@@ -400,6 +401,29 @@ export class CategoryChartModel extends HoistModel {
     @action
     restoreDefaults() {
         this.seriesState = [];
+    }
+
+    //-------------------
+    // Copy and export
+    //-------------------
+    /**
+     * Copy the chart to the clipboard, as a PNG image, and toast the result. WebKit-based
+     * browsers only. See {@link ChartModel.copyToClipboardAsync}.
+     */
+    async copyToClipboardAsync() {
+        await this.chartModel.copyToClipboardAsync();
+    }
+
+    /**
+     * Download the chart as an image or a PDF, or its data as CSV, built in the browser. See
+     * {@link ChartModel.localExportAsync}.
+     *
+     * @param filename - name of the file, without its extension. Null for a name taken from the
+     *      chart's title.
+     * @param type - default 'png'.
+     */
+    async localExportAsync(filename: string, type: ChartExportType = 'png') {
+        await this.chartModel.localExportAsync(filename, type);
     }
 
     //-------------------

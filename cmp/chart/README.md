@@ -13,9 +13,10 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 | `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short definition. |
 | `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short definition. |
 
-`TimeSeriesChartModel` is a declarative model. Its definition is plain JSON, so an app can store
-it, load it, or take it from another tool. It renders through `ChartModel` and `chart`, so it
-shares their sizing, theme, context menu, export and clipboard support.
+`TimeSeriesChartModel` and `CategoryChartModel` are declarative models. Their definition is plain
+JSON, so an app can store it, load it, or take it from another tool. They render through
+`ChartModel` and `chart`, so they share their sizing, theme, context menu, export and clipboard
+support.
 
 All components in this package are cross-platform. The context menu shows on desktop only.
 
@@ -57,6 +58,23 @@ keeps within its space. It builds the chart only once its container has a size. 
 mounts hidden is built when it becomes visible.
 
 Use a raw `ChartModel` for chart types and options that no declarative model covers.
+
+### Copy and export
+
+`ChartModel` and both declarative models share two methods, for an app's own buttons or menus:
+
+| Method | Effect |
+|--------|--------|
+| `copyToClipboardAsync()` | Copy the chart to the clipboard as a PNG image, and toast the result. WebKit-based browsers only, such as Chrome, Edge and Safari. |
+| `localExportAsync(filename, type)` | Download the chart as `png` (default), `jpeg`, `svg` or `pdf`, or its data as `csv`. A null `filename` takes a name from the chart title. |
+
+Both do nothing until the chart has rendered. Exports are built in the browser, so the app must
+register the Highcharts `exporting` and `offline-exporting` modules, and `export-data` for CSV.
+The context menu items for these actions call the same methods.
+
+```typescript
+button({text: 'Export', onClick: () => chartModel.localExportAsync('sector-pnl', 'png')});
+```
 
 ## Time Series Charts
 
@@ -288,8 +306,8 @@ Presets and relative selections resolve against the last date in the data, not t
 
 `rangePresets` adds a row of Hoist buttons above the chart. The button that matches `range` shows
 as selected. A null range selects an `'all'` preset. A zoom, a pan, a navigator drag or a range
-button sets `range`. Highcharts' own range selector is not used. A zoom on daily data becomes a `custom` selection of whole days. A zoom on
-intraday data becomes a `TimeWindow`.
+button sets `range`. Highcharts' own range selector is not used. A zoom on daily data becomes a
+`custom` selection of whole days. A zoom on intraday data becomes a `TimeWindow`.
 
 ### Definition and state
 
@@ -555,7 +573,7 @@ series checks, and it also reports:
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
-percent share or a computed waterfall sum. The default context menu holds the `ChartModel` defaults
-plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
+percent share or a computed waterfall sum. The default context menu holds the `ChartModel`
+defaults plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
 
 [highcharts]: https://www.highcharts.com/

@@ -5,13 +5,17 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {MouseEvent} from 'react';
-import type {ChartContextMenuSpec, ChartMenuToken} from '@xh/hoist/cmp/chart/Types';
+import type {
+    ChartContextMenuSpec,
+    ChartExportType,
+    ChartMenuToken
+} from '@xh/hoist/cmp/chart/Types';
 import {getContextMenuItems} from '@xh/hoist/cmp/chart/impl/ChartContextMenuItems';
 import type {PlainObject, Some} from '@xh/hoist/core';
 import {HoistModel, XH} from '@xh/hoist/core';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {castArray, cloneDeep, isEmpty, isFunction, isNil} from 'lodash';
-import {mergeDeep} from '@xh/hoist/utils/js';
+import {downloadBlob, mergeDeep} from '@xh/hoist/utils/js';
 
 interface ChartConfig {
     /** The initial highchartsConfig for this chart. */
@@ -149,6 +153,44 @@ export class ChartModel extends HoistModel {
         this.setSeries([]);
     }
 
+    //------------------------
+    // Copy and export
+    //------------------------
+    /**
+     * Copy the rendered chart to the clipboard, as a PNG image, and toast the result. Supported in
+     * WebKit-based browsers only, such as Chrome, Edge and Safari. Does nothing if the chart has
+     * not rendered.
+     */
+    async copyToClipboardAsync() {
+        await this.highchart?.copyToClipboardAsync();
+    }
+
+    /**
+     * Download the rendered chart as an image or a PDF, or its data as CSV, built in the browser.
+     * Requires the Highcharts `exporting` and `offline-exporting` modules, and `export-data` for
+     * CSV. Does nothing if the chart has not rendered.
+     *
+     * @param filename - name of the file, without its extension. Null for a name taken from the
+     *      chart's title, or `exporting.filename` in its Highcharts config.
+     * @param type - default 'png'.
+     */
+    async localExportAsync(filename: string, type: ChartExportType = 'png') {
+        const chart = this.highchart;
+        if (!chart) return;
+        if (type !== 'csv') {
+            const opts = {type: EXPORT_MIME_TYPES[type], ...(filename ? {filename} : {})};
+            await chart.exportChartLocal(opts);
+        } else if (filename) {
+            // Highcharts' own CSV download takes no filename. Excel needs the byte order mark.
+            downloadBlob(
+                new Blob(['\uFEFF' + chart.getCSV(true)], {type: 'text/csv'}),
+                `${filename}.csv`
+            );
+        } else {
+            chart.downloadCSV();
+        }
+    }
+
     private parseContextMenu(spec: ChartContextMenuSpec): ChartContextMenuSpec {
         if (spec === false || !XH.isDesktop) return null;
         if (isNil(spec) || spec === true) spec = ChartModel.defaults.contextMenu;
@@ -170,3 +212,10 @@ export class ChartModel extends HoistModel {
         };
     }
 }
+
+const EXPORT_MIME_TYPES: Record<Exclude<ChartExportType, 'csv'>, string> = {
+    png: 'image/png',
+    jpeg: 'image/jpeg',
+    svg: 'image/svg+xml',
+    pdf: 'application/pdf'
+};

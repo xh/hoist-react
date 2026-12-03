@@ -10,6 +10,9 @@
   waterfall. Series can mix types and value axes, stack, and `splitBy` a field. Series visibility
   persists with `persistWith`, and `validateCategoryChartSpec()` checks a spec without a model. A
   waterfall needs the Highcharts `highcharts-more` module.
+* Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel`, `TimeSeriesChartModel`
+  and `CategoryChartModel`, so an app can copy a chart or download it as an image, a PDF or CSV
+  from its own controls.
 
 ### 🐞 Bug Fixes
 

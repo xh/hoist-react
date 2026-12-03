@@ -25,6 +25,9 @@ export type ChartMenuToken =
     | 'copyToClipboard'
     | MenuToken;
 
+/** File types for `localExportAsync()` on a chart model: images, a PDF, or the data as CSV. */
+export type ChartExportType = 'png' | 'jpeg' | 'svg' | 'pdf' | 'csv';
+
 export interface ChartMenuContext extends MenuContext {
     chartModel: ChartModel;
     /**
