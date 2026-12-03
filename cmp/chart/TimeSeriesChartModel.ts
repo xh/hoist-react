@@ -487,6 +487,22 @@ export class TimeSeriesChartModel extends HoistModel {
         this.applySpec(spec);
     }
 
+    /**
+     * The whole definition: every config key but the store, callbacks and other keys that stay
+     * in code, as configured, without defaults filled in. For framework code. The mirror of
+     * `setSpec()`. Holds the configured `rebase`, `range` and `showNavigator`, not the user's
+     * state.
+     * @internal
+     */
+    getSpec(): TimeSeriesChartSpec {
+        const ret: PlainObject = {};
+        TIME_SERIES_CHART_SPEC_KEYS.forEach(key => {
+            const value = key in this.stateDefaults ? this.stateDefaults[key] : this[key];
+            if (!isNil(value)) ret[key] = value;
+        });
+        return ret as TimeSeriesChartSpec;
+    }
+
     //-------------------
     // State
     //-------------------
@@ -704,16 +720,6 @@ export class TimeSeriesChartModel extends HoistModel {
             extent: min <= max ? {min, max} : null,
             intraday
         };
-    }
-
-    /** The definition as configured, without defaults filled in. */
-    private getSpec(): TimeSeriesChartSpec {
-        const ret: PlainObject = {};
-        TIME_SERIES_CHART_SPEC_KEYS.forEach(key => {
-            const value = key in this.stateDefaults ? this.stateDefaults[key] : this[key];
-            if (!isNil(value)) ret[key] = value;
-        });
-        return ret as TimeSeriesChartSpec;
     }
 
     /** What the chart's options depend on, apart from state. Compared structurally. */

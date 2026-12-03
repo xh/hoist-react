@@ -421,6 +421,21 @@ export class CategoryChartModel extends HoistModel {
         this.applySpec(spec);
     }
 
+    /**
+     * The whole definition: every config key but the store, callbacks and other keys that stay
+     * in code, as configured, without defaults filled in. For framework code. The mirror of
+     * `setSpec()`.
+     * @internal
+     */
+    getSpec(): CategoryChartSpec {
+        const ret: PlainObject = {};
+        CATEGORY_CHART_SPEC_KEYS.forEach(key => {
+            const value = this[key];
+            if (!isNil(value)) ret[key] = value;
+        });
+        return ret as CategoryChartSpec;
+    }
+
     //-------------------
     // State
     //-------------------
@@ -603,16 +618,6 @@ export class CategoryChartModel extends HoistModel {
         this.logOverflow(overflow);
         this.logDuplicates(duplicates);
         return {series, categories, points};
-    }
-
-    /** The definition as configured, without defaults filled in. */
-    private getSpec(): CategoryChartSpec {
-        const ret: PlainObject = {};
-        CATEGORY_CHART_SPEC_KEYS.forEach(key => {
-            const value = this[key];
-            if (!isNil(value)) ret[key] = value;
-        });
-        return ret as CategoryChartSpec;
     }
 
     /**

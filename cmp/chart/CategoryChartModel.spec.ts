@@ -331,6 +331,19 @@ describe('CategoryChartModel', () => {
             expect(() => model.addSeries({id: 'ret', field: 'ret'})).toThrow(/ret/);
         });
 
+        it('takes back the definition it gives, keeping the user state', () => {
+            const spec = definition({title: 'P&L', type: 'area', stacking: 'normal'}),
+                model = create();
+            model.setSpec(spec);
+            model.store.loadData(ROWS);
+            model.hideSeries('ret');
+
+            expect(model.getSpec()).toEqual(spec);
+            model.setSpec(model.getSpec());
+            expect(model.getSpec()).toEqual(spec);
+            expect(model.seriesState).toEqual([{id: 'ret', hidden: true}]);
+        });
+
         it('logs config problems and still builds', () => {
             const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
                 model = create({series: [{id: 'a', field: 'missing'}]});

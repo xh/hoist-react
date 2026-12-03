@@ -266,6 +266,23 @@ describe('TimeSeriesChartModel', () => {
             expect(() => model.addSeries({id: 'fund', field: 'fund'})).toThrow(/fund/);
         });
 
+        it('takes back the definition it gives, keeping the user state', () => {
+            const spec = definition({title: 'Perf', rebase: 'percent', range: 'ytd'}),
+                model = create();
+            model.setSpec(spec);
+            model.store.loadData(ROWS);
+            model.hideSeries('fund');
+            model.setRange('mtd');
+            model.setRebase(null);
+
+            expect(model.getSpec()).toEqual(spec);
+            model.setSpec(model.getSpec());
+            expect(model.getSpec()).toEqual(spec);
+            expect(model.seriesState).toEqual([{id: 'fund', hidden: true}]);
+            expect(model.range).toBe('mtd');
+            expect(model.rebase).toBeNull();
+        });
+
         it('logs config problems and still builds', () => {
             const warn = vi.spyOn(TimeSeriesChartModel.prototype, 'logWarn'),
                 model = create({series: [{id: 'a', field: 'missing'}]});
