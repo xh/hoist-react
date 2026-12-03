@@ -147,10 +147,14 @@ class ChartLocalModel extends HoistModel {
             seriesConfig = newSeries.map(it => omit(it, 'data')),
             {prevSeriesConfig, chart} = this,
             sameConfig = chart && isEqual(seriesConfig, prevSeriesConfig),
-            sameSeriesCount = chart && prevSeriesConfig?.length === seriesConfig.length;
+            sameSeriesCount = chart && prevSeriesConfig?.length === seriesConfig.length,
+            // New options wait to rebuild the chart: build now, with the new series too.
+            configPending = chart && this.renderedInputs?.[2] !== this.model.highchartsConfig;
 
         // If metadata not changed or # of series the same we can do more minimal in-place updates
-        if (sameConfig) {
+        if (configPending) {
+            this.renderHighChart();
+        } else if (sameConfig) {
             newSeries.forEach((s, i) => chart.series[i].setData(s.data, false));
             chart.redraw();
         } else if (sameSeriesCount) {

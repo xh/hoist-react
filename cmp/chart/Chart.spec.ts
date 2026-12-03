@@ -48,6 +48,26 @@ describe('Chart', () => {
         expect(build.mock.calls[1][0].title.text).toBe('B');
     });
 
+    it('builds once with both, when its config and same-count series change together', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({highchartsConfig: {title: {text: 'A'}}, series: [{data: [1]}]});
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        render(chart({model}));
+        await settle();
+        const first = build.mock.results[0].value;
+        act(() => {
+            model.setHighchartsConfig({title: {text: 'B'}});
+            model.setSeries([{data: [2], visible: false}]);
+        });
+        await settle();
+
+        expect(build).toHaveBeenCalledTimes(2);
+        expect(build.mock.calls[1][0].series).toEqual([{data: [2], visible: false}]);
+        expect(first.series[0].update).not.toHaveBeenCalled();
+    });
+
     it('applies the first data change after it builds in place, without a rebuild', async () => {
         const {build} = installLeakyHighcharts(),
             model = new ChartModel({highchartsConfig: {}, series: [{name: 'A', data: [1]}]});

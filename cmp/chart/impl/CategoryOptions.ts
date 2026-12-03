@@ -24,7 +24,8 @@ import {
     buildValueLines,
     legendItemCount,
     seriesFormats,
-    tooltipRow
+    tooltipRow,
+    VALUE_AXIS_DEFAULTS
 } from './ChartOptionsSupport';
 import {
     escapeChartText,
@@ -282,6 +283,7 @@ function buildValueAxes(
         return {
             id: axis.id,
             opposite: right,
+            ...VALUE_AXIS_DEFAULTS,
             type: axis.type ?? 'linear',
             min: axis.min ?? null,
             max: axis.max ?? null,

@@ -22,8 +22,10 @@ import {
     buildChartLegend,
     buildValueLines,
     legendItemCount,
+    PLOT_LINE_Z_INDEX,
     seriesFormats,
-    tooltipRow
+    tooltipRow,
+    VALUE_AXIS_DEFAULTS
 } from './ChartOptionsSupport';
 import {
     escapeChartText,
@@ -57,6 +59,8 @@ export interface TimeSeriesBuildInput {
     /** Points by series id, sorted by time. */
     points: Record<string, TimePoint[]>;
     extent: TimeExtent;
+    /** The window to show, as epoch ms, or null for all data. */
+    range?: TimeExtent;
     intraday: boolean;
     rebase: TimeSeriesRebase;
     showNavigator: boolean;
@@ -197,7 +201,7 @@ export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[
  * @internal
  */
 export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject {
-    const {spec, series, intraday, showNavigator, handlers = {}} = input,
+    const {spec, series, intraday, range, showNavigator, handlers = {}} = input,
         layout = resolveTimeSeriesLayout(spec);
 
     const ret: PlainObject = {
@@ -218,6 +222,10 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
         xAxis: [
             {
                 ordinal: spec.collapseGaps !== false,
+                // The window shows on the first paint. The model then holds it as the axis'
+                // extremes, and clears these, so a reset zoom shows all data.
+                min: range?.min ?? null,
+                max: range?.max ?? null,
                 crosshair:
                     spec.crosshair?.enabled === false ? false : {dashStyle: 'Dash', width: 1},
                 plotLines: buildTimeMarkers(spec),
@@ -359,6 +367,7 @@ function buildValueAxes(
             // Highcharts offsets each axis on a side by those before it, even in other panes. The
             // first axis on a side of a pane sits on the plot edge.
             ...(isFirstOnSide ? {offset: 0} : {}),
+            ...VALUE_AXIS_DEFAULTS,
             type: axis.type ?? 'linear',
             min: axis.min ?? null,
             max: axis.max ?? null,
@@ -385,16 +394,19 @@ function axisRebaseMode(axis: any): TimeSeriesRebase {
 }
 
 function buildTimeMarkers(spec: Partial<TimeSeriesChartSpec>) {
-    return (spec.timeMarkers ?? [])
-        .map(it => ({
-            value: toEpochMs(it.date),
-            color: resolveChartColor(it.color ?? 'neutral'),
-            dashStyle: 'Dash',
-            width: 1,
-            zIndex: 3,
-            label: {text: escapeChartText(it.label), rotation: 0, y: 12, x: 4}
-        }))
-        .filter(it => it.value != null);
+    return (
+        (spec.timeMarkers ?? [])
+            // Labels step down in turn, so markers close together keep each label readable.
+            .map((it, idx) => ({
+                value: toEpochMs(it.date),
+                color: resolveChartColor(it.color ?? 'neutral'),
+                dashStyle: 'Dash',
+                width: 1,
+                zIndex: PLOT_LINE_Z_INDEX,
+                label: {text: escapeChartText(it.label), rotation: 0, y: 12 + (idx % 3) * 14, x: 4}
+            }))
+            .filter(it => it.value != null)
+    );
 }
 
 function buildTimeBands(spec: Partial<TimeSeriesChartSpec>) {

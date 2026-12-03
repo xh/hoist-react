@@ -57,7 +57,8 @@ export function legendItemCount(series: {linkedTo?: string}[]): number {
 
 /**
  * Highcharts plot lines for the value lines on one axis. A line with no `axis` goes on the
- * first axis.
+ * first axis. Lines draw over the series, and their labels alternate between the left and right
+ * ends, so two lines close together keep both labels readable.
  * @internal
  */
 export function buildValueLines(
@@ -67,15 +68,32 @@ export function buildValueLines(
 ): PlainObject[] {
     return (lines ?? [])
         .filter(it => (it.axis ?? firstAxisId) === axisId)
-        .map(it => ({
-            value: it.value,
-            color: resolveChartColor(it.color ?? 'neutral'),
-            dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
-            width: 1,
-            zIndex: 3,
-            label: {text: escapeChartText(it.label), align: 'left', x: 4}
-        }));
+        .map((it, idx) => {
+            const right = idx % 2 === 1;
+            return {
+                value: it.value,
+                color: resolveChartColor(it.color ?? 'neutral'),
+                dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
+                width: 1,
+                zIndex: PLOT_LINE_Z_INDEX,
+                label: {
+                    text: escapeChartText(it.label),
+                    align: right ? 'right' : 'left',
+                    x: right ? -4 : 4
+                }
+            };
+        });
 }
+
+/** Above the series, which sit at zIndex 3 or lower. @internal */
+export const PLOT_LINE_Z_INDEX = 5;
+
+/**
+ * Value axis options that both chart families share: ticks spaced closely enough that a short
+ * axis, such as a lower pane, gets a tight range and not one padded out to a coarse tick.
+ * @internal
+ */
+export const VALUE_AXIS_DEFAULTS = {tickPixelInterval: 40};
 
 /**
  * Tooltip format of each series, by id: its own, else its axis', else 'number'.

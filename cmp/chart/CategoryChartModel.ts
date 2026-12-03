@@ -291,7 +291,7 @@ export class CategoryChartModel extends HoistModel {
         this.addReaction(
             {
                 track: () => this.structureKey,
-                run: () => this.chartModel.setHighchartsConfig(this.buildOptions()),
+                run: () => this.rebuildChart(),
                 equals: 'structural',
                 fireImmediately: true
             },
@@ -559,8 +559,14 @@ export class CategoryChartModel extends HoistModel {
         };
     }
 
-    private buildOptions(): PlainObject {
-        return buildCategoryOptions(this.buildInput());
+    /**
+     * Give the chart new options, and series with the user's current state, so a rebuilt chart
+     * draws that state on its first paint.
+     */
+    private rebuildChart() {
+        const input = this.buildInput();
+        this.chartModel.setHighchartsConfig(buildCategoryOptions(input));
+        this.chartModel.setSeries(buildCategorySeries(input));
     }
 
     @action

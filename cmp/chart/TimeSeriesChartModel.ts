@@ -344,7 +344,7 @@ export class TimeSeriesChartModel extends HoistModel {
         this.addReaction(
             {
                 track: () => this.structureKey,
-                run: () => this.chartModel.setHighchartsConfig(this.buildOptions()),
+                run: () => this.rebuildChart(),
                 equals: 'structural',
                 fireImmediately: true
             },
@@ -650,6 +650,7 @@ export class TimeSeriesChartModel extends HoistModel {
             series: this.resolvedSeries,
             points: data.points,
             extent: data.extent,
+            range: isNil(this.range) ? null : this.visibleRange,
             intraday: data.intraday,
             rebase: this.rebase,
             showNavigator: this.showNavigator,
@@ -660,8 +661,14 @@ export class TimeSeriesChartModel extends HoistModel {
         };
     }
 
-    private buildOptions(): PlainObject {
-        return buildTimeSeriesOptions(this.buildInput());
+    /**
+     * Give the chart new options, and series with the user's current state, so a rebuilt chart
+     * draws that state on its first paint.
+     */
+    private rebuildChart() {
+        const input = this.buildInput();
+        this.chartModel.setHighchartsConfig(buildTimeSeriesOptions(input));
+        this.chartModel.setSeries(buildTimeSeriesSeries(input));
     }
 
     @action
@@ -821,6 +828,7 @@ export class TimeSeriesChartModel extends HoistModel {
 
         const axis = chart.xAxis?.[0];
         if (!axis) return false;
+        if (force) adoptBuiltRange(axis);
         const target = resolveTimeSeriesRange(this.range, this.data.extent),
             {min, max, dataMin, dataMax} = axis.getExtremes(),
             wantMin = target?.min ?? dataMin,
@@ -834,6 +842,21 @@ export class TimeSeriesChartModel extends HoistModel {
 //------------------
 // Implementation
 //------------------
+/**
+ * A new chart draws the range from its time axis' `min` and `max` options. Hold that window as the
+ * axis' extremes instead, and clear the options, so a reset zoom or a range of all data falls
+ * back to the data and not to the window the chart was built with.
+ */
+function adoptBuiltRange(axis: any) {
+    const {options, userOptions} = axis;
+    if (options?.min == null && options?.max == null) return;
+    const {min, max} = axis.getExtremes();
+    [options, userOptions].forEach(it => {
+        if (it) it.min = it.max = null;
+    });
+    axis.setExtremes(min, max, false, false, {trigger: MODEL_TRIGGER});
+}
+
 /** A range preset button, as drawn by {@link TimeSeriesChart}. @internal */
 export interface RangePresetButton {
     label: string;

@@ -399,6 +399,34 @@ describe('TimeSeriesChartModel', () => {
             expect(model.range).toBe('ytd');
         });
 
+        it('builds the chart at its range and current state, then holds the range itself', async () => {
+            const model = create({range: 'ytd', rebase: 'percent'}),
+                ytdMin = new Date(2026, 0, 1).getTime(),
+                ytdMax = new Date(2026, 0, 2).getTime();
+            model.store.loadData([{date: '2025-01-01', fund: 1}, ...ROWS]);
+            model.hideSeries('fund');
+            model.updateSpec({title: 'Rebuilt'});
+
+            const {chartModel} = model;
+            expect(chartModel.highchartsConfig.xAxis[0]).toMatchObject({min: ytdMin, max: ytdMax});
+            expect(chartModel.series.find(it => it.id === 'fund')).toMatchObject({
+                visible: false,
+                compare: 'percent'
+            });
+
+            const chart = fakeChart(['fund']),
+                axis = chart.xAxis[0];
+            axis.options = {min: ytdMin, max: ytdMax};
+            axis.getExtremes = () => ({min: ytdMin, max: ytdMax, dataMin: 0, dataMax: ytdMax});
+            runInAction(() => (chartModel.highchart = chart));
+            await wait(0);
+
+            expect(axis.options).toEqual({min: null, max: null});
+            expect(axis.setExtremes).toHaveBeenCalledWith(ytdMin, ytdMax, false, false, {
+                trigger: 'xhChartModel'
+            });
+        });
+
         it('lists range presets as buttons, selecting the one that matches the range', () => {
             const model = create({rangePresets: ['mtd', 'ytd', 'all'], range: 'ytd'}),
                 selected = () =>
