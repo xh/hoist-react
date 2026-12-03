@@ -406,6 +406,7 @@ function resolved(
         spec: fullSpec,
         ...layout,
         color: 'var(--xh-chart-color-1)',
+        linkedTo: null,
         hidden: false,
         ...over
     };

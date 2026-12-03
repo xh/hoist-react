@@ -50,6 +50,11 @@ export function buildChartLegend(
     };
 }
 
+/** Count of the series that show in the legend: those that follow no other series. @internal */
+export function legendItemCount(series: {linkedTo?: string}[]): number {
+    return series.filter(it => !it.linkedTo).length;
+}
+
 /**
  * Highcharts plot lines for the value lines on one axis. A line with no `axis` goes on the
  * first axis.

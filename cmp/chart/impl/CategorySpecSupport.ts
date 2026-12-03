@@ -20,6 +20,7 @@ export const CATEGORY_SERIES_SPEC_KEYS = [
     'dashStyle',
     'format',
     'hidden',
+    'linkedTo',
     'sumField',
     'intermediateSumField',
     'highchartsConfig'

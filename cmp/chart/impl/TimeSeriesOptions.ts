@@ -18,7 +18,13 @@ import type {
 } from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
 import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
 import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
-import {buildChartLegend, buildValueLines, seriesFormats, tooltipRow} from './ChartOptionsSupport';
+import {
+    buildChartLegend,
+    buildValueLines,
+    legendItemCount,
+    seriesFormats,
+    tooltipRow
+} from './ChartOptionsSupport';
 import {
     escapeChartText,
     mergeHighchartsConfig,
@@ -172,6 +178,7 @@ export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[
                 data,
                 ...rebaseSeriesOptions(s, rebase, rebaseFrom, data)
             };
+        if (s.linkedTo) ret.showInLegend = false;
         if (spec.type === 'step') ret.step = 'left';
         if (spec.type === 'area' || spec.type === 'areaspline') ret.fillOpacity = 0.2;
         if (!isNil(spec.lineWidth)) ret.lineWidth = spec.lineWidth;
@@ -201,7 +208,11 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
         },
         title: {text: escapeChartText(spec.title)},
         subtitle: {text: escapeChartText(spec.subtitle)},
-        legend: buildChartLegend(spec.legend, series.length > 1, handlers.onLegendItemClick),
+        legend: buildChartLegend(
+            spec.legend,
+            legendItemCount(series) > 1,
+            handlers.onLegendItemClick
+        ),
         tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
         // One-item array, so an app's `highchartsConfig.xAxis` array merges by index.
         xAxis: [

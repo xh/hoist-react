@@ -308,6 +308,36 @@ export class SpecProblems {
         if (!isString(id) || !ids.has(id)) this.add(path, `unknown ${kind} '${id}'`);
     }
 
+    /**
+     * Check the `linkedTo` of each series in a list: it must name another series that is not
+     * itself linked, and that splits by the same field or not at all.
+     */
+    checkLinkedSeries(list: unknown, path: string) {
+        if (!isArray(list)) return;
+        const byId = new Map<string, PlainObject>();
+        list.forEach(it => {
+            if (isPlainObject(it) && isString(it.id)) byId.set(it.id, it);
+        });
+        list.forEach((it, idx) => {
+            const linkedTo = isPlainObject(it) ? it.linkedTo : null;
+            if (isNil(linkedTo)) return;
+            const itPath = `${path}[${idx}].linkedTo`,
+                target = isString(linkedTo) ? byId.get(linkedTo) : null;
+            if (!target) {
+                this.add(itPath, `unknown series '${linkedTo}'`);
+            } else if (target === it) {
+                this.add(itPath, 'must name another series');
+            } else if (!isNil(target.linkedTo)) {
+                this.add(itPath, `series '${linkedTo}' is itself linked`);
+            } else if (!isNil(target.splitBy) && target.splitBy !== it.splitBy) {
+                this.add(
+                    itPath,
+                    `series '${linkedTo}' splits by '${target.splitBy}' - split this series by it too`
+                );
+            }
+        });
+    }
+
     checkLegend(legend: unknown, path: string) {
         if (isNil(legend)) return;
         if (!this.checkObject(legend, LEGEND_KEYS, path)) return;

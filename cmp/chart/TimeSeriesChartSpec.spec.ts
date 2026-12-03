@@ -153,6 +153,23 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
+    it('reports a linkedTo that names no series it can follow', () => {
+        const series = [
+            {id: 'px', field: 'nav', splitBy: 'symbol'},
+            {id: 'vol', field: 'nav', splitBy: 'symbol', linkedTo: 'px'},
+            {id: 'a', field: 'nav', linkedTo: 'px'},
+            {id: 'b', field: 'nav', linkedTo: 'vol'},
+            {id: 'c', field: 'nav', linkedTo: 'c'},
+            {id: 'd', field: 'nav', linkedTo: 'nope'}
+        ];
+        expect(validateTimeSeriesChartSpec({timeField: 'date', series}, {fields})).toEqual([
+            "series[2].linkedTo: series 'px' splits by 'symbol' - split this series by it too",
+            "series[3].linkedTo: series 'vol' is itself linked",
+            'series[4].linkedTo: must name another series',
+            "series[5].linkedTo: unknown series 'nope'"
+        ]);
+    });
+
     it('requires timeField and series', () => {
         expect(validateTimeSeriesChartSpec({} as any)).toEqual([
             'timeField: is required',

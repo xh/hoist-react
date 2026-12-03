@@ -174,6 +174,12 @@ export interface TimeSeriesSpec {
     format?: ChartFormatLike;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
+    /**
+     * Id of another series to follow: this series shows and hides with it, and has no legend
+     * item. When both split by the same field, each split value follows its own, so a symbol's
+     * volume bars follow its price line.
+     */
+    linkedTo?: string;
     /** Highcharts series options, deep-merged last. */
     highchartsConfig?: PlainObject;
 }
@@ -220,7 +226,9 @@ export interface ResolvedTimeSeries {
     axis: string;
     /** CSS color. */
     color: string;
-    /** True if hidden, by the user's state or else by the spec. */
+    /** Id of the series this one follows, by its spec's `linkedTo`, or null. */
+    linkedTo: string;
+    /** True if hidden, by the user's state or else by the spec - or as the series it follows. */
     hidden: boolean;
 }
 
@@ -272,6 +280,7 @@ const TIME_SERIES_SPEC_KEYS = [
     'excludeFromRebase',
     'format',
     'hidden',
+    'linkedTo',
     'highchartsConfig'
 ] as const satisfies readonly (keyof TimeSeriesSpec)[];
 
@@ -343,6 +352,7 @@ export function validateTimeSeriesChartSpec(
             p.add(`${path}.highchartsConfig`, 'must be an object');
         }
     });
+    p.checkLinkedSeries(s.series, 'series');
 
     // Rebase and range
     p.checkEnum(s.rebase, ['percent', 'index100'], 'rebase');

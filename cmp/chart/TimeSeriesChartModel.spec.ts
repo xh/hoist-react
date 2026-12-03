@@ -45,6 +45,33 @@ describe('TimeSeriesChartModel', () => {
     });
 
     describe('series', () => {
+        it('shows and hides a linked series with the series it follows, split value by value', () => {
+            const model = create({
+                    series: [
+                        {id: 'px', field: 'nav', splitBy: 'symbol'},
+                        {id: 'vol', field: 'nav', splitBy: 'symbol', linkedTo: 'px'}
+                    ]
+                }),
+                warn = vi.spyOn(model, 'logWarn'),
+                hidden = () =>
+                    Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.hidden]));
+            model.store.loadData(ROWS);
+
+            model.hideSeries('px|SPX');
+            model.hideSeries('vol|NDX');
+
+            expect(hidden()).toEqual({
+                'px|SPX': true,
+                'px|NDX': false,
+                'vol|SPX': true,
+                'vol|NDX': false
+            });
+            expect(model.resolvedSeries.find(it => it.id === 'vol|SPX').linkedTo).toBe('px|SPX');
+            expect(warn).toHaveBeenCalledTimes(1);
+            const legendFlags = model.chartModel.series.map(it => it.showInLegend);
+            expect(legendFlags).toEqual([undefined, undefined, false, false]);
+        });
+
         it('generates one series per split value, with <id>|<value> ids', () => {
             const model = create();
             model.store.loadData(ROWS);

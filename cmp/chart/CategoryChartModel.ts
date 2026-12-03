@@ -39,7 +39,9 @@ import {
     clearSeriesState,
     colorSlotKey,
     hasFieldValue,
+    isSeriesHidden,
     isValidSeriesState,
+    linkTargetId,
     pruneSeriesState,
     seriesIdsToClear,
     type SplitSeries,
@@ -224,7 +226,8 @@ export class CategoryChartModel extends HoistModel {
                     hasColor ? seriesSpec.color : null,
                     slots.get(slotKeys[idx])
                 ),
-                hidden: stateById[s.id]?.hidden ?? !!seriesSpec.hidden
+                linkedTo: linkTargetId(s, seriesSpec, templatesById),
+                hidden: isSeriesHidden(s, seriesSpec, templatesById, stateById)
             };
         });
     }
@@ -583,6 +586,12 @@ export class CategoryChartModel extends HoistModel {
         // A split id names a series that may not be in the data yet - its state is kept.
         if (!template || !template.splitBy !== (id === templateId)) {
             this.logWarn(`Unknown series '${id}'`);
+            return;
+        }
+        if (template.linkedTo) {
+            this.logWarn(
+                `Series '${id}' follows '${template.linkedTo}' - show or hide that series`
+            );
             return;
         }
         this.seriesState = this.prune(

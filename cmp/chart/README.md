@@ -210,6 +210,7 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `excludeFromRebase` | True to keep raw values while the chart rebases. |
 | `format` | Tooltip format. Default the format of the series' axis. |
 | `hidden` | True to hide the series until a user shows it. |
+| `linkedTo` | Id of another series to follow. See [Linked series](#linked-series). |
 | `highchartsConfig` | Highcharts series options, deep-merged last. |
 
 A series reads only the rows with a number in its `field`, so one store can hold rows of
@@ -229,6 +230,23 @@ Each split series gets the id `<seriesId>|<value>`. Apps persist these ids and g
 - Any other value is `String(value)`, so `1.5` and `true` give `1.5` and `true`.
 
 The value, written this way, is also the series' name.
+
+### Linked series
+
+`linkedTo` names another series that this one follows. A linked series shows and hides with its
+target, and has no legend item of its own. When both series split by the same field, each split
+value follows its own, so a symbol's volume bars hide with its price line:
+
+```typescript
+series: [
+    {id: 'price', field: 'close', splitBy: 'symbol'},
+    {id: 'volume', field: 'volume', splitBy: 'symbol', type: 'column', linkedTo: 'price'}
+]
+```
+
+A target must not be linked itself, and it must split by the same field as the linked series, or
+not split at all. `showSeries()` and `hideSeries()` act on the target. Validation reports a bad
+link, and the series then draws on its own.
 
 ### Panes and axes
 
@@ -483,8 +501,8 @@ typed as `CategoryChartSpec` and listed in `CATEGORY_CHART_SPEC_KEYS`:
 | `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
 
 A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
-`colorBy`, `dashStyle`, `format`, `hidden` and `highchartsConfig`, as a time series spec does. A
-waterfall series also takes `sumField` and `intermediateSumField`.
+`colorBy`, `dashStyle`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as a time series
+spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
 
 ### Categories and rows
 

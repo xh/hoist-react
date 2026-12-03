@@ -445,6 +445,7 @@ function resolved(
         pane: 'main',
         axis: spec.axis ?? 'main',
         color: 'var(--xh-chart-color-1)',
+        linkedTo: null,
         hidden: false,
         ...over
     };

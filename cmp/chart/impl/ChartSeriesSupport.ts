@@ -33,6 +33,7 @@ export interface SeriesTemplateLike {
     splitLimit?: number;
     hidden?: boolean;
     color?: ChartColor;
+    linkedTo?: string;
 }
 
 /** A record as read by the chart models: an id and its data. @internal */
@@ -206,6 +207,43 @@ function needsSlot(color: ChartColor): boolean {
 //------------------------
 // Series state
 //------------------------
+/**
+ * Id of the series that a series follows, by its template's `linkedTo`: the target's series for
+ * the same split value when both split by one field, else the target itself. Null if the
+ * template sets no `linkedTo`, or names a target it cannot follow - validation reports it.
+ * @internal
+ */
+export function linkTargetId(
+    series: {id: string; splitValue?: unknown},
+    template: SeriesTemplateLike,
+    templatesById: Record<string, SeriesTemplateLike>
+): string {
+    const target = template.linkedTo ? templatesById[template.linkedTo] : null;
+    if (!target || target === template || target.linkedTo) return null;
+    if (!target.splitBy) return target.id;
+    return template.splitBy === target.splitBy && series.id !== template.id
+        ? splitSeriesId(target.id, series.splitValue)
+        : null;
+}
+
+/**
+ * True if a series is hidden: by the user's state, else by its spec. A linked series takes the
+ * hidden state of the series it follows. See {@link linkTargetId}.
+ * @internal
+ */
+export function isSeriesHidden(
+    series: {id: string; splitValue?: unknown},
+    template: SeriesTemplateLike,
+    templatesById: Record<string, SeriesTemplateLike>,
+    stateById: Record<string, ChartSeriesState>
+): boolean {
+    const targetId = linkTargetId(series, template, templatesById),
+        target = targetId ? templatesById[templateIdOf(targetId)] : null;
+    return target
+        ? (stateById[targetId]?.hidden ?? !!target.hidden)
+        : (stateById[series.id]?.hidden ?? !!template.hidden);
+}
+
 /**
  * True if a value is a valid `seriesState`: a list of `{id, hidden}` entries. Chart model setters
  * log and ignore any other value, as persisted state may be stale or hand-edited.

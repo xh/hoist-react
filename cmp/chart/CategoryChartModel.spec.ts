@@ -170,6 +170,22 @@ describe('CategoryChartModel', () => {
             expect(colors['pnl|Beta']).not.toBe(colors['pnl|Alpha']);
         });
 
+        it('shows and hides a linked series with the series it follows', () => {
+            const model = create({
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund'},
+                    {id: 'ret', field: 'ret', type: 'line', splitBy: 'fund', linkedTo: 'pnl'},
+                    {id: 'avg', field: 'ret', type: 'line', linkedTo: 'ret'}
+                ]
+            });
+            model.store.loadData(ROWS);
+            model.hideSeries('pnl|Beta');
+            const hidden = Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.hidden]));
+            expect(hidden).toMatchObject({'ret|Beta': true, 'ret|Alpha': false});
+            // A link to a series that is itself linked is ignored, and validation reports it.
+            expect(model.resolvedSeries.find(it => it.id === 'avg').linkedTo).toBeNull();
+        });
+
         it('applies seriesDefaults under each series spec', () => {
             const model = create({seriesDefaults: {colorBy: 'sign'}});
             expect(model.resolvedSeries[0].spec).toMatchObject({colorBy: 'sign'});

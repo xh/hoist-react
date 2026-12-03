@@ -19,7 +19,13 @@ import {
 import type {ChartTooltipSpec, ValueAxisSpec} from '@xh/hoist/cmp/chart/Types';
 import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
 import {resolveChartFormat} from './ChartFormats';
-import {buildChartLegend, buildValueLines, seriesFormats, tooltipRow} from './ChartOptionsSupport';
+import {
+    buildChartLegend,
+    buildValueLines,
+    legendItemCount,
+    seriesFormats,
+    tooltipRow
+} from './ChartOptionsSupport';
 import {
     escapeChartText,
     mergeHighchartsConfig,
@@ -121,6 +127,7 @@ export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
         if (type === 'pie') {
             ret.colorByPoint = true;
         } else {
+            if (s.linkedTo) ret.showInLegend = false;
             ret.yAxis = s.axis;
             ret.color = s.color;
             if (s.stacked) ret.stacking = spec.stacking;
@@ -148,7 +155,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
         // A pie's legend lists its points, which Highcharts shows and hides itself.
         legend: buildChartLegend(
             spec.legend,
-            !isPie && series.length > 1,
+            !isPie && legendItemCount(series) > 1,
             isPie ? null : handlers.onLegendItemClick
         ),
         tooltip: buildTooltip(spec, series, axes, categories),

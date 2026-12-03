@@ -122,6 +122,12 @@ export interface CategorySeriesSpec {
     format?: ChartFormatLike;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
+    /**
+     * Id of another series to follow: this series shows and hides with it, and has no legend
+     * item. When both split by the same field, each split value follows its own, so a fund's
+     * return line follows its P&L columns.
+     */
+    linkedTo?: string;
 
     /**
      * Waterfall only. A boolean field that marks a row as a total: the sum of every value before
@@ -160,7 +166,9 @@ export interface ResolvedCategorySeries {
     axis: string;
     /** CSS color. */
     color: string;
-    /** True if hidden, by the user's state or else by the spec. */
+    /** Id of the series this one follows, by its spec's `linkedTo`, or null. */
+    linkedTo: string;
+    /** True if hidden, by the user's state or else by the spec - or as the series it follows. */
     hidden: boolean;
 }
 
@@ -258,6 +266,7 @@ export function validateCategoryChartSpec(
             if (!isNil(series.splitBy)) p.add(`${path}.splitBy`, 'not supported in a pie chart');
         }
     });
+    p.checkLinkedSeries(s.series, 'series');
 
     p.checkEnum(s.stacking, ['normal', 'percent'], 'stacking');
     p.checkList(s.valueLines, 'valueLines', (line, path) =>
