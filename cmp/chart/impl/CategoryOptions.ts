@@ -109,6 +109,14 @@ export function categoryLabel(value: any): string {
 }
 
 /**
+ * Categories as drawn on the axis: labels, escaped for Highcharts.
+ * @internal
+ */
+export function categoryAxisLabels(categories: any[]): string[] {
+    return categories.map(it => escapeChartText(categoryLabel(it)));
+}
+
+/**
  * Highcharts series options for the resolved series, in draw order.
  * @internal
  */
@@ -161,7 +169,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
             !isPie && legendItemCount(series) > 1,
             isPie ? null : handlers.onLegendItemClick
         ),
-        tooltip: buildTooltip(spec, series, axes, categories),
+        tooltip: buildTooltip(spec, series, axes),
         plotOptions: {
             series: {
                 ...(handlers.onPointClick
@@ -185,7 +193,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
         // An array, so an app's `highchartsConfig.xAxis` array merges by index.
         ret.xAxis = [
             {
-                categories: categories.map(it => escapeChartText(categoryLabel(it))),
+                categories: categoryAxisLabels(categories),
                 title: {text: escapeChartText(spec.categoryTitle ?? defaultCategoryTitle)}
             }
         ];
@@ -205,11 +213,15 @@ function buildData(s: ResolvedCategorySeries, points: CategoryPoint[]): any[] {
         return points.map(p => ({name: escapeChartText(categoryLabel(p.category)), y: p.value}));
     }
     if (s.type === 'waterfall') {
+        // Each point sets both sum flags, and its color in a sign-colored waterfall. A load that
+        // moves a sum row updates the live chart in place, and Highcharts merges new point
+        // options into the old ones at each index.
         const sumColor = s.spec.colorBy === 'sign' ? resolveChartColor('neutral') : null;
         return points.map(p => {
-            if (!p.sum) return p.value;
-            const ret: PlainObject = p.sum === 'total' ? {isSum: true} : {isIntermediateSum: true};
-            if (sumColor) ret.color = sumColor;
+            const ret: PlainObject = p.sum
+                ? {isSum: p.sum === 'total', isIntermediateSum: p.sum === 'intermediate'}
+                : {y: p.value, isSum: false, isIntermediateSum: false};
+            if (sumColor) ret.color = p.sum ? sumColor : null;
             return ret;
         });
     }
@@ -233,8 +245,7 @@ function applySignColors(ret: PlainObject, spec: CategorySeriesSpec, type: strin
 function buildTooltip(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[],
-    categories: any[]
+    axes: ValueAxisSpec[]
 ): PlainObject {
     const tooltip: ChartTooltipSpec = spec.tooltip,
         isPie = spec.type === 'pie',
@@ -248,9 +259,11 @@ function buildTooltip(
         formatter() {
             const points: any[] = this.points ?? [this],
                 first = points[0],
+                // The axis holds the current categories, escaped. The model updates them in
+                // place as data loads, so read them from the point, not from the build input.
                 header = isPie
                     ? (first.point?.name ?? first.name)
-                    : escapeChartText(categoryLabel(categories[first.x] ?? first.key)),
+                    : (first.point?.category ?? first.category),
                 rows = points.map(p => {
                     const {series: s} = p,
                         id = s.options.id,

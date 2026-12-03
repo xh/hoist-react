@@ -23,6 +23,7 @@ import {ChartModel} from './ChartModel';
 import {
     buildCategoryOptions,
     buildCategorySeries,
+    categoryAxisLabels,
     type CategoryBuildInput,
     type CategoryChartHandlers,
     categoryLabel,
@@ -308,7 +309,15 @@ export class CategoryChartModel extends HoistModel {
                 track: () => [this.seriesKey, this.data],
                 run: () => {
                     if (this.waterfallUnavailable) return;
-                    this.chartModel.setSeries(buildCategorySeries(this.buildInput()));
+                    const series = buildCategorySeries(this.buildInput()),
+                        chart = this.highchart;
+                    // Prepare the live chart for the new data, which it applies in place, in
+                    // one redraw.
+                    if (chart && !chart.destroyed) {
+                        this.syncCategories(chart);
+                        this.syncPieSlices(chart, series);
+                    }
+                    this.chartModel.setSeries(series);
                 },
                 equals: (a, b) => a[1] === b[1] && isEqual(a[0], b[0]),
                 fireImmediately: true
@@ -576,13 +585,14 @@ export class CategoryChartModel extends HoistModel {
         return {series, categories, points};
     }
 
-    /** What the chart's options depend on. Compared structurally. */
+    /**
+     * What the chart's options depend on, apart from data. Compared structurally. Categories are
+     * data: a load that re-sorts, adds or removes them updates the live chart in place.
+     */
     private get structureKey() {
-        const {data} = this;
         return {
             spec: this.getSpec(),
             series: this.seriesKey,
-            categories: data.categories.map(categoryLabel),
             categoryTitle: this.defaultCategoryTitle
         };
     }
@@ -709,7 +719,7 @@ export class CategoryChartModel extends HoistModel {
         const chart = this.highchart;
         if (!chart || chart.destroyed) return;
 
-        let redraw = false;
+        let redraw = this.syncCategories(chart);
         this.resolvedSeries.forEach(rs => {
             const s = chart.series?.find(it => it.options?.id === rs.id);
             if (s && s.visible === rs.hidden) {
@@ -718,6 +728,37 @@ export class CategoryChartModel extends HoistModel {
             }
         });
         if (redraw) chart.redraw();
+    }
+
+    /**
+     * Set the categories of the live chart to those of the data, without a redraw. A chart built
+     * from the options of an earlier build, such as on a theme switch, holds that build's
+     * categories. True if they changed.
+     */
+    private syncCategories(chart: any): boolean {
+        const axis = this.type === 'pie' ? null : chart.xAxis?.[0];
+        if (!axis) return false;
+        const categories = categoryAxisLabels(this.data.categories);
+        if (isEqual(axis.categories ?? [], categories)) return false;
+        axis.setCategories(categories, false);
+        return true;
+    }
+
+    /**
+     * Keep hidden pie slices hidden by name. New data of the same length updates the live
+     * slices one by one, by index, and each slice keeps its visibility, so a re-sort would
+     * otherwise hide another slice.
+     */
+    private syncPieSlices(chart: any, series: PlainObject[]) {
+        const points: any[] = this.type === 'pie' ? chart.series?.[0]?.points : null,
+            data: PlainObject[] = series[0]?.data;
+        if (!points || points.length !== data?.length) return;
+        const hidden = new Set(points.filter(it => !it.visible).map(it => it.name));
+        if (!hidden.size) return;
+        points.forEach((pt, idx) => {
+            const visible = !hidden.has(data[idx].name);
+            if (pt.visible !== visible) pt.setVisible(visible, false);
+        });
     }
 }
 

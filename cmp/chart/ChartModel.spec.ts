@@ -180,12 +180,18 @@ function csvChart(chartModel: ChartModel) {
             return () => listeners.splice(listeners.indexOf(fn), 1);
         }
     });
+    // The live axis holds the categories, which the model sets as data loads.
+    const axis = {
+        categories: [],
+        setCategories(categories: string[]) {
+            this.categories = categories;
+        }
+    };
     const getCSV = vi.fn(() => {
         const {highchartsConfig: opts, series} = chartModel,
-            xAxis = opts.xAxis[0],
             dataRows = [
-                [xAxis.title.text, ...series.map(s => s.name)],
-                ...xAxis.categories.map((c, idx) => [c, ...series.map(s => s.data[idx])])
+                [opts.xAxis[0].title.text, ...series.map(s => s.name)],
+                ...axis.categories.map((c, idx) => [c, ...series.map(s => s.data[idx])])
             ];
         listeners.forEach(fn => fn({dataRows}));
         return dataRows
@@ -194,6 +200,7 @@ function csvChart(chartModel: ChartModel) {
     });
     return {
         ...fakeChart(),
+        xAxis: [axis],
         getCSV,
         getFilename: () => chartModel.highchartsConfig.exporting.filename
     };

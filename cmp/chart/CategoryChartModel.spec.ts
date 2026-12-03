@@ -10,7 +10,7 @@ import {
     type CategoryChartPersistOptions,
     validateCategoryChartSpec
 } from '@xh/hoist/cmp/chart';
-import {XH} from '@xh/hoist/core';
+import {type PlainObject, XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
 import {installHighcharts} from '@xh/hoist/kit/highcharts';
@@ -81,14 +81,16 @@ describe('CategoryChartModel', () => {
         });
 
         it('skips rows with no category: null, undefined or blank', () => {
-            const model = create({series: [{id: 'pnl', field: 'pnl'}]});
+            const model = create({series: [{id: 'pnl', field: 'pnl'}]}),
+                chart = fakeChart(['pnl'], []);
+            runInAction(() => (model.chartModel.highchart = chart));
             model.store.loadData([
                 {sector: null, pnl: 1},
                 {sector: '', pnl: 3},
                 {pnl: 4},
                 {sector: 'Tech', pnl: 2}
             ]);
-            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual(['Tech']);
+            expect(chart.xAxis[0].categories).toEqual(['Tech']);
             expect(model.chartModel.series[0].data).toEqual([2]);
         });
 
@@ -128,7 +130,7 @@ describe('CategoryChartModel', () => {
                 {sector: 'Total', pnl: null, isTotal: true}
             ]);
             expect(model.hasWaterfall).toBe(true);
-            expect(model.chartModel.series[0].data).toEqual([10, -4, {isSum: true}]);
+            expect(model.chartModel.series[0].data).toEqual([step(10), step(-4), TOTAL]);
         });
 
         it('applies a sum row with no split value to every series of a split waterfall', () => {
@@ -143,8 +145,8 @@ describe('CategoryChartModel', () => {
                 {sector: 'Total', isTotal: true}
             ]);
             expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
-                ['pnl|Alpha', [10, -4, {isSum: true}]],
-                ['pnl|Beta', [7, null, {isSum: true}]]
+                ['pnl|Alpha', [step(10), step(-4), TOTAL]],
+                ['pnl|Beta', [step(7), step(null), TOTAL]]
             ]);
         });
 
@@ -162,8 +164,8 @@ describe('CategoryChartModel', () => {
             ]);
             // Beta's own row for 'Total' wins over the shared sum row.
             expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
-                ['pnl|Alpha', [10, {isSum: true}]],
-                ['pnl|Beta', [7, 1]]
+                ['pnl|Alpha', [step(10), TOTAL]],
+                ['pnl|Beta', [step(7), step(1)]]
             ]);
         });
 
@@ -473,6 +475,90 @@ describe('CategoryChartModel', () => {
             expect(chartModel.series[0].stacking).toBe('percent');
         });
 
+        it('applies a load that re-sorts, adds or removes categories in place', () => {
+            const model = create({series: [{id: 'ret', field: 'ret'}]}),
+                chart = fakeChart(['ret'], ['Tech', 'Energy', 'Health']),
+                {chartModel} = model,
+                [axis] = chart.xAxis,
+                load = (rows: PlainObject[]) => {
+                    model.store.loadData(rows);
+                    return [axis.categories, chartModel.series[0].data];
+                };
+            model.store.loadData(ROWS);
+            runInAction(() => (chartModel.highchart = chart));
+            const config = chartModel.highchartsConfig;
+
+            expect(load([...ROWS].reverse())).toEqual([
+                ['Health', 'Energy', 'Tech'],
+                [0.05, 0.02, 0.1]
+            ]);
+            expect(load([...ROWS, {sector: 'R&D', ret: 0.3}])).toEqual([
+                ['Tech', 'Energy', 'Health', 'R&amp;D'],
+                [0.1, 0.02, 0.05, 0.3]
+            ]);
+            expect(load(ROWS.filter(it => it.sector !== 'Energy'))).toEqual([
+                ['Tech', 'Health'],
+                [0.1, 0.05]
+            ]);
+            expect(load([])).toEqual([[], []]);
+            expect(load([{sector: 'Other', ret: 1}])).toEqual([['Other'], [1]]);
+
+            expect(chartModel.highchartsConfig).toBe(config);
+            expect(chart.redraw).not.toHaveBeenCalled();
+        });
+
+        it('builds new options when a load changes the split series', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const config = model.chartModel.highchartsConfig;
+
+            model.store.loadData([...ROWS].sort((a, b) => a.sector.localeCompare(b.sector)));
+            expect(model.chartModel.highchartsConfig).toBe(config);
+
+            model.store.loadData(ROWS.filter(it => it.fund !== 'Beta'));
+            expect(model.chartModel.highchartsConfig).not.toBe(config);
+        });
+
+        // Options keep the categories of their build, while loads change them in place.
+        it('applies the current categories to a new chart in the task that builds it', () => {
+            const model = create({series: [{id: 'ret', field: 'ret'}]});
+            model.store.loadData(ROWS);
+            model.store.loadData([...ROWS].reverse());
+            const chart = fakeChart(['ret'], ['Tech', 'Energy', 'Health']);
+
+            runInAction(() => (model.chartModel.highchart = chart));
+
+            expect(chart.xAxis[0].setCategories).toHaveBeenCalledWith(
+                ['Health', 'Energy', 'Tech'],
+                false
+            );
+            expect(chart.redraw).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps a hidden pie slice hidden by name when a load re-sorts the slices', () => {
+            const model = create({type: 'pie', series: [{id: 'ret', field: 'ret'}]}),
+                slice = (name: string, visible: boolean) => ({
+                    name,
+                    visible,
+                    setVisible: vi.fn(function (visible) {
+                        this.visible = visible;
+                    })
+                }),
+                chart = fakeChart(['ret']);
+            model.store.loadData(ROWS);
+            chart.series[0].points = [
+                slice('Tech', true),
+                slice('Energy', false),
+                slice('Health', true)
+            ];
+            runInAction(() => (model.chartModel.highchart = chart));
+
+            // New data updates the slices by index, after this, so Energy moves to the first.
+            model.store.loadData([ROWS[2], ROWS[0], ROWS[3]]);
+            expect(chart.series[0].points.map(it => it.visible)).toEqual([false, true, true]);
+            expect(chart.series[0].points[0].setVisible).toHaveBeenCalledWith(false, false);
+        });
+
         it('writes legend clicks to series state', () => {
             const model = create();
             model.store.loadData(ROWS);
@@ -628,10 +714,27 @@ function create(config: Partial<CategoryChartConfig> = {}): CategoryChartModel {
     return model;
 }
 
+// Waterfall points, as the model sends them.
+const TOTAL = {isSum: true, isIntermediateSum: false};
+
+function step(y: number) {
+    return {y, isSum: false, isIntermediateSum: false};
+}
+
 // A stand-in for a Highcharts chart, recording the in-place calls the model makes.
-function fakeChart(seriesIds: string[]): any {
+function fakeChart(seriesIds: string[], categories: string[] = null): any {
     return {
         options: {},
+        xAxis: categories
+            ? [
+                  {
+                      categories,
+                      setCategories: vi.fn(function (categories) {
+                          this.categories = categories;
+                      })
+                  }
+              ]
+            : [],
         series: seriesIds.map(id => ({
             visible: true,
             options: {id},

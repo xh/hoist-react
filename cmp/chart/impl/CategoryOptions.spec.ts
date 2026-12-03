@@ -237,7 +237,15 @@ describe('CategoryOptions', () => {
                     }
                 })
             );
-            expect(s.data).toEqual([100, 50, {isIntermediateSum: true}, -30, {isSum: true}]);
+            // Each point sets both flags, since an in-place update merges point options by index.
+            const step = (y: number) => ({y, isSum: false, isIntermediateSum: false});
+            expect(s.data).toEqual([
+                step(100),
+                step(50),
+                {isSum: false, isIntermediateSum: true},
+                step(-30),
+                {isSum: true, isIntermediateSum: false}
+            ]);
         });
 
         it('colors rises, falls and sums by sign', () => {
@@ -251,7 +259,10 @@ describe('CategoryOptions', () => {
             expect(s).toMatchObject({
                 upColor: 'var(--xh-pos-val-color)',
                 color: 'var(--xh-neg-val-color)',
-                data: [50, {isSum: true, color: 'var(--xh-gray)'}]
+                data: [
+                    {y: 50, isSum: false, isIntermediateSum: false, color: null},
+                    {isSum: true, isIntermediateSum: false, color: 'var(--xh-gray)'}
+                ]
             });
             expect(s).not.toHaveProperty('negativeColor');
         });
@@ -286,7 +297,7 @@ describe('CategoryOptions', () => {
                     categories: ['Tech', '<Energy>']
                 }),
                 html = tooltip(opts, [point('a', 12, 1), point('b', 1500, 1)]);
-            expect(html).toContain('&lt;Energy&gt;');
+            expect(html).toContain('<span>&lt;Energy&gt;</span>');
             expect(html).toContain('A: <b>12 bps</b>');
             expect(html).toContain('B: <b>1.5k</b>');
         });
@@ -455,10 +466,13 @@ function axisLabel(axis: any, value: number) {
     return axis.labels.formatter.call({value});
 }
 
+// A point as Highcharts passes it to the tooltip, with its category label from the axis.
 function point(seriesId: string, y: number, x: number): any {
+    const categories = ['Tech', '&lt;Energy&gt;'];
     return {
         x,
         y,
+        category: categories[x] ?? x,
         color: 'blue',
         series: {name: seriesId.toUpperCase(), options: {id: seriesId}}
     };

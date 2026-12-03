@@ -546,6 +546,9 @@ time series spec does. A waterfall series also takes `sumField` and `intermediat
 Categories show in store order, by first appearance. Sort the store, or filter it, to set the
 order and the top N. The model skips rows with no category: null, undefined or `''`.
 
+A store load updates the live chart in place, without a rebuild, even when it re-sorts, adds or
+removes categories. A load that changes the set or order of split values rebuilds the chart.
+
 Each series takes one value per category. A series skips rows whose value for its `field` is
 null, undefined or NaN, so one store can hold rows for several series. Where two rows of one
 series share a category, the last row wins. If their values differ, the model logs a warning. A
