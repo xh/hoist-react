@@ -137,9 +137,11 @@ describe('CategoryOptions', () => {
                 categories: ['Tech', 'R&D', new Date(2026, 0, 2)],
                 defaultCategoryTitle: 'Sector'
             });
-            expect(opts.xAxis.categories).toEqual(['Tech', 'R&amp;D', '2026-01-02']);
-            expect(opts.xAxis.title.text).toBe('Sector');
-            expect(build({spec: {categoryTitle: 'By <i>'}}).xAxis.title.text).toBe('By &lt;i&gt;');
+            expect(opts.xAxis[0].categories).toEqual(['Tech', 'R&amp;D', '2026-01-02']);
+            expect(opts.xAxis[0].title.text).toBe('Sector');
+            expect(build({spec: {categoryTitle: 'By <i>'}}).xAxis[0].title.text).toBe(
+                'By &lt;i&gt;'
+            );
         });
 
         it('passes values aligned with the categories, with null where a series has no row', () => {
@@ -326,8 +328,8 @@ describe('CategoryOptions', () => {
             const calls = [],
                 opts = build({
                     handlers: {
-                        onLegendItemClick: id => calls.push(['legend', id]),
-                        onPointClick: (id, idx, value) => calls.push(['point', id, idx, value])
+                        onLegendItemClick: id => void calls.push(['legend', id]),
+                        onPointClick: (id, idx) => void calls.push(['point', id, idx])
                     }
                 });
             expect(opts.legend.events.itemClick({legendItem: {options: {id: 'a'}}})).toBe(false);
@@ -338,7 +340,7 @@ describe('CategoryOptions', () => {
             });
             expect(calls).toEqual([
                 ['legend', 'a'],
-                ['point', 'b', 2, 7]
+                ['point', 'b', 2]
             ]);
         });
 
@@ -346,6 +348,24 @@ describe('CategoryOptions', () => {
             const opts = build({spec: {title: 'P&L', subtitle: '<script>'}});
             expect(opts.title.text).toBe('P&amp;L');
             expect(opts.subtitle.text).toBe('&lt;script&gt;');
+        });
+
+        it('merges a highchartsConfig axis array by index', () => {
+            const opts = build({
+                spec: {
+                    axes: [{id: 'a'}, {id: 'b'}],
+                    highchartsConfig: {
+                        xAxis: [{labels: {rotation: -45}}],
+                        yAxis: [{}, {gridLineWidth: 0}]
+                    }
+                },
+                categories: ['X']
+            });
+            expect(opts.xAxis[0]).toMatchObject({categories: ['X'], labels: {rotation: -45}});
+            expect(opts.yAxis.map(it => [it.id, it.gridLineWidth])).toEqual([
+                ['a', undefined],
+                ['b', 0]
+            ]);
         });
 
         it('merges highchartsConfig last, with an axis object applied to every axis', () => {
@@ -363,7 +383,7 @@ describe('CategoryOptions', () => {
             expect(opts.chart.inverted).toBe(false);
             expect(opts.yAxis.map(it => it.gridLineWidth)).toEqual([0, 0]);
             expect(opts.yAxis[1].id).toBe('b');
-            expect(opts.xAxis.labels.rotation).toBe(-45);
+            expect(opts.xAxis[0].labels.rotation).toBe(-45);
         });
     });
 });

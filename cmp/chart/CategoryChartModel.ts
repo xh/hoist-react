@@ -4,11 +4,25 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEqual, isFinite, isNil, isPlainObject, isString, keyBy, omit, pick, uniqBy} from 'lodash';
+import {
+    defaultsDeep,
+    isBoolean,
+    isEmpty,
+    isEqual,
+    isFinite,
+    isNil,
+    isPlainObject,
+    isString,
+    keyBy,
+    omit,
+    pick,
+    uniqBy
+} from 'lodash';
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
-import {throwIf, withDefault} from '@xh/hoist/utils/js';
+import {throwIf} from '@xh/hoist/utils/js';
+import type {PartialDeep} from 'type-fest';
 import {
     CATEGORY_CHART_SPEC_KEYS,
     type CategoryChartSpec,
@@ -151,9 +165,10 @@ export class CategoryChartModel extends HoistModel {
     /** The model of the rendered chart. @internal */
     @managed readonly chartModel: ChartModel;
 
-    //--------------------------------------------------
-    // Definition - write with setSpec() or updateSpec()
-    //--------------------------------------------------
+    //------------------------------------------------------------------
+    // Definition - read-only. Write with setSpec(), updateSpec() and the
+    // series methods. (observable)
+    //------------------------------------------------------------------
     @observableRef accessor title: string = null;
     @observableRef accessor subtitle: string = null;
     @observableRef accessor legend: ChartLegendSpec = null;
@@ -170,7 +185,10 @@ export class CategoryChartModel extends HoistModel {
     //---------------------------------
     // State - the user's adjustments
     //---------------------------------
-    /** Per-series overrides of the definition, by series id. (observable) */
+    /**
+     * Per-series overrides of the definition, by series id. Set with `setSeriesState()`,
+     * `showSeries()` and `hideSeries()`. (observable)
+     */
     @observableRef accessor seriesState: ChartSeriesState[] = [];
 
     //-----------------
@@ -246,7 +264,8 @@ export class CategoryChartModel extends HoistModel {
 
         this.xhName = xhName ?? null;
         this.store = parseChartStore(this, store);
-        this.seriesDefaults = withDefault(
+        this.seriesDefaults = defaultsDeep(
+            {},
             seriesDefaults,
             CategoryChartModel.defaults.seriesDefaults
         );
@@ -315,7 +334,7 @@ export class CategoryChartModel extends HoistModel {
      * replace whole, and null deletes a key.
      */
     @action
-    updateSpec(patch: PlainObject) {
+    updateSpec(patch: PartialDeep<CategoryChartSpec>) {
         this.applySpec(applyMergePatch(this.getSpec(), patch));
     }
 
@@ -333,7 +352,7 @@ export class CategoryChartModel extends HoistModel {
 
     /** Merge changes into one series of the definition, as `updateSpec` does. */
     @action
-    updateSeries(id: string, changes: Partial<CategorySeriesSpec>) {
+    updateSeries(id: string, changes: PartialDeep<CategorySeriesSpec>) {
         const series = this.series.map(it => (it.id === id ? applyMergePatch(it, changes) : it));
         this.applySpec({...this.getSpec(), series});
     }
@@ -366,13 +385,19 @@ export class CategoryChartModel extends HoistModel {
         this.setSeriesHidden(id, true);
     }
 
-    /** Replace the series state. */
+    /**
+     * Replace the series state. A value that is not a list of `{id, hidden}` entries is logged
+     * and ignored.
+     */
     @action
     setSeriesState(state: ChartSeriesState[]) {
-        const valid = (Array.isArray(state) ? state : [])
-            .filter(it => isPlainObject(it) && isString(it.id))
-            .map(it => (isNil(it.hidden) ? {id: it.id} : {id: it.id, hidden: !!it.hidden}));
-        this.seriesState = this.prune(valid);
+        if (!isValidSeriesState(state)) {
+            this.logWarn('Ignoring invalid series state', state);
+            return;
+        }
+        this.seriesState = this.prune(
+            state.map(it => (isNil(it.hidden) ? {id: it.id} : {id: it.id, hidden: it.hidden}))
+        );
     }
 
     /** Clear the user's state, returning the chart to its definition. */
@@ -397,7 +422,7 @@ export class CategoryChartModel extends HoistModel {
                 this.hideSeries(id);
             }
         },
-        onPointClick: (seriesId, index, value) => {
+        onPointClick: (seriesId, index) => {
             const series = this.resolvedSeries.find(it => it.id === seriesId);
             if (!series || !this.onPointClick) return;
             const point = this.data.points[seriesId]?.[index];
@@ -405,22 +430,25 @@ export class CategoryChartModel extends HoistModel {
                 seriesId,
                 splitValue: series.splitValue,
                 record: isNil(point?.recordId) ? null : this.store.getById(point.recordId),
-                value,
+                value: point?.value ?? null,
                 category: point?.category ?? null
             });
         }
     };
 
-    /** Series specs with `seriesDefaults` applied. */
+    /** Series specs with `seriesDefaults` applied, as `GridModel` applies `colDefaults`. */
     @computed
     private get templates(): CategorySeriesSpec[] {
         const {seriesDefaults} = this;
-        return seriesDefaults ? this.series.map(it => ({...seriesDefaults, ...it})) : this.series;
+        return isEmpty(seriesDefaults)
+            ? this.series
+            : this.series.map(it => defaultsDeep({}, it, seriesDefaults));
     }
 
     /**
-     * Store rows, partitioned into series and read as one point per category. Where two rows of
-     * one series share a category, the last row wins. The model logs a warning if their values
+     * Store rows, partitioned into series and read as one point per category. A series skips
+     * rows with no value, so one store can hold rows for several series. Where two rows of one
+     * series share a category, the last row wins. The model logs a warning if their values
      * differ.
      */
     @computed
@@ -433,10 +461,22 @@ export class CategoryChartModel extends HoistModel {
                 records.map(rec => rec.data[categoryField]),
                 categoryLabel
             ),
-            {series, overflow} = splitRows(records, templates),
+            series: CategoryData['series'] = [],
+            overflow: Record<string, number> = {},
             templatesById = keyBy(templates, 'id'),
             points: Record<string, CategoryPoint[]> = {},
             duplicates: Record<string, number> = {};
+
+        templates.forEach(t => {
+            const isWaterfall = resolveCategorySeriesLayout(t, spec, axes).type === 'waterfall',
+                // A waterfall sum row has no value of its own.
+                rows = records.filter(
+                    rec => isFinite(rec.data[t.field]) || (isWaterfall && sumKind(rec, t) != null)
+                ),
+                split = splitRows(rows, [t]);
+            series.push(...split.series);
+            Object.assign(overflow, split.overflow);
+        });
 
         series.forEach(s => {
             const seriesSpec = templatesById[s.templateId],
@@ -455,7 +495,7 @@ export class CategoryChartModel extends HoistModel {
                 const rec = byCategory.get(categoryLabel(category));
                 return toPoint(category, rec, seriesSpec, type === 'waterfall');
             });
-            // A pie holds only the categories that have a row.
+            // A pie holds only the categories that have a value.
             points[s.id] = type === 'pie' ? pts.filter(it => it.recordId != null) : pts;
         });
 
@@ -606,6 +646,15 @@ interface CategoryData {
     points: Record<string, CategoryPoint[]>;
 }
 
+function isValidSeriesState(state: unknown): state is ChartSeriesState[] {
+    return (
+        Array.isArray(state) &&
+        state.every(
+            it => isPlainObject(it) && isString(it.id) && (isNil(it.hidden) || isBoolean(it.hidden))
+        )
+    );
+}
+
 const DEFINITION_KEYS = CATEGORY_CHART_SPEC_KEYS.filter(it => it !== 'series');
 
 function toPoint(
@@ -615,15 +664,19 @@ function toPoint(
     isWaterfall: boolean
 ): CategoryPoint {
     if (!rec) return {category, value: null, recordId: null, sum: null};
-    const value = rec.data[spec.field],
-        {sumField, intermediateSumField} = spec;
-    let sum: CategoryPoint['sum'] = null;
-    if (isWaterfall) {
-        if (sumField && rec.data[sumField]) {
-            sum = 'total';
-        } else if (intermediateSumField && rec.data[intermediateSumField]) {
-            sum = 'intermediate';
-        }
-    }
-    return {category, value: isFinite(value) ? value : null, recordId: rec.id, sum};
+    const value = rec.data[spec.field];
+    return {
+        category,
+        value: isFinite(value) ? value : null,
+        recordId: rec.id,
+        sum: isWaterfall ? sumKind(rec, spec) : null
+    };
+}
+
+/** The waterfall sum a row marks, if any. */
+function sumKind(rec: StoreRecord, spec: CategorySeriesSpec): CategoryPoint['sum'] {
+    const {sumField, intermediateSumField} = spec;
+    if (sumField && rec.data[sumField]) return 'total';
+    if (intermediateSumField && rec.data[intermediateSumField]) return 'intermediate';
+    return null;
 }

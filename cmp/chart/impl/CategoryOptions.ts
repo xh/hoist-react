@@ -14,7 +14,6 @@ import {
     type CategoryChartSpec,
     type CategorySeriesSpec,
     type CategorySeriesType,
-    DEFAULT_CATEGORY_AXIS_ID,
     type ResolvedCategorySeries
 } from '@xh/hoist/cmp/chart/CategoryChartSpec';
 import type {
@@ -23,6 +22,7 @@ import type {
     ValueAxisSpec,
     ValueLineSpec
 } from '@xh/hoist/cmp/chart/Types';
+import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
 import {type ChartFormatFn, resolveChartFormat} from './ChartFormats';
 import {
     escapeChartText,
@@ -35,7 +35,7 @@ import {
 export interface CategoryPoint {
     /** The raw category value. */
     category: any;
-    /** The row's value, or null where the series has no row for the category. */
+    /** The row's raw value, or null where the series has no row for the category. */
     value: number;
     /** Id of the row behind the point, or null. */
     recordId: StoreRecordId;
@@ -46,7 +46,7 @@ export interface CategoryPoint {
 /** Callbacks from the live chart to its model. @internal */
 export interface CategoryChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
-    onPointClick?: (seriesId: string, index: number, value: number) => void;
+    onPointClick?: (seriesId: string, index: number) => void;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -57,7 +57,7 @@ export interface CategoryBuildInput {
     categories: any[];
     /**
      * Points by series id. Aligned with `categories`, except for a pie, which holds only the
-     * categories that have a row.
+     * categories that have a value.
      */
     points: Record<string, CategoryPoint[]>;
     /** Title of the category axis when the spec sets none, e.g. the field's displayName. */
@@ -159,11 +159,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
                           point: {
                               events: {
                                   click() {
-                                      handlers.onPointClick(
-                                          this.series.options.id,
-                                          this.index,
-                                          this.y
-                                      );
+                                      handlers.onPointClick(this.series.options.id, this.index);
                                   }
                               }
                           }
@@ -175,10 +171,13 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
     };
 
     if (!isPie) {
-        ret.xAxis = {
-            categories: categories.map(it => escapeChartText(categoryLabel(it))),
-            title: {text: escapeChartText(spec.categoryTitle ?? defaultCategoryTitle)}
-        };
+        // An array, so an app's `highchartsConfig.xAxis` array merges by index.
+        ret.xAxis = [
+            {
+                categories: categories.map(it => escapeChartText(categoryLabel(it))),
+                title: {text: escapeChartText(spec.categoryTitle ?? defaultCategoryTitle)}
+            }
+        ];
         ret.yAxis = buildValueAxes(spec, series, axes);
     }
 

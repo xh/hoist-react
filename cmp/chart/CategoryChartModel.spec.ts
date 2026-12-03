@@ -47,7 +47,7 @@ describe('CategoryChartModel', () => {
             model.store.loadData(ROWS);
             const opts = model.chartModel.highchartsConfig,
                 series = model.chartModel.series;
-            expect(opts.xAxis.categories).toEqual(['Tech', 'Energy', 'Health']);
+            expect(opts.xAxis[0].categories).toEqual(['Tech', 'Energy', 'Health']);
             expect(series.map(it => [it.id, it.name, it.data])).toEqual([
                 ['pnl|Alpha', 'Alpha', [10, -4, null]],
                 ['pnl|Beta', 'Beta', [7, null, 3]],
@@ -84,13 +84,33 @@ describe('CategoryChartModel', () => {
                 {sector: null, pnl: 1},
                 {sector: 'Tech', pnl: 2}
             ]);
-            expect(model.chartModel.highchartsConfig.xAxis.categories).toEqual(['Tech']);
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual(['Tech']);
             expect(model.chartModel.series[0].data).toEqual([2]);
+        });
+
+        it('skips rows with no value for a series, so one store can feed several series', () => {
+            const model = create({
+                series: [
+                    {id: 'pnl', field: 'pnl'},
+                    {id: 'ret', field: 'ret', splitBy: 'fund'}
+                ]
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Tech', pnl: NaN},
+                {sector: 'Energy', pnl: 4},
+                {sector: 'Tech', fund: 'Alpha', ret: 0.1},
+                {sector: 'Energy', fund: 'Beta', ret: null}
+            ]);
+            expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
+                ['pnl', [10, 4]],
+                ['ret|Alpha', [0.1, null]]
+            ]);
         });
 
         it('defaults the category title to the field displayName', () => {
             const model = create();
-            expect(model.chartModel.highchartsConfig.xAxis.title.text).toBe('Sector');
+            expect(model.chartModel.highchartsConfig.xAxis[0].title.text).toBe('Sector');
         });
 
         it('marks waterfall sums from the row flags', () => {
@@ -140,6 +160,28 @@ describe('CategoryChartModel', () => {
             const model = create({seriesDefaults: {colorBy: 'sign'}});
             expect(model.resolvedSeries[0].spec).toMatchObject({colorBy: 'sign'});
             expect(model.getSpec().series[0]).not.toHaveProperty('colorBy');
+        });
+
+        it('layers app defaults, instance defaults and the series spec, deep', () => {
+            const appDefaults = CategoryChartModel.defaults.seriesDefaults;
+            CategoryChartModel.defaults.seriesDefaults = {
+                dashStyle: 'dot',
+                highchartsConfig: {borderWidth: 2, zIndex: 1}
+            };
+            onTestFinished(() => {
+                CategoryChartModel.defaults.seriesDefaults = appDefaults;
+            });
+
+            const model = create({
+                seriesDefaults: {highchartsConfig: {zIndex: 5}},
+                series: [{id: 'pnl', field: 'pnl', highchartsConfig: {borderRadius: 3}}]
+            });
+            expect(model.resolvedSeries[0].spec).toEqual({
+                id: 'pnl',
+                field: 'pnl',
+                dashStyle: 'dot',
+                highchartsConfig: {borderRadius: 3, zIndex: 5, borderWidth: 2}
+            });
         });
     });
 
@@ -240,6 +282,17 @@ describe('CategoryChartModel', () => {
             expect(model.seriesState).toEqual([]);
         });
 
+        it('ignores an invalid series state, with a warning', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create();
+            onTestFinished(() => warn.mockRestore());
+            model.hideSeries('ret');
+            model.setSeriesState({id: 'ret'} as any);
+            model.setSeriesState([{id: 'ret', hidden: 'yes'}] as any);
+            expect(model.seriesState).toEqual([{id: 'ret', hidden: true}]);
+            expect(warn).toHaveBeenCalledTimes(2);
+        });
+
         it('restores defaults by clearing state', () => {
             const model = create();
             model.hideSeries('ret');
@@ -267,6 +320,25 @@ describe('CategoryChartModel', () => {
             expect(model.chartModel.series).toBe(series);
         });
 
+        it('builds new options for a definition change, and none for a state change', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const {chartModel} = model,
+                config = chartModel.highchartsConfig,
+                series = chartModel.series;
+
+            model.hideSeries('ret');
+            model.setSeriesState([{id: 'pnl|Beta', hidden: true}]);
+            model.restoreDefaults();
+            expect(chartModel.highchartsConfig).toBe(config);
+            expect(chartModel.series).toBe(series);
+
+            model.updateSpec({stacking: 'percent'});
+            expect(chartModel.highchartsConfig).not.toBe(config);
+            expect(chartModel.series).not.toBe(series);
+            expect(chartModel.series[0].stacking).toBe('percent');
+        });
+
         it('writes legend clicks to series state', () => {
             const model = create();
             model.store.loadData(ROWS);
@@ -274,6 +346,34 @@ describe('CategoryChartModel', () => {
                 legendItem: {options: {id: 'pnl|Beta'}}
             });
             expect(model.seriesState).toEqual([{id: 'pnl|Beta', hidden: true}]);
+        });
+
+        it('reports the raw record value on a point click, not a stacked or summed one', () => {
+            const onPointClick = vi.fn(),
+                model = create({
+                    onPointClick,
+                    type: 'waterfall',
+                    series: [{id: 'pnl', field: 'pnl', sumField: 'isTotal'}]
+                }),
+                click = (index: number, y: number) =>
+                    model.chartModel.highchartsConfig.plotOptions.series.point.events.click.call({
+                        series: {options: {id: 'pnl'}},
+                        index,
+                        y
+                    });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Energy', pnl: -4},
+                {sector: 'Total', isTotal: true}
+            ]);
+            // Highcharts reports y as drawn: 6 for the computed total.
+            click(1, -4);
+            click(2, 6);
+            expect(onPointClick.mock.calls.map(([e]) => [e.category, e.value])).toEqual([
+                ['Energy', -4],
+                ['Total', null]
+            ]);
+            expect(onPointClick.mock.calls[1][0].record.data.isTotal).toBe(true);
         });
 
         it('sends a point click with its record, category and split value', () => {

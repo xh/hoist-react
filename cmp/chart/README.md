@@ -437,7 +437,7 @@ typed as `CategoryChartSpec` and listed in `CATEGORY_CHART_SPEC_KEYS`:
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
 | `title`, `subtitle`, `legend`, `tooltip` | As for a time series chart. |
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
-| `highchartsConfig` | Highcharts options, deep-merged last. |
+| `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
 
 A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
 `colorBy`, `dashStyle`, `format`, `hidden` and `highchartsConfig`, as a time series spec does. A
@@ -448,9 +448,10 @@ waterfall series also takes `sumField` and `intermediateSumField`.
 Categories show in store order, by first appearance. Sort the store, or filter it, to set the
 order and the top N. The model skips rows with no category.
 
-Each series takes one value per category. Where two rows of one series share a category, the last
-row wins. If their values differ, the model logs a warning. A series with no row for a category
-shows a gap there.
+Each series takes one value per category. A series skips rows whose value for its `field` is
+null, undefined or NaN, so one store can hold rows for several series. Where two rows of one
+series share a category, the last row wins. If their values differ, the model logs a warning. A
+series with no value for a category shows a gap there.
 
 `splitBy` partitions rows into series and never aggregates them, as in a time series chart.
 
@@ -476,7 +477,8 @@ positive color, falls the negative color and sums the neutral color.
 
 A waterfall marks its sum rows with boolean fields. `sumField` marks a total of every value
 before it. `intermediateSumField` marks a subtotal of the values since the last subtotal.
-Highcharts computes each sum, so the model ignores the value on a sum row.
+Highcharts computes each sum, so the model ignores the value on a sum row. A sum row needs no
+value.
 
 ```typescript
 const model = new CategoryChartModel({
@@ -526,8 +528,9 @@ series checks, and it also reports:
 - a series type of `bar` or `pie`.
 - a sum field on a series that is not a waterfall.
 
-`onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its `value`
-and its `seriesId` and `splitValue`. The default context menu holds the `ChartModel` defaults
+`onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
+`seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
+percent share or a computed waterfall sum. The default context menu holds the `ChartModel` defaults
 plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
 
 [highcharts]: https://www.highcharts.com/

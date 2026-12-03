@@ -6,6 +6,7 @@
  */
 import {isNil, isPlainObject} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import {CATEGORY_SERIES_SPEC_KEYS, DEFAULT_CATEGORY_AXIS_ID} from './impl/CategorySpecSupport';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './impl/ChartSpecSupport';
 import type {
     ChartColor,
@@ -61,11 +62,31 @@ export interface CategoryChartSpec {
     highchartsConfig?: PlainObject;
 }
 
-export type CategoryChartType =
-    'column' | 'bar' | 'line' | 'spline' | 'area' | 'areaspline' | 'pie' | 'waterfall';
+/** Chart types of a category chart. */
+export const CATEGORY_CHART_TYPES = [
+    'column',
+    'bar',
+    'line',
+    'spline',
+    'area',
+    'areaspline',
+    'pie',
+    'waterfall'
+] as const;
+
+export type CategoryChartType = (typeof CATEGORY_CHART_TYPES)[number];
 
 /** Types a series may set over the chart's `type`. 'bar' and 'pie' apply to a whole chart. */
-export type CategorySeriesType = Exclude<CategoryChartType, 'bar' | 'pie'>;
+export const CATEGORY_SERIES_TYPES = [
+    'column',
+    'line',
+    'spline',
+    'area',
+    'areaspline',
+    'waterfall'
+] as const satisfies readonly CategoryChartType[];
+
+export type CategorySeriesType = (typeof CATEGORY_SERIES_TYPES)[number];
 
 /** One category series - or, with `splitBy`, a template for one series per value. */
 export interface CategorySeriesSpec {
@@ -164,45 +185,6 @@ type MissingSpecKeys = Exclude<keyof CategoryChartSpec, (typeof CATEGORY_CHART_S
 const specKeysComplete: [MissingSpecKeys] extends [never] ? true : never = true;
 void specKeysComplete;
 
-/** Keys of {@link CategorySeriesSpec}. */
-export const CATEGORY_SERIES_SPEC_KEYS = [
-    'id',
-    'name',
-    'type',
-    'field',
-    'splitBy',
-    'splitLimit',
-    'axis',
-    'color',
-    'colorBy',
-    'dashStyle',
-    'format',
-    'hidden',
-    'sumField',
-    'intermediateSumField',
-    'highchartsConfig'
-] as const satisfies readonly (keyof CategorySeriesSpec)[];
-
-export const CATEGORY_CHART_TYPES: CategoryChartType[] = [
-    'column',
-    'bar',
-    'line',
-    'spline',
-    'area',
-    'areaspline',
-    'pie',
-    'waterfall'
-];
-
-export const CATEGORY_SERIES_TYPES: CategorySeriesType[] = [
-    'column',
-    'line',
-    'spline',
-    'area',
-    'areaspline',
-    'waterfall'
-];
-
 export interface ValidateCategoryChartSpecOptions {
     /**
      * Fields available to the spec, as names or `{name, type}`. When given, field references
@@ -288,9 +270,6 @@ export function validateCategoryChartSpec(
 
     return p.list;
 }
-
-/** Id of the value axis a spec gets when it declares none. */
-export const DEFAULT_CATEGORY_AXIS_ID = 'main';
 
 //------------------
 // Implementation
