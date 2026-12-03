@@ -1,0 +1,441 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {isEmpty, isNil, keyBy, sumBy} from 'lodash';
+import type {PlainObject} from '@xh/hoist/core';
+import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
+import {fmtDate} from '@xh/hoist/format';
+import {mergeDeep} from '@xh/hoist/utils/js';
+import {
+    DEFAULT_PANE_ID,
+    type ResolvedTimeSeries,
+    type TimeSeriesAxisSpec,
+    type TimeSeriesChartSpec,
+    type TimeSeriesPaneSpec,
+    type TimeSeriesRebase,
+    type TimeSeriesSpec
+} from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
+import type {ChartLegendSpec, ChartTooltipSpec, ValueLineSpec} from '@xh/hoist/cmp/chart/Types';
+import {type ChartFormatFn, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
+import {
+    escapeChartText,
+    mergeHighchartsConfig,
+    resolveChartColor,
+    toEpochMs,
+    toHighchartsDashStyle
+} from './ChartSpecSupport';
+import {buildRangeContext, rangePresetLabel, type TimeExtent} from './TimeSeriesRange';
+
+/** A point as passed to Highcharts: `[time, value]`. @internal */
+export type TimePoint = [number, number];
+
+/** Panes and axes of a spec, with defaults filled in. @internal */
+export interface TimeSeriesLayout {
+    panes: TimeSeriesPaneSpec[];
+    axes: (TimeSeriesAxisSpec & {pane: string})[];
+}
+
+/** Callbacks from the live chart to its model. @internal */
+export interface TimeSeriesChartHandlers {
+    onLegendItemClick?: (seriesId: string) => void;
+    onPointClick?: (seriesId: string, index: number, time: number, value: number) => void;
+    onAfterSetExtremes?: (e: {min: number; max: number; trigger: string}) => void;
+    onRangePresetClick?: (index: number) => void;
+}
+
+/** Everything the Highcharts options depend on. @internal */
+export interface TimeSeriesBuildInput {
+    spec: Partial<TimeSeriesChartSpec>;
+    series: ResolvedTimeSeries[];
+    /** Points by series id, sorted by time. */
+    points: Record<string, TimePoint[]>;
+    extent: TimeExtent;
+    intraday: boolean;
+    rebase: TimeSeriesRebase;
+    showNavigator: boolean;
+    handlers?: TimeSeriesChartHandlers;
+}
+
+/** Trigger name for extremes the model sets itself. @internal */
+export const MODEL_TRIGGER = 'xhChartModel';
+
+/**
+ * Panes and axes with defaults filled in: one pane `main` if none, and an axis for each pane
+ * that has none, with the pane's id.
+ * @internal
+ */
+export function resolveTimeSeriesLayout(spec: Partial<TimeSeriesChartSpec>): TimeSeriesLayout {
+    const panes = isEmpty(spec.panes) ? [{id: DEFAULT_PANE_ID}] : spec.panes,
+        firstPane = panes[0].id,
+        axes = (spec.axes ?? []).map(it => ({...it, pane: it.pane ?? firstPane}));
+    panes.forEach(pane => {
+        if (!axes.some(it => it.pane === pane.id)) axes.push({id: pane.id, pane: pane.id});
+    });
+    return {panes, axes};
+}
+
+/**
+ * The pane and axis of a series: its `axis` if known, else the first axis of its `pane`, else the
+ * first axis of the first pane.
+ * @internal
+ */
+export function resolveSeriesAxis(
+    spec: Pick<TimeSeriesSpec, 'axis' | 'pane'>,
+    layout: TimeSeriesLayout
+): {pane: string; axis: string} {
+    const axis =
+        layout.axes.find(it => it.id === spec.axis) ??
+        layout.axes.find(it => it.pane === spec.pane) ??
+        layout.axes.find(it => it.pane === layout.panes[0].id);
+    return {pane: axis.pane, axis: axis.id};
+}
+
+/**
+ * Series options for the rebase state: native compare for 'visibleStart', or values rebased here
+ * for a fixed `rebaseFrom` date, which Highcharts Stock does not offer. `custom.xhRebase` marks
+ * the series as rebased for the label and tooltip formatters.
+ * @internal
+ */
+export function rebaseSeriesOptions(
+    series: ResolvedTimeSeries,
+    rebase: TimeSeriesRebase,
+    rebaseFrom: string,
+    points: TimePoint[]
+): PlainObject {
+    const mode = rebase && !series.spec.excludeFromRebase ? rebase : null,
+        fixedFrom = mode && rebaseFrom && rebaseFrom !== 'visibleStart' ? rebaseFrom : null;
+
+    if (!mode) {
+        return {compare: null, custom: {xhRebase: null, xhRebaseFrom: null}};
+    }
+    if (fixedFrom) {
+        return {
+            compare: null,
+            custom: {xhRebase: mode, xhRebaseFrom: fixedFrom},
+            data: rebasePoints(points, mode, toEpochMs(fixedFrom))
+        };
+    }
+    return {
+        compare: 'percent',
+        compareBase: mode === 'index100' ? 100 : 0,
+        compareStart: true,
+        custom: {xhRebase: mode, xhRebaseFrom: null}
+    };
+}
+
+/**
+ * Points rebased on the first point at or after `fromMs` - or on the last point, if every point
+ * is earlier. Percent values come out in percent units, as Highcharts Stock gives them.
+ * @internal
+ */
+export function rebasePoints(
+    points: TimePoint[],
+    mode: TimeSeriesRebase,
+    fromMs: number
+): TimePoint[] {
+    const valid = points.filter(([, y]) => !isNil(y) && y !== 0),
+        basePoint = valid.find(([x]) => x >= fromMs) ?? valid[valid.length - 1];
+    if (!basePoint) return points;
+    const base = Math.abs(basePoint[1]);
+    return points.map(([x, y]) => [
+        x,
+        isNil(y) ? y : mode === 'index100' ? (100 * y) / base : (100 * (y - basePoint[1])) / base
+    ]);
+}
+
+/**
+ * Highcharts Stock series options for the resolved series, in draw order.
+ * @internal
+ */
+export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[] {
+    const {series, points, rebase} = input,
+        {rebaseFrom} = input.spec;
+    return series.map(s => {
+        const {spec} = s,
+            data = points[s.id] ?? [],
+            ret: PlainObject = {
+                id: s.id,
+                name: escapeChartText(s.name),
+                type: spec.type === 'step' ? 'line' : (spec.type ?? 'line'),
+                yAxis: s.axis,
+                color: s.color,
+                visible: !s.hidden,
+                data,
+                ...rebaseSeriesOptions(s, rebase, rebaseFrom, data)
+            };
+        if (spec.type === 'step') ret.step = 'left';
+        if (spec.type === 'area' || spec.type === 'areaspline') ret.fillOpacity = 0.2;
+        if (!isNil(spec.lineWidth)) ret.lineWidth = spec.lineWidth;
+        if (spec.dashStyle) ret.dashStyle = toHighchartsDashStyle(spec.dashStyle);
+        if (spec.colorBy === 'sign') {
+            ret.color = resolveChartColor(spec.color ?? 'positive');
+            ret.negativeColor = resolveChartColor('negative');
+            ret.threshold = 0;
+        }
+        return spec.highchartsConfig ? mergeDeep(ret, spec.highchartsConfig) : ret;
+    });
+}
+
+/**
+ * Highcharts Stock options for a time series chart, without its series.
+ * @internal
+ */
+export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject {
+    const {spec, series, extent, intraday, showNavigator, handlers = {}} = input,
+        layout = resolveTimeSeriesLayout(spec),
+        presets = spec.rangePresets ?? [];
+
+    const ret: PlainObject = {
+        chart: {
+            zooming: {type: 'x'},
+            panning: {enabled: true, type: 'x'},
+            panKey: 'shift'
+        },
+        title: {text: escapeChartText(spec.title)},
+        subtitle: {text: escapeChartText(spec.subtitle)},
+        legend: buildLegend(spec.legend, series.length, handlers),
+        tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
+        xAxis: {
+            ordinal: spec.collapseGaps !== false,
+            crosshair: spec.crosshair?.enabled === false ? false : {dashStyle: 'Dash', width: 1},
+            plotLines: buildTimeMarkers(spec),
+            plotBands: buildTimeBands(spec),
+            events: handlers.onAfterSetExtremes
+                ? {
+                      afterSetExtremes(e) {
+                          handlers.onAfterSetExtremes({min: e.min, max: e.max, trigger: e.trigger});
+                      }
+                  }
+                : {}
+        },
+        yAxis: buildValueAxes(spec, series, layout),
+        navigator: {
+            enabled: !!showNavigator,
+            series: {dataGrouping: {enabled: false}}
+        },
+        scrollbar: {enabled: false},
+        rangeSelector: buildRangeSelector(presets, extent, handlers),
+        plotOptions: {
+            series: {
+                dataGrouping: {enabled: false},
+                marker: {enabled: false},
+                ...(handlers.onPointClick
+                    ? {
+                          cursor: 'pointer',
+                          point: {
+                              events: {
+                                  click() {
+                                      handlers.onPointClick(
+                                          this.series.options.id,
+                                          this.index,
+                                          this.x,
+                                          this.y
+                                      );
+                                  }
+                              }
+                          }
+                      }
+                    : {})
+            }
+        }
+    };
+
+    return mergeHighchartsConfig(ret, spec.highchartsConfig);
+}
+
+//------------------
+// Implementation
+//------------------
+function buildLegend(
+    legend: ChartLegendSpec,
+    seriesCount: number,
+    handlers: TimeSeriesChartHandlers
+): PlainObject {
+    const position = legend?.position ?? 'bottom',
+        vertical = position === 'left' || position === 'right';
+    return {
+        enabled: legend?.enabled ?? seriesCount > 1,
+        align: vertical ? position : 'center',
+        verticalAlign: vertical ? 'middle' : position,
+        layout: vertical ? 'vertical' : 'horizontal',
+        events: handlers.onLegendItemClick
+            ? {
+                  itemClick(e) {
+                      handlers.onLegendItemClick(e.legendItem?.options?.id);
+                      return false;
+                  }
+              }
+            : {}
+    };
+}
+
+function buildTooltip(
+    tooltip: ChartTooltipSpec,
+    series: ResolvedTimeSeries[],
+    layout: TimeSeriesLayout,
+    intraday: boolean
+): PlainObject {
+    const shared = tooltip?.mode !== 'single',
+        formats = seriesFormats(series, layout),
+        dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
+
+    return {
+        enabled: tooltip?.enabled !== false,
+        shared,
+        split: false,
+        formatter() {
+            const points: any[] = this.points ?? [this],
+                rows = points.map(p => {
+                    const {series: s} = p,
+                        id = s.options.id,
+                        mode = s.options.custom?.xhRebase,
+                        value = mode
+                            ? fmtRebasedValue(p.change ?? p.y, mode)
+                            : (formats[id] ?? resolveChartFormat('number'))(p.y, {
+                                  target: 'tooltip',
+                                  seriesId: id,
+                                  axisId: s.yAxis?.options?.id
+                              });
+                    return `<span style="color:${p.color}">●</span> ${s.name}: <b>${value}</b>`;
+                });
+            return [`<span>${String(fmtDate(this.x, dateFmt))}</span>`, ...rows].join('<br/>');
+        }
+    };
+}
+
+/** Tooltip format of each series: its own, else its axis', else 'number'. */
+function seriesFormats(
+    series: ResolvedTimeSeries[],
+    layout: TimeSeriesLayout
+): Record<string, ChartFormatFn> {
+    const axesById = keyBy(layout.axes, 'id'),
+        ret: Record<string, ChartFormatFn> = {};
+    series.forEach(s => {
+        ret[s.id] = resolveChartFormat(s.spec.format ?? axesById[s.axis]?.format ?? 'number');
+    });
+    return ret;
+}
+
+function buildValueAxes(
+    spec: Partial<TimeSeriesChartSpec>,
+    series: ResolvedTimeSeries[],
+    layout: TimeSeriesLayout
+): PlainObject[] {
+    const {panes, axes} = layout,
+        total = sumBy(panes, it => it.size ?? 1),
+        gap = panes.length > 1 ? 3 : 0,
+        paneBoxes: Record<string, {top: string; height: string}> = {};
+
+    let top = 0;
+    panes.forEach((pane, idx) => {
+        const size = (100 * (pane.size ?? 1)) / total,
+            offset = idx > 0 ? gap : 0;
+        paneBoxes[pane.id] = {top: `${top + offset}%`, height: `${size - offset}%`};
+        top += size;
+    });
+
+    return axes.map(axis => {
+        const pane = panes.find(it => it.id === axis.pane),
+            isFirstInPane = axes.find(it => it.pane === axis.pane) === axis,
+            title = axis.title ?? (isFirstInPane ? pane.title : null),
+            // An axis without a format takes the format of its first series.
+            format = resolveChartFormat(
+                axis.format ?? series.find(s => s.axis === axis.id)?.spec.format ?? 'number'
+            ),
+            left = axis.side === 'left';
+        return {
+            id: axis.id,
+            ...paneBoxes[axis.pane],
+            opposite: !left,
+            type: axis.type ?? 'linear',
+            min: axis.min ?? null,
+            max: axis.max ?? null,
+            title: {text: escapeChartText(title)},
+            labels: {
+                align: left ? 'right' : 'left',
+                x: left ? -6 : 6,
+                formatter() {
+                    const mode = axisRebaseMode(this.axis);
+                    return mode
+                        ? fmtRebasedValue(this.value, mode, 1)
+                        : format(this.value, {target: 'axis', axisId: axis.id});
+                }
+            },
+            plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)
+        };
+    });
+}
+
+/** Rebase mode of the visible rebased series on a live axis, if any. */
+function axisRebaseMode(axis: any): TimeSeriesRebase {
+    const rebased = axis?.series?.find(s => s.visible && s.options.custom?.xhRebase);
+    return rebased ? rebased.options.custom.xhRebase : null;
+}
+
+function buildValueLines(lines: ValueLineSpec[], axisId: string, firstAxisId: string) {
+    return (lines ?? [])
+        .filter(it => (it.axis ?? firstAxisId) === axisId)
+        .map(it => ({
+            value: it.value,
+            color: resolveChartColor(it.color ?? 'neutral'),
+            dashStyle: toHighchartsDashStyle(it.dashStyle ?? 'dash'),
+            width: 1,
+            zIndex: 3,
+            label: {text: escapeChartText(it.label), align: 'left', x: 4}
+        }));
+}
+
+function buildTimeMarkers(spec: Partial<TimeSeriesChartSpec>) {
+    return (spec.timeMarkers ?? [])
+        .map(it => ({
+            value: toEpochMs(it.date),
+            color: resolveChartColor(it.color ?? 'neutral'),
+            dashStyle: 'Dash',
+            width: 1,
+            zIndex: 3,
+            label: {text: escapeChartText(it.label), rotation: 0, y: 12, x: 4}
+        }))
+        .filter(it => it.value != null);
+}
+
+function buildTimeBands(spec: Partial<TimeSeriesChartSpec>) {
+    return (spec.timeBands ?? [])
+        .map(it => ({
+            from: toEpochMs(it.from),
+            to: toEpochMs(it.to),
+            color: `color-mix(in srgb, ${resolveChartColor(it.color ?? 'neutral')} 15%, transparent)`,
+            label: {text: escapeChartText(it.label), align: 'left', x: 4, y: 12}
+        }))
+        .filter(it => it.from != null && it.to != null);
+}
+
+function buildRangeSelector(
+    presets: (string | DateRangeSelection)[],
+    extent: TimeExtent,
+    handlers: TimeSeriesChartHandlers
+): PlainObject {
+    if (isEmpty(presets)) return {enabled: false};
+    const ctx = buildRangeContext(extent),
+        labels = presets.map(it => rangePresetLabel(it, ctx)),
+        width = Math.max(28, ...labels.map(it => it.length * 7 + 8));
+    return {
+        enabled: true,
+        inputEnabled: false,
+        allButtonsEnabled: true,
+        buttonTheme: {width},
+        buttons: presets.map((preset, idx) => ({
+            // The click is handled by the model, which sets the range - type is never used.
+            type: 'all',
+            text: escapeChartText(labels[idx]),
+            events: {
+                click() {
+                    handlers.onRangePresetClick?.(idx);
+                    return false;
+                }
+            }
+        }))
+    };
+}
