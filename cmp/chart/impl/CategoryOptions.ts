@@ -21,6 +21,7 @@ import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
 import {resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
+    buildExporting,
     buildValueLines,
     legendItemCount,
     seriesFormats,
@@ -152,6 +153,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
         chart: {inverted: spec.type === 'bar'},
         title: {text: escapeChartText(spec.title)},
         subtitle: {text: escapeChartText(spec.subtitle)},
+        exporting: buildExporting(spec.title),
         // A pie's legend lists its points, which Highcharts shows and hides itself.
         legend: buildChartLegend(
             spec.legend,

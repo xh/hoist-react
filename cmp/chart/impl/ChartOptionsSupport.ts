@@ -89,6 +89,16 @@ export function buildValueLines(
 export const PLOT_LINE_Z_INDEX = 5;
 
 /**
+ * Highcharts exporting options: a download takes its file name from the chart's title, as
+ * written, rather than from the escaped text Highcharts draws.
+ * @internal
+ */
+export function buildExporting(title: string): PlainObject {
+    const filename = title?.replace(/[\\/:*?"<>|]+/g, '-').trim();
+    return filename ? {filename} : {};
+}
+
+/**
  * Tooltip format of each series, by id: its own, else its axis', else 'number'.
  * @internal
  */

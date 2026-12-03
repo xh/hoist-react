@@ -20,6 +20,7 @@ import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
 import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
+    buildExporting,
     buildValueLines,
     legendItemCount,
     PLOT_LINE_Z_INDEX,
@@ -211,6 +212,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
         },
         title: {text: escapeChartText(spec.title)},
         subtitle: {text: escapeChartText(spec.subtitle)},
+        exporting: buildExporting(spec.title),
         legend: buildChartLegend(
             spec.legend,
             legendItemCount(series) > 1,

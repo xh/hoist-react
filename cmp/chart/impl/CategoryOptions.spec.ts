@@ -314,6 +314,22 @@ describe('CategoryOptions', () => {
             ]);
         });
 
+        it('names downloads from the title as written, not as escaped for Highcharts', () => {
+            const opts = build({spec: {title: 'P&L by desk / region'}});
+            expect(opts.title.text).toBe('P&amp;L by desk / region');
+            expect(opts.exporting).toEqual({filename: 'P&L by desk - region'});
+            expect(build({}).exporting).toEqual({});
+        });
+
+        it('alternates value line labels between the ends of the axis', () => {
+            const opts = build({spec: {valueLines: [{value: 1}, {value: 2}, {value: 3}]}});
+            expect(opts.yAxis[0].plotLines.map(it => it.label.align)).toEqual([
+                'left',
+                'right',
+                'left'
+            ]);
+        });
+
         it('shows the legend by default only with more than one series', () => {
             expect(build({series: [resolved({id: 'a'})]}).legend.enabled).toBe(false);
             expect(build({series: [resolved({id: 'a'}), resolved({id: 'b'})]}).legend.enabled).toBe(
