@@ -25,7 +25,28 @@ import type {NumberTextRendererOptions} from './RenderNumber';
  *
  * See {@link Formats} for the names and how to format with a reference.
  */
-export type FormatRef = string | (FormatRefOptions & {name: string});
+export type FormatRef = FormatName | (FormatRefOptions & {name: FormatName});
+
+/** Names of the formats that Hoist ships. */
+export type BuiltInFormatName =
+    | 'number'
+    | 'thousands'
+    | 'millions'
+    | 'billions'
+    | 'quantity'
+    | 'price'
+    | 'percent'
+    | 'date'
+    | 'dateTime'
+    | 'dateTimeSec'
+    | 'time'
+    | 'compactDate';
+
+/**
+ * Name of a format: a built-in name, or the name of a preset that the app registers. Any string
+ * is valid, and an editor suggests the built-in names.
+ */
+export type FormatName = BuiltInFormatName | (string & {});
 
 /**
  * Options of a reference to a number format - those of {@link NumberFormatOptions} that are plain
@@ -88,19 +109,7 @@ export interface FormatRegistrationConfig extends FormatRefOptions {
      * The built-in format that the preset applies, with its own options. Always Hoist's stock
      * formatter of that name, even if the app has replaced the name with `replace: true`.
      */
-    base:
-        | 'number'
-        | 'thousands'
-        | 'millions'
-        | 'billions'
-        | 'quantity'
-        | 'price'
-        | 'percent'
-        | 'date'
-        | 'dateTime'
-        | 'dateTimeSec'
-        | 'time'
-        | 'compactDate';
+    base: BuiltInFormatName;
 
     /**
      * True to replace an existing format of the same name, including a built-in. Without it,
