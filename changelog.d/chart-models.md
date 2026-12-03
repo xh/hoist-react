@@ -1,3 +1,13 @@
+### 💥 Breaking Changes
+
+* `Chart` now applies the first `ChartModel.setSeries()` after it builds in place, with
+  `setData()` or `series.update()`, as it does later calls. It previously rebuilt the chart. An app
+  that relied on that rebuild to reset the chart should call `setHighchartsConfig()` as well. New
+  options and series set together now build the chart once, with both.
+* The zoom-out gesture on a chart with x-axis zooming now sets the axis extremes with
+  `trigger: 'zoom'`, as Highcharts' reset zoom button does. An `afterSetExtremes` handler that
+  checks `e.trigger` now sees it as a user zoom.
+
 ### 🎁 New Features
 
 * Added `TimeSeriesChartModel` and its `timeSeriesChart` component to `@xh/hoist/cmp/chart`: a
@@ -18,6 +28,3 @@
 
 * Fixed `Chart` building its Highcharts chart twice when its config and series count change
   together.
-* Fixed `Chart` rebuilding its Highcharts chart on the first `ChartModel.setSeries()` after it
-  builds. That change now applies in place, as later ones do. New options and series set together
-  now build the chart once, with both.
