@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isFunction, isPlainObject, isString} from 'lodash';
+import {escape, isBoolean, isFunction, isInteger, isNil, isPlainObject, isString} from 'lodash';
 import {
     fmtBillions,
     fmtMillions,
@@ -15,6 +15,7 @@ import {
     type Precision
 } from '@xh/hoist/format';
 import type {
+    ChartFormatArgs,
     ChartFormatContext,
     ChartFormatId,
     ChartFormatLike,
@@ -36,9 +37,31 @@ export const CHART_FORMAT_IDS: ChartFormatId[] = [
 /** Rebase modes shared by the chart models. @internal */
 export type ChartRebaseMode = 'percent' | 'index100';
 
+/** Keys of {@link ChartFormatArgs}. @internal */
+export const CHART_FORMAT_ARG_KEYS = [
+    'precision',
+    'zeroPad',
+    'withCommas',
+    'omitFourDigitComma',
+    'withPlusSign',
+    'withSignGlyph',
+    'ledger',
+    'forceLedgerAlign',
+    'strictZero',
+    'prefix',
+    'label'
+] as const satisfies readonly (keyof ChartFormatArgs)[];
+
+// Fails to compile if a key of ChartFormatArgs is missing from the list above.
+type MissingArgKeys = Exclude<keyof ChartFormatArgs, (typeof CHART_FORMAT_ARG_KEYS)[number]>;
+const argKeysComplete: [MissingArgKeys] extends [never] ? true : never = true;
+void argKeysComplete;
+
 /**
  * Resolve a format ref or function to a function. An unknown id formats as 'number' - validation
  * reports it. The scaled formats show their unit label ('k', 'm', 'b') unless `args` says not to.
+ * A ref's `args` are read by key: other keys are dropped, and text is escaped, since the result
+ * is drawn as HTML. A function is returned as given - its output is the caller's to escape.
  * @internal
  */
 export function resolveChartFormat(format: ChartFormatLike): ChartFormatFn {
@@ -48,7 +71,7 @@ export function resolveChartFormat(format: ChartFormatLike): ChartFormatFn {
         opts: NumberFormatOptions = {
             ...(SCALED_IDS.includes(id) ? {label: true} : {}),
             labelCls: null,
-            ...args,
+            ...safeArgs(args),
             asHtml: true
         };
     return v => String(fmt(v, opts));
@@ -84,7 +107,7 @@ export function validateChartFormat(format: unknown, path: string): string[] {
         const {id, args, ...rest} = format as PlainFormatRef,
             ret = Object.keys(rest).map(k => `${path}.${k}: unknown key`);
         if (!CHART_FORMAT_IDS.includes(id)) ret.push(`${path}.id: unknown format '${id}'`);
-        if (args != null && !isPlainObject(args)) ret.push(`${path}.args: must be an object`);
+        ret.push(...validateFormatArgs(args, `${path}.args`));
         return ret;
     }
     return [`${path}: must be a format id, a {id, args} object or a function`];
@@ -93,7 +116,7 @@ export function validateChartFormat(format: unknown, path: string): string[] {
 //------------------
 // Implementation
 //------------------
-type PlainFormatRef = {id: ChartFormatId; args?: NumberFormatOptions};
+type PlainFormatRef = {id: ChartFormatId; args?: ChartFormatArgs};
 
 const SCALED_IDS: ChartFormatId[] = ['thousands', 'millions', 'billions'];
 
@@ -104,6 +127,43 @@ const BUILT_INS: Record<ChartFormatId, (v: number, opts: NumberFormatOptions) =>
     millions: fmtMillions,
     billions: fmtBillions
 };
+
+/** The known args, with text escaped. */
+function safeArgs(args: unknown): ChartFormatArgs {
+    if (!isPlainObject(args)) return {};
+    const ret: ChartFormatArgs = {};
+    CHART_FORMAT_ARG_KEYS.forEach(key => {
+        const v = args[key];
+        if (v !== undefined) (ret as any)[key] = isString(v) ? escape(v) : v;
+    });
+    return ret;
+}
+
+function validateFormatArgs(args: unknown, path: string): string[] {
+    if (isNil(args)) return [];
+    if (!isPlainObject(args)) return [`${path}: must be an object`];
+    return Object.entries(args).flatMap(([key, v]) => {
+        const check = ARG_CHECKS[key];
+        if (!check) return [`${path}.${key}: unknown key`];
+        return isNil(v) || check.test(v) ? [] : [`${path}.${key}: must be ${check.expected}`];
+    });
+}
+
+const isDigits = (v: unknown) => isInteger(v) && (v as number) >= 0 && (v as number) <= 12,
+    BOOLEAN_CHECK = {test: isBoolean, expected: 'true or false'},
+    ARG_CHECKS: Record<string, {test: (v: unknown) => boolean; expected: string}> = {
+        precision: {test: v => v === 'auto' || isDigits(v), expected: "'auto' or 0 to 12"},
+        zeroPad: {test: v => isBoolean(v) || isDigits(v), expected: 'true, false or 0 to 12'},
+        withCommas: BOOLEAN_CHECK,
+        omitFourDigitComma: BOOLEAN_CHECK,
+        withPlusSign: BOOLEAN_CHECK,
+        withSignGlyph: BOOLEAN_CHECK,
+        ledger: BOOLEAN_CHECK,
+        forceLedgerAlign: BOOLEAN_CHECK,
+        strictZero: BOOLEAN_CHECK,
+        prefix: {test: isString, expected: 'a string'},
+        label: {test: v => isString(v) || isBoolean(v), expected: 'a string, true or false'}
+    } satisfies Record<(typeof CHART_FORMAT_ARG_KEYS)[number], unknown>;
 
 function parseFormatRef(format: ChartFormatRef): PlainFormatRef {
     if (isString(format)) return {id: format};

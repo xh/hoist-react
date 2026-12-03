@@ -271,12 +271,16 @@ format: (v, ctx) => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
 The built-in ids are `number`, `percent`, `thousands`, `millions` and `billions`. Each one uses
-the Hoist formatter of that name. `args` takes the JSON-safe `NumberFormatOptions`. The scaled
-formats show their unit label unless `args` sets `label: false`. An unknown id formats as
-`number`, and validation reports it.
+the Hoist formatter of that name. `args` takes these `NumberFormatOptions`, typed as
+`ChartFormatArgs`: `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`,
+`withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix` and `label`. Validation
+reports any other key, and a value of the wrong type. The model escapes `prefix` and `label`, so
+they show as plain text. The scaled formats show their unit label unless `args` sets
+`label: false`. An unknown id formats as `number`, and validation reports it.
 
-A function format returns plain text or simple HTML. Use a function only in code, as it does not
-survive JSON.
+A function format returns plain text or simple HTML. The chart draws its output as HTML, as
+given, so the function must escape any text it takes from data or from users. Use a function
+only in code, as it does not survive JSON.
 
 ### Colors
 

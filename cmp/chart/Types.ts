@@ -49,10 +49,24 @@ export type ChartContextMenuSpec = ContextMenuSpec<ChartMenuToken, ChartMenuCont
 /** Ids of the built-in chart formats, each backed by the Hoist number formatter of that name. */
 export type ChartFormatId = 'number' | 'percent' | 'thousands' | 'millions' | 'billions';
 
-/** Options for a built-in chart format: the JSON-safe subset of {@link NumberFormatOptions}. */
-export type ChartFormatArgs = Omit<
+/**
+ * Options for a built-in chart format: a named, JSON-safe subset of {@link NumberFormatOptions}.
+ * Validation reports any other key. `prefix` and `label` are plain text, escaped before they
+ * reach the chart's HTML.
+ */
+export type ChartFormatArgs = Pick<
     NumberFormatOptions,
-    'tooltip' | 'zeroDisplay' | 'nullDisplay' | 'colorSpec' | 'asHtml' | 'originalValue'
+    | 'precision'
+    | 'zeroPad'
+    | 'withCommas'
+    | 'omitFourDigitComma'
+    | 'withPlusSign'
+    | 'withSignGlyph'
+    | 'ledger'
+    | 'forceLedgerAlign'
+    | 'strictZero'
+    | 'prefix'
+    | 'label'
 >;
 
 /**
@@ -73,7 +87,8 @@ export interface ChartFormatContext {
 
 /**
  * A number format for chart values: a {@link ChartFormatRef}, or in code a function that
- * returns plain text or simple HTML.
+ * returns plain text or simple HTML. The chart draws a function's output as HTML, unescaped, so
+ * the function must escape any text it takes from data or from users.
  */
 export type ChartFormatLike = ChartFormatRef | ((v: number, ctx: ChartFormatContext) => string);
 
