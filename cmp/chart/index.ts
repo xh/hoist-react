@@ -4,3 +4,6 @@ export * from './TimeSeriesChart';
 export * from './TimeSeriesChartModel';
 export * from './TimeSeriesChartSpec';
 export type * from './Types';
+export * from './CategoryChart';
+export * from './CategoryChartModel';
+export * from './CategoryChartSpec';

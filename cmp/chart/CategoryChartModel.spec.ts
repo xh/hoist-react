@@ -1,0 +1,512 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {
+    type CategoryChartConfig,
+    CategoryChartModel,
+    type CategoryChartPersistOptions
+} from '@xh/hoist/cmp/chart';
+import {XH} from '@xh/hoist/core';
+import {Store} from '@xh/hoist/data';
+import {runInAction} from '@xh/hoist/mobx';
+import {initTestAppAsync} from '@xh/hoist/test-support';
+import {wait} from '@xh/hoist/promise';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+
+// CategoryChartModel keeps a JSON definition and a user's state in two layers. These tests pin
+// how rows become categories and series, and the rules that keep the layers apart, since apps
+// persist the state and hosts rewrite the definition.
+describe('CategoryChartModel', () => {
+    beforeAll(() => initTestAppAsync());
+
+    describe('store', () => {
+        it('gives rows a generated id when a StoreConfig has no idSpec', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const ids = model.store.records.map(it => it.id);
+            expect(new Set(ids).size).toBe(ROWS.length);
+        });
+
+        it('uses a Store instance as given', () => {
+            const store = new Store({fields: ['sector', 'fund', 'pnl', 'ret']});
+            onTestFinished(() => store.destroy());
+            expect(create({store}).store).toBe(store);
+        });
+
+        it('rejects unknown config keys', () => {
+            expect(() => create({inverted: true} as any)).toThrow(/inverted/);
+        });
+    });
+
+    describe('categories and series', () => {
+        it('shows categories in store order and one series per split value', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const opts = model.chartModel.highchartsConfig,
+                series = model.chartModel.series;
+            expect(opts.xAxis[0].categories).toEqual(['Tech', 'Energy', 'Health']);
+            expect(series.map(it => [it.id, it.name, it.data])).toEqual([
+                ['pnl|Alpha', 'Alpha', [10, -4, null]],
+                ['pnl|Beta', 'Beta', [7, null, 3]],
+                ['ret', 'Return', [0.1, 0.02, 0.05]]
+            ]);
+        });
+
+        it('takes the last row where two rows of a series share a category, and warns', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create({series: [{id: 'pnl', field: 'pnl'}]});
+            onTestFinished(() => warn.mockRestore());
+            model.store.loadData([
+                {sector: 'Tech', pnl: 1},
+                {sector: 'Energy', pnl: 2},
+                {sector: 'Tech', pnl: 3}
+            ]);
+            expect(model.chartModel.series[0].data).toEqual([3, 2]);
+            expect(warn).toHaveBeenCalledWith(expect.stringMatching(/'pnl' has 1 row\(s\)/));
+        });
+
+        it('does not warn where a series repeats the same value for a category', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create();
+            onTestFinished(() => warn.mockRestore());
+            // 'ret' is per sector, so it repeats on each fund's row.
+            model.store.loadData(ROWS);
+            expect(model.chartModel.series[2].data).toEqual([0.1, 0.02, 0.05]);
+            expect(warn).not.toHaveBeenCalled();
+        });
+
+        it('skips rows with no category', () => {
+            const model = create({series: [{id: 'pnl', field: 'pnl'}]});
+            model.store.loadData([
+                {sector: null, pnl: 1},
+                {sector: 'Tech', pnl: 2}
+            ]);
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual(['Tech']);
+            expect(model.chartModel.series[0].data).toEqual([2]);
+        });
+
+        it('skips rows with no value for a series, so one store can feed several series', () => {
+            const model = create({
+                series: [
+                    {id: 'pnl', field: 'pnl'},
+                    {id: 'ret', field: 'ret', splitBy: 'fund'}
+                ]
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Tech', pnl: NaN},
+                {sector: 'Energy', pnl: 4},
+                {sector: 'Tech', fund: 'Alpha', ret: 0.1},
+                {sector: 'Energy', fund: 'Beta', ret: null}
+            ]);
+            expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
+                ['pnl', [10, 4]],
+                ['ret|Alpha', [0.1, null]]
+            ]);
+        });
+
+        it('defaults the category title to the field displayName', () => {
+            const model = create();
+            expect(model.chartModel.highchartsConfig.xAxis[0].title.text).toBe('Sector');
+        });
+
+        it('marks waterfall sums from the row flags', () => {
+            const model = create({
+                type: 'waterfall',
+                series: [{id: 'pnl', field: 'pnl', sumField: 'isTotal'}]
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Energy', pnl: -4},
+                {sector: 'Total', pnl: null, isTotal: true}
+            ]);
+            expect(model.hasWaterfall).toBe(true);
+            expect(model.chartModel.series[0].data).toEqual([10, -4, {isSum: true}]);
+        });
+
+        it('draws a pie from the categories that have a row', () => {
+            const model = create({type: 'pie', series: [{id: 'pnl', field: 'pnl', name: 'P&L'}]});
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Energy', pnl: 4}
+            ]);
+            expect(model.chartModel.series[0]).toMatchObject({
+                type: 'pie',
+                name: 'P&amp;L',
+                data: [
+                    {name: 'Tech', y: 10},
+                    {name: 'Energy', y: 4}
+                ]
+            });
+        });
+
+        it('keeps the color of a split value across data loads', () => {
+            const model = create(),
+                colorOf = (id: string) => model.resolvedSeries.find(it => it.id === id)?.color;
+            model.store.loadData(ROWS);
+            const beta = colorOf('pnl|Beta');
+            model.store.loadData([
+                {sector: 'Tech', fund: 'Gamma', pnl: 1},
+                {sector: 'Tech', fund: 'Beta', pnl: 1}
+            ]);
+            expect(colorOf('pnl|Beta')).toBe(beta);
+            expect(colorOf('pnl|Gamma')).not.toBe(beta);
+        });
+
+        it('applies seriesDefaults under each series spec', () => {
+            const model = create({seriesDefaults: {colorBy: 'sign'}});
+            expect(model.resolvedSeries[0].spec).toMatchObject({colorBy: 'sign'});
+            expect(model.getSpec().series[0]).not.toHaveProperty('colorBy');
+        });
+
+        it('layers app defaults, instance defaults and the series spec, deep', () => {
+            const appDefaults = CategoryChartModel.defaults.seriesDefaults;
+            CategoryChartModel.defaults.seriesDefaults = {
+                dashStyle: 'dot',
+                highchartsConfig: {borderWidth: 2, zIndex: 1}
+            };
+            onTestFinished(() => {
+                CategoryChartModel.defaults.seriesDefaults = appDefaults;
+            });
+
+            const model = create({
+                seriesDefaults: {highchartsConfig: {zIndex: 5}},
+                series: [{id: 'pnl', field: 'pnl', highchartsConfig: {borderRadius: 3}}]
+            });
+            expect(model.resolvedSeries[0].spec).toEqual({
+                id: 'pnl',
+                field: 'pnl',
+                dashStyle: 'dot',
+                highchartsConfig: {borderRadius: 3, zIndex: 5, borderWidth: 2}
+            });
+        });
+    });
+
+    describe('definition', () => {
+        it('returns the spec as authored, without defaults', () => {
+            const model = create({title: 'P&L', stacking: 'normal'});
+            expect(model.getSpec()).toEqual({
+                title: 'P&L',
+                categoryField: 'sector',
+                axes: AXES,
+                series: SERIES,
+                stacking: 'normal'
+            });
+        });
+
+        it('merges updateSpec as a JSON Merge Patch: objects merge, arrays replace, null deletes', () => {
+            const model = create({title: 'P&L', legend: {enabled: true}});
+            model.updateSpec({
+                title: null,
+                legend: {position: 'top'},
+                axes: null,
+                series: [{id: 'pnl', field: 'pnl'}]
+            });
+            expect(model.getSpec()).toEqual({
+                categoryField: 'sector',
+                legend: {enabled: true, position: 'top'},
+                series: [{id: 'pnl', field: 'pnl'}]
+            });
+            expect(model.title).toBeNull();
+        });
+
+        it('adds, updates and removes series', () => {
+            const model = create();
+            model.addSeries({id: 'pnl2', field: 'pnl', axis: 'pnl'}, 0);
+            model.updateSeries('pnl2', {dashStyle: 'dot', axis: null});
+            expect(model.series[0]).toEqual({id: 'pnl2', field: 'pnl', dashStyle: 'dot'});
+            model.removeSeries('pnl2');
+            expect(model.series).toEqual(SERIES);
+            expect(() => model.addSeries({id: 'ret', field: 'ret'})).toThrow(/ret/);
+        });
+
+        it('rebuilds options when the definition changes', () => {
+            const model = create(),
+                before = model.chartModel.highchartsConfig;
+            model.updateSpec({type: 'bar'});
+            expect(model.chartModel.highchartsConfig).not.toBe(before);
+            expect(model.chartModel.highchartsConfig.chart.inverted).toBe(true);
+        });
+
+        it('logs spec problems and still builds', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create({series: [{id: 'a', field: 'missing'}]});
+            onTestFinished(() => warn.mockRestore());
+            expect(model.resolvedSeries).toHaveLength(1);
+            expect(warn).toHaveBeenCalledWith('Problems in chart spec:', [
+                "series[0].field: unknown field 'missing'"
+            ]);
+        });
+    });
+
+    describe('definition and state', () => {
+        it('keeps series state when a definition write leaves hidden unchanged', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            model.hideSeries('ret');
+            model.hideSeries('pnl|Alpha');
+
+            model.setSeries([...SERIES].reverse());
+            model.updateSeries('pnl', {colorBy: 'sign'});
+            model.updateSpec({title: 'New', type: 'area'});
+
+            expect(model.seriesState).toEqual([
+                {id: 'ret', hidden: true},
+                {id: 'pnl|Alpha', hidden: true}
+            ]);
+        });
+
+        it('clears series state where the definition changed hidden, for split series too', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            model.hideSeries('ret');
+            model.hideSeries('pnl|Alpha');
+
+            model.updateSeries('pnl', {hidden: true});
+            expect(model.seriesState).toEqual([{id: 'ret', hidden: true}]);
+            expect(model.resolvedSeries.find(it => it.id === 'pnl|Beta').hidden).toBe(true);
+
+            model.removeSeries('ret');
+            expect(model.seriesState).toEqual([]);
+        });
+
+        it('drops a state entry that matches the definition, and ignores unknown series', () => {
+            const model = create();
+            model.hideSeries('ret');
+            model.showSeries('ret');
+            model.hideSeries('nope');
+            model.hideSeries('ret|x');
+            expect(model.seriesState).toEqual([]);
+        });
+
+        it('ignores an invalid series state, with a warning', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create();
+            onTestFinished(() => warn.mockRestore());
+            model.hideSeries('ret');
+            model.setSeriesState({id: 'ret'} as any);
+            model.setSeriesState([{id: 'ret', hidden: 'yes'}] as any);
+            expect(model.seriesState).toEqual([{id: 'ret', hidden: true}]);
+            expect(warn).toHaveBeenCalledTimes(2);
+        });
+
+        it('restores defaults by clearing state', () => {
+            const model = create();
+            model.hideSeries('ret');
+            model.restoreDefaults();
+            expect(model.seriesState).toEqual([]);
+        });
+    });
+
+    describe('live chart', () => {
+        it('applies series visibility in place, without new chart options', async () => {
+            const model = create({series: [{id: 'ret', field: 'ret'}]}),
+                chart = fakeChart(['ret']);
+            model.store.loadData(ROWS);
+            runInAction(() => (model.chartModel.highchart = chart));
+            await wait(0);
+            const config = model.chartModel.highchartsConfig,
+                series = model.chartModel.series;
+
+            model.hideSeries('ret');
+            await wait(0);
+
+            expect(chart.series[0].setVisible).toHaveBeenCalledWith(false, false);
+            expect(chart.redraw).toHaveBeenCalled();
+            expect(model.chartModel.highchartsConfig).toBe(config);
+            expect(model.chartModel.series).toBe(series);
+        });
+
+        it('builds new options for a definition change, and none for a state change', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const {chartModel} = model,
+                config = chartModel.highchartsConfig,
+                series = chartModel.series;
+
+            model.hideSeries('ret');
+            model.setSeriesState([{id: 'pnl|Beta', hidden: true}]);
+            model.restoreDefaults();
+            expect(chartModel.highchartsConfig).toBe(config);
+            expect(chartModel.series).toBe(series);
+
+            model.updateSpec({stacking: 'percent'});
+            expect(chartModel.highchartsConfig).not.toBe(config);
+            expect(chartModel.series).not.toBe(series);
+            expect(chartModel.series[0].stacking).toBe('percent');
+        });
+
+        it('writes legend clicks to series state', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            model.chartModel.highchartsConfig.legend.events.itemClick({
+                legendItem: {options: {id: 'pnl|Beta'}}
+            });
+            expect(model.seriesState).toEqual([{id: 'pnl|Beta', hidden: true}]);
+        });
+
+        it('reports the raw record value on a point click, not a stacked or summed one', () => {
+            const onPointClick = vi.fn(),
+                model = create({
+                    onPointClick,
+                    type: 'waterfall',
+                    series: [{id: 'pnl', field: 'pnl', sumField: 'isTotal'}]
+                }),
+                click = (index: number, y: number) =>
+                    model.chartModel.highchartsConfig.plotOptions.series.point.events.click.call({
+                        series: {options: {id: 'pnl'}},
+                        index,
+                        y
+                    });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Energy', pnl: -4},
+                {sector: 'Total', isTotal: true}
+            ]);
+            // Highcharts reports y as drawn: 6 for the computed total.
+            click(1, -4);
+            click(2, 6);
+            expect(onPointClick.mock.calls.map(([e]) => [e.category, e.value])).toEqual([
+                ['Energy', -4],
+                ['Total', null]
+            ]);
+            expect(onPointClick.mock.calls[1][0].record.data.isTotal).toBe(true);
+        });
+
+        it('sends a point click with its record, category and split value', () => {
+            const onPointClick = vi.fn(),
+                model = create({onPointClick});
+            model.store.loadData(ROWS);
+            model.chartModel.highchartsConfig.plotOptions.series.point.events.click.call({
+                series: {options: {id: 'pnl|Beta'}},
+                index: 2,
+                y: 3
+            });
+            const [e] = onPointClick.mock.calls[0];
+            expect(e).toMatchObject({
+                seriesId: 'pnl|Beta',
+                splitValue: 'Beta',
+                value: 3,
+                category: 'Health'
+            });
+            expect(e.record.data).toMatchObject({sector: 'Health', fund: 'Beta', pnl: 3});
+        });
+
+        it('passes the chart model to context menu functions and items', () => {
+            const actionFn = vi.fn((e: any, ctx: any) => ctx),
+                spec = vi.fn(
+                    (e: any, ctx: any) => ['restoreDefaults', {text: 'Mine', actionFn}] as any[]
+                ),
+                model = create({contextMenu: spec});
+            runInAction(() => (model.chartModel.highchart = fakeChart([])));
+            model.hideSeries('ret');
+
+            const items = (model.chartModel.contextMenu as any)(new MouseEvent('contextmenu'));
+            expect(spec.mock.calls[0][1]).toMatchObject({model, point: null, points: []});
+            items[0].actionFn();
+            expect(model.seriesState).toEqual([]);
+            items[1].actionFn();
+            expect(actionFn.mock.calls[0][1].model).toBe(model);
+        });
+    });
+
+    describe('persistence', () => {
+        it('saves and restores series state', () => {
+            const persistWith: CategoryChartPersistOptions = {
+                    localStorageKey: 'catChartRoundTrip',
+                    debounce: 0
+                },
+                first = create({persistWith});
+            first.hideSeries('ret');
+            first.hideSeries('pnl|Alpha');
+
+            expect(XH.localStorageService.get('catChartRoundTrip')).toEqual({
+                chart: {
+                    series: [
+                        {id: 'ret', hidden: true},
+                        {id: 'pnl|Alpha', hidden: true}
+                    ]
+                }
+            });
+
+            const second = create({persistWith});
+            expect(second.seriesState).toEqual(first.seriesState);
+
+            second.restoreDefaults();
+            expect(XH.localStorageService.get('catChartRoundTrip')).toEqual({});
+        });
+
+        it('persists under a custom path, and not at all when turned off', () => {
+            const model = create({
+                persistWith: {localStorageKey: 'catChartPath', debounce: 0, path: 'pnl'}
+            });
+            model.hideSeries('ret');
+            expect(XH.localStorageService.get('catChartPath')).toEqual({
+                pnl: {series: [{id: 'ret', hidden: true}]}
+            });
+
+            const off = create({
+                persistWith: {localStorageKey: 'catChartOff', debounce: 0, persistSeries: false}
+            });
+            off.hideSeries('ret');
+            expect(XH.localStorageService.get('catChartOff', null)).toBeNull();
+        });
+    });
+});
+
+//------------------
+// Test support
+//------------------
+const AXES = [{id: 'pnl'}, {id: 'ret', side: 'right' as const}];
+
+const SERIES = [
+    {id: 'pnl', field: 'pnl', axis: 'pnl', splitBy: 'fund'},
+    {id: 'ret', field: 'ret', axis: 'ret', type: 'line' as const}
+];
+
+const ROWS = [
+    {sector: 'Tech', fund: 'Alpha', pnl: 10, ret: 0.1},
+    {sector: 'Tech', fund: 'Beta', pnl: 7, ret: 0.1},
+    {sector: 'Energy', fund: 'Alpha', pnl: -4, ret: 0.02},
+    {sector: 'Health', fund: 'Beta', pnl: 3, ret: 0.05}
+];
+
+function create(config: Partial<CategoryChartConfig> = {}): CategoryChartModel {
+    const model = new CategoryChartModel({
+        store: {
+            fields: [
+                {name: 'sector', type: 'string', displayName: 'Sector'},
+                'fund',
+                {name: 'pnl', type: 'number'},
+                {name: 'ret', type: 'number', displayName: 'Return'},
+                {name: 'isTotal', type: 'bool'}
+            ]
+        },
+        categoryField: 'sector',
+        axes: AXES,
+        series: SERIES,
+        ...config
+    });
+    onTestFinished(() => model.destroy());
+    return model;
+}
+
+// A stand-in for a Highcharts chart, recording the in-place calls the model makes.
+function fakeChart(seriesIds: string[]): any {
+    return {
+        options: {},
+        series: seriesIds.map(id => ({
+            visible: true,
+            options: {id},
+            setVisible: vi.fn(),
+            update: vi.fn()
+        })),
+        update: vi.fn(),
+        redraw: vi.fn(),
+        destroy: vi.fn(),
+        fullscreen: {isOpen: false}
+    };
+}

@@ -11,6 +11,7 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 |-------|-----------|------------|
 | `ChartModel` | `chart` | Any Highcharts chart. You write the Highcharts options and series. |
 | `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short definition. |
+| `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short definition. |
 
 `TimeSeriesChartModel` is a declarative model. Its definition is plain JSON, so an app can store
 it, load it, or take it from another tool. It renders through `ChartModel` and `chart`, so it
@@ -378,5 +379,183 @@ The standard tokens act on the rendered chart.
 Titles, series names, split values and labels can come from data or from another tool. The
 model escapes them before Highcharts reads them as markup. A literal color must be a plain CSS
 color, or validation reports it and the series takes a palette color.
+
+## Category Charts
+
+`CategoryChartModel` draws values over named categories: sectors, regions, desks or months. It
+draws columns, bars, lines, splines, areas, a pie or a waterfall, and it mixes types in one
+chart. It follows `TimeSeriesChartModel` key for key where the meaning is the same, so most of
+the time series section applies here too.
+
+### A first category chart
+
+This example charts P&L by sector as columns, one series per fund, with the return as a line on
+a second axis. The store holds one row per sector and fund.
+
+```typescript
+import {CategoryChartModel, categoryChart} from '@xh/hoist/cmp/chart';
+import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+
+class SectorPnlModel extends HoistModel {
+    @managed chartModel = new CategoryChartModel({
+        store: {
+            fields: [
+                {name: 'sector', type: 'string', displayName: 'Sector'},
+                {name: 'fund', type: 'string'},
+                {name: 'pnl', type: 'number', displayName: 'P&L'},
+                {name: 'sectorReturn', type: 'number', displayName: 'Return'}
+            ]
+        },
+        persistWith: {localStorageKey: 'sectorPnlChart'},
+        categoryField: 'sector',
+        type: 'column',
+        axes: [
+            {id: 'pnl', title: 'P&L', format: 'millions'},
+            {id: 'ret', side: 'right', format: {id: 'percent', args: {precision: 1}}}
+        ],
+        series: [
+            {id: 'pnl', field: 'pnl', axis: 'pnl', splitBy: 'fund'},
+            {id: 'ret', field: 'sectorReturn', axis: 'ret', type: 'line', color: 'neutral'}
+        ],
+        stacking: 'normal',
+        valueLines: [{axis: 'pnl', value: 5_000_000, label: 'Target', color: 'positive'}],
+        onPointClick: e => this.showPositions(e.category, e.splitValue)
+    });
+
+    override async doLoadAsync(loadSpec: LoadSpec) {
+        const rows = await XH.fetchJson({url: 'api/sectorPnl', loadSpec});
+        this.chartModel.store.loadData(rows);
+    }
+
+    showPositions(sector: string, fund: string) {
+        // ...
+    }
+}
+
+export const sectorPnlPanel = hoistCmp.factory({
+    model: uses(SectorPnlModel),
+
+    render({model}) {
+        return panel({title: 'P&L by Sector', children: categoryChart({model: model.chartModel})});
+    }
+});
+```
+
+The `pnl` series splits by fund, so each fund gets its own column series, stacked by sector. The
+`ret` series sets its own type, so it draws as an unstacked line on the right axis. Each fund's
+row repeats the sector's return, and the line shows that value once per sector.
+
+### Config and definition
+
+`CategoryChartConfig` takes the same code-only keys as `TimeSeriesChartConfig`: `store`,
+`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. Its spec keys are
+typed as `CategoryChartSpec` and listed in `CATEGORY_CHART_SPEC_KEYS`:
+
+| Key | Description |
+|-----|-------------|
+| `categoryField` | Required. The field that names each row's category. |
+| `series` | Required. Series in draw and legend order. |
+| `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
+| `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
+| `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`, on the left. |
+| `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
+| `title`, `subtitle`, `legend`, `tooltip` | As for a time series chart. |
+| `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
+| `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
+
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
+`colorBy`, `dashStyle`, `format`, `hidden` and `highchartsConfig`, as a time series spec does. A
+waterfall series also takes `sumField` and `intermediateSumField`.
+
+### Categories and rows
+
+Categories show in store order, by first appearance. Sort the store, or filter it, to set the
+order and the top N. The model skips rows with no category.
+
+Each series takes one value per category. A series skips rows whose value for its `field` is
+null, undefined or NaN, so one store can hold rows for several series. Where two rows of one
+series share a category, the last row wins. If their values differ, the model logs a warning. A
+series with no value for a category shows a gap there.
+
+`splitBy` partitions rows into series and never aggregates them, as in a time series chart.
+
+### Chart types
+
+`type` on the chart sets the default type of each series. A series can set its own type, except
+`bar` and `pie`, to draw a combo chart.
+
+- `bar` draws the chart on its side, with categories down the left. Series that set `line` or
+  another type turn with it.
+- `pie` draws one series, with one slice per category. It takes no `splitBy`, and it ignores
+  `axes` and `stacking`. Its legend is off by default, and each slice shows its category.
+- `waterfall` draws each value as a rise or a fall from the running total.
+
+`stacking` applies to the series of the chart's `type`. A series that sets another type, such
+as a line over stacked columns, does not stack. With `'percent'`, the axis of the stacked series
+shows percent labels, and tooltips add each value's share.
+
+`colorBy: 'sign'` draws values below zero in the negative color. On a waterfall, rises take the
+positive color, falls the negative color and sums the neutral color.
+
+### Waterfalls
+
+A waterfall marks its sum rows with boolean fields. `sumField` marks a total of every value
+before it. `intermediateSumField` marks a subtotal of the values since the last subtotal.
+Highcharts computes each sum, so the model ignores the value on a sum row. A sum row needs no
+value.
+
+```typescript
+const model = new CategoryChartModel({
+    store: {fields: ['step', {name: 'amount', type: 'number'}, 'isSubtotal', 'isTotal']},
+    categoryField: 'step',
+    type: 'waterfall',
+    series: [
+        {
+            id: 'bridge',
+            field: 'amount',
+            colorBy: 'sign',
+            format: 'millions',
+            intermediateSumField: 'isSubtotal',
+            sumField: 'isTotal'
+        }
+    ]
+});
+
+model.store.loadData([
+    {step: 'Revenue', amount: 12_000_000},
+    {step: 'Costs', amount: -7_500_000},
+    {step: 'Gross', isSubtotal: true},
+    {step: 'Tax', amount: -1_200_000},
+    {step: 'Net', isTotal: true}
+]);
+```
+
+The waterfall series type needs the Highcharts `highcharts-more` module. Import and register it
+in `Bootstrap.ts`. Without it, a waterfall chart shows an error placeholder and logs an error
+once.
+
+### State, persistence and validation
+
+The state of a category chart is `seriesState` alone. Legend clicks write it, and
+`showSeries()`, `hideSeries()`, `setSeriesState()` and `restoreDefaults()` set it. It applies in
+place on the live chart. The definition methods are those of a time series chart: `getSpec()`,
+`setSpec()`, `updateSpec()`, `addSeries()`, `updateSeries()`, `removeSeries()` and
+`setSeries()`. A definition write keeps series state by the same rules.
+
+`persistWith` takes `path` (default `'chart'`) and `persistSeries` (default true), which saves
+`seriesState` at `<path>.series`.
+
+`validateCategoryChartSpec(spec, {fields})` checks a spec without a model. It makes the time
+series checks, and it also reports:
+
+- a pie with more or less than one series, or a pie series with `splitBy` or `type`.
+- a series type of `bar` or `pie`.
+- a sum field on a series that is not a waterfall.
+
+`onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
+`seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
+percent share or a computed waterfall sum. The default context menu holds the `ChartModel` defaults
+plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
 
 [highcharts]: https://www.highcharts.com/
