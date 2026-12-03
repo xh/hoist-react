@@ -16,6 +16,7 @@ import type {
     ValidationSeverity
 } from '@xh/hoist/data';
 import {genDisplayName, maxSeverity, StoreRecord} from '@xh/hoist/data';
+import {getTextAlternative} from '@xh/hoist/format/impl/Utils';
 import {computeOnce, logDebug, logWarn, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
@@ -744,6 +745,7 @@ export class Column {
 
         this.textRenderer = withErrorCell(textRenderer, this.displayName);
         this.renderer = withErrorCell(renderer, this.displayName);
+        this.suggestTextRenderer(renderer);
         this.rendererIsComplex = rendererIsComplex;
         this.highlightOnChange = highlightOnChange;
 
@@ -1364,6 +1366,20 @@ export class Column {
         return true;
     }
 
+    // Point developers at a text renderer where one can replace the renderer as is.
+    private suggestTextRenderer(renderer: ColumnRenderer) {
+        const textFactoryName = getTextAlternative(renderer),
+            {colId} = this;
+        if (!textFactoryName || !XH.isDevelopmentMode || suggestedColIds.has(colId)) return;
+
+        suggestedColIds.add(colId);
+        logWarn(
+            `Column '${colId}' can use ${textFactoryName} as its textRenderer, for faster ` +
+                `rendering and autosize. See "Text Renderers" in the grid README.`,
+            this
+        );
+    }
+
     private getSortValue(v, record) {
         const {sortValue, gridModel} = this;
         if (!sortValue) return v;
@@ -1373,6 +1389,9 @@ export class Column {
             : (record?.data[sortValue] ?? v);
     }
 }
+
+// Columns already warned that a text renderer can replace their renderer.
+const suggestedColIds = new Set<string>();
 
 //------------------------
 // Cell flag implementation

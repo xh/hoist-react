@@ -10,17 +10,17 @@ import type {DateLike, PlainObject} from '../core/types/Types';
 import type {CompactDateFormatOptions, DateFormatOptions} from './FormatDate';
 import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from './FormatDate';
 import {createRenderer, type TextRenderer} from './FormatUtils';
-import {throwIfMarkupOptions} from './impl/Utils';
+import {throwIfMarkupOptions, withTextAlternative} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtDate} and friends, for `Column.renderer`. Each takes the
  * options of its format function and returns a function of the value alone.
  */
-export const dateRenderer = createRenderer(fmtDate),
-    dateTimeRenderer = createRenderer(fmtDateTime),
-    dateTimeSecRenderer = createRenderer(fmtDateTimeSec),
-    timeRenderer = createRenderer(fmtTime),
-    compactDateRenderer = createRenderer(fmtCompactDate);
+export const dateRenderer = dateRendererFactory(fmtDate, 'dateTextRenderer'),
+    dateTimeRenderer = dateRendererFactory(fmtDateTime, 'dateTimeTextRenderer'),
+    dateTimeSecRenderer = dateRendererFactory(fmtDateTimeSec, 'dateTimeSecTextRenderer'),
+    timeRenderer = dateRendererFactory(fmtTime, 'timeTextRenderer'),
+    compactDateRenderer = dateRendererFactory(fmtCompactDate, 'compactDateTextRenderer');
 
 /**
  * Text-returning counterparts of {@link dateRenderer} and friends, for `Column.textRenderer`.
@@ -56,6 +56,10 @@ export type CompactDateTextRendererOptions = DateTextRendererOptions<CompactDate
 //---------------
 // Implementation
 //---------------
+function dateRendererFactory<V, C>(fmt: (v: V, opts?: C) => ReactNode, textFactoryName: string) {
+    return withTextAlternative(createRenderer(fmt), textFactoryName, ['tooltip', 'asHtml']);
+}
+
 function createDateTextRenderer<O extends PlainObject | string>(
     fmt: (v: DateLike, opts?: O) => ReactNode
 ): (

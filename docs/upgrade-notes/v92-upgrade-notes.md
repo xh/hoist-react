@@ -11,7 +11,8 @@ v92 also rebuilds Hoist's inputs on one input box, one width model and one size 
 desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors. Steps 4 and 5 run codemods.
-Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app.
+Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
+optional, and moves grid columns to faster text renderers with a codemod.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -982,6 +983,50 @@ validation and disabled looks for now.
   container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
   `enableFullscreen` is not affected.
 
+### 10. Optional: Move Grid Columns to Text Renderers
+
+A column with a `renderer` makes each of its cells a React component, and autosize renders each
+distinct value to HTML to measure it. A `textRenderer` returns plain text, which renders and
+autosizes much faster. On a large grid, such as a pivoted `CubeGrid`, autosize can drop from tens
+of seconds to a few. In development builds, `Column` logs a warning for each column that can swap.
+
+For the number and date renderer factories, the swap is a rename. Run the codemod from `client-app`
+to make it:
+
+```bash
+node node_modules/@xh/hoist/docs/codemod/v92/codemod-text-renderers.mjs src
+```
+
+Before:
+
+```typescript
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+```
+
+After:
+
+```typescript
+{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
+```
+
+The codemod swaps a call only when its options are safe for a text renderer, and updates the
+`@xh/hoist/format` import. It lists, with file and line, each call it leaves:
+
+- options that need markup: `withSignGlyph`, `labelCls`, `tooltip`, `asHtml`.
+- a `colorSpec` other than `true` or `false`, which may hold inline styles.
+- a `label`, `nullDisplay` or `zeroDisplay` that is not a literal, as it may be an element.
+- options passed as a variable or a spread.
+
+Keep the renderer for markup options. Move a `tooltip` option to `Column.tooltip`, then swap by
+hand. Pass `--dry` to see the report without writing, and `--exclude <path>` to skip a file that
+needs a renderer.
+
+The codemod matches any `renderer:` key, not just those of grid columns. Run `tsc` afterwards, as it
+flags a `textRenderer` on an object that takes none. Then run your formatter over the changed files.
+A text renderer cell shows the same text, colors and alignment. See
+[Text Renderer Factories](../../format/README.md#text-renderer-factories) for the few differences,
+such as a `label` with no `xh-units-label` span.
+
 ## Verification Checklist
 
 After completing all steps:
@@ -1013,6 +1058,8 @@ After completing all steps:
 - [ ] App CSS sets no `--xh-toolbar-compact-*` or `--xh-title-compact-height` override to size
   compact items (Step 8).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
+- [ ] Optional: the text renderer codemod report has been reviewed, and the app logs no warning
+  that a column can use a text renderer (Step 10).
 
 ## Reference
 

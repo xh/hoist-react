@@ -18,19 +18,24 @@ import {
     fmtThousands
 } from './FormatNumber';
 import {createRenderer, type TextRenderer} from './FormatUtils';
-import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Utils';
+import {
+    DEFAULT_COLOR_SPEC,
+    ROUNDED_ZERO,
+    throwIfMarkupOptions,
+    withTextAlternative
+} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtNumber} and friends, for `Column.renderer`. Each takes the
  * options of its format function and returns a function of the value alone.
  */
-export const numberRenderer = createRenderer(fmtNumber),
-    thousandsRenderer = createRenderer(fmtThousands),
-    millionsRenderer = createRenderer(fmtMillions),
-    billionsRenderer = createRenderer(fmtBillions),
-    quantityRenderer = createRenderer(fmtQuantity),
-    priceRenderer = createRenderer(fmtPrice),
-    percentRenderer = createRenderer(fmtPercent);
+export const numberRenderer = numberRendererFactory(fmtNumber, 'numberTextRenderer'),
+    thousandsRenderer = numberRendererFactory(fmtThousands, 'thousandsTextRenderer'),
+    millionsRenderer = numberRendererFactory(fmtMillions, 'millionsTextRenderer'),
+    billionsRenderer = numberRendererFactory(fmtBillions, 'billionsTextRenderer'),
+    quantityRenderer = numberRendererFactory(fmtQuantity, 'quantityTextRenderer'),
+    priceRenderer = numberRendererFactory(fmtPrice, 'priceTextRenderer'),
+    percentRenderer = numberRendererFactory(fmtPercent, 'percentTextRenderer');
 
 /**
  * Text-returning counterparts of {@link numberRenderer} and friends, for `Column.textRenderer`.
@@ -95,6 +100,11 @@ export type QuantityTextRendererOptions = NumberTextRendererOptions<QuantityForm
 //---------------
 // Implementation
 //---------------
+function numberRendererFactory<V, C>(fmt: (v: V, opts?: C) => ReactNode, textFactoryName: string) {
+    const markupKeys = ['withSignGlyph', 'tooltip', 'asHtml', 'labelCls'];
+    return withTextAlternative(createRenderer(fmt), textFactoryName, markupKeys);
+}
+
 function createNumberTextRenderer<O extends NumberFormatOptions>(
     fmt: (v: number, opts?: O) => ReactNode,
     fmtDefaults: {ledger?: boolean} = {}

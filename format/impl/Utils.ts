@@ -7,6 +7,8 @@
 
 import type {PlainObject} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
+import {every, isPlainObject, isString} from 'lodash';
+import {isValidElement} from 'react';
 import type {ColorClassSpec} from '../FormatNumber';
 
 /**
@@ -36,9 +38,49 @@ export function throwIfMarkupOptions(opts: PlainObject, keys: string[]) {
     throwIf(key, `Text renderer option '${key}' needs markup - use a renderer instead.`);
 }
 
+/**
+ * Wrap a renderer factory so that each renderer it returns names the text renderer factory that
+ * can replace it, unless an option needs markup. `Column` reads the name to suggest the swap.
+ * @internal
+ */
+export function withTextAlternative<F extends (opts?: any) => any>(
+    factory: F,
+    textFactoryName: string,
+    markupKeys: string[]
+): F {
+    return ((opts?: any) => {
+        const ret = factory(opts);
+        if (canRenderAsText(opts, markupKeys)) ret[TEXT_ALTERNATIVE] = textFactoryName;
+        return ret;
+    }) as F;
+}
+
+/**
+ * The name of the text renderer factory that can replace a renderer, if any.
+ * @internal
+ */
+export function getTextAlternative(renderer: any): string {
+    return renderer?.[TEXT_ALTERNATIVE] ?? null;
+}
+
 /** The sign classes that `colorSpec: true` applies. @internal */
 export const DEFAULT_COLOR_SPEC: ColorClassSpec = {
     pos: 'xh-pos-val',
     neg: 'xh-neg-val',
     neutral: 'xh-neutral-val'
 };
+
+//------------------------
+// Implementation
+//------------------------
+const TEXT_ALTERNATIVE = Symbol('textAlternative');
+
+function canRenderAsText(opts: PlainObject | string, markupKeys: string[]): boolean {
+    if (opts == null || isString(opts)) return true;
+    if (markupKeys.some(k => opts[k])) return false;
+    const {colorSpec, label, nullDisplay, zeroDisplay} = opts;
+    return (
+        (!isPlainObject(colorSpec) || every(colorSpec, v => v == null || isString(v))) &&
+        ![label, nullDisplay, zeroDisplay].some(v => isValidElement(v))
+    );
+}
