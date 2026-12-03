@@ -479,8 +479,8 @@ export class TimeSeriesChartModel extends HoistModel {
     }
 
     /**
-     * Merge changes into one series, as a JSON Merge Patch: objects merge key by key, arrays
-     * replace whole, and null deletes a key.
+     * Merge changes into one series. Objects merge key by key, arrays replace whole, and null
+     * deletes a key. An id that matches no series changes nothing.
      */
     @action
     updateSeries(id: string, changes: PartialDeep<TimeSeriesSpec>) {

@@ -269,9 +269,8 @@ the first axis of the first pane.
 
 A `format` is a format reference or a function.
 
-A format reference (`FormatRef`) names a Hoist format, with its options. It is plain JSON, so a
-chart defined as data can carry it. Chart values are numbers, so use a number format: the model
-logs a date format as a config problem. See
+A format reference (`FormatRef`) names a Hoist format, with its options. Chart values are
+numbers, so use a number format: the model logs a date format as a config problem. See
 [Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript
@@ -380,7 +379,7 @@ methods. Other config keys are fixed after construction. To change one, build a 
 | Method | Effect |
 |--------|--------|
 | `addSeries(spec, index)` | Add a series, at `index` or at the end. |
-| `updateSeries(id, changes)` | Merge changes into one series, as a JSON Merge Patch. Objects merge key by key, arrays replace whole, null deletes a key. |
+| `updateSeries(id, changes)` | Merge changes into one series. Objects merge key by key, arrays replace whole, null deletes a key. |
 | `removeSeries(id)` | Remove a series. |
 | `setSeries(specs)` | Replace the series list, e.g. to reorder it. |
 

@@ -266,6 +266,12 @@ describe('TimeSeriesChartModel', () => {
             expect(() => model.addSeries({id: 'fund', field: 'fund'})).toThrow(/fund/);
         });
 
+        it('changes nothing when it updates a series id that it does not have', () => {
+            const model = create();
+            model.updateSeries('missing', {dashStyle: 'dot'});
+            expect(model.series).toEqual(SERIES);
+        });
+
         it('merges series updates key by key, and replaces arrays whole', () => {
             const model = create({
                 series: [
