@@ -290,7 +290,8 @@ A `ChartColor` is one of:
 
 Named colors resolve from the theme's CSS variables, so a stored spec follows the light and dark
 themes. Each series without an explicit color takes a palette slot in order of first appearance,
-and keeps it for the life of the model. A split value keeps its color as data reloads and other
+and keeps it for the life of the model. A new series takes a color that no other series on the
+chart draws, while one is free. A split value keeps its color as data reloads and other
 values come and go. A split value has one color in every series split by the same field, so a
 symbol's price line and its volume bars match.
 
@@ -347,7 +348,7 @@ model observable holds the live value. `restoreDefaults()` clears all state back
 definition. `resetZoom()` returns `range` to the definition's range.
 
 State changes apply in place on the live chart, without a rebuild. Definition changes may
-rebuild it. The definition properties, such as `series` and `panes`, are read-only. Write the
+rebuild it, and a rebuilt chart draws the current state, range included, on its first paint. The definition properties, such as `series` and `panes`, are read-only. Write the
 definition with these methods:
 
 | Method | Effect |
