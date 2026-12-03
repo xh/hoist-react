@@ -11,15 +11,13 @@
 ### 🎁 New Features
 
 * Added `TimeSeriesChartModel` and its `timeSeriesChart` component to `@xh/hoist/cmp/chart`: a
-  declarative time series chart over a `Store`, drawn with Highcharts Stock. Its definition is plain
-  JSON, with panes, axes, `splitBy` and linked series, rebase, range presets, a navigator and
-  annotations. User state persists with `persistWith`, and `validateTimeSeriesChartSpec()` checks a
-  spec without a model. See `cmp/chart/README.md`.
+  declarative time series chart over a `Store`, drawn with Highcharts Stock. Its config sets panes,
+  axes, `splitBy` and linked series, rebase, range presets, a navigator and annotations. User state
+  persists with `persistWith`. See `cmp/chart/README.md`.
 * Added `CategoryChartModel` and its `categoryChart` component to `@xh/hoist/cmp/chart`: a
   declarative chart over named categories, drawn as columns, bars, lines, areas, a pie or a
   waterfall. Series can mix types and value axes, stack, and `splitBy` a field. Series visibility
-  persists with `persistWith`, and `validateCategoryChartSpec()` checks a spec without a model. A
-  waterfall needs the Highcharts `highcharts-more` module.
+  persists with `persistWith`. A waterfall needs the Highcharts `highcharts-more` module.
 * Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel`, `TimeSeriesChartModel`
   and `CategoryChartModel`, so an app can copy a chart or download it as an image, a PDF or CSV
   from its own controls.

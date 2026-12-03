@@ -10,13 +10,13 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 | Model | Component | Use it for |
 |-------|-----------|------------|
 | `ChartModel` | `chart` | Any Highcharts chart. You write the Highcharts options and series. |
-| `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short definition. |
-| `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short definition. |
+| `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short config. |
+| `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short config. |
 
-`TimeSeriesChartModel` and `CategoryChartModel` are declarative models. Their definition is plain
-JSON, so an app can store it, load it, or take it from another tool. They render through
-`ChartModel` and `chart`, so they share their sizing, theme, context menu, export and clipboard
-support.
+`TimeSeriesChartModel` and `CategoryChartModel` are declarative models. An app builds each one
+from a config that names fields, series and axes, and the model writes the Highcharts options.
+They render through `ChartModel` and `chart`, so they share their sizing, theme, context menu,
+export and clipboard support.
 
 All components in this package are cross-platform. The context menu shows on desktop only.
 
@@ -158,10 +158,9 @@ The `peers` series has `splitBy: 'symbol'`, so the chart draws one series for ea
 the data, with ids such as `peers|SPX`. The drawdown series sits in its own pane and keeps its
 values when the chart rebases.
 
-### Config and definition
+### Config
 
-`TimeSeriesChartConfig` is one flat config. Its spec keys are the chart's definition, typed as
-`TimeSeriesChartSpec` and listed in `TIME_SERIES_CHART_SPEC_KEYS`. The other keys stay in code:
+`TimeSeriesChartConfig` is one flat config, as for a `GridModel`. These keys set up the model:
 
 | Key | Description |
 |-----|-------------|
@@ -172,7 +171,7 @@ values when the chart rebases.
 | `onPointClick` | Called with a `ChartPointEvent` when a user clicks a point. |
 | `appData` | App-specific data. An unknown config key throws. |
 
-The definition keys:
+These keys describe the chart:
 
 | Key | Description |
 |-----|-------------|
@@ -191,6 +190,10 @@ The definition keys:
 | `timeBands` | Shaded time ranges: `{from, to, label, color}`. |
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
 | `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. The time axis is `xAxis[0]`. |
+
+The model checks its config when it is built and when its series change. It logs any problems,
+such as an unknown field, a bad pane or axis reference, a duplicate id or an unsafe color, and
+draws what it can.
 
 ### Series
 
@@ -246,13 +249,13 @@ series: [
 ```
 
 A target must not be linked itself, and it must split by the same field as the linked series, or
-not split at all. `showSeries()` and `hideSeries()` act on the target. Validation reports a bad
-link, and the series then draws on its own.
+not split at all. `showSeries()` and `hideSeries()` act on the target. The model logs a bad link,
+and the series then draws on its own.
 
 ### Panes and axes
 
 Panes stack vertically and share one time axis. Each pane has an `id`, a relative `size` and an
-optional `title`. A spec without panes gets one pane, `main`.
+optional `title`. A chart without panes gets one pane, `main`.
 
 Axes have an `id`, a `pane`, a `side`, a `title`, a `format`, `min`, `max` and a `type`
 (`linear` or `logarithmic`). An axis without a `side` sits on the right, where a time series
@@ -289,12 +292,12 @@ only in code, as it does not survive JSON.
 A `ChartColor` is one of:
 
 - `auto` (default) - the next free palette color.
-- `series1` to `series10` - a fixed palette color. Another `seriesN` name is a validation
+- `series1` to `series10` - a fixed palette color. The model logs another `seriesN` name as a
   problem.
 - `positive`, `negative`, `neutral` - Hoist's value colors.
 - Any other CSS color, used as given.
 
-Named colors resolve from the theme's CSS variables, so a stored spec follows the light and dark
+Named colors resolve from the theme's CSS variables, so a chart follows the light and dark
 themes. Each series without an explicit color takes a palette slot in order of first appearance,
 and keeps it for the life of the model. A new series takes a color that no other series on the
 chart draws, while one is free. A split value keeps its color as data reloads and other
@@ -335,43 +338,41 @@ as selected. A null range selects an `'all'` preset. A zoom, a pan, a navigator 
 button sets `range`. Highcharts' own range selector is not used. A zoom on daily data becomes a
 `custom` selection of whole days. A zoom on intraday data becomes a `TimeSeriesWindow`.
 
-### Definition and state
+### Config and state
 
-The model keeps the definition apart from the user's state:
+The model keeps its config apart from the user's state:
 
 | State | Set by | Methods |
 |-------|--------|---------|
 | `seriesState` | Legend clicks | `showSeries()`, `hideSeries()`, `setSeriesState()` |
 | `range` | Zoom, navigator, range buttons | `setRange()`, `resetZoom()` |
-| `rebase` | Code or the host UI | `setRebase()` |
-| `showNavigator` | Code or the host UI | `setShowNavigator()` |
+| `rebase` | Code or the app UI | `setRebase()` |
+| `showNavigator` | Code or the app UI | `setShowNavigator()` |
 
 State follows the `GridModel` pattern: each value is an observable property, written through an
 explicit setter that validates it. A setter logs an invalid value and leaves the state as it
 was. An input with `bind: 'rebase'` or `bind: 'showNavigator'` writes through these setters.
 
-`rebase`, `range` and `showNavigator` are also spec keys. The spec value is the default, and the
-model observable holds the live value. `restoreDefaults()` clears all state back to the
-definition. `resetZoom()` returns `range` to the definition's range.
+`rebase`, `range` and `showNavigator` are also config keys. The config value is the default, and
+the model observable holds the live value. `restoreDefaults()` clears all state back to the
+config. `resetZoom()` returns `range` to the configured range.
 
-State changes apply in place on the live chart, without a rebuild. Definition changes may
-rebuild it. A theme switch, an `aspectRatio` change or a remount also rebuilds it. Any rebuilt
-chart draws the current state, range included, on its first paint.
-
-The definition properties, such as `series` and `panes`, are read-only. Write the definition
-with these methods:
+The config properties, such as `series` and `panes`, are read-only. Change the series with these
+methods. Other config keys are fixed after construction. To change one, build a new model.
 
 | Method | Effect |
 |--------|--------|
-| `getSpec()` | The definition as authored, with no defaults filled in. |
-| `setSpec(spec)` | Replace the whole definition. |
-| `updateSpec(patch)` | Merge a JSON Merge Patch. Objects merge key by key, arrays replace whole, null deletes a key. |
-| `addSeries(spec, index)`, `updateSeries(id, changes)`, `removeSeries(id)`, `setSeries(specs)` | Change the series list. |
+| `addSeries(spec, index)` | Add a series, at `index` or at the end. |
+| `updateSeries(id, changes)` | Merge changes into one series, as a JSON Merge Patch. Objects merge key by key, arrays replace whole, null deletes a key. |
+| `removeSeries(id)` | Remove a series. |
+| `setSeries(specs)` | Replace the series list, e.g. to reorder it. |
 
-A definition write clears state only where the value under it changed. A series whose `hidden`
-changed, or that was removed, loses its state. A new `rebase`, `range` or `showNavigator`
-replaces the live value. A reorder of the series, or a `setSpec()` that repeats a value, keeps
-the user's state.
+A series change clears state only where the value under it changed. A series whose `hidden`
+changed, or that was removed, loses its state. A reorder of the series keeps the user's state.
+
+State changes apply in place on the live chart, without a rebuild. Series changes may rebuild
+it. A theme switch, an `aspectRatio` change or a remount also rebuilds it. Any rebuilt chart
+draws the current state, range included, on its first paint.
 
 Series state holds `{id, hidden}` entries. An entry for a split series is kept while the value
 is missing from the data, so a hidden symbol stays hidden after a reload. The model drops the
@@ -402,25 +403,9 @@ range, such as a `custom` selection or a `TimeSeriesWindow` from a zoom or a pan
 session only, and the saved range stays the last relative one. A saved absolute range is
 ignored on load.
 
-Each option also takes `PersistOptions` for its own key. Only state persists. The definition
-comes from code on every load, so a release that changes the chart reaches every user. State
-equal to the definition clears its saved entry.
-
-### Validation
-
-`validateTimeSeriesChartSpec(spec, {fields})` checks a spec without a model. It returns a list
-of problems, each prefixed by its path:
-
-```typescript
-validateTimeSeriesChartSpec(spec, {fields: store.fields});
-// ["series[1].field: unknown field 'navv'", "axes[0].format.id: unknown format 'bps'"]
-```
-
-It reports unknown keys, missing required keys, bad pane and axis references, duplicate ids,
-unknown format ids and args, bad ranges and unsafe colors. With `fields`, it also checks field
-names, and field types where known. With `allowHighchartsConfig: false`, it reports any
-`highchartsConfig`. See [Text and escaping](#text-and-escaping). The model runs the same check on every definition write, logs any
-problems, and draws what it can.
+Each option also takes `PersistOptions` for its own key. Only state persists. The config comes
+from code on every load, so a release that changes the chart reaches every user. State equal to
+the config clears its saved entry.
 
 ### Context menu
 
@@ -431,27 +416,23 @@ The standard tokens act on the rendered chart.
 
 ### Text and escaping
 
-A spec and its data can come from a store, a server or another tool. Highcharts draws text as
-HTML, so the model escapes every text value it places in the chart:
+Chart text can come from a store, a server or user input. Highcharts draws text as HTML, so the
+model escapes every text value it places in the chart:
 
 - `title`, `subtitle`, `categoryTitle`, and the titles of panes and axes.
 - Series names, whether from `name`, a field's `displayName` or a split value.
 - Category values, and the labels of value lines, time markers and time bands.
 - The `prefix` and `label` args of a format ref.
 
-A literal color must be a plain CSS color, or validation reports it and the series takes a
-palette color.
+A literal color must be a plain CSS color, or the model logs it and the series takes a palette
+color.
 
-Two parts of a definition are trusted, and the model passes them to Highcharts as given:
+Two parts of a config are trusted, and the model passes them to Highcharts as given:
 
 - A format function. Its output is drawn as HTML, so it must escape any text it adds.
 - `highchartsConfig`, at the top level or on a series. It can set any Highcharts option,
-  including HTML formatters, URLs and the options that load export scripts.
-
-For a spec from a source the app does not trust, validate it with
-`allowHighchartsConfig: false`, which reports any `highchartsConfig` as a problem, and build the
-chart only if the check passes. JSON cannot carry a function, so a parsed spec holds no format
-function.
+  including HTML formatters, URLs and the options that load export scripts. Do not build it from
+  a source the app does not trust.
 
 ## Category Charts
 
@@ -519,11 +500,11 @@ The `pnl` series splits by fund, so each fund gets its own column series, stacke
 `ret` series sets its own type, so it draws as an unstacked line on the right axis. Each fund's
 row repeats the sector's return, and the line shows that value once per sector.
 
-### Config and definition
+### Config
 
-`CategoryChartConfig` takes the same code-only keys as `TimeSeriesChartConfig`: `store`,
-`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. Its spec keys are
-typed as `CategoryChartSpec` and listed in `CATEGORY_CHART_SPEC_KEYS`:
+`CategoryChartConfig` takes the same keys as `TimeSeriesChartConfig` to set up the model:
+`store`, `seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+describe the chart:
 
 | Key | Description |
 |-----|-------------|
@@ -615,25 +596,21 @@ The waterfall series type needs the Highcharts `highcharts-more` module. Import 
 in `Bootstrap.ts`. Without it, a waterfall chart shows an error placeholder and logs an error
 once.
 
-### State, persistence and validation
+### State and persistence
 
 `resolvedSeries` and `visibleSeries` hold `ResolvedCategorySeries` objects. The state of a
 category chart is `seriesState` alone. Legend clicks write it, and
 `showSeries()`, `hideSeries()`, `setSeriesState()` and `restoreDefaults()` set it. It applies in
-place on the live chart. The definition methods are those of a time series chart: `getSpec()`,
-`setSpec()`, `updateSpec()`, `addSeries()`, `updateSeries()`, `removeSeries()` and
-`setSeries()`. A definition write keeps series state by the same rules.
+place on the live chart. The series methods are those of a time series chart: `addSeries()`,
+`updateSeries()`, `removeSeries()` and `setSeries()`. A series change keeps series state by the
+same rules. Other config keys are fixed after construction.
 
 `persistWith` takes `path` (default `'chart'`) and `persistSeries` (default true), which saves
 `seriesState` at `<path>.series`.
 
-`validateCategoryChartSpec(spec, {fields})` checks a spec without a model. It makes the time
-series checks, and it also reports:
-
-- a pie with more or less than one series, or a pie series with `splitBy` or `type`.
-- a series type of `bar` or `pie`.
-- a sum field on a series that is not a waterfall, or that names the series' `field` or
-  `splitBy`.
+The model checks its config as a time series chart does. It also logs a pie with more or less
+than one series, a pie series with `splitBy` or `type`, a series type of `bar` or `pie`, and a
+sum field on a series that is not a waterfall, or that names the series' `field` or `splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
