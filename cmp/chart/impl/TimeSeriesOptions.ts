@@ -70,7 +70,12 @@ export const MODEL_TRIGGER = 'xhChartModel';
 export function resolveTimeSeriesLayout(spec: Partial<TimeSeriesChartSpec>): TimeSeriesLayout {
     const panes = isEmpty(spec.panes) ? [{id: DEFAULT_PANE_ID}] : spec.panes,
         firstPane = panes[0].id,
-        axes = (spec.axes ?? []).map(it => ({...it, pane: it.pane ?? firstPane}));
+        paneIds = new Set(panes.map(it => it.id)),
+        // An axis on an unknown pane goes in the first pane - validation reports it.
+        axes = (spec.axes ?? []).map(it => ({
+            ...it,
+            pane: paneIds.has(it.pane) ? it.pane : firstPane
+        }));
     panes.forEach(pane => {
         if (!axes.some(it => it.pane === pane.id)) axes.push({id: pane.id, pane: pane.id});
     });
@@ -340,7 +345,7 @@ function buildValueAxes(
     return axes.map(axis => {
         const pane = panes.find(it => it.id === axis.pane),
             isFirstInPane = axes.find(it => it.pane === axis.pane) === axis,
-            title = axis.title ?? (isFirstInPane ? pane.title : null),
+            title = axis.title ?? (isFirstInPane ? pane?.title : null),
             // An axis without a format takes the format of its first series.
             format = resolveChartFormat(
                 axis.format ?? series.find(s => s.axis === axis.id)?.spec.format ?? 'number'

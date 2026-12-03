@@ -37,6 +37,11 @@ describe('TimeSeriesOptions', () => {
             ]);
         });
 
+        it('puts an axis with an unknown pane in the first pane', () => {
+            const layout = resolveTimeSeriesLayout({axes: [{id: 'a', pane: 'nope'}]});
+            expect(layout.axes).toEqual([{id: 'a', pane: 'main'}]);
+        });
+
         it('places a series by axis, then by pane, then on the first pane', () => {
             const layout = resolveTimeSeriesLayout({
                 panes: [{id: 'main'}, {id: 'low'}],
