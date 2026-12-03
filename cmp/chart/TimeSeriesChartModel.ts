@@ -187,12 +187,14 @@ export interface TimeSeriesChartConfig {
 export type TimeSeriesChartMenuToken = ChartMenuOwnerToken;
 
 /**
- * Context passed to the context menu function of a {@link TimeSeriesChartModel}, and to each of its custom
- * items.
+ * Context passed to the context menu function of a {@link TimeSeriesChartModel}, and to each of its
+ * custom items.
  */
 export interface TimeSeriesChartMenuContext extends ChartMenuOwnerContext<TimeSeriesChartModel> {}
 
-/** Context menu of a {@link TimeSeriesChartModel}: see {@link TimeSeriesChartConfig.contextMenu}. */
+/**
+ * Context menu of a {@link TimeSeriesChartModel}: see {@link TimeSeriesChartConfig.contextMenu}.
+ */
 export type TimeSeriesChartContextMenuSpec = ContextMenuSpec<
     TimeSeriesChartMenuToken,
     TimeSeriesChartMenuContext

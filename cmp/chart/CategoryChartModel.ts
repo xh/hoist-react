@@ -149,10 +149,15 @@ export interface CategoryChartConfig {
  */
 export type CategoryChartMenuToken = ChartMenuOwnerToken;
 
-/** Context passed to a {@link CategoryChartModel} context menu function and to each of its custom items. */
+/**
+ * Context passed to the context menu function of a {@link CategoryChartModel}, and to each of its
+ * custom items.
+ */
 export interface CategoryChartMenuContext extends ChartMenuOwnerContext<CategoryChartModel> {}
 
-/** Context menu of a {@link CategoryChartModel}: see {@link CategoryChartConfig.contextMenu}. */
+/**
+ * Context menu of a {@link CategoryChartModel}: see {@link CategoryChartConfig.contextMenu}.
+ */
 export type CategoryChartContextMenuSpec = ContextMenuSpec<
     CategoryChartMenuToken,
     CategoryChartMenuContext
