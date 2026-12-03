@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import type {ChartColor, ChartDashStyle, ChartFormatLike} from './Types';
+import type {ChartColor, ChartDashStyle, ChartFormatFn} from './Types';
 
 /** Chart types of a category chart. */
 export const CATEGORY_CHART_TYPES = [
@@ -66,7 +66,7 @@ export interface CategorySeriesSpec {
     lineWidth?: number;
     dashStyle?: ChartDashStyle;
     /** Format for tooltip values. Default the format of the series' axis. */
-    format?: ChartFormatLike;
+    format?: ChartFormatFn;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
     /**

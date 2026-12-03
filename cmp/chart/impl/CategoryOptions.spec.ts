@@ -6,6 +6,7 @@
  */
 import type {CategorySeriesSpec, ResolvedCategorySeries} from '@xh/hoist/cmp/chart';
 import type {CategoryChartSpec} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
+import type {WithFormatRefs} from '@xh/hoist/cmp/chart/impl/ChartFormats';
 import {describe, expect, it} from 'vitest';
 import {
     buildCategoryOptions,
@@ -420,12 +421,13 @@ describe('CategoryOptions', () => {
 //------------------
 // Test support
 //------------------
+// A series spec from setSpec() may give its format as a ref, so the helper takes one.
 function resolved(
-    spec: Partial<CategorySeriesSpec> & {id: string},
+    spec: WithFormatRefs<Partial<CategorySeriesSpec>> & {id: string},
     chartSpec: Partial<CategoryChartSpec> = {},
     over: Partial<ResolvedCategorySeries> = {}
 ): ResolvedCategorySeries {
-    const fullSpec = {field: spec.id, ...spec},
+    const fullSpec = {field: spec.id, ...spec} as CategorySeriesSpec,
         layout = resolveCategorySeriesLayout(fullSpec, chartSpec, resolveCategoryAxes(chartSpec));
     return {
         id: spec.id,

@@ -205,7 +205,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Highcharts charts: ChartModel for raw Highcharts options, TimeSeriesChartModel, a declarative time series chart over a Store, built from a config, with panes, split series, rebase, range presets and a navigator, and CategoryChartModel, a declarative chart over named categories as columns, bars, lines, areas, a pie or a waterfall, with stacking. Both keep the user's state apart from the config, with persistence, copy and export.",
-            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "format ref", "persistWith", "onPointClick"]
+            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "ChartFormatFn", "persistWith", "onPointClick"]
         },
         {
             "id": "cmp/sparkline/README.md",

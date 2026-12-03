@@ -8,6 +8,7 @@ import {isNil} from 'lodash';
 import type {CategoryChartConfig} from '@xh/hoist/cmp/chart/CategoryChartModel';
 import {CATEGORY_CHART_TYPES, CATEGORY_SERIES_TYPES} from '@xh/hoist/cmp/chart/CategoryChartTypes';
 import {CATEGORY_SERIES_SPEC_KEYS, DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
+import type {WithFormatRefs} from './ChartFormats';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 
 /**
@@ -15,15 +16,17 @@ import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './Cha
  * chart, without the store, callbacks and other keys that stay in code.
  * @internal
  */
-export type CategoryChartSpec = Omit<
-    CategoryChartConfig,
-    | 'store'
-    | 'seriesDefaults'
-    | 'persistWith'
-    | 'contextMenu'
-    | 'onPointClick'
-    | 'appData'
-    | 'xhName'
+export type CategoryChartSpec = WithFormatRefs<
+    Omit<
+        CategoryChartConfig,
+        | 'store'
+        | 'seriesDefaults'
+        | 'persistWith'
+        | 'contextMenu'
+        | 'onPointClick'
+        | 'appData'
+        | 'xhName'
+    >
 >;
 
 /** Keys of {@link CategoryChartSpec}. @internal */

@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {ResolvedTimeSeries, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
+import type {WithFormatRefs} from '@xh/hoist/cmp/chart/impl/ChartFormats';
 import type {TimeSeriesChartSpec} from '@xh/hoist/cmp/chart/impl/TimeSeriesChartSpec';
 import {describe, expect, it} from 'vitest';
 import {
@@ -385,8 +386,9 @@ describe('TimeSeriesOptions', () => {
 //------------------
 // Test support
 //------------------
+// A series spec from setSpec() may give its format as a ref, so the helper takes one.
 function resolved(
-    spec: Partial<TimeSeriesSpec> & {id: string},
+    spec: WithFormatRefs<Partial<TimeSeriesSpec>> & {id: string},
     over: Partial<ResolvedTimeSeries> = {}
 ): ResolvedTimeSeries {
     return {
@@ -394,7 +396,7 @@ function resolved(
         templateId: spec.id,
         splitValue: null,
         name: spec.id.toUpperCase(),
-        spec: {field: spec.id, ...spec},
+        spec: {field: spec.id, ...spec} as TimeSeriesSpec,
         pane: 'main',
         axis: spec.axis ?? 'main',
         color: 'var(--xh-chart-color-1)',

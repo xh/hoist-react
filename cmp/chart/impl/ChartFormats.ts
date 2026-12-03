@@ -14,16 +14,54 @@ import {
     type NumberFormatOptions,
     type Precision
 } from '@xh/hoist/format';
-import type {
-    ChartFormatArgs,
-    ChartFormatContext,
-    ChartFormatId,
-    ChartFormatLike,
-    ChartFormatRef
-} from '@xh/hoist/cmp/chart/Types';
+import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 
-/** A resolved chart format, returning plain text or simple HTML. */
-export type ChartFormatFn = (v: number, ctx: ChartFormatContext) => string;
+/** Ids of the built-in chart formats, each backed by the Hoist formatter of that name. @internal */
+export type ChartFormatId = 'number' | 'percent' | 'thousands' | 'millions' | 'billions';
+
+/**
+ * Options for a built-in chart format: a named, JSON-safe subset of {@link NumberFormatOptions}.
+ * Validation reports any other key. `prefix` and `label` are plain text, escaped before they
+ * reach the chart's HTML.
+ * @internal
+ */
+export type ChartFormatArgs = Pick<
+    NumberFormatOptions,
+    | 'precision'
+    | 'zeroPad'
+    | 'withCommas'
+    | 'omitFourDigitComma'
+    | 'withPlusSign'
+    | 'withSignGlyph'
+    | 'ledger'
+    | 'forceLedgerAlign'
+    | 'strictZero'
+    | 'prefix'
+    | 'label'
+>;
+
+/**
+ * A reference to a built-in chart format, as a bare id or as an object with args. Plain JSON,
+ * so a definition that uses it can be stored or generated.
+ * @internal
+ */
+export type ChartFormatRef = ChartFormatId | {id: ChartFormatId; args?: ChartFormatArgs};
+
+/** A chart format as framework code may give it: a {@link ChartFormatRef} or a function. @internal */
+export type ChartFormatLike = ChartFormatRef | ChartFormatFn;
+
+/**
+ * `T` with every `format` member, at any depth, typed to also take a {@link ChartFormatRef}.
+ * Builds the internal definition types from the public config types, which take functions only.
+ * @internal
+ */
+export type WithFormatRefs<T> = T extends ChartFormatFn | string | number | boolean
+    ? T
+    : T extends readonly (infer E)[]
+      ? WithFormatRefs<E>[]
+      : T extends object
+        ? {[K in keyof T]: K extends 'format' ? ChartFormatLike : WithFormatRefs<T[K]>}
+        : T;
 
 /** Ids of the built-in formats. @internal */
 export const CHART_FORMAT_IDS: ChartFormatId[] = [

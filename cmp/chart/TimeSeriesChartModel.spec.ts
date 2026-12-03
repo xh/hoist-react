@@ -236,7 +236,9 @@ describe('TimeSeriesChartModel', () => {
                 valueLines: [{axis: 'px', value: 0, color: 'negative'}],
                 highchartsConfig: {chart: {spacingTop: 4}}
             };
-            const model = create(spec);
+            // The definition gives a format as a ref, which only setSpec() takes.
+            const model = create();
+            model.setSpec(spec);
             model.store.loadData(ROWS);
             model.hideSeries('fund');
             model.setRange('mtd');

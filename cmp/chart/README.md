@@ -91,6 +91,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {TimeSeriesChartModel, timeSeriesChart} from '@xh/hoist/cmp/chart';
 import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {fmtPercent} from '@xh/hoist/format';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 
 class PerformanceModel extends HoistModel {
@@ -108,8 +109,8 @@ class PerformanceModel extends HoistModel {
         timeField: 'date',
         panes: [{id: 'main', size: 3}, {id: 'dd', size: 1, title: 'Drawdown'}],
         axes: [
-            {id: 'perf', pane: 'main', format: 'number'},
-            {id: 'dd', pane: 'dd', format: {id: 'percent', args: {precision: 1}}}
+            {id: 'perf', pane: 'main'},
+            {id: 'dd', pane: 'dd', format: v => String(fmtPercent(v, {precision: 1, asHtml: true}))}
         ],
         series: [
             {id: 'fund', field: 'fundNav', axis: 'perf', lineWidth: 2.5},
@@ -267,25 +268,26 @@ the first axis of the first pane.
 
 ### Formats
 
-A `format` is a built-in id, an `{id, args}` object, or a function in code:
+A `format` is a `ChartFormatFn`: a function that takes a value and a `ChartFormatContext`, and
+returns a string. A Hoist number formatter called with `asHtml: true` returns its output as an
+HTML string. The formatters are typed to return a `ReactNode`, so wrap the call in `String()` or
+a template string:
 
 ```typescript
-format: 'millions'
-format: {id: 'percent', args: {precision: 1, withPlusSign: true}}
-format: (v, ctx) => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
+import {fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
+
+format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true}))
+format: v => String(fmtPercent(v, {precision: 1, withPlusSign: true, asHtml: true}))
+format: v => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
-The built-in ids are `number`, `percent`, `thousands`, `millions` and `billions`. Each one uses
-the Hoist formatter of that name. `args` takes these `NumberFormatOptions`, typed as
-`ChartFormatArgs`: `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`,
-`withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix` and `label`. Validation
-reports any other key, and a value of the wrong type. The model escapes `prefix` and `label`, so
-they show as plain text. The scaled formats show their unit label unless `args` sets
-`label: false`. An unknown id formats as `number`, and validation reports it.
+The context says where the value shows: `target` is `'axis'` or `'tooltip'`, with the `axisId`
+and, in a tooltip, the `seriesId`. An axis without a format takes the format of its first series,
+and a series without one takes the format of its axis. With neither, values show as
+`fmtNumber()` shows them.
 
-A function format returns plain text or simple HTML. The chart draws its output as HTML, as
-given, so the function must escape any text it takes from data or from users. Use a function
-only in code, as it does not survive JSON.
+The string is plain text or simple HTML. The chart draws it as HTML, as given, so the function
+must escape any text it takes from data or from users.
 
 ### Colors
 
@@ -422,7 +424,6 @@ model escapes every text value it places in the chart:
 - `title`, `subtitle`, `categoryTitle`, and the titles of panes and axes.
 - Series names, whether from `name`, a field's `displayName` or a split value.
 - Category values, and the labels of value lines, time markers and time bands.
-- The `prefix` and `label` args of a format ref.
 
 A literal color must be a plain CSS color, or the model logs it and the series takes a palette
 color.
@@ -450,6 +451,7 @@ a second axis. The store holds one row per sector and fund.
 import {CategoryChartModel, categoryChart} from '@xh/hoist/cmp/chart';
 import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {fmtMillions, fmtPercent} from '@xh/hoist/format';
 
 class SectorPnlModel extends HoistModel {
     @managed chartModel = new CategoryChartModel({
@@ -465,8 +467,16 @@ class SectorPnlModel extends HoistModel {
         categoryField: 'sector',
         type: 'column',
         axes: [
-            {id: 'pnl', title: 'P&L', format: 'millions'},
-            {id: 'ret', side: 'right', format: {id: 'percent', args: {precision: 1}}}
+            {
+                id: 'pnl',
+                title: 'P&L',
+                format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true}))
+            },
+            {
+                id: 'ret',
+                side: 'right',
+                format: v => String(fmtPercent(v, {precision: 1, asHtml: true}))
+            }
         ],
         series: [
             {id: 'pnl', field: 'pnl', axis: 'pnl', splitBy: 'fund'},
@@ -576,7 +586,7 @@ const model = new CategoryChartModel({
             id: 'bridge',
             field: 'amount',
             colorBy: 'sign',
-            format: 'millions',
+            format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true})),
             intermediateSumField: 'isSubtotal',
             sumField: 'isTotal'
         }

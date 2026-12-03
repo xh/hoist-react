@@ -8,6 +8,7 @@ import {isNil} from 'lodash';
 import {dateRangePresets, parseDateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {TimeSeriesChartConfig} from '@xh/hoist/cmp/chart/TimeSeriesChartModel';
 import {TIME_SERIES_TYPES, type TimeSeriesSpec} from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
+import type {WithFormatRefs} from './ChartFormats';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 import {DEFAULT_PANE_ID} from './TimeSeriesOptions';
 import {isValidTimeSeriesRange} from './TimeSeriesRange';
@@ -17,15 +18,17 @@ import {isValidTimeSeriesRange} from './TimeSeriesRange';
  * describe the chart, without the store, callbacks and other keys that stay in code.
  * @internal
  */
-export type TimeSeriesChartSpec = Omit<
-    TimeSeriesChartConfig,
-    | 'store'
-    | 'seriesDefaults'
-    | 'persistWith'
-    | 'contextMenu'
-    | 'onPointClick'
-    | 'appData'
-    | 'xhName'
+export type TimeSeriesChartSpec = WithFormatRefs<
+    Omit<
+        TimeSeriesChartConfig,
+        | 'store'
+        | 'seriesDefaults'
+        | 'persistWith'
+        | 'contextMenu'
+        | 'onPointClick'
+        | 'appData'
+        | 'xhName'
+    >
 >;
 
 /** Keys of {@link TimeSeriesChartSpec}. @internal */

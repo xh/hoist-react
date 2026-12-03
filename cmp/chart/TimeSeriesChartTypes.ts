@@ -6,7 +6,7 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
-import type {ChartColor, ChartDashStyle, ChartFormatLike, ValueAxisSpec} from './Types';
+import type {ChartColor, ChartDashStyle, ChartFormatFn, ValueAxisSpec} from './Types';
 
 export type TimeSeriesRebase = 'percent' | 'index100';
 
@@ -87,7 +87,7 @@ export interface TimeSeriesSpec {
     /** True to leave this series unchanged by `rebase`, e.g. volume or a spread. */
     excludeFromRebase?: boolean;
     /** Format for tooltip values. Default the format of the series' axis. */
-    format?: ChartFormatLike;
+    format?: ChartFormatFn;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
     /**

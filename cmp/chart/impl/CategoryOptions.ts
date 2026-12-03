@@ -18,7 +18,7 @@ import {
 import type {ChartTooltipSpec, ValueAxisSpec} from '@xh/hoist/cmp/chart/Types';
 import type {CategoryChartSpec} from './CategoryChartSpec';
 import {DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
-import {resolveChartFormat} from './ChartFormats';
+import {resolveChartFormat, type WithFormatRefs} from './ChartFormats';
 import {
     buildChartLegend,
     buildExporting,
@@ -33,6 +33,9 @@ import {
     resolveChartColor,
     toHighchartsDashStyle
 } from './ChartSpecSupport';
+
+/** A value axis of a definition, whose format may be a format ref. */
+type AxisSpec = WithFormatRefs<ValueAxisSpec>;
 
 /** One value of a series, at one category. @internal */
 export interface CategoryPoint {
@@ -72,7 +75,7 @@ export interface CategoryBuildInput {
  * Value axes of a spec, with the default filled in: one axis 'main' if none.
  * @internal
  */
-export function resolveCategoryAxes(spec: Partial<CategoryChartSpec>): ValueAxisSpec[] {
+export function resolveCategoryAxes(spec: Partial<CategoryChartSpec>): AxisSpec[] {
     return isEmpty(spec.axes) ? [{id: DEFAULT_CATEGORY_AXIS_ID}] : spec.axes;
 }
 
@@ -84,7 +87,7 @@ export function resolveCategoryAxes(spec: Partial<CategoryChartSpec>): ValueAxis
 export function resolveCategorySeriesLayout(
     series: Pick<CategorySeriesSpec, 'type' | 'axis'>,
     spec: Partial<CategoryChartSpec>,
-    axes: ValueAxisSpec[]
+    axes: AxisSpec[]
 ): {type: CategorySeriesType | 'pie'; axis: string; stacked: boolean} {
     const chartType = spec.type ?? 'column',
         defaultType = chartType === 'bar' ? 'column' : chartType,
@@ -245,7 +248,7 @@ function applySignColors(ret: PlainObject, spec: CategorySeriesSpec, type: strin
 function buildTooltip(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
+    axes: AxisSpec[]
 ): PlainObject {
     const tooltip: ChartTooltipSpec = spec.tooltip,
         isPie = spec.type === 'pie',
@@ -286,7 +289,7 @@ function buildTooltip(
 function buildValueAxes(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
+    axes: AxisSpec[]
 ): PlainObject[] {
     return axes.map(axis => {
         const onAxis = series.filter(s => s.axis === axis.id),

@@ -303,7 +303,9 @@ describe('CategoryChartModel', () => {
                 valueLines: [{axis: 'pnl', value: 5, label: 'Target'}],
                 highchartsConfig: {plotOptions: {series: {borderWidth: 0}}}
             };
-            const model = create(spec);
+            // The definition gives a format as a ref, which only setSpec() takes.
+            const model = create();
+            model.setSpec(spec);
             model.store.loadData(ROWS);
             model.hideSeries('pnl|Beta');
 
