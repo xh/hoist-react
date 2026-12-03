@@ -12,15 +12,14 @@
 
 * Added `TimeSeriesChartModel` and its `timeSeriesChart` component to `@xh/hoist/cmp/chart`: a
   declarative time series chart over a `Store`, drawn with Highcharts Stock. Its config sets panes,
-  axes, `splitBy` and linked series, rebase, range presets, a navigator and annotations. User state
-  persists with `persistWith`. See `cmp/chart/README.md`.
+  axes, `splitBy` and linked series, rebase, range presets, a navigator and annotations. Series
+  and axis formats take a `FormatRef` or a function. User state persists with `persistWith`. See
+  `cmp/chart/README.md`.
 * Added `CategoryChartModel` and its `categoryChart` component to `@xh/hoist/cmp/chart`: a
   declarative chart over named categories, drawn as columns, bars, lines, areas, a pie or a
-  waterfall. Series can mix types and value axes, stack, and `splitBy` a field. Series visibility
-  persists with `persistWith`. A waterfall needs the Highcharts `highcharts-more` module.
-* Added support for a `FormatRef`, such as `{name: 'millions', precision: 1}`, as the `format` of
-  a series or value axis in `TimeSeriesChartModel` and `CategoryChartModel`. A format function
-  also works.
+  waterfall. Series can mix types and value axes, stack, and `splitBy` a field. Series and axis
+  formats take a `FormatRef` or a function. Series visibility persists with `persistWith`. A
+  waterfall needs the Highcharts `highcharts-more` module.
 * Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel`, `TimeSeriesChartModel`
   and `CategoryChartModel`, so an app can copy a chart or download it as an image, a PDF or CSV
   from its own controls.

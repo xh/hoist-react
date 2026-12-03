@@ -274,15 +274,15 @@ chart defined as data can carry it. Chart values are numbers, so use a number fo
 [Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript
-format: 'millions'
+format: 'percent'
 format: {name: 'millions', precision: 1, label: true}
 format: {name: 'percent', precision: 1, withPlusSign: true}
 ```
 
-A reference formats a value as `Formats.format()` does. The `thousands`, `millions` and
-`billions` formats show their unit label only with `label: true`. The chart draws the label as
-plain text, unless the reference sets a `labelCls`. The chart escapes the text options of a
-reference, such as `prefix` and `label`.
+A chart draws a reference as `Formats.format(v, ref, {output: 'html'})` does. The `thousands`,
+`millions` and `billions` formats show their unit label only with `label: true`, in a span with
+the `labelCls` class, `xh-units-label` by default. The `'html'` output escapes the text options of
+a reference, such as `prefix` and `label`.
 
 A `ChartFormatFn` takes a value and a `ChartFormatContext`, and returns a string. Use one for a
 format that no reference can express. A Hoist number formatter called with `asHtml: true` returns

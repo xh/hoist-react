@@ -241,6 +241,15 @@ columns: [
 ]
 ```
 
+### Charts
+
+A series or value axis of `TimeSeriesChartModel` or `CategoryChartModel` takes a reference as its
+`format`. See [Charts](../cmp/chart/README.md#formats).
+
+```typescript
+axes: [{id: 'pnl', format: {name: 'millions', precision: 1, label: true}}]
+```
+
 ### Presets
 
 `Formats.register()` adds a preset - a name for a built-in format with options. `base` must be one
