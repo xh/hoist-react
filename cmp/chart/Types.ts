@@ -112,7 +112,8 @@ export interface ValueAxisSpec {
     title?: string;
     /**
      * Format of the axis labels, and of tooltip values for series without their own format. A
-     * format reference, such as `'millions'` or `{name: 'percent', precision: 1}`, or a function.
+     * format reference, such as `{name: 'millions', label: true}` or
+     * `{name: 'percent', precision: 1}`, or a function.
      */
     format?: FormatRef | ChartFormatFn;
     min?: number;

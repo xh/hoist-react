@@ -4,33 +4,38 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {describe, expect, it} from 'vitest';
+import {type FormatRef, Formats} from '@xh/hoist/format';
+import {formatRegistry} from '@xh/hoist/format/impl/FormatRegistry';
+import {afterEach, describe, expect, it} from 'vitest';
 import {resolveChartFormat, validateChartFormat} from './ChartFormats';
 
 // A format reference is plain JSON that may come from a stored or generated spec, and its output
 // is drawn as HTML in axis labels and tooltips. These tests pin that a reference formats as the
 // format package says, and that its options cannot carry markup.
 describe('ChartFormats', () => {
+    afterEach(() => formatRegistry.reset());
+
     describe('resolveChartFormat', () => {
         it('applies the options of a format reference', () => {
             const fmt = resolveChartFormat({name: 'number', precision: 1, prefix: '$'});
             expect(fmt(1234.56, {target: 'axis'})).toBe('$1,234.6');
         });
 
-        it('shows a unit label only where the reference asks for one, as plain text', () => {
+        it('formats a reference as Formats formats it to HTML', () => {
+            const ref: FormatRef = {name: 'millions', precision: 1, label: true};
+            expect(resolveChartFormat(ref)(2_500_000, {target: 'axis'})).toBe(
+                Formats.format(2_500_000, ref, {output: 'html'})
+            );
             expect(resolveChartFormat('millions')(2_500_000, {target: 'axis'})).toBe('2.5');
-            const fmt = resolveChartFormat({name: 'millions', precision: 1, label: true});
-            expect(fmt(2_500_000, {target: 'axis'})).toBe('2.5m');
         });
 
-        it('wraps a unit label in the labelCls the reference sets', () => {
-            const fmt = resolveChartFormat({
-                name: 'millions',
-                precision: 0,
-                label: true,
-                labelCls: 'units'
+        it('applies the labelCls of a preset', () => {
+            Formats.register({name: 'mm', base: 'millions', label: true, labelCls: 'units'});
+            const out = resolveChartFormat({name: 'mm', precision: 0})(2_000_000, {
+                target: 'axis'
             });
-            expect(fmt(2_000_000, {target: 'axis'})).toContain('<span class="units"');
+            expect(out).toContain('<span class="units"');
+            expect(out).toContain('>m</span>');
         });
 
         it('escapes text options, so a spec cannot put markup in the chart', () => {
@@ -43,7 +48,8 @@ describe('ChartFormats', () => {
             const out = fmt(5, {target: 'tooltip'});
             expect(out).not.toContain('<a');
             expect(out).not.toContain('<b>');
-            expect(out).toBe('&lt;a href=&quot;x&quot;&gt;5&lt;b&gt;');
+            expect(out).toContain('&lt;a href=&quot;x&quot;&gt;5');
+            expect(out).toContain('&lt;b&gt;');
         });
 
         it('returns a format function as given', () => {

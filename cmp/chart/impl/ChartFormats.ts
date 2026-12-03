@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isFunction, isString} from 'lodash';
+import {isFunction} from 'lodash';
 import {type FormatRef, Formats, fmtNumber, fmtPercent, type Precision} from '@xh/hoist/format';
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 
@@ -18,11 +18,7 @@ export type ChartRebaseMode = 'percent' | 'index100';
  * @internal
  */
 export function resolveChartFormat(format: FormatRef | ChartFormatFn): ChartFormatFn {
-    if (isFunction(format)) return format;
-    // Leave a unit label unwrapped, so app CSS for the default `xh-units-label` span cannot
-    // restyle chart labels.
-    const ref = isString(format) ? {name: format, labelCls: null} : {labelCls: null, ...format};
-    return Formats.getFormatter(ref, {output: 'html'});
+    return isFunction(format) ? format : Formats.getFormatter(format, {output: 'html'});
 }
 
 /**

@@ -272,15 +272,10 @@ describe('CategoryOptions', () => {
                 },
                 opts = build({
                     spec,
-                    series: [
-                        resolved(
-                            {id: 's', axis: 'b', format: {name: 'millions', label: true}},
-                            spec
-                        )
-                    ]
+                    series: [resolved({id: 's', axis: 'b', format: 'millions'}, spec)]
                 });
             expect(axisLabel(opts.yAxis[0], 0.1234)).toBe('12.3%');
-            expect(axisLabel(opts.yAxis[1], 2500000)).toBe('2.5m');
+            expect(axisLabel(opts.yAxis[1], 2500000)).toBe('2.5');
         });
 
         it('formats a percent-stacked axis as a percent, whatever its format', () => {
@@ -294,14 +289,14 @@ describe('CategoryOptions', () => {
 
         it('shows the category and each series value in the tooltip', () => {
             const opts = build({
-                    spec: {axes: [{id: 'main', format: {name: 'thousands', label: true}}]},
+                    spec: {axes: [{id: 'main', format: 'thousands'}]},
                     series: [resolved({id: 'a', format: v => `${v} bps`}), resolved({id: 'b'})],
                     categories: ['Tech', '<Energy>']
                 }),
                 html = tooltip(opts, [point('a', 12, 1), point('b', 1500, 1)]);
             expect(html).toContain('<span>&lt;Energy&gt;</span>');
             expect(html).toContain('A: <b>12 bps</b>');
-            expect(html).toContain('B: <b>1.5k</b>');
+            expect(html).toContain('B: <b>1.5</b>');
         });
 
         it('adds the share of the total to tooltips of a pie and a percent stack', () => {

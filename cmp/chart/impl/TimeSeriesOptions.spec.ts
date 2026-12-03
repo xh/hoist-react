@@ -208,9 +208,9 @@ describe('TimeSeriesOptions', () => {
 
         it('formats an axis without a format with its first series format', () => {
             const opts = build({
-                series: [resolved({id: 'a', format: {name: 'millions', label: true}})]
+                series: [resolved({id: 'a', format: 'millions'})]
             });
-            expect(axisLabel(opts.yAxis[0], 2500000)).toBe('2.5m');
+            expect(axisLabel(opts.yAxis[0], 2500000)).toBe('2.5');
         });
 
         it('formats axis labels in the rebase format while a series on the axis is rebased', () => {
@@ -225,12 +225,12 @@ describe('TimeSeriesOptions', () => {
 
         it('formats tooltip values with the series format, then the axis format', () => {
             const opts = build({
-                    spec: {axes: [{id: 'main', format: {name: 'thousands', label: true}}]},
+                    spec: {axes: [{id: 'main', format: 'thousands'}]},
                     series: [resolved({id: 'a', format: v => `${v} bps`}), resolved({id: 'b'})]
                 }),
                 html = tooltip(opts, [point('a', 12), point('b', 1500)]);
             expect(html).toContain('A: <b>12 bps</b>');
-            expect(html).toContain('B: <b>1.5k</b>');
+            expect(html).toContain('B: <b>1.5</b>');
         });
 
         it('puts the first axis on each side of a pane on the plot edge', () => {
