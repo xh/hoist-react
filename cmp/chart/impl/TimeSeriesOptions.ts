@@ -295,25 +295,40 @@ function buildTooltip(
         formats = seriesFormats(series, layout),
         dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
 
+    // In a shared tooltip, rows of a later pane follow a line with that pane's title, if any.
+    const paneTitles: Record<string, string> = {},
+        paneOf: Record<string, string> = {};
+    layout.panes.forEach((pane, idx) => {
+        if (idx > 0 && pane.title) paneTitles[pane.id] = escapeChartText(pane.title);
+    });
+    series.forEach(s => (paneOf[s.id] = s.pane));
+
     return {
         enabled: tooltip?.enabled !== false,
         shared,
         split: false,
         formatter() {
             const points: any[] = this.points ?? [this],
-                rows = points.map(p => {
-                    const {series: s} = p,
-                        id = s.options.id,
-                        mode = s.options.custom?.xhRebase,
-                        value = mode
-                            ? fmtRebasedValue(p.change ?? p.y, mode)
-                            : (formats[id] ?? resolveChartFormat('number'))(p.y, {
-                                  target: 'tooltip',
-                                  seriesId: id,
-                                  axisId: s.yAxis?.options?.id
-                              });
-                    return `<span style="color:${p.color}">●</span> ${s.name}: <b>${value}</b>`;
-                });
+                rows: string[] = [];
+            let lastPane: string = null;
+            points.forEach(p => {
+                const {series: s} = p,
+                    id = s.options.id,
+                    pane = paneOf[id],
+                    mode = s.options.custom?.xhRebase,
+                    value = mode
+                        ? fmtRebasedValue(p.change ?? p.y, mode)
+                        : (formats[id] ?? resolveChartFormat('number'))(p.y, {
+                              target: 'tooltip',
+                              seriesId: id,
+                              axisId: s.yAxis?.options?.id
+                          });
+                if (shared && pane !== lastPane && paneTitles[pane]) {
+                    rows.push(`<span style="opacity:0.7">${paneTitles[pane]}</span>`);
+                }
+                lastPane = pane;
+                rows.push(`<span style="color:${p.color}">●</span> ${s.name}: <b>${value}</b>`);
+            });
             return [`<span>${String(fmtDate(this.x, dateFmt))}</span>`, ...rows].join('<br/>');
         }
     };
@@ -358,11 +373,16 @@ function buildValueAxes(
             format = resolveChartFormat(
                 axis.format ?? series.find(s => s.axis === axis.id)?.spec.format ?? 'number'
             ),
-            left = axis.side === 'left';
+            left = axis.side === 'left',
+            isFirstOnSide =
+                axes.find(it => it.pane === axis.pane && (it.side === 'left') === left) === axis;
         return {
             id: axis.id,
             ...paneBoxes[axis.pane],
             opposite: !left,
+            // Highcharts offsets each axis on a side by those before it, even in other panes. The
+            // first axis on a side of a pane sits on the plot edge.
+            ...(isFirstOnSide ? {offset: 0} : {}),
             type: axis.type ?? 'linear',
             min: axis.min ?? null,
             max: axis.max ?? null,
@@ -422,7 +442,14 @@ function buildTimeBands(spec: Partial<TimeSeriesChartSpec>) {
             color: `color-mix(in srgb, ${resolveChartColor(it.color ?? 'neutral')} 15%, transparent)`,
             // Above the value axes' alternate grid bands, which sit at zIndex 0, and below series.
             zIndex: 1,
-            label: {text: escapeChartText(it.label), align: 'left', x: 4, y: 12}
+            // Let the label run past a narrow band rather than wrap or truncate within it.
+            label: {
+                text: escapeChartText(it.label),
+                align: 'left',
+                x: 4,
+                y: 12,
+                style: {whiteSpace: 'nowrap', textOverflow: 'none'}
+            }
         }))
         .filter(it => it.from != null && it.to != null);
 }

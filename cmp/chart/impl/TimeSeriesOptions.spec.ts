@@ -278,6 +278,39 @@ describe('TimeSeriesOptions', () => {
             expect(html).toContain('B: <b>1.5k</b>');
         });
 
+        it('puts the first axis on each side of a pane on the plot edge', () => {
+            const opts = build({
+                spec: {
+                    panes: [{id: 'main'}, {id: 'vol'}],
+                    axes: [{id: 'a'}, {id: 'b'}, {id: 'c', side: 'left'}, {id: 'v', pane: 'vol'}]
+                }
+            });
+            expect(opts.yAxis.map(it => [it.id, it.offset])).toEqual([
+                ['a', 0],
+                ['b', undefined],
+                ['c', 0],
+                ['v', 0]
+            ]);
+        });
+
+        it('heads the rows of a later pane with its title in a shared tooltip', () => {
+            const opts = build({
+                    spec: {
+                        panes: [
+                            {id: 'main', title: 'Price'},
+                            {id: 'vol', title: 'Volume'}
+                        ]
+                    },
+                    series: [resolved({id: 'a'}), resolved({id: 'b'}, {pane: 'vol', axis: 'vol'})]
+                }),
+                rows = tooltip(opts, [point('a', 1), point('b', 2)]).split('<br/>');
+            expect(rows.slice(1)).toEqual([
+                expect.stringContaining('A: <b>1</b>'),
+                expect.stringContaining('Volume'),
+                expect.stringContaining('B: <b>2</b>')
+            ]);
+        });
+
         it('formats rebased tooltip values from the compare change', () => {
             const opts = build({series: [resolved({id: 'a'})]}),
                 p = point('a', 120, {custom: {xhRebase: 'percent'}});
