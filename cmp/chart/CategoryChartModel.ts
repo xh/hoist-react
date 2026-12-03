@@ -298,11 +298,6 @@ export class CategoryChartModel extends HoistModel {
         return this.chartModel.highchart;
     }
 
-    /** True if any series draws as a waterfall, which needs `highcharts-more`. @internal */
-    get hasWaterfall(): boolean {
-        return this.resolvedSeries.some(it => it.type === 'waterfall');
-    }
-
     /**
      * True if a series draws as a waterfall, but the app has not loaded `highcharts-more`. The
      * component then shows a placeholder, and the model sends nothing to the chart. @internal
@@ -552,6 +547,11 @@ export class CategoryChartModel extends HoistModel {
      * and other series come and go. Written by `saveColorSlots()` only.
      */
     @observableRef private accessor keptColorSlots = new Map<string, number>();
+
+    /** True if any series draws as a waterfall, which needs `highcharts-more`. */
+    private get hasWaterfall(): boolean {
+        return this.resolvedSeries.some(it => it.type === 'waterfall');
+    }
 
     /** The color slot key of each series, and the palette slots that color them. */
     @computed

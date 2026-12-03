@@ -132,7 +132,6 @@ describe('CategoryChartModel', () => {
                 {sector: 'Energy', pnl: -4},
                 {sector: 'Total', pnl: null, isTotal: true}
             ]);
-            expect(model.hasWaterfall).toBe(true);
             expect(model.chartModel.series[0].data).toEqual([step(10), step(-4), TOTAL]);
         });
 
