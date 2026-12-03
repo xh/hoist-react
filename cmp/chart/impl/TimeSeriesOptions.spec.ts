@@ -317,7 +317,7 @@ describe('TimeSeriesOptions', () => {
                     timeMarkers: [{date: '2026-02-14', label: 'Rebalance', color: 'series2'}]
                 }
             });
-            expect(opts.xAxis.plotBands).toMatchObject([
+            expect(opts.xAxis[0].plotBands).toMatchObject([
                 {
                     from: new Date(2026, 2, 1).getTime(),
                     to: new Date(2026, 2, 31).getTime(),
@@ -325,8 +325,8 @@ describe('TimeSeriesOptions', () => {
                     label: {text: 'Q1 close'}
                 }
             ]);
-            expect(opts.xAxis.plotBands[0].color).toContain('var(--xh-gray)');
-            expect(opts.xAxis.plotLines).toMatchObject([
+            expect(opts.xAxis[0].plotBands[0].color).toContain('var(--xh-gray)');
+            expect(opts.xAxis[0].plotLines).toMatchObject([
                 {
                     value: new Date(2026, 1, 14).getTime(),
                     color: 'var(--xh-chart-color-2)',
@@ -346,8 +346,8 @@ describe('TimeSeriesOptions', () => {
                 },
                 showNavigator: true
             });
-            expect(opts.xAxis.ordinal).toBe(false);
-            expect(opts.xAxis.crosshair).toBe(false);
+            expect(opts.xAxis[0].ordinal).toBe(false);
+            expect(opts.xAxis[0].crosshair).toBe(false);
             expect(opts.navigator.enabled).toBe(true);
             expect(opts.rangeSelector.enabled).toBe(true);
             expect(opts.rangeSelector.buttons.map(it => it.text)).toEqual(['YTD', '3Y']);
@@ -385,6 +385,18 @@ describe('TimeSeriesOptions', () => {
             expect(opts.yAxis.map(it => it.gridLineWidth)).toEqual([0, 0]);
             expect(opts.yAxis[1].id).toBe('vol');
             expect(opts.navigator).toMatchObject({enabled: false, height: 20});
+        });
+
+        it('merges an xAxis array by index, keeping the built time axis', () => {
+            const opts = build({
+                spec: {
+                    timeMarkers: [{date: '2026-02-14'}],
+                    highchartsConfig: {xAxis: [{tickPixelInterval: 200}]}
+                }
+            });
+            expect(opts.xAxis).toHaveLength(1);
+            expect(opts.xAxis[0]).toMatchObject({ordinal: true, tickPixelInterval: 200});
+            expect(opts.xAxis[0].plotLines).toHaveLength(1);
         });
     });
 });

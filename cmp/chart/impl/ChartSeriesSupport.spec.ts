@@ -1,0 +1,120 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {LocalDate} from '@xh/hoist/utils/datetime';
+import {describe, expect, it} from 'vitest';
+import {
+    assignColorSlots,
+    colorSlotKey,
+    splitRows,
+    splitSeriesId,
+    splitValueKey,
+    withSeriesDefaults
+} from './ChartSeriesSupport';
+import {resolveChartColor, SpecProblems} from './ChartSpecSupport';
+
+// Series helpers shared by the declarative chart models. Split ids and color slots are persisted
+// or seen by apps, so their encoding is a contract.
+describe('ChartSeriesSupport', () => {
+    describe('split series ids', () => {
+        it('encodes null, undefined and the empty string as one blank value', () => {
+            expect(splitSeriesId('px', null)).toBe('px|');
+            expect(splitSeriesId('px', undefined)).toBe('px|');
+            expect(splitSeriesId('px', '')).toBe('px|');
+        });
+
+        it('encodes values without regard to locale', () => {
+            expect(splitValueKey(1234.5)).toBe('1234.5');
+            expect(splitValueKey(false)).toBe('false');
+            expect(splitValueKey(LocalDate.get('2026-03-31'))).toBe('2026-03-31');
+            expect(splitValueKey(new Date(Date.UTC(2026, 2, 31, 12)))).toBe(
+                '2026-03-31T12:00:00.000Z'
+            );
+        });
+
+        it('gives a blank split value a null splitValue', () => {
+            const {series} = splitRows(
+                [
+                    {id: 1, data: {sym: '', v: 1}},
+                    {id: 2, data: {sym: null, v: 2}}
+                ],
+                [{id: 'px', field: 'v', splitBy: 'sym'}]
+            );
+            expect(series.map(it => [it.id, it.splitValue, it.rows.length])).toEqual([
+                ['px|', null, 2]
+            ]);
+        });
+    });
+
+    describe('splitRows', () => {
+        it('leaves out rows with no number in the series field', () => {
+            const rows = [
+                    {id: 1, data: {sym: 'SPX', px: 1, nav: 10}},
+                    {id: 2, data: {sym: 'NDX', px: 2, nav: null}},
+                    {id: 3, data: {sym: 'SPX', px: NaN, nav: undefined}},
+                    {id: 4, data: {sym: 'NDX', px: 4}}
+                ],
+                {series} = splitRows(rows, [
+                    {id: 'fund', field: 'nav'},
+                    {id: 'peers', field: 'px', splitBy: 'sym'}
+                ]);
+            expect(series.map(it => [it.id, it.rows.map(r => r.id)])).toEqual([
+                ['fund', [1]],
+                ['peers|SPX', [1]],
+                ['peers|NDX', [2, 4]]
+            ]);
+        });
+    });
+
+    describe('color slots', () => {
+        it('gives a split value one slot across templates split by the same field', () => {
+            const close = {id: 'close', splitBy: 'sym'},
+                volume = {id: 'volume', splitBy: 'sym'},
+                keys = [
+                    colorSlotKey({id: 'close|SPX', splitValue: 'SPX'}, close),
+                    colorSlotKey({id: 'close|NDX', splitValue: 'NDX'}, close),
+                    colorSlotKey({id: 'volume|SPX', splitValue: 'SPX'}, volume),
+                    colorSlotKey({id: 'fund'}, {id: 'fund'})
+                ],
+                slots = assignColorSlots(
+                    keys.map(id => ({id})),
+                    new Map()
+                );
+            expect(keys).toEqual(['sym|SPX', 'sym|NDX', 'sym|SPX', 'fund']);
+            expect(Object.fromEntries(slots)).toEqual({'sym|SPX': 0, 'sym|NDX': 1, fund: 2});
+        });
+
+        it('names all ten palette colors, and reports a name outside the palette', () => {
+            expect(resolveChartColor('series10')).toBe('var(--xh-chart-color-10)');
+            expect(resolveChartColor('series11', 2)).toBe('var(--xh-chart-color-3)');
+            const p = new SpecProblems();
+            p.checkColor('series10', 'a');
+            p.checkColor('series11', 'b');
+            p.checkColor('series0', 'c');
+            expect(p.list).toEqual([
+                expect.stringMatching(/^b: unknown palette color 'series11'/),
+                expect.stringMatching(/^c: unknown palette color 'series0'/)
+            ]);
+        });
+    });
+
+    describe('withSeriesDefaults', () => {
+        it('layers defaults by precedence and merges nested objects key by key', () => {
+            const ret = withSeriesDefaults<any>(
+                {id: 'a', lineWidth: 3, highchartsConfig: {marker: {enabled: true}}},
+                {lineWidth: 2, type: 'area', highchartsConfig: {stacking: 'normal'}},
+                {type: 'line', dashStyle: 'dot', highchartsConfig: {marker: {radius: 2}}}
+            );
+            expect(ret).toEqual({
+                id: 'a',
+                lineWidth: 3,
+                type: 'area',
+                dashStyle: 'dot',
+                highchartsConfig: {stacking: 'normal', marker: {enabled: true, radius: 2}}
+            });
+        });
+    });
+});

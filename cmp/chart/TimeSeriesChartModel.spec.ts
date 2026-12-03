@@ -73,6 +73,94 @@ describe('TimeSeriesChartModel', () => {
             expect(model.resolvedSeries[0].spec).toMatchObject({type: 'area', lineWidth: 3});
             expect(model.getSpec().series[0]).not.toHaveProperty('lineWidth');
         });
+
+        it('layers series defaults under app defaults, as GridModel does colDefaults', () => {
+            const appDefaults = TimeSeriesChartModel.defaults.seriesDefaults;
+            TimeSeriesChartModel.defaults.seriesDefaults = {
+                lineWidth: 1,
+                highchartsConfig: {marker: {radius: 2}}
+            };
+            onTestFinished(() => {
+                TimeSeriesChartModel.defaults.seriesDefaults = appDefaults;
+            });
+            const model = create({
+                seriesDefaults: {type: 'area', highchartsConfig: {stacking: 'normal'}},
+                series: [{id: 'fund', field: 'fund', highchartsConfig: {marker: {enabled: true}}}]
+            });
+            expect(model.resolvedSeries[0].spec).toEqual({
+                id: 'fund',
+                field: 'fund',
+                type: 'area',
+                lineWidth: 1,
+                highchartsConfig: {stacking: 'normal', marker: {enabled: true, radius: 2}}
+            });
+        });
+
+        it('gives a split value the same color in every template split by its field', () => {
+            const model = create({
+                series: [
+                    {id: 'peers', field: 'nav', splitBy: 'symbol'},
+                    {id: 'vol', field: 'fund', splitBy: 'symbol'}
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.color]));
+            expect(colors['vol|SPX']).toBe(colors['peers|SPX']);
+            expect(colors['vol|NDX']).toBe(colors['peers|NDX']);
+            expect(colors['peers|NDX']).not.toBe(colors['peers|SPX']);
+        });
+    });
+
+    describe('data', () => {
+        const points = (model: TimeSeriesChartModel, id: string) =>
+            model.chartModel.series.find(it => it.id === id)?.data;
+
+        it('reads rows sorted by time, leaving out rows with no value or no time', () => {
+            const model = create({series: [{id: 'fund', field: 'fund'}]});
+            model.store.loadData([
+                {date: '2026-01-03', fund: 3},
+                {date: '2026-01-01', fund: 1},
+                {date: '2026-01-02', fund: null},
+                {date: '2026-01-04', fund: NaN},
+                {date: null, fund: 5}
+            ]);
+            expect(points(model, 'fund')).toEqual([
+                [new Date(2026, 0, 1).getTime(), 1],
+                [new Date(2026, 0, 3).getTime(), 3]
+            ]);
+        });
+
+        it('warns once per series when rows share a time', () => {
+            const model = create({series: [{id: 'fund', field: 'fund'}]}),
+                warn = vi.spyOn(model, 'logWarn');
+            model.store.loadData(ROWS);
+            model.store.loadData([...ROWS]);
+            expect(warn.mock.calls.filter(it => /same time/.test(String(it[0])))).toHaveLength(1);
+        });
+
+        it('detects intraday data from the times in the store', () => {
+            const model = create({
+                store: {
+                    fields: [
+                        {name: 'date', type: 'date'},
+                        {name: 'fund', type: 'number'}
+                    ]
+                },
+                series: [{id: 'fund', field: 'fund'}]
+            });
+            model.store.loadData([
+                {date: new Date(2026, 0, 2), fund: 1},
+                {date: new Date(2026, 0, 2, 10, 30), fund: 2}
+            ]);
+            model.setRange(null);
+            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis[0].events;
+            afterSetExtremes({
+                min: new Date(2026, 0, 2, 9).getTime(),
+                max: new Date(2026, 0, 2, 10).getTime(),
+                trigger: 'zoom'
+            });
+            expect(model.range).toMatchObject({kind: 'window'});
+        });
     });
 
     describe('definition', () => {
@@ -252,7 +340,7 @@ describe('TimeSeriesChartModel', () => {
         it('writes a zoom on the chart to range state', () => {
             const model = create();
             model.store.loadData(ROWS);
-            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis.events;
+            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis[0].events;
             afterSetExtremes({
                 min: new Date(2026, 0, 2).getTime(),
                 max: new Date(2026, 0, 2).getTime(),
@@ -264,7 +352,7 @@ describe('TimeSeriesChartModel', () => {
         it('keeps the range when Highcharts reports extremes without a user gesture', () => {
             const model = create({range: 'ytd'});
             model.store.loadData(ROWS);
-            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis.events,
+            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis[0].events,
                 extremes = {
                     min: new Date(2026, 0, 1).getTime(),
                     max: new Date(2026, 0, 2).getTime()

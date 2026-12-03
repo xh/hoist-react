@@ -203,19 +203,27 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
         subtitle: {text: escapeChartText(spec.subtitle)},
         legend: buildLegend(spec.legend, series.length, handlers),
         tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
-        xAxis: {
-            ordinal: spec.collapseGaps !== false,
-            crosshair: spec.crosshair?.enabled === false ? false : {dashStyle: 'Dash', width: 1},
-            plotLines: buildTimeMarkers(spec),
-            plotBands: buildTimeBands(spec),
-            events: handlers.onAfterSetExtremes
-                ? {
-                      afterSetExtremes(e) {
-                          handlers.onAfterSetExtremes({min: e.min, max: e.max, trigger: e.trigger});
+        // One-item array, so an app's `highchartsConfig.xAxis` array merges by index.
+        xAxis: [
+            {
+                ordinal: spec.collapseGaps !== false,
+                crosshair:
+                    spec.crosshair?.enabled === false ? false : {dashStyle: 'Dash', width: 1},
+                plotLines: buildTimeMarkers(spec),
+                plotBands: buildTimeBands(spec),
+                events: handlers.onAfterSetExtremes
+                    ? {
+                          afterSetExtremes(e) {
+                              handlers.onAfterSetExtremes({
+                                  min: e.min,
+                                  max: e.max,
+                                  trigger: e.trigger
+                              });
+                          }
                       }
-                  }
-                : {}
-        },
+                    : {}
+            }
+        ],
         yAxis: buildValueAxes(spec, series, layout),
         navigator: {
             enabled: !!showNavigator,

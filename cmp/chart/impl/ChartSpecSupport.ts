@@ -61,9 +61,20 @@ export function resolveChartColor(color: ChartColor, slot: number = 0): string {
         case 'neutral':
             return 'var(--xh-gray)';
     }
-    const named = /^series([1-8])$/.exec(color);
-    if (named) return paletteColor(Number(named[1]) - 1);
-    return isSafeCssColor(color) ? color : paletteColor(slot);
+    const named = paletteSlotOf(color);
+    if (named != null) return paletteColor(named);
+    return isSafeCssColor(color) && !SERIES_NAME_RE.test(color) ? color : paletteColor(slot);
+}
+
+/**
+ * The 0-based palette slot a `seriesN` color names, or null for any other color - including a
+ * `seriesN` name outside the palette, which validation reports.
+ * @internal
+ */
+export function paletteSlotOf(color: ChartColor): number {
+    const named = isString(color) ? SERIES_NAME_RE.exec(color) : null,
+        n = named ? Number(named[1]) : 0;
+    return n >= 1 && n <= CHART_PALETTE_SIZE ? n - 1 : null;
 }
 
 /** @internal */
@@ -211,7 +222,14 @@ export class SpecProblems {
 
     checkColor(v: unknown, path: string) {
         if (isNil(v)) return;
-        if (!isString(v) || !isSafeCssColor(v)) this.add(path, `invalid color '${v}'`);
+        if (!isString(v) || !isSafeCssColor(v)) {
+            this.add(path, `invalid color '${v}'`);
+        } else if (SERIES_NAME_RE.test(v) && paletteSlotOf(v) == null) {
+            this.add(
+                path,
+                `unknown palette color '${v}' - use series1 to series${CHART_PALETTE_SIZE}`
+            );
+        }
     }
 
     checkFormat(v: unknown, path: string) {
@@ -344,7 +362,8 @@ export const DASH_STYLES: ChartDashStyle[] = ['solid', 'dash', 'dot'];
 /** @internal */
 export const VALUE_AXIS_KEYS = ['id', 'side', 'title', 'format', 'min', 'max', 'type'];
 
-const LEGEND_KEYS = ['enabled', 'position'],
+const SERIES_NAME_RE = /^series(\d+)$/,
+    LEGEND_KEYS = ['enabled', 'position'],
     TOOLTIP_KEYS = ['enabled', 'mode'],
     VALUE_LINE_KEYS = ['axis', 'value', 'label', 'color', 'dashStyle'];
 

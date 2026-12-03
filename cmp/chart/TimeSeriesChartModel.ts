@@ -4,12 +4,23 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEqual, isFinite, isNil, isPlainObject, isString, keyBy, omit, pick, sortBy} from 'lodash';
+import {
+    isEmpty,
+    isEqual,
+    isFinite,
+    isNil,
+    isPlainObject,
+    isString,
+    keyBy,
+    omit,
+    pick,
+    sortBy
+} from 'lodash';
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {Store, StoreConfig, StoreRecordId} from '@xh/hoist/data';
 import {action, bindable, computed, observableRef} from '@xh/hoist/mobx';
-import {throwIf, withDefault} from '@xh/hoist/utils/js';
+import {throwIf} from '@xh/hoist/utils/js';
 import {ChartModel} from './ChartModel';
 import {
     buildChartModelContextMenu,
@@ -19,10 +30,13 @@ import {
 import {
     assignColorSlots,
     clearSeriesState,
+    colorSlotKey,
     pruneSeriesState,
     seriesIdsToClear,
     splitRows,
+    splitValueKey,
     templateIdOf,
+    withSeriesDefaults,
     withSeriesHidden
 } from './impl/ChartSeriesSupport';
 import {applyMergePatch, resolveChartColor, toEpochMs} from './impl/ChartSpecSupport';
@@ -222,12 +236,16 @@ export class TimeSeriesChartModel extends HoistModel {
             layout = resolveTimeSeriesLayout(this.getSpec()),
             templatesById = keyBy(templates, 'id'),
             stateById = keyBy(seriesState, 'id'),
+            slotKeys = data.series.map(s => colorSlotKey(s, templatesById[s.templateId])),
             slots = assignColorSlots(
-                data.series.map(s => ({id: s.id, color: templatesById[s.templateId].color})),
+                data.series.map((s, idx) => ({
+                    id: slotKeys[idx],
+                    color: templatesById[s.templateId].color
+                })),
                 this.colorSlots
             );
 
-        return data.series.map(s => {
+        return data.series.map((s, idx) => {
             const spec = templatesById[s.templateId],
                 isSplit = s.id !== s.templateId,
                 hasColor = !isNil(spec.color) && spec.color !== 'auto';
@@ -236,11 +254,11 @@ export class TimeSeriesChartModel extends HoistModel {
                 templateId: s.templateId,
                 splitValue: s.splitValue,
                 name: isSplit
-                    ? (s.splitValue ?? '[blank]').toString()
+                    ? splitValueKey(s.splitValue) || '[blank]'
                     : (spec.name ?? store.getField(spec.field)?.displayName ?? spec.field),
                 spec,
                 ...resolveSeriesAxis(spec, layout),
-                color: resolveChartColor(hasColor ? spec.color : null, slots.get(s.id)),
+                color: resolveChartColor(hasColor ? spec.color : null, slots.get(slotKeys[idx])),
                 hidden: stateById[s.id]?.hidden ?? !!spec.hidden
             };
         });
@@ -284,8 +302,8 @@ export class TimeSeriesChartModel extends HoistModel {
 
         this.xhName = xhName ?? null;
         this.store = parseChartStore(this, store);
-        this.seriesDefaults = withDefault(
-            seriesDefaults,
+        this.seriesDefaults = withSeriesDefaults(
+            seriesDefaults ?? {},
             TimeSeriesChartModel.defaults.seriesDefaults
         );
         this.onPointClick = onPointClick ?? null;
@@ -452,7 +470,7 @@ export class TimeSeriesChartModel extends HoistModel {
     // Implementation
     //-------------------
     private colorSlots = new Map<string, number>();
-    private loggedOverflow = new Set<string>();
+    private loggedWarnings = new Set<string>();
     private syncedChart: any = null;
     private chartRange: {value: TimeSeriesRange} = null;
 
@@ -492,7 +510,9 @@ export class TimeSeriesChartModel extends HoistModel {
     @computed
     private get templates(): TimeSeriesSpec[] {
         const {seriesDefaults} = this;
-        return seriesDefaults ? this.series.map(it => ({...seriesDefaults, ...it})) : this.series;
+        return isEmpty(seriesDefaults)
+            ? this.series
+            : this.series.map(it => withSeriesDefaults(it, seriesDefaults));
     }
 
     /** Store rows, partitioned into series and read as points. */
@@ -514,6 +534,9 @@ export class TimeSeriesChartModel extends HoistModel {
                 if (x != null) rows.push([x, isFinite(y) ? y : null, rec.id]);
             });
             const sorted = sortBy(rows, it => it[0]);
+            if (sorted.some((it, idx) => idx > 0 && it[0] === sorted[idx - 1][0])) {
+                this.logDuplicateTimes(s.id);
+            }
             points[s.id] = sorted.map(([x, y]) => [x, y]);
             recordIds[s.id] = sorted.map(it => it[2]);
         });
@@ -661,11 +684,20 @@ export class TimeSeriesChartModel extends HoistModel {
         ]);
     }
 
+    private logDuplicateTimes(seriesId: string) {
+        const key = `dup:${seriesId}`;
+        if (this.loggedWarnings.has(key)) return;
+        this.loggedWarnings.add(key);
+        this.logWarn(
+            `Series '${seriesId}' has more than one row at the same time. Split it with 'splitBy', or aggregate the rows first.`
+        );
+    }
+
     private logOverflow(overflow: Record<string, number>) {
         Object.entries(overflow).forEach(([id, count]) => {
             const key = `${id}:${count}`;
-            if (this.loggedOverflow.has(key)) return;
-            this.loggedOverflow.add(key);
+            if (this.loggedWarnings.has(key)) return;
+            this.loggedWarnings.add(key);
             this.logWarn(
                 `Series '${id}' has ${count} more split value(s) than its splitLimit. They are not shown.`
             );

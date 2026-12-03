@@ -78,7 +78,7 @@ export type ChartFormatLike = ChartFormatRef | ((v: number, ctx: ChartFormatCont
  * A chart color. Named colors resolve from the chart theme's CSS variables, so a stored spec
  * follows the app theme:
  *  - `auto` - the next free palette slot.
- *  - `series1` to `series8` - a fixed palette slot.
+ *  - `series1` to `series10` - a fixed palette slot.
  *  - `positive`, `negative`, `neutral` - Hoist's value colors.
  * Any other value is used as a literal CSS color.
  */
@@ -95,6 +95,8 @@ export type ChartColor =
     | 'series6'
     | 'series7'
     | 'series8'
+    | 'series9'
+    | 'series10'
     | (string & {});
 
 export type ChartDashStyle = 'solid' | 'dash' | 'dot';
