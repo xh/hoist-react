@@ -30,7 +30,7 @@ export interface CategoryChartSpec {
 
     /**
      * Field that names each row's category. Categories show in store order, by first appearance.
-     * Rows with no category are skipped.
+     * Rows with no category - null, undefined or '' - are skipped.
      */
     categoryField: string;
 
@@ -131,7 +131,8 @@ export interface CategorySeriesSpec {
 
     /**
      * Waterfall only. A boolean field that marks a row as a total: the sum of every value before
-     * it. The row's own value is ignored.
+     * it. The row's own value is ignored. In a split waterfall, a sum row with no split value
+     * applies to every split series, and one with a split value to that value's series only.
      */
     sumField?: string;
     /**
@@ -256,8 +257,11 @@ export function validateCategoryChartSpec(
         ['sumField', 'intermediateSumField'].forEach(key => {
             p.checkField(series[key], `${path}.${key}`, fields);
             p.checkFieldType(series[key], SUM_FIELD_TYPES, `${path}.${key}`, fields);
-            if (!isNil(series[key]) && !isWaterfall) {
+            if (isNil(series[key])) return;
+            if (!isWaterfall) {
                 p.add(`${path}.${key}`, 'applies to waterfall series only');
+            } else if (series[key] === series.field || series[key] === series.splitBy) {
+                p.add(`${path}.${key}`, `must differ from the series' field and splitBy`);
             }
         });
 

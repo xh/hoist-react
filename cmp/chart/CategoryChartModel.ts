@@ -494,20 +494,24 @@ export class CategoryChartModel extends HoistModel {
         const {categoryField, templates} = this,
             spec = this.getSpec(),
             axes = resolveCategoryAxes(spec),
-            records = this.store.records.filter(rec => !isNil(rec.data[categoryField])),
+            records = this.store.records.filter(rec => !isBlank(rec.data[categoryField])),
             categories = uniqBy(
                 records.map(rec => rec.data[categoryField]),
                 categoryLabel
             ),
             templatesById = keyBy(templates, 'id'),
-            // A waterfall sum row has no value of its own.
+            isWaterfall = (t: CategorySeriesSpec) =>
+                resolveCategorySeriesLayout(t, spec, axes).type === 'waterfall',
+            // A waterfall sum row has no value of its own. In a split waterfall, a sum row with
+            // no split value applies to every split series, and makes no series of its own.
+            isSharedSum = (rec: StoreRecord, t: CategorySeriesSpec) =>
+                !!t.splitBy && isBlank(rec.data[t.splitBy]) && sumKind(rec, t) != null,
             {series, overflow} = splitRows(
                 records,
                 templates,
                 (rec, t) =>
                     hasFieldValue(rec, t) ||
-                    (resolveCategorySeriesLayout(t, spec, axes).type === 'waterfall' &&
-                        sumKind(rec, t) != null)
+                    (isWaterfall(t) && sumKind(rec, t) != null && !isSharedSum(rec, t))
             ),
             points: Record<string, CategoryPoint[]> = {},
             duplicates: Record<string, number> = {};
@@ -524,6 +528,15 @@ export class CategoryChartModel extends HoistModel {
                 }
                 byCategory.set(key, rec);
             });
+            // A series' own row for a category wins over a shared sum row.
+            if (type === 'waterfall' && seriesSpec.splitBy) {
+                records.forEach(rec => {
+                    const key = categoryLabel(rec.data[categoryField]);
+                    if (!byCategory.has(key) && isSharedSum(rec, seriesSpec)) {
+                        byCategory.set(key, rec);
+                    }
+                });
+            }
 
             const pts = categories.map(category => {
                 const rec = byCategory.get(categoryLabel(category));
@@ -708,6 +721,11 @@ function toPoint(
         recordId: rec.id,
         sum: isWaterfall ? sumKind(rec, spec) : null
     };
+}
+
+/** True for null, undefined and '' - a row with no category, or no split value. */
+function isBlank(v: unknown): boolean {
+    return isNil(v) || v === '';
 }
 
 /** The waterfall sum a row marks, if any. */

@@ -181,6 +181,31 @@ describe('validateCategoryChartSpec', () => {
         ]);
     });
 
+    it('accepts sum fields on a split waterfall, but not the split or value field', () => {
+        const split = validateCategoryChartSpec(
+            {
+                categoryField: 'sector',
+                type: 'waterfall',
+                series: [{id: 'a', field: 'pnl', splitBy: 'fund', sumField: 'isTotal'}]
+            },
+            {fields}
+        );
+        expect(split).toEqual([]);
+
+        const same = validateCategoryChartSpec({
+            categoryField: 'sector',
+            type: 'waterfall',
+            series: [
+                {id: 'a', field: 'pnl', splitBy: 'fund', sumField: 'fund'},
+                {id: 'b', field: 'pnl', intermediateSumField: 'pnl'}
+            ]
+        });
+        expect(same).toEqual([
+            "series[0].sumField: must differ from the series' field and splitBy",
+            "series[1].intermediateSumField: must differ from the series' field and splitBy"
+        ]);
+    });
+
     it('reports a bad chart type, stacking and colors', () => {
         const problems = validateCategoryChartSpec({
             categoryField: 'sector',

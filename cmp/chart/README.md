@@ -513,7 +513,7 @@ spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
 ### Categories and rows
 
 Categories show in store order, by first appearance. Sort the store, or filter it, to set the
-order and the top N. The model skips rows with no category.
+order and the top N. The model skips rows with no category: null, undefined or `''`.
 
 Each series takes one value per category. A series skips rows whose value for its `field` is
 null, undefined or NaN, so one store can hold rows for several series. Where two rows of one
@@ -546,6 +546,10 @@ A waterfall marks its sum rows with boolean fields. `sumField` marks a total of 
 before it. `intermediateSumField` marks a subtotal of the values since the last subtotal.
 Highcharts computes each sum, so the model ignores the value on a sum row. A sum row needs no
 value.
+
+A waterfall series can split, to draw one bridge per fund side by side. A sum row with no split
+value applies to every split series, so one `Total` row totals each fund's bridge. A sum row with
+a split value applies to that value's series only.
 
 ```typescript
 const model = new CategoryChartModel({
@@ -593,7 +597,8 @@ series checks, and it also reports:
 
 - a pie with more or less than one series, or a pie series with `splitBy` or `type`.
 - a series type of `bar` or `pie`.
-- a sum field on a series that is not a waterfall.
+- a sum field on a series that is not a waterfall, or that names the series' `field` or
+  `splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a

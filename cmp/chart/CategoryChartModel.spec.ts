@@ -79,10 +79,12 @@ describe('CategoryChartModel', () => {
             expect(warn).not.toHaveBeenCalled();
         });
 
-        it('skips rows with no category', () => {
+        it('skips rows with no category: null, undefined or blank', () => {
             const model = create({series: [{id: 'pnl', field: 'pnl'}]});
             model.store.loadData([
                 {sector: null, pnl: 1},
+                {sector: '', pnl: 3},
+                {pnl: 4},
                 {sector: 'Tech', pnl: 2}
             ]);
             expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual(['Tech']);
@@ -126,6 +128,42 @@ describe('CategoryChartModel', () => {
             ]);
             expect(model.hasWaterfall).toBe(true);
             expect(model.chartModel.series[0].data).toEqual([10, -4, {isSum: true}]);
+        });
+
+        it('applies a sum row with no split value to every series of a split waterfall', () => {
+            const model = create({
+                type: 'waterfall',
+                series: [{id: 'pnl', field: 'pnl', splitBy: 'fund', sumField: 'isTotal'}]
+            });
+            model.store.loadData([
+                {sector: 'Tech', fund: 'Alpha', pnl: 10},
+                {sector: 'Tech', fund: 'Beta', pnl: 7},
+                {sector: 'Energy', fund: 'Alpha', pnl: -4},
+                {sector: 'Total', isTotal: true}
+            ]);
+            expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
+                ['pnl|Alpha', [10, -4, {isSum: true}]],
+                ['pnl|Beta', [7, null, {isSum: true}]]
+            ]);
+        });
+
+        it('applies a sum row with a split value to that series only', () => {
+            const model = create({
+                type: 'waterfall',
+                series: [{id: 'pnl', field: 'pnl', splitBy: 'fund', sumField: 'isTotal'}]
+            });
+            model.store.loadData([
+                {sector: 'Tech', fund: 'Alpha', pnl: 10},
+                {sector: 'Tech', fund: 'Beta', pnl: 7},
+                {sector: 'Total', fund: 'Alpha', isTotal: true},
+                {sector: 'Total', isTotal: true},
+                {sector: 'Total', fund: 'Beta', pnl: 1}
+            ]);
+            // Beta's own row for 'Total' wins over the shared sum row.
+            expect(model.chartModel.series.map(it => [it.id, it.data])).toEqual([
+                ['pnl|Alpha', [10, {isSum: true}]],
+                ['pnl|Beta', [7, 1]]
+            ]);
         });
 
         it('sends a waterfall to the chart only once its Highcharts module is loaded', () => {
