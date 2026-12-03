@@ -5,3 +5,8 @@
   JSON, with panes, axes, `splitBy` series, rebase, range presets, a navigator and annotations. User
   state persists with `persistWith`, and `validateTimeSeriesChartSpec()` checks a spec without a
   model. See `cmp/chart/README.md`.
+
+### 🐞 Bug Fixes
+
+* Fixed `Chart` building its Highcharts chart twice when its config and series count change
+  together.

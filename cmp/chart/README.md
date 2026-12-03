@@ -62,7 +62,9 @@ Use a raw `ChartModel` for chart types and options that no declarative model cov
 ### A first chart
 
 This example charts a fund's NAV against peer indexes, with daily drawdown in a second pane.
-The store holds one row per day and symbol.
+The store holds one row per day for the fund, with `fundNav` and `drawdown`, and one row per day
+and index, with `symbol` and `indexLevel`. Each series reads only the rows that carry a number
+in its field.
 
 ```typescript
 import {button} from '@xh/hoist/cmp/button';
@@ -123,7 +125,7 @@ export const performancePanel = hoistCmp.factory({
                 button({
                     text: 'Rebase',
                     active: chartModel.rebase != null,
-                    onClick: () => (chartModel.rebase = chartModel.rebase ? null : 'percent')
+                    onClick: () => chartModel.setRebase(chartModel.rebase ? null : 'percent')
                 })
             ),
             children: timeSeriesChart({model: chartModel})
@@ -144,7 +146,7 @@ values when the chart rebases.
 | Key | Description |
 |-----|-------------|
 | `store` | A `Store`, or a `StoreConfig` for a store the model creates and owns. One record is one row. A `StoreConfig` without `idSpec` gets a generated id for each row. |
-| `seriesDefaults` | Defaults applied under every series spec, as `GridModel` applies `colDefaults`. |
+| `seriesDefaults` | Defaults applied under every series spec. They layer as `GridModel` layers `colDefaults`: the series' own values win over these, which win over `TimeSeriesChartModel.defaults.seriesDefaults`. Nested objects such as `highchartsConfig` merge key by key. |
 | `persistWith` | Persistence of the user's state. See [Persistence](#persistence). |
 | `contextMenu` | Desktop menu. See [Context menu](#context-menu). |
 | `onPointClick` | Called with a `ChartPointEvent` when a user clicks a point. |
@@ -168,7 +170,7 @@ The definition keys:
 | `timeMarkers` | Vertical lines on the time axis: `{date, label, color}`. |
 | `timeBands` | Shaded time ranges: `{from, to, label, color}`. |
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
-| `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
+| `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. The time axis is `xAxis[0]`. |
 
 ### Series
 
@@ -191,9 +193,23 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `hidden` | True to hide the series until a user shows it. |
 | `highchartsConfig` | Highcharts series options, deep-merged last. |
 
+A series reads only the rows with a number in its `field`, so one store can hold rows of
+several kinds. A series should have one row per time. The model logs a warning once for a
+series with more.
+
 `splitBy` partitions rows and never aggregates them. Aggregate in a `Cube` or on the server
-first. Each split series gets the id `<seriesId>|<value>` and the value as its name. Split
-values appear in order of first appearance in the store, so sort the store to set the order.
+first. Split values appear in order of first appearance in the store, so sort the store to set
+the order.
+
+Each split series gets the id `<seriesId>|<value>`. Apps persist these ids and get them in
+`onPointClick`, so the value is written the same way everywhere, never by locale:
+
+- null, undefined and `''` are one blank value: the id is `<seriesId>|` and the name `[blank]`.
+- A `LocalDate` is its ISO date, such as `2026-03-31`.
+- A `Date` is its ISO date-time, from `toISOString()`.
+- Any other value is `String(value)`, so `1.5` and `true` give `1.5` and `true`.
+
+The value, written this way, is also the series' name.
 
 ### Panes and axes
 
@@ -230,14 +246,16 @@ survive JSON.
 A `ChartColor` is one of:
 
 - `auto` (default) - the next free palette color.
-- `series1` to `series8` - a fixed palette color.
+- `series1` to `series10` - a fixed palette color. Another `seriesN` name is a validation
+  problem.
 - `positive`, `negative`, `neutral` - Hoist's value colors.
 - Any other CSS color, used as given.
 
 Named colors resolve from the theme's CSS variables, so a stored spec follows the light and dark
 themes. Each series without an explicit color takes a palette slot in order of first appearance,
 and keeps it for the life of the model. A split value keeps its color as data reloads and other
-values come and go.
+values come and go. A split value has one color in every series split by the same field, so a
+symbol's price line and its volume bars match.
 
 ### Rebase
 
@@ -253,7 +271,8 @@ rebase itself.
 
 While a rebase is on, the axes and tooltips of rebased series show the rebase format, a signed
 percent or an index. Declared formats apply again when rebase is off. Put a series excluded
-from rebase on its own axis, so its axis keeps the declared format.
+from rebase on its own axis, so its axis keeps the declared format. A value line on a rebased
+axis is in rebased units: `0` is unchanged in `percent` mode, and `100` in `index100` mode.
 
 ### Range
 
@@ -266,8 +285,9 @@ from rebase on its own axis, so its axis keeps the declared format.
 Presets and relative selections resolve against the last date in the data, not today. So
 `'ytd'` on data that ends last December means last year. A null range shows all data.
 
-`rangePresets` adds range buttons above the chart. A zoom, a navigator drag or a range button
-sets `range`. A zoom on daily data becomes a `custom` selection of whole days. A zoom on
+`rangePresets` adds a row of Hoist buttons above the chart. The button that matches `range` shows
+as selected. A null range selects an `'all'` preset. A zoom, a pan, a navigator drag or a range
+button sets `range`. Highcharts' own range selector is not used. A zoom on daily data becomes a `custom` selection of whole days. A zoom on
 intraday data becomes a `TimeWindow`.
 
 ### Definition and state
@@ -278,15 +298,20 @@ The model keeps the definition apart from the user's state:
 |-------|--------|---------|
 | `seriesState` | Legend clicks | `showSeries()`, `hideSeries()`, `setSeriesState()` |
 | `range` | Zoom, navigator, range buttons | `setRange()`, `resetZoom()` |
-| `rebase` | Code or the host UI | Assign `model.rebase` |
-| `showNavigator` | Code or the host UI | Assign `model.showNavigator` |
+| `rebase` | Code or the host UI | `setRebase()` |
+| `showNavigator` | Code or the host UI | `setShowNavigator()` |
+
+State follows the `GridModel` pattern: each value is an observable property, written through an
+explicit setter that validates it. A setter logs an invalid value and leaves the state as it
+was. An input with `bind: 'rebase'` or `bind: 'showNavigator'` writes through these setters.
 
 `rebase`, `range` and `showNavigator` are also spec keys. The spec value is the default, and the
 model observable holds the live value. `restoreDefaults()` clears all state back to the
 definition. `resetZoom()` returns `range` to the definition's range.
 
 State changes apply in place on the live chart, without a rebuild. Definition changes may
-rebuild it. Write the definition with these methods:
+rebuild it. The definition properties, such as `series` and `panes`, are read-only. Write the
+definition with these methods:
 
 | Method | Effect |
 |--------|--------|
