@@ -9,6 +9,7 @@ import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import {
     escape,
     filter,
+    flatten,
     isPlainObject,
     isString,
     keys,
@@ -16,7 +17,8 @@ import {
     omit,
     omitBy,
     pick,
-    toString
+    toString,
+    values
 } from 'lodash';
 import type {ReactNode} from 'react';
 import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from '../FormatDate';
@@ -154,12 +156,13 @@ class FormatRegistry {
     }
 
     /** Implementation for {@link Formats.validate}. */
-    validate(ref: unknown, path: string = ''): string[] {
+    validate(ref: unknown, path: string = '', type: FormatType = null): string[] {
         const at = (key: string) => (path ? `${path}.${key}` : key),
             lead = path ? `${path}: ` : '';
 
         if (isString(ref)) {
-            return this.entries.has(ref) ? [] : [`${lead}${this.unknownName(ref)}`];
+            const problem = this.nameProblem(ref, type);
+            return problem ? [`${lead}${problem}`] : [];
         }
         if (!isPlainObject(ref)) {
             return [`${lead}must be a format name, or an object with a 'name' and options`];
@@ -169,30 +172,23 @@ class FormatRegistry {
         if (name == null) return [`${at('name')}: is required`];
         if (!isString(name)) return [`${at('name')}: must be a string`];
 
-        const entry = this.entries.get(name);
-        if (!entry) return [`${at('name')}: ${this.unknownName(name)}`];
+        const problem = this.nameProblem(name, type);
+        if (problem) return [`${at('name')}: ${problem}`];
 
-        return this.checkOptions(opts, name, BUILT_INS[entry.base].kind, path);
+        return this.checkOptions(opts, name, this.kindOf(name), path);
     }
 
     /** Implementation for {@link Formats.getSchema}. */
-    getSchema(type?: 'number' | 'date'): PlainObject {
-        const kinds: FormatKind[] =
-                type === 'number'
-                    ? ['number', 'quantity']
-                    : type === 'date'
-                      ? ['date', 'compactDate']
-                      : ['number', 'quantity', 'date', 'compactDate'],
-            namesOf = (kind: FormatKind) =>
-                filter(this.names, it => BUILT_INS[this.entries.get(it).base].kind === kind),
-            allNames = kinds.flatMap(namesOf);
+    getSchema(type: FormatType = null): PlainObject {
+        const kinds = type ? TYPE_KINDS[type] : flatten(values(TYPE_KINDS)),
+            namesOfKind = (kind: FormatKind) => filter(this.names, it => this.kindOf(it) === kind);
 
         const objectSchemas = kinds
-            .filter(kind => namesOf(kind).length)
+            .filter(kind => namesOfKind(kind).length)
             .map(kind => ({
                 type: 'object',
                 properties: {
-                    name: {enum: namesOf(kind), description: 'Name of the format.'},
+                    name: {enum: namesOfKind(kind), description: 'Name of the format.'},
                     ...Object.fromEntries(
                         FORMAT_KIND_OPTIONS[kind].map(key => [key, optionSchema(key)])
                     )
@@ -205,7 +201,7 @@ class FormatRegistry {
             $schema: 'https://json-schema.org/draft/2020-12/schema',
             description:
                 'A format: the name of a format, or an object with the name and options of a format.',
-            anyOf: [{type: 'string', enum: allNames}, ...objectSchemas]
+            anyOf: [{type: 'string', enum: this.namesOf(type)}, ...objectSchemas]
         };
     }
 
@@ -275,8 +271,27 @@ class FormatRegistry {
         return problems;
     }
 
-    private unknownName(name: string): string {
-        return `unknown format '${name}' - expected one of ${this.names.join(', ')}`;
+    private kindOf(name: string): FormatKind {
+        return BUILT_INS[this.entries.get(name).base].kind;
+    }
+
+    private isOfType(name: string, type: FormatType): boolean {
+        return TYPE_KINDS[type].includes(this.kindOf(name));
+    }
+
+    /** Registered names of a type, or all registered names if no type is given. */
+    private namesOf(type: FormatType): string[] {
+        return type ? filter(this.names, it => this.isOfType(it, type)) : this.names;
+    }
+
+    /** The problem with a format name, or null for a registered name of the type, if given. */
+    private nameProblem(name: string, type: FormatType): string {
+        const expected = `expected one of ${this.namesOf(type).join(', ')}`;
+        if (!this.entries.has(name)) return `unknown format '${name}' - ${expected}`;
+        if (type && !this.isOfType(name, type)) {
+            return `'${name}' is not a ${type} format - ${expected}`;
+        }
+        return null;
     }
 
     private warnOnce(msg: string) {
@@ -293,6 +308,14 @@ export const formatRegistry = new FormatRegistry();
 // Implementation
 //---------------
 type FormatOutput = 'node' | 'html' | 'text';
+
+type FormatType = 'number' | 'date';
+
+/** The kinds of formatter of each type. */
+const TYPE_KINDS: Record<FormatType, FormatKind[]> = {
+    number: ['number', 'quantity'],
+    date: ['date', 'compactDate']
+};
 
 interface FormatEntry {
     base: BuiltInFormatName;
@@ -373,7 +396,7 @@ const BUILT_INS: Record<BuiltInFormatName, BuiltInFormat> = {
 };
 
 function isNumberKind(kind: FormatKind): boolean {
-    return kind === 'number' || kind === 'quantity';
+    return TYPE_KINDS.number.includes(kind);
 }
 
 /** True if an option holds a value that only markup can draw. */

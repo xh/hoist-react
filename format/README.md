@@ -276,13 +276,23 @@ Formats.validate({name: 'millions', precision: 13, fmt: 'YYYY'}, {path: 'columns
 // ]
 ```
 
-It reports a reference of the wrong type, an unknown name, an unknown option, an option of
-another formatter, and a bad value.
+It reports a reference that is not a string or an object, an unknown name, an unknown option, an
+option of another formatter, and a bad value.
+
+Pass `type: 'number'` or `type: 'date'` to accept only names of that type. The number type covers
+`number`, `thousands`, `millions`, `billions`, `quantity`, `price` and `percent`. The date type
+covers `date`, `dateTime`, `dateTimeSec`, `time` and `compactDate`. A preset has the type of its
+`base`. Use `type` where only one type of format suits the values:
+
+```typescript
+Formats.validate({name: 'date'}, {type: 'number', path: 'columns[2].format'});
+// ["columns[2].format.name: 'date' is not a number format - expected one of number, thousands, ..."]
+```
 
 `Formats.getSchema(opts?)` returns a JSON Schema for a reference, with a one-line `description` of
-each option. Hoist builds it on each call, so it lists the names registered at that time. Pass
-`type: 'number'` or `type: 'date'` to accept only names of that type. The schema accepts and
-rejects the same references as `validate()`, because one table of options drives both.
+each option. Hoist builds it on each call, so it lists the names registered at that time. It takes
+the same `type` as `validate()`. The schema accepts and rejects the same references as
+`validate()`, because one table of options and one list of types drive both.
 
 ## Number Formatting
 
