@@ -7,7 +7,6 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import {
-    cloneDeep,
     escape,
     filter,
     isPlainObject,
@@ -61,10 +60,11 @@ import {
     thousandsTextRenderer
 } from '../RenderNumber';
 import {
-    checkValue,
     FORMAT_KIND_OPTIONS,
     FORMAT_OPTION_SPECS,
-    type FormatKind
+    type FormatKind,
+    optionProblem,
+    optionSchema
 } from './FormatOptionSpecs';
 
 /** The renderers a grid column takes from a format reference - one of the two is set. @internal */
@@ -194,10 +194,7 @@ class FormatRegistry {
                 properties: {
                     name: {enum: namesOf(kind), description: 'Name of the format.'},
                     ...Object.fromEntries(
-                        FORMAT_KIND_OPTIONS[kind].map(key => {
-                            const {schema, description} = FORMAT_OPTION_SPECS[key];
-                            return [key, {...cloneDeep(schema), description}];
-                        })
+                        FORMAT_KIND_OPTIONS[kind].map(key => [key, optionSchema(key)])
                     )
                 },
                 required: ['name'],
@@ -250,10 +247,9 @@ class FormatRegistry {
             merged = pick({...entry.opts, ...refOpts}, FORMAT_KIND_OPTIONS[builtIn.kind]),
             opts = omitBy(merged, (v, key) => {
                 if (v === undefined) return true;
-                const problems = [];
-                checkValue(v, FORMAT_OPTION_SPECS[key].schema, key, problems);
-                problems.forEach(it => this.warnOnce(`Format '${name}' | ignoring ${it}`));
-                return problems.length > 0;
+                const problem = optionProblem(key, v);
+                if (problem) this.warnOnce(`Format '${name}' | ignoring ${problem}`);
+                return !!problem;
             });
         return {builtIn, opts};
     }
@@ -272,7 +268,8 @@ class FormatRegistry {
                     `${keyPath}: not an option of '${name}' - expected ${allowed.join(', ')}`
                 );
             } else {
-                checkValue(v, FORMAT_OPTION_SPECS[key].schema, keyPath, problems);
+                const problem = optionProblem(key, v, keyPath);
+                if (problem) problems.push(problem);
             }
         });
         return problems;
@@ -391,21 +388,13 @@ function textOptions(opts: PlainObject): PlainObject {
 
 /**
  * Number options with their text made safe for an HTML string, which the `fmt*` functions build
- * from these values as given.
+ * from these values as given. A `colorSpec` object holds class names one level down.
  */
 function escapeOptions(opts: PlainObject): PlainObject {
-    return mapValues(opts, (v, key) => {
-        if (isString(v)) return escape(v);
-        if (key === 'colorSpec' && isPlainObject(v)) {
-            return mapValues(v, it =>
-                isPlainObject(it) ? mapValues(it, escapeValue) : escapeValue(it)
-            );
-        }
-        return v;
-    });
+    return mapValues(opts, v => (isPlainObject(v) ? mapValues(v, escapeString) : escapeString(v)));
 }
 
-function escapeValue(v: any) {
+function escapeString(v: any) {
     return isString(v) ? escape(v) : v;
 }
 

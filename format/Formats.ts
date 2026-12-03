@@ -6,7 +6,7 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import type {ReactNode} from 'react';
-import type {NumberFormatOptions, QuantityFormatOptions} from './FormatNumber';
+import type {ColorClassSpec, NumberFormatOptions, QuantityFormatOptions} from './FormatNumber';
 import {formatRegistry} from './impl/FormatRegistry';
 import type {CompactDateTextRendererOptions, DateTextRendererOptions} from './RenderDate';
 import type {NumberTextRendererOptions} from './RenderNumber';
@@ -48,7 +48,13 @@ export interface NumberFormatRefOptions
             | 'nullDisplay'
             | 'zeroDisplay'
         >,
-        Pick<NumberFormatOptions, 'withSignGlyph' | 'labelCls' | 'colorSpec'> {
+        Pick<NumberFormatOptions, 'withSignGlyph' | 'labelCls'> {
+    /**
+     * True to color values by sign with Hoist's default classes, or the CSS class for each sign.
+     * Class names only - a reference cannot carry a style object.
+     */
+    colorSpec?: boolean | ColorClassSpec;
+
     /** True to show a tooltip with the minimally formatted original value. */
     tooltip?: Extract<NumberFormatOptions['tooltip'], boolean>;
 }
@@ -187,7 +193,7 @@ export const Formats = {
      * @param ref - the reference to check.
      * @param opts - `path` to prefix each problem with, for a reference nested in a larger document.
      * @returns a list of problems, empty if the reference is valid. Each leads with the path of the
-     *      bad key - e.g. `'format.precision: must be 'auto' or an integer from 0 to 12'`.
+     *      bad option - e.g. `"format.precision: must be 'auto', an integer from 0 to 12 or null"`.
      */
     validate(ref: unknown, opts?: {path?: string}): string[] {
         return formatRegistry.validate(ref, opts?.path);

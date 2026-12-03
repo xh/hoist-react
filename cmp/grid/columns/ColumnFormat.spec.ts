@@ -10,6 +10,7 @@ import {
     dateTextRenderer,
     Formats,
     millionsTextRenderer,
+    type NumberTextRendererOptions,
     numberTextRenderer,
     percentRenderer
 } from '@xh/hoist/format';
@@ -29,9 +30,14 @@ describe('Column.format', () => {
 
     const values = [-1234567, -0.4, 0, 0.4, 1234567, null];
 
-    it("gives the text and cellClassRules of the format's text renderer", () => {
-        const opts = {precision: 1, ledger: true, colorSpec: true, label: true} as const,
-            col = createColumn({format: {name: 'millions', ...opts}}),
+    it.each<[string, NumberTextRendererOptions]>([
+        ['colorSpec: true', {precision: 1, ledger: true, colorSpec: true, label: true}],
+        [
+            'a colorSpec of class names',
+            {precision: 1, colorSpec: {pos: 'app-gain', neg: 'app-loss'}}
+        ]
+    ])("gives the text and cellClassRules of the format's text renderer, with %s", (_, opts) => {
+        const col = createColumn({format: {name: 'millions', ...opts}}),
             expected = millionsTextRenderer(opts);
 
         expect(col.renderer).toBeFalsy();
@@ -67,7 +73,7 @@ describe('Column.format', () => {
             renderToStaticMarkup(percentRenderer(opts)(-0.032))
         );
 
-        [{labelCls: 'app-unit', label: 'x'}, {tooltip: true}, {colorSpec: {pos: {color: 'green'}}}]
+        [{labelCls: 'app-unit', label: 'x'}, {tooltip: true}]
             .map(it => createColumn({format: {name: 'number', ...it}}))
             .forEach(it => {
                 expect(it.renderer).toBeTypeOf('function');

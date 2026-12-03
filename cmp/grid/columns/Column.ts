@@ -300,7 +300,7 @@ export interface ColumnSpec {
      * For number and date formatting with markup options (`withSignGlyph`, styled labels, a
      * `colorSpec` with inline styles), the `numberRenderer` and `dateRenderer` factories from
      * `@xh/hoist/format` accept formatting options and return a reusable renderer function. A
-     * `format` with one of those options resolves to such a renderer.
+     * `format` with `withSignGlyph`, `labelCls` or `tooltip` resolves to such a renderer.
      *
      * For custom rendering based on record data beyond this column's field, set
      * `rendererIsComplex: true` to ensure cells refresh on any record change.
@@ -315,8 +315,7 @@ export interface ColumnSpec {
      *
      * The column takes the text renderer of that format with those options, as from
      * `millionsTextRenderer(opts)`, or its renderer if an option needs markup (`withSignGlyph`,
-     * `labelCls`, `tooltip`, or a `colorSpec` with style objects). A number format aligns the column
-     * right unless it sets `align`.
+     * `labelCls` or `tooltip`). A number format aligns the column right unless it sets `align`.
      *
      * Resolved once, when the column is created, so register any presets it names at startup.
      * Ignored when a `renderer` or `textRenderer` is set.

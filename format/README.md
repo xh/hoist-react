@@ -184,28 +184,22 @@ reference.
 | `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
 
 `nullDisplay` and `zeroDisplay` take strings only, and `tooltip` takes a boolean only. A
-`colorSpec` takes a boolean, or a class name or style object for each of `pos`, `neg` and
-`neutral`. The types `NumberFormatRefOptions`, `QuantityFormatRefOptions`, `DateFormatRefOptions`
-and `CompactDateFormatRefOptions` list them.
+`colorSpec` takes a boolean, or a class name for each of `pos`, `neg` and `neutral`. It takes no
+style objects. The types `NumberFormatRefOptions`, `QuantityFormatRefOptions`,
+`DateFormatRefOptions` and `CompactDateFormatRefOptions` list them.
 
 Every option also takes null, which Hoist treats as no value. `Formats` passes null to the
 formatter as is, so `{name: 'number', precision: null}` formats as `fmtNumber(v, {precision: null})`,
 with full precision.
 
-A reference can add markup to a cell, so `Formats` limits it to markup that only styles text:
+A reference can add class names to a cell, so `labelCls` and the class names in a `colorSpec` take
+only letters, digits, `_`, `-` and spaces.
 
-- `labelCls` and the class names in a `colorSpec` take letters, digits, `_`, `-` and spaces.
-- A `colorSpec` style object takes only `color`, `backgroundColor`, `fontWeight`, `fontStyle`,
-  `textDecoration` and `opacity`.
-- A style value is a number, or a string of letters, digits, `#`, `%`, `.`, `,`, `-` and spaces.
-  The only functions it can call are `rgb()`, `rgba()`, `hsl()`, `hsla()` and `var()`. So it
-  cannot hold `;`, `:`, `/`, quotes, `url()` or a comment.
-
-Four options need markup, which plain text cannot draw: `withSignGlyph`, `labelCls`, `tooltip`,
-and a `colorSpec` with style objects.
+Three options need markup, which plain text cannot draw: `withSignGlyph`, `labelCls` and
+`tooltip`.
 
 When it formats, `Formats` ignores an option that the formatter does not take. It also ignores an
-option with a bad value, such as a disallowed style, and logs a console warning.
+option with a bad value, such as a `colorSpec` with a style object, and logs a console warning.
 
 ### Formatting and Outputs
 
@@ -272,12 +266,12 @@ Register presets at startup, before the app builds grid models. A grid column re
 ### Validation and the JSON Schema
 
 `Formats.validate(ref, opts?)` returns a list of problems, empty for a valid reference. Each
-problem leads with the path of the bad key. Pass `path` to nest the problems in a larger document:
+problem leads with the path of the bad option. Pass `path` to nest the problems in a larger document:
 
 ```typescript
 Formats.validate({name: 'millions', precision: 13, fmt: 'YYYY'}, {path: 'columns[2].format'});
 // [
-//   "columns[2].format.precision: must be 'auto' or an integer from 0 to 12",
+//   "columns[2].format.precision: must be 'auto', an integer from 0 to 12 or null",
 //   "columns[2].format.fmt: not an option of 'millions' - expected precision, zeroPad, ..."
 // ]
 ```

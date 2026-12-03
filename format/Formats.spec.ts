@@ -116,6 +116,17 @@ describe('Formats', () => {
             expect(warn.mock.calls[0].join(' ')).toContain('nullDisplay: must be a string');
         });
 
+        it('ignores a colorSpec with a style object in every output, and warns once', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}),
+                ref = {name: 'number', precision: 0, colorSpec: {pos: {color: 'red'}}} as any;
+
+            expect(Formats.format(5, ref)).toBe('5');
+            expect(Formats.format(5, ref, {output: 'html'})).toBe('5');
+            expect(Formats.format(5, ref, {output: 'text'})).toBe('5');
+            expect(warn).toHaveBeenCalledOnce();
+            expect(warn.mock.calls[0].join(' ')).toContain('ignoring colorSpec: must be');
+        });
+
         it('renders a value as plain text for an unknown name, and warns once per name', () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -161,8 +172,7 @@ describe('Formats', () => {
                 precision: 1,
                 withSignGlyph: true,
                 labelCls: 'app-pct',
-                tooltip: true,
-                colorSpec: {pos: {color: 'green'}, neg: 'app-loss'}
+                tooltip: true
             };
             expect(Formats.format(-0.032, markupRef, {output: 'text'})).toBe(
                 percentTextRenderer({precision: 1})(-0.032)
@@ -188,7 +198,6 @@ describe('Formats', () => {
             ['zeroDisplay', {name: 'number', zeroDisplay: markup}, 0],
             ['labelCls', {name: 'number', label: 'm', labelCls: markup}, 5],
             ['colorSpec class', {name: 'number', colorSpec: {pos: markup}}, 5],
-            ['colorSpec style', {name: 'number', colorSpec: {pos: {color: markup}}}, 5],
             ['date fmt', {name: 'date', fmt: `[${markup}] YYYY`}, date],
             ['date fmt, unbracketed', {name: 'date', fmt: '<img src=x onerror=alert(1)>'}, date],
             ['date nullDisplay', {name: 'dateTime', nullDisplay: markup}, null],
@@ -198,60 +207,20 @@ describe('Formats', () => {
             expectSafeHtml(Formats.format(v, ref, {output: 'html'}));
         });
 
-        it('draws allowed class names and style values', () => {
+        it('draws allowed class names', () => {
             const ref: FormatRef = {
                     name: 'number',
                     label: 'm',
                     labelCls: 'app-unit',
-                    colorSpec: {pos: {color: 'var(--xh-pos-val-color)'}, neg: 'app-loss'}
+                    colorSpec: {pos: 'app-gain', neg: 'app-loss'}
                 },
                 pos = Formats.format(5, ref, {output: 'html'}),
                 neg = Formats.format(-5, ref, {output: 'html'});
 
             expectSafeHtml(pos);
-            expect(pos).toContain('style="color: var(--xh-pos-val-color);"');
+            expect(pos).toContain('class="app-gain"');
             expect(pos).toContain('class="app-unit"');
             expect(neg).toContain('class="app-loss"');
-        });
-    });
-
-    describe('colorSpec style objects', () => {
-        const injections = [
-            {color: 'red; position: fixed; top: 0; background: url(https://evil.test/x)'},
-            {backgroundImage: 'url(https://evil.test/x)'},
-            {position: 'fixed', inset: 0, zIndex: 9999}
-        ];
-
-        it.each(injections)("drops a bad style from 'html' and 'node' output: %o", style => {
-            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}),
-                ref = {name: 'number', precision: 0, colorSpec: {pos: style}} as any;
-
-            expect(Formats.format(5, ref, {output: 'html'})).toBe('5');
-            expect(Formats.format(5, ref)).toBe('5');
-            expect(warn).toHaveBeenCalled();
-            expect(warn.mock.calls[0].join(' ')).toContain('ignoring colorSpec.pos.');
-        });
-
-        it('rejects a bad style in a preset', () => {
-            injections.forEach(style => {
-                expect(() =>
-                    Formats.register({name: 'pnl', base: 'number', colorSpec: {pos: style as any}})
-                ).toThrow(/colorSpec\.pos\./);
-            });
-        });
-
-        it('draws rgb() and var() values in node output', () => {
-            const ref: FormatRef = {
-                name: 'number',
-                precision: 0,
-                colorSpec: {pos: {color: 'rgb(0, 128, 0)'}, neg: {color: 'var(--xh-neg-val-color)'}}
-            };
-            expect(html(Formats.format(5, ref))).toBe(
-                '<span class="" style="color:rgb(0, 128, 0)">5</span>'
-            );
-            expect(html(Formats.format(-5, ref))).toBe(
-                '<span class="" style="color:var(--xh-neg-val-color)">-5</span>'
-            );
         });
     });
 
@@ -274,70 +243,79 @@ describe('Formats', () => {
     });
 
     describe('validate', () => {
-        it('accepts valid references', () => {
-            const refs: FormatRef[] = [
-                'millions',
-                {name: 'millions'},
-                {name: 'number', precision: 'auto', zeroPad: 2, label: true, colorSpec: true},
-                {name: 'percent', colorSpec: {pos: 'app-gain', neg: {color: 'red', opacity: 0.5}}},
-                {name: 'quantity', useMillions: false, lossless: true, nullDisplay: '-'},
-                {name: 'date', fmt: 'MMM D', nullDisplay: ''},
-                {name: 'compactDate', distantThreshold: 3, sameDayFmt: '[today]'}
-            ];
-            refs.forEach(ref => expect(Formats.validate(ref), JSON.stringify(ref)).toEqual([]));
+        it.each<FormatRef>([
+            'millions',
+            {name: 'millions'},
+            {name: 'number', precision: 'auto', zeroPad: 2, label: true, colorSpec: true},
+            {name: 'percent', colorSpec: {pos: 'app-gain', neg: 'app-loss xh-neg-val'}},
+            {name: 'quantity', useMillions: false, lossless: true, nullDisplay: '-'},
+            {name: 'date', fmt: 'MMM D', nullDisplay: ''},
+            {name: 'compactDate', distantThreshold: 3, sameDayFmt: '[today]'}
+        ])('accepts a valid reference: %j', ref => {
+            expect(Formats.validate(ref)).toEqual([]);
         });
 
-        it('reports a reference of the wrong type', () => {
-            expect(Formats.validate(5)).toEqual([
+        it.each<[string, unknown, string]>([
+            [
+                'a reference that is a number',
+                5,
                 "must be a format name, or an object with a 'name' and options"
-            ]);
-            expect(Formats.validate({precision: 2})).toEqual(['name: is required']);
-            expect(Formats.validate({name: 5})).toEqual(['name: must be a string']);
-        });
-
-        it('reports an unknown name', () => {
-            expect(Formats.validate('bogus')[0]).toMatch(
-                /^unknown format 'bogus' - expected one of number, thousands, /
-            );
-            expect(Formats.validate({name: 'bogus'})[0]).toMatch(/^name: unknown format 'bogus'/);
-        });
-
-        it('reports an unknown option, including options that are not JSON data', () => {
-            expect(Formats.validate({name: 'millions', bogus: 1})).toEqual([
-                'bogus: unknown option'
-            ]);
-            expect(Formats.validate({name: 'millions', asHtml: true})).toEqual([
+            ],
+            ['a reference with no name', {precision: 2}, 'name: is required'],
+            ['a name that is not a string', {name: 5}, 'name: must be a string'],
+            [
+                'an unknown name',
+                'bogus',
+                expect.stringMatching(
+                    /^unknown format 'bogus' - expected one of number, thousands, /
+                )
+            ],
+            [
+                'an unknown name in an object',
+                {name: 'bogus'},
+                expect.stringMatching(/^name: unknown format 'bogus'/)
+            ],
+            ['an unknown option', {name: 'millions', bogus: 1}, 'bogus: unknown option'],
+            [
+                'an option that is not JSON data',
+                {name: 'millions', asHtml: true},
                 'asHtml: unknown option'
-            ]);
-            expect(Formats.validate({name: 'millions', constructor: 1})).toEqual([
+            ],
+            [
+                'an option named for an Object property',
+                {name: 'millions', constructor: 1},
                 'constructor: unknown option'
-            ]);
-        });
-
-        it("reports an option of another name's formatter", () => {
-            expect(Formats.validate({name: 'millions', fmt: 'YYYY'})[0]).toMatch(
-                /^fmt: not an option of 'millions' - expected precision, /
-            );
-            expect(Formats.validate({name: 'number', useMillions: true})[0]).toMatch(
-                /^useMillions: not an option of 'number'/
-            );
-            expect(Formats.validate({name: 'date', precision: 2})[0]).toMatch(
-                /^precision: not an option of 'date' - expected fmt, nullDisplay$/
-            );
+            ],
+            [
+                "an option of another name's formatter",
+                {name: 'millions', fmt: 'YYYY'},
+                expect.stringMatching(/^fmt: not an option of 'millions' - expected precision, /)
+            ],
+            [
+                "an option of 'quantity' on 'number'",
+                {name: 'number', useMillions: true},
+                expect.stringMatching(/^useMillions: not an option of 'number'/)
+            ],
+            [
+                "an option of 'number' on 'date'",
+                {name: 'date', precision: 2},
+                "precision: not an option of 'date' - expected fmt, nullDisplay"
+            ]
+        ])('reports %s', (_, ref, problem) => {
+            expect(Formats.validate(ref)).toEqual([problem]);
         });
 
         const CLASS_NAMES = "CSS class names of letters, digits, '_', '-' and spaces",
-            STYLE_VALUE =
-                "a number or a CSS value of letters, digits, '#', '%', '.', ',', '-' and spaces, with no function but rgb(), rgba(), hsl(), hsla() and var()";
+            COLOR_SPEC = 'a boolean, an object of CSS class names for pos, neg and neutral';
 
         it.each<[string, PlainObject, string]>([
             [
-                'precision',
+                'precision, too large',
                 {precision: 13},
                 "precision: must be 'auto', an integer from 0 to 12 or null"
             ],
             [
-                'precision',
+                'precision, not an integer',
                 {precision: 1.5},
                 "precision: must be 'auto', an integer from 0 to 12 or null"
             ],
@@ -351,68 +329,40 @@ describe('Formats', () => {
             ['nullDisplay', {nullDisplay: {}}, 'nullDisplay: must be a string or null'],
             ['tooltip', {tooltip: 'v'}, 'tooltip: must be a boolean or null'],
             ['labelCls', {labelCls: 'a" onclick="x'}, `labelCls: must be ${CLASS_NAMES} or null`],
-            ['colorSpec', {colorSpec: 'red'}, 'colorSpec: must be a boolean, an object or null'],
+            ['colorSpec, a string', {colorSpec: 'red'}, `colorSpec: must be ${COLOR_SPEC} or null`],
             [
-                'colorSpec.pos',
+                'colorSpec, a number class',
                 {colorSpec: {pos: 5}},
-                `colorSpec.pos: must be ${CLASS_NAMES}, an object or null`
+                `colorSpec: must be ${COLOR_SPEC} or null`
             ],
             [
-                'colorSpec.pos',
+                'colorSpec, a bad class name',
                 {colorSpec: {pos: 'a;b'}},
-                `colorSpec.pos: must be ${CLASS_NAMES}, an object or null`
+                `colorSpec: must be ${COLOR_SPEC} or null`
             ],
             [
-                'colorSpec.pos.color',
-                {colorSpec: {pos: {color: true}}},
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
+                'colorSpec, a style object',
+                {colorSpec: {pos: {color: 'red'}}},
+                `colorSpec: must be ${COLOR_SPEC} or null`
             ],
             [
-                'colorSpec.pos.color',
-                {
-                    colorSpec: {
-                        pos: {color: 'red; position: fixed; background: url(https://evil.test/x)'}
-                    }
-                },
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
-            ],
-            [
-                'colorSpec.pos.color',
-                {colorSpec: {pos: {color: 'url(x)'}}},
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
-            ],
-            [
-                'colorSpec.pos.color',
-                {colorSpec: {pos: {color: 'xrgb(1,2,3)'}}},
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
-            ],
-            [
-                'colorSpec.pos.color',
-                {colorSpec: {pos: {color: 'expression(alert(1))'}}},
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
-            ],
-            [
-                'colorSpec.pos.color',
-                {colorSpec: {pos: {color: 'red /* x */'}}},
-                `colorSpec.pos.color: must be ${STYLE_VALUE}`
-            ],
-            [
-                'colorSpec.pos.backgroundImage',
-                {colorSpec: {pos: {backgroundImage: 'red'}}},
-                'colorSpec.pos.backgroundImage: unknown key - expected color, backgroundColor, fontWeight, fontStyle, textDecoration, opacity'
-            ],
-            [
-                'colorSpec.up',
+                'colorSpec, an unknown key',
                 {colorSpec: {up: 'a'}},
-                'colorSpec.up: unknown key - expected pos, neg, neutral'
+                `colorSpec: must be ${COLOR_SPEC} or null`
             ],
             [
-                'colorSpec.constructor',
+                'colorSpec, a key named for an Object property',
                 {colorSpec: {constructor: 'x'}},
-                'colorSpec.constructor: unknown key - expected pos, neg, neutral'
+                `colorSpec: must be ${COLOR_SPEC} or null`
             ]
         ])('reports a bad value of %s', (_, opts, problem) => {
             expect(Formats.validate({name: 'number', ...opts})).toEqual([problem]);
+        });
+
+        it('reports a bad date option value', () => {
+            expect(Formats.validate({name: 'compactDate', distantThreshold: -1})).toEqual([
+                'distantThreshold: must be an integer of 0 or more or null'
+            ]);
         });
 
         it('accepts null for every option, and for colorSpec members', () => {
@@ -422,21 +372,6 @@ describe('Formats', () => {
                 {colorSpec: {pos: 'app-gain', neg: null}}
             ].forEach(opts => expect(Formats.validate({name: 'number', ...opts})).toEqual([]));
             expect(Formats.validate({name: 'compactDate', distantThreshold: null})).toEqual([]);
-        });
-
-        it('accepts style values that only color text', () => {
-            const colorSpec = {
-                pos: {color: 'var(--xh-pos-val-color)', fontWeight: 600},
-                neg: {color: 'rgb(200, 0, 0)', backgroundColor: 'hsla(0, 50%, 50%, 0.2)'},
-                neutral: {color: '#888', opacity: 0.5, textDecoration: 'line-through'}
-            };
-            expect(Formats.validate({name: 'number', colorSpec})).toEqual([]);
-        });
-
-        it('reports a bad date option value', () => {
-            expect(Formats.validate({name: 'compactDate', distantThreshold: -1})).toEqual([
-                'distantThreshold: must be an integer of 0 or more or null'
-            ]);
         });
 
         it('leads each problem with the given path', () => {
@@ -472,15 +407,12 @@ describe('Formats', () => {
             {name: 'pnl', precision: 2},
             {name: 'pnl', fmt: 'YYYY'},
             {name: 'percent', colorSpec: {pos: 'a', neg: {color: 'red'}}},
+            {name: 'percent', colorSpec: true},
             {name: 'percent', colorSpec: {pos: 5}},
             {name: 'percent', colorSpec: {up: 'a'}},
             {name: 'percent', colorSpec: {constructor: 'a'}},
             {name: 'percent', colorSpec: {pos: 'a b_c-d', neg: null}},
             {name: 'percent', colorSpec: {pos: 'a;b'}},
-            {name: 'percent', colorSpec: {pos: {color: 'var(--xh-pos-val-color)', opacity: 1}}},
-            {name: 'percent', colorSpec: {pos: {color: 'red; top: 0'}}},
-            {name: 'percent', colorSpec: {pos: {color: 'url(https://evil.test/x)'}}},
-            {name: 'percent', colorSpec: {pos: {backgroundImage: 'red'}}},
             {name: 'percent', labelCls: 'a"b'},
             {name: 'number', precision: null, nullDisplay: null},
             {name: 'percent', label: true, tooltip: true, withSignGlyph: true},
@@ -572,25 +504,23 @@ describe('Formats', () => {
             );
         });
 
-        it('requires a built-in base', () => {
+        it.each<[string, PlainObject, RegExp]>([
+            ['no name', {name: '', base: 'number'}, /'name'/],
+            ['a base that names a preset', {base: 'pnl'}, /'base' must be one of number, /],
+            ['a null base', {base: null}, /'base' must be/],
+            ['a base named for an Object property', {base: 'toString'}, /'base' must be/],
+            ['a bad option value', {precision: 13}, /precision: must be/],
+            ['an option of another formatter', {fmt: 'YYYY'}, /fmt: not an option of 'number'/],
+            [
+                'a colorSpec with a style object',
+                {colorSpec: {pos: {color: 'red'}}},
+                /colorSpec: must be/
+            ]
+        ])('rejects a preset with %s', (_, config, error) => {
             Formats.register({name: 'pnl', base: 'number'});
-            expect(() => Formats.register({name: 'pnl2', base: 'pnl' as any})).toThrow(
-                /'base' must be one of number, /
+            expect(() => Formats.register({name: 'x', base: 'number', ...config} as any)).toThrow(
+                error
             );
-            expect(() => Formats.register({name: 'x', base: null})).toThrow(/'base' must be/);
-            expect(() => Formats.register({name: 'x', base: 'toString' as any})).toThrow(
-                /'base' must be/
-            );
-        });
-
-        it('rejects bad options', () => {
-            expect(() =>
-                Formats.register({name: 'pnl', base: 'number', precision: 13 as any})
-            ).toThrow(/precision: must be/);
-            expect(() => Formats.register({name: 'pnl', base: 'number', fmt: 'YYYY'})).toThrow(
-                /fmt: not an option of 'number'/
-            );
-            expect(() => Formats.register({name: '', base: 'number'})).toThrow(/'name'/);
         });
 
         it('keeps an existing format on a name conflict, and warns', () => {
@@ -646,7 +576,7 @@ function html(node: ReactNode): string {
     return isValidElement(node) ? renderToStaticMarkup(node) : (node as string);
 }
 
-/** Check that an HTML string holds only spans, with safe class names and color styles. */
+/** Check that an HTML string holds only spans, with safe class names and Hoist's own styles. */
 function expectSafeHtml(str: string) {
     const el = document.createElement('div');
     el.innerHTML = str;
@@ -660,15 +590,7 @@ function expectSafeHtml(str: string) {
         decls.forEach(decl => {
             const [prop, value, ...rest] = decl.split(':');
             expect(rest).toEqual([]);
-            expect([
-                'color',
-                'background-color',
-                'font-weight',
-                'font-style',
-                'text-decoration',
-                'opacity',
-                'visibility'
-            ]).toContain(prop.trim());
+            expect(prop.trim()).toBe('visibility');
             expect(value).not.toMatch(/url\(|expression\(|\/\*|\\/i);
         });
     });
