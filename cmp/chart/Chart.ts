@@ -102,16 +102,21 @@ class ChartLocalModel extends HoistModel {
 
     chartRef = createObservableRef<HTMLElement>();
     prevSeriesConfig;
+    /** The inputs of the rendered chart, to skip a rebuild that would draw the same chart. */
+    private renderedInputs: unknown[] = null;
 
     override onLinked() {
         this.addReaction({
-            track: () => [
-                this.componentProps.aspectRatio,
-                this.chartRef.current,
-                this.model.highchartsConfig,
-                XH.darkTheme
-            ],
-            run: () => this.renderHighChart(),
+            track: () => this.renderInputs,
+            run: inputs => {
+                // A series change may have rebuilt the chart from these inputs already.
+                const rendered = this.renderedInputs;
+                if (this.chart && rendered && inputs.every((it, idx) => it === rendered[idx])) {
+                    return;
+                }
+                this.renderHighChart();
+            },
+            equals: 'shallow',
             debounce: 0
         });
         this.addReaction({
@@ -126,6 +131,15 @@ class ChartLocalModel extends HoistModel {
 
     get chart() {
         return this.model.highchart;
+    }
+
+    private get renderInputs(): unknown[] {
+        return [
+            this.componentProps.aspectRatio,
+            this.chartRef.current,
+            this.model.highchartsConfig,
+            XH.darkTheme
+        ];
     }
 
     private updateSeries() {
@@ -149,6 +163,7 @@ class ChartLocalModel extends HoistModel {
     }
 
     private renderHighChart() {
+        this.renderedInputs = null;
         // Chart does not re-render well in fullscreen mode
         // so just close fullscreen mode if it's open.
         if (this.chart?.fullscreen?.isOpen) {
@@ -181,6 +196,7 @@ class ChartLocalModel extends HoistModel {
                 this.model.highchartsConstructor === 'stockChart'
                     ? Highcharts.stockChart(config)
                     : Highcharts.chart(config);
+            this.renderedInputs = this.renderInputs;
         }
     }
 

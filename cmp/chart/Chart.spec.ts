@@ -17,13 +17,7 @@ describe('Chart', () => {
         const {build, observed} = installLeakyHighcharts(),
             model = new ChartModel({highchartsConfig: {title: {text: 'A'}}});
         onTestFinished(() => model.destroy());
-        // jsdom has no layout: a chart is built only into a parent with a size.
-        const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(400),
-            height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
-        onTestFinished(() => {
-            width.mockRestore();
-            height.mockRestore();
-        });
+        mockParentSize();
 
         render(chart({model}));
         await settle();
@@ -35,6 +29,48 @@ describe('Chart', () => {
         expect(build).toHaveBeenCalledTimes(6);
         expect(observed.filter(it => it.isConnected)).toHaveLength(1);
     });
+
+    it('builds once when its config and series count change together', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({highchartsConfig: {title: {text: 'A'}}, series: [{data: []}]});
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        render(chart({model}));
+        await settle();
+        act(() => {
+            model.setHighchartsConfig({title: {text: 'B'}});
+            model.setSeries([{data: []}, {data: []}]);
+        });
+        await settle();
+
+        expect(build).toHaveBeenCalledTimes(2);
+        expect(build.mock.calls[1][0].title.text).toBe('B');
+    });
+
+    it('builds with Highcharts Stock when asked, or shows a placeholder without it', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({
+                highchartsConfig: {},
+                highchartsConstructor: 'stockChart',
+                xhImpl: true
+            });
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        const {container, unmount} = render(chart({model}));
+        await settle();
+        expect(build).not.toHaveBeenCalled();
+        expect(container.textContent).toContain('Highcharts Stock not available');
+        unmount();
+
+        const stockChart = vi.fn(() => fakeChart());
+        installHighcharts({version: '12.4.0', setOptions: () => {}, chart: build, stockChart});
+        render(chart({model}));
+        await settle();
+        expect(stockChart).toHaveBeenCalledTimes(1);
+        expect(build).not.toHaveBeenCalled();
+    });
 });
 
 //------------------
@@ -45,12 +81,26 @@ async function settle() {
     await act(() => new Promise(resolve => setTimeout(resolve, 0)));
 }
 
+// jsdom has no layout: a chart is built only into a parent with a size.
+function mockParentSize() {
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(400),
+        height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    onTestFinished(() => {
+        width.mockRestore();
+        height.mockRestore();
+    });
+}
+
+function fakeChart(): any {
+    return {destroy: () => {}, fullscreen: {isOpen: false}, setSize: () => {}};
+}
+
 // A fake Highcharts that records each chart's render target, which 12.x's setReflow() observes for good.
 function installLeakyHighcharts() {
     const observed: HTMLElement[] = [],
         build = vi.fn((config: any) => {
             observed.push(config.chart.renderTo);
-            return {destroy: () => {}, fullscreen: {isOpen: false}, setSize: () => {}};
+            return fakeChart();
         });
     installHighcharts({version: '12.4.0', setOptions: () => {}, chart: build});
     return {build, observed};
