@@ -10,6 +10,8 @@ import {
     assignColorSlots,
     colorSlotKey,
     hasFieldValue,
+    keepColorSlots,
+    resolveColorSlots,
     splitRows,
     splitSeriesId,
     splitValueKey,
@@ -110,6 +112,36 @@ describe('ChartSeriesSupport', () => {
             assignColorSlots(ids(['a', 'h', 'x', 'y', 'z']), slots);
             const colorOf = (id: string) => slots.get(id) % 10;
             expect(['a', 'h', 'x', 'y', 'z'].map(colorOf)).toEqual([0, 7, 8, 9, 1]);
+        });
+
+        it('resolves color slots without changing the slots a model keeps', () => {
+            const kept = new Map([['a', 0]]),
+                {keys, slots} = resolveColorSlots(
+                    [
+                        {id: 'a', templateId: 'a'},
+                        {id: 'b', templateId: 'b'}
+                    ],
+                    {a: {id: 'a'}, b: {id: 'b'}},
+                    kept
+                );
+            expect(keys).toEqual(['a', 'b']);
+            expect(Object.fromEntries(slots)).toEqual({a: 0, b: 1});
+            expect(Object.fromEntries(kept)).toEqual({a: 0});
+        });
+
+        it('keeps every live slot, and only the newest slots of series that have left', () => {
+            const slots = new Map([
+                ['old1', 0],
+                ['live', 1],
+                ['old2', 2],
+                ['old3', 3]
+            ]);
+            expect([...keepColorSlots(slots, ['live'], 2).keys()]).toEqual([
+                'live',
+                'old2',
+                'old3'
+            ]);
+            expect(keepColorSlots(slots, ['live'], 3)).toBe(slots);
         });
 
         it('names all ten palette colors, and reports a name outside the palette', () => {

@@ -18,13 +18,13 @@ import {
     parseChartStore
 } from './impl/ChartModelSupport';
 import {
-    assignColorSlots,
     clearSeriesState,
-    colorSlotKey,
     isSeriesHidden,
     isValidSeriesState,
+    keepColorSlots,
     linkTargetId,
     pruneSeriesState,
+    resolveColorSlots,
     seriesIdsToClear,
     type SplitSeries,
     splitRows,
@@ -237,14 +237,7 @@ export class TimeSeriesChartModel extends HoistModel {
             layout = resolveTimeSeriesLayout(this.getSpec()),
             templatesById = keyBy(templates, 'id'),
             stateById = keyBy(seriesState, 'id'),
-            slotKeys = data.series.map(s => colorSlotKey(s, templatesById[s.templateId])),
-            slots = assignColorSlots(
-                data.series.map((s, idx) => ({
-                    id: slotKeys[idx],
-                    color: templatesById[s.templateId].color
-                })),
-                this.colorSlots
-            );
+            {keys: slotKeys, slots} = this.colorSlots;
 
         return data.series.map((s, idx) => {
             const spec = templatesById[s.templateId],
@@ -343,6 +336,10 @@ export class TimeSeriesChartModel extends HoistModel {
         if (persistWith) this.initPersist(persistWith);
 
         this.addReaction(
+            {
+                track: () => this.colorSlots,
+                run: slots => this.saveColorSlots(slots)
+            },
             {
                 track: () => this.structureKey,
                 run: () => this.rebuildChart(),
@@ -534,7 +531,6 @@ export class TimeSeriesChartModel extends HoistModel {
     //-------------------
     // Implementation
     //-------------------
-    private colorSlots = new Map<string, number>();
     private loggedWarnings = new Set<string>();
     private syncedChart: any = null;
     private chartRange: {value: TimeSeriesRange} = null;
@@ -573,6 +569,28 @@ export class TimeSeriesChartModel extends HoistModel {
             this.setRange(range);
         }
     };
+
+    /**
+     * Palette slots kept for the life of the model, so a series keeps its color as data reloads
+     * and other series come and go. Written by `saveColorSlots()` only.
+     */
+    @observableRef private accessor keptColorSlots = new Map<string, number>();
+
+    /** The color slot key of each series, and the palette slots that color them. */
+    @computed
+    private get colorSlots() {
+        return resolveColorSlots(
+            this.data.series,
+            keyBy(this.templates, 'id'),
+            this.keptColorSlots
+        );
+    }
+
+    @action
+    private saveColorSlots({keys, slots}: {keys: string[]; slots: Map<string, number>}) {
+        const kept = keepColorSlots(slots, keys);
+        if (!isEqual(kept, this.keptColorSlots)) this.keptColorSlots = kept;
+    }
 
     /** Series specs with `seriesDefaults` applied. */
     @computed

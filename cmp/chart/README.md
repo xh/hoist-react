@@ -297,7 +297,8 @@ Named colors resolve from the theme's CSS variables, so a stored spec follows th
 themes. Each series without an explicit color takes a palette slot in order of first appearance,
 and keeps it for the life of the model. A new series takes a color that no other series on the
 chart draws, while one is free. A split value keeps its color as data reloads and other
-values come and go. A split value has one color in every series split by the same field, so a
+values come and go. The model keeps the colors of up to 100 values that have left the data, and
+drops the oldest beyond that. A split value has one color in every series split by the same field, so a
 symbol's price line and its volume bars match.
 
 ### Rebase

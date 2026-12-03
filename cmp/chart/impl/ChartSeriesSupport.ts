@@ -201,6 +201,45 @@ export function assignColorSlots(
     return slots;
 }
 
+/** Most palette slots a chart model keeps for series that have left the data. @internal */
+export const MAX_KEPT_COLOR_SLOTS = 100;
+
+/**
+ * The color slot key of each series, and the palette slots that give each one its color. Pure:
+ * `kept` holds the slots a model keeps, and is copied, never changed. A model then keeps the
+ * result with {@link keepColorSlots}.
+ * @internal
+ */
+export function resolveColorSlots(
+    series: {id: string; templateId: string; splitValue?: unknown}[],
+    templatesById: Record<string, SeriesTemplateLike>,
+    kept: Map<string, number>
+): {keys: string[]; slots: Map<string, number>} {
+    const keys = series.map(s => colorSlotKey(s, templatesById[s.templateId])),
+        entries = series.map((s, idx) => ({
+            id: keys[idx],
+            color: templatesById[s.templateId].color
+        }));
+    return {keys, slots: assignColorSlots(entries, new Map(kept))};
+}
+
+/**
+ * The slots to keep from a {@link resolveColorSlots} result: every slot of a live series, and the
+ * newest of the others, up to {@link MAX_KEPT_COLOR_SLOTS}. So a value that leaves the data and
+ * comes back keeps its color, unless many other values have come and gone since.
+ * @internal
+ */
+export function keepColorSlots(
+    slots: Map<string, number>,
+    liveKeys: string[],
+    max: number = MAX_KEPT_COLOR_SLOTS
+): Map<string, number> {
+    const live = new Set(liveKeys),
+        gone = [...slots.keys()].filter(it => !live.has(it)),
+        drop = new Set(gone.slice(0, Math.max(0, gone.length - max)));
+    return drop.size ? new Map([...slots].filter(([key]) => !drop.has(key))) : slots;
+}
+
 function needsSlot(color: ChartColor): boolean {
     return isNil(color) || color === 'auto';
 }

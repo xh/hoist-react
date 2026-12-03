@@ -12,6 +12,7 @@ import {
 import {XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
+import {MAX_KEPT_COLOR_SLOTS} from '@xh/hoist/cmp/chart/impl/ChartSeriesSupport';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {wait} from '@xh/hoist/promise';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
@@ -93,6 +94,24 @@ describe('TimeSeriesChartModel', () => {
             ]);
             expect(colorOf('peers|NDX')).toBe(ndx);
             expect(colorOf('peers|RUT')).not.toBe(ndx);
+        });
+
+        it('bounds the colors it keeps for split values that have left the data', () => {
+            const model = create();
+            for (let i = 0; i < 30; i++) {
+                model.store.loadData(
+                    ['A', 'B', 'C', 'D', 'E'].map(it => ({
+                        date: '2026-01-05',
+                        symbol: `${it}${i}`,
+                        nav: 1
+                    }))
+                );
+            }
+            // The kept colors are internal: 150 values have come and gone, and a model must not
+            // keep a color for each one. The live series keep theirs.
+            const kept = (model as any).keptColorSlots as Map<string, number>,
+                live = model.resolvedSeries.length;
+            expect(kept.size).toBe(MAX_KEPT_COLOR_SLOTS + live);
         });
 
         it('applies seriesDefaults under each series spec', () => {
