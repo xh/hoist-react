@@ -412,6 +412,8 @@ function buildTimeBands(spec: Partial<TimeSeriesChartSpec>) {
             from: toEpochMs(it.from),
             to: toEpochMs(it.to),
             color: `color-mix(in srgb, ${resolveChartColor(it.color ?? 'neutral')} 15%, transparent)`,
+            // Above the value axes' alternate grid bands, which sit at zIndex 0, and below series.
+            zIndex: 1,
             label: {text: escapeChartText(it.label), align: 'left', x: 4, y: 12}
         }))
         .filter(it => it.from != null && it.to != null);

@@ -321,6 +321,7 @@ describe('TimeSeriesOptions', () => {
                 {
                     from: new Date(2026, 2, 1).getTime(),
                     to: new Date(2026, 2, 31).getTime(),
+                    zIndex: 1,
                     label: {text: 'Q1 close'}
                 }
             ]);
