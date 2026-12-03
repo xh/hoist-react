@@ -369,21 +369,6 @@ the display text, and ag-Grid writes it into a plain cell with no React componen
 every cell of its column a React component. The built-in `number`, `date`, `dateTime`,
 `dateTimeSec`, `time`, `compactDate` and `localDate` column specs use text renderers.
 
-A renderer also slows autosize, which renders each distinct value to HTML to measure it. On a large
-grid, such as a pivoted `CubeGrid`, this can take seconds. For the `numberRenderer` and
-`dateRenderer` factories and their siblings, the swap is a rename, unless an option needs markup:
-
-```typescript
-// Before
-{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
-// After
-{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
-```
-
-In development builds, `Column` logs a warning for each column whose renderer can swap this way.
-The optional [v92 text renderer codemod](../../docs/upgrade-notes/v92-upgrade-notes.md#10-optional-move-grid-columns-to-text-renderers)
-makes the swap across an app.
-
 For numbers and dates, build one with the `xxxTextRenderer` factories in `@xh/hoist/format`. They
 take the options of their `xxxRenderer` counterparts, less those that need markup. See
 [Text Renderer Factories](../../format/README.md#text-renderer-factories) for what each option does
@@ -415,6 +400,21 @@ columns: [
 - **Outside the cell** - autosize, header filters and `ZoneGrid` use the text, as do
   `StoreFilterField` and `GridFindField` on date fields. Copy and both exports send the cell's
   value, as for any column.
+
+A renderer also slows autosize, which renders each distinct value to HTML to measure it. On a large
+grid, such as a pivoted `CubeGrid`, this can take seconds. For the `numberRenderer` and
+`dateRenderer` factories and their siblings, the swap is a rename, unless an option needs markup:
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can swap this way.
+The optional [v92 text renderer codemod](../../docs/upgrade-notes/v92-upgrade-notes.md#10-optional-move-grid-columns-to-text-renderers)
+makes the swap across an app.
 
 ### Custom Renderers
 

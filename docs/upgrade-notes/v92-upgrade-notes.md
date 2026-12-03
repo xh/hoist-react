@@ -985,32 +985,17 @@ validation and disabled looks for now.
 
 ### 10. Optional: Move Grid Columns to Text Renderers
 
-A column with a `renderer` makes each of its cells a React component, and autosize renders each
-distinct value to HTML to measure it. A `textRenderer` returns plain text, which renders and
-autosizes much faster. On a large grid, such as a pivoted `CubeGrid`, autosize can drop from tens
-of seconds to a few. In development builds, `Column` logs a warning for each column that can swap.
-
-For the number and date renderer factories, the swap is a rename. Run the codemod from `client-app`
-to make it:
+Text renderers render and autosize much faster than renderers. For the number and date renderer
+factories, the swap is a rename. See [Text Renderers](../../cmp/grid/README.md#text-renderers) in the
+grid README. In development builds, `Column` logs a warning for each column that can swap. Run the
+codemod from `client-app` to make the swap:
 
 ```bash
 node node_modules/@xh/hoist/docs/codemod/v92/codemod-text-renderers.mjs src
 ```
 
-Before:
-
-```typescript
-{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
-```
-
-After:
-
-```typescript
-{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
-```
-
-The codemod swaps a call only when its options are safe for a text renderer, and updates the
-`@xh/hoist/format` import. It lists, with file and line, each call it leaves:
+It swaps a call only when a text renderer supports its options, and updates the `@xh/hoist/format`
+import. It lists, with file and line, each call it leaves:
 
 - options that need markup: `withSignGlyph`, `labelCls`, `tooltip`, `asHtml`.
 - a `colorSpec` other than `true` or `false`, which may hold inline styles.
@@ -1019,13 +1004,8 @@ The codemod swaps a call only when its options are safe for a text renderer, and
 
 Keep the renderer for markup options. Move a `tooltip` option to `Column.tooltip`, then swap by
 hand. Pass `--dry` to see the report without writing, and `--exclude <path>` to skip a file that
-needs a renderer.
-
-The codemod matches any `renderer:` key, not just those of grid columns. Run `tsc` afterwards, as it
-flags a `textRenderer` on an object that takes none. Then run your formatter over the changed files.
-A text renderer cell shows the same text, colors and alignment. See
-[Text Renderer Factories](../../format/README.md#text-renderer-factories) for the few differences,
-such as a `label` with no `xh-units-label` span.
+needs a renderer. The codemod matches any `renderer:` key, so run `tsc` afterwards to catch one
+that is not a grid column's. Then run your formatter over the changed files.
 
 ## Verification Checklist
 

@@ -83,15 +83,17 @@ describe('codemod-text-renderers v92', () => {
         expect(output).toContain('options include a spread');
     });
 
-    it('keeps a multi-line import multi-line', () => {
+    it('rewrites an import that names a swapped factory, and leaves other imports alone', () => {
         const {read} = run({
             'src/Cols.ts':
-                'import {\n    fmtNumber,\n    millionsRenderer\n} from \'@xh/hoist/format\';\n' +
+                "import {\n    fmtNumber,\n    fmtDate\n} from '@xh/hoist/format';\n" +
+                "import {\n    millionsRenderer\n} from '@xh/hoist/format';\n" +
                 'const col = {renderer: millionsRenderer({label: true})};\n'
         });
 
         expect(read('src/Cols.ts')).toBe(
-            'import {\n    fmtNumber,\n    millionsTextRenderer\n} from \'@xh/hoist/format\';\n' +
+            "import {\n    fmtNumber,\n    fmtDate\n} from '@xh/hoist/format';\n" +
+                "import {millionsTextRenderer} from '@xh/hoist/format';\n" +
                 'const col = {textRenderer: millionsTextRenderer({label: true})};\n'
         );
     });

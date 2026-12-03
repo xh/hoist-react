@@ -5,11 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-import type {PlainObject} from '@xh/hoist/core';
-import {throwIf} from '@xh/hoist/utils/js';
 import {every, isPlainObject, isString} from 'lodash';
 import {isValidElement} from 'react';
+
+import type {PlainObject} from '@xh/hoist/core';
+import {throwIf} from '@xh/hoist/utils/js';
+
 import type {ColorClassSpec} from '../FormatNumber';
+import {createRenderer} from '../FormatUtils';
 
 /**
  * Install a value on an options object as `originalValue` for later reference, if an
@@ -39,20 +42,21 @@ export function throwIfMarkupOptions(opts: PlainObject, keys: string[]) {
 }
 
 /**
- * Wrap a renderer factory so that each renderer it returns names the text renderer factory that
- * can replace it, unless an option needs markup. `Column` reads the name to suggest the swap.
+ * Create a renderer factory, as {@link createRenderer} does, whose renderers name the text renderer
+ * factory that can replace them, unless an option needs markup. `Column` reads the name to suggest
+ * the swap.
  * @internal
  */
-export function withTextAlternative<F extends (opts?: any) => any>(
-    factory: F,
-    textFactoryName: string,
-    markupKeys: string[]
-): F {
-    return ((opts?: any) => {
+export function createSwappableRenderer<V, C, R>(
+    formatter: (v: V, opts?: C) => R,
+    textFactoryName: string
+): (opts?: C) => (v: V) => R {
+    const factory = createRenderer(formatter);
+    return opts => {
         const ret = factory(opts);
-        if (canRenderAsText(opts, markupKeys)) ret[TEXT_ALTERNATIVE] = textFactoryName;
+        if (canRenderAsText(opts)) ret[TEXT_ALTERNATIVE] = textFactoryName;
         return ret;
-    }) as F;
+    };
 }
 
 /**
@@ -75,9 +79,12 @@ export const DEFAULT_COLOR_SPEC: ColorClassSpec = {
 //------------------------
 const TEXT_ALTERNATIVE = Symbol('textAlternative');
 
-function canRenderAsText(opts: PlainObject | string, markupKeys: string[]): boolean {
+// Options that only a markup renderer supports.
+const MARKUP_KEYS = ['withSignGlyph', 'labelCls', 'tooltip', 'asHtml'];
+
+function canRenderAsText(opts: PlainObject | string): boolean {
     if (opts == null || isString(opts)) return true;
-    if (markupKeys.some(k => opts[k])) return false;
+    if (MARKUP_KEYS.some(k => opts[k])) return false;
     const {colorSpec, label, nullDisplay, zeroDisplay} = opts;
     return (
         (!isPlainObject(colorSpec) || every(colorSpec, v => v == null || isString(v))) &&
