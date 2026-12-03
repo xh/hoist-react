@@ -13,7 +13,7 @@ import {
     resolveTimeSeriesRange
 } from './TimeSeriesRange';
 
-// A time series range is stored state - a preset token, a DateRangeSelection or a TimeWindow - and
+// A time series range is stored state - a preset token, a DateRangeSelection or a TimeSeriesWindow - and
 // must resolve the same way on every load, against the data rather than today's date.
 describe('TimeSeriesRange', () => {
     // Daily data from 2024-01-02 through 2026-06-30, at local midnight.

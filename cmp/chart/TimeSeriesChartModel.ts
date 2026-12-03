@@ -49,13 +49,14 @@ import {
     buildRangeContext,
     findRangePresetIndex,
     isRelativeRange,
+    isValidTimeSeriesRange,
+    type RangePresetButton,
     rangeFromExtremes,
     rangePresetLabel,
     resolveTimeSeriesRange,
     type TimeExtent
 } from './impl/TimeSeriesRange';
 import {
-    isValidTimeSeriesRange,
     type ResolvedTimeSeries,
     TIME_SERIES_CHART_SPEC_KEYS,
     type TimeMarkerSpec,
@@ -891,13 +892,6 @@ function adoptBuiltRange(axis: any) {
         if (it) it.min = it.max = null;
     });
     axis.setExtremes(min, max, false, false, {trigger: MODEL_TRIGGER});
-}
-
-/** A range preset button, as drawn by {@link TimeSeriesChart}. @internal */
-export interface RangePresetButton {
-    label: string;
-    preset: string | DateRangeSelection;
-    selected: boolean;
 }
 
 interface StateDefaults {

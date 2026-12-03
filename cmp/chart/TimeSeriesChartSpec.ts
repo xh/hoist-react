@@ -4,17 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isNil, isPlainObject, isString} from 'lodash';
+import {isNil, isPlainObject} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import {dateRangePresets, parseDateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
-import {
-    type ChartFieldLike,
-    DASH_STYLES,
-    indexFields,
-    SpecProblems,
-    toEpochMs
-} from './impl/ChartSpecSupport';
+import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './impl/ChartSpecSupport';
+import {isValidTimeSeriesRange} from './impl/TimeSeriesRange';
 import {DEFAULT_PANE_ID} from './impl/TimeSeriesOptions';
 import type {
     ChartColor,
@@ -98,15 +93,15 @@ export type TimeSeriesRebase = 'percent' | 'index100';
  * A visible time window. One of:
  *  - a preset token, such as 'ytd' or 'all' (see `dateRangePresets`).
  *  - a {@link DateRangeSelection}, such as `{kind: 'relative', count: 3, unit: 'years'}`.
- *  - a {@link TimeWindow}, for a window finer than a day.
+ *  - a {@link TimeSeriesWindow}, for a window finer than a day.
  *
  * Presets and relative selections resolve against the last date in the data, so 'ytd' on
  * older data means that data's year.
  */
-export type TimeSeriesRange = string | DateRangeSelection | TimeWindow;
+export type TimeSeriesRange = string | DateRangeSelection | TimeSeriesWindow;
 
 /** An exact time window, as ISO date-times. */
-export interface TimeWindow {
+export interface TimeSeriesWindow {
     kind: 'window';
     start: string;
     end: string;
@@ -210,6 +205,9 @@ export interface TimeBandSpec {
 /**
  * A series as drawn: its spec with `seriesDefaults` applied, plus any split value, the user's
  * state and the resolved layout and color.
+ *
+ * Public, for reading: the type of `resolvedSeries` and `visibleSeries` on a
+ * {@link TimeSeriesChartModel}, which an app may read to build its own legend or controls.
  */
 export interface ResolvedTimeSeries {
     /** Series id. `<templateId>|<splitValue>` for a split series. */
@@ -396,17 +394,6 @@ export function validateTimeSeriesChartSpec(
     }
 
     return p.list;
-}
-
-/** True if a value is a valid {@link TimeSeriesRange}. */
-export function isValidTimeSeriesRange(range: unknown): boolean {
-    if (isPlainObject(range) && (range as TimeWindow).kind === 'window') {
-        const {start, end} = range as TimeWindow;
-        return (
-            isString(start) && isString(end) && toEpochMs(start) != null && toEpochMs(end) != null
-        );
-    }
-    return parseDateRangeSelection(range, dateRangePresets) != null;
 }
 
 //------------------

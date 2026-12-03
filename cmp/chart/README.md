@@ -324,7 +324,7 @@ axis is in rebased units: `0` is unchanged in `percent` mode, and `100` in `inde
 
 - A preset token from `dateRangePresets`, such as `'mtd'`, `'ytd'` or `'all'`.
 - A `DateRangeSelection`, such as `{kind: 'relative', count: 3, unit: 'years'}`.
-- A `TimeWindow`, `{kind: 'window', start, end}` with ISO date-times, for a window inside a day.
+- A `TimeSeriesWindow`, `{kind: 'window', start, end}` with ISO date-times, for a window inside a day.
 
 Presets and relative selections resolve against the last date in the data, not today. So
 `'ytd'` on data that ends last December means last year. A null range shows all data.
@@ -332,7 +332,7 @@ Presets and relative selections resolve against the last date in the data, not t
 `rangePresets` adds a row of Hoist buttons above the chart. The button that matches `range` shows
 as selected. A null range selects an `'all'` preset. A zoom, a pan, a navigator drag or a range
 button sets `range`. Highcharts' own range selector is not used. A zoom on daily data becomes a
-`custom` selection of whole days. A zoom on intraday data becomes a `TimeWindow`.
+`custom` selection of whole days. A zoom on intraday data becomes a `TimeSeriesWindow`.
 
 ### Definition and state
 
@@ -375,7 +375,8 @@ oldest such entries beyond twice the template's `splitLimit`.
 
 Derived, read-only members:
 
-- `resolvedSeries` - every series, fixed and split, with defaults, state, layout and color.
+- `resolvedSeries` - every series, fixed and split, with defaults, state, layout and color, as
+  `ResolvedTimeSeries` objects. An app can read them to build its own legend or controls.
 - `visibleSeries` - the series that are not hidden.
 - `visibleRange` - the window on screen as `{min, max}` in epoch ms.
 - `highchart` - the live Highcharts chart, for reading only.
@@ -590,7 +591,8 @@ once.
 
 ### State, persistence and validation
 
-The state of a category chart is `seriesState` alone. Legend clicks write it, and
+`resolvedSeries` and `visibleSeries` hold `ResolvedCategorySeries` objects. The state of a
+category chart is `seriesState` alone. Legend clicks write it, and
 `showSeries()`, `hideSeries()`, `setSeriesState()` and `restoreDefaults()` set it. It applies in
 place on the live chart. The definition methods are those of a time series chart: `getSpec()`,
 `setSpec()`, `updateSpec()`, `addSeries()`, `updateSeries()`, `removeSeries()` and

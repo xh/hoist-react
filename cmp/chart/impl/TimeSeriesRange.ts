@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {clamp, isEqual, isNil, isPlainObject} from 'lodash';
+import {clamp, isEqual, isNil, isPlainObject, isString} from 'lodash';
 import {
     type DateRangeContext,
     type DateRangeSelection,
@@ -14,7 +14,7 @@ import {
     resolveDateRange
 } from '@xh/hoist/cmp/daterange';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import type {TimeSeriesRange, TimeWindow} from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
+import type {TimeSeriesRange, TimeSeriesWindow} from '@xh/hoist/cmp/chart/TimeSeriesChartSpec';
 import {toEpochMs} from './ChartSpecSupport';
 
 /** The first and last time in the data, as epoch ms. @internal */
@@ -50,7 +50,7 @@ export function resolveTimeSeriesRange(range: TimeSeriesRange, extent: TimeExten
     if (isNil(range) || !extent) return null;
 
     let min: number, max: number;
-    if (isTimeWindow(range)) {
+    if (isTimeSeriesWindow(range)) {
         min = toEpochMs(range.start);
         max = toEpochMs(range.end);
         if (min == null || max == null) return null;
@@ -71,7 +71,7 @@ export function resolveTimeSeriesRange(range: TimeSeriesRange, extent: TimeExten
 /**
  * The range state for a window a user chose on the chart. Null if it shows all data. Daily data
  * gives a custom selection of whole days. Intraday data, or a window inside one day, gives a
- * {@link TimeWindow}.
+ * {@link TimeSeriesWindow}.
  * @internal
  */
 export function rangeFromExtremes(
@@ -128,20 +128,38 @@ export function findRangePresetIndex(
  */
 export function isRelativeRange(range: unknown): boolean {
     if (isNil(range)) return true;
-    const sel = isTimeWindow(range) ? null : parseDateRangeSelection(range, dateRangePresets);
+    const sel = isTimeSeriesWindow(range) ? null : parseDateRangeSelection(range, dateRangePresets);
     return sel?.kind === 'preset' || sel?.kind === 'relative';
 }
 
+/** True if a value is a valid {@link TimeSeriesRange}. @internal */
+export function isValidTimeSeriesRange(range: unknown): boolean {
+    if (isTimeSeriesWindow(range)) {
+        const {start, end} = range;
+        return (
+            isString(start) && isString(end) && toEpochMs(start) != null && toEpochMs(end) != null
+        );
+    }
+    return parseDateRangeSelection(range, dateRangePresets) != null;
+}
+
+/** A range button of a {@link TimeSeriesChart}: its label, its preset, and if it is on. @internal */
+export interface RangePresetButton {
+    label: string;
+    preset: string | DateRangeSelection;
+    selected: boolean;
+}
+
 /** @internal */
-export function isTimeWindow(range: unknown): range is TimeWindow {
-    return isPlainObject(range) && (range as TimeWindow).kind === 'window';
+export function isTimeSeriesWindow(range: unknown): range is TimeSeriesWindow {
+    return isPlainObject(range) && (range as TimeSeriesWindow).kind === 'window';
 }
 
 //------------------
 // Implementation
 //------------------
 function normalizeRange(range: TimeSeriesRange) {
-    return isTimeWindow(range) ? range : parseDateRangeSelection(range, dateRangePresets);
+    return isTimeSeriesWindow(range) ? range : parseDateRangeSelection(range, dateRangePresets);
 }
 
 const SHORT_PRESET_LABELS: Record<string, string> = {
