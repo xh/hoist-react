@@ -121,6 +121,17 @@ export function findRangePresetIndex(
     return idx < 0 ? null : idx;
 }
 
+/**
+ * True if a range resolves against the data's last date, so it shows recent data on a later
+ * load: null for all data, a preset, or a relative selection. False for an absolute window.
+ * @internal
+ */
+export function isRelativeRange(range: unknown): boolean {
+    if (isNil(range)) return true;
+    const sel = isTimeWindow(range) ? null : parseDateRangeSelection(range, dateRangePresets);
+    return sel?.kind === 'preset' || sel?.kind === 'relative';
+}
+
 /** @internal */
 export function isTimeWindow(range: unknown): range is TimeWindow {
     return isPlainObject(range) && (range as TimeWindow).kind === 'window';

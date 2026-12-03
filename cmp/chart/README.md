@@ -388,8 +388,14 @@ Derived, read-only members:
 |--------|---------|----------|
 | `path` | `'chart'` | The root path for the keys below. |
 | `persistSeries` | true | `seriesState`, at `<path>.series`. |
-| `persistRange` | true | `range`, at `<path>.range`. |
+| `persistRange` | true | `range`, at `<path>.range`, when it is relative. See below. |
 | `persistRebase` | true | `rebase`, at `<path>.rebase`. |
+
+Only a relative range persists: null for all data, a preset token, or a `relative` selection.
+These resolve against the data on each load, so a returning user sees recent data. An absolute
+range, such as a `custom` selection or a `TimeSeriesWindow` from a zoom or a pan, holds for the
+session only, and the saved range stays the last relative one. A saved absolute range is
+ignored on load.
 
 Each option also takes `PersistOptions` for its own key. Only state persists. The definition
 comes from code on every load, so a release that changes the chart reaches every user. State

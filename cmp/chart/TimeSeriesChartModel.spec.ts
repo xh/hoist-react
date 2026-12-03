@@ -596,6 +596,42 @@ describe('TimeSeriesChartModel', () => {
             expect(XH.localStorageService.get('tsChartRoundTrip')).toEqual({});
         });
 
+        it('saves a relative range, but holds a zoomed window for the session only', () => {
+            const persistWith: TimeSeriesChartPersistOptions = {
+                    localStorageKey: 'tsChartZoom',
+                    debounce: 0,
+                    persistSeries: false,
+                    persistRebase: false
+                },
+                first = create({persistWith});
+            first.setRange('mtd');
+            first.setRange({kind: 'custom', start: '2026-01-02', end: '2026-01-05'});
+            expect(first.range).toEqual({kind: 'custom', start: '2026-01-02', end: '2026-01-05'});
+            first.setRange({
+                kind: 'window',
+                start: '2026-01-02T10:00:00Z',
+                end: '2026-01-02T11:00:00Z'
+            });
+            expect(XH.localStorageService.get('tsChartZoom')).toEqual({chart: {range: 'mtd'}});
+
+            expect(create({persistWith}).range).toBe('mtd');
+
+            // All data is this chart's definition range, so its saved entry clears.
+            first.setRange(null);
+            expect(XH.localStorageService.get('tsChartZoom')).toEqual({});
+        });
+
+        it('ignores a saved absolute window, and returns to the definition range', () => {
+            XH.localStorageService.set('tsChartStale', {
+                chart: {range: {kind: 'custom', start: '2020-01-01', end: '2020-02-01'}}
+            });
+            const model = create({
+                range: 'ytd',
+                persistWith: {localStorageKey: 'tsChartStale', debounce: 0}
+            });
+            expect(model.range).toBe('ytd');
+        });
+
         it('persists only the keys asked for, under a custom path', () => {
             const model = create({
                 persistWith: {

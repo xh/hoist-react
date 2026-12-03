@@ -48,6 +48,7 @@ import {
 import {
     buildRangeContext,
     findRangePresetIndex,
+    isRelativeRange,
     rangeFromExtremes,
     rangePresetLabel,
     resolveTimeSeriesRange,
@@ -219,6 +220,9 @@ export class TimeSeriesChartModel extends HoistModel {
 
     /** True to show the navigator. Set with `setShowNavigator()`. */
     @observableRef accessor showNavigator: boolean = false;
+
+    /** The range to persist: the current range, or else the last relative one. */
+    @observableRef private accessor persistableRange: TimeSeriesRange = null;
 
     /** Definition values of the keys that also hold state, as authored. */
     @observableRef private accessor stateDefaults: StateDefaults = {
@@ -755,6 +759,17 @@ export class TimeSeriesChartModel extends HoistModel {
         persistRebase = true,
         ...rootPersistWith
     }: TimeSeriesChartPersistOptions) {
+        // An absolute window, such as one from a zoom or a pan, holds for the session only. The
+        // saved range stays the last relative one, so a returning user sees recent data.
+        this.addReaction({
+            track: () => this.range,
+            run: range => {
+                if (isRelativeRange(range) || isEqual(range, this.stateDefaults.range)) {
+                    this.persistableRange = range;
+                }
+            },
+            fireImmediately: true
+        });
         initChartPersist(this, rootPersistWith, [
             {
                 enabled: persistSeries,
@@ -765,8 +780,10 @@ export class TimeSeriesChartModel extends HoistModel {
             {
                 enabled: persistRange,
                 path: `${path}.range`,
-                get: () => this.range,
-                set: v => this.setRange(v)
+                get: () => this.persistableRange,
+                set: v => {
+                    if (isRelativeRange(v)) this.setRange(v);
+                }
             },
             {
                 enabled: persistRebase,
