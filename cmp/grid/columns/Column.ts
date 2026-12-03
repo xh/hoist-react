@@ -581,7 +581,7 @@ export class Column {
     pinned: HSide;
     textRenderer: ColumnTextRenderer;
     renderer: ColumnRenderer;
-    readonly format: FormatRef;
+    format: FormatRef;
     rendererIsComplex: boolean;
     highlightOnChange: boolean;
     tooltip: boolean | ColumnTooltipFn;

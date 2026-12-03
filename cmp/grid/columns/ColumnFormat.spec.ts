@@ -117,6 +117,27 @@ describe('Column.format', () => {
         expect(gridModel.getColumn('a').format).toEqual({name: 'millions', label: true});
         expect(gridModel.getColumn('b').textRenderer(5, null)).toBe('<5>');
     });
+
+    it("blocks a format from colDefaults with a column's own renderer", () => {
+        const gridModel = createGridModel({
+            colDefaults: {format: 'percent'},
+            columns: [{field: 'a', renderer: v => `[${v}]`}, {field: 'b'}]
+        });
+
+        expect(gridModel.getColumn('a').renderer(5, null)).toBe('[5]');
+        expect(gridModel.getColumn('a').format).toBeNull();
+        expect(gridModel.getColumn('b').textRenderer(0.5, null)).toBe('50.00%');
+    });
+
+    it('aligns a column right for a number format from colDefaults', () => {
+        const gridModel = createGridModel({
+            colDefaults: {format: 'millions'},
+            columns: [{field: 'a'}, {field: 'b', align: 'left'}]
+        });
+
+        expect(gridModel.getColumn('a').align).toBe('right');
+        expect(gridModel.getColumn('b').align).toBe('left');
+    });
 });
 
 function createGridModel(config: object) {
