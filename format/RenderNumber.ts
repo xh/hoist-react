@@ -17,25 +17,20 @@ import {
     fmtQuantity,
     fmtThousands
 } from './FormatNumber';
-import type {TextRenderer} from './FormatUtils';
-import {
-    createSwappableRenderer,
-    DEFAULT_COLOR_SPEC,
-    ROUNDED_ZERO,
-    throwIfMarkupOptions
-} from './impl/Utils';
+import {createRenderer, type TextRenderer} from './FormatUtils';
+import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtNumber} and friends, for `Column.renderer`. Each takes the
  * options of its format function and returns a function of the value alone.
  */
-export const numberRenderer = createSwappableRenderer(fmtNumber, 'numberTextRenderer'),
-    thousandsRenderer = createSwappableRenderer(fmtThousands, 'thousandsTextRenderer'),
-    millionsRenderer = createSwappableRenderer(fmtMillions, 'millionsTextRenderer'),
-    billionsRenderer = createSwappableRenderer(fmtBillions, 'billionsTextRenderer'),
-    quantityRenderer = createSwappableRenderer(fmtQuantity, 'quantityTextRenderer'),
-    priceRenderer = createSwappableRenderer(fmtPrice, 'priceTextRenderer'),
-    percentRenderer = createSwappableRenderer(fmtPercent, 'percentTextRenderer');
+export const numberRenderer = createRenderer(fmtNumber),
+    thousandsRenderer = createRenderer(fmtThousands),
+    millionsRenderer = createRenderer(fmtMillions),
+    billionsRenderer = createRenderer(fmtBillions),
+    quantityRenderer = createRenderer(fmtQuantity),
+    priceRenderer = createRenderer(fmtPrice),
+    percentRenderer = createRenderer(fmtPercent);
 
 /**
  * Text-returning counterparts of {@link numberRenderer} and friends, for `Column.textRenderer`.

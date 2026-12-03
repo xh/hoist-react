@@ -6,8 +6,8 @@
  */
 import {span} from '@xh/hoist/cmp/layout';
 import {describe, expect, it} from 'vitest';
-import {dateRenderer, millionsRenderer, numberRenderer} from '../index';
-import {getTextAlternative} from './Utils';
+import {createRenderer, dateRenderer, fmtNumber, millionsRenderer, numberRenderer} from '../index';
+import {getTextAlternative} from './TextAlternative';
 
 describe('getTextAlternative', () => {
     it('names the text factory for renderers whose options a text renderer supports', () => {
@@ -25,6 +25,12 @@ describe('getTextAlternative', () => {
         expect(getTextAlternative(numberRenderer({colorSpec: {pos: {color: 'green'}}}))).toBeNull();
         expect(getTextAlternative(numberRenderer({nullDisplay: span('-')}))).toBeNull();
         expect(getTextAlternative(dateRenderer({tooltip: () => 'x'}))).toBeNull();
+    });
+
+    it('names one for createRenderer over a formatter with a text factory', () => {
+        expect(getTextAlternative(createRenderer(fmtNumber)({precision: 0}))).toBe(
+            'numberTextRenderer'
+        );
     });
 
     it('names none for other functions', () => {

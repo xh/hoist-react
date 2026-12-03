@@ -7,6 +7,7 @@
 
 import type {ColumnCellClassRuleFn} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
+import {RENDERER_SOURCE} from './impl/TextAlternative';
 
 /**
  * Generate a renderer for a given formatter function.
@@ -21,7 +22,9 @@ export function createRenderer<V = any, C = PlainObject, R = any>(
     formatter: (v: V, obj?: C) => R
 ): (obj?: C) => (v: V) => R {
     return function (config) {
-        return (v: V) => formatter(v, config);
+        const ret = (v: V) => formatter(v, config);
+        ret[RENDERER_SOURCE] = {formatter, opts: config};
+        return ret;
     };
 }
 

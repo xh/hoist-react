@@ -16,7 +16,7 @@ import type {
     ValidationSeverity
 } from '@xh/hoist/data';
 import {genDisplayName, maxSeverity, StoreRecord} from '@xh/hoist/data';
-import {getTextAlternative} from '@xh/hoist/format/impl/Utils';
+import {getTextAlternative} from '@xh/hoist/format/impl/TextAlternative';
 import {computeOnce, logDebug, logWarn, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
@@ -1368,9 +1368,11 @@ export class Column {
 
     // Point developers at a text renderer where one can replace the renderer as is.
     private suggestTextRenderer(renderer: ColumnRenderer) {
-        const textFactoryName = getTextAlternative(renderer),
-            {colId} = this;
-        if (!textFactoryName || !XH.isDevelopmentMode || suggestedColIds.has(colId)) return;
+        const {colId} = this;
+        if (!XH.isDevelopmentMode || suggestedColIds.has(colId)) return;
+
+        const textFactoryName = getTextAlternative(renderer);
+        if (!textFactoryName) return;
 
         suggestedColIds.add(colId);
         logWarn(

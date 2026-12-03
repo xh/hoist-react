@@ -9,18 +9,18 @@ import type {ReactNode} from 'react';
 import type {DateLike, PlainObject} from '../core/types/Types';
 import type {CompactDateFormatOptions, DateFormatOptions} from './FormatDate';
 import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from './FormatDate';
-import type {TextRenderer} from './FormatUtils';
-import {createSwappableRenderer, throwIfMarkupOptions} from './impl/Utils';
+import {createRenderer, type TextRenderer} from './FormatUtils';
+import {throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtDate} and friends, for `Column.renderer`. Each takes the
  * options of its format function and returns a function of the value alone.
  */
-export const dateRenderer = createSwappableRenderer(fmtDate, 'dateTextRenderer'),
-    dateTimeRenderer = createSwappableRenderer(fmtDateTime, 'dateTimeTextRenderer'),
-    dateTimeSecRenderer = createSwappableRenderer(fmtDateTimeSec, 'dateTimeSecTextRenderer'),
-    timeRenderer = createSwappableRenderer(fmtTime, 'timeTextRenderer'),
-    compactDateRenderer = createSwappableRenderer(fmtCompactDate, 'compactDateTextRenderer');
+export const dateRenderer = createRenderer(fmtDate),
+    dateTimeRenderer = createRenderer(fmtDateTime),
+    dateTimeSecRenderer = createRenderer(fmtDateTimeSec),
+    timeRenderer = createRenderer(fmtTime),
+    compactDateRenderer = createRenderer(fmtCompactDate);
 
 /**
  * Text-returning counterparts of {@link dateRenderer} and friends, for `Column.textRenderer`.
