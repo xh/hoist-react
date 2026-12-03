@@ -675,10 +675,8 @@ export class CategoryChartModel extends HoistModel {
             this.seriesState = clearSeriesState(this.seriesState, cleared);
         }
 
-        // A definition from setSpec() may give a format as a ref. Every reader resolves a format
-        // with resolveChartFormat(), which takes a ref or a function.
         DEFINITION_KEYS.forEach(key => ((this as any)[key] = spec[key] ?? null));
-        this.series = (spec.series ?? []) as CategorySeriesSpec[];
+        this.series = spec.series ?? [];
     }
 
     private setSeriesHidden(id: string, hidden: boolean) {

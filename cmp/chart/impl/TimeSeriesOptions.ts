@@ -16,7 +16,7 @@ import type {
     TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
-import {fmtRebasedValue, resolveChartFormat, type WithFormatRefs} from './ChartFormats';
+import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
     buildExporting,
@@ -42,7 +42,7 @@ export type TimePoint = [number, number];
 /** Panes and axes of a spec, with defaults filled in. @internal */
 export interface TimeSeriesLayout {
     panes: TimeSeriesPaneSpec[];
-    axes: (WithFormatRefs<TimeSeriesAxisSpec> & {pane: string})[];
+    axes: (TimeSeriesAxisSpec & {pane: string})[];
 }
 
 /** Callbacks from the live chart to its model. @internal */

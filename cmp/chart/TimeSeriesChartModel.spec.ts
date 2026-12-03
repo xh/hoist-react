@@ -223,7 +223,7 @@ describe('TimeSeriesChartModel', () => {
                     {id: 'main', size: 3},
                     {id: 'vol', title: 'Volume'}
                 ],
-                axes: [{id: 'px', format: {id: 'percent', args: {precision: 1}}, side: 'left'}],
+                axes: [{id: 'px', format: {name: 'percent', precision: 1}, side: 'left'}],
                 series: [
                     {id: 'fund', field: 'fund', axis: 'px', lineWidth: 2},
                     {id: 'peers', field: 'nav', splitBy: 'symbol', linkedTo: 'fund', hidden: true}
@@ -236,7 +236,6 @@ describe('TimeSeriesChartModel', () => {
                 valueLines: [{axis: 'px', value: 0, color: 'negative'}],
                 highchartsConfig: {chart: {spacingTop: 4}}
             };
-            // The definition gives a format as a ref, which only setSpec() takes.
             const model = create();
             model.setSpec(spec);
             model.store.loadData(ROWS);

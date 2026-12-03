@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
+import type {FormatRef} from '@xh/hoist/format';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {ChartColor, ChartDashStyle, ChartFormatFn, ValueAxisSpec} from './Types';
 
@@ -86,8 +87,11 @@ export interface TimeSeriesSpec {
     dashStyle?: ChartDashStyle;
     /** True to leave this series unchanged by `rebase`, e.g. volume or a spread. */
     excludeFromRebase?: boolean;
-    /** Format for tooltip values. Default the format of the series' axis. */
-    format?: ChartFormatFn;
+    /**
+     * Format for tooltip values: a format reference or a function. Default the format of the
+     * series' axis.
+     */
+    format?: FormatRef | ChartFormatFn;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
     /**

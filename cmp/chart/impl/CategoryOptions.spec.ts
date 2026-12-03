@@ -6,7 +6,6 @@
  */
 import type {CategorySeriesSpec, ResolvedCategorySeries} from '@xh/hoist/cmp/chart';
 import type {CategoryChartSpec} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
-import type {WithFormatRefs} from '@xh/hoist/cmp/chart/impl/ChartFormats';
 import {describe, expect, it} from 'vitest';
 import {
     buildCategoryOptions,
@@ -269,11 +268,16 @@ describe('CategoryOptions', () => {
     describe('formats', () => {
         it('formats axis labels with the axis format, else its first series format', () => {
             const spec: Partial<CategoryChartSpec> = {
-                    axes: [{id: 'a', format: {id: 'percent', args: {precision: 1}}}, {id: 'b'}]
+                    axes: [{id: 'a', format: {name: 'percent', precision: 1}}, {id: 'b'}]
                 },
                 opts = build({
                     spec,
-                    series: [resolved({id: 's', axis: 'b', format: 'millions'}, spec)]
+                    series: [
+                        resolved(
+                            {id: 's', axis: 'b', format: {name: 'millions', label: true}},
+                            spec
+                        )
+                    ]
                 });
             expect(axisLabel(opts.yAxis[0], 0.1234)).toBe('12.3%');
             expect(axisLabel(opts.yAxis[1], 2500000)).toBe('2.5m');
@@ -290,7 +294,7 @@ describe('CategoryOptions', () => {
 
         it('shows the category and each series value in the tooltip', () => {
             const opts = build({
-                    spec: {axes: [{id: 'main', format: 'thousands'}]},
+                    spec: {axes: [{id: 'main', format: {name: 'thousands', label: true}}]},
                     series: [resolved({id: 'a', format: v => `${v} bps`}), resolved({id: 'b'})],
                     categories: ['Tech', '<Energy>']
                 }),
@@ -421,9 +425,8 @@ describe('CategoryOptions', () => {
 //------------------
 // Test support
 //------------------
-// A series spec from setSpec() may give its format as a ref, so the helper takes one.
 function resolved(
-    spec: WithFormatRefs<Partial<CategorySeriesSpec>> & {id: string},
+    spec: Partial<CategorySeriesSpec> & {id: string},
     chartSpec: Partial<CategoryChartSpec> = {},
     over: Partial<ResolvedCategorySeries> = {}
 ): ResolvedCategorySeries {

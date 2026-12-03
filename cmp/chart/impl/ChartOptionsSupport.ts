@@ -6,20 +6,21 @@
  */
 import {keyBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import type {FormatRef} from '@xh/hoist/format';
 import type {
     ChartFormatFn,
     ChartLegendSpec,
     ValueAxisSpec,
     ValueLineSpec
 } from '@xh/hoist/cmp/chart/Types';
-import {type ChartFormatLike, resolveChartFormat, type WithFormatRefs} from './ChartFormats';
+import {resolveChartFormat} from './ChartFormats';
 import {escapeChartText, resolveChartColor, toHighchartsDashStyle} from './ChartSpecSupport';
 
 /** The parts of a resolved series that the shared option builders read. @internal */
 export interface ResolvedSeriesLike {
     id: string;
     axis: string;
-    spec: {format?: ChartFormatLike};
+    spec: {format?: FormatRef | ChartFormatFn};
 }
 
 /**
@@ -104,7 +105,7 @@ export function buildExporting(title: string): PlainObject {
  */
 export function seriesFormats(
     series: ResolvedSeriesLike[],
-    axes: WithFormatRefs<ValueAxisSpec>[]
+    axes: ValueAxisSpec[]
 ): Record<string, ChartFormatFn> {
     const axesById = keyBy(axes, 'id'),
         ret: Record<string, ChartFormatFn> = {};

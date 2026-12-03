@@ -5,7 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {ResolvedTimeSeries, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
-import type {WithFormatRefs} from '@xh/hoist/cmp/chart/impl/ChartFormats';
 import type {TimeSeriesChartSpec} from '@xh/hoist/cmp/chart/impl/TimeSeriesChartSpec';
 import {describe, expect, it} from 'vitest';
 import {
@@ -202,13 +201,15 @@ describe('TimeSeriesOptions', () => {
     describe('formats', () => {
         it('formats axis labels with the axis format ref', () => {
             const opts = build({
-                spec: {axes: [{id: 'a', format: {id: 'percent', args: {precision: 1}}}]}
+                spec: {axes: [{id: 'a', format: {name: 'percent', precision: 1}}]}
             });
             expect(axisLabel(opts.yAxis[0], 0.1234)).toBe('12.3%');
         });
 
         it('formats an axis without a format with its first series format', () => {
-            const opts = build({series: [resolved({id: 'a', format: 'millions'})]});
+            const opts = build({
+                series: [resolved({id: 'a', format: {name: 'millions', label: true}})]
+            });
             expect(axisLabel(opts.yAxis[0], 2500000)).toBe('2.5m');
         });
 
@@ -224,7 +225,7 @@ describe('TimeSeriesOptions', () => {
 
         it('formats tooltip values with the series format, then the axis format', () => {
             const opts = build({
-                    spec: {axes: [{id: 'main', format: 'thousands'}]},
+                    spec: {axes: [{id: 'main', format: {name: 'thousands', label: true}}]},
                     series: [resolved({id: 'a', format: v => `${v} bps`}), resolved({id: 'b'})]
                 }),
                 html = tooltip(opts, [point('a', 12), point('b', 1500)]);
@@ -272,9 +273,9 @@ describe('TimeSeriesOptions', () => {
             expect(tooltip(opts, [p])).toContain('A: <b>+20.00%</b>');
         });
 
-        it('formats an unknown format id as a number', () => {
-            const opts = build({spec: {axes: [{id: 'main', format: 'bps' as any}]}});
-            expect(axisLabel(opts.yAxis[0], 1234.5)).toBe('1,234.5');
+        it('formats values as plain text for an unknown format name', () => {
+            const opts = build({spec: {axes: [{id: 'main', format: 'bps'}]}});
+            expect(axisLabel(opts.yAxis[0], 1234.5)).toBe('1234.5');
         });
     });
 
@@ -386,9 +387,8 @@ describe('TimeSeriesOptions', () => {
 //------------------
 // Test support
 //------------------
-// A series spec from setSpec() may give its format as a ref, so the helper takes one.
 function resolved(
-    spec: WithFormatRefs<Partial<TimeSeriesSpec>> & {id: string},
+    spec: Partial<TimeSeriesSpec> & {id: string},
     over: Partial<ResolvedTimeSeries> = {}
 ): ResolvedTimeSeries {
     return {

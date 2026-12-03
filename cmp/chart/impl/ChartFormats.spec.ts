@@ -7,32 +7,43 @@
 import {describe, expect, it} from 'vitest';
 import {resolveChartFormat, validateChartFormat} from './ChartFormats';
 
-// A format ref is plain JSON that may come from a stored or generated spec, and its output is
-// drawn as HTML in axis labels and tooltips. These tests pin that its args cannot carry markup.
+// A format reference is plain JSON that may come from a stored or generated spec, and its output
+// is drawn as HTML in axis labels and tooltips. These tests pin that a reference formats as the
+// format package says, and that its options cannot carry markup.
 describe('ChartFormats', () => {
     describe('resolveChartFormat', () => {
-        it('applies the args of a format ref', () => {
-            const fmt = resolveChartFormat({id: 'number', args: {precision: 1, prefix: '$'}});
+        it('applies the options of a format reference', () => {
+            const fmt = resolveChartFormat({name: 'number', precision: 1, prefix: '$'});
             expect(fmt(1234.56, {target: 'axis'})).toBe('$1,234.6');
         });
 
-        it('escapes text args, so a spec cannot put markup in the chart', () => {
+        it('shows a unit label only where the reference asks for one, as plain text', () => {
+            expect(resolveChartFormat('millions')(2_500_000, {target: 'axis'})).toBe('2.5');
+            const fmt = resolveChartFormat({name: 'millions', precision: 1, label: true});
+            expect(fmt(2_500_000, {target: 'axis'})).toBe('2.5m');
+        });
+
+        it('wraps a unit label in the labelCls the reference sets', () => {
             const fmt = resolveChartFormat({
-                id: 'number',
-                args: {precision: 0, prefix: '<a href="x">', label: '<b>'}
+                name: 'millions',
+                precision: 0,
+                label: true,
+                labelCls: 'units'
+            });
+            expect(fmt(2_000_000, {target: 'axis'})).toContain('<span class="units"');
+        });
+
+        it('escapes text options, so a spec cannot put markup in the chart', () => {
+            const fmt = resolveChartFormat({
+                name: 'number',
+                precision: 0,
+                prefix: '<a href="x">',
+                label: '<b>'
             });
             const out = fmt(5, {target: 'tooltip'});
             expect(out).not.toContain('<a');
             expect(out).not.toContain('<b>');
             expect(out).toBe('&lt;a href=&quot;x&quot;&gt;5&lt;b&gt;');
-        });
-
-        it('drops args that are not chart format args', () => {
-            const fmt = resolveChartFormat({
-                id: 'millions',
-                args: {precision: 0, labelCls: 'evil" onclick="x', className: 'x'} as any
-            });
-            expect(fmt(2_000_000, {target: 'axis'})).toBe('2m');
         });
 
         it('returns a format function as given', () => {
@@ -42,30 +53,15 @@ describe('ChartFormats', () => {
     });
 
     describe('validateChartFormat', () => {
-        it('accepts the JSON-safe number format options', () => {
-            const args = {
-                precision: 'auto',
-                zeroPad: 2,
-                withCommas: true,
-                omitFourDigitComma: false,
-                withPlusSign: true,
-                withSignGlyph: false,
-                ledger: true,
-                forceLedgerAlign: true,
-                strictZero: false,
-                prefix: '$',
-                label: false
-            };
-            expect(validateChartFormat({id: 'number', args}, 'format')).toEqual([]);
+        it('accepts a function and a missing format', () => {
+            expect(validateChartFormat(v => String(v), 'format')).toEqual([]);
+            expect(validateChartFormat(null, 'format')).toEqual([]);
         });
 
-        it('reports unknown args keys and args of the wrong type', () => {
-            const args = {prefix: 5, precision: 20, labelCls: 'x', tooltip: true};
-            expect(validateChartFormat({id: 'number', args}, 'format')).toEqual([
-                'format.args.prefix: must be a string',
-                "format.args.precision: must be 'auto' or 0 to 12",
-                'format.args.labelCls: unknown key',
-                'format.args.tooltip: unknown key'
+        it('reports the problems of a format reference under its path', () => {
+            expect(validateChartFormat({name: 'percent', precision: 1}, 'format')).toEqual([]);
+            expect(validateChartFormat({name: 'number', prefix: 5}, 'axes[0].format')).toEqual([
+                expect.stringMatching(/^axes\[0\]\.format\.prefix: /)
             ]);
         });
     });

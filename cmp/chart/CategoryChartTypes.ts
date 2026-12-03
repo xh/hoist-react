@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
+import type {FormatRef} from '@xh/hoist/format';
 import type {ChartColor, ChartDashStyle, ChartFormatFn} from './Types';
 
 /** Chart types of a category chart. */
@@ -65,8 +66,11 @@ export interface CategorySeriesSpec {
     /** Line width in pixels, for line, spline and area series. */
     lineWidth?: number;
     dashStyle?: ChartDashStyle;
-    /** Format for tooltip values. Default the format of the series' axis. */
-    format?: ChartFormatFn;
+    /**
+     * Format for tooltip values: a format reference or a function. Default the format of the
+     * series' axis.
+     */
+    format?: FormatRef | ChartFormatFn;
     /** True to hide the series until a user shows it. */
     hidden?: boolean;
     /**

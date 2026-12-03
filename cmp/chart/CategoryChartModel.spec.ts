@@ -295,7 +295,7 @@ describe('CategoryChartModel', () => {
                         axis: 'pnl',
                         splitBy: 'fund',
                         colorBy: 'sign',
-                        format: {id: 'millions', args: {precision: 1, label: false}},
+                        format: {name: 'millions', precision: 1},
                         sumField: 'isTotal'
                     },
                     {id: 'ret', field: 'ret', axis: 'ret', type: 'line', lineWidth: 2}
@@ -303,7 +303,6 @@ describe('CategoryChartModel', () => {
                 valueLines: [{axis: 'pnl', value: 5, label: 'Target'}],
                 highchartsConfig: {plotOptions: {series: {borderWidth: 0}}}
             };
-            // The definition gives a format as a ref, which only setSpec() takes.
             const model = create();
             model.setSpec(spec);
             model.store.loadData(ROWS);

@@ -24,7 +24,7 @@ describe('validateTimeSeriesChartSpec', () => {
         const spec: TimeSeriesChartSpec = {
             timeField: 'date',
             panes: [{id: 'main', size: 3}, {id: 'dd'}],
-            axes: [{id: 'perf', format: {id: 'percent', args: {precision: 1}}}],
+            axes: [{id: 'perf', format: {name: 'percent', precision: 1}}],
             series: [
                 {id: 'fund', field: 'nav', axis: 'perf'},
                 {id: 'peers', field: 'nav', splitBy: 'symbol', pane: 'dd', format: 'millions'}
@@ -121,15 +121,15 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
-    it('reports unknown format ids, at the series and the axis', () => {
+    it('reports bad format references, at the series and the axis', () => {
         const problems = validateTimeSeriesChartSpec({
             timeField: 'date',
-            axes: [{id: 'x', format: {id: 'bps' as any}}],
-            series: [{id: 'a', field: 'nav', format: 'pct' as any}]
+            axes: [{id: 'x', format: {name: 'millions', fmt: 'YYYY'}}],
+            series: [{id: 'a', field: 'nav', format: 'bps'}]
         });
         expect(problems).toEqual([
-            "axes[0].format.id: unknown format 'bps'",
-            "series[0].format: unknown format 'pct'"
+            expect.stringMatching(/^axes\[0\]\.format\.fmt: not an option of 'millions'/),
+            expect.stringMatching(/^series\[0\]\.format: unknown format 'bps'/)
         ]);
     });
 

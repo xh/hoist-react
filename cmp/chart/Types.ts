@@ -7,6 +7,7 @@
 import type {ChartModel} from '@xh/hoist/cmp/chart/ChartModel';
 import type {ContextMenuSpec, HoistModel, MenuContext, MenuToken} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
+import type {FormatRef} from '@xh/hoist/format';
 
 /**
  * Highcharts supported tokens {@link https://api.highcharts.com/highcharts/exporting.buttons.contextButton.menuItems}
@@ -109,8 +110,11 @@ export interface ValueAxisSpec {
     /** Default 'right' in a time series chart, 'left' in a category chart. */
     side?: 'left' | 'right';
     title?: string;
-    /** Format of the axis labels, and of tooltip values for series without their own format. */
-    format?: ChartFormatFn;
+    /**
+     * Format of the axis labels, and of tooltip values for series without their own format. A
+     * format reference, such as `'millions'` or `{name: 'percent', precision: 1}`, or a function.
+     */
+    format?: FormatRef | ChartFormatFn;
     min?: number;
     max?: number;
     /** Default 'linear'. */
