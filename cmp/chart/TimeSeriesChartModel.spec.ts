@@ -261,6 +261,24 @@ describe('TimeSeriesChartModel', () => {
             expect(model.range).toEqual({kind: 'custom', start: '2026-01-02', end: '2026-01-02'});
         });
 
+        it('keeps the range when Highcharts reports extremes without a user gesture', () => {
+            const model = create({range: 'ytd'});
+            model.store.loadData(ROWS);
+            const {afterSetExtremes} = model.chartModel.highchartsConfig.xAxis.events,
+                extremes = {
+                    min: new Date(2026, 0, 1).getTime(),
+                    max: new Date(2026, 0, 2).getTime()
+                };
+            // A new chart's first redraw, and a data update, report the full data with no trigger.
+            afterSetExtremes({...extremes, trigger: undefined});
+            afterSetExtremes({...extremes, trigger: 'updatedData'});
+            afterSetExtremes({...extremes, trigger: 'rangeSelectorButton'});
+            expect(model.range).toBe('ytd');
+
+            afterSetExtremes({...extremes, trigger: 'navigator'});
+            expect(model.range).toBeNull();
+        });
+
         it('passes the chart model to context menu functions and items', () => {
             const actionFn = vi.fn((e: any, ctx: any) => ctx),
                 spec = vi.fn(

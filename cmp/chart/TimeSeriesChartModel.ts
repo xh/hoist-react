@@ -474,7 +474,9 @@ export class TimeSeriesChartModel extends HoistModel {
             });
         },
         onAfterSetExtremes: ({min, max, trigger}) => {
-            if (IGNORED_TRIGGERS.includes(trigger)) return;
+            // Highcharts also reports extremes it changes itself - at build, on new data - with no
+            // trigger. Only a user's gesture sets the range.
+            if (!USER_TRIGGERS.includes(trigger)) return;
             const {extent, intraday} = this.data,
                 range = rangeFromExtremes(min, max, extent, intraday);
             this.chartRange = {value: range};
@@ -767,5 +769,6 @@ const STATE_KEYS = ['rebase', 'range', 'showNavigator'],
         it => !STATE_KEYS.includes(it) && it !== 'series'
     ),
     REBASE_MODES: TimeSeriesRebase[] = ['percent', 'index100'],
-    // Extremes changes that are not a user's choice of window.
-    IGNORED_TRIGGERS = [MODEL_TRIGGER, 'updatedData', 'rangeSelectorButton'];
+    // Extremes changes that are a user's choice of window. Range buttons are handled apart, by
+    // the model. 'zoom' also covers the zoom-out gesture and the reset zoom button.
+    USER_TRIGGERS = ['zoom', 'pan', 'navigator', 'scrollbar', 'mousewheel'];
