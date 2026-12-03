@@ -331,6 +331,25 @@ describe('CategoryChartModel', () => {
             expect(() => model.addSeries({id: 'ret', field: 'ret'})).toThrow(/ret/);
         });
 
+        it('merges series updates key by key, and replaces arrays whole', () => {
+            const model = create({
+                series: [
+                    {
+                        id: 'pnl',
+                        field: 'pnl',
+                        highchartsConfig: {marker: {enabled: false, radius: 2}, zones: [{value: 0}]}
+                    }
+                ]
+            });
+            model.updateSeries('pnl', {
+                highchartsConfig: {marker: {radius: 4}, zones: [{value: 5}, {value: 10}]}
+            });
+            expect(model.series[0].highchartsConfig).toEqual({
+                marker: {enabled: false, radius: 4},
+                zones: [{value: 5}, {value: 10}]
+            });
+        });
+
         it('takes back the definition it gives, keeping the user state', () => {
             const spec = definition({title: 'P&L', type: 'area', stacking: 'normal'}),
                 model = create();

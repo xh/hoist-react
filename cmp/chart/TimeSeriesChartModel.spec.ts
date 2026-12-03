@@ -266,6 +266,25 @@ describe('TimeSeriesChartModel', () => {
             expect(() => model.addSeries({id: 'fund', field: 'fund'})).toThrow(/fund/);
         });
 
+        it('merges series updates key by key, and replaces arrays whole', () => {
+            const model = create({
+                series: [
+                    {
+                        id: 'fund',
+                        field: 'fund',
+                        highchartsConfig: {marker: {enabled: false, radius: 2}, zones: [{value: 0}]}
+                    }
+                ]
+            });
+            model.updateSeries('fund', {
+                highchartsConfig: {marker: {radius: 4}, zones: [{value: 5}, {value: 10}]}
+            });
+            expect(model.series[0].highchartsConfig).toEqual({
+                marker: {enabled: false, radius: 4},
+                zones: [{value: 5}, {value: 10}]
+            });
+        });
+
         it('takes back the definition it gives, keeping the user state', () => {
             const spec = definition({title: 'Perf', rebase: 'percent', range: 'ytd'}),
                 model = create();
