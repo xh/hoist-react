@@ -337,7 +337,7 @@ describe('TimeSeriesOptions', () => {
     });
 
     describe('chart options', () => {
-        it('maps collapseGaps, crosshair, navigator and range presets', () => {
+        it('maps collapseGaps, crosshair and navigator, and leaves range buttons to Hoist', () => {
             const opts = build({
                 spec: {
                     collapseGaps: false,
@@ -349,12 +349,7 @@ describe('TimeSeriesOptions', () => {
             expect(opts.xAxis[0].ordinal).toBe(false);
             expect(opts.xAxis[0].crosshair).toBe(false);
             expect(opts.navigator.enabled).toBe(true);
-            expect(opts.rangeSelector.enabled).toBe(true);
-            expect(opts.rangeSelector.buttons.map(it => it.text)).toEqual(['YTD', '3Y']);
-        });
-
-        it('turns off the range selector when there are no presets', () => {
-            expect(build({}).rangeSelector).toEqual({enabled: false});
+            expect(opts.rangeSelector).toEqual({enabled: false});
         });
 
         it('shows the legend by default only with more than one series', () => {

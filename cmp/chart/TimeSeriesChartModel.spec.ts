@@ -243,9 +243,9 @@ describe('TimeSeriesChartModel', () => {
 
         it('keeps rebase, range and navigator state unless the definition value changes', () => {
             const model = create({rebase: 'percent', range: 'ytd'});
-            model.rebase = 'index100';
+            model.setRebase('index100');
             model.setRange('mtd');
-            model.showNavigator = true;
+            model.setShowNavigator(true);
 
             model.updateSpec({title: 'Same values', rebase: 'percent', range: 'ytd'});
             expect([model.rebase, model.range, model.showNavigator]).toEqual([
@@ -291,7 +291,7 @@ describe('TimeSeriesChartModel', () => {
         it('restores defaults by clearing state', () => {
             const model = create({rebase: 'percent', range: 'ytd'});
             model.hideSeries('fund');
-            model.rebase = null;
+            model.setRebase(null);
             model.setRange('all');
             model.restoreDefaults();
             expect([model.seriesState, model.rebase, model.range]).toEqual([[], 'percent', 'ytd']);
@@ -323,8 +323,8 @@ describe('TimeSeriesChartModel', () => {
             const config = model.chartModel.highchartsConfig;
 
             model.hideSeries('fund');
-            model.rebase = 'percent';
-            model.showNavigator = true;
+            model.setRebase('percent');
+            model.setShowNavigator(true);
             await wait(0);
 
             const fund = chart.series[0];
@@ -335,6 +335,101 @@ describe('TimeSeriesChartModel', () => {
             );
             expect(chart.update).toHaveBeenCalledWith({navigator: {enabled: true}}, false);
             expect(model.chartModel.highchartsConfig).toBe(config);
+        });
+
+        it('applies the range to a new chart with the state, in one redraw', async () => {
+            const model = create({range: 'ytd'}),
+                chart = fakeChart(['fund']);
+            chart.xAxis[0].getExtremes = () => ({
+                min: new Date(2025, 0, 1).getTime(),
+                max: new Date(2026, 0, 2).getTime(),
+                dataMin: new Date(2025, 0, 1).getTime(),
+                dataMax: new Date(2026, 0, 2).getTime()
+            });
+            model.store.loadData([{date: '2025-01-01', fund: 1}, ...ROWS]);
+            model.hideSeries('fund');
+            runInAction(() => (model.chartModel.highchart = chart));
+            await wait(0);
+
+            expect(chart.xAxis[0].setExtremes).toHaveBeenCalledWith(
+                new Date(2026, 0, 1).getTime(),
+                new Date(2026, 0, 2).getTime(),
+                false,
+                false,
+                {trigger: 'xhChartModel'}
+            );
+            expect(chart.redraw).toHaveBeenCalledTimes(1);
+            expect(model.range).toBe('ytd');
+        });
+
+        it('lists range presets as buttons, selecting the one that matches the range', () => {
+            const model = create({rangePresets: ['mtd', 'ytd', 'all'], range: 'ytd'}),
+                selected = () =>
+                    model.rangePresetButtons.filter(it => it.selected).map(it => it.label);
+            model.store.loadData(ROWS);
+            expect(model.rangePresetButtons.map(it => it.label)).toEqual(['MTD', 'YTD', 'All']);
+            expect(selected()).toEqual(['YTD']);
+            model.setRange(model.rangePresetButtons[0].preset);
+            expect(selected()).toEqual(['MTD']);
+            model.setRange({kind: 'custom', start: '2026-01-01', end: '2026-01-01'});
+            expect(selected()).toEqual([]);
+            model.setRange(null);
+            expect(selected()).toEqual(['All']);
+        });
+
+        it('passes the record and its raw value to onPointClick, even when rebased', () => {
+            const onPointClick = vi.fn(),
+                model = create({onPointClick, rebase: 'percent', rebaseFrom: '2026-01-01'});
+            model.store.loadData(ROWS);
+            const {click} = model.chartModel.highchartsConfig.plotOptions.series.point.events;
+            click.call({series: {options: {id: 'peers|NDX'}}, index: 1, x: 5, y: -1.43});
+            expect(onPointClick).toHaveBeenCalledWith({
+                seriesId: 'peers|NDX',
+                splitValue: 'NDX',
+                record: model.store.records[3],
+                value: 69,
+                time: 5
+            });
+        });
+
+        it('rejects invalid state values with a warning, leaving the state as it was', () => {
+            const model = create({rebase: 'percent', range: 'ytd'}),
+                warn = vi.spyOn(model, 'logWarn');
+            model.setRebase('bogus' as any);
+            model.setRange('notAPreset');
+            model.setShowNavigator('yes' as any);
+            expect([model.rebase, model.range, model.showNavigator]).toEqual([
+                'percent',
+                'ytd',
+                false
+            ]);
+            expect(warn).toHaveBeenCalledTimes(3);
+        });
+
+        it('writes state through its setters when an input binds to it', () => {
+            const model = create();
+            model.setBindable('rebase', 'index100');
+            model.setBindable('showNavigator', true);
+            expect([model.rebase, model.showNavigator]).toEqual(['index100', true]);
+        });
+
+        it('toggles a series from a legend click, as an action', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            const {itemClick} = model.chartModel.highchartsConfig.legend.events,
+                click = (id: string) => itemClick({legendItem: {options: {id}}});
+            expect(click('peers|SPX')).toBe(false);
+            expect(model.seriesState).toEqual([{id: 'peers|SPX', hidden: true}]);
+            click('peers|SPX');
+            expect(model.seriesState).toEqual([]);
+        });
+
+        it('builds new chart options when the definition changes', () => {
+            const model = create(),
+                config = model.chartModel.highchartsConfig;
+            model.updateSpec({title: 'New'});
+            expect(model.chartModel.highchartsConfig).not.toBe(config);
+            expect(model.chartModel.highchartsConfig.title.text).toBe('New');
         });
 
         it('writes a zoom on the chart to range state', () => {
@@ -395,7 +490,7 @@ describe('TimeSeriesChartModel', () => {
             first.hideSeries('fund');
             first.hideSeries('peers|SPX');
             first.setRange({kind: 'relative', count: 3, unit: 'months'});
-            first.rebase = 'index100';
+            first.setRebase('index100');
 
             expect(XH.localStorageService.get('tsChartRoundTrip')).toEqual({
                 chart: {
@@ -428,7 +523,7 @@ describe('TimeSeriesChartModel', () => {
                 }
             });
             model.hideSeries('fund');
-            model.rebase = 'percent';
+            model.setRebase('percent');
             model.setRange('ytd');
             expect(XH.localStorageService.get('tsChartPartial')).toEqual({perf: {range: 'ytd'}});
         });

@@ -6,7 +6,6 @@
  */
 import {isEmpty, isNil, keyBy, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
-import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import {
@@ -27,7 +26,7 @@ import {
     toEpochMs,
     toHighchartsDashStyle
 } from './ChartSpecSupport';
-import {buildRangeContext, rangePresetLabel, type TimeExtent} from './TimeSeriesRange';
+import type {TimeExtent} from './TimeSeriesRange';
 
 /** A point as passed to Highcharts: `[time, value]`. @internal */
 export type TimePoint = [number, number];
@@ -43,7 +42,6 @@ export interface TimeSeriesChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
     onPointClick?: (seriesId: string, index: number, time: number, value: number) => void;
     onAfterSetExtremes?: (e: {min: number; max: number; trigger: string}) => void;
-    onRangePresetClick?: (index: number) => void;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -189,9 +187,8 @@ export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[
  * @internal
  */
 export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject {
-    const {spec, series, extent, intraday, showNavigator, handlers = {}} = input,
-        layout = resolveTimeSeriesLayout(spec),
-        presets = spec.rangePresets ?? [];
+    const {spec, series, intraday, showNavigator, handlers = {}} = input,
+        layout = resolveTimeSeriesLayout(spec);
 
     const ret: PlainObject = {
         chart: {
@@ -230,7 +227,8 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
             series: {dataGrouping: {enabled: false}}
         },
         scrollbar: {enabled: false},
-        rangeSelector: buildRangeSelector(presets, extent, handlers),
+        // Range presets are drawn by the TimeSeriesChart component, as Hoist buttons.
+        rangeSelector: {enabled: false},
         plotOptions: {
             series: {
                 dataGrouping: {enabled: false},
@@ -425,32 +423,4 @@ function buildTimeBands(spec: Partial<TimeSeriesChartSpec>) {
             label: {text: escapeChartText(it.label), align: 'left', x: 4, y: 12}
         }))
         .filter(it => it.from != null && it.to != null);
-}
-
-function buildRangeSelector(
-    presets: (string | DateRangeSelection)[],
-    extent: TimeExtent,
-    handlers: TimeSeriesChartHandlers
-): PlainObject {
-    if (isEmpty(presets)) return {enabled: false};
-    const ctx = buildRangeContext(extent),
-        labels = presets.map(it => rangePresetLabel(it, ctx)),
-        width = Math.max(28, ...labels.map(it => it.length * 7 + 8));
-    return {
-        enabled: true,
-        inputEnabled: false,
-        allButtonsEnabled: true,
-        buttonTheme: {width},
-        buttons: presets.map((preset, idx) => ({
-            // The click is handled by the model, which sets the range - type is never used.
-            type: 'all',
-            text: escapeChartText(labels[idx]),
-            events: {
-                click() {
-                    handlers.onRangePresetClick?.(idx);
-                    return false;
-                }
-            }
-        }))
-    };
 }

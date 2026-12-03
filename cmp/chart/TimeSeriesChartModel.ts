@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {
+    isBoolean,
     isEmpty,
     isEqual,
     isFinite,
@@ -19,7 +20,7 @@ import {
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {Store, StoreConfig, StoreRecordId} from '@xh/hoist/data';
-import {action, bindable, computed, observableRef} from '@xh/hoist/mobx';
+import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
 import {ChartModel} from './ChartModel';
 import {
@@ -52,8 +53,10 @@ import {
     type TimePoint
 } from './impl/TimeSeriesOptions';
 import {
+    buildRangeContext,
     findRangePresetIndex,
     rangeFromExtremes,
+    rangePresetLabel,
     resolveTimeSeriesRange,
     type TimeExtent
 } from './impl/TimeSeriesRange';
@@ -184,9 +187,10 @@ export class TimeSeriesChartModel extends HoistModel {
     /** The model of the rendered chart. @internal */
     @managed readonly chartModel: ChartModel;
 
-    //--------------------------------------------------
-    // Definition - write with setSpec() or updateSpec()
-    //--------------------------------------------------
+    //------------------------------------------------------------------------------
+    // Definition - read-only. Write it with setSpec(), updateSpec() and the series
+    // methods, which validate it and keep the user's state in step.
+    //------------------------------------------------------------------------------
     @observableRef accessor title: string = null;
     @observableRef accessor subtitle: string = null;
     @observableRef accessor legend: ChartLegendSpec = null;
@@ -207,17 +211,20 @@ export class TimeSeriesChartModel extends HoistModel {
     //---------------------------------
     // State - the user's adjustments
     //---------------------------------
-    /** Per-series overrides of the definition, by series id. (observable) */
+    /**
+     * Per-series overrides of the definition, by series id. Set with `showSeries()`,
+     * `hideSeries()` and `setSeriesState()`.
+     */
     @observableRef accessor seriesState: ChartSeriesState[] = [];
 
-    /** Active rebase mode, or null for raw values. (observable) */
-    @bindable accessor rebase: TimeSeriesRebase = null;
+    /** Active rebase mode, or null for raw values. Set with `setRebase()`. */
+    @observableRef accessor rebase: TimeSeriesRebase = null;
 
-    /** The visible window, or null for all data. Set with `setRange()`. (observable) */
+    /** The visible window, or null for all data. Set with `setRange()`. */
     @observableRef accessor range: TimeSeriesRange = null;
 
-    /** True to show the navigator. (observable) */
-    @bindable accessor showNavigator: boolean = false;
+    /** True to show the navigator. Set with `setShowNavigator()`. */
+    @observableRef accessor showNavigator: boolean = false;
 
     /** Definition values of the keys that also hold state, as authored. */
     @observableRef private accessor stateDefaults: StateDefaults = {
@@ -275,6 +282,22 @@ export class TimeSeriesChartModel extends HoistModel {
     get visibleRange(): {min: number; max: number} {
         const {extent} = this.data;
         return resolveTimeSeriesRange(this.range, extent) ?? extent;
+    }
+
+    /**
+     * The range presets as buttons: a label, the preset, and whether it matches the current
+     * range. Drawn by {@link TimeSeriesChart}. @internal
+     */
+    @computed
+    get rangePresetButtons(): RangePresetButton[] {
+        const presets = this.rangePresets ?? [],
+            selected = findRangePresetIndex(presets, this.range),
+            ctx = buildRangeContext(this.data.extent);
+        return presets.map((preset, idx) => ({
+            label: rangePresetLabel(preset, ctx),
+            preset,
+            selected: idx === selected
+        }));
     }
 
     /** The rendered Highcharts chart, if any. For reading only. */
@@ -440,7 +463,7 @@ export class TimeSeriesChartModel extends HoistModel {
         this.seriesState = this.prune(valid);
     }
 
-    /** Set the visible window. Null for all data. */
+    /** Set the visible window. Null for all data. An invalid range is logged and ignored. */
     @action
     setRange(range: TimeSeriesRange) {
         if (!isNil(range) && !isValidTimeSeriesRange(range)) {
@@ -448,6 +471,26 @@ export class TimeSeriesChartModel extends HoistModel {
             return;
         }
         this.range = range ?? null;
+    }
+
+    /** Set the rebase mode. Null for raw values. An invalid mode is logged and ignored. */
+    @action
+    setRebase(rebase: TimeSeriesRebase) {
+        if (!isNil(rebase) && !REBASE_MODES.includes(rebase)) {
+            this.logWarn('Ignoring invalid rebase', rebase);
+            return;
+        }
+        this.rebase = rebase ?? null;
+    }
+
+    /** Show or hide the navigator. A value other than a boolean is logged and ignored. */
+    @action
+    setShowNavigator(showNavigator: boolean) {
+        if (!isBoolean(showNavigator)) {
+            this.logWarn('Ignoring invalid showNavigator', showNavigator);
+            return;
+        }
+        this.showNavigator = showNavigator;
     }
 
     /** Return the visible window to the definition's `range`. */
@@ -477,17 +520,24 @@ export class TimeSeriesChartModel extends HoistModel {
     private readonly handlers: TimeSeriesChartHandlers = {
         onLegendItemClick: id => {
             const series = this.resolvedSeries.find(it => it.id === id);
-            if (series) this.setSeriesHidden(id, !series.hidden);
+            if (!series) return;
+            if (series.hidden) {
+                this.showSeries(id);
+            } else {
+                this.hideSeries(id);
+            }
         },
         onPointClick: (seriesId, index, time, value) => {
             const series = this.resolvedSeries.find(it => it.id === seriesId);
             if (!series || !this.onPointClick) return;
-            const recordId = this.data.recordIds[seriesId]?.[index];
+            const recordId = this.data.recordIds[seriesId]?.[index],
+                record = isNil(recordId) ? null : this.store.getById(recordId);
             this.onPointClick({
                 seriesId,
                 splitValue: series.splitValue,
-                record: isNil(recordId) ? null : this.store.getById(recordId),
-                value,
+                record,
+                // The chart's value may be rebased - the record holds the raw one.
+                value: record ? record.data[series.spec.field] : value,
                 time
             });
         },
@@ -499,10 +549,6 @@ export class TimeSeriesChartModel extends HoistModel {
                 range = rangeFromExtremes(min, max, extent, intraday);
             this.chartRange = {value: range};
             this.setRange(range);
-        },
-        onRangePresetClick: idx => {
-            const preset = this.rangePresets?.[idx];
-            if (preset) this.setRange(preset);
         }
     };
 
@@ -565,12 +611,6 @@ export class TimeSeriesChartModel extends HoistModel {
         };
     }
 
-    /** Index of the range preset that matches the current range, or null. */
-    @computed
-    private get selectedRangePresetIndex(): number {
-        return findRangePresetIndex(this.rangePresets, this.range);
-    }
-
     /** What the chart's options depend on, apart from state. Compared structurally. */
     private get structureKey() {
         const spec = omit(this.getSpec(), 'rebase', 'range', 'showNavigator');
@@ -626,10 +666,10 @@ export class TimeSeriesChartModel extends HoistModel {
                 showNavigator: spec.showNavigator ?? null
             };
         if (initial || !isEqual(prevDefaults.rebase, stateDefaults.rebase)) {
-            this.rebase = stateDefaults.rebase;
+            this.setRebase(stateDefaults.rebase);
         }
         if (initial || !isEqual(prevDefaults.range, stateDefaults.range)) {
-            this.range = stateDefaults.range;
+            this.setRange(stateDefaults.range);
         }
         if (initial || !isEqual(prevDefaults.showNavigator, stateDefaults.showNavigator)) {
             this.showNavigator = !!stateDefaults.showNavigator;
@@ -679,7 +719,7 @@ export class TimeSeriesChartModel extends HoistModel {
                 enabled: persistRebase,
                 path: `${path}.rebase`,
                 get: () => this.rebase,
-                set: v => (this.rebase = REBASE_MODES.includes(v) ? v : null)
+                set: v => this.setRebase(REBASE_MODES.includes(v) ? v : null)
             }
         ]);
     }
@@ -739,49 +779,39 @@ export class TimeSeriesChartModel extends HoistModel {
             chart.update({navigator: {enabled: this.showNavigator}}, false);
             redraw = true;
         }
+        if (this.syncRange(chart, isNewChart)) redraw = true;
         if (redraw) chart.redraw();
-
-        this.syncRange(chart, isNewChart);
-        this.syncRangeButtons(chart);
     }
 
-    private syncRange(chart: any, force: boolean) {
+    /** Set the chart's extremes to the range, without a redraw. True if they changed. */
+    private syncRange(chart: any, force: boolean): boolean {
         const {chartRange} = this;
         this.chartRange = null;
         // A range the chart itself just reported is already on screen.
-        if (!force && chartRange && isEqual(chartRange.value, this.range)) return;
+        if (!force && chartRange && isEqual(chartRange.value, this.range)) return false;
 
         const axis = chart.xAxis?.[0];
-        if (!axis) return;
+        if (!axis) return false;
         const target = resolveTimeSeriesRange(this.range, this.data.extent),
             {min, max, dataMin, dataMax} = axis.getExtremes(),
             wantMin = target?.min ?? dataMin,
             wantMax = target?.max ?? dataMax;
-        if (Math.abs(min - wantMin) < 1 && Math.abs(max - wantMax) < 1) return;
-        axis.setExtremes(target?.min, target?.max, true, false, {trigger: MODEL_TRIGGER});
-    }
-
-    /** Show the button of the current range as selected. Highcharts' own logic is replaced. */
-    private syncRangeButtons(chart: any) {
-        const rangeSelector = chart.rangeSelector;
-        if (!rangeSelector) return;
-        if (!rangeSelector.xhManaged) {
-            rangeSelector.xhManaged = true;
-            rangeSelector.updateButtonStates = () => {
-                const selected = this.selectedRangePresetIndex;
-                rangeSelector.buttons?.forEach((button, idx) => {
-                    const state = idx === selected ? 2 : 0;
-                    if (button.state !== state) button.setState(state);
-                });
-            };
-        }
-        rangeSelector.updateButtonStates();
+        if (Math.abs(min - wantMin) < 1 && Math.abs(max - wantMax) < 1) return false;
+        axis.setExtremes(target?.min, target?.max, false, false, {trigger: MODEL_TRIGGER});
+        return true;
     }
 }
 
 //------------------
 // Implementation
 //------------------
+/** A range preset button, as drawn by {@link TimeSeriesChart}. @internal */
+export interface RangePresetButton {
+    label: string;
+    preset: string | DateRangeSelection;
+    selected: boolean;
+}
+
 interface StateDefaults {
     rebase: TimeSeriesRebase;
     range: TimeSeriesRange;
