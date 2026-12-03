@@ -110,13 +110,13 @@ export function rangePresetLabel(preset: string | DateRangeSelection, ctx: DateR
     return getDateRangeLabel(sel, ctx);
 }
 
-/** Index of the preset equal to a range, or null. @internal */
+/** Index of the preset equal to a range, or null. A null range matches 'all'. @internal */
 export function findRangePresetIndex(
     presets: (string | DateRangeSelection)[],
     range: TimeSeriesRange
 ): number {
-    if (isNil(range) || !presets) return null;
-    const target = normalizeRange(range),
+    if (!presets) return null;
+    const target = normalizeRange(range ?? 'all'),
         idx = presets.findIndex(it => isEqual(normalizeRange(it), target));
     return idx < 0 ? null : idx;
 }

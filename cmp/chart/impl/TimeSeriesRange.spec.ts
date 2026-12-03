@@ -108,6 +108,11 @@ describe('TimeSeriesRange', () => {
             expect(findRangePresetIndex(presets, {kind: 'preset', token: 'mtd'})).toBe(0);
             expect(findRangePresetIndex(presets, 'qtd')).toBeNull();
         });
+
+        it('matches no range to the all preset, since both show all data', () => {
+            expect(findRangePresetIndex(['mtd', 'all'], null)).toBe(1);
+            expect(findRangePresetIndex(['mtd', 'ytd'], null)).toBeNull();
+        });
     });
 });
 
