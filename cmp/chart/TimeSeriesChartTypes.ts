@@ -44,16 +44,7 @@ export interface TimeSeriesAxisSpec extends ValueAxisSpec {
 }
 
 /** Series types of a time series chart. */
-export const TIME_SERIES_TYPES = [
-    'line',
-    'spline',
-    'step',
-    'area',
-    'areaspline',
-    'column'
-] as const;
-
-export type TimeSeriesType = (typeof TIME_SERIES_TYPES)[number];
+export type TimeSeriesType = 'line' | 'spline' | 'step' | 'area' | 'areaspline' | 'column';
 
 /** One time series - or, with `splitBy`, a template for one series per value. */
 export interface TimeSeriesSpec {

@@ -7,7 +7,7 @@
 import {isNil} from 'lodash';
 import {dateRangePresets, parseDateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {TimeSeriesChartConfig} from '@xh/hoist/cmp/chart/TimeSeriesChartModel';
-import {TIME_SERIES_TYPES, type TimeSeriesSpec} from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
+import type {TimeSeriesSpec, TimeSeriesType} from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 import {DEFAULT_PANE_ID} from './TimeSeriesOptions';
 import {isValidTimeSeriesRange} from './TimeSeriesRange';
@@ -58,6 +58,21 @@ type MissingSpecKeys = Exclude<
 >;
 const specKeysComplete: [MissingSpecKeys] extends [never] ? true : never = true;
 void specKeysComplete;
+
+/** Every {@link TimeSeriesType}, for validation. @internal */
+export const TIME_SERIES_TYPES = [
+    'line',
+    'spline',
+    'step',
+    'area',
+    'areaspline',
+    'column'
+] as const satisfies readonly TimeSeriesType[];
+
+// Fails to compile if a member of TimeSeriesType is missing from the list above.
+type MissingSeriesTypes = Exclude<TimeSeriesType, (typeof TIME_SERIES_TYPES)[number]>;
+const seriesTypesComplete: [MissingSeriesTypes] extends [never] ? true : never = true;
+void seriesTypesComplete;
 
 /** Keys of {@link TimeSeriesSpec}. */
 const TIME_SERIES_SPEC_KEYS = [

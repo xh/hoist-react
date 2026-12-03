@@ -6,8 +6,12 @@
  */
 import {isNil} from 'lodash';
 import type {CategoryChartConfig} from '@xh/hoist/cmp/chart/CategoryChartModel';
-import {CATEGORY_CHART_TYPES, CATEGORY_SERIES_TYPES} from '@xh/hoist/cmp/chart/CategoryChartTypes';
-import {CATEGORY_SERIES_SPEC_KEYS, DEFAULT_CATEGORY_AXIS_ID} from './CategorySpecSupport';
+import {
+    CATEGORY_CHART_TYPES,
+    CATEGORY_SERIES_SPEC_KEYS,
+    CATEGORY_SERIES_TYPES,
+    DEFAULT_CATEGORY_AXIS_ID
+} from './CategorySpecSupport';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 
 /**

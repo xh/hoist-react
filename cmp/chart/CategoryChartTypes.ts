@@ -9,30 +9,11 @@ import type {FormatRef} from '@xh/hoist/format';
 import type {ChartColor, ChartDashStyle, ChartFormatFn} from './Types';
 
 /** Chart types of a category chart. */
-export const CATEGORY_CHART_TYPES = [
-    'column',
-    'bar',
-    'line',
-    'spline',
-    'area',
-    'areaspline',
-    'pie',
-    'waterfall'
-] as const;
-
-export type CategoryChartType = (typeof CATEGORY_CHART_TYPES)[number];
+export type CategoryChartType =
+    'column' | 'bar' | 'line' | 'spline' | 'area' | 'areaspline' | 'pie' | 'waterfall';
 
 /** Types a series may set over the chart's `type`. 'bar' and 'pie' apply to a whole chart. */
-export const CATEGORY_SERIES_TYPES = [
-    'column',
-    'line',
-    'spline',
-    'area',
-    'areaspline',
-    'waterfall'
-] as const satisfies readonly CategoryChartType[];
-
-export type CategorySeriesType = (typeof CATEGORY_SERIES_TYPES)[number];
+export type CategorySeriesType = 'column' | 'line' | 'spline' | 'area' | 'areaspline' | 'waterfall';
 
 /** One category series - or, with `splitBy`, a template for one series per value. */
 export interface CategorySeriesSpec {
