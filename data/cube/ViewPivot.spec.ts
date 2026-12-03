@@ -173,12 +173,11 @@ describe('View', () => {
             const cube = createCube(TRADES),
                 view = pivotView(cube);
 
-            // US's only Energy trade becomes a Tech trade, leaving no Energy path at all.
+            // US's only Energy trade becomes a Tech trade.
             await cube.updateDataAsync([trade(3, 'US', 'Tech', 'A', 3)]);
 
             expect(view.diagnostics.update.last.type).toBe('fullUpdate');
-            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': 6});
-            expect('Energy>>sum' in rowAt(view, 'US')).toBe(false);
+            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': 6, 'Energy>>sum': null});
             expectMatchesFresh(view);
         });
 
@@ -218,8 +217,7 @@ describe('View', () => {
             expect(view.query.isPivoted).toBe(false);
             expect(view.result.paths).toEqual([]);
             expect(view.result.cellFields).toEqual([]);
-            expect(rowAt(view, 'US')).toMatchObject({sum: 6});
-            expect('Tech>>sum' in rowAt(view, 'US')).toBe(false);
+            expect(rowAt(view, 'US')).toMatchObject({sum: 6, 'Tech>>sum': null});
             expectMatchesFresh(view, {
                 ...QUERY,
                 pivot: {dimensions: [], measures: ['sum', 'avg']}

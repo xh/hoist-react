@@ -6,7 +6,7 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
-import {isEmpty, isEqual} from 'lodash';
+import {difference, isEmpty, isEqual} from 'lodash';
 import type {View} from '../View';
 import type {ViewRowData} from '../ViewRowData';
 
@@ -150,14 +150,16 @@ export class RowDataGenerator {
 
     /**
      * Rebuild the parent template and exposed-leaf class if the cell field set has moved,
-     * returning true if it did. Called before any row is minted in a generation; the caller drops
-     * cached rows minted under the old shapes on a true.
+     * returning whether any cell field was gained. Called before any row is minted in a
+     * generation; the caller drops cached rows minted under the old shapes.
      */
-    onCellFieldsChange(): boolean {
-        if (isEqual(this.cellFieldNames, this.cellFieldSignature())) return false;
+    onCellFieldsChange(): 'none' | 'removed' | 'gained' {
+        const prior = this.cellFieldNames,
+            next = this.cellFieldSignature();
+        if (isEqual(prior, next)) return 'none';
 
         this.init();
-        return true;
+        return isEmpty(difference(next, prior)) ? 'removed' : 'gained';
     }
 
     private cellFieldSignature(): string[] {

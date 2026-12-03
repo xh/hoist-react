@@ -114,17 +114,19 @@ export class RowCache {
     }
 
     /**
-     * Drop cached rows whose data objects were minted against a parent template or exposed-leaf
-     * class since rebuilt for a new pivot cell field set. Cell rows mint from their own template
+     * Drop cached rows minted against a parent template or exposed-leaf class since rebuilt for a
+     * new pivot cell field set. Exposed leaves drop on any change. Group rows drop only when cell
+     * fields were `gained`, as for query field gains in `pruneForQueryChange` - a retained row
+     * keeps a removed cell's slot, nulled by `PivotCells`. Cell rows mint from their own template
      * and are retained, rebound to fresh owners on regeneration, as are hidden leaves.
      */
-    invalidateForCellFieldsChange() {
+    invalidateForCellFieldsChange(gained: boolean) {
         const {rows} = this,
             dropLeaves = this.view.exposesLeaves;
         rows.forEach((row, id) => {
-            if (row.isLeaf ? dropLeaves : !(row instanceof PivotCellRow)) {
+            if (row.isLeaf ? dropLeaves : gained && !(row instanceof PivotCellRow)) {
                 rows.delete(id);
-            } else if (row.isLeaf) {
+            } else if (row.isLeaf && gained) {
                 // Null the link into a dropped group row, so dead chains are not pinned.
                 row.parent = null;
             }

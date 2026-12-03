@@ -124,8 +124,9 @@ export class PivotCells {
             this.clearCells();
         }
 
-        if (view._rowDataGenerator.onCellFieldsChange()) {
-            view._rowCache.invalidateForCellFieldsChange();
+        const cellFieldsChange = view._rowDataGenerator.onCellFieldsChange();
+        if (cellFieldsChange !== 'none') {
+            view._rowCache.invalidateForCellFieldsChange(cellFieldsChange === 'gained');
         }
 
         this.phases = {
