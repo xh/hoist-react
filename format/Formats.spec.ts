@@ -25,7 +25,7 @@ import {
     quantityTextRenderer
 } from '@xh/hoist/format';
 import {formatRegistry} from '@xh/hoist/format/impl/FormatRegistry';
-import {every, isFinite, isInteger, isPlainObject, isString, keys} from 'lodash';
+import {difference, every, isFinite, isInteger, isPlainObject, isString, keys} from 'lodash';
 import {isValidElement, type ReactNode} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
@@ -388,6 +388,97 @@ describe('Formats', () => {
             );
             expect(Formats.validate(null, {path})[0]).toMatch(/^columns\[2\]\.format: must be/);
         });
+
+        const NUMBER_NAMES = 'number, thousands, millions, billions, quantity, price, percent',
+            DATE_NAMES = 'date, dateTime, dateTimeSec, time, compactDate';
+
+        it.each<[FormatRef, 'number' | 'date']>([
+            ['millions', 'number'],
+            [{name: 'quantity', useMillions: false}, 'number'],
+            ['time', 'date'],
+            [{name: 'compactDate', distantThreshold: 3}, 'date']
+        ])('accepts a name of the given type: %j as %s', (ref, type) => {
+            expect(Formats.validate(ref, {type})).toEqual([]);
+        });
+
+        it.each<[string, unknown, 'number' | 'date', string]>([
+            [
+                'a date name as a number format',
+                'date',
+                'number',
+                `'date' is not a number format - expected one of ${NUMBER_NAMES}`
+            ],
+            [
+                'a number name as a date format',
+                'millions',
+                'date',
+                `'millions' is not a date format - expected one of ${DATE_NAMES}`
+            ],
+            [
+                'a name of the other type in an object, and not its options',
+                {name: 'percent', fmt: 5, bogus: 1},
+                'date',
+                `name: 'percent' is not a date format - expected one of ${DATE_NAMES}`
+            ],
+            [
+                'an unknown name, with only the names of the given type',
+                'bogus',
+                'date',
+                `unknown format 'bogus' - expected one of ${DATE_NAMES}`
+            ]
+        ])('reports %s', (_, ref, type, problem) => {
+            expect(Formats.validate(ref, {type})).toEqual([problem]);
+        });
+
+        it.each<[FormatRef, 'number' | 'date', string[]]>([
+            ['pnl', 'number', []],
+            ['tradeDate', 'date', []],
+            [
+                'pnl',
+                'date',
+                [`'pnl' is not a date format - expected one of ${DATE_NAMES}, tradeDate`]
+            ],
+            [
+                {name: 'tradeDate'},
+                'number',
+                [`name: 'tradeDate' is not a number format - expected one of ${NUMBER_NAMES}, pnl`]
+            ]
+        ])('gives a preset the type of its base: %j as %s', (ref, type, problems) => {
+            Formats.register({name: 'pnl', base: 'number', ledger: true});
+            Formats.register({name: 'tradeDate', base: 'date', fmt: 'MMM D'});
+            expect(Formats.validate(ref, {type})).toEqual(problems);
+        });
+
+        it('leads a problem of type with the given path', () => {
+            const path = 'axes[0].format';
+            expect(Formats.validate({name: 'date'}, {type: 'number', path})).toEqual([
+                `${path}.name: 'date' is not a number format - expected one of ${NUMBER_NAMES}`
+            ]);
+            expect(Formats.validate('date', {type: 'number', path})).toEqual([
+                `${path}: 'date' is not a number format - expected one of ${NUMBER_NAMES}`
+            ]);
+        });
+
+        it.each<'number' | 'date'>(['number', 'date'])(
+            'accepts exactly the names in the schema of type %s',
+            type => {
+                Formats.register({name: 'pnl', base: 'number', ledger: true});
+                Formats.register({name: 'tradeDate', base: 'date', fmt: 'MMM D'});
+                const names: string[] = Formats.getSchema({type}).anyOf[0].enum,
+                    otherNames = difference(Formats.names, names);
+
+                expect(names.length).toBeGreaterThan(0);
+                expect(otherNames.length).toBeGreaterThan(0);
+                names.forEach(name => {
+                    expect(Formats.validate(name, {type}), name).toEqual([]);
+                });
+                otherNames.forEach(name => {
+                    expect(Formats.validate(name, {type}), name).toEqual([
+                        expect.stringContaining(`is not a ${type} format`)
+                    ]);
+                });
+            }
+        );
     });
 
     describe('getSchema', () => {

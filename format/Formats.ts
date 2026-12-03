@@ -201,11 +201,13 @@ export const Formats = {
      *
      * @param ref - the reference to check.
      * @param opts - `path` to prefix each problem with, for a reference nested in a larger document.
+     *      `type` of `'number'` or `'date'` to accept only the names of that type, as
+     *      {@link Formats.getSchema} does. A preset has the type of its `base`.
      * @returns a list of problems, empty if the reference is valid. Each leads with the path of the
      *      bad option - e.g. `"format.precision: must be 'auto', an integer from 0 to 12 or null"`.
      */
-    validate(ref: unknown, opts?: {path?: string}): string[] {
-        return formatRegistry.validate(ref, opts?.path);
+    validate(ref: unknown, opts?: {path?: string; type?: 'number' | 'date'}): string[] {
+        return formatRegistry.validate(ref, opts?.path, opts?.type);
     },
 
     /**
