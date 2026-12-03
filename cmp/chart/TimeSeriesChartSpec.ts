@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isNil, isPlainObject} from 'lodash';
+import {isNil} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import {dateRangePresets, parseDateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
@@ -288,6 +288,14 @@ export interface ValidateTimeSeriesChartSpecOptions {
      * are checked, and so are field types where known.
      */
     fields?: ChartFieldLike[];
+
+    /**
+     * False to report any `highchartsConfig`, at the top level or on a series, as a problem.
+     * Default true. A `highchartsConfig` can set any Highcharts option, including HTML
+     * formatters, URLs and script loading, so check a spec from a source the app does not trust
+     * with false.
+     */
+    allowHighchartsConfig?: boolean;
 }
 
 /**
@@ -301,7 +309,8 @@ export function validateTimeSeriesChartSpec(
     opts: ValidateTimeSeriesChartSpecOptions = {}
 ): string[] {
     const p = new SpecProblems(),
-        fields = indexFields(opts.fields);
+        fields = indexFields(opts.fields),
+        allowHc = opts.allowHighchartsConfig !== false;
     if (!p.checkObject(spec, TIME_SERIES_CHART_SPEC_KEYS, '')) return p.list;
 
     const s = spec as TimeSeriesChartSpec;
@@ -346,9 +355,7 @@ export function validateTimeSeriesChartSpec(
         p.checkBoolean(series.excludeFromRebase, `${path}.excludeFromRebase`);
         p.checkFormat(series.format, `${path}.format`);
         p.checkBoolean(series.hidden, `${path}.hidden`);
-        if (!isNil(series.highchartsConfig) && !isPlainObject(series.highchartsConfig)) {
-            p.add(`${path}.highchartsConfig`, 'must be an object');
-        }
+        p.checkHighchartsConfig(series.highchartsConfig, `${path}.highchartsConfig`, allowHc);
     });
     p.checkLinkedSeries(s.series, 'series');
 
@@ -389,9 +396,7 @@ export function validateTimeSeriesChartSpec(
         p.checkValueLine(line, path, knownAxes)
     );
 
-    if (!isNil(s.highchartsConfig) && !isPlainObject(s.highchartsConfig)) {
-        p.add('highchartsConfig', 'must be an object');
-    }
+    p.checkHighchartsConfig(s.highchartsConfig, 'highchartsConfig', allowHc);
 
     return p.list;
 }

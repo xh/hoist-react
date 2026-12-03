@@ -170,6 +170,19 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
+    it('reports any highchartsConfig when a host disallows it', () => {
+        const spec: TimeSeriesChartSpec = {
+            timeField: 'date',
+            series: [{id: 'nav', field: 'nav', highchartsConfig: {dataLabels: {useHTML: true}}}],
+            highchartsConfig: {exporting: {url: 'https://example.com'}}
+        };
+        expect(validateTimeSeriesChartSpec(spec)).toEqual([]);
+        expect(validateTimeSeriesChartSpec(spec, {allowHighchartsConfig: false})).toEqual([
+            'series[0].highchartsConfig: not allowed - it can set any Highcharts option',
+            'highchartsConfig: not allowed - it can set any Highcharts option'
+        ]);
+    });
+
     it('requires timeField and series', () => {
         expect(validateTimeSeriesChartSpec({} as any)).toEqual([
             'timeField: is required',

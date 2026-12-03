@@ -338,6 +338,20 @@ export class SpecProblems {
         });
     }
 
+    /**
+     * Check a `highchartsConfig`. Pass `allowed` false to report any value, for a spec from a
+     * source the app does not trust: the config can set any Highcharts option, including HTML
+     * formatters and URLs.
+     */
+    checkHighchartsConfig(v: unknown, path: string, allowed: boolean) {
+        if (isNil(v)) return;
+        if (!allowed) {
+            this.add(path, 'not allowed - it can set any Highcharts option');
+        } else if (!isPlainObject(v)) {
+            this.add(path, 'must be an object');
+        }
+    }
+
     checkLegend(legend: unknown, path: string) {
         if (isNil(legend)) return;
         if (!this.checkObject(legend, LEGEND_KEYS, path)) return;

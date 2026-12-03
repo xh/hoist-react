@@ -181,6 +181,19 @@ describe('validateCategoryChartSpec', () => {
         ]);
     });
 
+    it('reports any highchartsConfig when a host disallows it', () => {
+        const spec: CategoryChartSpec = {
+            categoryField: 'sector',
+            series: [{id: 'a', field: 'pnl', highchartsConfig: {borderWidth: 2}}],
+            highchartsConfig: {chart: {inverted: true}}
+        };
+        expect(validateCategoryChartSpec(spec)).toEqual([]);
+        expect(validateCategoryChartSpec(spec, {allowHighchartsConfig: false})).toEqual([
+            'series[0].highchartsConfig: not allowed - it can set any Highcharts option',
+            'highchartsConfig: not allowed - it can set any Highcharts option'
+        ]);
+    });
+
     it('accepts sum fields on a split waterfall, but not the split or value field', () => {
         const split = validateCategoryChartSpec(
             {

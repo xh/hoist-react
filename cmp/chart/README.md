@@ -414,8 +414,9 @@ validateTimeSeriesChartSpec(spec, {fields: store.fields});
 ```
 
 It reports unknown keys, missing required keys, bad pane and axis references, duplicate ids,
-unknown format ids, bad ranges and unsafe colors. With `fields`, it also checks field names, and
-field types where known. The model runs the same check on every definition write, logs any
+unknown format ids and args, bad ranges and unsafe colors. With `fields`, it also checks field
+names, and field types where known. With `allowHighchartsConfig: false`, it reports any
+`highchartsConfig`. See [Text and escaping](#text-and-escaping). The model runs the same check on every definition write, logs any
 problems, and draws what it can.
 
 ### Context menu
@@ -427,9 +428,27 @@ The standard tokens act on the rendered chart.
 
 ### Text and escaping
 
-Titles, series names, split values and labels can come from data or from another tool. The
-model escapes them before Highcharts reads them as markup. A literal color must be a plain CSS
-color, or validation reports it and the series takes a palette color.
+A spec and its data can come from a store, a server or another tool. Highcharts draws text as
+HTML, so the model escapes every text value it places in the chart:
+
+- `title`, `subtitle`, `categoryTitle`, and the titles of panes and axes.
+- Series names, whether from `name`, a field's `displayName` or a split value.
+- Category values, and the labels of value lines, time markers and time bands.
+- The `prefix` and `label` args of a format ref.
+
+A literal color must be a plain CSS color, or validation reports it and the series takes a
+palette color.
+
+Two parts of a definition are trusted, and the model passes them to Highcharts as given:
+
+- A format function. Its output is drawn as HTML, so it must escape any text it adds.
+- `highchartsConfig`, at the top level or on a series. It can set any Highcharts option,
+  including HTML formatters, URLs and the options that load export scripts.
+
+For a spec from a source the app does not trust, validate it with
+`allowHighchartsConfig: false`, which reports any `highchartsConfig` as a problem, and build the
+chart only if the check passes. JSON cannot carry a function, so a parsed spec holds no format
+function.
 
 ## Category Charts
 
