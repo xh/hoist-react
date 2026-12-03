@@ -18,6 +18,9 @@
   declarative chart over named categories, drawn as columns, bars, lines, areas, a pie or a
   waterfall. Series can mix types and value axes, stack, and `splitBy` a field. Series visibility
   persists with `persistWith`. A waterfall needs the Highcharts `highcharts-more` module.
+* Added support for a `FormatRef`, such as `{name: 'millions', precision: 1}`, as the `format` of
+  a series or value axis in `TimeSeriesChartModel` and `CategoryChartModel`. A format function
+  also works.
 * Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel`, `TimeSeriesChartModel`
   and `CategoryChartModel`, so an app can copy a chart or download it as an image, a PDF or CSV
   from its own controls.

@@ -91,7 +91,6 @@ import {button} from '@xh/hoist/cmp/button';
 import {TimeSeriesChartModel, timeSeriesChart} from '@xh/hoist/cmp/chart';
 import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {fmtPercent} from '@xh/hoist/format';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 
 class PerformanceModel extends HoistModel {
@@ -110,7 +109,7 @@ class PerformanceModel extends HoistModel {
         panes: [{id: 'main', size: 3}, {id: 'dd', size: 1, title: 'Drawdown'}],
         axes: [
             {id: 'perf', pane: 'main'},
-            {id: 'dd', pane: 'dd', format: v => String(fmtPercent(v, {precision: 1, asHtml: true}))}
+            {id: 'dd', pane: 'dd', format: {name: 'percent', precision: 1}}
         ],
         series: [
             {id: 'fund', field: 'fundNav', axis: 'perf', lineWidth: 2.5},
@@ -268,16 +267,31 @@ the first axis of the first pane.
 
 ### Formats
 
-A `format` is a `ChartFormatFn`: a function that takes a value and a `ChartFormatContext`, and
-returns a string. A Hoist number formatter called with `asHtml: true` returns its output as an
-HTML string. The formatters are typed to return a `ReactNode`, so wrap the call in `String()` or
-a template string:
+A `format` is a format reference or a function.
+
+A format reference (`FormatRef`) names a Hoist format, with its options. It is plain JSON, so a
+chart defined as data can carry it. Chart values are numbers, so use a number format. See
+[Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript
-import {fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
+format: 'millions'
+format: {name: 'millions', precision: 1, label: true}
+format: {name: 'percent', precision: 1, withPlusSign: true}
+```
 
-format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true}))
-format: v => String(fmtPercent(v, {precision: 1, withPlusSign: true, asHtml: true}))
+A reference formats a value as `Formats.format()` does. The `thousands`, `millions` and
+`billions` formats show their unit label only with `label: true`. The chart draws the label as
+plain text, unless the reference sets a `labelCls`. The chart escapes the text options of a
+reference, such as `prefix` and `label`.
+
+A `ChartFormatFn` takes a value and a `ChartFormatContext`, and returns a string. Use one for a
+format that no reference can express. A Hoist number formatter called with `asHtml: true` returns
+its output as an HTML string. The formatters are typed to return a `ReactNode`, so wrap the call
+in `String()` or a template string:
+
+```typescript
+import {fmtNumber} from '@xh/hoist/format';
+
 format: v => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
@@ -424,6 +438,7 @@ model escapes every text value it places in the chart:
 - `title`, `subtitle`, `categoryTitle`, and the titles of panes and axes.
 - Series names, whether from `name`, a field's `displayName` or a split value.
 - Category values, and the labels of value lines, time markers and time bands.
+- The text options of a format reference, such as `prefix` and `label`.
 
 A literal color must be a plain CSS color, or the model logs it and the series takes a palette
 color.
@@ -451,7 +466,6 @@ a second axis. The store holds one row per sector and fund.
 import {CategoryChartModel, categoryChart} from '@xh/hoist/cmp/chart';
 import {hoistCmp, HoistModel, managed, uses, type LoadSpec, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {fmtMillions, fmtPercent} from '@xh/hoist/format';
 
 class SectorPnlModel extends HoistModel {
     @managed chartModel = new CategoryChartModel({
@@ -467,16 +481,8 @@ class SectorPnlModel extends HoistModel {
         categoryField: 'sector',
         type: 'column',
         axes: [
-            {
-                id: 'pnl',
-                title: 'P&L',
-                format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true}))
-            },
-            {
-                id: 'ret',
-                side: 'right',
-                format: v => String(fmtPercent(v, {precision: 1, asHtml: true}))
-            }
+            {id: 'pnl', title: 'P&L', format: {name: 'millions', precision: 1, label: true}},
+            {id: 'ret', side: 'right', format: {name: 'percent', precision: 1}}
         ],
         series: [
             {id: 'pnl', field: 'pnl', axis: 'pnl', splitBy: 'fund'},
@@ -586,7 +592,7 @@ const model = new CategoryChartModel({
             id: 'bridge',
             field: 'amount',
             colorBy: 'sign',
-            format: v => String(fmtMillions(v, {precision: 1, label: true, asHtml: true})),
+            format: {name: 'millions', precision: 1, label: true},
             intermediateSumField: 'isSubtotal',
             sumField: 'isTotal'
         }
