@@ -360,11 +360,12 @@ body {
     --xh-button-bg-lighter: oklch(0.42 calc(0.019 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-button-bg-lightest: oklch(0.494 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
 
-    // This breaks the standard of having the active button bg default to the pressed bg, but in
-    // dark mode having the active button take the darkest color simply does not read as "active" -
-    // especially for buttonGroupInputs with only two buttons. So we flip it on its head and make
-    // the active button the lightest in dark mode so it stands out as much as possible.
-    --xh-button-active-bg: var(--xh-button-bg-lightest);
+    // The darkest fill does not read as active in the dark theme, above all in a ButtonGroupInput
+    // with two buttons. So an active button takes a fill lighter than any other button state, with
+    // the strongest text and a light edge.
+    --xh-button-active-bg: oklch(0.54 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+    --xh-button-active-text-color: var(--xh-neutral-11);
+    --xh-button-active-box-shadow: #{inset 0 0 0 1px var(--xh-neutral-8)};
     --xh-button-disabled-opacity: 0.3;
   }
 
@@ -927,7 +928,7 @@ body {
 
   &:where(.xh-dark) {
     // Tray bg follows --xh-bg-alt in both themes - no dark-mode override needed.
-    --xh-segmented-control-selected-bg: var(--xh-button-active-bg);
+    --xh-segmented-control-selected-bg: var(--xh-button-bg-lightest);
     --xh-input-placeholder-text-color: oklch(0.64 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   }
 
