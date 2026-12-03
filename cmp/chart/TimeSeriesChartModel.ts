@@ -358,6 +358,13 @@ export class TimeSeriesChartModel extends HoistModel {
                 fireImmediately: true
             },
             {
+                // A new chart may come from a rebuild the model did not start, such as a theme
+                // switch or a remount, and hold the state of its last build. Apply the current
+                // state at once, in the task that built it, before the browser paints it.
+                track: () => this.highchart,
+                run: () => this.syncChart()
+            },
+            {
                 track: () => [
                     this.highchart,
                     this.resolvedSeries,
@@ -881,16 +888,14 @@ export class TimeSeriesChartModel extends HoistModel {
 //------------------
 /**
  * A new chart draws the range from its time axis' `min` and `max` options. Hold that window as the
- * axis' extremes instead, and clear the options, so a reset zoom or a range of all data falls
- * back to the data and not to the window the chart was built with.
+ * axis' extremes instead, and clear the options with `Axis.update()`, so a reset zoom or a range
+ * of all data falls back to the data and not to the window the chart was built with.
  */
 function adoptBuiltRange(axis: any) {
-    const {options, userOptions} = axis;
-    if (options?.min == null && options?.max == null) return;
+    const {userOptions} = axis;
+    if (userOptions?.min == null && userOptions?.max == null) return;
     const {min, max} = axis.getExtremes();
-    [options, userOptions].forEach(it => {
-        if (it) it.min = it.max = null;
-    });
+    axis.update({min: null, max: null}, false);
     axis.setExtremes(min, max, false, false, {trigger: MODEL_TRIGGER});
 }
 

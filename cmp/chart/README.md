@@ -355,8 +355,11 @@ model observable holds the live value. `restoreDefaults()` clears all state back
 definition. `resetZoom()` returns `range` to the definition's range.
 
 State changes apply in place on the live chart, without a rebuild. Definition changes may
-rebuild it, and a rebuilt chart draws the current state, range included, on its first paint. The definition properties, such as `series` and `panes`, are read-only. Write the
-definition with these methods:
+rebuild it. A theme switch, an `aspectRatio` change or a remount also rebuilds it. Any rebuilt
+chart draws the current state, range included, on its first paint.
+
+The definition properties, such as `series` and `panes`, are read-only. Write the definition
+with these methods:
 
 | Method | Effect |
 |--------|--------|

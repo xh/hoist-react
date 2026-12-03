@@ -314,6 +314,13 @@ export class CategoryChartModel extends HoistModel {
                 fireImmediately: true
             },
             {
+                // A new chart may come from a rebuild the model did not start, such as a theme
+                // switch or a remount, and hold the state of its last build. Apply the current
+                // state at once, in the task that built it, before the browser paints it.
+                track: () => this.highchart,
+                run: () => this.syncChart()
+            },
+            {
                 track: () => [this.highchart, this.resolvedSeries],
                 run: () => this.syncChart(),
                 // Run after the rendered chart has taken any new series or options.

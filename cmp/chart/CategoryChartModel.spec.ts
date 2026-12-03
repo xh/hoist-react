@@ -406,6 +406,19 @@ describe('CategoryChartModel', () => {
             expect(model.chartModel.series).toBe(series);
         });
 
+        // A theme switch or a remount rebuilds the chart from the options of its last build.
+        it('applies current visibility to a new chart in the task that builds it', () => {
+            const model = create({series: [{id: 'ret', field: 'ret'}]}),
+                chart = fakeChart(['ret']);
+            model.store.loadData(ROWS);
+            model.hideSeries('ret');
+
+            runInAction(() => (model.chartModel.highchart = chart));
+
+            expect(chart.series[0].setVisible).toHaveBeenCalledWith(false, false);
+            expect(chart.redraw).toHaveBeenCalledTimes(1);
+        });
+
         it('builds new options for a definition change, and none for a state change', () => {
             const model = create();
             model.store.loadData(ROWS);
@@ -587,7 +600,9 @@ function fakeChart(seriesIds: string[]): any {
         series: seriesIds.map(id => ({
             visible: true,
             options: {id},
-            setVisible: vi.fn(),
+            setVisible: vi.fn(function (visible) {
+                this.visible = visible;
+            }),
             update: vi.fn()
         })),
         update: vi.fn(),

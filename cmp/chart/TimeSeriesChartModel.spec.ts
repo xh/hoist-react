@@ -396,12 +396,12 @@ describe('TimeSeriesChartModel', () => {
         it('applies the range to a new chart with the state, in one redraw', async () => {
             const model = create({range: 'ytd'}),
                 chart = fakeChart(['fund']);
-            chart.xAxis[0].getExtremes = () => ({
+            chart.xAxis[0].extremes = {
                 min: new Date(2025, 0, 1).getTime(),
                 max: new Date(2026, 0, 2).getTime(),
                 dataMin: new Date(2025, 0, 1).getTime(),
                 dataMax: new Date(2026, 0, 2).getTime()
-            });
+            };
             model.store.loadData([{date: '2025-01-01', fund: 1}, ...ROWS]);
             model.hideSeries('fund');
             runInAction(() => (model.chartModel.highchart = chart));
@@ -416,6 +416,21 @@ describe('TimeSeriesChartModel', () => {
             );
             expect(chart.redraw).toHaveBeenCalledTimes(1);
             expect(model.range).toBe('ytd');
+        });
+
+        // A theme switch or a remount rebuilds the chart from the options of its last build.
+        it('applies current state to a new chart in the task that builds it', () => {
+            const model = create(),
+                chart = fakeChart(['fund']);
+            model.store.loadData(ROWS);
+            model.hideSeries('fund');
+            model.setShowNavigator(true);
+
+            runInAction(() => (model.chartModel.highchart = chart));
+
+            expect(chart.series[0].setVisible).toHaveBeenCalledWith(false, false);
+            expect(chart.update).toHaveBeenCalledWith({navigator: {enabled: true}}, false);
+            expect(chart.redraw).toHaveBeenCalledTimes(1);
         });
 
         it('builds the chart at its range and current state, then holds the range itself', async () => {
@@ -435,12 +450,13 @@ describe('TimeSeriesChartModel', () => {
 
             const chart = fakeChart(['fund']),
                 axis = chart.xAxis[0];
-            axis.options = {min: ytdMin, max: ytdMax};
-            axis.getExtremes = () => ({min: ytdMin, max: ytdMax, dataMin: 0, dataMax: ytdMax});
+            axis.userOptions = {min: ytdMin, max: ytdMax};
+            axis.extremes = {min: ytdMin, max: ytdMax, dataMin: 0, dataMax: ytdMax};
             runInAction(() => (chartModel.highchart = chart));
             await wait(0);
 
-            expect(axis.options).toEqual({min: null, max: null});
+            expect(axis.update).toHaveBeenCalledWith({min: null, max: null}, false);
+            expect(axis.userOptions).toEqual({min: null, max: null});
             expect(axis.setExtremes).toHaveBeenCalledWith(ytdMin, ytdMax, false, false, {
                 trigger: 'xhChartModel'
             });
@@ -684,24 +700,40 @@ function create(config: Partial<TimeSeriesChartConfig> = {}): TimeSeriesChartMod
 }
 
 // A stand-in for a Highcharts Stock chart, recording the in-place calls the model makes.
+// It keeps the state the model sets, as a live chart does, so a repeated sync is a no-op.
 function fakeChart(seriesIds: string[]): any {
-    return {
+    const chart = {
         options: {navigator: {enabled: false}},
         series: seriesIds.map(id => ({
             visible: true,
             options: {id, custom: {}},
-            setVisible: vi.fn(),
-            update: vi.fn()
+            setVisible: vi.fn(function (visible) {
+                this.visible = visible;
+            }),
+            update: vi.fn(function (opts) {
+                Object.assign(this.options, opts);
+            })
         })),
         xAxis: [
             {
-                getExtremes: () => ({min: 0, max: 0, dataMin: 0, dataMax: 0}),
-                setExtremes: vi.fn()
+                extremes: {min: 0, max: 0, dataMin: 0, dataMax: 0},
+                userOptions: {},
+                update: vi.fn(function (opts) {
+                    Object.assign(this.userOptions, opts);
+                }),
+                getExtremes() {
+                    return {...this.extremes};
+                },
+                setExtremes: vi.fn(function (min, max) {
+                    const {dataMin, dataMax} = this.extremes;
+                    this.extremes = {min: min ?? dataMin, max: max ?? dataMax, dataMin, dataMax};
+                })
             }
         ],
-        update: vi.fn(),
+        update: vi.fn(opts => Object.assign(chart.options, opts)),
         redraw: vi.fn(),
         destroy: vi.fn(),
         fullscreen: {isOpen: false}
     };
+    return chart;
 }
