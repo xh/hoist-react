@@ -473,7 +473,9 @@ export class CategoryChartModel extends HoistModel {
                 rows = records.filter(
                     rec => isFinite(rec.data[t.field]) || (isWaterfall && sumKind(rec, t) != null)
                 ),
-                split = splitRows(rows, [t]);
+                // Rows are filtered here, so splitRows must not filter them again by field.
+                template: CategorySeriesSpec = {...t, field: null},
+                split = splitRows(rows, [template]);
             series.push(...split.series);
             Object.assign(overflow, split.overflow);
         });
