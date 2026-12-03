@@ -8,6 +8,7 @@ import {isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, uniqBy} from 'loda
 import {HoistModel, managed, type PersistOptions, type PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
+import {Highcharts} from '@xh/hoist/kit/highcharts';
 import {throwIf} from '@xh/hoist/utils/js';
 import type {PartialDeep} from 'type-fest';
 import {
@@ -248,6 +249,14 @@ export class CategoryChartModel extends HoistModel {
         return this.resolvedSeries.some(it => it.type === 'waterfall');
     }
 
+    /**
+     * True if a series draws as a waterfall, but the app has not loaded `highcharts-more`. The
+     * component then shows a placeholder, and the model sends nothing to the chart. @internal
+     */
+    get waterfallUnavailable(): boolean {
+        return this.hasWaterfall && !!Highcharts && !Highcharts.seriesTypes?.waterfall;
+    }
+
     constructor(config: CategoryChartConfig) {
         super();
         const {
@@ -291,13 +300,18 @@ export class CategoryChartModel extends HoistModel {
         this.addReaction(
             {
                 track: () => this.structureKey,
-                run: () => this.rebuildChart(),
+                run: () => {
+                    if (!this.waterfallUnavailable) this.rebuildChart();
+                },
                 equals: 'structural',
                 fireImmediately: true
             },
             {
                 track: () => [this.seriesKey, this.data],
-                run: () => this.chartModel.setSeries(buildCategorySeries(this.buildInput())),
+                run: () => {
+                    if (this.waterfallUnavailable) return;
+                    this.chartModel.setSeries(buildCategorySeries(this.buildInput()));
+                },
                 equals: (a, b) => a[1] === b[1] && isEqual(a[0], b[0]),
                 fireImmediately: true
             },

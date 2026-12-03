@@ -12,6 +12,7 @@ import {
 import {XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
+import {installHighcharts} from '@xh/hoist/kit/highcharts';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {wait} from '@xh/hoist/promise';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
@@ -125,6 +126,23 @@ describe('CategoryChartModel', () => {
             ]);
             expect(model.hasWaterfall).toBe(true);
             expect(model.chartModel.series[0].data).toEqual([10, -4, {isSum: true}]);
+        });
+
+        it('sends a waterfall to the chart only once its Highcharts module is loaded', () => {
+            installHighcharts({version: '12.4.0', setOptions: () => {}, seriesTypes: {}});
+            onTestFinished(() =>
+                installHighcharts({
+                    version: '12.4.0',
+                    setOptions: () => {},
+                    seriesTypes: {waterfall: {}}
+                })
+            );
+            const model = create();
+            model.store.loadData(ROWS);
+            const config = model.chartModel.highchartsConfig;
+            model.updateSpec({type: 'waterfall'});
+            expect(model.waterfallUnavailable).toBe(true);
+            expect(model.chartModel.highchartsConfig).toBe(config);
         });
 
         it('draws a pie from the categories that have a row', () => {

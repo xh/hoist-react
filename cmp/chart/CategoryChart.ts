@@ -7,7 +7,6 @@
 import {placeholder} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {Highcharts} from '@xh/hoist/kit/highcharts';
 import {logError} from '@xh/hoist/utils/js';
 import {CategoryChartModel} from './CategoryChartModel';
 import {chart} from './Chart';
@@ -31,7 +30,7 @@ export const [CategoryChart, categoryChart] = hoistCmp.withFactory<CategoryChart
     className: 'xh-category-chart',
 
     render({model, ...props}, ref) {
-        if (model.hasWaterfall && Highcharts && !Highcharts.seriesTypes?.waterfall) {
+        if (model.waterfallUnavailable) {
             logWaterfallMissingOnce();
             return placeholder('Highcharts waterfall series not available.');
         }
