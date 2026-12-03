@@ -25,6 +25,13 @@ interface ChartConfig {
      */
     contextMenu?: ChartContextMenuSpec;
 
+    /**
+     * Highcharts factory used to build the chart. Default 'chart'. 'stockChart' requires
+     * Highcharts Stock.
+     * @internal
+     */
+    highchartsConstructor?: 'chart' | 'stockChart';
+
     /** @internal */
     xhImpl?: boolean;
 
@@ -70,6 +77,9 @@ export class ChartModel extends HoistModel {
 
     contextMenu: ChartContextMenuSpec;
 
+    /** @internal */
+    readonly highchartsConstructor: 'chart' | 'stockChart';
+
     /**
      * The HighCharts instance currently being displayed. This may be used for reading
      * information about the chart, but any mutations to the chart should
@@ -90,6 +100,7 @@ export class ChartModel extends HoistModel {
             highchartsConfig,
             series = [],
             contextMenu,
+            highchartsConstructor = 'chart',
             xhName = null,
             xhImpl = false
         } = config ?? {};
@@ -99,6 +110,7 @@ export class ChartModel extends HoistModel {
         this.highchartsConfig = highchartsConfig;
         this.series = castArray(series);
         this.contextMenu = this.parseContextMenu(contextMenu);
+        this.highchartsConstructor = highchartsConstructor;
     }
 
     /**

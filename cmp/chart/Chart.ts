@@ -58,6 +58,10 @@ export const [Chart, chart] = hoistCmp.withFactory<ChartProps>({
             );
             return placeholder('Highcharts library not available.');
         }
+        if (model.highchartsConstructor === 'stockChart' && !Highcharts.stockChart) {
+            logStockMissingOnce();
+            return placeholder('Highcharts Stock not available.');
+        }
 
         const impl = useLocalModel(ChartLocalModel);
         ref = useComposedRefs(
@@ -173,7 +177,10 @@ class ChartLocalModel extends HoistModel {
             const renderTo = document.createElement('div');
             chartElem.appendChild(renderTo);
             config.chart.renderTo = renderTo;
-            this.chart = Highcharts.chart(config);
+            this.chart =
+                this.model.highchartsConstructor === 'stockChart'
+                    ? Highcharts.stockChart(config)
+                    : Highcharts.chart(config);
         }
     }
 
@@ -373,4 +380,15 @@ class ChartLocalModel extends HoistModel {
     // Handlers
     //---------------------------
     onSetExtremes = () => {};
+}
+
+let stockMissingLogged = false;
+function logStockMissingOnce() {
+    if (stockMissingLogged) return;
+    stockMissingLogged = true;
+    logError(
+        'Highcharts Stock not imported by this app - import it in place of the base Highcharts ' +
+            'module in Bootstrap.ts to draw time series charts.',
+        Chart
+    );
 }
