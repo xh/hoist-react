@@ -270,7 +270,8 @@ the first axis of the first pane.
 A `format` is a format reference or a function.
 
 A format reference (`FormatRef`) names a Hoist format, with its options. It is plain JSON, so a
-chart defined as data can carry it. Chart values are numbers, so use a number format. See
+chart defined as data can carry it. Chart values are numbers, so use a number format: the model
+logs a date format as a config problem. See
 [Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript

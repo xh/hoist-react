@@ -150,6 +150,18 @@ describe('validateCategoryChartSpec', () => {
         expect(problems).toEqual([`series[0].type: ${msg}`, `series[1].type: ${msg}`]);
     });
 
+    it('reports a date format, at the series and the axis', () => {
+        const problems = validateCategoryChartSpec({
+            categoryField: 'sector',
+            axes: [{id: 'x', format: 'dateTime'}],
+            series: [{id: 'a', field: 'pnl', format: {name: 'date', fmt: 'MMM D'}}]
+        });
+        expect(problems).toEqual([
+            expect.stringMatching(/^axes\[0\]\.format: 'dateTime' is not a number format/),
+            expect.stringMatching(/^series\[0\]\.format\.name: 'date' is not a number format/)
+        ]);
+    });
+
     it('reports bad format references, at the series and the axis', () => {
         const problems = validateCategoryChartSpec({
             categoryField: 'sector',

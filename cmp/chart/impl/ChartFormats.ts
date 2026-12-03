@@ -22,11 +22,14 @@ export function resolveChartFormat(format: FormatRef | ChartFormatFn): ChartForm
 }
 
 /**
- * Problems with a chart format, each prefixed by `path`. A function is valid.
+ * Problems with a chart format, each prefixed by `path`. A function is valid. A reference must
+ * name a number format, since chart values are numbers.
  * @internal
  */
 export function validateChartFormat(format: unknown, path: string): string[] {
-    return format == null || isFunction(format) ? [] : Formats.validate(format, {path});
+    return format == null || isFunction(format)
+        ? []
+        : Formats.validate(format, {path, type: 'number'});
 }
 
 /**
