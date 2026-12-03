@@ -131,8 +131,8 @@ export interface TimeBandSpec {
  * A series as drawn: its spec with `seriesDefaults` applied, plus any split value, the user's
  * state and the resolved layout and color.
  *
- * Public, for reading: the type of `resolvedSeries` and `visibleSeries` on a
- * {@link TimeSeriesChartModel}, which an app may read to build its own legend or controls.
+ * The type of `resolvedSeries` and `visibleSeries` on a {@link TimeSeriesChartModel}, which an app
+ * may read to build its own legend or controls.
  */
 export interface ResolvedTimeSeries {
     /** Series id. `<templateId>|<splitValue>` for a split series. */

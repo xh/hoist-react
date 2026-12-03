@@ -668,7 +668,7 @@ export class CategoryChartModel extends HoistModel {
         const problems = validateCategoryChartSpec(spec, {
             fields: this.store.fields.map(it => ({name: it.name, type: it.type}))
         });
-        if (problems.length) this.logWarn('Problems in chart spec:', problems);
+        if (problems.length) this.logWarn('Problems in chart config:', problems);
 
         if (!initial) {
             const cleared = seriesIdsToClear(this.series, spec.series ?? []);

@@ -331,12 +331,12 @@ describe('CategoryChartModel', () => {
             expect(() => model.addSeries({id: 'ret', field: 'ret'})).toThrow(/ret/);
         });
 
-        it('logs spec problems and still builds', () => {
+        it('logs config problems and still builds', () => {
             const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
                 model = create({series: [{id: 'a', field: 'missing'}]});
             onTestFinished(() => warn.mockRestore());
             expect(model.resolvedSeries).toHaveLength(1);
-            expect(warn).toHaveBeenCalledWith('Problems in chart spec:', [
+            expect(warn).toHaveBeenCalledWith('Problems in chart config:', [
                 "series[0].field: unknown field 'missing'"
             ]);
         });
