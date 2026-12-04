@@ -18,6 +18,8 @@
 export let ModalColChooserModel = null;
 export let DockedColChooserModel = null;
 export let ColumnHeaderFilterModel = null;
+export let ModalSupportModel = null;
+export let DashContainerViewModel = null;
 export let colChooser = null;
 export let dockedColChooser = null;
 export let zoneMapper = null;
@@ -40,6 +42,8 @@ export function installDesktopImpls(impls) {
     ModalColChooserModel = impls.ModalColChooserModel;
     DockedColChooserModel = impls.DockedColChooserModel;
     ColumnHeaderFilterModel = impls.ColumnHeaderFilterModel;
+    ModalSupportModel = impls.ModalSupportModel;
+    DashContainerViewModel = impls.DashContainerViewModel;
     colChooser = impls.colChooser;
     dockedColChooser = impls.dockedColChooser;
     zoneMapper = impls.zoneMapper;

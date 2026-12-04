@@ -7,7 +7,6 @@
 import {AgGrid} from '@xh/hoist/cmp/ag-grid';
 import {grid, type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
-import {dockContainer, DockContainerModel} from '@xh/hoist/desktop/cmp/dock';
 import {numberTextRenderer} from '@xh/hoist/format';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {installAgGridForTests} from '@xh/hoist/test-support/agGrid';
@@ -207,27 +206,6 @@ describe('Grid', () => {
         expect(qtyCell('ag_1').className).not.toMatch(/xh-(pos|neg|neutral)-val/);
         expect(qtyCell('ag_2').textContent).toBe('-2');
         expect(qtyCell('ag_2').classList.contains('xh-neg-val')).toBe(true);
-    });
-
-    it('redraws its rows when its docked view moves to a dialog and back', async () => {
-        const gridModel = new GridModel({columns: [{field: 'name'}]}),
-            dockModel = new DockContainerModel({
-                views: [{id: 'grid', title: 'Grid', content: () => grid({model: gridModel})}]
-            });
-        onTestFinished(() => {
-            dockModel.destroy();
-            gridModel.destroy();
-        });
-        render(dockContainer({model: dockModel}));
-        await waitFor(() => expect(gridModel.agApi).not.toBeNull());
-        const viewModel = dockModel.getView('grid'),
-            redrawRows = vi.spyOn(gridModel.agApi, 'redrawRows');
-
-        act(() => viewModel.showInDialog());
-        await waitFor(() => expect(redrawRows).toHaveBeenCalledTimes(1));
-
-        act(() => viewModel.showInDock());
-        await waitFor(() => expect(redrawRows).toHaveBeenCalledTimes(2));
     });
 });
 

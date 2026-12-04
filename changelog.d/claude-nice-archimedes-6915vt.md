@@ -1,3 +1,3 @@
 ### ⚙️ Technical
 
-* Removed five entries from the internal `dynamics/desktop` registry.
+* Removed three entries from the internal `dynamics/desktop` registry.

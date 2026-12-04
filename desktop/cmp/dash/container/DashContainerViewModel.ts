@@ -8,10 +8,6 @@ import type {DashViewConfig} from '../DashViewModel';
 export class DashContainerViewModel extends DashViewModel<DashContainerViewSpec> {
     hostNode: HTMLElement = this.createHostNode();
 
-    get isDashContainerViewModel(): boolean {
-        return true;
-    }
-
     constructor(cfg: DashViewConfig<DashContainerViewSpec>) {
         super(cfg);
         this.addReaction({

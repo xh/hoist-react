@@ -18,6 +18,8 @@ import {ModalColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/M
 import {columnHeaderFilter} from '@xh/hoist/desktop/cmp/grid/impl/filter/ColumnHeaderFilter';
 import {ColumnHeaderFilterModel} from '@xh/hoist/desktop/cmp/grid/impl/filter/ColumnHeaderFilterModel';
 import {gridFilterDialog} from '@xh/hoist/desktop/cmp/grid/impl/filter/GridFilterDialog';
+import {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport';
+import {DashContainerViewModel} from '@xh/hoist/desktop/cmp/dash/container/DashContainerViewModel';
 import {pdfViewerToolbarImpl} from '@xh/hoist/desktop/cmp/pdfviewer/impl/PdfViewerToolbar';
 import {pinPadImpl} from '@xh/hoist/desktop/cmp/pinpad/impl/PinPad';
 import {storeFilterFieldImpl} from '@xh/hoist/desktop/cmp/store/impl/StoreFilterField';
@@ -59,6 +61,8 @@ installDesktopImpls({
     ModalColChooserModel,
     ColumnHeaderFilterModel,
     useContextMenu,
+    ModalSupportModel,
+    DashContainerViewModel,
     errorMessageImpl,
     DynamicTabSwitcherModel,
     pdfViewerToolbarImpl,
