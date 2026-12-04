@@ -248,6 +248,8 @@ export class GridLocalModel extends HoistModel {
         );
 
         this.agOptions = merge(this.createDefaultAgOptions(), this.componentProps.agOptions || {});
+        // GridFindField relies on the focused group row, so an app's own handler runs after ours.
+        this.agOptions.onCellFocused = this.onCellFocused;
         warnIf(
             this.componentProps.agOptions?.groupDefaultExpanded != null,
             'agOptions.groupDefaultExpanded is ignored. Set GridModel.expandLevel instead.'
@@ -990,6 +992,7 @@ export class GridLocalModel extends HoistModel {
         const {rowIndex, rowPinned, api} = evt,
             node = rowIndex != null && !rowPinned ? api.getDisplayedRowAtIndex(rowIndex) : null;
         this.model._focusedGroupRow = node && !node.data && !node.footer ? node : null;
+        this.componentProps.agOptions?.onCellFocused?.(evt);
     };
 
     onRowClicked = evt => {
