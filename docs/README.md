@@ -45,6 +45,8 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
 | Open content beside a target on click or hover | [`/cmp/popover/`](../cmp/popover/README.md) |
 | Show a short label on hover or focus | [`/cmp/tooltip/`](../cmp/tooltip/README.md) |
+| Chart values over time from a Store, with panes, rebase and range buttons | [`/cmp/chart/`](../cmp/chart/README.md) |
+| Chart values by category from a Store, as columns, bars, a pie or a waterfall | [`/cmp/chart/`](../cmp/chart/README.md) |
 | Show a small inline trend chart beside a figure or in a grid cell | [`/cmp/sparkline/`](../cmp/sparkline/README.md) |
 | Use layout containers (Box, HBox, VBox, Frame) | [`/cmp/layout/`](../cmp/layout/README.md)                                                                           |
 | Work with Stores, Records, Fields, or Filters | [`/data/`](../data/README.md)                                                                                       |
@@ -110,6 +112,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/viewmanager/`](../cmp/viewmanager/README.md) | Save/load named bundles of component state | ViewManagerModel, views, sharing, pinning, auto-save, JsonBlob persistence |
 | [`/cmp/daterange/`](../cmp/daterange/README.md) | Period selection as presets, relative lookbacks, months/years, or custom ranges, resolved to dates and filters | DateRangePickerModel, DateRangePicker, DateRangeSelection, presets, anchorDate, LocalDateRange, currentRangeFilter, priorRange |
 | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) | PDF document viewer built on pdf.js, with a configurable toolbar and observable model API | PdfViewerModel, PdfViewer, PdfSource, toolbar tokens, find, zoom presets, pdfjs-dist |
+| [`/cmp/chart/`](../cmp/chart/README.md) | Highcharts charts - raw ChartModel, and declarative time series and category models built from a config | Chart, ChartModel, TimeSeriesChartModel, TimeSeriesChartConfig, CategoryChartModel, CategoryChartConfig, panes, splitBy, stacking, waterfall, rebase, range presets, navigator, persistence, copyToClipboardAsync, localExportAsync |
 | [`/cmp/sparkline/`](../cmp/sparkline/README.md) | Small inline trend chart in plain SVG, for a stat card or a grid cell | Sparkline, line, area, bar, colorBy, markers, baseline, shared scale, grid column renderer, scope, Sparkline or Chart, AG Grid sparkline |
 | [`/desktop/`](../desktop/README.md) | Desktop-specific components and app container | Desktop components, dialogs, desktop navigation |
 | [`/desktop/cmp/dash/`](../desktop/cmp/dash/README.md) | Configurable dashboard system with draggable, resizable widgets | DashContainerModel, DashCanvasModel, DashViewSpec, DashViewModel, widget persistence, ViewManager integration |

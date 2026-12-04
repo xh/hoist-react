@@ -58,6 +58,10 @@ export const [Chart, chart] = hoistCmp.withFactory<ChartProps>({
             );
             return placeholder('Highcharts library not available.');
         }
+        if (model.highchartsConstructor === 'stockChart' && !Highcharts.stockChart) {
+            logStockMissingOnce();
+            return placeholder('Highcharts Stock not available.');
+        }
 
         const impl = useLocalModel(ChartLocalModel);
         ref = useComposedRefs(
@@ -98,16 +102,21 @@ class ChartLocalModel extends HoistModel {
 
     chartRef = createObservableRef<HTMLElement>();
     prevSeriesConfig;
+    /** The inputs of the rendered chart, to skip a rebuild that would draw the same chart. */
+    private renderedInputs: unknown[] = null;
 
     override onLinked() {
         this.addReaction({
-            track: () => [
-                this.componentProps.aspectRatio,
-                this.chartRef.current,
-                this.model.highchartsConfig,
-                XH.darkTheme
-            ],
-            run: () => this.renderHighChart(),
+            track: () => this.renderInputs,
+            run: inputs => {
+                // A series change may have rebuilt the chart from these inputs already.
+                const rendered = this.renderedInputs;
+                if (this.chart && rendered && inputs.every((it, idx) => it === rendered[idx])) {
+                    return;
+                }
+                this.renderHighChart();
+            },
+            equals: 'shallow',
             debounce: 0
         });
         this.addReaction({
@@ -124,15 +133,28 @@ class ChartLocalModel extends HoistModel {
         return this.model.highchart;
     }
 
+    private get renderInputs(): unknown[] {
+        return [
+            this.componentProps.aspectRatio,
+            this.chartRef.current,
+            this.model.highchartsConfig,
+            XH.darkTheme
+        ];
+    }
+
     private updateSeries() {
         const newSeries = this.model.series,
             seriesConfig = newSeries.map(it => omit(it, 'data')),
             {prevSeriesConfig, chart} = this,
             sameConfig = chart && isEqual(seriesConfig, prevSeriesConfig),
-            sameSeriesCount = chart && prevSeriesConfig?.length === seriesConfig.length;
+            sameSeriesCount = chart && prevSeriesConfig?.length === seriesConfig.length,
+            // New options wait to rebuild the chart: build now, with the new series too.
+            configPending = chart && this.renderedInputs?.[2] !== this.model.highchartsConfig;
 
         // If metadata not changed or # of series the same we can do more minimal in-place updates
-        if (sameConfig) {
+        if (configPending) {
+            this.renderHighChart();
+        } else if (sameConfig) {
             newSeries.forEach((s, i) => chart.series[i].setData(s.data, false));
             chart.redraw();
         } else if (sameSeriesCount) {
@@ -145,6 +167,7 @@ class ChartLocalModel extends HoistModel {
     }
 
     private renderHighChart() {
+        this.renderedInputs = null;
         // Chart does not re-render well in fullscreen mode
         // so just close fullscreen mode if it's open.
         if (this.chart?.fullscreen?.isOpen) {
@@ -173,7 +196,13 @@ class ChartLocalModel extends HoistModel {
             const renderTo = document.createElement('div');
             chartElem.appendChild(renderTo);
             config.chart.renderTo = renderTo;
-            this.chart = Highcharts.chart(config);
+            this.chart =
+                this.model.highchartsConstructor === 'stockChart'
+                    ? Highcharts.stockChart(config)
+                    : Highcharts.chart(config);
+            this.renderedInputs = this.renderInputs;
+            // The built chart holds the model's series, so the next change can apply in place.
+            this.prevSeriesConfig = this.model.series.map(it => omit(it, 'data'));
         }
     }
 
@@ -373,4 +402,15 @@ class ChartLocalModel extends HoistModel {
     // Handlers
     //---------------------------
     onSetExtremes = () => {};
+}
+
+let stockMissingLogged = false;
+function logStockMissingOnce() {
+    if (stockMissingLogged) return;
+    stockMissingLogged = true;
+    logError(
+        'Highcharts Stock not imported by this app - import it in place of the base Highcharts ' +
+            'module in Bootstrap.ts to draw time series charts.',
+        Chart
+    );
 }

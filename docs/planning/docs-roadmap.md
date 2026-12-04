@@ -38,6 +38,7 @@ interacts with Hoist.
 | `/cmp/popover/` | 6 | Popover - floating content opened by click or hover, closing and nesting rules, portals, mobile defaults | 📝 [Draft](../../cmp/popover/README.md) |
 | `/cmp/tooltip/` | 2 | Tooltip - short label on hover or focus, a hover Popover with tooltip defaults | 📝 [Draft](../../cmp/tooltip/README.md) |
 | `/cmp/progressbar/` | 4 | ProgressBar - value against a maximum or indeterminate progress, compared with masks and loading indicators | [Done](../../cmp/progressbar/README.md) |
+| `/cmp/chart/` | 24 | Chart - raw ChartModel, and TimeSeriesChartModel and CategoryChartModel with their config, state, persistence, copy and export | 📝 [Draft](../../cmp/chart/README.md) |
 | `/cmp/sparkline/` | 6 | Sparkline - inline SVG trend chart, compared with Chart, in a StatCard and a grid column with a shared scale | 📝 [Draft](../../cmp/sparkline/README.md) |
 | `/mobile/` | 131 | Mobile-specific components and app container | [Done](../../mobile/README.md) |
 
