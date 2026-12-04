@@ -101,3 +101,39 @@ $border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
   padding: 0 var(--xh-safe-area-inset-right) var(--xh-safe-area-inset-bottom)
     var(--xh-safe-area-inset-left);
 }
+
+// With `animate`, the drawer slides in from its side and the backdrop fades in. Both start from,
+// and close back to, their hidden state. A closing drawer no longer takes clicks.
+.xh-drawer--animate {
+  .xh-drawer {
+    transition: transform 200ms ease;
+  }
+
+  .xh-drawer__backdrop {
+    transition: opacity 200ms ease;
+  }
+
+  &:is([data-status='initial'], [data-status='close']) .xh-drawer__backdrop {
+    opacity: 0;
+  }
+
+  &[data-status='close'] {
+    pointer-events: none;
+  }
+
+  &.xh-drawer--left:is([data-status='initial'], [data-status='close']) .xh-drawer {
+    transform: translateX(-100%);
+  }
+
+  &.xh-drawer--right:is([data-status='initial'], [data-status='close']) .xh-drawer {
+    transform: translateX(100%);
+  }
+
+  &.xh-drawer--top:is([data-status='initial'], [data-status='close']) .xh-drawer {
+    transform: translateY(-100%);
+  }
+
+  &.xh-drawer--bottom:is([data-status='initial'], [data-status='close']) .xh-drawer {
+    transform: translateY(100%);
+  }
+}

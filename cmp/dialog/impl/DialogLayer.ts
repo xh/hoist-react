@@ -4,7 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {useFloating, useFloatingNodeId, useFloatingParentNodeId} from '@floating-ui/react';
+import {
+    useFloating,
+    useFloatingNodeId,
+    useFloatingParentNodeId,
+    useTransitionStatus
+} from '@floating-ui/react';
 import {button} from '@xh/hoist/cmp/button';
 import {div, h2} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
@@ -30,18 +35,32 @@ export interface DialogLayerProps extends BaseDialogProps {
 
     /** Extra classes for the `{block}__overlay` root, such as a modifier. */
     overlayClassName?: string;
+
+    /**
+     * Milliseconds to keep the layer mounted after it closes, for a CSS transition keyed to the
+     * `data-status` attribute on its overlay. Default 0.
+     */
+    transitionDuration?: number;
 }
 
 /**
- * Where a layer closing in the current commit returns focus. A layer that opens in the same commit
- * finds the element that had focus already removed - e.g. a drawer's menu item that closed the
- * drawer and opened a dialog - and returns focus here instead when it closes.
+ * A layer closing in the current commit, and where it returns focus. A layer that opens in the same
+ * commit - e.g. a dialog opened by a drawer's menu item that also closed the drawer - finds focus
+ * on an element that is gone or going. It returns focus to the closing layer's target instead.
  */
-let closingReturnTarget: HTMLElement = null;
+let closing: {layerEl: HTMLElement; returnTarget: HTMLElement} = null;
 
-function setClosingReturnTarget(el: HTMLElement) {
-    closingReturnTarget = el;
-    queueMicrotask(() => (closingReturnTarget = null));
+function setClosing(layerEl: HTMLElement, returnTarget: HTMLElement) {
+    closing = {layerEl, returnTarget};
+    queueMicrotask(() => (closing = null));
+}
+
+function getReturnTarget(): HTMLElement {
+    const active = document.activeElement as HTMLElement;
+    if (closing && (active === document.body || closing.layerEl?.contains(active))) {
+        return closing.returnTarget;
+    }
+    return active === document.body ? null : active;
 }
 
 /**
@@ -84,7 +103,8 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             shouldReturnFocusOnClose = true,
             style,
             testId,
-            title
+            title,
+            transitionDuration = 0
         } = props;
 
         const contextContainer = usePortalContainer(),
@@ -96,7 +116,10 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                 nodeId,
                 open: isOpen,
                 onOpenChange: o => !o && onClose?.()
-            });
+            }),
+            transition = useTransitionStatus(context, {duration: transitionDuration}),
+            // Without a transition, mount and unmount with `isOpen`, in the same commit.
+            isMounted = transitionDuration ? transition.isMounted : isOpen;
 
         useBodyScrollLock(isOpen);
 
@@ -105,20 +128,17 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         const returnFocusRef = useRef<HTMLElement>(null);
         useInsertionEffect(() => {
             if (isOpen) {
-                const {activeElement} = document;
-                returnFocusRef.current =
-                    activeElement === document.body
-                        ? closingReturnTarget
-                        : (activeElement as HTMLElement);
+                returnFocusRef.current = getReturnTarget();
             } else if (returnFocusRef.current && shouldReturnFocusOnClose) {
-                setClosingReturnTarget(returnFocusRef.current);
+                setClosing(refs.floating.current, returnFocusRef.current);
             }
         }, [isOpen]);
 
         // The layer is the innermost one receiving the key, as any popover within it stops Escape
         // from propagating once it has closed itself.
+        // A closing layer stays mounted for its transition, but no longer takes input.
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && canEscapeKeyClose) {
+            if (isOpen && e.key === 'Escape' && canEscapeKeyClose) {
                 e.stopPropagation();
                 e.preventDefault();
                 onClose?.(e);
@@ -126,11 +146,11 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         };
 
         const onBackdropMouseDown = (e: MouseEvent) => {
-            if (canOutsideClickClose) onClose?.(e);
+            if (isOpen && canOutsideClickClose) onClose?.(e);
         };
 
         let content = null;
-        if (isOpen) {
+        if (isMounted) {
             const header = div({
                 omit: title == null,
                 className: `${block}__header`,
@@ -163,6 +183,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
 
             content = div({
                 className: classNames(`${block}__overlay`, overlayClassName),
+                'data-status': transition.status,
                 onKeyDown,
                 children: [
                     div({
@@ -173,6 +194,8 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                         className: `${block}__container`,
                         children: floatingFocusManager({
                             context,
+                            // Disabled once closing, so focus returns as the close starts.
+                            disabled: !isOpen,
                             modal: enforceFocus,
                             initialFocus: autoFocus ? refs.floating : -1,
                             returnFocus: shouldReturnFocusOnClose ? returnFocusRef : false,
@@ -188,7 +211,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             id: nodeId,
             // A lazy layer creates its portal when first opened. Otherwise it keeps an empty one.
             children: floatingPortal({
-                omit: !isOpen && lazy,
+                omit: !isMounted && lazy,
                 root: portalContainer,
                 children: content
             })

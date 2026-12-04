@@ -150,25 +150,103 @@ describe('Drawer', () => {
         expect(onDrawerClose).not.toHaveBeenCalled();
     });
 
-    it('returns focus sanely when an item closes the drawer and opens a dialog at once', async () => {
-        const trigger = addTrigger(),
-            item = createElement('button', {type: 'button'}, 'About'),
-            view = (drawerOpen: boolean, dialogOpen: boolean) =>
-                both(
-                    open({isOpen: drawerOpen, children: item}),
-                    dialog({isOpen: dialogOpen, title: 'About app'})
-                );
+    it.each([false, true])(
+        'returns focus sanely when an item closes the drawer and opens a dialog at once (animate: %s)',
+        async animate => {
+            const trigger = addTrigger(),
+                item = createElement('button', {type: 'button'}, 'About'),
+                view = (drawerOpen: boolean, dialogOpen: boolean) =>
+                    both(
+                        open({isOpen: drawerOpen, animate, children: item}),
+                        dialog({isOpen: dialogOpen, title: 'About app'})
+                    );
 
-        const {rerender} = render(view(true, false));
-        const itemEl = await screen.findByText('About');
-        itemEl.focus();
+            const {rerender} = render(view(true, false));
+            const itemEl = await screen.findByText('About');
+            itemEl.focus();
 
-        rerender(view(false, true));
-        const dialogEl = (await screen.findByText('About app')).closest('.xh-dialog');
-        await waitFor(() => expect(dialogEl.contains(document.activeElement)).toBe(true));
+            rerender(view(false, true));
+            const dialogEl = (await screen.findByText('About app')).closest('.xh-dialog');
+            await waitFor(() => expect(dialogEl.contains(document.activeElement)).toBe(true));
+            await waitFor(() => expect(document.querySelector('.xh-drawer')).toBeNull());
 
-        rerender(view(false, false));
-        await waitFor(() => expect(document.activeElement).toBe(trigger));
-        trigger.remove();
+            rerender(view(false, false));
+            await waitFor(() => expect(document.activeElement).toBe(trigger));
+            trigger.remove();
+        }
+    );
+
+    describe('with animate', () => {
+        const overlay = () => document.querySelector<HTMLElement>('.xh-drawer__overlay');
+
+        it('stays mounted until an animated close ends', async () => {
+            const {rerender} = render(open({animate: true}));
+            await screen.findByRole('dialog');
+
+            rerender(open({animate: true, isOpen: false}));
+            expect(document.querySelector('.xh-drawer')).toBeTruthy();
+            expect(overlay().dataset.status).toBe('close');
+            await waitFor(() => expect(document.querySelector('.xh-drawer')).toBeNull());
+        });
+
+        it('unmounts at once when not animated', async () => {
+            const {rerender} = render(open());
+            await screen.findByRole('dialog');
+
+            rerender(open({isOpen: false}));
+            expect(document.querySelector('.xh-drawer')).toBeNull();
+        });
+
+        it('returns focus as an animated close starts', async () => {
+            const trigger = addTrigger(),
+                {rerender} = render(open({animate: true}));
+            const el = await screen.findByRole('dialog');
+            await waitFor(() => expect(el.contains(document.activeElement)).toBe(true));
+
+            rerender(open({animate: true, isOpen: false}));
+            await waitFor(() => expect(document.activeElement).toBe(trigger), {timeout: 100});
+            expect(document.querySelector('.xh-drawer')).toBeTruthy();
+            trigger.remove();
+        });
+
+        it('ignores Escape and clicks outside while closing', async () => {
+            const onClose = vi.fn(),
+                {rerender} = render(open({animate: true, onClose}));
+            await screen.findByRole('dialog');
+
+            rerender(open({animate: true, onClose, isOpen: false}));
+            fireEvent.keyDown(document.querySelector('.xh-drawer'), {key: 'Escape'});
+            fireEvent.mouseDown(document.querySelector('.xh-drawer__backdrop'));
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('ends open when reopened during an animated close', async () => {
+            const {rerender} = render(open({animate: true}));
+            await screen.findByRole('dialog');
+
+            rerender(open({animate: true, isOpen: false}));
+            rerender(open({animate: true}));
+            await new Promise(resolve => setTimeout(resolve, 300));
+            expect(document.querySelector('.xh-drawer')).toBeTruthy();
+            expect(overlay().dataset.status).toBe('open');
+        });
+
+        it('does not animate when reduced motion is preferred', async () => {
+            const spy = vi.spyOn(window, 'matchMedia').mockImplementation(
+                query =>
+                    ({
+                        matches: query.includes('prefers-reduced-motion: reduce'),
+                        media: query,
+                        addEventListener: () => {},
+                        removeEventListener: () => {}
+                    }) as unknown as MediaQueryList
+            );
+            const {rerender} = render(open({animate: true}));
+            await screen.findByRole('dialog');
+
+            rerender(open({animate: true, isOpen: false}));
+            expect(document.querySelector('.xh-drawer')).toBeNull();
+            spy.mockRestore();
+        });
     });
 });

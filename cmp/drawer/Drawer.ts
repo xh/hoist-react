@@ -9,6 +9,7 @@ import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
 import type {Side} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {reaction} from '@xh/hoist/mobx';
+import classNames from 'classnames';
 import {useEffect} from 'react';
 import './Drawer.scss';
 
@@ -21,6 +22,12 @@ export interface DrawerProps extends BaseDialogProps {
      * length. Default 'min(320px, 85%)'.
      */
     size?: number | string;
+
+    /**
+     * True to slide the drawer in from its side and fade in the backdrop, and reverse both on close.
+     * Has no effect when the user prefers reduced motion. Default false.
+     */
+    animate?: boolean;
 }
 
 /**
@@ -36,7 +43,7 @@ export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
     model: false,
     observer: false,
 
-    render({side = 'left', size = 'min(320px, 85%)', style, ...rest}) {
+    render({animate = false, side = 'left', size = 'min(320px, 85%)', style, ...rest}) {
         const {isOpen, onClose} = rest;
 
         // Close on a route change, such as from the browser's back button, so the app does not
@@ -49,13 +56,24 @@ export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
             );
         }, [isOpen, onClose]);
 
-        const sizeStyle = side === 'left' || side === 'right' ? {width: size} : {height: size};
+        const animating = animate && !prefersReducedMotion(),
+            sizeStyle = side === 'left' || side === 'right' ? {width: size} : {height: size};
 
         return dialogLayer({
             ...rest,
             block: 'xh-drawer',
-            overlayClassName: `xh-drawer--${side}`,
-            style: {...sizeStyle, ...style}
+            overlayClassName: classNames(`xh-drawer--${side}`, {
+                'xh-drawer--animate': animating
+            }),
+            style: {...sizeStyle, ...style},
+            transitionDuration: animating ? TRANSITION_MS : 0
         });
     }
 });
+
+/** Length of the slide, matching the transition in Drawer.scss. */
+const TRANSITION_MS = 200;
+
+function prefersReducedMotion(): boolean {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
