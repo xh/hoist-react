@@ -41,6 +41,7 @@ import type {GridModel} from '../GridModel';
 import {GridSorter} from '../GridSorter';
 import {headerTooltipComponent} from '../impl/HeaderTooltip';
 import {getAgHeaderClassFn, withErrorCell} from '../impl/Utils';
+import {maybeSuggestFormat} from '../impl/SuggestFormat';
 import type {
     ColumnCellClassFn,
     ColumnCellClassRuleFn,
@@ -823,6 +824,7 @@ export class Column {
             this.agOptions.valueGetter,
             `Column '${this.colId}' uses valueGetter through agOptions. Remove and use custom getValueFn if needed.`
         );
+        maybeSuggestFormat(this);
 
         if (!isEmpty(rest)) {
             const keys = keysIn(rest);

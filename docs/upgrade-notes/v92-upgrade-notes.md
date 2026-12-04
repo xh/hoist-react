@@ -11,7 +11,8 @@ v92 also rebuilds Hoist's inputs on one input box, one width model and one size 
 desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors. Steps 4 and 5 run codemods.
-Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app.
+Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
+optional, and moves grid column renderers to faster named formats.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -1077,6 +1078,21 @@ validation and disabled looks for now.
   container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
   `enableFullscreen` is not affected.
 
+### 10. Optional: Move Grid Column Renderers to `format`
+
+A grid column can set `format` to a named format in place of a renderer. Unless an option needs
+markup, the column then gets a text renderer, which renders and autosizes much faster. For the
+number and date renderer factories, the options carry over as they are. See
+[Named Formats](../../cmp/grid/README.md#named-formats) in the grid README. In development builds,
+`Column` logs a warning for each column that can move, with the `format` to use.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
 ## Verification Checklist
 
 After completing all steps:
@@ -1110,6 +1126,7 @@ After completing all steps:
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
+- [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
 
 ## Reference
 

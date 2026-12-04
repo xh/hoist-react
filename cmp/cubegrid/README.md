@@ -89,8 +89,8 @@ class PositionsModel extends HoistModel {
         gridConfig: {showSummary: 'top', sizingMode: 'compact', autosizeOptions: {mode: 'managed'}},
         pivotConfig: {
             measures: [
-                {field: 'mktVal', column: {width: 120, renderer: millionsRenderer({precision: 2})}},
-                {field: 'pnl', column: {width: 110, renderer: numberRenderer({colorSpec: true})}}
+                {field: 'mktVal', column: {width: 120, format: {name: 'millions', precision: 2}}},
+                {field: 'pnl', column: {width: 110, format: {name: 'number', colorSpec: true}}}
             ],
             dimensionDefaults: {showSummary: true}
         }
@@ -119,8 +119,8 @@ new CubeGridModel({
     cube,
     query: {dimensions: ['fund', 'trader'], includeRoot: true},
     columns: [
-        {field: 'mktVal', renderer: millionsRenderer({precision: 2, label: true})},
-        {field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+        {field: 'mktVal', format: {name: 'millions', precision: 2, label: true}},
+        {field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
     ]
 });
 ```

@@ -433,6 +433,21 @@ columns: [
 - **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
   column.
 
+A renderer from `numberRenderer`, `dateRenderer` or a sibling factory can usually move to `format`,
+with the same options. Unless an option needs markup, the column then gets a text renderer. This
+also speeds autosize, which renders each distinct value of a renderer column to HTML to measure it.
+On a large grid, such as a pivoted `CubeGrid`, that can take seconds.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can move this way,
+with the `format` to use.
+
 ### Custom Renderers
 
 Use an `xxxRenderer` factory function, for example `numberRenderer`, when a cell needs markup such
