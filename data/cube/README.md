@@ -230,6 +230,31 @@ const view = cube.createView({
 });
 ```
 
+**Top N with `sortBy` and `limit`:**
+
+```typescript
+// Every region, with its top 5 symbols by market value.
+const view = cube.createView({
+    query: {
+        dimensions: ['region', 'symbol'],
+        sortBy: 'mktVal|desc|abs',
+        limit: {symbol: 5}
+    },
+    stores: store,
+    connect: true
+});
+```
+
+`sortBy` takes the same strings and specs as `GridModel.sortBy`, and orders the rows under each
+parent and the top-level rows. A measure sorts by its aggregate and a dimension by its value.
+`limit` keeps the first N rows of a dimension under each parent, and requires `sortBy`. Cut rows
+still count toward their parents' aggregates, so totals do not change.
+
+The query decides which rows make the cut. A grid bound to the View orders the remaining rows by
+its own `sortBy`, so a user who sorts the grid never changes the cut. On a connected View, a
+change to a sorted field rebuilds the rows instead of updating them in place, so a row that rises
+into the top N appears.
+
 **Updating queries dynamically:**
 
 ```typescript

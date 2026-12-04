@@ -5,6 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import type {GridSorterLike} from '@xh/hoist/cmp/grid/GridSorter';
+import {GridSorter} from '@xh/hoist/cmp/grid/GridSorter';
+import type {Some} from '@xh/hoist/core';
 import type {
     BucketSpecFn,
     Filter,
@@ -16,9 +19,10 @@ import type {
 } from '@xh/hoist/data';
 import {appendFilter, parseFilter} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
-import {compact, find, isEmpty, isEqual, sortBy, uniq} from 'lodash';
+import {castArray, compact, find, isEmpty, isEqual, sortBy, uniq} from 'lodash';
 import type {Cube} from './Cube';
 import {CubeField} from './CubeField';
+import type {ViewRowData} from './ViewRowData';
 
 /**
  * Queries determine what data is extracted, grouped, and aggregated from a {@link Cube}.
@@ -136,6 +140,29 @@ export interface QueryConfig {
      * intersection. Omit for an ordinary view - see {@link PivotSpec}.
      */
     pivot?: PivotSpec;
+
+    /**
+     * Order of the rows under each parent, and of the top-level rows, in the same form as
+     * {@link GridModel.sortBy} - e.g. `'qty|desc'`, `'pnl|desc|abs'`, or an array to break ties.
+     * Each sorter names a field of the rows: a measure sorts by its aggregate, a dimension by its
+     * value, and `cubeLabelValue` by the label behind each row. Pivot cell fields are not
+     * supported. The sort is stable, so rows tied on every sorter keep their grouping order.
+     *
+     * A grid bound to the View still sorts its own rows - see {@link limit} for how they combine.
+     */
+    sortBy?: Some<GridSorterLike>;
+
+    /**
+     * Maximum number of rows to keep under each parent, by dimension - e.g. `{sector: 5}` keeps
+     * the first 5 sector rows under each parent, in `sortBy` order. Requires `sortBy`.
+     *
+     * Cut rows still count toward the aggregates of their parents, so totals do not change. The
+     * query ignores a key for a dimension it does not group by, and never limits leaves.
+     *
+     * The query decides which rows to keep. A grid bound to the View then orders those rows by its
+     * own `sortBy`, without changing the cut.
+     */
+    limit?: Record<string, number>;
 }
 
 /**
@@ -206,6 +233,10 @@ export class Query {
     readonly omitFn: OmitFn;
     /** Resolved pivot spec, or null for an ordinary query. */
     readonly pivot: Pivot;
+    /** Parsed sorters - empty if the query does not sort. */
+    readonly sortBy: GridSorter[];
+    /** Row limits by dimension name, or null for none. */
+    readonly limit: Record<string, number>;
 
     // Pre-derivation inputs, so `clone` re-derives from these rather than compounding.
     private readonly _rawFields: string[] | CubeField[];
@@ -224,7 +255,9 @@ export class Query {
         lockFn = cube.lockFn,
         bucketSpecFn = cube.bucketSpecFn,
         omitFn = cube.omitFn,
-        pivot = null
+        pivot = null,
+        sortBy: sorters = [],
+        limit = null
     }: QueryConfig) {
         this.cube = cube;
         this._rawFields = fields?.slice();
@@ -244,6 +277,9 @@ export class Query {
         this.lockFn = lockFn;
         this.bucketSpecFn = bucketSpecFn;
         this.omitFn = omitFn;
+        this.sortBy = compact(castArray(sorters).map(it => GridSorter.parse(it)));
+        this.limit = isEmpty(limit) ? null : limit;
+        throwIf(this.limit && isEmpty(this.sortBy), 'Query `limit` requires a `sortBy`.');
 
         this._testFn = this.filter?.getTestFn(this.cube.store) ?? null;
         this.hasFilter = this._testFn != null;
@@ -264,6 +300,8 @@ export class Query {
             bucketSpecFn: this.bucketSpecFn,
             omitFn: this.omitFn,
             pivot: this.pivot,
+            sortBy: this.sortBy,
+            limit: this.limit,
             cube: this.cube,
             ...overrides
         });
@@ -292,6 +330,8 @@ export class Query {
             isEqual(this.fields, other.fields) &&
             isEqual(this.dimensions, other.dimensions) &&
             isEqual(this.pivot, other.pivot) &&
+            isEqual(this.sortBy, other.sortBy) &&
+            isEqual(this.limit, other.limit) &&
             this.cube === other.cube &&
             this.includeRoot === other.includeRoot &&
             this.includeLeaves === other.includeLeaves &&
@@ -303,9 +343,51 @@ export class Query {
         );
     }
 
+    /**
+     * Apply `sortBy` and `limit` to the rows under one parent, or to the top-level rows.
+     * @internal
+     */
+    sortAndLimit(rows: ViewRowData[]): ViewRowData[] {
+        if (isEmpty(this.sortBy)) return rows;
+
+        const ret = rows.slice().sort((a, b) => this.compareRows(a, b)),
+            {limit} = this;
+        if (!limit) return ret;
+
+        const counts: Record<string, number> = {};
+        return ret.filter(({cubeDimension: dim}) => {
+            const max = limit[dim];
+            if (max == null) return true;
+            counts[dim] = (counts[dim] ?? 0) + 1;
+            return counts[dim] <= max;
+        });
+    }
+
+    /**
+     * Fields whose changes can reorder or re-cut rows - those sorted on, and their inputs.
+     * @internal
+     */
+    get sortFieldNames(): string[] {
+        return uniq(
+            this.sortBy.flatMap(({colId}) => [
+                colId,
+                ...(find(this.fields, {name: colId})?.aggregator?.dependsOn ?? [])
+            ])
+        );
+    }
+
     //------------------------
     // Implementation
     //------------------------
+    private compareRows(a: ViewRowData, b: ViewRowData): number {
+        for (const sorter of this.sortBy) {
+            const {colId} = sorter,
+                ret = sorter.comparator(a[colId], b[colId]);
+            if (ret) return sorter.sort === 'desc' ? -ret : ret;
+        }
+        return 0;
+    }
+
     private parseFields(raw: CubeField[] | string[]): CubeField[] {
         const {fields} = this.cube;
         if (!raw) return fields;

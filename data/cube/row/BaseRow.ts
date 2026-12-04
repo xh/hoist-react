@@ -170,7 +170,7 @@ export abstract class BaseRow implements ViewRow {
                 ret.push(datas);
             }
         }
-        return ret.length ? ret : null;
+        return ret.length ? query.sortAndLimit(ret) : null;
     }
 
     // Bucket context applying to this row and its descendants - BucketRow extends with own entry.

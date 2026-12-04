@@ -201,9 +201,10 @@ export class View
     private _bucketDependentFields = new Set<string>();
 
     private _fieldsByName: Map<string, CubeField> = null;
-    // Fields whose values place a record in the row hierarchy - query and pivot dimensions. Bucket
-    // dependencies are tracked separately, as they are known only once rows generate.
-    private _structuralDimNames: string[] = null;
+    // Fields whose values place a record in the row hierarchy - query and pivot dimensions, plus
+    // fields the query sorts on. Bucket dependencies are tracked separately, as they are known only
+    // once rows generate.
+    private _structuralFieldNames: string[] = null;
     _rowDataGenerator: RowDataGenerator = null;
     // Pivot cells - null until the query first pivots, retained thereafter. See PivotCells.
     _pivot: PivotCells = null;
@@ -452,10 +453,11 @@ export class View
     private buildIndices() {
         const {query} = this;
         this._fieldsByName = new Map(this.fields.map(it => [it.name, it]));
-        this._structuralDimNames = [
+        const dims = [
             ...(query.dimensions ?? []),
             ...(query.isPivoted ? query.pivot.dimensions : [])
-        ].map(it => it.name);
+        ];
+        this._structuralFieldNames = [...dims.map(it => it.name), ...query.sortFieldNames];
 
         // Aggregation eligibility is a function of level alone - dimensions apply in order, and
         // bucket rows share the level of the aggregate row above them. Note depth 0 has no applied
@@ -656,7 +658,7 @@ export class View
         // This is the magic. We only actually reveal to API the network of *data* nodes.
         // This hides all the meta information, as well as unwanted leaves and skipped rows.
         // Underlying network still there and updates will flow up through it via the leaves.
-        this._rowDatas = newRows.flatMap(it => it.getVisibleDatas());
+        this._rowDatas = query.sortAndLimit(newRows.flatMap(it => it.getVisibleDatas()));
     }
 
     private groupAndInsertRecords(
@@ -814,16 +816,16 @@ export class View
      * no record is examined.
      */
     private hasDimOrBucketUpdates(update: StoreRecord[], changedFields?: Set<string>): boolean {
-        const dimNames = this._structuralDimNames,
+        const fieldNames = this._structuralFieldNames,
             bucketFields = this._bucketDependentFields;
 
-        if (!dimNames.length && !bucketFields.size) return false;
+        if (!fieldNames.length && !bucketFields.size) return false;
         if (changedFields && !this.hasStructuralChange(changedFields)) return false;
 
         for (const rec of update) {
             const curData = this._records.getById(rec.id).data,
                 {data} = rec;
-            for (const name of dimNames) {
+            for (const name of fieldNames) {
                 if (data[name] !== curData[name]) return true;
             }
             for (const name of bucketFields) {
@@ -836,7 +838,7 @@ export class View
 
     // True if any named field could restructure the row hierarchy.
     private hasStructuralChange(changedFields: Set<string>): boolean {
-        if (this._structuralDimNames.some(name => changedFields.has(name))) return true;
+        if (this._structuralFieldNames.some(name => changedFields.has(name))) return true;
         for (const name of this._bucketDependentFields) {
             if (changedFields.has(name)) return true;
         }
