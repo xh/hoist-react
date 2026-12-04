@@ -5,7 +5,8 @@
     * Removed `@xh/hoist/kit/blueprint`. Use `dialog` from `@xh/hoist/desktop/cmp/dialog`,
       `popover` from `@xh/hoist/cmp/popover`, `tooltip` from `@xh/hoist/cmp/tooltip`, and
       `MenuItem` configs in place of `menuItem` and `menuDivider`. Replace any direct
-      `@blueprintjs/core` imports the same way.
+      `@blueprintjs/core` imports the same way. Run `docs/codemod/v92/codemod-imports.mjs` to
+      move the imports that kept their API.
     * Removed Blueprint's `bp6-*` classes and `--bp-*` CSS variables. Components render BEM `xh-*`
       classes only. Run `docs/codemod/v92/codemod-bp6-classes.mjs` to rename app selectors and
       class strings. In development mode, Hoist warns about any `bp6-*` class or `--bp-*` variable
@@ -15,6 +16,8 @@
       codemod covers both.
     * Popovers no longer take Popper.js `modifiers`. Use `offset` to set the distance from the
       target.
+    * Popovers no longer take `placement`. Use `position`. A popover ignores a `placement` passed
+      in loosely typed props, and opens on the side with the most room.
     * Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip`, not a native `title`. Tests that
       find buttons by title should set `title` or use `testId`.
 * Removed `@xh/hoist/mobile/cmp/popover`. Import `popover` from `@xh/hoist/cmp/popover`. Mobile
@@ -35,6 +38,10 @@
   and ArrowLeft for submenus.
 * Added `MenuItem.rightElement`, for a control at the right edge of a menu item. A click on it does
   not run the item's `actionFn` or close the menu.
+* Added `showContextMenu` to `@xh/hoist/desktop/cmp/contextmenu`, to open a context menu at a point
+  from code. It takes the same arguments as the Blueprint function it replaces.
+* Desktop menus in a popover now cap their height to the space beside the target, and scroll.
+  Popovers set that space on their content as `--xh-popover-available-height`.
 * Added Home, End, PageUp and PageDown keys to desktop `Slider` handles.
 * `AppBarProps.leftItems` and `rightItems` now take `'-'` for a separator.
 * `ViewManagerConfig.viewMenuItemFn` now also takes a `MenuItem` config.

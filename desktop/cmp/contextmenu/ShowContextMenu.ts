@@ -21,6 +21,12 @@ let root: Root = null,
  * Show a context menu at the given point - by default the top-left of the page. Replaces any
  * context menu already showing. It closes on a click or right-click outside it, on Escape, or when
  * an item is chosen.
+ *
+ * Use it to open a menu from code, such as on a click in a grid cell. To add a right-click menu to
+ * a component, use {@link useContextMenu} or {@link PanelProps.contextMenu}.
+ *
+ * @param menu - the menu to show, typically a {@link contextMenu} element.
+ * @param offset - the point to open the menu at, such as an event's `clientX` and `clientY`.
  */
 export function showContextMenu(menu: ReactElement, offset?: ContextMenuOffset) {
     if (!root) {

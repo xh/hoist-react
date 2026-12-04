@@ -59,7 +59,10 @@ export interface FormFieldProps extends BaseFormFieldProps {
      */
     clickableLabel?: boolean;
 
-    /** @deprecated Use `labelSide: 'left'` in place of `inline: true`. Drop `inline: false`. */
+    /**
+     * @deprecated Use `labelSide: 'left'` in place of `inline: true`, and `labelSide: 'top'` in
+     *      place of `inline: false`.
+     */
     inline?: boolean;
 
     /**
@@ -460,7 +463,7 @@ function resolveLabelSide(
     if (inline != null) {
         apiDeprecated('FormField.inline', {
             v: 'v94',
-            msg: "Use labelSide: 'left' in place of inline: true, and drop inline: false.",
+            msg: "Use labelSide: 'left' in place of inline: true, and labelSide: 'top' in place of inline: false.",
             source: FormField
         });
     }
