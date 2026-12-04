@@ -168,6 +168,29 @@ describe('fmtNumber', () => {
             }
         );
 
+        // The digits are built by hand within 15 significant digits. They must stay those of Intl,
+        // which rounds a tie on the decimal digits of a value rather than its stored binary form.
+        it('matches Intl.NumberFormat on ties at every precision', () => {
+            const intParts = ['0', '7', '42', '999', '1234', '98765', '1234567'],
+                mismatches = [];
+            for (let precision = 0; precision <= 12; precision++) {
+                const places = '0123456789012'.slice(0, precision);
+                for (const intPart of intParts) {
+                    if (intPart.length + precision >= 15) continue;
+                    const v = Number(`${intPart}.${places}5`);
+                    for (const zeroPad of [true, false]) {
+                        const expected = new Intl.NumberFormat('en-US', {
+                                minimumFractionDigits: zeroPad ? precision : 0,
+                                maximumFractionDigits: precision
+                            }).format(v),
+                            actual = fmtNumber(v, {precision: precision as any, zeroPad});
+                        if (actual !== expected) mismatches.push({v, precision, zeroPad, actual});
+                    }
+                }
+            }
+            expect(mismatches).toEqual([]);
+        });
+
         it('rounds a percent that scaling by 100 left one float step from a tie', () => {
             expect(fmtPercent(0.0045, {precision: 1})).toBe('0.5%');
             expect(fmtPercent(-0.0045, {precision: 1})).toBe('-0.5%');
