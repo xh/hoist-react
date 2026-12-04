@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {HoistBase} from '@xh/hoist/core';
+import type {IReactionDisposer} from '@xh/hoist/mobx';
 import {bindable, observable} from '@xh/hoist/mobx';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -256,6 +257,67 @@ describe('HoistBase', () => {
             expect(before.isDestroyed).toBe(true);
             expect(after.isDestroyed).toBe(true);
             expect(consoleError).toHaveBeenCalledOnce();
+        });
+    });
+
+    // E.g. a reaction added after an `await` in doLoadAsync that resolves once the model is gone.
+    describe('after destroy', () => {
+        it('never runs a reaction added after destroy, and returns a disposer for it', () => {
+            const model = new TestModel(),
+                run = vi.fn();
+            model.destroy();
+
+            const disposers = model.addReaction(
+                {track: () => model.x, run},
+                {track: () => model.x, run, fireImmediately: true},
+                {when: () => true, run}
+            );
+            model.x = 1;
+
+            expect(run).not.toHaveBeenCalled();
+            expect(disposers).toHaveLength(3);
+            disposers.forEach(it => expect(() => it()).not.toThrow());
+        });
+
+        it('never runs an autorun added after destroy, and returns a disposer for it', () => {
+            const model = new TestModel(),
+                run = vi.fn(() => model.x);
+            model.destroy();
+
+            const disposer = model.addAutorun(run) as IReactionDisposer;
+            model.x = 1;
+
+            expect(run).not.toHaveBeenCalled();
+            expect(() => disposer()).not.toThrow();
+        });
+
+        it('never runs a reaction added while destroying', () => {
+            const model = new TestModel(),
+                run = vi.fn();
+            model.markManaged({
+                destroy: () => model.addReaction({track: () => model.x, run, fireImmediately: true})
+            });
+
+            model.destroy();
+            model.x = 1;
+
+            expect(run).not.toHaveBeenCalled();
+        });
+
+        it('never writes state persisted after destroy', () => {
+            const store = {},
+                model = new TestModel();
+            model.persistWith = {
+                getData: () => store,
+                setData: data => Object.assign(store, data),
+                debounce: 0
+            };
+            model.destroy();
+
+            model.markPersist('x');
+            model.x = 1;
+
+            expect(store).toEqual({});
         });
     });
 

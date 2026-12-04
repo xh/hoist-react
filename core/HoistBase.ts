@@ -165,7 +165,8 @@ export abstract class HoistBase {
      *
      *  Reactions created in this method will be disposed of automatically when this object is
      *  destroyed. They can also be ended/disposed of manually using the native MobX disposer
-     *  functions returned by this method.
+     *  functions returned by this method. A reaction added once this object is destroyed is
+     *  never started, and its disposer does nothing.
      *
      * @param specs - one or more reactions to add
      * @returns disposer(s) to manually dispose of each created reaction.
@@ -185,6 +186,7 @@ export abstract class HoistBase {
             );
             const opts = parseReactionOptions(rest);
             run = bindAndDebounce(this, run, debounce);
+            if (this.isDestroyed) return NOOP_DISPOSER;
 
             const disposer = withCancel(
                 track ? mobxReaction(track, run, opts) : mobxWhen(when, run, opts),
@@ -210,7 +212,8 @@ export abstract class HoistBase {
      *
      * Autoruns created in this method will be disposed of automatically when this object is
      * destroyed. They can also be ended/disposed of manually using the native mobx disposer
-     * functions returned by this method.
+     * functions returned by this method. An autorun added once this object is destroyed is never
+     * started, and its disposer does nothing.
      *
      * @param specs - one or more autoruns to add
      * @returns disposer(s) to manually dispose of each created autorun.
@@ -224,6 +227,7 @@ export abstract class HoistBase {
             let {run, ...opts} = s;
 
             run = bindAndDebounce(this, run);
+            if (this.isDestroyed) return NOOP_DISPOSER;
 
             const disposer = mobxAutorun(run, opts);
             this.disposers.push(disposer);
@@ -373,6 +377,8 @@ export interface AutoRunSpec extends IAutorunOptions {
 // Implementation
 // Externalized to make private, obj is the instance
 //--------------------------------------------------
+const NOOP_DISPOSER = (() => {}) as IReactionDisposer;
+
 const comparers = {
     identity: compareIdentity,
     default: compareDefault,

@@ -94,7 +94,8 @@ export abstract class PersistenceProvider<S = any> {
      * Construct an instance of this class.
      *
      * Will fail gently, returning `null` and logging an error if the provider could not be created
-     * due to an unparseable config or failure on initial read.
+     * due to an unparseable config or failure on initial read. Returns `null` without logging if
+     * the owner is already destroyed.
      *
      * Note: Targets should initialize their default persistable state *before* creating a
      * `PersistenceProvider` and defer creating reactions to persistable state until *after*. This
@@ -106,6 +107,7 @@ export abstract class PersistenceProvider<S = any> {
         try {
             // default owner to target
             cfg = {owner: cfg.target instanceof HoistBase ? cfg.target : cfg.owner, ...cfg};
+            if (cfg.owner?.isDestroyed) return null;
 
             const providerClass = this.parseProviderClass<S>(cfg.persistOptions);
             ret = new providerClass(cfg);
