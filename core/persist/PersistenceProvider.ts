@@ -94,8 +94,7 @@ export abstract class PersistenceProvider<S = any> {
      * Construct an instance of this class.
      *
      * Will fail gently, returning `null` and logging an error if the provider could not be created
-     * due to an unparseable config or failure on initial read. Returns `null` without logging if
-     * the owner is already destroyed.
+     * due to an unparseable config or failure on initial read.
      *
      * Note: Targets should initialize their default persistable state *before* creating a
      * `PersistenceProvider` and defer creating reactions to persistable state until *after*. This

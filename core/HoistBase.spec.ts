@@ -5,7 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {HoistBase} from '@xh/hoist/core';
-import type {IReactionDisposer} from '@xh/hoist/mobx';
 import {bindable, observable} from '@xh/hoist/mobx';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -260,14 +259,13 @@ describe('HoistBase', () => {
         });
     });
 
-    // E.g. a reaction added after an `await` in doLoadAsync that resolves once the model is gone.
     describe('after destroy', () => {
-        it('never runs a reaction added after destroy, and returns a disposer for it', () => {
+        it('never runs a reaction added after destroy', () => {
             const model = new TestModel(),
                 run = vi.fn();
             model.destroy();
 
-            const disposers = model.addReaction(
+            model.addReaction(
                 {track: () => model.x, run},
                 {track: () => model.x, run, fireImmediately: true},
                 {when: () => true, run}
@@ -275,20 +273,17 @@ describe('HoistBase', () => {
             model.x = 1;
 
             expect(run).not.toHaveBeenCalled();
-            expect(disposers).toHaveLength(3);
-            disposers.forEach(it => expect(() => it()).not.toThrow());
         });
 
-        it('never runs an autorun added after destroy, and returns a disposer for it', () => {
+        it('never runs an autorun added after destroy', () => {
             const model = new TestModel(),
                 run = vi.fn(() => model.x);
             model.destroy();
 
-            const disposer = model.addAutorun(run) as IReactionDisposer;
+            model.addAutorun(run);
             model.x = 1;
 
             expect(run).not.toHaveBeenCalled();
-            expect(() => disposer()).not.toThrow();
         });
 
         it('never runs a reaction added while destroying', () => {
