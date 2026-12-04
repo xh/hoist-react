@@ -195,14 +195,40 @@ const MODIFIERS = new Set([
 //------------------------------------------------------------------
 // Argument parsing and file walking
 //------------------------------------------------------------------
+const USAGE = `Usage: node node_modules/@xh/hoist/docs/codemod/v92/codemod-bp6-classes.mjs [--dry] [--exclude <path>] [path ...]
+
+  --dry             Report what would change and list the files, but write nothing.
+  --exclude <path>  Skip a file or folder. Repeat it for more.
+  path              Files or folders to walk. Defaults to ./client-app/src if present, else the
+                    current directory. Pass \`src\` when running from client-app.`;
+
+function fail(msg) {
+    console.error(`${msg}\n\n${USAGE}`);
+    process.exit(1);
+}
+
 const args = process.argv.slice(2);
-const dry = args.includes('--dry');
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+}
+let dry = false;
 const excludes = [];
 const roots = [];
 for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--dry') continue;
-    if (args[i] === '--exclude') excludes.push(path.resolve(args[++i]));
-    else roots.push(args[i]);
+    const arg = args[i];
+    if (arg === '--dry') {
+        dry = true;
+    } else if (arg === '--exclude') {
+        if (i + 1 >= args.length) fail('--exclude needs a path.');
+        excludes.push(path.resolve(args[++i]));
+    } else if (arg.startsWith('-')) {
+        fail(`Unknown option ${arg}.`);
+    } else if (!existsSync(arg)) {
+        fail(`No such file or folder: ${arg}`);
+    } else {
+        roots.push(arg);
+    }
 }
 if (!roots.length) roots.push(existsSync('client-app/src') ? 'client-app/src' : '.');
 
@@ -371,17 +397,19 @@ async function processFile(file) {
     return changed;
 }
 
-let files = 0, lines = 0;
+const changedFiles = [];
+let lines = 0;
 for (const root of roots) {
     for await (const file of walk(root)) {
         const n = await processFile(file);
         if (n) {
-            files++;
+            changedFiles.push(`  ${path.relative(process.cwd(), file)} (${n} line(s))`);
             lines += n;
         }
     }
 }
-console.log(`${dry ? 'Would rewrite' : 'Rewrote'} ${lines} line(s) in ${files} file(s).`);
+console.log(`${dry ? 'Would rewrite' : 'Rewrote'} ${lines} line(s) in ${changedFiles.length} file(s).`);
+if (dry && changedFiles.length) console.log(changedFiles.join('\n'));
 if (report.length) {
     console.log(`\n${report.length} line(s) to review by hand:\n`);
     console.log(report.join('\n'));
