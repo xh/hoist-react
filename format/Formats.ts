@@ -100,23 +100,30 @@ export type FormatRefOptions = QuantityFormatRefOptions &
     DateFormatRefOptions &
     CompactDateFormatRefOptions;
 
-/** Config for registering a preset with {@link Formats.register}. */
-export interface FormatRegistrationConfig extends FormatRefOptions {
+/**
+ * Config for registering a preset with {@link Formats.register}: a `name`, the `base` format that
+ * the preset applies, and options. The `base` sets which options the config takes.
+ */
+export type FormatRegistrationConfig =
+    | FormatRegistration<
+          'number' | 'thousands' | 'millions' | 'billions' | 'price' | 'percent',
+          NumberFormatRefOptions
+      >
+    | FormatRegistration<'quantity', QuantityFormatRefOptions>
+    | FormatRegistration<'date' | 'dateTime' | 'dateTimeSec' | 'time', DateFormatRefOptions>
+    | FormatRegistration<'compactDate', CompactDateFormatRefOptions>;
+
+/** A preset of one of the `Base` formats, with their options. */
+type FormatRegistration<Base extends BuiltInFormatName, Options> = Options & {
     /** Name of the preset, as used in a {@link FormatRef}. */
     name: string;
 
     /**
      * The built-in format that the preset applies, with its own options. Always Hoist's stock
-     * formatter of that name, even if the app has replaced the name with `replace: true`.
+     * formatter of that name, even if the app has replaced the name.
      */
-    base: BuiltInFormatName;
-
-    /**
-     * True to replace an existing format of the same name, including a built-in. Without it,
-     * registering a name that already exists keeps the existing format and logs a console warning.
-     */
-    replace?: boolean;
-}
+    base: Base;
+};
 
 /**
  * Named formats, for formats defined as data rather than in code. A {@link FormatRef} names one of
@@ -141,20 +148,23 @@ export const Formats = {
      * Formats.format(-1500, {name: 'pnl', precision: 2}); // (1,500.00) in red
      * ```
      *
-     * `base` names one of Hoist's stock formatters. A preset that replaces a built-in name, such as
-     * `{name: 'number', base: 'percent', replace: true}`, changes what a reference to that name
-     * renders, but a preset with `base: 'number'` still applies the stock number formatter.
+     * Pass `{replace: true}` to replace an existing format, including a built-in. Without it, a
+     * name that already exists keeps its format and Hoist logs a console warning, so a name
+     * conflict never stops an app from starting. Registering an app's preset again with the same
+     * `base`, such as when hot reload re-runs an app module, updates it without a warning.
      *
-     * Pass `replace: true` to replace an existing format, including a built-in. Without it, a name
-     * that already exists keeps its format and Hoist logs a console warning, so a name conflict
-     * never stops an app from starting. Registering an app's preset again with the same `base`,
-     * such as when hot reload re-runs an app module, updates it without a warning.
+     * `base` names one of Hoist's stock formatters. A preset that replaces a built-in name, such as
+     * `{name: 'number', base: 'percent'}`, changes what a reference to that name renders, but a
+     * preset with `base: 'number'` still applies the stock number formatter.
      *
      * Register presets at startup, before building any grid model whose columns name them - a
      * column resolves its `format` once, when it is created.
+     *
+     * @param config - the preset: its `name`, its `base` and the options of that base.
+     * @param opts - `replace` true to replace an existing format of the same name.
      */
-    register(config: FormatRegistrationConfig) {
-        formatRegistry.register(config);
+    register(config: FormatRegistrationConfig, opts?: {replace?: boolean}) {
+        formatRegistry.register(config, opts?.replace);
     },
 
     /** All format names now registered, built-ins included. */

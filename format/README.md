@@ -254,9 +254,15 @@ Formats.format(-1500, 'pnl');                       // (1,500) in red
 Formats.format(-1500, {name: 'pnl', precision: 2}); // (1,500.00) in red
 ```
 
-A name that already exists keeps its format, and Hoist logs a warning. Pass `replace: true` to
-replace it. That includes a built-in name, so an app can change what a reference to `'millions'`
-renders. A preset with `base: 'millions'` still applies the stock millions formatter. A second
+A name that already exists keeps its format, and Hoist logs a warning. Pass `{replace: true}` as
+the second argument to replace it. That includes a built-in name, so an app can change what a
+reference to `'millions'` renders:
+
+```typescript
+Formats.register({name: 'millions', base: 'millions', label: true}, {replace: true});
+```
+
+A preset with `base: 'millions'` still applies the stock millions formatter. A second
 registration of an app preset with the same `base` updates it without a warning, as when hot
 reload re-runs a module. `register()` throws for a bad `base` or a bad option.
 
