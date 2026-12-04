@@ -1100,7 +1100,7 @@ recipes to re-skin a theme. Check these cases:
 - The `highlights` and `colors` tree styles fill expanded parent rows only.
 - Mobile buttons have a 44px minimum width, or 32px when compact. Check tight mobile toolbars.
 
-#### Grid and Cube Changes
+#### Grid, Cube and Chart Changes
 
 - `Column.headerTooltip` no longer defaults from `description`. Code that read `headerTooltip` to
   get the description should read `Column.description`. Headers now show a default tooltip. Set
@@ -1118,6 +1118,11 @@ recipes to re-skin a theme. Check these cases:
 - A pivoted Cube `View` group row now holds every pivot cell field, with `null` for a cell with no
   data. Code that tested for a missing key should test for `null`.
 - A `Mask`'s `onClick` now fires on a click anywhere on the mask, not only on its spinner and text.
+- `Chart` applies the first `ChartModel.setSeries()` after it builds in place, rather than
+  rebuilding the chart. Code that set series to reset the chart should also call
+  `setHighchartsConfig()`.
+- The zoom-out gesture on a chart with x-axis zooming sets its extremes with `trigger: 'zoom'`. An
+  `afterSetExtremes` handler that treats a `'zoom'` trigger as a user zoom now runs on zoom-out too.
 
 ### 10. Optional: Move Grid Column Renderers to `format`
 
