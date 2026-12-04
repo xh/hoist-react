@@ -5,14 +5,26 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {Column, ColumnSpec} from '@xh/hoist/cmp/grid';
-import {GridModel} from '@xh/hoist/cmp/grid';
 import {
+    compactDate,
+    date,
+    dateTime,
+    dateTimeSec,
+    GridModel,
+    number,
+    time
+} from '@xh/hoist/cmp/grid';
+import {
+    compactDateTextRenderer,
     dateTextRenderer,
+    dateTimeSecTextRenderer,
+    dateTimeTextRenderer,
     Formats,
     millionsTextRenderer,
     type NumberTextRendererOptions,
     numberTextRenderer,
-    percentRenderer
+    percentRenderer,
+    timeTextRenderer
 } from '@xh/hoist/format';
 import {formatRegistry} from '@xh/hoist/format/impl/FormatRegistry';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -95,6 +107,25 @@ describe('Column.format', () => {
         expect(createColumn({format: 'date'}).textRenderer(new Date(2026, 1, 8), null)).toBe(
             dateTextRenderer()(new Date(2026, 1, 8))
         );
+    });
+
+    it.each<[string, ColumnSpec, (v: unknown) => string, unknown]>([
+        ['number', number, numberTextRenderer({}), 1234567.891],
+        ['date', date, dateTextRenderer(), new Date(2026, 2, 5, 14, 30, 45)],
+        ['time', time, timeTextRenderer(), new Date(2026, 2, 5, 14, 30, 45)],
+        ['dateTime', dateTime, dateTimeTextRenderer(), new Date(2026, 2, 5, 14, 30, 45)],
+        ['dateTimeSec', dateTimeSec, dateTimeSecTextRenderer(), new Date(2026, 2, 5, 14, 30, 45)],
+        ['compactDate', compactDate, compactDateTextRenderer(), new Date(2020, 2, 5)]
+    ])('renders the pre-built %s spec with its text renderer factory', (_, spec, expected, v) => {
+        const col = createColumn(spec);
+        expect(col.renderer).toBeFalsy();
+        expect(col.textRenderer(v, null)).toBe(expected(v));
+    });
+
+    it('lets a format after a pre-built spec replace its format', () => {
+        const col = createColumn({...number, format: {name: 'millions', precision: 1}});
+        expect(col.align).toBe('right');
+        expect(col.textRenderer(1234567, null)).toBe('1.2');
     });
 
     it('leaves alignment to the spec and the type of the store field', () => {

@@ -4,15 +4,14 @@
   flex-direction: column;
   justify-content: center;
 
-  &--inline {
+  &--inline,
+  &--viewport {
     inset: 0;
-    position: absolute;
     user-select: none;
     z-index: 20; // The overlay z-index, which other components stack against.
 
     // Backdrop as a pseudo-element, so the fade leaves the spinner and text opaque.
     &::before {
-      animation: xh-mask-fade-in 200ms cubic-bezier(0.4, 1, 0.75, 0.9);
       background-color: var(--xh-mask-bg);
       content: '';
       inset: 0;
@@ -20,8 +19,16 @@
     }
   }
 
-  .xh-overlay__backdrop {
-    background-color: var(--xh-mask-bg);
+  &--inline {
+    position: absolute;
+
+    &::before {
+      animation: xh-mask-fade-in 200ms cubic-bezier(0.4, 1, 0.75, 0.9);
+    }
+  }
+
+  &--viewport {
+    position: fixed;
   }
 
   .xh-mask-body {
@@ -38,6 +45,13 @@
       text-align: center;
     }
   }
+}
+
+// Mobile keeps its inline mask fixed. A transformed ancestor - a navigator page, tab page or dialog
+// - confines it, so it covers that view rather than its parent.
+.xh-mobile .xh-mask--inline {
+  position: fixed;
+  z-index: 10;
 }
 
 @keyframes xh-mask-fade-in {

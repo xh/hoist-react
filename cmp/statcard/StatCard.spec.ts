@@ -7,8 +7,6 @@
 import {span} from '@xh/hoist/cmp/layout';
 import {statCard, statCardStrip} from '@xh/hoist/cmp/statcard';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {statCardInfoImpl} from '@xh/hoist/desktop/cmp/statcard/impl/StatCardInfoImpl';
-import {installDesktopImpls} from '@xh/hoist/dynamics/desktop';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 
@@ -44,8 +42,6 @@ describe('StatCard', () => {
     });
 
     it('shows element content in the info tooltip on desktop, on a custom icon', async () => {
-        // The desktop AppContainer installs this impl - a test renders without one.
-        installDesktopImpls({statCardInfoImpl});
         const {container} = render(
             statCard({
                 title: 'Orders',

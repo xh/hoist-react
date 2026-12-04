@@ -126,6 +126,17 @@ describe('fmtNumber', () => {
         ] as const)('formats %s with %o as "%s"', (v, opts, expected) => {
             expect(fmtNumber(v, opts)).toBe(expected);
         });
+
+        it.each([
+            [999, 0, '999'],
+            [1000, 0, '1,000'],
+            [123456.5, 1, '123,456.5'],
+            [1234567, 0, '1,234,567'],
+            [999999.5, 0, '1,000,000'],
+            [-12345678.9, 1, '-12,345,678.9']
+        ] as const)('groups %s with precision %s as "%s"', (v, precision, expected) => {
+            expect(fmtNumber(v, {precision})).toBe(expected);
+        });
     });
 
     describe('rounding', () => {
@@ -157,6 +168,29 @@ describe('fmtNumber', () => {
                 expect(fmtNumber(v, {precision: p})).toBe(expected);
             }
         );
+
+        // The digits are built by hand within 15 significant digits. They must stay those of Intl,
+        // which rounds a tie on the decimal digits of a value rather than its stored binary form.
+        it('matches Intl.NumberFormat on ties at every precision', () => {
+            const intParts = ['0', '7', '42', '999', '1234', '98765', '1234567'],
+                mismatches = [];
+            for (let precision = 0; precision <= 12; precision++) {
+                const places = '0123456789012'.slice(0, precision);
+                for (const intPart of intParts) {
+                    if (intPart.length + precision >= 15) continue;
+                    const v = Number(`${intPart}.${places}5`);
+                    for (const zeroPad of [true, false]) {
+                        const expected = new Intl.NumberFormat('en-US', {
+                                minimumFractionDigits: zeroPad ? precision : 0,
+                                maximumFractionDigits: precision
+                            }).format(v),
+                            actual = fmtNumber(v, {precision: precision as any, zeroPad});
+                        if (actual !== expected) mismatches.push({v, precision, zeroPad, actual});
+                    }
+                }
+            }
+            expect(mismatches).toEqual([]);
+        });
 
         it('rounds a percent that scaling by 100 left one float step from a tie', () => {
             expect(fmtPercent(0.0045, {precision: 1})).toBe('0.5%');

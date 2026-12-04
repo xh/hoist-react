@@ -33,7 +33,9 @@
  *     literal;
  *   - a Blueprint custom property, such as `var(--bp-intent-primary-rest)`. Hoist no longer
  *     defines them - use a value or an `--xh-*` variable;
- *   - a Hoist class removed in v92, such as `xh-toolbar__separator`.
+ *   - a Hoist class removed in v92, such as `xh-toolbar__separator`;
+ *   - a stylesheet rule on `bp6-popover-target`, which is renamed but often holds a layout
+ *     workaround, such as `display: block`, that breaks Hoist's own target wrapper layout.
  * The upgrade notes' mapping table lists the Hoist name for each reported class.
  *
  * Markdown files are never rewritten. The script lists their lines that mention a `bp6-` class.
@@ -195,14 +197,40 @@ const MODIFIERS = new Set([
 //------------------------------------------------------------------
 // Argument parsing and file walking
 //------------------------------------------------------------------
+const USAGE = `Usage: node node_modules/@xh/hoist/docs/codemod/v92/codemod-bp6-classes.mjs [--dry] [--exclude <path>] [path ...]
+
+  --dry             Report what would change and list the files, but write nothing.
+  --exclude <path>  Skip a file or folder. Repeat it for more.
+  path              Files or folders to walk. Defaults to ./client-app/src if present, else the
+                    current directory. Pass \`src\` when running from client-app.`;
+
+function fail(msg) {
+    console.error(`${msg}\n\n${USAGE}`);
+    process.exit(1);
+}
+
 const args = process.argv.slice(2);
-const dry = args.includes('--dry');
+if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+}
+let dry = false;
 const excludes = [];
 const roots = [];
 for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--dry') continue;
-    if (args[i] === '--exclude') excludes.push(path.resolve(args[++i]));
-    else roots.push(args[i]);
+    const arg = args[i];
+    if (arg === '--dry') {
+        dry = true;
+    } else if (arg === '--exclude') {
+        if (i + 1 >= args.length) fail('--exclude needs a path.');
+        excludes.push(path.resolve(args[++i]));
+    } else if (arg.startsWith('-')) {
+        fail(`Unknown option ${arg}.`);
+    } else if (!existsSync(arg)) {
+        fail(`No such file or folder: ${arg}`);
+    } else {
+        roots.push(arg);
+    }
 }
 if (!roots.length) roots.push(existsSync('client-app/src') ? 'client-app/src' : '.');
 
@@ -321,6 +349,9 @@ function rewriteCodeLine(line) {
     return {out, unresolved};
 }
 
+// A stylesheet rule on Blueprint's popover target, often a layout workaround that breaks under Hoist.
+const POPOVER_TARGET_RE = /(?<![\w-])bp6-popover-target(?![\w-])/;
+
 function explain(name) {
     if (AMBIGUOUS[name]) return `\`bp6-${name}\` has more than one Hoist name: ${AMBIGUOUS[name]}`;
     if (COMPONENTS[name])
@@ -348,6 +379,7 @@ async function processFile(file) {
         // Scan every style line, so the block stack stays in step with the file's braces.
         const nestedOption = isStyle && scanSegmentBlock(rewriteSegmentOption(line), segState);
         for (const [, name] of line.matchAll(HOIST_REMOVED_RE)) note(file, i + 1, line, `\`${name}\` is gone. ${HOIST_REMOVED[name]}`);
+        if (isStyle && POPOVER_TARGET_RE.test(line)) note(file, i + 1, line, '`bp6-popover-target` becomes `xh-popover__target-wrapper`, which Hoist lays out itself. Delete layout rules here that worked around Blueprint, such as `display: block` - see the upgrade notes');
         if (/var\(--bp6?-/.test(line)) note(file, i + 1, line, 'reads a Blueprint custom property, which Hoist no longer defines');
         let out = line;
         if (line.includes('bp6-')) {
@@ -371,17 +403,19 @@ async function processFile(file) {
     return changed;
 }
 
-let files = 0, lines = 0;
+const changedFiles = [];
+let lines = 0;
 for (const root of roots) {
     for await (const file of walk(root)) {
         const n = await processFile(file);
         if (n) {
-            files++;
+            changedFiles.push(`  ${path.relative(process.cwd(), file)} (${n} line(s))`);
             lines += n;
         }
     }
 }
-console.log(`${dry ? 'Would rewrite' : 'Rewrote'} ${lines} line(s) in ${files} file(s).`);
+console.log(`${dry ? 'Would rewrite' : 'Rewrote'} ${lines} line(s) in ${changedFiles.length} file(s).`);
+if (dry && changedFiles.length) console.log(changedFiles.join('\n'));
 if (report.length) {
     console.log(`\n${report.length} line(s) to review by hand:\n`);
     console.log(report.join('\n'));

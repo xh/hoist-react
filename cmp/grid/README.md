@@ -423,6 +423,11 @@ columns: [
 - **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
   format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
   `colDefaults`.
+- **Pre-built specs** - the `number`, `date`, `time`, `dateTime`, `dateTimeSec` and
+  `compactDate` specs set `format` to the format of the same name. A `format` after the spread
+  replaces it, so `{...number, field: 'pnl', format: 'millions'}` keeps the spec's alignment and
+  takes the millions format. A preset registered over a built-in name with `{replace: true}` also
+  changes these specs.
 - **Resolved once** - the column resolves its format when it is created. Register any presets it
   names at startup, before the app builds the grid model.
 - **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
