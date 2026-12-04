@@ -6,4 +6,4 @@
   an HTML string or plain text. `Formats.register()` adds presets, and `Formats.validate()` and
   `Formats.getSchema()` check references.
 * Added `Column.format`, which takes a `FormatRef` and resolves it to the format's text renderer, or
-  to its renderer when an option needs markup. A number format aligns the column right.
+  to its renderer when an option needs markup.

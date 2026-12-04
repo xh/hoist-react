@@ -315,7 +315,7 @@ export interface ColumnSpec {
      *
      * The column takes the text renderer of that format with those options, as from
      * `millionsTextRenderer(opts)`, or its renderer if an option needs markup (`withSignGlyph`,
-     * `labelCls` or `tooltip`). A number format aligns the column right unless it sets `align`.
+     * `labelCls` or `tooltip`).
      *
      * Resolved once, when the column is created, so register any presets it names at startup.
      * Ignored when a `renderer` or `textRenderer` is set.
@@ -696,9 +696,7 @@ export class Column {
         // A format applies only to a column with no renderer of its own.
         this.format = format;
         if (format && !renderer && !textRenderer) {
-            const resolved = formatRegistry.getColumnRenderers(format);
-            ({renderer, textRenderer} = resolved);
-            if (resolved.isNumber) align = withDefault(align, 'right');
+            ({renderer, textRenderer} = formatRegistry.getColumnRenderers(format));
         }
 
         this.field = this.parseField(field);

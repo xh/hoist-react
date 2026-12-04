@@ -22,7 +22,7 @@ import {afterEach, beforeAll, describe, expect, it, onTestFinished, vi} from 'vi
 /**
  * `Column.format` takes a named format as data and resolves it to the renderer that a column spec
  * written in code would set. Columns defined in stored or generated documents rely on it giving
- * the same text, cell classes and alignment as the matching renderer factory.
+ * the same text and cell classes as the matching renderer factory.
  */
 describe('Column.format', () => {
     beforeAll(() => initTestAppAsync());
@@ -86,20 +86,26 @@ describe('Column.format', () => {
             withRenderer = createColumn({format: 'millions', renderer: v => `[${v}]`});
 
         expect(withText.textRenderer(5, null)).toBe('<5>');
-        expect(withText.align).toBeUndefined();
         expect(withRenderer.renderer(5, null)).toBe('[5]');
         expect(withRenderer.textRenderer).toBeFalsy();
         expect(withRenderer.format).toBe('millions');
     });
 
-    it('aligns a number format right, unless the spec sets align', () => {
-        expect(createColumn({format: 'millions'}).align).toBe('right');
-        expect(createColumn({format: {name: 'percent', withSignGlyph: true}}).align).toBe('right');
-        expect(createColumn({format: 'millions', align: 'center'}).align).toBe('center');
-        expect(createColumn({format: 'date'}).align).toBeUndefined();
+    it('takes a date format', () => {
         expect(createColumn({format: 'date'}).textRenderer(new Date(2026, 1, 8), null)).toBe(
             dateTextRenderer()(new Date(2026, 1, 8))
         );
+    });
+
+    it('leaves alignment to the spec and the type of the store field', () => {
+        expect(createColumn({format: 'millions'}).align).toBeUndefined();
+        expect(createColumn({format: 'millions', align: 'center'}).align).toBe('center');
+
+        const gridModel = createGridModel({
+            store: {fields: [{name: 'a', type: 'number'}]},
+            columns: [{field: 'a', format: 'millions'}]
+        });
+        expect(gridModel.getColumn('a').align).toBe('right');
     });
 
     it('renders values as text for an unknown name, without throwing', () => {
@@ -110,7 +116,6 @@ describe('Column.format', () => {
 
         const col = createColumn({format: 'bogus'});
         expect(col.textRenderer(1234.5, null)).toBe('1234.5');
-        expect(col.align).toBeUndefined();
     });
 
     it("blocks a default renderer from colDefaults, as a column's own renderer does", () => {
@@ -133,16 +138,6 @@ describe('Column.format', () => {
         expect(gridModel.getColumn('a').renderer(5, null)).toBe('[5]');
         expect(gridModel.getColumn('a').format).toBeNull();
         expect(gridModel.getColumn('b').textRenderer(0.5, null)).toBe('50.00%');
-    });
-
-    it('aligns a column right for a number format from colDefaults', () => {
-        const gridModel = createGridModel({
-            colDefaults: {format: 'millions'},
-            columns: [{field: 'a'}, {field: 'b', align: 'left'}]
-        });
-
-        expect(gridModel.getColumn('a').align).toBe('right');
-        expect(gridModel.getColumn('b').align).toBe('left');
     });
 });
 

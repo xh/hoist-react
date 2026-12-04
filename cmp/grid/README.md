@@ -418,7 +418,8 @@ columns: [
   exactly as `numberTextRenderer(opts)` gives it, `cellClassRules` included. If an option needs
   markup (`withSignGlyph`, `labelCls` or `tooltip`), the column takes the renderer instead, as from
   `percentRenderer(opts)`.
-- **Alignment** - a number format aligns the column right, unless the spec sets `align`.
+- **Alignment** - a format does not align the column. Alignment comes from `align` on the spec,
+  or from a store field of type `number` or `int`, which aligns right.
 - **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
   format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
   `colDefaults`.
