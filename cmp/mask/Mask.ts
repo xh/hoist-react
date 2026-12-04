@@ -7,10 +7,11 @@
 import type {HoistProps, Some} from '@xh/hoist/core';
 import {box, div, vbox, vspacer} from '@xh/hoist/cmp/layout';
 import {spinner as spinnerCmp} from '@xh/hoist/cmp/spinner';
-import {hoistCmp, HoistModel, TaskObserver, useLocalModel, XH} from '@xh/hoist/core';
-import {maskImpl as desktopMaskImpl} from '@xh/hoist/dynamics/desktop';
+import {hoistCmp, HoistModel, TaskObserver, useLocalModel} from '@xh/hoist/core';
+import {floatingPortal} from '@xh/hoist/kit/floating-ui';
 import {computed} from '@xh/hoist/mobx';
 import {withDefault} from '@xh/hoist/utils/js';
+import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {ReactNode, MouseEvent} from 'react';
 import './Mask.scss';
@@ -44,33 +45,31 @@ export const [Mask, mask] = hoistCmp.withFactory<MaskProps>({
     className: 'xh-mask',
 
     render({isDisplayed, message, onClick, inline = true, spinner = false, className}, ref) {
-        const impl = useLocalModel(MaskLocalModel);
+        const impl = useLocalModel(MaskLocalModel),
+            portalContainer = usePortalContainer();
 
         isDisplayed = withDefault(isDisplayed, impl.task?.isPending);
         message = withDefault(message, impl.task?.message);
 
         if (!isDisplayed) return null;
 
-        // Desktop shows a viewport mask in an overlay, which handles focus and scrolling.
-        const inOverlay = !inline && !XH.isMobileApp;
-        const body = vbox({
-            className: 'xh-mask-body',
-            children: [
-                spinner ? spinnerCmp() : null,
-                spinner ? vspacer(10) : null,
-                message ? box({className: 'xh-mask-text', children: message}) : null
-            ]
-        });
-
-        if (inOverlay) return desktopMaskImpl({className, onClick, children: body});
-
-        return div({
+        const ret = div({
             ref,
             onClick,
             className: classNames(className, inline ? 'xh-mask--inline' : 'xh-mask--viewport'),
             'aria-live': 'polite',
-            children: body
+            children: vbox({
+                className: 'xh-mask-body',
+                children: [
+                    spinner ? spinnerCmp() : null,
+                    spinner ? vspacer(10) : null,
+                    message ? box({className: 'xh-mask-text', children: message}) : null
+                ]
+            })
         });
+
+        // Portal a viewport mask, so no transformed or clipping ancestor can confine it.
+        return inline ? ret : floatingPortal({root: portalContainer ?? undefined, children: ret});
     }
 });
 

@@ -24,9 +24,13 @@ describe('Mask (mobile)', () => {
         expect(el.parentElement.classList).toContain('parent');
     });
 
-    it('renders a viewport mask with inline: false', () => {
-        const {container} = render(mask({isDisplayed: true, inline: false}));
-        expect(container.querySelector('.xh-mask').classList).toContain('xh-mask--viewport');
+    it('portals a viewport mask to the body with inline: false', () => {
+        const {container, unmount} = render(
+            div({className: 'parent', children: mask({isDisplayed: true, inline: false})})
+        );
+        expect(container.querySelector('.xh-mask')).toBeNull();
+        expect(document.body.querySelector('.xh-mask').classList).toContain('xh-mask--viewport');
+        unmount();
     });
 
     it('fires onClick on a click on the mask backdrop', () => {

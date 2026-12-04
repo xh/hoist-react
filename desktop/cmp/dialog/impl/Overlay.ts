@@ -9,7 +9,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import {floatingPortal} from '@xh/hoist/kit/floating-ui';
 import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode} from 'react';
+import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
 import {Children, cloneElement, isValidElement, useEffect, useRef} from 'react';
 import '@xh/hoist/desktop/register';
 import {useBodyScrollLock} from './BodyScrollLock';
@@ -27,8 +27,6 @@ export interface OverlayProps {
     /** True to close via `onClose` when Escape is pressed. Default false. */
     canEscapeKeyClose?: boolean;
     onClose?: () => void;
-    /** Called on a click anywhere in the overlay, including its backdrop. */
-    onClick?: (e: MouseEvent) => void;
     /** False to render inline, filling the nearest positioned ancestor. Default true. */
     usePortal?: boolean;
 }
@@ -50,7 +48,6 @@ export const overlay = hoistCmp.factory<OverlayProps>({
         className,
         hasBackdrop = true,
         isOpen = false,
-        onClick,
         onClose,
         usePortal = true
     }) {
@@ -82,7 +79,6 @@ export const overlay = hoistCmp.factory<OverlayProps>({
                 'xh-overlay--inline': !usePortal
             }),
             'aria-live': 'polite',
-            onClick,
             onKeyDown: (e: KeyboardEvent) => {
                 if (e.key === 'Escape' && canEscapeKeyClose) {
                     e.stopPropagation();
