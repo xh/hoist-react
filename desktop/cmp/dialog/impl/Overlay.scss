@@ -8,10 +8,6 @@
 //-----------------------------------------------
 // Base overlay styles
 //-----------------------------------------------
-body.xh-overlay-open {
-  overflow: hidden;
-}
-
 :is(.xh-dialog__overlay, .xh-overlay) {
   inset: 0;
   position: static;

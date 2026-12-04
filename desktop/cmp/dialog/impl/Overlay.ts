@@ -12,7 +12,7 @@ import classNames from 'classnames';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
 import {Children, cloneElement, isValidElement, useEffect, useRef} from 'react';
 import '@xh/hoist/desktop/register';
-import {useBodyScrollLock} from './BodyScrollLock';
+import {useBodyScrollLock} from '@xh/hoist/cmp/dialog/impl/BodyScrollLock';
 import './Overlay.scss';
 
 export interface OverlayProps {
