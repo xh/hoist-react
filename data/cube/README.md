@@ -80,8 +80,11 @@ const cube = new Cube({
 | `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
+| `'SERIES_SUM'` | Series values, such as daily P&L as arrays, summed point by point and aligned from the end |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
+| `LastAggregator` | The value of the latest leaf by a second field, such as the latest price by date |
+| `FirstAggregator` | The value of the earliest leaf by a second field |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
@@ -92,6 +95,9 @@ than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregato
 reads the weight from each leaf's source record, so the weight field need not be queried, and
 updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
 field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
+`LastAggregator` and `FirstAggregator` take the field that orders the leaves, read from each leaf's
+source record: `new LastAggregator('date')`. They skip leaves with no value or no order, so the
+latest price of a symbol is its latest known price.
 
 A field is never aggregated at or below the level at which it is applied as a dimension - rows
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
