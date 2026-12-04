@@ -96,8 +96,9 @@ $border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
     var(--xh-safe-area-inset-left);
 }
 
-// With `animate`, the drawer slides in from its side and the backdrop fades in. Both start from,
-// and close back to, their hidden state. A closing drawer no longer takes clicks.
+// With `animate`, the drawer slides in from its side and the backdrop fades in. Both stay hidden
+// in every status but `open`, so the first style computed is the hidden one and the slide plays.
+// A closing drawer no longer takes clicks.
 .xh-drawer--animate {
   .xh-drawer {
     transition: transform 200ms ease;
@@ -107,27 +108,28 @@ $border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
     transition: opacity 200ms ease;
   }
 
-  &:is([data-status='initial'], [data-status='close']) .xh-drawer__backdrop {
+  &:not([data-status='open']) .xh-drawer__backdrop {
     opacity: 0;
   }
 
-  &[data-status='close'] {
+  &[data-status='close'],
+  &[data-status='close'] .xh-drawer {
     pointer-events: none;
   }
 
-  &.xh-drawer--left:is([data-status='initial'], [data-status='close']) .xh-drawer {
+  &.xh-drawer--left:not([data-status='open']) .xh-drawer {
     transform: translateX(-100%);
   }
 
-  &.xh-drawer--right:is([data-status='initial'], [data-status='close']) .xh-drawer {
+  &.xh-drawer--right:not([data-status='open']) .xh-drawer {
     transform: translateX(100%);
   }
 
-  &.xh-drawer--top:is([data-status='initial'], [data-status='close']) .xh-drawer {
+  &.xh-drawer--top:not([data-status='open']) .xh-drawer {
     transform: translateY(-100%);
   }
 
-  &.xh-drawer--bottom:is([data-status='initial'], [data-status='close']) .xh-drawer {
+  &.xh-drawer--bottom:not([data-status='open']) .xh-drawer {
     transform: translateY(100%);
   }
 }

@@ -189,6 +189,15 @@ describe('Drawer', () => {
             await waitFor(() => expect(document.querySelector('.xh-drawer')).toBeNull());
         });
 
+        it('adds no status attribute when not animated, as for a dialog', async () => {
+            render(both(open(), dialog({isOpen: true, title: 'Confirm'})));
+            await screen.findByText('Confirm');
+            expect(overlay().hasAttribute('data-status')).toBe(false);
+            expect(document.querySelector('.xh-dialog__overlay').hasAttribute('data-status')).toBe(
+                false
+            );
+        });
+
         it('unmounts at once when not animated', async () => {
             const {rerender} = render(open());
             await screen.findByRole('dialog');

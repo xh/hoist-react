@@ -23,6 +23,12 @@ describe('Drawer on mobile', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it('shows a minimal close button in its title bar', async () => {
+        render(drawer({isOpen: true, title: 'Menu', children: 'Nav'}));
+        const close = await screen.findByLabelText('Close');
+        expect(close.classList).toContain('xh-button--minimal');
+    });
+
     it('renders its children in a portal over the app', async () => {
         const {container} = render(
             drawer({isOpen: true, children: createElement('nav', null, 'Nav')})

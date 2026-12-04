@@ -161,6 +161,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                         omit: !isCloseButtonShown,
                         className: `${block}__close-button`,
                         icon: Icon.close(),
+                        minimal: true,
                         'aria-label': 'Close',
                         onClick: e => onClose?.(e)
                     })
@@ -183,7 +184,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
 
             content = div({
                 className: classNames(`${block}__overlay`, overlayClassName),
-                'data-status': transition.status,
+                'data-status': transitionDuration ? transition.status : undefined,
                 onKeyDown,
                 children: [
                     div({
