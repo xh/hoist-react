@@ -1,10 +1,8 @@
 ### 🎁 New Features
 
-* Added a default tooltip to grid column headers with no `headerTooltip`. It shows the full
-  `displayName` in bold, with the `description` below. Without a description, it shows only when
-  the header label hides the full name - an abbreviated, icon, or truncated label. A blank header
-  shows none. Set `headerTooltip: null` to turn it off. `ColumnGroup` headers do the same with their
-  `chooserName`.
+* Added a default tooltip to grid column and group headers with no `headerTooltip`. It shows the
+  full name and any `description`, and shows only the name when the header label hides it. Set
+  `headerTooltip: null` to turn it off.
 
 ### 🐞 Bug Fixes
 

@@ -2,11 +2,13 @@
 
 * `Button`, `ButtonGroup`, `MenuButton` and the buttons that both platforms had their own copy of,
   such as `RefreshButton`, are now one component each for desktop and mobile, in
-  `@xh/hoist/cmp/button`. Update their imports, as the v92 upgrade notes list.
-* Mobile buttons render a native `<button>`, take desktop's defaults and show no tooltip. See the
-  v92 upgrade notes for these and other behavior changes.
-* Rewrote the button stylesheet around CSS variables, with single-class rules. App CSS that styles
-  buttons now applies as written. Check rules that target `.xh-button`.
+  `@xh/hoist/cmp/button`. Step 3 of the upgrade notes lists the imports to update.
+* Mobile buttons render a native `<button>`, which sizes to its content in a block container, and
+  show no tooltip.
+  Shared buttons such as `refreshButton` take their desktop intent and icon on mobile.
+* Rewrote the button stylesheet around CSS variables and single-class selectors, so Hoist's rules
+  no longer outrank app CSS. An app rule that sets a button's `background-color` now also replaces
+  its hover and pressed colors.
 
 ### 🎁 New Features
 
@@ -24,5 +26,4 @@
 
 ### ✨ Styles
 
-* Tune buttons on both platforms with new `--xh-button-*` CSS variables, including
-  `--xh-button-font-feature-settings`.
+* Added `--xh-button-*` CSS variables to tune button size, padding and font on both platforms.

@@ -1078,6 +1078,47 @@ validation and disabled looks for now.
   container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
   `enableFullscreen` is not affected.
 
+#### Theme
+
+v92 refreshes the light and dark themes. See [Theming](../theming.md) for the color model and
+recipes to re-skin a theme. Check these cases:
+
+- The named colors, such as `--xh-blue` and `--xh-red`, now match the lightness of the intent
+  fills, and the named grays, such as `--xh-gray`, read the neutral ramp. App styles that read them
+  change color. Check that each still looks right in both themes.
+- For text in a named color, use its text variant, such as `--xh-red-text-color` or the
+  `.xh-red-text-color` class. These meet 4.5:1 contrast. Keep the base color for icons and graphics.
+- To re-tint the whole app, set `--xh-neutral-hue` and `--xh-neutral-tint`, in place of overriding
+  individual grays. The dark theme sets its own hue, so set the hue for both themes.
+- Remove any override of `--xh-input-disabled-checkmark-svg`. Hoist no longer reads it.
+- On mobile, `--xh-viewport-bg` fills only the safe-area padding, and the area inside takes
+  `--xh-bg`. An app that set `--xh-viewport-bg` to color its whole background should set `--xh-bg`.
+- `--xh-list-select-color` and `--xh-popover-backdrop-bg` now apply on desktop too. An app that set
+  them for mobile only should scope the override to `body.xh-mobile`.
+- A `FormField` label keeps its color when the field is invalid. In v91 it took the invalid text
+  color. Update any test or app style that relied on that.
+- The `highlights` and `colors` tree styles fill expanded parent rows only.
+- Mobile buttons have a 44px minimum width, or 32px when compact. Check tight mobile toolbars.
+
+#### Grid and Cube Changes
+
+- `Column.headerTooltip` no longer defaults from `description`. Code that read `headerTooltip` to
+  get the description should read `Column.description`. Headers now show a default tooltip. Set
+  `headerTooltip: null` on a column to turn it off.
+- A column with no `tooltip` or `editor` ignores `agOptions.tooltipField` and
+  `agOptions.tooltipValueGetter`. Move them to `Column.tooltip`. Find them:
+
+  ```bash
+  grep -rnE "tooltipField|tooltipValueGetter" src
+  ```
+
+- `NullAggregator` and `CubeField.nullAggregator` are removed. Use the `'NULL'` aggregator token,
+  or leave `aggregator` unset. A `'NULL'` field no longer appears in `Cube.measures`.
+- A Cube field with an unknown `aggregator` token now throws when the Cube is created.
+- A pivoted Cube `View` group row now holds every pivot cell field, with `null` for a cell with no
+  data. Code that tested for a missing key should test for `null`.
+- A `Mask`'s `onClick` now fires on a click anywhere on the mask, not only on its spinner and text.
+
 ### 10. Optional: Move Grid Column Renderers to `format`
 
 A grid column can set `format` to a named format in place of a renderer. Unless an option needs

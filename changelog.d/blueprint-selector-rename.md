@@ -44,8 +44,8 @@
 * Fixed the built-in desktop menus for `ViewManager`, the app menu, `TabSwitcher` overflow and
   chooser favorites. Their submenus now stay open as the pointer leaves, and right-click no longer
   shows the browser's context menu.
-* Fixed desktop toasts shown together on first use, such as at startup, each showing more than
-  once.
+* Fixed desktop toasts showing more than once when several appeared together on first use, such
+  as at startup.
 * Fixed the `DateInput` calendar changing width as it moves between months.
 
 ### ⚙️ Technical
@@ -64,13 +64,6 @@
       Blueprint-only props such as `alignText`, `fill`, `large` and `small`.
     * `MenuButtonProps.popoverProps` now takes `Partial<PopoverProps>`, on desktop and mobile.
     * `HotkeyConfig` in `@xh/hoist/desktop/hooks` is now Hoist's own type.
-
-### ✨ Styles
-
-* Pressing a success, primary or warning menu item now tints it in its intent color, as danger
-  items already did.
-* Compact tooltips now use a tighter 4px 8px padding.
-* `--xh-popover-backdrop-bg` now applies on desktop too.
 
 ### 📚 Libraries
 
