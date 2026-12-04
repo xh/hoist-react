@@ -11,9 +11,9 @@ v92 also rebuilds Hoist's inputs on one input box, one width model and one size 
 desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors, with a codemod for the
-imports. Steps 4 and 5 run codemods.
-Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
-optional, and moves grid column renderers to faster named formats.
+imports. Steps 4 and 5 run codemods. Steps 6 to 8 update app CSS and props. Step 9 replaces the
+removed drag-and-drop kit. Step 10 lists what to check in the running app. Step 11 is optional,
+and moves grid column renderers to faster named formats.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -33,6 +33,10 @@ optional, and moves grid column renderers to faster named formats.
   each input on its root or its box.
 - **FormField label class renamed (required if your app CSS targets `xh-form-field--inline`)** -
   see Step 8. `FormField.labelSide` replaces the deprecated `inline` prop.
+- **`kit/react-beautiful-dnd` removed (required if your app imports it)** - see Step 9. Hoist no
+  longer installs `@hello-pangea/dnd`. Use the new `SortableList` for a reorderable list, or
+  `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. `DynamicTabSwitcherModel.moveTab()` replaces
+  `onDragEnd()`.
 
 The most significant impacts are:
 
@@ -42,7 +46,7 @@ The most significant impacts are:
   buttons by title no longer matches buttons that set `tooltip`.
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
   or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
-  fills it. See Step 9.
+  fills it. See Step 10.
 - **Compact toolbars and headers size their buttons and inputs.** Compact items are 24px, in a
   28px bar. App CSS that sized buttons or inputs in a compact toolbar should set the compact tokens
   instead. See Step 8.
@@ -857,7 +861,7 @@ props of an input.
   size to their content, and `width: '100%'` makes them fill.
 - Remove app CSS that forces an input to fill, such as `.xh-text-input { width: 100% !important; }`.
 - Removing `width: '100%'` from an input inside a plain `div` in a row can push its neighbors out
-  of the row. Step 9 gives the fix.
+  of the row. Step 10 gives the fix.
 
 #### SearchInput Values
 
@@ -983,7 +987,94 @@ a toolbar or panel header, a field changes in these ways:
 
 App CSS that set the gap, width or alignment of a toolbar field's label may no longer be needed.
 
-### 9. Check the UI
+### 9. Replace `@xh/hoist/kit/react-beautiful-dnd`
+
+Find imports of the removed kit:
+
+```bash
+grep -rn "kit/react-beautiful-dnd\|@hello-pangea/dnd" client-app/src
+```
+
+**A single reorderable list** becomes a `SortableList`. You render each row, and the list supplies
+the handle, the drag preview, the placeholder and keyboard reordering. It reports each completed
+move once.
+
+Before:
+
+```typescript
+import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
+
+dragDropContext({
+    onDragEnd: result => {
+        if (!result.destination) return;
+        model.moveWidget(result.draggableId, result.destination.index);
+    },
+    children: droppable({
+        droppableId: 'widgets',
+        children: dndProps =>
+            div({
+                ref: dndProps.innerRef,
+                children: [
+                    ...model.widgets.map((w, idx) =>
+                        draggable({
+                            key: w.id,
+                            draggableId: w.id,
+                            index: idx,
+                            children: dndProps =>
+                                div({
+                                    ref: dndProps.innerRef,
+                                    ...dndProps.draggableProps,
+                                    children: [
+                                        div({...dndProps.dragHandleProps, children: Icon.grip()}),
+                                        widgetRow({w})
+                                    ]
+                                })
+                        })
+                    ),
+                    dndProps.placeholder
+                ]
+            })
+    })
+});
+```
+
+After:
+
+```typescript
+import {sortableList} from '@xh/hoist/cmp/sortablelist';
+
+sortableList({
+    value: model.widgets,
+    getItemLabel: w => w.title,
+    onReorder: e => model.moveWidget(e.item.id, e.toIndex),
+    itemRenderer: w => widgetRow({w})
+});
+```
+
+Pass the array as `value`, not `items`. Or bind it to a model property with `bind` - the list then
+writes the new order through the property's setter. See the
+[SortableList README](../../cmp/sortablelist/README.md).
+
+**Two lists with drags between them** - such as "on your home" and "available" - use dnd-kit through
+`@xh/hoist/kit/dnd-kit`: one `dragDropProvider`, and `useSortable` on each row with a `group` per
+list. Hoist's mobile column chooser (`mobile/cmp/grid/impl/ColChooser.ts`) is a worked example.
+Apply the live order in `onDragOver` and call `e.preventDefault()`, so React moves the rows - if
+dnd-kit moves a row's DOM node to another list, React fails when it next updates that list.
+
+#### `DynamicTabSwitcherModel.onDragEnd()`
+
+`onDragEnd(result)` took a react-beautiful-dnd drop result. Call `moveTab(fromIndex, toIndex)`
+instead:
+
+```typescript
+// Before
+switcherModel.onDragEnd({source: {index: 0}, destination: {index: 2}});
+
+// After
+switcherModel.moveTab(0, 2);
+```
+
+### 10. Check the UI
 
 Start the app in development mode. Review it in both light and dark themes, and on mobile if
 applicable. Check the areas below, then the popovers, menus, dialogs, tooltips and toasts your app
@@ -1160,7 +1251,7 @@ recipes to re-skin a theme. Check these cases:
 - The zoom-out gesture on a chart with x-axis zooming sets its extremes with `trigger: 'zoom'`. An
   `afterSetExtremes` handler that treats a `'zoom'` trigger as a user zoom now runs on zoom-out too.
 
-### 10. Optional: Move Grid Column Renderers to `format`
+### 11. Optional: Move Grid Column Renderers to `format`
 
 A grid column can set `format` to a named format in place of a renderer. Unless an option needs
 markup, the column then gets a text renderer, which renders and autosizes much faster. For the
@@ -1208,8 +1299,15 @@ After completing all steps:
   compact items (Step 8).
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
-- [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
-- [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
+- [ ] No imports of `@xh/hoist/kit/react-beautiful-dnd` or `@hello-pangea/dnd` remain (Step 9):
+
+  ```bash
+  grep -rn "kit/react-beautiful-dnd\|@hello-pangea/dnd" client-app/src
+  ```
+
+- [ ] Each reorderable list in the app still reorders by drag and with the keyboard (Step 9).
+- [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 10).
+- [ ] Optional: the app logs no warning that a column can use a `format` (Step 11).
 
 ## Reference
 
@@ -1221,3 +1319,7 @@ After completing all steps:
   codemod.
 - [`codemod-css-vars.mjs`](../codemod/v92/codemod-css-vars.mjs) - the input box variable codemod.
 - [`cmp/popover/README.md`](../../cmp/popover/README.md) - Hoist's `Popover` and `Tooltip`.
+- [`cmp/sortablelist/README.md`](../../cmp/sortablelist/README.md) - `SortableList` props, handles,
+  keyboard and styling.
+- [dnd-kit](https://dndkit.com) - the library under `@xh/hoist/kit/dnd-kit`.
+

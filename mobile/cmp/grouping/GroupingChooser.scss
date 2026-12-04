@@ -28,6 +28,22 @@
     }
   }
 
+  // Rows carry their own padding and background.
+  &__list {
+    --xh-sortable-list-item-padding: #{0 var(--xh-spacing-half)};
+
+    .xh-sortable-list__row,
+    .xh-sortable-list__empty,
+    .xh-sortable-list__add {
+      background-color: var(--xh-bg);
+    }
+
+    // Its select lines up with the level selects.
+    .xh-sortable-list__add {
+      padding: 5px 30px;
+    }
+  }
+
   &__row {
     display: flex;
     align-items: center;
@@ -35,29 +51,9 @@
     height: 45px;
     flex-shrink: 0;
 
-    &__grabber {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-    }
-
     &__select {
       border-bottom: var(--xh-border-solid);
     }
-
-    &--dragging {
-      top: unset !important;
-      left: unset !important;
-      border: var(--xh-border-solid);
-      // Shadow: dark alpha reads on any surface.
-      box-shadow: 0 2px 5px rgb(17 20 24 / 0.1);
-    }
-  }
-
-  &__add-control {
-    // Align with already-added level controls.
-    padding: 5px 40px 5px 30px;
   }
 
   &__favorites {
