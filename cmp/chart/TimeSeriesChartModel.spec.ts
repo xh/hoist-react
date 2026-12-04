@@ -101,6 +101,23 @@ describe('TimeSeriesChartModel', () => {
             expect(colorOf('peers|RUT')).not.toBe(ndx);
         });
 
+        it('keeps the color of a split value when its store was loaded before the model', () => {
+            const store = new Store({
+                fields: [{name: 'date', type: 'localDate'}, 'fund', 'nav', 'symbol'],
+                data: ROWS,
+                idSpec: () => XH.genId()
+            });
+            onTestFinished(() => store.destroy());
+            const model = create({store}),
+                colorOf = (id: string) => model.resolvedSeries.find(it => it.id === id)?.color;
+            const ndx = colorOf('peers|NDX');
+            store.loadData([
+                {date: '2026-01-05', fund: 1, symbol: 'NDX', nav: 1},
+                {date: '2026-01-05', fund: 1, symbol: 'RUT', nav: 1}
+            ]);
+            expect(colorOf('peers|NDX')).toBe(ndx);
+        });
+
         it('bounds the colors it keeps for split values that have left the data', () => {
             const model = create();
             for (let i = 0; i < 30; i++) {

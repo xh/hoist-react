@@ -220,6 +220,23 @@ describe('CategoryChartModel', () => {
             expect(colorOf('pnl|Gamma')).not.toBe(beta);
         });
 
+        it('keeps the color of a split value when its store was loaded before the model', () => {
+            const store = new Store({
+                fields: ['sector', 'fund', 'pnl', 'ret', 'isTotal'],
+                data: ROWS,
+                idSpec: () => XH.genId()
+            });
+            onTestFinished(() => store.destroy());
+            const model = create({store}),
+                colorOf = (id: string) => model.resolvedSeries.find(it => it.id === id)?.color;
+            const beta = colorOf('pnl|Beta');
+            store.loadData([
+                {sector: 'Tech', fund: 'Beta', pnl: 1},
+                {sector: 'Tech', fund: 'Gamma', pnl: 1}
+            ]);
+            expect(colorOf('pnl|Beta')).toBe(beta);
+        });
+
         it('gives a split value the same color in every template split by its field', () => {
             const model = create({
                 series: [

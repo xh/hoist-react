@@ -350,7 +350,8 @@ export class CategoryChartModel extends HoistModel {
         this.addReaction(
             {
                 track: () => this.colorSlots,
-                run: slots => this.saveColorSlots(slots)
+                run: slots => this.saveColorSlots(slots),
+                fireImmediately: true
             },
             {
                 track: () => this.structureKey,
