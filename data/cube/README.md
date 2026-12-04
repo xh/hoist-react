@@ -247,6 +247,7 @@ const view = cube.createView({
 
 `sortBy` takes the same strings and specs as `GridModel.sortBy`, and orders the rows under each
 parent and the top-level rows. A measure sorts by its aggregate and a dimension by its value.
+Rows with a null value go last in either direction, so a cut keeps rows with values first.
 `limit` keeps the first N rows of a dimension under each parent, and requires `sortBy`. Cut rows
 still count toward their parents' aggregates, so totals do not change.
 

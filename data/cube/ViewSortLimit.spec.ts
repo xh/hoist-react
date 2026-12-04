@@ -60,6 +60,24 @@ describe('View sortBy and limit', () => {
             expect(labels(view.result.rows)).toEqual(['Energy', 'Finance', 'Tech']);
         });
 
+        // A grid puts nulls first in ascending order, but a bottom N must not keep rows with no value.
+        it.each([
+            ['qty', ['Tech', 'Finance']],
+            ['qty|desc', ['Finance', 'Tech']]
+        ])('puts rows with a null value last, and cuts them first, for %s', (sortBy, kept) => {
+            const cube = createCube([
+                    trade(1, 'US', 'Tech', 50),
+                    trade(2, 'US', 'Energy', null),
+                    trade(3, 'US', 'Finance', 200)
+                ]),
+                query: QueryConfig = {dimensions: ['sector'], sortBy};
+
+            expect(labels(createView(query, cube).result.rows)).toEqual([...kept, 'Energy']);
+            expect(labels(createView({...query, limit: {sector: 2}}, cube).result.rows)).toEqual(
+                kept
+            );
+        });
+
         it('orders leaves too', () => {
             const view = createView({
                 dimensions: ['region'],

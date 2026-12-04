@@ -146,7 +146,8 @@ export interface QueryConfig {
      * {@link GridModel.sortBy} - e.g. `'qty|desc'`, `'pnl|desc|abs'`, or an array to break ties.
      * Each sorter names a field of the rows: a measure sorts by its aggregate, a dimension by its
      * value, and `cubeLabelValue` by the label behind each row. Pivot cell fields are not
-     * supported. The sort is stable, so rows tied on every sorter keep their grouping order.
+     * supported. Rows with a null value go last in either direction, unlike in a grid. The sort is
+     * stable, so rows tied on every sorter keep their grouping order.
      *
      * A grid bound to the View still sorts its own rows - see {@link limit} for how they combine.
      */
@@ -382,7 +383,13 @@ export class Query {
     private compareRows(a: ViewRowData, b: ViewRowData): number {
         for (const sorter of this.sortBy) {
             const {colId} = sorter,
-                ret = sorter.comparator(a[colId], b[colId]);
+                v1 = a[colId],
+                v2 = b[colId];
+            if (v1 == null || v2 == null) {
+                if (v1 != v2) return v1 == null ? 1 : -1;
+                continue;
+            }
+            const ret = sorter.comparator(v1, v2);
             if (ret) return sorter.sort === 'desc' ? -ret : ret;
         }
         return 0;
