@@ -423,10 +423,30 @@ columns: [
 - **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
   format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
   `colDefaults`.
+- **Pre-built specs** - the `number`, `date`, `time`, `dateTime`, `dateTimeSec` and
+  `compactDate` specs set `format` to the format of the same name. A `format` after the spread
+  replaces it, so `{...number, field: 'pnl', format: 'millions'}` keeps the spec's alignment and
+  takes the millions format. A preset registered over a built-in name with `{replace: true}` also
+  changes these specs.
 - **Resolved once** - the column resolves its format when it is created. Register any presets it
   names at startup, before the app builds the grid model.
 - **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
   column.
+
+A renderer from `numberRenderer`, `dateRenderer` or a sibling factory can usually move to `format`,
+with the same options. Unless an option needs markup, the column then gets a text renderer. This
+also speeds autosize, which renders each distinct value of a renderer column to HTML to measure it.
+On a large grid, such as a pivoted `CubeGrid`, that can take seconds.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can move this way,
+with the `format` to use.
 
 ### Custom Renderers
 

@@ -41,6 +41,7 @@ import type {GridModel} from '../GridModel';
 import {GridSorter} from '../GridSorter';
 import {headerTooltipComponent} from '../impl/HeaderTooltip';
 import {getAgHeaderClassFn, withErrorCell} from '../impl/Utils';
+import {maybeSuggestFormat} from '../impl/SuggestFormat';
 import type {
     ColumnCellClassFn,
     ColumnCellClassRuleFn,
@@ -279,7 +280,7 @@ export interface ColumnSpec {
      * cheapest cell there is. Prefer it over a `renderer` wherever a string will do. For numbers
      * and dates use the `numberTextRenderer` and `dateTextRenderer` factories from
      * `@xh/hoist/format` and their siblings, or the pre-built column specs (`number`, `date`,
-     * `dateTime`, ... from `@xh/hoist/cmp/grid`), which bundle one with alignment and export
+     * `dateTime`, ... from `@xh/hoist/cmp/grid`), which set a `format` with alignment and export
      * formatting. For a format defined as data, set `format` instead.
      *
      * A text renderer may carry `cellClassRules` to style the cell by value, applied beneath the
@@ -316,6 +317,9 @@ export interface ColumnSpec {
      * The column takes the text renderer of that format with those options, as from
      * `millionsTextRenderer(opts)`, or its renderer if an option needs markup (`withSignGlyph`,
      * `labelCls` or `tooltip`).
+     *
+     * The pre-built `number` and date column specs set this, so a `format` after the spread
+     * replaces theirs - e.g. `{...number, format: 'millions'}`.
      *
      * Resolved once, when the column is created, so register any presets it names at startup.
      * Ignored when a `renderer` or `textRenderer` is set.
@@ -820,6 +824,7 @@ export class Column {
             this.agOptions.valueGetter,
             `Column '${this.colId}' uses valueGetter through agOptions. Remove and use custom getValueFn if needed.`
         );
+        maybeSuggestFormat(this);
 
         if (!isEmpty(rest)) {
             const keys = keysIn(rest);

@@ -10,7 +10,8 @@ import {Children, useId, useLayoutEffect, useRef, useState} from 'react';
 import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode} from 'react';
 
 import {div, span} from '@xh/hoist/cmp/layout';
-import {hoistCmp} from '@xh/hoist/core';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import type {
     ComponentSize,
     DomAttrsProps,
@@ -19,7 +20,6 @@ import type {
     LayoutProps,
     TestSupportProps
 } from '@xh/hoist/core';
-import {statCardInfoImpl} from '@xh/hoist/dynamics/desktop';
 import {Icon} from '@xh/hoist/icon';
 import {mergeDeep, TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, splitLayoutProps, useOnResize} from '@xh/hoist/utils/react';
@@ -253,9 +253,10 @@ export const [StatCardStrip, statCardStrip] = hoistCmp.withFactory<StatCardStrip
 //------------------
 /** The info icon, with its tooltip on desktop. */
 function info(icon: ReactElement, content: ReactElement | string) {
-    return statCardInfoImpl
-        ? statCardInfoImpl({icon, content})
-        : span({className: 'xh-stat-card__info', children: icon});
+    const className = 'xh-stat-card__info';
+    return XH.isMobileApp
+        ? span({className, children: icon})
+        : tooltip({className, children: icon, content});
 }
 
 /**

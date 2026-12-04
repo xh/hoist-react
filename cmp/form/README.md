@@ -374,7 +374,7 @@ import {numberInput, textInput} from '@xh/hoist/cmp/input';
 form({
     model: formModel,
     fieldDefaults: {
-        inline: true,
+        labelSide: 'left',
         labelWidth: 120
     },
     children: [
@@ -596,7 +596,7 @@ panel({
     scrollable: true,
     contentBoxProps: {padding: true},
     children: form({
-        fieldDefaults: {inline: true},
+        fieldDefaults: {labelSide: 'left'},
         children: [
             formField({field: 'firstName', children: textInput()}),
             formField({field: 'lastName', children: textInput()}),

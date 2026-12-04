@@ -63,7 +63,7 @@ const formPanel = hoistCmp.factory<AlertBannerModel>(({model}) => {
         className: `${baseClassName}__form-panel`,
         children: form({
             fieldDefaults: {
-                inline: true,
+                labelSide: 'left',
                 commitOnChange: true,
                 labelWidth: 100
             },

@@ -8,7 +8,7 @@ import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {ComponentSize} from '@xh/hoist/core';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {modalToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
@@ -96,12 +96,14 @@ export const panelHeader = hoistCmp.factory({
                 : null;
 
         // A compact header makes the buttons and inputs in it compact.
-        const rowSize: ComponentSize = compact ? 'compact' : null;
+        const size: ComponentSize = compact ? 'compact' : null;
 
         // Return a vertically oriented header if collapsed to left or right side.
         if (isCollapsedToLeftOrRight) {
-            return componentSizeProvider({
-                value: rowSize,
+            // A header collapsed to a side stacks its items, so it is not a row.
+            return layoutProvider({
+                kind: null,
+                size,
                 children: vbox({
                     className: classNames(className, sideCls, compactCls, collapsedCls, intentCls),
                     flex: 1,
@@ -127,8 +129,9 @@ export const panelHeader = hoistCmp.factory({
 
         // Return a standard horizontal header otherwise.
         // Panel is expanded, modal, and/or collapsed to the top or bottom side.
-        return componentSizeProvider({
-            value: rowSize,
+        return layoutProvider({
+            kind: 'row',
+            size,
             children: hbox({
                 className: classNames(className, compactCls, collapsedCls, intentCls),
                 children: [

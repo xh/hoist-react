@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -187,10 +187,36 @@ describe('codemod-bp6-classes', () => {
         expect(output).toContain('README.md:1');
     });
 
+    it('renames a popover target rule and reports it for a layout recheck', () => {
+        const {output, read} = run({
+            'src/app.scss': '.my-field .bp6-popover-target { display: block; }\n',
+            'src/Panel.ts': "el.querySelector('.bp6-popover-target');\n"
+        });
+        expect(read('src/app.scss')).toBe('.my-field .xh-popover__target-wrapper { display: block; }\n');
+        expect(output).toContain('app.scss:1  `bp6-popover-target` becomes `xh-popover__target-wrapper`');
+        expect(output).not.toContain('Panel.ts:1');
+    });
+
     it('writes nothing in a dry run', () => {
         const files = {'src/app.scss': '.bp6-button { color: red; }\n'};
         const {output, read} = run(files, '--dry');
         expect(read('src/app.scss')).toBe(files['src/app.scss']);
         expect(output).toContain('Would rewrite 1 line(s) in 1 file(s).');
+        expect(output).toContain('  src/app.scss (1 line(s))');
+    });
+
+    it('prints usage with --help', () => {
+        const {output} = run({}, '--help');
+        expect(output).toContain('Usage:');
+    });
+
+    it('rejects an unknown option or a missing path without a stack trace', () => {
+        dir = mkdtempSync(join(tmpdir(), 'codemod-args-'));
+        for (const args of [['--bogus'], ['nope'], ['--exclude']]) {
+            const {status, stderr} = spawnSync('node', [CODEMOD, ...args], {cwd: dir, encoding: 'utf8'});
+            expect(status).toBe(1);
+            expect(stderr).toContain('Usage:');
+            expect(stderr).not.toContain('    at ');
+        }
     });
 });

@@ -133,8 +133,8 @@ type FormatRegistration<Base extends BuiltInFormatName, Options> = Options & {
  * function: `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent`, `date`,
  * `dateTime`, `dateTimeSec`, `time` and `compactDate`.
  *
- * A grid column takes a reference as its `format`, and so does a chart series or value axis. See
- * the format package README (`format/README.md`) for options, outputs, presets and validation.
+ * A grid column takes a reference as its `format`. See the format package README
+ * (`format/README.md`) for options, outputs, presets and validation.
  */
 export const Formats = {
     /**
