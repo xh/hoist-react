@@ -13,7 +13,7 @@ import {castArray, forOwn, isFunction} from 'lodash';
 
 /**
  * Wrap a renderer so that a throw shows '#ERROR' in its one cell. The wrapper keeps
- * the function's `cellClassRules`.
+ * the function's own properties, such as `cellClassRules`.
  * @internal
  */
 export function withErrorCell<T extends ColumnRenderer | GroupRowRenderer>(
@@ -29,7 +29,7 @@ export function withErrorCell<T extends ColumnRenderer | GroupRowRenderer>(
             return '#ERROR';
         }
     };
-    if ('cellClassRules' in fn) ret.cellClassRules = fn.cellClassRules;
+    Object.assign(ret, fn);
     return ret as unknown as T;
 }
 

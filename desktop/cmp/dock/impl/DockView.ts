@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {DockViewModel} from '@xh/hoist/desktop/cmp/dock';
+import {DockViewModel} from '@xh/hoist/desktop/cmp/dock/DockViewModel';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {button} from '@xh/hoist/cmp/button';
 import {modalSupport} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupport';
 import '@xh/hoist/desktop/register';
@@ -87,9 +87,10 @@ const headerCmp = hoistCmp.factory<DockViewModel>(({model, compactHeaders}) => {
     const {icon, title, collapsed, docked, allowClose, allowDialog} = model;
     return div({
         className: `xh-dock-view__header ${compactHeaders ? 'xh-dock-view__header--compact' : ''}`,
-        // A compact header makes its buttons compact.
-        children: componentSizeProvider({
-            value: compactHeaders ? 'compact' : null,
+        // A row. A compact header makes its buttons compact.
+        children: layoutProvider({
+            kind: 'row',
+            size: compactHeaders ? 'compact' : null,
             children: hbox({
                 className: `xh-dock-view__header__inner`,
                 children: [

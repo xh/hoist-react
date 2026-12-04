@@ -19,7 +19,8 @@ export interface ContextMenuProps extends HoistProps {
  * Component for a right-click context menu. Not typically used directly by applications - use
  * the {@link useContextMenu} hook to add a context menu to an app component, or leverage Panel's
  * built-in support via {@link PanelProps.contextMenu}. For a menu on a button, see
- * {@link MenuButton}.
+ * {@link MenuButton}. To open a menu at a point from code, pass this component to
+ * {@link showContextMenu}.
  *
  * See {@link GridContextMenuSpec} to specify a context menu on `Grid` and `DataView` components.
  * That API will receive specific information about the current selection

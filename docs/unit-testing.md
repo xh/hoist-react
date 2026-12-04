@@ -248,6 +248,11 @@ the contracts of the component layer itself, such as how `hoistCmp` factories pa
 resolve models. Use [React Testing Library](https://testing-library.com/react). The setup unmounts
 rendered components after each test.
 
+Call `initTestAppAsync()` in `beforeAll` before rendering any Hoist component. Shared components,
+such as `button` and `menuButton`, read the app spec and use the desktop or mobile parts that the
+boot installs. Without the boot, they throw errors such as `Cannot read properties of null (reading
+'isMobileApp')`.
+
 To press an element as a mouse does - pointerdown, mousedown, then click - call `press()` from
 `@xh/hoist/test-support/dom`. Popovers close on the press, before any click, so `fireEvent.click()`
 alone never reaches that path.
@@ -331,9 +336,8 @@ hoist-react 89 and hoist-dev-utils 16.1 - see [Version Compatibility](./version-
 4. Write each spec beside the code it tests, as `Foo.spec.ts` for `Foo.ts`, and run `pnpm test`.
 
 `configureVitest()` compiles specs with the same SWC settings and build constants as the app
-build, and loads the kit's setup file. The hoist-dev-utils README lists its options. An app's
-`testWithHoist` script runs specs against a local hoist-react checkout, and `XH_INLINE_PACKAGES`
-works with plain `pnpm test` - see
+build, and loads the kit's setup file. The hoist-dev-utils README lists its options. `pnpm test`
+runs specs against any local checkouts listed in the app's `xh-checkouts.local.json` - see
 [Running Against a Local Checkout](./compilation-notes.md#running-against-a-local-checkout).
 React Testing Library is required even if no spec renders, because the kit's setup unmounts
 rendered components after each test.

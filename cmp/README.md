@@ -147,7 +147,7 @@ techniques.
 |-------------|-------------|
 | `/grid/` | Primary data grid built on ag-Grid (sorting, grouping, filtering, editing, export). [See README](./grid/README.md) |
 | `/dataview/` | Custom item rendering using Grid infrastructure |
-| `/chart/` | Highcharts integration for data visualization |
+| `/chart/` | Highcharts integration for data visualization. [See README](./chart/README.md) |
 | `/treemap/` | Hierarchical treemap and split treemap visualizations. Needs the Highcharts `treemap` module, and `heatmap` or `coloraxis` for its colors |
 | `/zoneGrid/` | Multi-zone grid layout for complex record displays |
 | `/cubegrid/` | Cube View as a tree grid, with pivot paths as nested column groups when pivoted. [See README](./cubegrid/README.md) |
@@ -263,6 +263,9 @@ const chartModel = new ChartModel({
 
 chartModel.setSeries([{name: 'Series 1', data: [...]}]);
 ```
+
+`TimeSeriesChartModel` draws values over time from a `Store`, from a short definition that is plain
+JSON. See the [Chart README](./chart/README.md).
 
 ### Sparkline (`/sparkline/`)
 

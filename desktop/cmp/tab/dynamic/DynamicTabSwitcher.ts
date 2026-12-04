@@ -15,7 +15,7 @@ import {contextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
 import {scroller} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/Scroller';
 import {ScrollerModel} from '@xh/hoist/desktop/cmp/tab/dynamic/scroller/ScrollerModel';
 import {Icon} from '@xh/hoist/icon';
-import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu';
+import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ShowContextMenu';
 import {
     DND_SPACE_LIFT_SENSORS,
     DND_TRANSITION,
