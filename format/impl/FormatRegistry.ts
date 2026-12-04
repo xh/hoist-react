@@ -85,8 +85,8 @@ class FormatRegistry {
     private warnings = new Set<string>();
 
     /** Implementation for {@link Formats.register}. */
-    register(config: FormatRegistrationConfig) {
-        const {name, base, replace, ...opts} = config ?? ({} as FormatRegistrationConfig);
+    register(config: FormatRegistrationConfig, replace: boolean = false) {
+        const {name, base, ...opts} = config ?? ({} as FormatRegistrationConfig);
         throwIf(
             !isString(name) || !name,
             "Formats.register() | Must provide a 'name' for the format."
@@ -104,7 +104,7 @@ class FormatRegistry {
         if (existing && !replace && !isRepeat) {
             logWarn(
                 `Formats.register() | '${name}' is already a format, so the existing format was kept. ` +
-                    `Pass 'replace: true' to override it, or register under another name.`,
+                    `Pass '{replace: true}' to override it, or register under another name.`,
                 'Formats'
             );
             return;

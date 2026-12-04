@@ -18,7 +18,9 @@ import {
     fmtQuantity,
     fmtThousands,
     fmtTime,
+    type BuiltInFormatName,
     type FormatRef,
+    type FormatRegistrationConfig,
     Formats,
     millionsTextRenderer,
     percentTextRenderer,
@@ -28,7 +30,7 @@ import {formatRegistry} from '@xh/hoist/format/impl/FormatRegistry';
 import {difference, every, isFinite, isInteger, isPlainObject, isString, keys} from 'lodash';
 import {isValidElement, type ReactNode} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, expectTypeOf, it, vi} from 'vitest';
 
 /**
  * Named formats let a format be defined as data - stored, sent from a server, or generated - and
@@ -614,6 +616,27 @@ describe('Formats', () => {
             );
         });
 
+        it('types the options of a preset by its base', () => {
+            expectTypeOf<FormatRegistrationConfig['base']>().toEqualTypeOf<BuiltInFormatName>();
+
+            const ok: FormatRegistrationConfig[] = [
+                {name: 'a', base: 'percent', precision: 1, colorSpec: true},
+                {name: 'b', base: 'quantity', useMillions: false},
+                {name: 'c', base: 'time', fmt: 'HH:mm'},
+                {name: 'd', base: 'compactDate', distantFmt: 'YYYY'}
+            ];
+            ok.forEach(it => Formats.register(it));
+
+            // @ts-expect-error - precision is not an option of a date format
+            const date: FormatRegistrationConfig = {name: 'x', base: 'date', precision: 2};
+            // @ts-expect-error - useMillions is an option of quantity only
+            const num: FormatRegistrationConfig = {name: 'x', base: 'number', useMillions: true};
+            // @ts-expect-error - replace is the second argument of register()
+            const repl: FormatRegistrationConfig = {name: 'x', base: 'number', replace: true};
+
+            [date, num, repl].forEach(it => expect(() => Formats.register(it)).toThrow());
+        });
+
         it('keeps an existing format on a name conflict, and warns', () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -628,20 +651,20 @@ describe('Formats', () => {
             expect(warn.mock.calls[1].join(' ')).toContain("'pnl' is already a format");
         });
 
-        it("replaces an existing format, including a built-in, with 'replace: true'", () => {
+        it("replaces an existing format, including a built-in, with '{replace: true}'", () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-            Formats.register({name: 'millions', base: 'millions', label: true, replace: true});
+            Formats.register({name: 'millions', base: 'millions', label: true}, {replace: true});
             expect(Formats.format(1234567, 'millions', {output: 'text'})).toBe('1.2346m');
 
             Formats.register({name: 'pnl', base: 'number', ledger: true});
-            Formats.register({name: 'pnl', base: 'percent', replace: true});
+            Formats.register({name: 'pnl', base: 'percent'}, {replace: true});
             expect(Formats.format(-0.05, 'pnl')).toBe('-5.00%');
             expect(warn).not.toHaveBeenCalled();
         });
 
         it("applies the stock formatter of 'base', even after the app replaces that name", () => {
-            Formats.register({name: 'number', base: 'percent', replace: true});
+            Formats.register({name: 'number', base: 'percent'}, {replace: true});
             Formats.register({name: 'plain', base: 'number', precision: 0});
 
             expect(Formats.format(0.5, 'number')).toBe('50.00%');
