@@ -10,7 +10,7 @@ import type {PlainObject} from '@xh/hoist/core';
 
 /**
  * Key under which `createRenderer` stores each renderer's formatter and options, read by the grid
- * to suggest text renderers. TODO - consider removing in v95.
+ * to suggest a `format`. TODO - consider removing in v95.
  * @internal
  */
 export const RENDERER_SOURCE = Symbol('rendererSource');

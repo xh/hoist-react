@@ -12,7 +12,7 @@ desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors. Steps 4 and 5 run codemods.
 Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
-optional, and moves grid columns to faster text renderers.
+optional, and moves grid column renderers to faster named formats.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -983,17 +983,19 @@ validation and disabled looks for now.
   container. Raise `#xh-select-input-portal` above it in app CSS. A `Select` with
   `enableFullscreen` is not affected.
 
-### 10. Optional: Move Grid Columns to Text Renderers
+### 10. Optional: Move Grid Column Renderers to `format`
 
-Text renderers render and autosize much faster than renderers. For the number and date renderer
-factories, the swap is a rename. See [Text Renderers](../../cmp/grid/README.md#text-renderers) in the
-grid README. In development builds, `Column` logs a warning for each column that can swap.
+A grid column can set `format` to a named format in place of a renderer. Unless an option needs
+markup, the column then gets a text renderer, which renders and autosizes much faster. For the
+number and date renderer factories, the options carry over as they are. See
+[Named Formats](../../cmp/grid/README.md#named-formats) in the grid README. In development builds,
+`Column` logs a warning for each column that can move, with the `format` to use.
 
 ```typescript
 // Before
 {field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
 // After
-{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
 ```
 
 ## Verification Checklist
@@ -1027,7 +1029,7 @@ After completing all steps:
 - [ ] App CSS sets no `--xh-toolbar-compact-*` or `--xh-title-compact-height` override to size
   compact items (Step 8).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
-- [ ] Optional: the app logs no warning that a column can use a text renderer (Step 10).
+- [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
 
 ## Reference
 

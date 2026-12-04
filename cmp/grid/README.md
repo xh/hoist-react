@@ -401,19 +401,6 @@ columns: [
   `StoreFilterField` and `GridFindField` on date fields. Copy and both exports send the cell's
   value, as for any column.
 
-A renderer also slows autosize, which renders each distinct value to HTML to measure it. On a large
-grid, such as a pivoted `CubeGrid`, this can take seconds. For the `numberRenderer` and
-`dateRenderer` factories and their siblings, the swap is a rename, unless an option needs markup:
-
-```typescript
-// Before
-{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
-// After
-{field: 'pnl', textRenderer: numberTextRenderer({precision: 0, colorSpec: true})}
-```
-
-In development builds, `Column` logs a warning for each column whose renderer can swap this way.
-
 ### Named Formats
 
 A column defined as data can set `format` to a named format in place of a renderer. See
@@ -440,6 +427,21 @@ columns: [
   names at startup, before the app builds the grid model.
 - **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
   column.
+
+A renderer from `numberRenderer`, `dateRenderer` or a sibling factory can usually move to `format`,
+with the same options. Unless an option needs markup, the column then gets a text renderer. This
+also speeds autosize, which renders each distinct value of a renderer column to HTML to measure it.
+On a large grid, such as a pivoted `CubeGrid`, that can take seconds.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can move this way,
+with the `format` to use.
 
 ### Custom Renderers
 
