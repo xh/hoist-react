@@ -73,9 +73,6 @@ import {
 export interface ColumnFormatRenderers {
     renderer: (v: any) => ReactNode;
     textRenderer: TextRenderer;
-
-    /** True for a number format, which aligns right by default. */
-    isNumber: boolean;
 }
 
 /**
@@ -145,14 +142,13 @@ class FormatRegistry {
     getColumnRenderers(ref: FormatRef): ColumnFormatRenderers {
         const resolved = this.resolve(ref);
         if (!resolved) {
-            return {renderer: null, textRenderer: v => fallbackFormat(v, 'text'), isNumber: false};
+            return {renderer: null, textRenderer: v => fallbackFormat(v, 'text')};
         }
 
-        const {builtIn, opts} = resolved,
-            isNumber = isNumberKind(builtIn.kind);
+        const {builtIn, opts} = resolved;
         return needsMarkup(opts)
-            ? {renderer: builtIn.renderer(opts), textRenderer: null, isNumber}
-            : {renderer: null, textRenderer: builtIn.textRenderer(opts), isNumber};
+            ? {renderer: builtIn.renderer(opts), textRenderer: null}
+            : {renderer: null, textRenderer: builtIn.textRenderer(opts)};
     }
 
     /** Implementation for {@link Formats.validate}. */
