@@ -43,8 +43,10 @@ export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
     model: false,
     observer: false,
 
-    render({animate = false, side = 'left', size = 'min(320px, 85%)', style, ...rest}) {
+    render({animate, side, size, style, ...rest}) {
         const {isOpen, onClose} = rest;
+        side ??= 'left';
+        size ??= 'min(320px, 85%)';
 
         // Close on a route change, such as from the browser's back button, so the app does not
         // navigate underneath an open drawer.
@@ -56,7 +58,7 @@ export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
             );
         }, [isOpen, onClose]);
 
-        const animating = animate && !prefersReducedMotion(),
+        const animating = !!animate && !prefersReducedMotion(),
             sizeStyle = side === 'left' || side === 'right' ? {width: size} : {height: size};
 
         return dialogLayer({

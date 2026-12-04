@@ -57,6 +57,17 @@ describe('Drawer', () => {
         expect(el.style.width).toBe('');
     });
 
+    it('uses its defaults when side, size and animate are null', async () => {
+        render(open({side: null, size: null, animate: null}));
+        await screen.findByRole('dialog');
+        expect(document.querySelector('.xh-drawer__overlay').classList).toContain(
+            'xh-drawer--left'
+        );
+        expect(document.querySelector<HTMLElement>('.xh-drawer').style.width).toBe(
+            'min(320px, 85%)'
+        );
+    });
+
     it('asks to close on Escape, on the close button and on a click outside', async () => {
         const onClose = vi.fn();
         render(open({onClose}));
