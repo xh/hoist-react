@@ -47,6 +47,17 @@
   }
 }
 
+// Mobile keeps its inline mask fixed, with no fade. A transformed ancestor - a navigator page, tab
+// page or dialog - confines it, so it covers that view rather than its parent.
+.xh-mobile .xh-mask--inline {
+  position: fixed;
+  z-index: 10;
+
+  &::before {
+    animation: none;
+  }
+}
+
 @keyframes xh-mask-fade-in {
   from {
     opacity: 0;

@@ -19,7 +19,10 @@ import './Mask.scss';
 export interface MaskProps extends HoistProps {
     /** Task(s) that should be monitored to determine if the mask should be displayed. */
     bind?: Some<TaskObserver>;
-    /** True (default) to contain mask within its parent, false to fill the viewport. */
+    /**
+     * True (default) to contain mask within its parent, false to fill the viewport. On mobile, an
+     * inline mask covers its enclosing navigator page, tab page or dialog.
+     */
     inline?: boolean;
     /** True to display mask. */
     isDisplayed?: boolean;
@@ -68,7 +71,8 @@ export const [Mask, mask] = hoistCmp.withFactory<MaskProps>({
             })
         });
 
-        // Portal a viewport mask, so no transformed or clipping ancestor can confine it.
+        // Portal a viewport mask, as desktop's overlay did, so no transformed ancestor - such as a
+        // mobile navigator - can confine it.
         return inline ? ret : floatingPortal({root: portalContainer ?? undefined, children: ret});
     }
 });

@@ -1,6 +1,8 @@
-### 🐞 Bug Fixes
+### 🎁 New Features
 
-* Mobile `Mask` now covers only its parent, as on desktop, so a mobile `Panel` mask no longer
-  covers the whole screen. Set `inline: false` to mask the whole screen. Desktop and mobile now
-  share one mask, with the same z-index and `aria-live` region, and `onClick` fires on a
-  click anywhere on the mask.
+* Mobile `Mask` now supports `inline: false`, to mask the whole screen.
+
+### ⚙️ Technical
+
+* Desktop and mobile now share one `Mask` implementation. `onClick` now fires on a click anywhere
+  on the mask, rather than only on a desktop mask's spinner and text.
