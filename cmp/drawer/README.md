@@ -39,7 +39,8 @@ drawer({
 })
 ```
 
-The children fill the drawer below the optional title bar, so a `panel` drops in directly.
+The drawer lays out its children in a column, as a `vbox` does. A `panel` flexes to fill the
+space below the optional title bar. Other children keep their own size unless you set `flex`.
 
 ## Props
 

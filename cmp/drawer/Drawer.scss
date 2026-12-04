@@ -47,12 +47,6 @@
     outline: 0;
   }
 
-  // Content below the title bar fills the rest of the drawer.
-  > :not(.xh-drawer__header) {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
   .xh-drawer__header {
     border-radius: 0;
   }

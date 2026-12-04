@@ -35,8 +35,8 @@ export interface DrawerProps extends BaseDialogProps {
  * on the right. It shows over the app with a backdrop, holds keyboard focus while open, and asks to
  * close on Escape, a click outside it, or a change of route.
  *
- * Works on desktop and mobile. Pass a `panel` or other content as its children - it fills the
- * drawer below the optional title bar.
+ * Works on desktop and mobile. Lays out its children in a column, so a `panel` fills the space
+ * below the optional title bar.
  */
 export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
     displayName: 'Drawer',
