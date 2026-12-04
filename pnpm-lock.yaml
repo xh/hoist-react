@@ -282,8 +282,8 @@ importers:
         specifier: ~20.2.1
         version: 20.2.1(@types/react@19.3.3)(react@19.3.1)
       react-grid-layout:
-        specifier: ~2.2.4
-        version: 2.2.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ~2.4.0
+        version: 2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-markdown:
         specifier: ~10.1.0
         version: 10.1.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
@@ -341,7 +341,7 @@ importers:
         version: 8.1.0(supports-color@8.1.1)
       '@xh/hoist-dev-utils':
         specifier: next
-        version: 17.0.0-SNAPSHOT.1796237069373(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)
+        version: 17.0.0-SNAPSHOT.1796343418448(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)
       '@xh/hoist-docs-builder':
         specifier: ^1.1.0
         version: 1.1.0
@@ -1786,13 +1786,13 @@ packages:
   '@xh/eslint-config@8.2.0':
     resolution: {integrity: sha512-P6tb/MIXHUfLveo29DJE/U4WxiNYIxHckHTo6uHZyBTN+RQHpsSX1o2/hgnLmZum/z4p/86gBl8WLcN3mrrVCg==}
 
-  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796237069373':
-    resolution: {integrity: sha512-x47MItMS6SnSvuMmOoaAk11jfSoyyYDjqJASJHspcHOtJE94+uUMaKyfV/006O4mCNWOwovxniYu35XQAL6tWw==}
+  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796343418448':
+    resolution: {integrity: sha512-pGy2Nap4q5BUsr0EgAagadC6mw54gNs/U89+kdVBZcicr0oEQMq+gD1ZkqlA1z9/2eg8LIbPicUFY0SDiEJ9dw==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796237069373':
-    resolution: {integrity: sha512-hVz8+GfF3BjlPf4MDd7RyfmuU0LpL8z5eFVHBDuzaiNAQsO0gsRd9wMnoMTb6f31DvsjbsCwjU7zkgMRx4rfbQ==}
+  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796343418448':
+    resolution: {integrity: sha512-R4nz/M9BXRZTpkUFIPsG5X7k2V1MhDydNt5YufDYBDDtPKUPdi21kAvoE2wTjvjFVzB33dBH2naWS6rF/jwGhw==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -3002,8 +3002,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-grid-layout@2.2.4:
-    resolution: {integrity: sha512-Eb57FsgOMYOfsUGrMI1ku/FFR+dPNPrE8qo+3hwZubpqVSy4GO9v52DeX50Tl3JDYAlCypP4rmw7Vrqk/zOIvA==}
+  react-grid-layout@2.4.0:
+    resolution: {integrity: sha512-z8SAWuz2OJtSI4rsxUT0Wzv7GQhTPeFupsmxlbRbq4fj2utR+g7ktPa+y9dscb+54imiPJScSuwwHK1LJRNJ3Q==}
     peerDependencies:
       react: '>= 16.3.0'
       react-dom: '>= 16.3.0'
@@ -3102,9 +3102,6 @@ packages:
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
-
-  resize-observer-polyfill@1.5.1:
-    resolution: {integrity: sha512-LwZrotdHOo12nQuZlHEmtuXdqGoOD0OhaxopaNFxWzInpEgaLWoVuAMbTzixuosCx2nEG58ngzW3vxdWoxIgdg==}
 
   resolve-from@4.0.0:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
@@ -5301,9 +5298,9 @@ snapshots:
       - jiti
       - supports-color
 
-  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796237069373': {}
+  '@xh/hoist-cli@17.0.0-SNAPSHOT.1796343418448': {}
 
-  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796237069373(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)':
+  '@xh/hoist-dev-utils@17.0.0-SNAPSHOT.1796343418448(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)':
     dependencies:
       '@rsbuild/core': 2.3.6(core-js@3.51.0)
       '@rsbuild/plugin-basic-ssl': 2.0.0(@rsbuild/core@2.3.6(core-js@3.51.0))
@@ -5313,7 +5310,7 @@ snapshots:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
       '@xh/eslint-config': 8.2.0(supports-color@8.1.1)
-      '@xh/hoist-cli': 17.0.0-SNAPSHOT.1796237069373
+      '@xh/hoist-cli': 17.0.0-SNAPSHOT.1796343418448
       lodash: 4.18.1
       remove-markdown: 0.8.3
       sass-embedded: 1.108.2
@@ -6676,16 +6673,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-grid-layout@2.2.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-grid-layout@2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       clsx: 2.1.1
       fast-equals: 4.0.3
-      prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-draggable: 4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-resizable: 3.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      resize-observer-polyfill: 1.5.1
 
   react-is@16.13.1: {}
 
@@ -6814,8 +6809,6 @@ snapshots:
   remove-markdown@0.8.3: {}
 
   require-from-string@2.0.2: {}
-
-  resize-observer-polyfill@1.5.1: {}
 
   resolve-from@4.0.0: {}
 

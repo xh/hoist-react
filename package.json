@@ -85,7 +85,7 @@
     "moment": "~2.31.0",
     "qs": "^6.17.1",
     "react-dropzone": "~20.2.1",
-    "react-grid-layout": "~2.2.4",
+    "react-grid-layout": "~2.4.0",
     "react-markdown": "~10.1.0",
     "react-select": "~5.10.2",
     "react-window": "~2.5.4",
