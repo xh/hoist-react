@@ -24,7 +24,7 @@ export interface MaskProps extends HoistProps {
     isDisplayed?: boolean;
     /** Optional text to be displayed. */
     message?: ReactNode;
-    /** Click handler */
+    /** Called on a click anywhere on the mask. */
     onClick?: (e: MouseEvent) => void;
     /** True to display a spinning image.  Default false. */
     spinner?: boolean;
@@ -55,7 +55,6 @@ export const [Mask, mask] = hoistCmp.withFactory<MaskProps>({
         const inOverlay = !inline && !XH.isMobileApp;
         const body = vbox({
             className: 'xh-mask-body',
-            onClick: inOverlay ? onClick : null,
             children: [
                 spinner ? spinnerCmp() : null,
                 spinner ? vspacer(10) : null,
@@ -63,7 +62,7 @@ export const [Mask, mask] = hoistCmp.withFactory<MaskProps>({
             ]
         });
 
-        if (inOverlay) return desktopMaskImpl({className, children: body});
+        if (inOverlay) return desktopMaskImpl({className, onClick, children: body});
 
         return div({
             ref,
