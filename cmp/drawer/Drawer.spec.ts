@@ -1,0 +1,174 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {drawer, type DrawerProps} from '@xh/hoist/cmp/drawer';
+import {popover} from '@xh/hoist/cmp/popover';
+import {XH} from '@xh/hoist/core';
+import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {initTestAppAsync} from '@xh/hoist/test-support';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {createElement, Fragment, type ReactNode} from 'react';
+import {beforeAll, describe, expect, it, vi} from 'vitest';
+
+/**
+ * How the Drawer docks, opens, closes and holds focus. Apps build menu blades and side panels on it,
+ * often opening Hoist's own dialogs from within it.
+ */
+describe('Drawer', () => {
+    beforeAll(() => initTestAppAsync());
+
+    const open = (props: DrawerProps = {}) =>
+        drawer({
+            isOpen: true,
+            title: 'Menu',
+            children: createElement('button', {type: 'button'}, 'Inside'),
+            ...props
+        });
+
+    const both = (...children: ReactNode[]) => createElement(Fragment, null, ...children);
+
+    const addTrigger = () => {
+        const trigger = document.createElement('button');
+        document.body.appendChild(trigger);
+        trigger.focus();
+        return trigger;
+    };
+
+    it('docks to the left by default, sized by size', async () => {
+        render(open({size: 280}));
+        await screen.findByRole('dialog');
+        expect(document.querySelector('.xh-drawer__overlay').classList).toContain(
+            'xh-drawer--left'
+        );
+        expect(document.querySelector<HTMLElement>('.xh-drawer').style.width).toBe('280px');
+    });
+
+    it('docks to the given side, sizing height for top and bottom', async () => {
+        render(open({side: 'bottom', size: '50%'}));
+        await screen.findByRole('dialog');
+        expect(document.querySelector('.xh-drawer__overlay').classList).toContain(
+            'xh-drawer--bottom'
+        );
+        const el = document.querySelector<HTMLElement>('.xh-drawer');
+        expect(el.style.height).toBe('50%');
+        expect(el.style.width).toBe('');
+    });
+
+    it('asks to close on Escape, on the close button and on a click outside', async () => {
+        const onClose = vi.fn();
+        render(open({onClose}));
+        const el = await screen.findByRole('dialog');
+
+        fireEvent.keyDown(el, {key: 'Escape'});
+        fireEvent.click(screen.getByLabelText('Close'));
+        fireEvent.mouseDown(document.querySelector('.xh-drawer__backdrop'));
+        expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it('renders no header without a title, and is still a dialog', async () => {
+        render(open({title: null}));
+        expect(await screen.findByRole('dialog')).toBeTruthy();
+        expect(document.querySelector('.xh-drawer__header')).toBeNull();
+    });
+
+    it('moves focus in on open and back on close', async () => {
+        const trigger = addTrigger(),
+            {rerender} = render(open());
+        const el = await screen.findByRole('dialog');
+        await waitFor(() => expect(el.contains(document.activeElement)).toBe(true));
+
+        rerender(open({isOpen: false}));
+        await waitFor(() => expect(document.activeElement).toBe(trigger));
+        trigger.remove();
+    });
+
+    it('keeps open when a popover within it is used', async () => {
+        const onClose = vi.fn();
+        render(
+            open({
+                onClose,
+                children: popover({
+                    content: createElement('button', {type: 'button'}, 'Choice'),
+                    children: createElement('button', {type: 'button'}, 'Choose')
+                })
+            })
+        );
+        fireEvent.click(await screen.findByText('Choose'));
+        const choice = await screen.findByText('Choice');
+        fireEvent.mouseDown(choice);
+        fireEvent.click(choice);
+
+        expect(onClose).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('keeps the page locked until both a drawer and a dialog within it close', async () => {
+        const inner = (isOpen: boolean) => dialog({isOpen, title: 'Confirm'}),
+            {rerender} = render(open({children: inner(true)}));
+        await screen.findByText('Confirm');
+
+        rerender(open({children: inner(false)}));
+        await waitFor(() => expect(screen.queryByText('Confirm')).toBeNull());
+        expect(document.body.classList.contains('xh-overlay-open')).toBe(true);
+
+        rerender(open({isOpen: false, children: inner(false)}));
+        await waitFor(() =>
+            expect(document.body.classList.contains('xh-overlay-open')).toBe(false)
+        );
+    });
+
+    it('asks to close when the route changes', async () => {
+        const onClose = vi.fn();
+        render(open({onClose}));
+        await screen.findByRole('dialog');
+
+        // The router does not run in tests - set its state as a navigation would.
+        act(() => XH.routerModel['setCurrentState']({name: 'other', params: {}}));
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
+
+    it('lets a sibling dialog opened over it take Escape', async () => {
+        const onDrawerClose = vi.fn(),
+            onDialogClose = vi.fn();
+        render(
+            both(
+                open({onClose: onDrawerClose}),
+                dialog({isOpen: true, title: 'Confirm', onClose: onDialogClose})
+            )
+        );
+        const dialogEl = (await screen.findByText('Confirm')).closest('.xh-dialog');
+        const drawerEl = document.querySelector('.xh-drawer');
+        expect(
+            drawerEl.compareDocumentPosition(dialogEl) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+
+        fireEvent.keyDown(dialogEl, {key: 'Escape'});
+        expect(onDialogClose).toHaveBeenCalledTimes(1);
+        expect(onDrawerClose).not.toHaveBeenCalled();
+    });
+
+    it('returns focus sanely when an item closes the drawer and opens a dialog at once', async () => {
+        const trigger = addTrigger(),
+            item = createElement('button', {type: 'button'}, 'About'),
+            view = (drawerOpen: boolean, dialogOpen: boolean) =>
+                both(
+                    open({isOpen: drawerOpen, children: item}),
+                    dialog({isOpen: dialogOpen, title: 'About app'})
+                );
+
+        const {rerender} = render(view(true, false));
+        const itemEl = await screen.findByText('About');
+        itemEl.focus();
+
+        rerender(view(false, true));
+        const dialogEl = (await screen.findByText('About app')).closest('.xh-dialog');
+        await waitFor(() => expect(dialogEl.contains(document.activeElement)).toBe(true));
+
+        rerender(view(false, false));
+        await waitFor(() => expect(document.activeElement).toBe(trigger));
+        trigger.remove();
+    });
+});

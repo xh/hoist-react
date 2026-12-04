@@ -33,6 +33,18 @@ export interface DialogLayerProps extends BaseDialogProps {
 }
 
 /**
+ * Where a layer closing in the current commit returns focus. A layer that opens in the same commit
+ * finds the element that had focus already removed - e.g. a drawer's menu item that closed the
+ * drawer and opened a dialog - and returns focus here instead when it closes.
+ */
+let closingReturnTarget: HTMLElement = null;
+
+function setClosingReturnTarget(el: HTMLElement) {
+    closingReturnTarget = el;
+    queueMicrotask(() => (closingReturnTarget = null));
+}
+
+/**
  * The modal layer that the desktop Dialog and the Drawer render through. Joins Floating UI's tree,
  * so popovers opened within the layer count as inside it.
  * @internal
@@ -92,10 +104,15 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         // has taken focus. Record it here instead, before any layout work, to return focus to it.
         const returnFocusRef = useRef<HTMLElement>(null);
         useInsertionEffect(() => {
-            if (!isOpen) return;
-            const {activeElement} = document;
-            returnFocusRef.current =
-                activeElement === document.body ? null : (activeElement as HTMLElement);
+            if (isOpen) {
+                const {activeElement} = document;
+                returnFocusRef.current =
+                    activeElement === document.body
+                        ? closingReturnTarget
+                        : (activeElement as HTMLElement);
+            } else if (returnFocusRef.current && shouldReturnFocusOnClose) {
+                setClosingReturnTarget(returnFocusRef.current);
+            }
         }, [isOpen]);
 
         // The layer is the innermost one receiving the key, as any popover within it stops Escape
