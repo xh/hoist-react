@@ -35,6 +35,7 @@ import type {DockedColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colcho
 import {Icon} from '@xh/hoist/icon';
 
 import type {
+    CellFocusedEvent,
     ColDef,
     ColGroupDef,
     GetContextMenuItemsParams,
@@ -293,6 +294,7 @@ export class GridLocalModel extends HoistModel {
             onCellClicked: model.onCellClicked,
             onCellDoubleClicked: model.onCellDoubleClicked,
             onCellMouseDown: this.onCellMouseDown,
+            onCellFocused: this.onCellFocused,
             onRowClicked: this.onRowClicked,
             onRowDoubleClicked: this.onRowDoubleClicked,
             onRowGroupOpened: this.onRowGroupOpened,
@@ -979,6 +981,15 @@ export class GridLocalModel extends HoistModel {
         }
 
         model.onKeyDown?.(evt);
+    };
+
+    // A group row has no data - a tree parent row holds a record. A group footer also has none, but
+    // sits below its group, so is left out. ag-Grid starts no cell range on a group row, so its
+    // focus is the only record of a click there.
+    onCellFocused = (evt: CellFocusedEvent) => {
+        const {rowIndex, rowPinned, api} = evt,
+            node = rowIndex != null && !rowPinned ? api.getDisplayedRowAtIndex(rowIndex) : null;
+        this.model._focusedGroupRow = node && !node.data && !node.footer ? node : null;
     };
 
     onRowClicked = evt => {
