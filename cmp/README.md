@@ -207,6 +207,7 @@ techniques.
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
 | `/clock/` | Real-time clock display |
+| `/drawer/` | Modal panel docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
 | `/error/` | Error boundary and error message display |
 | `/markdown/` | Markdown rendering component |
 | `/pdfviewer/` | PDF document viewer built on pdf.js. [See README](./pdfviewer/README.md) |
@@ -358,6 +359,12 @@ in as many columns as the width allows. See the
 A short note set off within a body of content, with an intent, its icon, an optional title and a
 body. Use it for a caveat or a warning inside content, and a `Banner` for a status strip in panel
 chrome. See the [Callout README](./callout/README.md).
+
+### Drawer (`/drawer/`)
+
+A modal panel docked to one side of the window, on desktop and mobile. Use it for a menu blade or
+a side panel. It shares its modal behavior with the desktop `Dialog`. See the
+[Drawer README](./drawer/README.md).
 
 ### Popover (`/popover/`)
 

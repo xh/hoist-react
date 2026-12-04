@@ -112,6 +112,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 |---|---|
 | `dialog`, `Dialog` | `dialog` from `@xh/hoist/desktop/cmp/dialog` |
 | `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
+| `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
 | `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, `shouldDismissPopover: false` to `keepMenuOpen: true`, and a `data-testid` attribute to `testId`. `href` and `target` keep their names |
