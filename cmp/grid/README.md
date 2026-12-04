@@ -414,6 +414,33 @@ grid, such as a pivoted `CubeGrid`, this can take seconds. For the `numberRender
 
 In development builds, `Column` logs a warning for each column whose renderer can swap this way.
 
+### Named Formats
+
+A column defined as data can set `format` to a named format in place of a renderer. See
+[Named Formats](../../format/README.md#named-formats) for the names and options.
+
+```typescript
+columns: [
+    {field: 'pnl', format: {name: 'number', precision: 0, ledger: true, colorSpec: true}},
+    {field: 'change', format: {name: 'percent', precision: 1, withSignGlyph: true}},
+    {field: 'tradeDate', format: 'date'}
+]
+```
+
+- **Cheapest renderer** - the column takes the text renderer of the format with its options,
+  exactly as `numberTextRenderer(opts)` gives it, `cellClassRules` included. If an option needs
+  markup (`withSignGlyph`, `labelCls` or `tooltip`), the column takes the renderer instead, as from
+  `percentRenderer(opts)`.
+- **Alignment** - a format does not align the column. Alignment comes from `align` on the spec,
+  or from a store field of type `number` or `int`, which aligns right.
+- **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
+  format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
+  `colDefaults`.
+- **Resolved once** - the column resolves its format when it is created. Register any presets it
+  names at startup, before the app builds the grid model.
+- **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
+  column.
+
 ### Custom Renderers
 
 Use an `xxxRenderer` factory function, for example `numberRenderer`, when a cell needs markup such
@@ -583,7 +610,7 @@ Key categories of `ColumnSpec` properties:
 | Editing | `editable`, `editor`, `editorIsPopup`                                                                        |
 | Export | `exportName`, `exportValue`, `excludeFromExport`, `excelFormat`, `excelWidth`                                |
 | Chooser | `chooserName`, `chooserGroup`, `chooserDescription`\*, `excludeFromChooser`, `hideable`                      |
-| Rendering | `textRenderer`, `renderer`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellFlag`        |
+| Rendering | `textRenderer`, `renderer`, `format`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellFlag` |
 | Tree | `isTreeColumn`, `headerHasExpandCollapse`                                                                    |
 | Autosize | `autosizable`, `autosizeIncludeHeader`, `autosizeIncludeHeaderIcons`, `autosizeMinWidth`, `autosizeMaxWidth` |
 
