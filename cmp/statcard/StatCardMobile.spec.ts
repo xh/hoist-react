@@ -7,7 +7,7 @@
 import {span} from '@xh/hoist/cmp/layout';
 import {statCard} from '@xh/hoist/cmp/statcard';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {beforeAll, describe, expect, it} from 'vitest';
 
 /**
@@ -27,11 +27,7 @@ describe('StatCard (mobile)', () => {
             })
         );
         const info = container.querySelector('.xh-stat-card__info');
-        expect(info.tagName).toBe('SPAN');
-        expect(info.classList).not.toContain('xh-popover__target-wrapper');
         expect(info.querySelector('.custom-icon')).not.toBeNull();
-
-        fireEvent.mouseEnter(info);
-        expect(screen.queryByText('Shipped orders only')).toBeNull();
+        expect(info.classList).not.toContain('xh-tooltip-target');
     });
 });

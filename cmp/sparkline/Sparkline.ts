@@ -219,7 +219,7 @@ export const [Sparkline, sparkline] = hoistCmp.withFactory<SparklineProps>({
                     children: plot
                 });
 
-        // Mobile has no hover, so shows no tooltip.
+        // No hover on mobile, so no tooltip.
         if (tooltip == null || tooltip === '' || XH.isMobileApp) return renderRoot();
 
         return sparklineTooltip({
