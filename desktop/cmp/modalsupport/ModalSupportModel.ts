@@ -53,6 +53,10 @@ export interface ModalSupportConfig {
 export class ModalSupportModel extends HoistModel {
     override xhImpl = true;
 
+    get isModalSupportModel(): boolean {
+        return true;
+    }
+
     @bindable accessor isModal: boolean = false;
 
     width: string | number;

@@ -7,8 +7,8 @@
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {dockContainerImpl as desktopDockContainerImpl} from '@xh/hoist/dynamics/desktop';
 import {DockContainerModel} from './DockContainerModel';
+import {dockContainerImpl} from './impl/DockContainer';
 
 export interface DockContainerProps extends HoistProps<DockContainerModel> {
     /** True to style docked headers with reduced padding and font-size. */
@@ -36,6 +36,6 @@ export const [DockContainer, dockContainer] = hoistCmp.withFactory<DockContainer
     model: uses(DockContainerModel),
     className: 'xh-dock-container',
     render(props, ref) {
-        return desktopDockContainerImpl(props, ref);
+        return dockContainerImpl(props, ref);
     }
 });

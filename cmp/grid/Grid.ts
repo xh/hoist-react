@@ -26,12 +26,12 @@ import {DeferredWorkScheduler} from '@xh/hoist/cmp/grid/impl/DeferredWorkSchedul
 import {
     colChooser as desktopColChooser,
     dockedColChooser as desktopDockedColChooser,
-    gridFilterDialog,
-    ModalSupportModel,
-    DashContainerViewModel
+    gridFilterDialog
 } from '@xh/hoist/dynamics/desktop';
 import {colChooser as mobileColChooser} from '@xh/hoist/dynamics/mobile';
+import type {DashContainerViewModel} from '@xh/hoist/desktop/cmp/dash/container/DashContainerViewModel';
 import type {DockedColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooserModel';
+import type {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupportModel';
 import {Icon} from '@xh/hoist/icon';
 
 import type {
@@ -613,11 +613,13 @@ export class GridLocalModel extends HoistModel {
 
     modalReaction() {
         // Force Grid to redraw rows when switching between inline and modal views
-        const modalSupportModel = ModalSupportModel ? this.lookupModel(ModalSupportModel) : null;
+        const modalSupportModel = this.lookupModel<ModalSupportModel>(
+            m => m['isModalSupportModel']
+        );
         if (!modalSupportModel) return null;
 
         return {
-            track: () => (modalSupportModel as any).isModal,
+            track: () => modalSupportModel.isModal,
             run: () => this.model.agApi.redrawRows(),
             debounce: 0
         };
@@ -659,13 +661,13 @@ export class GridLocalModel extends HoistModel {
 
     dashContainerReaction() {
         // Force Grid to redraw rows when parent DashContainer view ref changes
-        const dashContainerViewModel = DashContainerViewModel
-            ? this.lookupModel(DashContainerViewModel)
-            : null;
+        const dashContainerViewModel = this.lookupModel<DashContainerViewModel>(
+            m => m['isDashContainerViewModel']
+        );
         if (!dashContainerViewModel) return null;
 
         return {
-            track: () => (dashContainerViewModel as any).viewRef.current,
+            track: () => dashContainerViewModel.viewRef.current,
             run: elem => {
                 if (elem) this.model.agApi.redrawRows();
             },

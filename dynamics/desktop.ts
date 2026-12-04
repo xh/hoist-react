@@ -18,13 +18,10 @@
 export let ModalColChooserModel = null;
 export let DockedColChooserModel = null;
 export let ColumnHeaderFilterModel = null;
-export let ModalSupportModel = null;
-export let DashContainerViewModel = null;
 export let colChooser = null;
 export let dockedColChooser = null;
 export let zoneMapper = null;
 export let columnHeaderFilter = null;
-export let dockContainerImpl = null;
 export let gridFilterDialog = null;
 export let pinPadImpl = null;
 export let storeFilterFieldImpl = null;
@@ -32,9 +29,7 @@ export let tabContainerImpl = null;
 export let useContextMenu = null;
 export let errorMessageImpl = null;
 export let DynamicTabSwitcherModel = null;
-export let statCardInfoImpl = null;
 export let pdfViewerToolbarImpl = null;
-export let sparklineTooltipImpl = null;
 export let menuImpl = null;
 /**
  * Provide implementations of functions and classes exported in this file.
@@ -45,13 +40,10 @@ export function installDesktopImpls(impls) {
     ModalColChooserModel = impls.ModalColChooserModel;
     DockedColChooserModel = impls.DockedColChooserModel;
     ColumnHeaderFilterModel = impls.ColumnHeaderFilterModel;
-    ModalSupportModel = impls.ModalSupportModel;
-    DashContainerViewModel = impls.DashContainerViewModel;
     colChooser = impls.colChooser;
     dockedColChooser = impls.dockedColChooser;
     zoneMapper = impls.zoneMapper;
     columnHeaderFilter = impls.columnHeaderFilter;
-    dockContainerImpl = impls.dockContainerImpl;
     gridFilterDialog = impls.gridFilterDialog;
     pinPadImpl = impls.pinPadImpl;
     storeFilterFieldImpl = impls.storeFilterFieldImpl;
@@ -59,8 +51,6 @@ export function installDesktopImpls(impls) {
     useContextMenu = impls.useContextMenu;
     errorMessageImpl = impls.errorMessageImpl;
     DynamicTabSwitcherModel = impls.DynamicTabSwitcherModel;
-    statCardInfoImpl = impls.statCardInfoImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
-    sparklineTooltipImpl = impls.sparklineTooltipImpl;
     menuImpl = impls.menuImpl;
 }
