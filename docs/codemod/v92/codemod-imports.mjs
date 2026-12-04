@@ -12,7 +12,9 @@
  *   - mobile `popover`, from `@xh/hoist/mobile/cmp/popover` to `@xh/hoist/cmp/popover`;
  *   - the parts of `@xh/hoist/kit/blueprint` with a Hoist component of the same name: `dialog` and
  *     its body and footer parts, `popover`, `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and
- *     `showContextMenu`.
+ *     `showContextMenu`;
+ *   - `showContextMenu` imported from Hoist's internal `desktop/cmp/contextmenu/impl` path, to
+ *     `@xh/hoist/desktop/cmp/contextmenu`.
  *
  * This codemod rewrites named imports and re-exports. It takes each moved name out of its old
  * statement and adds it to a statement for the new package - one the file already has, or a new
@@ -91,11 +93,17 @@ const MOVES = {
         ...to('@xh/hoist/cmp/callout', ['Callout', 'callout']),
         ...to('@xh/hoist/desktop/hooks', ['HotkeyConfig', 'useHotkeys']),
         ...to('@xh/hoist/desktop/cmp/contextmenu', ['showContextMenu'])
-    }
+    },
+    // Hoist's own function, at the internal path it had in v92 snapshots before it became public.
+    '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu': to(
+        '@xh/hoist/desktop/cmp/contextmenu',
+        ['ContextMenuOffset', 'showContextMenu']
+    )
 };
 
-// Packages removed in v92. Any name left on one has no export to resolve to.
+// Packages and files removed in v92. Any name left on one has no export to resolve to.
 const GONE = new Set([
+    '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu',
     '@xh/hoist/kit/blueprint',
     '@xh/hoist/mobile/cmp/menu',
     '@xh/hoist/mobile/cmp/popover'

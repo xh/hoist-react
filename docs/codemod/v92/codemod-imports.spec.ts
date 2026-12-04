@@ -151,6 +151,26 @@ describe('codemod-imports', () => {
         );
     });
 
+    it('moves showContextMenu from the internal path to the public package', () => {
+        const {read, output} = run({
+            'src/Panel.ts':
+                "import {contextMenu} from '@xh/hoist/desktop/cmp/contextmenu';\n" +
+                "import {\n" +
+                '    type ContextMenuOffset,\n' +
+                '    showContextMenu\n' +
+                "} from '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu';\n"
+        });
+        expect(read('src/Panel.ts')).toBe(
+            'import {\n' +
+                '    contextMenu,\n' +
+                '    type ContextMenuOffset,\n' +
+                '    showContextMenu\n' +
+                "} from '@xh/hoist/desktop/cmp/contextmenu';\n"
+        );
+        expect(output).toContain('Moved 2 name(s) in 1 file(s).');
+        expect(output).not.toContain('to review by hand');
+    });
+
     it('reports what it cannot move, and leaves it as written', () => {
         const files = {
             'src/Panel.ts':
