@@ -13,7 +13,7 @@ import {useRef, useState} from 'react';
 /** Props for the element that shows the tooltip, to spread onto it. */
 export type SparklineTooltipTargetProps = HTMLAttributes<HTMLElement> & {ref?: Ref<HTMLElement>};
 
-interface SparklineTooltipImplProps extends HoistProps {
+interface SparklineTooltipProps extends HoistProps {
     /** Builds the content. Called only once the sparkline has been hovered. */
     getContent: () => ReactElement | string;
 
@@ -25,14 +25,14 @@ interface SparklineTooltipImplProps extends HoistProps {
 const HOVER_OPEN_DELAY = 100;
 
 /**
- * Desktop implementation of a Sparkline's tooltip.
+ * A Sparkline's tooltip, on desktop.
  *
  * Sparklines often render in every row of a grid, so this mounts no tooltip until the pointer
  * first rests on the sparkline. Until then it renders the sparkline with two mouse handlers. On
  * the first hover it swaps in a tooltip, opened, which then handles later hovers itself.
  * @internal
  */
-export const sparklineTooltipImpl = hoistCmp.factory<SparklineTooltipImplProps>({
+export const sparklineTooltip = hoistCmp.factory<SparklineTooltipProps>({
     displayName: 'SparklineTooltip',
     model: false,
     observer: false,

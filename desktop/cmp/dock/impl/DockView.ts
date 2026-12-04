@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {DockViewModel} from '@xh/hoist/desktop/cmp/dock';
+import {DockViewModel} from '@xh/hoist/desktop/cmp/dock/DockViewModel';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
