@@ -31,7 +31,6 @@ export let storeFilterFieldImpl = null;
 export let tabContainerImpl = null;
 export let useContextMenu = null;
 export let errorMessageImpl = null;
-export let maskImpl = null;
 export let DynamicTabSwitcherModel = null;
 export let statCardInfoImpl = null;
 export let pdfViewerToolbarImpl = null;
@@ -59,7 +58,6 @@ export function installDesktopImpls(impls) {
     tabContainerImpl = impls.tabContainerImpl;
     useContextMenu = impls.useContextMenu;
     errorMessageImpl = impls.errorMessageImpl;
-    maskImpl = impls.maskImpl;
     DynamicTabSwitcherModel = impls.DynamicTabSwitcherModel;
     statCardInfoImpl = impls.statCardInfoImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
