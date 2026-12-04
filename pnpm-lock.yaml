@@ -338,7 +338,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       '@xh/eslint-config':
         specifier: ^8.1.0
-        version: 8.1.0(supports-color@8.1.1)
+        version: 8.2.0(supports-color@8.1.1)
       '@xh/hoist-dev-utils':
         specifier: next
         version: 17.0.0-SNAPSHOT.1796343418448(@rspack/core@2.3.4(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@8.1.1)
@@ -374,7 +374,7 @@ importers:
         version: 31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@1.8.0)
       lint-staged:
         specifier: ^17.6.2
-        version: 17.6.2
+        version: 17.6.3
       msw:
         specifier: ^3.0.8
         version: 3.0.8(@types/node@26.6.11)(supports-color@8.1.1)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
@@ -1780,9 +1780,6 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
-  '@xh/eslint-config@8.1.0':
-    resolution: {integrity: sha512-RcBbyvh2Gq/yKZzv8pYA9vU/0Cc6839EMBb39NBHZr4ZUXZz978WCzHmZqHXL1X4iS3dk/fDL/1S9xICa+0NTg==}
-
   '@xh/eslint-config@8.2.0':
     resolution: {integrity: sha512-P6tb/MIXHUfLveo29DJE/U4WxiNYIxHckHTo6uHZyBTN+RQHpsSX1o2/hgnLmZum/z4p/86gBl8WLcN3mrrVCg==}
 
@@ -2559,8 +2556,8 @@ packages:
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
-  lint-staged@17.6.2:
-    resolution: {integrity: sha512-c/JaXaXmleubmKUwwp4OAcq55RV9Z3HTUNdqdqPh2srtmP9Of3bcR6o00GoWDUye+9JhMuoYkhYqAVPIOZKcsw==}
+  lint-staged@17.6.3:
+    resolution: {integrity: sha512-MuBskhLFmGK37UlEVMRS5GrMEE3lDZsnCuI9jF0zlxJ+sTSeNiTKaPcx3ewVmAHYXQmrQZapeVuC1RMpDARWsQ==}
     engines: {node: '>=22.22.1'}
     hasBin: true
 
@@ -5270,20 +5267,6 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@xh/eslint-config@8.1.0(supports-color@8.1.1)':
-    dependencies:
-      '@eslint/js': 10.0.1(eslint@10.16.0(supports-color@8.1.1))
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      eslint: 10.16.0(supports-color@8.1.1)
-      eslint-plugin-react-hooks: 7.1.1(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)
-      globals: 17.14.0
-      typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - jiti
-      - supports-color
-
   '@xh/eslint-config@8.2.0(supports-color@8.1.1)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.16.0(supports-color@8.1.1))
@@ -6027,7 +6010,7 @@ snapshots:
 
   lines-and-columns@1.2.4: {}
 
-  lint-staged@17.6.2:
+  lint-staged@17.6.3:
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.4.0
