@@ -187,6 +187,16 @@ describe('codemod-bp6-classes', () => {
         expect(output).toContain('README.md:1');
     });
 
+    it('renames a popover target rule and reports it for a layout recheck', () => {
+        const {output, read} = run({
+            'src/app.scss': '.my-field .bp6-popover-target { display: block; }\n',
+            'src/Panel.ts': "el.querySelector('.bp6-popover-target');\n"
+        });
+        expect(read('src/app.scss')).toBe('.my-field .xh-popover__target-wrapper { display: block; }\n');
+        expect(output).toContain('app.scss:1  `bp6-popover-target` becomes `xh-popover__target-wrapper`');
+        expect(output).not.toContain('Panel.ts:1');
+    });
+
     it('writes nothing in a dry run', () => {
         const files = {'src/app.scss': '.bp6-button { color: red; }\n'};
         const {output, read} = run(files, '--dry');

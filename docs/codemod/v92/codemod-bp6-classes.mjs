@@ -33,7 +33,9 @@
  *     literal;
  *   - a Blueprint custom property, such as `var(--bp-intent-primary-rest)`. Hoist no longer
  *     defines them - use a value or an `--xh-*` variable;
- *   - a Hoist class removed in v92, such as `xh-toolbar__separator`.
+ *   - a Hoist class removed in v92, such as `xh-toolbar__separator`;
+ *   - a stylesheet rule on `bp6-popover-target`, which is renamed but often holds a layout
+ *     workaround, such as `display: block`, that breaks Hoist's own target wrapper layout.
  * The upgrade notes' mapping table lists the Hoist name for each reported class.
  *
  * Markdown files are never rewritten. The script lists their lines that mention a `bp6-` class.
@@ -347,6 +349,9 @@ function rewriteCodeLine(line) {
     return {out, unresolved};
 }
 
+// A stylesheet rule on Blueprint's popover target, often a layout workaround that breaks under Hoist.
+const POPOVER_TARGET_RE = /(?<![\w-])bp6-popover-target(?![\w-])/;
+
 function explain(name) {
     if (AMBIGUOUS[name]) return `\`bp6-${name}\` has more than one Hoist name: ${AMBIGUOUS[name]}`;
     if (COMPONENTS[name])
@@ -374,6 +379,7 @@ async function processFile(file) {
         // Scan every style line, so the block stack stays in step with the file's braces.
         const nestedOption = isStyle && scanSegmentBlock(rewriteSegmentOption(line), segState);
         for (const [, name] of line.matchAll(HOIST_REMOVED_RE)) note(file, i + 1, line, `\`${name}\` is gone. ${HOIST_REMOVED[name]}`);
+        if (isStyle && POPOVER_TARGET_RE.test(line)) note(file, i + 1, line, '`bp6-popover-target` becomes `xh-popover__target-wrapper`, which Hoist lays out itself. Delete layout rules here that worked around Blueprint, such as `display: block` - see the upgrade notes');
         if (/var\(--bp6?-/.test(line)) note(file, i + 1, line, 'reads a Blueprint custom property, which Hoist no longer defines');
         let out = line;
         if (line.includes('bp6-')) {

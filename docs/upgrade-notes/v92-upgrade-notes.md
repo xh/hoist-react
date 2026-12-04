@@ -122,9 +122,9 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `alert` | `XH.message()`, `XH.alert()` or `XH.confirm()` |
 | `callout` | `callout` from `@xh/hoist/cmp/callout` |
 | `bpCard` | `card` from `@xh/hoist/cmp/card` |
-| `switchControl` | `switchInput` from `@xh/hoist/desktop/cmp/input` |
-| `radio`, `radioGroup` | `radioInput` from `@xh/hoist/desktop/cmp/input` |
-| `textArea` | `textArea` from `@xh/hoist/desktop/cmp/input` |
+| `switchControl` | `switchInput` from `@xh/hoist/cmp/input` |
+| `radio`, `radioGroup` | `radioInput` from `@xh/hoist/cmp/input` |
+| `textArea` | `textArea` from `@xh/hoist/cmp/input` |
 | `rangeSlider` | `slider` from `@xh/hoist/desktop/cmp/input`, with a two-number array as its value |
 | `tag` | No standalone equivalent. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
 | `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/cmp/button`, `@xh/hoist/cmp/input` and `@xh/hoist/desktop/cmp/input`. Step 3 maps Blueprint-only button props |
@@ -163,8 +163,21 @@ at once. A test that checks a menu item's effect right after clicking it should 
 effect, with a locator assertion or `expect.poll`.
 
 The props carry over, except Blueprint-only ones. Hoist's `Dialog` always renders in a portal, so
-drop `usePortal`. A `Tooltip` takes `position`, not `placement`, and has no `targetProps` - set
-handlers and classes on its child instead.
+drop `usePortal`. A `Tooltip` has no `targetProps` - set handlers and classes on its child instead.
+
+`Popover`, `Tooltip` and every `popoverProps`, such as `MenuButtonProps.popoverProps`, take
+`position`, not `placement`. A popover ignores a `placement` passed in loosely typed props, and
+falls back to its default `'auto'`. That opens it on the side with the most room, which can cover
+a tab bar. Find them:
+
+```bash
+grep -rn "placement" src
+```
+
+Rename each to `position`. Blueprint's `-start` and `-end` values become a named side:
+`bottom-start` → `bottom-left`, `bottom-end` → `bottom-right`, `top-start` → `top-left`,
+`top-end` → `top-right`, `left-start` → `left-top`, `left-end` → `left-bottom`, `right-start` →
+`right-top` and `right-end` → `right-bottom`.
 
 A popover no longer takes Popper.js `modifiers`, including in `MenuButtonProps.popoverProps`. Set
 `offset` for the distance from the target:
@@ -304,6 +317,34 @@ The grep cannot tell a Button's `fill` from other `fill` props. The app's typech
 | `endIcon` | `rightIcon` |
 | `variant: 'minimal'`, `variant: 'outlined'` | `minimal: true`, `outlined: true` |
 | `alignText`, `ellipsizeText`, `textClassName` | Removed. Button text truncates with an ellipsis. Style `.xh-button__text` with app CSS |
+
+#### Other TypeScript Changes
+
+Element specs accept HTML data attributes, such as `div({'data-id': id})`. A variable inferred from
+an element factory now rejects an element of another type, such as the one `useHotkeys` returns.
+Type the variable as `ReactElement`:
+
+```typescript
+// Before
+let ret = div({children});
+ret = useHotkeys(ret, hotkeys);
+
+// After
+let ret: ReactElement = div({children});
+ret = useHotkeys(ret, hotkeys);
+```
+
+The `cellClassRules` on a `TextRenderer` take ag-Grid's `CellClassParams`, as
+`Column.cellClassRules` do. Code that calls a rule itself, such as a unit test, must pass
+`CellClassParams`:
+
+```typescript
+// Before
+cellClassRules['my-neg']({value: -5});
+
+// After
+cellClassRules['my-neg']({value: -5} as CellClassParams);
+```
 
 #### Button Styles
 
@@ -471,6 +512,17 @@ same BEM names. The codemod renames these too:
 Toolbar separators no longer carry `xh-toolbar__separator`. They render the shared `Separator` from
 `@xh/hoist/cmp/layout`, as AppBar separators do. Restyle them with `.xh-toolbar .xh-separator`, or
 with the `--xh-separator-*` variables. The codemod lists each use of the old class.
+
+Recheck each layout rule the codemod moves onto `xh-popover__target-wrapper`. Apps often set
+`display: block` or a width on `bp6-popover-target`, because layout props did not reach Blueprint's
+target wrapper. Hoist lays out its own target wrappers, so the old rule now breaks layout. A
+`display: block` on a DateInput's wrapper shrinks the input to 16px tall. Delete these rules, and
+set layout props on the component. The codemod lists each rule it renames. If you ran it before
+it did, find them:
+
+```bash
+grep -rn "xh-popover__target-wrapper" src --include=*.scss
+```
 
 `appBarSeparator` is deprecated. Put `'-'` in `AppBarProps.leftItems` or `rightItems`, as in a
 Toolbar's items, or use `toolbarSep`.
