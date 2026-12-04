@@ -115,7 +115,7 @@ return always returns a **string**. Use it as a grid column's `textRenderer`. ag
 text into the cell, with no React component per cell, which makes this the cheaper path for numbers
 and dates in grids. Every renderer factory above has a text renderer factory with the same prefix,
 such as `numberTextRenderer` and `dateTextRenderer`. The built-in `number` and date column specs in
-`@xh/hoist/cmp/grid` use them.
+`@xh/hoist/cmp/grid` use them through a named `format`.
 
 ```typescript
 import {numberTextRenderer, millionsTextRenderer, dateTextRenderer} from '@xh/hoist/format';
