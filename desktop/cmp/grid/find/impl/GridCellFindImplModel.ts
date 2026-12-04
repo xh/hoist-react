@@ -9,9 +9,9 @@ import {getSearchTextGetters, isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindU
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
-import type {AgColumn} from '@xh/hoist/kit/ag-grid';
+import type {AgColumn, CellFocusedEvent, GridApi, IRowNode} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {compact, findLastIndex, isEmpty, isEqual, last, min, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, min, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -102,6 +102,11 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
                 debounce: this.queryBuffer
             },
             {
+                track: () => innerGridModel.agApi,
+                run: agApi => this.listenForFocus(agApi),
+                fireImmediately: true
+            },
+            {
                 track: () => [
                     this.includeFields,
                     this.excludeFields,
@@ -151,6 +156,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
 
     override destroy() {
         this.clearMatches();
+        this.listenForFocus(null);
         super.destroy();
     }
 
@@ -166,6 +172,10 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     // Display-order positions of the records and columns searched by the latest update.
     private rowOrdinals = new Map<StoreRecordId, number>();
     private colOrdinals = new Map<string, number>();
+
+    // The group row the user last focused, until they focus another row or Find moves to a match.
+    private focusedGroupRow: IRowNode = null;
+    private focusApi: GridApi = null;
 
     //------------------------
     // Matching
@@ -302,20 +312,19 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return record ? [this.rowOrdinals.get(record.id) ?? -1, col] : [-1, col];
     }
 
-    // Key of the grid's active cell, else of the active match, else the start of the selected row,
-    // else null. The active cell moves when the user selects another cell. A range started on a
-    // group row has no active cell - the group row sits above its first record, so starts its row.
+    // Key of the grid's active cell, else of a group row the user focused, else of the active
+    // match, else the start of the selected row, else null. The active cell moves when the user
+    // selects another cell. A group row is a full-width row, so a click on it focuses it but starts
+    // no range. It sits above its first record, so anchors at the start of that record's row.
     private getAnchorKey(activeMatch: FindMatch): FindKey {
         const {rowOrdinals, colOrdinals, innerGridModel} = this,
-            {cellSelectionModel} = innerGridModel,
-            {activeCell} = cellSelectionModel;
+            {activeCell} = innerGridModel.cellSelectionModel;
         if (activeCell) {
             const row = rowOrdinals.get(activeCell.record.id);
             if (row != null) return [row, colOrdinals.get(activeCell.column.colId) ?? -1];
-        } else if (!cellSelectionModel.isEmpty) {
-            const row = this.getRangeGroupRowOrdinal();
-            if (row != null) return [row, -1];
         }
+        const groupRow = this.getFocusedGroupRowOrdinal();
+        if (groupRow != null) return [groupRow, -1];
         if (activeMatch) return this.keyOf(activeMatch);
 
         const record = innerGridModel.selectedRecord,
@@ -323,16 +332,30 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return row != null ? [row, -1] : null;
     }
 
-    // Display-order position of the first record under the group row the newest range starts on.
-    private getRangeGroupRowOrdinal(): number {
-        const {agApi} = this.innerGridModel,
-            startRow = last(agApi?.getCellRanges())?.startRow;
-        if (!startRow || startRow.rowPinned) return null;
-
-        const node = agApi.getDisplayedRowAtIndex(startRow.rowIndex),
-            ordinals = (node?.allLeafChildren ?? []).map(it => this.rowOrdinals.get(it.data?.id));
+    // Display-order position of the first record under the group row the user focused.
+    private getFocusedGroupRowOrdinal(): number {
+        const ordinals = (this.focusedGroupRow?.allLeafChildren ?? []).map(it =>
+            this.rowOrdinals.get(it.data?.id)
+        );
         return min(ordinals.filter(it => it != null)) ?? null;
     }
+
+    // Track the row the user focuses in the grid, moving the listener to each new agApi.
+    private listenForFocus(agApi: GridApi) {
+        const {focusApi} = this;
+        if (focusApi && !focusApi.isDestroyed()) {
+            focusApi.removeEventListener('cellFocused', this.onCellFocused);
+        }
+        this.focusApi = agApi;
+        this.focusedGroupRow = null;
+        agApi?.addEventListener('cellFocused', this.onCellFocused);
+    }
+
+    private onCellFocused = (e: CellFocusedEvent) => {
+        const node =
+            e.rowIndex != null && !e.rowPinned ? e.api.getDisplayedRowAtIndex(e.rowIndex) : null;
+        this.focusedGroupRow = node?.group ? node : null;
+    };
 
     //------------------------
     // Active match and marking
@@ -345,6 +368,8 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     @action
     private setActive(idx: number, reveal: boolean) {
         this.activeIdx = idx;
+        // Find has moved, so steps go on from its match, not a group row the user focused before.
+        if (reveal) this.focusedGroupRow = null;
         const match = this.activeMatch;
         this.markActiveHeader(match);
         if (match && reveal) this.revealAsync(match).catchDefault();
