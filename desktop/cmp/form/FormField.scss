@@ -121,8 +121,9 @@
     }
   }
 
-  // Label on the left: the input and its rightItems share a row, above any messages. A grid column stretches a
-  // sizeable input to fill it, as a field with its label on top does, and leaves one with its own width alone.
+  // Label on the left: the input and its rightItems share a row, above any messages. A grid column
+  // stretches a sizeable input to fill it, as a field with its label on top does, and leaves one
+  // with its own width alone.
   &__input-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -142,7 +143,8 @@
     justify-content: flex-end;
   }
 
-  // Label on top: a grid lifts the rightItems, which follow the input in the DOM, onto the label's row.
+  // Label on top: a grid lifts the rightItems, which follow the input in the DOM, onto the label's
+  // row.
   &--right-items {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
