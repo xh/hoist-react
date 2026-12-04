@@ -38,6 +38,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Save and restore named view configurations | [`/cmp/viewmanager/`](../cmp/viewmanager/README.md)                                                                 |
 | Select a period or date range (presets, lookbacks, months, custom) | [`/cmp/daterange/`](../cmp/daterange/README.md)                                                                   |
 | Display a PDF document (page nav, zoom, find, download) | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) |
+| Let users reorder a list by drag or keyboard | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | Show the fields of a record as labeled values | [`/cmp/propertytable/`](../cmp/propertytable/README.md) |
 | Label a status, category or value, or show removable or toggle chips | [`/cmp/chip/`](../cmp/chip/README.md) |
 | Set off a note, caveat or warning within content | [`/cmp/callout/`](../cmp/callout/README.md) |
@@ -108,6 +109,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/button/`](../cmp/button/README.md) | Buttons shared by desktop and mobile | Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons, size, loading, minimal, outlined, platform differences |
 | [`/cmp/layout/`](../cmp/layout/README.md) | Flexbox-based layout containers | Box, VBox, HBox, Frame, Viewport, Separator, LayoutProps, pixel conversion |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
+| [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) | List users reorder by drag or keyboard, with caller-rendered items | SortableList, onReorder, bind, value, itemKey, handle, detailRenderer, keyboard reorder, dnd-kit, addRenderer, getNewItem, emptyText |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |
 | [`/cmp/tab/`](../cmp/tab/README.md) | Tabbed interface system | TabContainerModel, routing integration, render modes, refresh strategies |
@@ -196,7 +198,7 @@ breaking changes, before/after code examples, and verification checklists.
 
 | Version | Released | Difficulty | Key Changes |
 |---------|----------|------------|-------------|
-| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls. Shared buttons and inputs moved to `cmp/button` and `cmp/input`. `bp6-*` class names removed. Inputs rebuilt on one shared box, width model and size system, with renamed `--xh-input-*` variables. Three codemods cover the import moves, the class names and the variables |
+| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls. Shared buttons and inputs moved to `cmp/button` and `cmp/input`. `bp6-*` class names removed. Inputs rebuilt on one shared box, width model and size system, with renamed `--xh-input-*` variables. Three codemods cover the import moves, the class names and the variables. `kit/react-beautiful-dnd` and `@hello-pangea/dnd` removed in favor of `SortableList` and `kit/dnd-kit` |
 | [v91](./upgrade-notes/v91-upgrade-notes.md) | 2026-11-20 | 🟠 MEDIUM | hoist-core >= 45.0.0, CSS custom property overhaul (override hooks removed, units in values, renamed vars), element factory `children` key - both with codemods, AG Grid 36.3 required, inline masks without a Blueprint overlay, `params`-only fetches sent as GET, MCP server and `hoist-docs` / `hoist-ts` CLIs moved to Hoist Docs |
 | [v90](./upgrade-notes/v90-upgrade-notes.md) | 2026-11-02 | 🟢 LOW | numbro removed (`formatConfig`), desktop `DateInput` on react-day-picker 10, Onsen UI removed from mobile, `Column.textRenderer` on built-in column specs, panel splitter redesign, renderer import paths, removed libraries |
 | [v89](./upgrade-notes/v89-upgrade-notes.md) | 2026-10-13 | 🟢 LOW | TypeScript 7 (strongly recommended), `GridFilterModelConfig.fieldSpecs` no longer an allow-list |
