@@ -176,9 +176,9 @@ export abstract class HoistBase {
     ): IReactionDisposer[];
 
     addReaction(...specs: ReactionSpec[]): IReactionDisposer | IReactionDisposer[] {
-        if (this.isDestroyed) return noopDisposers(specs);
         const disposers = specs.map(s => {
             if (!s) return null;
+            if (this.isDestroyed) return NOOP_DISPOSER;
             let {track, when, run, debounce, ...rest} = s;
             throwIf(
                 (track && when) || (!track && !when),
@@ -219,9 +219,9 @@ export abstract class HoistBase {
     addAutorun(
         ...specs: Array<AutoRunSpec | (() => any)>
     ): IReactionDisposer | Array<IReactionDisposer> {
-        if (this.isDestroyed) return noopDisposers(specs);
         const disposers = specs.map(s => {
             if (!s) return null;
+            if (this.isDestroyed) return NOOP_DISPOSER;
             if (isFunction(s)) s = {run: s};
             let {run, ...opts} = s;
 
@@ -376,10 +376,6 @@ export interface AutoRunSpec extends IAutorunOptions {
 // Externalized to make private, obj is the instance
 //--------------------------------------------------
 const NOOP_DISPOSER = (() => {}) as IReactionDisposer;
-
-function noopDisposers(specs: unknown[]): IReactionDisposer | IReactionDisposer[] {
-    return specs.length === 1 ? NOOP_DISPOSER : specs.map(() => NOOP_DISPOSER);
-}
 
 const comparers = {
     identity: compareIdentity,
