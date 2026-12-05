@@ -415,9 +415,11 @@ dialog({
 });
 ```
 
-A mobile dialog is 500px wide at most, less a margin on each side. A tall dialog scrolls as a
-whole, so on a phone a long message can push its buttons below the fold. For a full-screen form,
-use `DialogPanel`, which keeps its bottom bar on screen. Its props do not change.
+A dialog is 500px wide at most, less a margin on each side, and at most the height of the window.
+A tall dialog keeps its title and buttons on screen and scrolls its `dialogBody`, on desktop and
+mobile. Content passed straight in `children` is clipped at the window height, so wrap it in a
+`dialogBody` or a `panel`. For a full-screen form on mobile, use `DialogPanel`. Its props do not
+change.
 
 Mobile dialogs now render the shared markup. App CSS on the old classes needs new selectors:
 

@@ -6,9 +6,9 @@
   `@xh/hoist/cmp/dialog`, which takes `children` in place of `content` and `buttons`, and `onClose`
   in place of `onCancel` and `isCancelable`. A titled dialog with an `onClose` now shows a close
   button. See Step 3 of the upgrade notes.
-* A tall mobile dialog now scrolls as a whole, as desktop dialogs do. A long message can push its
-  buttons below the fold. Mobile dialogs used to keep their title and buttons on screen and scroll
-  only their content.
+* A dialog is now at most the height of the window, on desktop and mobile. A tall dialog keeps its
+  title and buttons on screen and scrolls its `dialogBody`. Content passed straight in `children`
+  is clipped at the window height. Wrap it in a `dialogBody` or a `panel`.
 
 ### 🎁 New Features
 

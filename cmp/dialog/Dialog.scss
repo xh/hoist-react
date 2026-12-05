@@ -8,8 +8,8 @@
 
 @include DialogLayer.dialog-layer('xh-dialog');
 
-// The overlay scrolls, so a dialog taller than the window can be read end to end. The container
-// centers the dialog and grows with it, keeping clear of device safe areas.
+// The container centers the dialog and keeps it clear of device safe areas. The overlay scrolls
+// only on a window too short for the dialog's title and buttons.
 .xh-dialog__overlay {
   overflow: auto;
 }
@@ -22,9 +22,8 @@
   min-height: 100%;
   padding: var(--xh-safe-area-inset);
   user-select: none;
-  // Internal, not a theme var: the height of the window inside its safe areas. A dialog built to
-  // scroll inside, such as a mobile dialog panel, takes its height from this, so its own content
-  // scrolls, not the overlay.
+  // Internal, not a theme var: the height of the window inside its safe areas. The dialog takes
+  // its height limit from this.
   --xh-dialog-fill-height: calc(
     100dvh - var(--xh-safe-area-inset-top) - var(--xh-safe-area-inset-bottom)
   );
@@ -33,14 +32,25 @@
 .xh-dialog {
   width: 500px;
   max-width: calc(100% - 2 * var(--xh-spacing));
+  // At most the window height, less the margins. A tall dialog keeps its title and buttons on
+  // screen and scrolls its body.
+  max-height: calc(var(--xh-dialog-fill-height) - 64px);
   margin: 32px 0;
+  overflow: hidden;
   border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
   border-radius: var(--xh-popup-border-radius);
   user-select: text;
+
+  // A toolbar of buttons as the last child keeps its height.
+  > .xh-toolbar {
+    flex: none;
+  }
 }
 
 .xh-dialog__body {
   flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   padding: var(--xh-spacing-double);
   background: var(--xh-popup-bg);
   // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
@@ -60,13 +70,12 @@
   gap: var(--xh-spacing-half);
 }
 
-// On mobile the dialog is a card that fades in. It clips its children to its large corners, and a
-// toolbar of buttons as its direct child sits on the card instead of a filled strip.
+// On mobile the dialog is a card that fades in. A toolbar of buttons as its direct child sits on
+// the card instead of a filled strip.
 .xh-mobile {
   // Wider side margins, and the title and buttons line up with the body's padding.
   .xh-dialog {
     max-width: calc(100% - 2 * var(--xh-spacing-double));
-    overflow: hidden;
   }
 
   .xh-dialog__header {
