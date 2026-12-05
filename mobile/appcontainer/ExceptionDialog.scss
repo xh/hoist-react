@@ -23,6 +23,7 @@
   pre {
     flex: 1;
     overflow: auto;
+    padding: var(--xh-spacing-half);
     font-size: 10px;
     border: var(--xh-border-solid);
     border-radius: var(--xh-border-radius);

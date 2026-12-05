@@ -16,7 +16,7 @@ import {Icon} from '@xh/hoist/icon';
 import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
 import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
@@ -189,14 +189,16 @@ const pickerDialog = hoistCmp.factory<DateInputModel>(({model}) => {
         isOpen: model.pickerIsOpen,
         className: 'xh-date-input__picker-dialog',
         onClose: () => (model.pickerIsOpen = false),
-        children: dayPicker(
-            getDayPickerProps({
-                value: renderValue,
-                minDate,
-                maxDate,
-                dayPickerProps,
-                onSelect: model.onDaySelect
-            })
+        children: dialogBody(
+            dayPicker(
+                getDayPickerProps({
+                    value: renderValue,
+                    minDate,
+                    maxDate,
+                    dayPickerProps,
+                    onSelect: model.onDaySelect
+                })
+            )
         )
     });
 });

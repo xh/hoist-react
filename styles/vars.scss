@@ -1119,9 +1119,20 @@ body {
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
+  // On mobile a popup is a borderless card with large corners, and its title is a headline on the
+  // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
-    --xh-popup-border-width: 2px;
-    --xh-popup-title-font-weight: normal;
+    --xh-popup-border-radius: 14px;
+    --xh-popup-border-width: 0;
+    --xh-popup-title-bg: var(--xh-popup-bg);
+    --xh-popup-title-border-color: transparent;
+    --xh-popup-title-font-weight: 600;
+    --xh-popup-title-text-color: var(--xh-text-color);
+
+    // With no border, a dark card stands on a raised surface, a step above the page.
+    &:where(.xh-dark) {
+      --xh-popup-bg: var(--xh-neutral-4);
+    }
   }
 
   //------------------------
@@ -1153,6 +1164,11 @@ body {
     --xh-popover-box-shadow:
       0 0 0 3px rgb(from var(--xh-shadow-color) r g b / 0.5),
       var(--xh-popup-box-shadow);
+  }
+
+  // Popovers have no dimming backdrop, so they keep a border on mobile.
+  &:where(.xh-mobile) {
+    --xh-popover-border-width: 2px;
   }
 
   //------------------------
