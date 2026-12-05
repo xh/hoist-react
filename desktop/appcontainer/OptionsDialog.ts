@@ -63,6 +63,7 @@ export const optionsDialog = hoistCmp.factory({
                             text: reloadRequired ? 'Save & Reload' : 'Save',
                             icon: reloadRequired ? Icon.refresh() : Icon.check(),
                             intent: 'success',
+                            outlined: true,
                             testId: 'xh-options-save-btn',
                             onClick: () => model.saveAsync()
                         })
