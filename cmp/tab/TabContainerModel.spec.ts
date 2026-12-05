@@ -148,6 +148,35 @@ describe('TabContainerModel', () => {
         });
     });
 
+    // A user's close request, from a close button or a middle-click, which an app may confirm.
+    describe('requestRemoveTabAsync', () => {
+        it('removes only a tab that shows its remove action, without beforeRemoveTabFn', async () => {
+            const model = create({tabs: [{id: 'a'}, {id: 'b', showRemoveAction: true}]});
+
+            await model.requestRemoveTabAsync('a');
+            await model.requestRemoveTabAsync('b');
+
+            expect(ids(model)).toEqual(['a']);
+        });
+
+        it('lets beforeRemoveTabFn decide for every tab, waiting on it', async () => {
+            const asked: string[] = [],
+                model = create({
+                    tabs: [{id: 'a'}, {id: 'b'}, {id: 'c', showRemoveAction: true}],
+                    beforeRemoveTabFn: async tab => {
+                        asked.push(tab.id);
+                        return tab.id !== 'c';
+                    }
+                });
+
+            await model.requestRemoveTabAsync('a');
+            await model.requestRemoveTabAsync('c');
+
+            expect(asked).toEqual(['a', 'c']);
+            expect(ids(model)).toEqual(['b', 'c']);
+        });
+    });
+
     describe('setTabs', () => {
         it('keeps the active tab if it remains enabled', () => {
             const model = create({tabs: tabs('a', 'b', 'c')});

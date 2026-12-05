@@ -115,6 +115,7 @@ export interface TabTitleProps {
     style?: CSSProperties;
     onSelect: (id: string) => void;
     onContextMenu?: (e: MouseEvent<HTMLElement>) => void;
+    onMiddleClick?: () => void;
     children?: ReactNode;
 }
 
@@ -127,7 +128,17 @@ export const tabTitle = hoistCmp.factory<TabTitleProps>({
     model: false,
     observer: false,
 
-    render({parentId, id, selected, disabled, style, onSelect, onContextMenu, children}) {
+    render({
+        parentId,
+        id,
+        selected,
+        disabled,
+        style,
+        onSelect,
+        onContextMenu,
+        onMiddleClick,
+        children
+    }) {
         return div({
             role: 'tab',
             id: `xh-tab-title_${parentId}_${id}`,
@@ -141,6 +152,9 @@ export const tabTitle = hoistCmp.factory<TabTitleProps>({
             style,
             onClick: disabled ? undefined : () => onSelect(id),
             onContextMenu,
+            // Suppress the browser's middle-button autoscroll.
+            onMouseDown: onMiddleClick ? e => e.button === 1 && e.preventDefault() : undefined,
+            onAuxClick: onMiddleClick ? e => e.button === 1 && onMiddleClick() : undefined,
             children
         });
     }
