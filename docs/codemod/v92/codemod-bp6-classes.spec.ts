@@ -213,6 +213,16 @@ describe('codemod-bp6-classes', () => {
         expect(read('src/app.scss')).toBe('.xh-dialog__overlay { color: red; }\n');
     });
 
+    it('renames the Blueprint drawer and its header, and reports its body', () => {
+        const {read, output} = run({
+            'src/app.scss': '.bp6-drawer .bp6-drawer-header { color: red; }\n.bp6-drawer-body { padding: 0; }\n'
+        });
+        expect(read('src/app.scss')).toBe(
+            '.xh-drawer .xh-drawer__header { color: red; }\n.bp6-drawer-body { padding: 0; }\n'
+        );
+        expect(output).toContain('`bp6-drawer-body` has no Hoist equivalent');
+    });
+
     it('reports bp6-overlay with its Hoist names', () => {
         const {output} = run({'src/app.scss': '.bp6-overlay { color: red; }\n'});
         expect(output).toContain(

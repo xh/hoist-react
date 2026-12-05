@@ -495,6 +495,8 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-dialog-footer` | `xh-dialog__footer` |  |
 | `bp6-dialog-footer-actions` | `xh-dialog__footer-actions` |  |
 | `bp6-dialog-container` | `xh-dialog__container` |  |
+| `bp6-drawer` | `xh-drawer` |  |
+| `bp6-drawer-header` | `xh-drawer__header` |  |
 | `bp6-toast` | `xh-toast` | `bp6-intent-*` → `xh-toast--intent-*` |
 | `bp6-toast-message` | `xh-toast__message` |  |
 | `bp6-toast-container` | `xh-toast-container` |  |

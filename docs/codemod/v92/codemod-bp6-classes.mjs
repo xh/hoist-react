@@ -114,6 +114,8 @@ const COMPONENTS = {
     'dialog-footer': ['xh-dialog__footer'],
     'dialog-footer-actions': ['xh-dialog__footer-actions'],
     'dialog-container': ['xh-dialog__container'],
+    'drawer': ['xh-drawer'],
+    'drawer-header': ['xh-drawer__header'],
     'toast': ['xh-toast', intents('xh-toast')],
     'toast-message': ['xh-toast__message'],
     'toast-container': ['xh-toast-container'],

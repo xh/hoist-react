@@ -10,6 +10,7 @@
  *     `@xh/hoist/cmp/button`;
  *   - shared inputs, from the desktop and mobile `cmp/input` packages to `@xh/hoist/cmp/input`;
  *   - mobile `popover`, from `@xh/hoist/mobile/cmp/popover` to `@xh/hoist/cmp/popover`;
+ *   - `dialog` and its parts, from `@xh/hoist/desktop/cmp/dialog` to `@xh/hoist/cmp/dialog`;
  *   - the parts of `@xh/hoist/kit/blueprint` with a Hoist component of the same name: `dialog` and
  *     its body and footer parts, `popover`, `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and
  *     `showContextMenu`;
@@ -29,6 +30,7 @@
  *     another name or other props - see the Step 2 table of the upgrade notes;
  *   - an import from `@blueprintjs/*`;
  *   - a name an old package no longer exports and no other package took;
+ *   - a name on `@xh/hoist/mobile/cmp/dialog`. The shared `dialog` takes other props;
  *   - an old package imported in another form, such as `import * as` or a dynamic `import()`, or
  *     by a path below it;
  *   - an import statement with a comment inside its braces, which this codemod does not parse.
@@ -72,6 +74,9 @@ const INPUTS = [
     'MENU_PORTAL_ID', 'RadioOption', 'TextInputModel'
 ];
 
+const DIALOGS = [...cmp('Dialog'), 'DialogBody', 'dialogBody', 'DialogFooter', 'dialogFooter',
+    'DialogFooterActions', 'dialogFooterActions'];
+
 const to = (module, names) => Object.fromEntries(names.map(name => [name, module]));
 
 // Old package → {name → new package}, for each name that moved with its API unchanged.
@@ -83,11 +88,10 @@ const MOVES = {
     '@xh/hoist/desktop/cmp/input': to('@xh/hoist/cmp/input', INPUTS),
     '@xh/hoist/mobile/cmp/input': to('@xh/hoist/cmp/input', INPUTS),
     '@xh/hoist/mobile/cmp/popover': to('@xh/hoist/cmp/popover', cmp('Popover')),
+    // The desktop package Hoist's own dialog had in v92 snapshots, before it became shared.
+    '@xh/hoist/desktop/cmp/dialog': to('@xh/hoist/cmp/dialog', DIALOGS),
     '@xh/hoist/kit/blueprint': {
-        ...to('@xh/hoist/desktop/cmp/dialog', [
-            'Dialog', 'dialog', 'DialogBody', 'dialogBody', 'DialogFooter', 'dialogFooter',
-            'DialogFooterActions', 'dialogFooterActions'
-        ]),
+        ...to('@xh/hoist/cmp/dialog', DIALOGS),
         ...to('@xh/hoist/cmp/popover', ['Popover', 'popover']),
         ...to('@xh/hoist/cmp/tooltip', ['Tooltip', 'tooltip']),
         ...to('@xh/hoist/cmp/callout', ['Callout', 'callout']),
@@ -104,7 +108,9 @@ const MOVES = {
 // Packages and files removed in v92. Any name left on one has no export to resolve to.
 const GONE = new Set([
     '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu',
+    '@xh/hoist/desktop/cmp/dialog',
     '@xh/hoist/kit/blueprint',
+    '@xh/hoist/mobile/cmp/dialog',
     '@xh/hoist/mobile/cmp/menu',
     '@xh/hoist/mobile/cmp/popover'
 ]);
@@ -308,6 +314,12 @@ function rewrite(text) {
 //------------------------------------------------------------------
 const report = [];
 const STEP_2 = 'see the Step 2 table of the upgrade notes';
+// Removed packages whose names have a replacement with another name or other props.
+const REPLACED = {
+    '@xh/hoist/kit/blueprint': STEP_2,
+    '@xh/hoist/mobile/cmp/dialog':
+        'use the ones in `@xh/hoist/cmp/dialog`, which take other props. See Step 3 of the upgrade notes'
+};
 const ticks = names => names.map(it => `\`${it}\``).join(', ');
 
 /** List what the rewrite left for a developer, by the line numbers of the rewritten text. */
@@ -334,8 +346,8 @@ function review(file, text) {
             note(first, `imports from Blueprint, which Hoist no longer uses. Replace it - ${STEP_2}`);
         } else if (!specs) {
             note(first, `has a comment inside its braces. Move its names from \`${module}\` by hand`);
-        } else if (module === '@xh/hoist/kit/blueprint') {
-            note(first, `\`${module}\` is gone. Replace ${ticks(names)} - ${STEP_2}`);
+        } else if (REPLACED[module]) {
+            note(first, `\`${module}\` is gone. Replace ${ticks(names)} - ${REPLACED[module]}`);
         } else if (GONE.has(module)) {
             note(first, `\`${module}\` is gone, and nothing replaces ${ticks(names)}`);
         } else {
