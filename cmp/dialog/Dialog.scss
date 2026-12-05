@@ -22,6 +22,11 @@
   min-height: 100%;
   padding: var(--xh-safe-area-inset);
   user-select: none;
+  // The height of the window inside its safe areas. A dialog built to scroll inside, such as a
+  // mobile dialog panel, takes its height from this, so its own content scrolls, not the overlay.
+  --xh-dialog-fill-height: calc(
+    100dvh - var(--xh-safe-area-inset-top) - var(--xh-safe-area-inset-bottom)
+  );
 }
 
 .xh-dialog {

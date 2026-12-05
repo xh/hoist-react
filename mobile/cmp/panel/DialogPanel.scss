@@ -1,8 +1,9 @@
 // A dialog panel fills the safe area of the screen, so it drops the dialog's width, margin, border
-// and corners and stretches to the container. Three classes, to beat the mobile dialog's own sizing.
+// and corners. Its height is fixed, so a long panel scrolls inside and keeps its bottom bar on
+// screen. Three classes, to beat the mobile dialog's own sizing.
 .xh-mobile .xh-dialog.xh-dialog-panel {
   flex: 1;
-  align-self: stretch;
+  height: var(--xh-dialog-fill-height);
   width: auto;
   max-width: none;
   margin: 0;

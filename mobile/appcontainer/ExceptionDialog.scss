@@ -5,9 +5,10 @@
   color: var(--xh-text-color-muted);
 }
 
-// The details dialog fills the height of the screen, and its stack trace takes the space left.
+// The details dialog fills the height of the screen, less its top and bottom margins. Its stack
+// trace takes the space left and scrolls, so the buttons stay on screen.
 .xh-dialog.xh-exception-dialog-details {
-  align-self: stretch;
+  height: calc(var(--xh-dialog-fill-height) - 64px);
   width: 100%;
 
   .xh-dialog__body {
