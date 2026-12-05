@@ -1,5 +1,10 @@
 .xh-message {
-  .xh-message-content + .xh-form-field {
-    margin-top: var(--xh-spacing);
+  .xh-message-content {
+    // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
+    overflow-wrap: break-word;
+
+    + .xh-form-field {
+      margin-top: var(--xh-spacing);
+    }
   }
 }

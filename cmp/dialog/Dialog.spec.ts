@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {popover} from '@xh/hoist/cmp/popover';
-import {dialog, type DialogProps} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog, type DialogProps} from '@xh/hoist/cmp/dialog';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';
@@ -42,6 +42,28 @@ describe('Dialog', () => {
         fireEvent.click(screen.getByLabelText('Close'));
         fireEvent.mouseDown(document.querySelector('.xh-dialog__backdrop'));
         expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it('shows a close button only when it has an onClose', async () => {
+        const {unmount} = render(open());
+        await screen.findByRole('dialog');
+        expect(screen.queryByLabelText('Close')).toBeNull();
+        unmount();
+
+        render(open({onClose: vi.fn()}));
+        await screen.findByRole('dialog');
+        expect(screen.getByLabelText('Close')).toBeTruthy();
+    });
+
+    it('takes an explicit isCloseButtonShown over its default', async () => {
+        const {unmount} = render(open({onClose: vi.fn(), isCloseButtonShown: false}));
+        await screen.findByRole('dialog');
+        expect(screen.queryByLabelText('Close')).toBeNull();
+        unmount();
+
+        render(open({isCloseButtonShown: true}));
+        await screen.findByRole('dialog');
+        expect(screen.getByLabelText('Close')).toBeTruthy();
     });
 
     it('stays open on a click outside or Escape when told to', async () => {
@@ -111,6 +133,14 @@ describe('Dialog', () => {
         await waitFor(() =>
             expect(document.body.classList.contains('xh-overlay-open')).toBe(false)
         );
+    });
+
+    it('sizes the dialog with layout props, which win over its style', async () => {
+        render(open({width: 600, maxHeight: '50vh', style: {width: 300, color: 'red'}}));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('600px');
+        expect(el.style.maxHeight).toBe('50vh');
+        expect(el.style.color).toBe('red');
     });
 
     it('creates its portal before opening when not lazy', async () => {

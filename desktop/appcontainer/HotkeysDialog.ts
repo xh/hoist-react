@@ -4,10 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {div, h4, kbd, span} from '@xh/hoist/cmp/layout';
+import {card} from '@xh/hoist/cmp/card';
+import {kbd, span} from '@xh/hoist/cmp/layout';
+import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {hoistCmp} from '@xh/hoist/core';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
 import {
     comboKeysForDisplay,
@@ -18,8 +21,8 @@ import {
     parseKeyCombo
 } from '@xh/hoist/desktop/hooks/impl/KeyCombo';
 import {Icon} from '@xh/hoist/icon';
-import {type ReactNode, useEffect} from 'react';
-import {sortBy, uniqWith} from 'lodash';
+import {useEffect} from 'react';
+import {groupBy, map, sortBy, uniqWith} from 'lodash';
 import './HotkeysDialog.scss';
 
 const DIALOG_COMBO = parseKeyCombo('?');
@@ -51,7 +54,14 @@ export const hotkeysDialog = hoistCmp.factory({
             className: 'xh-hotkeys-dialog',
             isOpen: isDialogOpen,
             onClose: () => hotkeysRegistry.closeDialog(),
-            children: isDialogOpen ? dialogBody(hotkeyList(hotkeysRegistry.hotkeys)) : null
+            children: isDialogOpen
+                ? panel({
+                      scrollable: true,
+                      // No top padding: the first card's title fills that space.
+                      contentBoxProps: {padding: true, paddingTop: 0},
+                      children: hotkeyList(hotkeysRegistry.hotkeys)
+                  })
+                : null
         });
     }
 });
@@ -60,33 +70,26 @@ export const hotkeysDialog = hoistCmp.factory({
 // Implementation
 //------------------------
 function hotkeyList(hotkeys: HotkeyConfig[]) {
-    const entries = sortBy(uniqWith(hotkeys, sameHotkey), [
-            it => !it.global,
-            it => groupOf(it) ?? ''
-        ]),
-        children: ReactNode[] = [];
-
-    let lastGroup: string;
-    entries.forEach((hotkey, idx) => {
-        const group = groupOf(hotkey);
-        if (group !== lastGroup) {
-            children.push(
-                h4({className: 'xh-hotkeys-dialog__group', key: `group-${idx}`, children: group})
-            );
-            lastGroup = group;
-        }
-        children.push(
-            div({
-                className: 'xh-hotkeys-dialog__hotkey',
-                key: idx,
-                children: [
-                    div({className: 'xh-hotkeys-dialog__label', children: hotkey.label}),
-                    keyComboTag(hotkey.combo)
-                ]
+    const sorted = sortBy(uniqWith(hotkeys, sameHotkey), [
+        it => !it.global,
+        it => groupOf(it) ?? ''
+    ]);
+    return map(
+        groupBy(sorted, it => groupOf(it) ?? ''),
+        (groupHotkeys, group) =>
+            card({
+                key: group,
+                title: group || null,
+                children: propertyTable({
+                    columns: 1,
+                    valueAlign: 'right',
+                    entries: groupHotkeys.map(it => ({
+                        label: it.label,
+                        value: keyComboTag(it.combo)
+                    }))
+                })
             })
-        );
-    });
-    return div({className: 'xh-hotkeys-dialog__list', children});
+    );
 }
 
 function keyComboTag(combo: string) {
@@ -98,7 +101,13 @@ function keyComboTag(combo: string) {
                 key: idx,
                 className: 'xh-key',
                 children: [
-                    glyph ? span({title: glyph.title, children: glyph.char}) : null,
+                    glyph
+                        ? span({
+                              className: 'xh-key__glyph',
+                              title: glyph.title,
+                              children: glyph.char
+                          })
+                        : null,
                     DISPLAY_NAMES[key.toLowerCase()] ?? key
                 ]
             });

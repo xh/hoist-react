@@ -10,9 +10,9 @@ import {filler, pre, table, tbody, td, th, tr} from '@xh/hoist/cmp/layout';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {truncate} from 'lodash';
 import {dismissButton} from './ExceptionDialog';
 
@@ -48,27 +48,26 @@ export const exceptionDialogDetails = hoistCmp.factory<ExceptionDialogModel>(({m
         title: 'Error Details',
         icon: Icon.search(),
         isOpen: true,
-        isCloseButtonShown: !requireReload,
         onClose: !requireReload ? () => model.close() : null,
-        style: {width: 800},
-        children: [
-            dialogBody({
-                className: 'xh-exception-dialog__details',
-                children: [
-                    header,
-                    pre(errorStr),
-                    textArea({
-                        bind: 'userMessage',
-                        commitOnChange: true,
-                        placeholder: 'Add message here...',
-                        width: '100%',
-                        height: 120,
-                        testId: 'xh-exception-details-message',
-                        omit: !clientUserKnown
-                    })
-                ]
-            }),
-            toolbar([
+        width: 800,
+        children: panel({
+            className: 'xh-exception-dialog__details',
+            scrollable: true,
+            contentBoxProps: {padding: true},
+            children: [
+                header,
+                pre(errorStr),
+                textArea({
+                    bind: 'userMessage',
+                    commitOnChange: true,
+                    placeholder: 'Add message here...',
+                    width: '100%',
+                    height: 120,
+                    testId: 'xh-exception-details-message',
+                    omit: !clientUserKnown
+                })
+            ],
+            bbar: [
                 filler(),
                 button({
                     icon: Icon.envelope(),
@@ -84,7 +83,7 @@ export const exceptionDialogDetails = hoistCmp.factory<ExceptionDialogModel>(({m
                     testId: 'xh-exception-details-copy-btn'
                 }),
                 dismissButton()
-            ])
-        ]
+            ]
+        })
     });
 });

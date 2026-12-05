@@ -21,6 +21,8 @@ optional, and moves grid column renderers to faster named formats.
   buttons used on both platforms now import from `@xh/hoist/cmp/button`. Shared inputs, such as
   `TextInput` and `Checkbox`, import from `@xh/hoist/cmp/input`. Blueprint-only button props, such
   as `small` and `fill`, are gone.
+- **Mobile dialog replaced (required if your mobile app imports `@xh/hoist/mobile/cmp/dialog`)** -
+  see Step 3. Use the shared `dialog` from `@xh/hoist/cmp/dialog`, which takes other props.
 - **Blueprint class names removed (required if your app CSS targets `bp6-*` classes)** - see
   Step 4. A codemod renames them to Hoist's `xh-*` classes.
 - **Input box variables renamed (required if your app CSS sets or reads them)** - see Step 5. The
@@ -112,7 +114,7 @@ Run the import codemod from `client-app`. It also moves the shared buttons and i
 node node_modules/@xh/hoist/docs/codemod/v92/codemod-imports.mjs src
 ```
 
-It moves each name that kept its API to its new package: `dialog` and its parts, `popover`,
+It moves each name that kept its API to its new package: `dialog`, `popover`,
 `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and `showContextMenu`. It splits an import that
 also names something else. It lists, with file and line, each import it leaves for you: a
 Blueprint name with no Hoist component of the same name, such as `menuItem`, and each import from
@@ -125,8 +127,10 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 
 | Was (Blueprint) | Now |
 |---|---|
-| `dialog`, `Dialog` | `dialog` from `@xh/hoist/desktop/cmp/dialog` |
-| `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
+| `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog`. It also takes layout props, so `width` can replace `style: {width}`. See the dialog height note below |
+| `dialogBody` | A `panel` inside the dialog, with `contentBoxProps: {padding: true}`. Set `scrollable: true` when the content can be tall |
+| `dialogFooter`, `dialogFooterActions` | The `bbar` of the panel inside the dialog, with `filler()` before the buttons |
+| `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
 | `menuItem`, `menuDivider` | A `MenuItem` config, and `'-'` or `{heading}` for a divider. Map `onClick` to `actionFn`, `labelElement` to `rightElement`, `shouldDismissPopover: false` to `keepMenuOpen: true`, and a `data-testid` attribute to `testId`. `href` and `target` keep their names |
@@ -160,8 +164,8 @@ tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Ico
 After:
 
 ```typescript
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 
 dialog({title: 'Edit', isOpen: model.isOpen, onClose: () => model.close(), children: form()});
 tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Icon.refresh()})});
@@ -169,6 +173,12 @@ tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Ico
 // Or, for a desktop button, pass the tooltip to the button itself
 button({icon: Icon.refresh(), tooltip: {content: 'Refresh now', position: 'bottom'}});
 ```
+
+A dialog is now at most the window height less a 32px margin above and below. Blueprint let a tall
+dialog scroll as a whole. Content that does not scroll now clips on a short window. A common
+pattern is to render a single `panel` as the dialog's content, with `scrollable: true` and the
+buttons in its `bbar`. The panel shrinks to fit and keeps its `bbar` on screen. See the
+[Dialog README](../../cmp/dialog/README.md).
 
 Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting the native `title`.
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
@@ -206,15 +216,38 @@ menuButton({popoverProps: {modifiers: {offset: {enabled: true, options: {offset:
 menuButton({popoverProps: {offset: {mainAxis: 4}}});
 ```
 
+The typecheck also rejects three more Blueprint-only props, on a component and in any
+`popoverProps`:
+
+- `portalClassName` on a popover or tooltip. Use `popoverClassName`. It lands on
+  `xh-popover__content-wrapper`, not on the element that Hoist positions. Move a `z-index` or
+  other rule for the popover layer to `xh-popover__floating`:
+
+  ```scss
+  // Before - Blueprint put `my-popover` on the portal
+  .my-popover {
+    z-index: 30;
+  }
+
+  // After - `popoverClassName: 'my-popover'`
+  .xh-popover__floating:has(> .my-popover) {
+    z-index: 30;
+  }
+  ```
+
+- `enforceFocus` on a popover. Drop it. A Hoist popover does not trap focus.
+- `fill` on a tooltip. Drop it. To make the target fill its parent, give the tooltip a `className`
+  and set the width there.
+
 Do not add `@blueprintjs/core` to an app to keep a Blueprint component. Move it onto Hoist's
 nearest component, such as a tree-mode `Grid` for a `Tree` or a `textInput` for `EditableText`.
 
 Builds with `@xh/hoist-dev-utils` may log `Could not resolve @blueprintjs/icons - Blueprint icon
 stubs disabled`. With no Blueprint in the app, this is harmless.
 
-A desktop `Mask` with `inline: false` renders in Hoist's own overlay, not a Blueprint one.
+A desktop `Mask` with `inline: false` renders in a Hoist portal, not a Blueprint overlay.
 
-### 3. Move to the Shared Buttons and Inputs
+### 3. Move to the Shared Buttons, Inputs and Dialog
 
 Buttons used on both platforms now live in `@xh/hoist/cmp/button`. The desktop and mobile button
 and menu packages no longer export them, so their old imports fail to build. The import codemod of
@@ -340,6 +373,81 @@ The grep cannot tell a Button's `fill` from other `fill` props. The app's typech
 | `endIcon` | `rightIcon` |
 | `variant: 'minimal'`, `variant: 'outlined'` | `minimal: true`, `outlined: true` |
 | `alignText`, `ellipsizeText`, `textClassName` | Removed. Button text truncates with an ellipsis. Style `.xh-button__text` with app CSS |
+
+#### Mobile Dialogs
+
+`@xh/hoist/mobile/cmp/dialog` is gone. Mobile apps use the shared `dialog` from
+`@xh/hoist/cmp/dialog`, the same component as desktop. Its props differ from the old mobile ones,
+so the import codemod lists each use and does not rewrite it. Find them:
+
+```bash
+grep -rn "@xh/hoist/mobile/cmp/dialog" src
+```
+
+| Was (mobile `dialog`) | Now |
+|---|---|
+| `content` | `children`. Typically a `panel` from `@xh/hoist/mobile/cmp/panel`, with `contentBoxProps: {padding: true}` |
+| `buttons` | The `bbar` of that panel |
+| `onCancel` | `onClose` |
+| `isCancelable: false` | Pass no `onClose` |
+| `isOpen`, `icon`, `title` | Unchanged |
+
+A titled dialog with an `onClose` now shows a close button in its header. Set
+`isCloseButtonShown: false` to hide it.
+
+Before:
+
+```typescript
+import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+
+dialog({
+    isOpen: model.isOpen,
+    title: 'Rename',
+    content: textInput({bind: 'name'}),
+    buttons: [cancelButton, saveButton],
+    onCancel: () => model.close()
+});
+```
+
+After:
+
+```typescript
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
+
+dialog({
+    isOpen: model.isOpen,
+    title: 'Rename',
+    onClose: () => model.close(),
+    children: panel({
+        contentBoxProps: {padding: true},
+        children: textInput({bind: 'name'}),
+        bbar: [filler(), cancelButton, saveButton]
+    })
+});
+```
+
+A dialog is 500px wide at most, less a margin on each side. It is at most the window height less a
+32px margin above and below. A panel inside shrinks to fit and keeps its `bbar` on screen. Set
+`scrollable: true` on the panel when its content can be tall, or the content clips on a short
+window. For a full-screen form on mobile, use `DialogPanel`. Its props do not change, but its
+markup does. See the table below.
+
+Mobile dialogs now render the shared markup. App CSS on the old classes needs new selectors:
+
+| Was | Now |
+|---|---|
+| `xh-dialog` on the outer wrapper | `xh-dialog` is the card itself, and carries the dialog's `className` |
+| `xh-dialog__mask` | `xh-dialog__backdrop` |
+| `xh-dialog__frame` | `xh-dialog` |
+| `xh-dialog__container` inside the card | `xh-dialog`. `xh-dialog__container` now centers the card in the window |
+| `xh-dialog__title` | `xh-dialog__header` for the title bar. `xh-dialog__title` is the heading inside it |
+| `xh-dialog__inner` | `xh-panel__content`, in the panel inside the dialog |
+| `xh-dialog__toolbar` | The `xh-toolbar` of that panel's `bbar` |
+| `xh-dialog-panel > xh-dialog__frame` | `xh-dialog.xh-dialog-panel`, the `DialogPanel` element itself |
+
+The mobile dialog also has a new look, set by the `--xh-popup-*` vars. See Dialogs, Drawers and
+Popovers in the styles README to change it.
 
 #### Other TypeScript Changes
 
@@ -467,10 +575,11 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-dialog` | `xh-dialog` |  |
 | `bp6-dialog-header` | `xh-dialog__header` |  |
 | `bp6-dialog-close-button` | `xh-dialog__close-button` |  |
-| `bp6-dialog-body` | `xh-dialog__body` |  |
-| `bp6-dialog-footer` | `xh-dialog__footer` |  |
-| `bp6-dialog-footer-actions` | `xh-dialog__footer-actions` |  |
+| `bp6-dialog-body` | None. Style the `.xh-panel__content` of the panel inside the dialog |  |
+| `bp6-dialog-footer`, `bp6-dialog-footer-actions` | None. Style the `.xh-toolbar` that holds the buttons |  |
 | `bp6-dialog-container` | `xh-dialog__container` |  |
+| `bp6-drawer` | `xh-drawer` |  |
+| `bp6-drawer-header` | `xh-drawer__header` |  |
 | `bp6-toast` | `xh-toast` | `bp6-intent-*` → `xh-toast--intent-*` |
 | `bp6-toast-message` | `xh-toast__message` |  |
 | `bp6-toast-container` | `xh-toast-container` |  |
@@ -514,11 +623,11 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-dark` | `xh-dark` |  |
 | `bp6-focus-disabled` | `xh-focus-disabled` |  |
 | `bp6-input` | `xh-input-group__input` on an InputGroup input, `xh-text-area__input` on a TextArea | |
-| `bp6-overlay` | `xh-dialog__overlay` on a Dialog, `xh-overlay` on an Overlay | |
-| `bp6-overlay-content` | `xh-dialog__container` on a Dialog, `xh-overlay__content` on an Overlay | |
-| `bp6-overlay-backdrop` | `xh-dialog__backdrop`, `xh-overlay__backdrop` or `xh-popover__content-overlay` | |
+| `bp6-overlay` | `xh-dialog__overlay` on a Dialog, `xh-drawer__overlay` on a Drawer | |
+| `bp6-overlay-content` | `xh-dialog__container` on a Dialog, `xh-drawer__container` on a Drawer | |
+| `bp6-overlay-backdrop` | `xh-dialog__backdrop` on a Dialog, `xh-drawer__backdrop` on a Drawer, `xh-popover__content-overlay` on a Popover | |
 | `bp6-overlay-open` | nothing on the overlay itself, `xh-overlay-open` on the body | |
-| `bp6-overlay-scroll-container` | `xh-dialog__overlay` on a Dialog, `xh-overlay--scroll-container` on an Overlay | |
+| `bp6-overlay-scroll-container` | `xh-dialog__overlay` | |
 | `bp6-heading` | `xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading | |
 | `bp6-button` inside `bp6-segmented-control` | `xh-segmented-control__option` | `bp6-disabled` → `xh-segmented-control__option--disabled`. Blueprint's `bp6-minimal` marked an unselected option - Hoist marks the selected one with `xh-segmented-control__option--selected` |
 
