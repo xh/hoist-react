@@ -10,6 +10,10 @@ Use a `Badge` for a count or marker attached to other content, such as a tab tit
 A badge is small, bold and never interactive. A chip can hold one, e.g.
 `chip({children: ['Errors ', badge(3)]})`.
 
+Use a `Button` for a command. A clickable chip is still a label: a click selects, filters by or
+toggles the thing it names. Use a `ButtonGroupInput` when the choice is a bound value, such as a
+form field.
+
 ## Usage
 
 ```typescript
@@ -19,8 +23,8 @@ import {Icon} from '@xh/hoist/icon';
 // A plain label
 chip('Draft')
 
-// A status in a grid cell
-chip({intent: 'success', minimal: true, size: 'compact', children: 'Settled'})
+// A status in a grid cell. With no `size`, it follows the grid's sizing mode
+chip({intent: 'success', minimal: true, children: 'Settled'})
 
 // A category with its own color, which selects something on click
 chip({
@@ -61,8 +65,9 @@ Minimal or outlined, it is a gray tint or border with the body text color.
 `intent`. Hoist derives its hover, tint and text shades as it does for an intent, so one value
 reads in both light and dark themes. The named colors, such as `var(--xh-purple)`, suit it.
 
-`size` is `'compact'`, `'standard'` or `'large'`. Sizes are relative to the font size of the
-container, so a chip in a grid cell scales with the grid's sizing mode. Set `round` for fully
+A chip with no `size` follows the font size of its container. A chip in a grid cell scales with
+the grid's sizing mode, and a chip in a compact toolbar is smaller. Set `size` to `'compact'`,
+`'standard'` or `'large'` to give the chip a fixed size wherever it sits. Set `round` for fully
 rounded ends. For monospace text, add the `xh-font-family-mono` class.
 
 ### Interaction
@@ -105,12 +110,13 @@ re-colors its chips. See [Theming](../../docs/theming.md).
 - **A filled chip labels a custom `color` in white.** Orange and yellow are too bright for a white
   label. Make those chips `minimal` or `outlined`, where the text takes a shade that reads in each
   theme.
-- **Sizes compound with the font size of the container.** A compact chip in small text, such as a
-  compact toolbar, can fall below 10px. Use the standard size there.
+- **A chip with a `size` does not follow its container.** In a grid cell it stays the same size in
+  every sizing mode. Leave `size` unset for a chip that scales with the grid.
 - **`stopPropagation` reaches React handlers and `document` listeners only.** A native listener
   added directly to an element between the chip and the React root still sees the event.
 
 ## Related Packages
 
 - [`/cmp/badge/`](../badge/Badge.ts) - `Badge`, for counts attached to other content
+- [`/cmp/button/`](../button/Button.ts) - `Button`, for commands
 - [`/cmp/`](../README.md) - the component catalog

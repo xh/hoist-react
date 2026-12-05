@@ -121,6 +121,11 @@
     cursor: not-allowed;
   }
 
+  // A chip with a `size` takes a fixed font size. A chip with none follows its container.
+  &--standard {
+    --xh-chip-font-size: var(--xh-chip-standard-font-size);
+  }
+
   &--compact {
     --xh-chip-font-size: var(--xh-chip-compact-font-size);
     --xh-chip-height: var(--xh-chip-compact-height);

@@ -194,7 +194,7 @@ techniques.
 
 | Sub-package | Description                                              |
 |-------------|----------------------------------------------------------|
-| `/badge/` | Badge component for counts and status indicators         |
+| `/badge/` | Badge component for counts and markers attached to other content         |
 | `/callout/` | Short note set off within content, with an intent, icon and optional title (Callout). [See README](./callout/README.md) |
 | `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
 | `/loadingindicator/` | Loading state display in a compact and non-blocking form |
@@ -366,8 +366,8 @@ chrome. See the [Callout README](./callout/README.md).
 ### Chip (`/chip/`)
 
 A compact label for a status, a category or a value, in filled, minimal or outlined style. It can be
-clickable, a toggle, or removable. Use a `Badge` for a count attached to other content. See the
-[Chip README](./chip/README.md).
+clickable, a toggle, or removable. Use a `Badge` for a count attached to other content, and a
+`Button` for a command. See the [Chip README](./chip/README.md).
 
 ### Popover (`/popover/`)
 

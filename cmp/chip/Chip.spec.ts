@@ -150,6 +150,17 @@ describe('Chip', () => {
         expect(el.className).not.toMatch(/--intent-/);
     });
 
+    it('takes a size class for each size set, and none when size is unset', () => {
+        const sizeClasses = (props: ChipProps) =>
+            [...renderChip({children: 'Draft', ...props}).classList].filter(it =>
+                /--(compact|standard|large)$/.test(it)
+            );
+
+        expect(sizeClasses({})).toEqual([]);
+        expect(sizeClasses({size: 'standard'})).toEqual(['xh-chip--standard']);
+        expect(sizeClasses({size: 'compact'})).toEqual(['xh-chip--compact']);
+    });
+
     it('keeps a role and tab index set by the app when it is not clickable', () => {
         const el = renderChip({role: 'listitem', tabIndex: -1, children: 'Rates'});
 

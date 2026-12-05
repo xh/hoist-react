@@ -19,7 +19,6 @@ export function tagsRenderer(v): ReactNode {
             chip({
                 className: 'xh-tags-renderer__tag',
                 minimal: true,
-                size: 'compact',
                 children: tag
             })
         )

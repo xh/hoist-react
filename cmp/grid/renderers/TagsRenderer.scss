@@ -1,4 +1,8 @@
 .xh-tags-renderer {
   align-items: center;
   gap: var(--xh-spacing-half);
+
+  // Tags follow the grid's font size, at the proportions of a compact chip.
+  --xh-chip-font-size: 0.85em;
+  --xh-chip-height: var(--xh-chip-compact-height);
 }

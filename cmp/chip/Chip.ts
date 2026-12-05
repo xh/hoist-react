@@ -42,7 +42,10 @@ export interface ChipProps extends HoistProps, BoxProps {
     /** True for a border and text in the chip's color, with no fill. */
     outlined?: boolean;
 
-    /** Default 'standard'. */
+    /**
+     * Unset for a chip that follows the font size of its container, such as a grid cell or a
+     * compact toolbar. Set to give the chip a fixed size wherever it sits.
+     */
     size?: ComponentSize;
 
     /** True for fully rounded ends. */
@@ -78,7 +81,7 @@ export interface ChipProps extends HoistProps, BoxProps {
  * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
  * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
  *
- * Use a `Badge` for a count or marker attached to other content.
+ * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
  */
 export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
     displayName: 'Chip',
@@ -148,7 +151,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     minimal && 'xh-chip--minimal',
                     outlined && 'xh-chip--outlined',
                     active && 'xh-chip--active',
-                    size && size !== 'standard' && `xh-chip--${size}`,
+                    size && `xh-chip--${size}`,
                     round && 'xh-chip--round',
                     clickable && 'xh-chip--clickable',
                     disabled && 'xh-chip--disabled'
