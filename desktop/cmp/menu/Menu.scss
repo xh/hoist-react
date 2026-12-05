@@ -88,7 +88,6 @@
 .xh-menu-item .xh-menu-item__hover {
   display: flex;
   align-items: center;
-  gap: var(--xh-spacing-half);
 }
 
 .xh-menu-item:is(:hover, :focus-within) .xh-menu-item__rest,
