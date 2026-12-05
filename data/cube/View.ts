@@ -214,6 +214,7 @@ export class View
     // row depth, with entry 0 (no dimensions applied) holding the superset for the whole query.
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
+    _appliedDimNamesByDepth: Set<string>[] = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
@@ -468,6 +469,7 @@ export class View
                 (v, idx) => new Set(dimensions.slice(0, idx + 1).map(it => it.name))
             );
         appliedDimNames.unshift(new Set());
+        this._appliedDimNamesByDepth = appliedDimNames;
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
@@ -694,8 +696,9 @@ export class View
             dimName = dim.name,
             groups = groupBy(records, it => it.data[dimName]);
 
-        // Bucket rows share the level of the aggregate row above them - see `_appliedDimNames`.
-        // Note this object is mutated as we move across groups - rows must clone to retain it.
+        // Bucket rows share the level of the aggregate row above them - see
+        // `_appliedDimNamesByDepth`. Note this object is mutated as we move across groups - rows
+        // must clone to retain it.
         const groupDepth = depth + 1,
             groupDimensions = {...appliedDimensions};
         return map(groups, (groupRecords, strVal) => {

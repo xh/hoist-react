@@ -4,15 +4,25 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {PlainObject} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty, isEqual, max, min, sum} from 'lodash';
-import type {AggregateRow} from '../row/ParentRow';
-import type {ViewRow} from '../ViewRow';
+import {forOwn, isEmpty, isEqual, max, min, sum} from 'lodash';
+import type {ParentRow} from '../row/ParentRow';
+import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
-export type CrossKeyAggregator = 'SUM' | 'MIN' | 'MAX';
+export type CrossKeyAggregatorToken = 'SUM' | 'MIN' | 'MAX';
+
+export interface KeyedUniqueAggregatorConfig {
+    /** Fields that identify the key the value belongs to, such as `['fund']`. */
+    keyFields: string[];
+    /** How a row combines the values of several keys. Default none - such a row is null. */
+    crossKeyAggregator?: CrossKeyAggregatorToken;
+    /** True to show a key's value on any row whose leaves share that key. Default false. */
+    recognizeUniqueKey?: boolean;
+}
 
 /**
  * Rolls up a value that belongs to a coarser key than the leaves it sits on - such as a fund's NAV,
@@ -26,27 +36,19 @@ export type CrossKeyAggregator = 'SUM' | 'MIN' | 'MAX';
  *   A row with a null key value shows null.
  *
  * `recognizeUniqueKey` matters only without a `crossKeyAggregator`, which gives a single key's
- * value either way. Reads the key fields from each leaf's source record, so they need not be
- * queried. Takes parameters, so instantiate it per field:
- * `{name: 'nav', aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'SUM'})}`.
+ * value either way. Key fields are read from each leaf's source record, so the query need not
+ * include them. Create one per field: `new KeyedUniqueAggregator({keyFields: ['fund']})`.
  */
 export class KeyedUniqueAggregator extends Aggregator {
     readonly keyFields: string[];
-    readonly crossKeyAggregator: CrossKeyAggregator;
+    readonly crossKeyAggregator: CrossKeyAggregatorToken;
     readonly recognizeUniqueKey: boolean;
 
     constructor({
         keyFields,
         crossKeyAggregator = null,
         recognizeUniqueKey = false
-    }: {
-        /** Fields that identify the key the value belongs to, such as `['fund']`. */
-        keyFields: string[];
-        /** How a row combines the values of several keys. Default none - such a row is null. */
-        crossKeyAggregator?: CrossKeyAggregator;
-        /** True to show a key's value on any row whose leaves share that key. Default false. */
-        recognizeUniqueKey?: boolean;
-    }) {
+    }: KeyedUniqueAggregatorConfig) {
         super();
         throwIf(isEmpty(keyFields), 'KeyedUniqueAggregator requires keyFields.');
         this.keyFields = keyFields;
@@ -58,10 +60,21 @@ export class KeyedUniqueAggregator extends Aggregator {
         return this.keyFields;
     }
 
-    override aggregate(rows, fieldName, context) {
-        const values = this.valuesByKey(rows, fieldName);
+    override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
+        const state: KeyValues = {};
+        for (const row of rows) {
+            const childState = row.isLeaf ? null : context.getAggState<KeyValues>(row);
+            if (childState) {
+                forOwn(childState, (value, key) => mergeValue(state, key, value));
+            } else {
+                this.forEachLeaf([row], leaf => this.mergeLeaf(state, leaf, fieldName));
+            }
+        }
+        context.setAggState(state);
+
+        const values = Object.values(state);
         if (!values.length) return null;
-        if (values.length === 1 && this.showsSingleKey(context)) return values[0];
+        if (values.length === 1 && this.showsSingleKey(context.activeRow)) return values[0];
         if (!this.crossKeyAggregator || values.includes(null)) return null;
         switch (this.crossKeyAggregator) {
             case 'SUM':
@@ -76,29 +89,32 @@ export class KeyedUniqueAggregator extends Aggregator {
     //------------------
     // Implementation
     //------------------
-    // The value of each key among the leaves - null for a key whose leaves disagree.
-    private valuesByKey(rows: ViewRow[], fieldName: string): any[] {
-        const ret = new Map<string, unknown>();
-        this.forEachLeaf(rows, leaf => {
-            const {data} = leaf.cubeRecord,
-                value = data[fieldName];
-            if (value == null) return;
-            const key = JSON.stringify(this.keyFields.map(it => data[it]));
-            if (!ret.has(key)) {
-                ret.set(key, value);
-            } else if (!isEqual(ret.get(key), value)) {
-                ret.set(key, null);
-            }
-        });
-        return [...ret.values()];
+    private mergeLeaf(state: KeyValues, leaf: ViewLeafRow, fieldName: string) {
+        const {data} = leaf.cubeRecord,
+            value = data[fieldName];
+        if (value != null) mergeValue(state, this.keyOf(data), value);
     }
 
-    // True if the active row may show a lone key's value without combining it.
-    private showsSingleKey(context: AggregationContext): boolean {
+    private keyOf(data: PlainObject): string {
+        return JSON.stringify(this.keyFields.map(it => data[it]));
+    }
+
+    // True if the row may show a lone key's value without combining it.
+    private showsSingleKey(row: ParentRow): boolean {
         if (this.recognizeUniqueKey) return true;
-        const row = context.activeRow;
-        if (!row?.isAggregate) return false;
-        const {appliedDims} = row as AggregateRow;
-        return this.keyFields.every(it => it in appliedDims);
+        const {appliedDimNames} = row;
+        return this.keyFields.every(it => appliedDimNames.has(it));
+    }
+}
+
+// The value of each key among a row's leaves - null for a key whose leaves disagree. A plain
+// object, so an unchanged state compares equal and stops an update from rippling upward.
+type KeyValues = Record<string, unknown>;
+
+function mergeValue(state: KeyValues, key: string, value: unknown) {
+    if (!(key in state)) {
+        state[key] = value;
+    } else if (!isEqual(state[key], value)) {
+        state[key] = null;
     }
 }

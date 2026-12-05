@@ -113,7 +113,10 @@ writes it - must not be summed, or each fund counts once per position. Give the 
 `KeyedUniqueAggregator` with the fields that identify its key:
 
 ```typescript
-{name: 'nav', aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'SUM'})}
+{
+    name: 'nav',
+    aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'SUM'})
+}
 ```
 
 Each key takes the unique value of its leaves, or null if they disagree. Every group row, the root

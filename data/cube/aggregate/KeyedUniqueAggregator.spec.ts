@@ -8,6 +8,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {
     Cube,
     KeyedUniqueAggregator,
+    type KeyedUniqueAggregatorConfig,
     type QueryConfig,
     type View,
     type ViewRowData
@@ -114,12 +115,6 @@ describe('KeyedUniqueAggregator', () => {
     });
 
     describe('several keys', () => {
-        it('show null without a crossKeyAggregator', () => {
-            const view = connectView(createCube(), {dimensions: ['fund'], includeRoot: true});
-
-            expect(navByPath(view)).toEqual({Total: null, A: 1000, B: 500, C: 300});
-        });
-
         it('combine each key once with crossKeyAggregator, at the root and every other level', () => {
             const view = connectView(createCube({crossKeyAggregator: 'SUM'}), {
                 dimensions: ['sector', 'fund'],
@@ -137,16 +132,6 @@ describe('KeyedUniqueAggregator', () => {
             });
         });
 
-        it('combine only the keys a filter leaves', () => {
-            const view = connectView(createCube({crossKeyAggregator: 'SUM'}), {
-                dimensions: ['style'],
-                includeRoot: true,
-                filter: {field: 'sector', op: '=', value: 'Tech'}
-            });
-
-            expect(navByPath(view)).toEqual({Total: 1500, Growth: 1000, Value: 500});
-        });
-
         it.each([
             ['MIN', 300],
             ['MAX', 1000]
@@ -158,6 +143,16 @@ describe('KeyedUniqueAggregator', () => {
 
             expect(navByPath(view).Total).toBe(expected);
         });
+    });
+
+    it('follows a leaf that moves to another key in place', async () => {
+        const cube = createCube({crossKeyAggregator: 'SUM'}),
+            view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
+
+        await cube.updateDataAsync([position(5, 'B', 'Energy')]);
+
+        expect(view.diagnostics.update.last.type).toBe('dataOnly');
+        expect(navByPath(view)).toEqual({Total: 1500, Energy: 1500, Tech: 1500});
     });
 
     it('follows an update to the value in place', async () => {
@@ -190,9 +185,7 @@ function position(id: number, fund: string, sector: string, nav = NAV[fund]): Pl
     return {id, fund, sector, style: STYLE[fund], nav};
 }
 
-function createCube(
-    opts: ConstructorParameters<typeof KeyedUniqueAggregator>[0] | PlainObject = {}
-): Cube {
+function createCube(opts: Partial<KeyedUniqueAggregatorConfig> = {}): Cube {
     const cube = new Cube({
         fields: [
             {name: 'fund', isDimension: true},

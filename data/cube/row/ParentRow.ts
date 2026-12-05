@@ -54,6 +54,14 @@ export abstract class ParentRow extends BaseRow {
     protected abstract get dimOrBucketName(): string;
     protected abstract get dimOrBucketVal(): any;
 
+    /**
+     * Names of the dimensions applied at this row or above - empty for a summary row.
+     * @internal
+     */
+    get appliedDimNames(): Set<string> {
+        return this.view._appliedDimNamesByDepth[this.depth];
+    }
+
     // Aggregation field lists for this row's depth; pivot cell rows override with narrower ones.
     protected get aggFields(): CubeField[] {
         return this.view._aggFieldsByDepth[this.depth];
@@ -250,18 +258,6 @@ export class AggregateRow extends ParentRow {
     /** The dimension for which this row is aggregating data. Null for a top-level summary row. */
     readonly dim: CubeField = null;
     readonly dimName: string = null;
-
-    /**
-     * Values of the dimensions applied at this row, by name - empty for a summary row.
-     * @internal
-     */
-    get appliedDims(): PlainObject {
-        const ret = {};
-        this.view.query.dimensions?.slice(0, this.depth).forEach(({name}) => {
-            ret[name] = this.data[name];
-        });
-        return ret;
-    }
 
     protected get dimOrBucketName(): string {
         return this.dimName;
