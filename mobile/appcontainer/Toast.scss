@@ -27,8 +27,7 @@
     background-color: var(--xh-blue-gray-dark);
     color: var(--xh-white);
     font-size: 14px;
-    // Shadow: dark alpha reads on any surface.
-    box-shadow: 0 2px 20px rgb(17 20 24 / 0.5);
+    box-shadow: var(--xh-box-shadow-large);
     pointer-events: auto;
     animation: xh-toast-lift 0.35s ease;
 

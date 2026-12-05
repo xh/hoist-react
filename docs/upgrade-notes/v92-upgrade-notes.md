@@ -207,6 +207,29 @@ menuButton({popoverProps: {modifiers: {offset: {enabled: true, options: {offset:
 menuButton({popoverProps: {offset: {mainAxis: 4}}});
 ```
 
+The typecheck also rejects three more Blueprint-only props, on a component and in any
+`popoverProps`:
+
+- `portalClassName` on a popover or tooltip. Use `popoverClassName`. It lands on
+  `xh-popover__content-wrapper`, not on the element that Hoist positions. Move a `z-index` or
+  other rule for the popover layer to `xh-popover__floating`:
+
+  ```scss
+  // Before - Blueprint put `my-popover` on the portal
+  .my-popover {
+    z-index: 30;
+  }
+
+  // After - `popoverClassName: 'my-popover'`
+  .xh-popover__floating:has(> .my-popover) {
+    z-index: 30;
+  }
+  ```
+
+- `enforceFocus` on a popover. Drop it. A Hoist popover does not trap focus.
+- `fill` on a tooltip. Drop it. To make the target fill its parent, give the tooltip a `className`
+  and set the width there.
+
 Do not add `@blueprintjs/core` to an app to keep a Blueprint component. Move it onto Hoist's
 nearest component, such as a tree-mode `Grid` for a `Tree` or a `textInput` for `EditableText`.
 
