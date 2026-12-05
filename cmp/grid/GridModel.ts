@@ -57,6 +57,7 @@ import type {
     CellDoubleClickedEvent,
     CellEditingStartedEvent,
     CellEditingStoppedEvent,
+    IRowNode,
     RowClickedEvent,
     RowDoubleClickedEvent
 } from '@xh/hoist/kit/ag-grid';
@@ -661,6 +662,13 @@ export class GridModel extends HoistModel implements GridLikeModel {
      * `cells` mode, which its header marks with a class.
      */
     _findActiveHeader: string = null;
+
+    /**
+     * @internal - the group row the user last focused, or null if they last focused another row.
+     * Maintained by the Grid component, and read by a `GridFindField` in `cells` mode to step on
+     * from a group row the user clicks.
+     */
+    _focusedGroupRow: IRowNode = null;
 
     // Kept alive, as the primary reader `getColumn()` is often called outside of a reaction.
     @computed({keepAlive: true})
