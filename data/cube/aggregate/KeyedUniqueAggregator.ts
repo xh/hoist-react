@@ -5,8 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {throwIf} from '@xh/hoist/utils/js';
-import {forOwn, isEmpty, isEqual, max, min, sum} from 'lodash';
+import {forOwn, isEqual, max, min, sum} from 'lodash';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
@@ -53,7 +52,6 @@ export class KeyedUniqueAggregator extends Aggregator {
         useNonStructuralKey = false
     }: KeyedUniqueAggregatorConfig) {
         super();
-        throwIf(isEmpty(keyFields), 'KeyedUniqueAggregator requires keyFields.');
         this.keyFields = keyFields;
         this.acrossKeys = acrossKeys;
         this.useNonStructuralKey = useNonStructuralKey;
