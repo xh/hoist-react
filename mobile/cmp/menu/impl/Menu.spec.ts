@@ -38,6 +38,19 @@ describe('Menu (mobile)', () => {
         expect(onDismiss).not.toHaveBeenCalled();
     });
 
+    it('renders rightElement only, as touch has no hover', () => {
+        renderMenu([
+            {
+                text: 'Report',
+                testId: 'report',
+                rightElement: createElement('span', {'data-testid': 'status'}, 'Draft'),
+                hoverRightElement: createElement('button', {'data-testid': 'pin'}, 'Pin')
+            }
+        ]);
+        expect(screen.getByTestId('status')).toBeTruthy();
+        expect(screen.queryByTestId('pin')).toBeNull();
+    });
+
     it('leaves a tap on a control in rightElement to that control', () => {
         const actionFn = vi.fn(),
             onDelete = vi.fn(),

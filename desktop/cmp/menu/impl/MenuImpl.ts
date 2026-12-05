@@ -45,6 +45,7 @@ export interface MenuItemElementProps extends Omit<AnchorHTMLAttributes<HTMLElem
      * within it does not reach the item.
      */
     rightElement?: ReactNode;
+    hoverRightElement?: ReactNode;
     /** False to keep the enclosing popover open when the item is clicked. Default true. */
     shouldDismissPopover?: boolean;
     /** Options for the popover that holds this item's submenu. */
@@ -163,6 +164,7 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
             icon,
             intent,
             rightElement,
+            hoverRightElement,
             popoverProps,
             shouldDismissPopover = true,
             text,
@@ -255,14 +257,28 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
                 }),
                 div({className: 'xh-menu-item__text', children: text}),
                 span({
-                    omit: rightElement == null,
+                    omit: rightElement == null && hoverRightElement == null,
                     className: 'xh-menu-item__label',
                     onClick: stopRightElementControlEvent,
                     // A compact row, so buttons and inputs here fit the item.
                     children: layoutProvider({
                         kind: 'row',
                         size: 'compact',
-                        children: rightElement
+                        children:
+                            hoverRightElement == null
+                                ? rightElement
+                                : [
+                                      span({
+                                          key: 'rest',
+                                          className: 'xh-menu-item__rest',
+                                          children: rightElement
+                                      }),
+                                      span({
+                                          key: 'hover',
+                                          className: 'xh-menu-item__hover',
+                                          children: hoverRightElement
+                                      })
+                                  ]
                     })
                 }),
                 hasSubmenu ? caretIcon() : null
