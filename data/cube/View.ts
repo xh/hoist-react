@@ -42,7 +42,6 @@ import {
     uniqBy
 } from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
-import {KeyedAggregator} from './aggregate/KeyedAggregator';
 import {SuppliedAggregator} from './aggregate/SuppliedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
@@ -588,15 +587,8 @@ export class View
             it => it.aggregator instanceof SuppliedAggregator
         );
         this._filterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
-        // Rows a filter change keeps hold values pinned by the old filter.
-        if (
-            !isEqual(prevFilterDims, this._filterDims) &&
-            this.fields.some(
-                it =>
-                    it.aggregator instanceof SuppliedAggregator ||
-                    it.aggregator instanceof KeyedAggregator
-            )
-        ) {
+        // Rows a filter change keeps hold supplied values pinned by the old filter.
+        if (!isEqual(prevFilterDims, this._filterDims) && !isEmpty(this._suppliedFields)) {
             this._rowCache?.markParentsStale();
         }
 

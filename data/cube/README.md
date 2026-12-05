@@ -85,7 +85,7 @@ const cube = new Cube({
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
 | `MinByAggregator` | The value of the leaf with the least value of a second field |
-| `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
+| `KeyedUniqueAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
@@ -111,19 +111,24 @@ field you also group by, add a second measure field over the same value.
 
 A value copied onto leaves from a coarser key - a fund's NAV on each of its positions, as a join
 writes it - must not be summed, or each fund counts once per position. Give the field a
-`KeyedAggregator` with the fields that identify its key:
+`KeyedUniqueAggregator` with the fields that identify its key:
 
 ```typescript
-{name: 'nav', aggregator: new KeyedAggregator({keyFields: ['fund'], rootAggregator: 'SUM'})}
+{name: 'nav', aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'SUM'})}
 ```
 
-* A group row that pins every key field shows the value its leaves share: a fund row, or a
-  strategy row under a fund. Single-value `=` clauses in the query's filter pin keys too.
-* The root totals the value once per distinct key among its leaves, with `rootAggregator` (`SUM`,
-  `AVG`, `MIN`, `MAX` or `UNIQUE`) - the NAV of the funds the View shows. Without one, it is null.
-* With `keyAttributes`, dimensions that have one value per key, such as a fund's `style`, a row
-  grouped only by those and the key fields totals the same way: the NAV of the funds in a style.
-* Any other row is null, such as NAV by sector.
+Each key takes the unique value of its leaves, or null if they disagree. Every group row, the root
+included, then follows one rule:
+
+* A row grouped by the key, or under such a row, shows the key's value: a fund row, or a sector row
+  under a fund. With `recognizeUniqueKey: true`, so does any row whose leaves share one key - a
+  sector that holds a single fund, or any row of a View filtered to one fund.
+* Any other row combines its keys' values once each with `crossKeyAggregator` - `SUM` for the NAV
+  of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
+
+`recognizeUniqueKey` matters only without a `crossKeyAggregator`, which gives a single key's value
+either way. If the data source sends the value apart from the leaves, copy it onto them before
+loading the Cube.
 
 ## Supplied Aggregates
 
