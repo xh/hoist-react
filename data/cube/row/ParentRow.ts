@@ -7,9 +7,10 @@
 
 import type {PlainObject} from '@xh/hoist/core';
 import {shallowEqualArrays, shallowEqualObjects} from '@xh/hoist/utils/impl';
-import {isEmpty} from 'lodash';
+import {isEmpty, map, pick, take} from 'lodash';
 import type {BucketSpec} from '../BucketSpec';
 import type {CubeField} from '../CubeField';
+import type {PivotPath} from '../pivot/PivotPath';
 import type {View} from '../View';
 import type {ViewRowData} from '../ViewRowData';
 import {BaseRow, propagateUpdate} from './BaseRow';
@@ -106,6 +107,23 @@ export abstract class ParentRow extends BaseRow {
     // -----------
     // Data
     //-------------
+    /**
+     * Values of the dimensions applied at this row, read back from its data - see
+     * `AggregationContext.getAppliedDimensions`.
+     * @internal
+     */
+    getAppliedDimensions(): PlainObject {
+        return pick(this.data, map(take(this.view.query.dimensions, this.depth), 'name'));
+    }
+
+    /**
+     * Pivot path of this row - see `AggregationContext.pivotPath`.
+     * @internal
+     */
+    get pivotPath(): PivotPath {
+        return null;
+    }
+
     applyDataUpdate(childUpdates: RowUpdate[], updatedRows: Set<BaseRow>) {
         const {parent, pivotParent, data, children, canAggResults, aggFieldNames, view} = this,
             ctx = view._aggContext,
