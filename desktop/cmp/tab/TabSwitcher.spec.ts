@@ -10,7 +10,7 @@ import {
     TabContainerModel,
     type TabSwitcherMenuContext
 } from '@xh/hoist/cmp/tab';
-import type {MenuItem, MenuItemLike, MenuToken} from '@xh/hoist/core';
+import {type MenuItem, type MenuItemLike, type MenuToken, XH} from '@xh/hoist/core';
 import {tabSwitcher} from '@xh/hoist/desktop/cmp/tab';
 import '@xh/hoist/desktop/register';
 import {wait} from '@xh/hoist/promise';
@@ -145,6 +145,17 @@ describe('TabSwitcher', () => {
 
             await waitFor(() => expect(tabIds(model)).toEqual(['beta']));
             expect(beforeRemoveTabFn.mock.calls.map(([tab]) => tab.id)).toEqual(['beta', 'alpha']);
+        });
+
+        it('reports a failing beforeRemoveTabFn and keeps the tab', async () => {
+            const handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {}),
+                model = renderClosable(() => Promise.reject(new Error('boom')));
+            onTestFinished(() => handleException.mockRestore());
+
+            middleClick('Alpha');
+
+            await waitFor(() => expect(handleException).toHaveBeenCalledOnce());
+            expect(tabIds(model)).toEqual(['alpha', 'beta']);
         });
     });
 
