@@ -4,7 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {numberTextRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {tagsRenderer} from '../renderers/TagsRenderer';
 import type {ColumnSpec} from './Column';
@@ -19,7 +18,7 @@ export const boolCheck: ColumnSpec = {
 
 export const number: ColumnSpec = {
     align: 'right',
-    textRenderer: numberTextRenderer({})
+    format: 'number'
 };
 
 export const fileExt: ColumnSpec = {

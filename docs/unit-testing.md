@@ -248,6 +248,11 @@ the contracts of the component layer itself, such as how `hoistCmp` factories pa
 resolve models. Use [React Testing Library](https://testing-library.com/react). The setup unmounts
 rendered components after each test.
 
+Call `initTestAppAsync()` in `beforeAll` before rendering any Hoist component. Shared components,
+such as `button` and `menuButton`, read the app spec and use the desktop or mobile parts that the
+boot installs. Without the boot, they throw errors such as `Cannot read properties of null (reading
+'isMobileApp')`.
+
 To press an element as a mouse does - pointerdown, mousedown, then click - call `press()` from
 `@xh/hoist/test-support/dom`. Popovers close on the press, before any click, so `fireEvent.click()`
 alone never reaches that path.

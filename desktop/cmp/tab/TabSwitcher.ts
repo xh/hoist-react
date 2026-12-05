@@ -16,7 +16,7 @@ import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
 import {popover} from '@xh/hoist/cmp/popover';
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
-import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu';
+import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ShowContextMenu';
 import {bindableRef} from '@xh/hoist/mobx';
 import {
     consumeEvent,

@@ -604,19 +604,26 @@ function buildMiddleware({
     }
     ret.push(placement ? flip(bounds) : autoPlacement(bounds));
     ret.push(shift(bounds));
-    if (matchTargetWidth) {
-        ret.push(
-            size({
-                apply({rects, elements}) {
-                    const {style} = elements.floating,
-                        width = `${rects.reference.width}px`,
+    ret.push(
+        size({
+            ...bounds,
+            apply({availableHeight, rects, elements}) {
+                const {style} = elements.floating;
+                // Publish the height left on the popover's side of its target, so content such as
+                // a long menu can cap its height and scroll instead of running off the window.
+                style.setProperty(
+                    '--xh-popover-available-height',
+                    `${Math.max(0, Math.floor(availableHeight))}px`
+                );
+                if (matchTargetWidth) {
+                    const width = `${rects.reference.width}px`,
                         isMin = matchTargetWidth === 'min';
                     style.width = isMin ? '' : width;
                     style.minWidth = isMin ? width : '';
                 }
-            })
-        );
-    }
+            }
+        })
+    );
     if (!minimal) ret.push(arrow({element: arrowRef}));
     return ret;
 }

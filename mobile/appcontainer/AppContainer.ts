@@ -9,7 +9,6 @@ import {errorBoundary} from '@xh/hoist/cmp/error/ErrorBoundary';
 import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
 import {errorMessageImpl} from '@xh/hoist/mobile/cmp/error/impl/ErrorMessage';
-import {maskImpl} from '@xh/hoist/mobile/cmp/mask/impl/Mask';
 import {installMobileImpls} from '@xh/hoist/dynamics/mobile';
 import {colChooser} from '@xh/hoist/mobile/cmp/grid/impl/ColChooser';
 import {ColChooserModel} from '@xh/hoist/mobile/cmp/grid/impl/ColChooserModel';
@@ -44,7 +43,6 @@ installMobileImpls({
     ColChooserModel,
     zoneMapper,
     errorMessageImpl,
-    maskImpl,
     pdfViewerToolbarImpl,
     menuImpl
 });
