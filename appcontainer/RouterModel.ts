@@ -94,7 +94,10 @@ export class RouterModel extends HoistModel {
     }
 
     private createRouter() {
-        const ret = createRouter();
+        const ret = createRouter(),
+            {matchPath} = ret;
+        // router5 fails to match `/a/?x=1` with an undeclared query param on a route with children.
+        ret.matchPath = (path, source) => matchPath(stripSlashBeforeQuery(path), source);
         ret.usePlugin(browserPlugin());
         ret.subscribe(ev => this.setCurrentState(ev.route));
         return ret;
@@ -107,4 +110,9 @@ export class RouterModel extends HoistModel {
         });
         return ret;
     }
+}
+
+function stripSlashBeforeQuery(path: string): string {
+    const i = path?.indexOf('?') ?? -1;
+    return i > 1 && path[i - 1] === '/' ? path.slice(0, i - 1) + path.slice(i) : path;
 }
