@@ -102,7 +102,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             className,
             icon,
             inline = false,
-            isCloseButtonShown = true,
+            isCloseButtonShown = props.onClose != null,
             isOpen = false,
             lazy = true,
             onClose,

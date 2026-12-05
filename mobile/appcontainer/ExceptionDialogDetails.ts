@@ -46,7 +46,6 @@ export const exceptionDialogDetails = hoistCmp.factory({
             className: 'xh-exception-dialog-details',
             icon: Icon.search(),
             isOpen: true,
-            isCloseButtonShown: !requireReload,
             onClose: !requireReload ? () => model.close() : null,
             children: [
                 dialogBody(header, pre(errorStr)),

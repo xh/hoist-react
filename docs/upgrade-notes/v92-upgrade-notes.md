@@ -240,7 +240,7 @@ stubs disabled`. With no Blueprint in the app, this is harmless.
 
 A desktop `Mask` with `inline: false` renders in Hoist's own overlay, not a Blueprint one.
 
-### 3. Move to the Shared Buttons and Inputs
+### 3. Move to the Shared Buttons, Inputs and Dialog
 
 Buttons used on both platforms now live in `@xh/hoist/cmp/button`. The desktop and mobile button
 and menu packages no longer export them, so their old imports fail to build. The import codemod of
@@ -382,10 +382,11 @@ grep -rn "@xh/hoist/mobile/cmp/dialog" src
 | `content` | `children`, usually in a `dialogBody` |
 | `buttons` | A `toolbar` from `@xh/hoist/mobile/cmp/toolbar`, as the last child |
 | `onCancel` | `onClose` |
-| `isCancelable: false` | Pass no `onClose`, and set `isCloseButtonShown: false` |
+| `isCancelable: false` | Pass no `onClose` |
 | `isOpen`, `icon`, `title` | Unchanged |
 
-A titled dialog now shows a close button in its header. Set `isCloseButtonShown: false` to hide it.
+A titled dialog with an `onClose` now shows a close button in its header. Set
+`isCloseButtonShown: false` to hide it.
 
 Before:
 

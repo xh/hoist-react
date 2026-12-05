@@ -68,7 +68,7 @@ space below the optional title bar. Other children keep their own size unless yo
 | `animate` | `boolean` | `false` | Slide in from the side and fade in the backdrop, reversed on close. Off when the user prefers reduced motion |
 | `inline` | `boolean` | `false` | Cover the parent element instead of the window. See [Inline drawers](#inline-drawers) |
 | `title`, `icon` | | | Title bar content. With no title, there is no title bar |
-| `isCloseButtonShown` | `boolean` | `true` | Close button in the title bar |
+| `isCloseButtonShown` | `boolean` | `true` with an `onClose` | Close button in the title bar |
 | `canOutsideClickClose`, `canEscapeKeyClose` | `boolean` | `true` | |
 | `autoFocus`, `enforceFocus`, `shouldReturnFocusOnClose` | `boolean` | `true` | Focus handling, as for `Dialog` |
 | `lazy`, `portalContainer` | | `true`, `document.body` | Portal handling, as for `Dialog` |

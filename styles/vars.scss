@@ -1115,7 +1115,7 @@ body {
   --xh-popup-title-border-color: var(--xh-popup-border-color);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Desktop dialog titles use a semi-bold heading weight.
+  // Dialog titles use a semi-bold heading weight.
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
@@ -1126,7 +1126,6 @@ body {
     --xh-popup-border-width: 0;
     --xh-popup-title-bg: var(--xh-popup-bg);
     --xh-popup-title-border-color: transparent;
-    --xh-popup-title-font-weight: 600;
     --xh-popup-title-text-color: var(--xh-text-color);
 
     // With no border, a dark card stands on a raised surface, a step above the page.

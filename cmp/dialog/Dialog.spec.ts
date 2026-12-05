@@ -44,6 +44,28 @@ describe('Dialog', () => {
         expect(onClose).toHaveBeenCalledTimes(3);
     });
 
+    it('shows a close button only when it has an onClose', async () => {
+        const {unmount} = render(open());
+        await screen.findByRole('dialog');
+        expect(screen.queryByLabelText('Close')).toBeNull();
+        unmount();
+
+        render(open({onClose: vi.fn()}));
+        await screen.findByRole('dialog');
+        expect(screen.getByLabelText('Close')).toBeTruthy();
+    });
+
+    it('takes an explicit isCloseButtonShown over its default', async () => {
+        const {unmount} = render(open({onClose: vi.fn(), isCloseButtonShown: false}));
+        await screen.findByRole('dialog');
+        expect(screen.queryByLabelText('Close')).toBeNull();
+        unmount();
+
+        render(open({isCloseButtonShown: true}));
+        await screen.findByRole('dialog');
+        expect(screen.getByLabelText('Close')).toBeTruthy();
+    });
+
     it('stays open on a click outside or Escape when told to', async () => {
         const onClose = vi.fn();
         render(open({onClose, canOutsideClickClose: false, canEscapeKeyClose: false}));

@@ -4,11 +4,11 @@
   replaces `position` and defaults to `'left'`. See Step 2 of the upgrade notes.
 * Removed `@xh/hoist/mobile/cmp/dialog`. Mobile apps use the shared `dialog` from
   `@xh/hoist/cmp/dialog`, which takes `children` in place of `content` and `buttons`, and `onClose`
-  in place of `onCancel` and `isCancelable`. A titled dialog now shows a close button. See Step 3
-  of the upgrade notes.
-* A tall dialog now scrolls as a whole, on desktop and mobile. On a phone, a long message can push
-  a dialog's buttons below the fold. Mobile dialogs used to keep their title and buttons on screen
-  and scroll only their content.
+  in place of `onCancel` and `isCancelable`. A titled dialog with an `onClose` now shows a close
+  button. See Step 3 of the upgrade notes.
+* A tall mobile dialog now scrolls as a whole, as desktop dialogs do. A long message can push its
+  buttons below the fold. Mobile dialogs used to keep their title and buttons on screen and scroll
+  only their content.
 
 ### 🎁 New Features
 

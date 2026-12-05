@@ -26,7 +26,7 @@ export interface DialogProps extends HoistProps, StyleProps, TestSupportProps {
     /** Icon shown before the title. */
     icon?: ReactElement;
 
-    /** False to omit the close button from the header. Default true. */
+    /** False to omit the close button from the header. Defaults to true when `onClose` is set. */
     isCloseButtonShown?: boolean;
 
     /** False to stay open on a click outside. Default true. */
