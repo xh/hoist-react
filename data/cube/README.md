@@ -124,6 +124,12 @@ and the `lockFn` / `omitFn` / `bucketSpecFn` hooks. Leaf rows additionally carry
 to narrow to when a row's `isLeaf` is true. Note the distinction from `ViewRowData`, which is a
 row's *data* as published to a View's result and its connected stores.
 
+An aggregator can ask which group it is computing with `AggregationContext.getAppliedDimensions()`,
+which returns the dimension values applied to the row, such as `{region: 'US'}`. In a pivoted View
+it also holds the pivot dimensions down to the cell, and `AggregationContext.pivotPath` gives the
+cell's `PivotPath`, or null on a row that is not a cell. Use them to look up a value aggregated
+elsewhere, for example on the server. Both are available only during `aggregate()` and `replace()`.
+
 Rules to observe:
 
 * **Write state on every `aggregate()` call.** Rows are recomputed in place when reused across
