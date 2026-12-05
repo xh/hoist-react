@@ -32,6 +32,7 @@ export * from './cube/aggregate/MaxByAggregator';
 export * from './cube/aggregate/MedianAggregator';
 export * from './cube/aggregate/MinAggregator';
 export * from './cube/aggregate/MinByAggregator';
+export * from './cube/aggregate/SeriesSumAggregator';
 export * from './cube/aggregate/SingleAggregator';
 export * from './cube/aggregate/SumAggregator';
 export * from './cube/aggregate/SumIfSameAggregator';
