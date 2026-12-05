@@ -630,6 +630,9 @@
 - Moved the intent color section out of `styles/README.md` and fixed its stale examples.
 - Indexed in `docs/README.md` (Quick Reference and Concepts), the roadmap Concepts table (Done),
   and `docs/doc-registry.json`. The styles registry entry now lists its keywords as an array.
+- Added a package README for `Chip`, with a short entry in `cmp/README.md`.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
+  `docs/doc-registry.json`.
 
 ### 2026-12-03
 - Added a package README for `Drawer`, the modal container docked to one side of the window, for

@@ -543,6 +543,38 @@ body {
 
 
   //------------------------
+  // Chips
+  //------------------------
+  // Fill and label of a filled chip with no intent, as on a badge.
+  --xh-chip-bg: var(--xh-blue-gray);
+  --xh-chip-border-radius: var(--xh-border-radius);
+  // A chip with a `size` takes a fixed font size, so it does not shrink again in a container with
+  // smaller text, such as a compact toolbar.
+  --xh-chip-compact-font-size: calc(var(--xh-font-size) * 0.85);
+  --xh-chip-compact-height: 1.65em;
+  --xh-chip-disabled-opacity: var(--xh-button-disabled-opacity);
+  // A chip with no `size` follows the text around it, so a chip in a grid cell follows the grid.
+  --xh-chip-font-size: var(--xh-font-size-small-relative);
+  --xh-chip-font-weight: 500;
+  // Gap between icons and text.
+  --xh-chip-gap: 0.4em;
+  // In units of the chip's own font size.
+  --xh-chip-height: 1.85em;
+  --xh-chip-hover-bg: oklch(from var(--xh-chip-bg) calc(l - 0.05) c h);
+  --xh-chip-large-font-size: var(--xh-font-size);
+  --xh-chip-large-height: 2em;
+  // Background of a minimal chip with no intent - a tint of the muted text color, at the alphas of
+  // the intent tints, so it shows on any surface.
+  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a1));
+  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a2));
+  --xh-chip-outlined-border-color: var(--xh-border-color);
+  --xh-chip-padding: #{0 0.6em};
+  --xh-chip-round-border-radius: 999px;
+  --xh-chip-standard-font-size: var(--xh-font-size-compact);
+  --xh-chip-text-color: var(--xh-white);
+
+
+  //------------------------
   // Focus
   //------------------------
   // Focus indicator outline for interactive components - apps can set `--xh-focus-outline: 0;` to

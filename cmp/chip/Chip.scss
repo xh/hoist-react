@@ -1,0 +1,186 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Each color sets the private `--_*` variables below, and each style draws from them: a filled chip
+// from the fill, a minimal chip from the tint, and an outlined chip from the border. Change a
+// chip's look with the public `--xh-chip-*` and `--xh-intent-*` variables.
+.xh-chip {
+  --_fill-bg: var(--xh-chip-bg);
+  --_fill-hover-bg: var(--xh-chip-hover-bg);
+  --_fill-text-color: var(--xh-chip-text-color);
+  --_text-color: var(--xh-text-color);
+  --_tint-bg: var(--xh-chip-minimal-bg);
+  --_tint-hover-bg: var(--xh-chip-minimal-hover-bg);
+  --_border-color: var(--xh-chip-outlined-border-color);
+
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: var(--xh-chip-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--xh-chip-height);
+  padding: var(--xh-chip-padding);
+  font-size: var(--xh-chip-font-size);
+  font-weight: var(--xh-chip-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--_fill-text-color);
+  background-color: var(--_fill-bg);
+  border: var(--xh-border-width) solid transparent;
+  border-radius: var(--xh-chip-border-radius);
+
+  &__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > .xh-icon {
+    flex: none;
+  }
+
+  @each $intent in (primary, success, warning, danger) {
+    &--intent-#{$intent} {
+      --_fill-bg: var(--xh-intent-#{$intent});
+      --_fill-hover-bg: var(--xh-intent-#{$intent}-darker);
+      --_fill-text-color: var(--xh-white);
+      --_text-color: var(--xh-intent-#{$intent}-text-color);
+      --_tint-bg: var(--xh-intent-#{$intent}-trans1);
+      --_tint-hover-bg: var(--xh-intent-#{$intent}-trans2);
+      --_border-color: var(--_text-color);
+    }
+  }
+
+  // The `color` prop sets `--xh-chip-color`. Its shades derive as `vars.scss` derives those of an
+  // intent, and its text takes the lightness of the intent text colors in each theme.
+  &--custom {
+    --_fill-bg: var(--xh-chip-color);
+    --_fill-hover-bg: oklch(from var(--xh-chip-color) calc(l - 0.05) c h);
+    --_fill-text-color: var(--xh-white);
+    --_text-color: oklch(from var(--xh-chip-color) 0.48 c h);
+    --_tint-bg: rgb(from var(--xh-chip-color) r g b / var(--xh-intent-a1));
+    --_tint-hover-bg: rgb(from var(--xh-chip-color) r g b / var(--xh-intent-a2));
+    --_border-color: var(--_text-color);
+
+    .xh-dark & {
+      --_text-color: oklch(from var(--xh-chip-color) 0.76 c h);
+    }
+  }
+
+  &--minimal {
+    color: var(--_text-color);
+    background-color: var(--_tint-bg);
+  }
+
+  &--outlined {
+    color: var(--_text-color);
+    background-color: transparent;
+    border-color: var(--_border-color);
+  }
+
+  &--active {
+    color: var(--_fill-text-color);
+    background-color: var(--_fill-bg);
+    border-color: transparent;
+  }
+
+  &--clickable {
+    cursor: pointer;
+    user-select: none;
+
+    // Only for a pointer that can hover, so the look does not stick after a tap.
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--_fill-hover-bg);
+      }
+
+      &.xh-chip--minimal:not(.xh-chip--active):hover {
+        background-color: var(--_tint-hover-bg);
+      }
+
+      &.xh-chip--outlined:not(.xh-chip--active):hover {
+        background-color: var(--_tint-bg);
+      }
+    }
+
+    // The ring draws inside the chip, as on a button, so a container that clips does not cut it.
+    &:focus-visible {
+      outline: var(--xh-focus-outline);
+      outline-offset: var(--xh-focus-outline-offset);
+    }
+  }
+
+  &--disabled {
+    opacity: var(--xh-chip-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  // A chip with a `size` takes a fixed font size. A chip with none follows its container.
+  &--standard {
+    --xh-chip-font-size: var(--xh-chip-standard-font-size);
+  }
+
+  &--compact {
+    --xh-chip-font-size: var(--xh-chip-compact-font-size);
+    --xh-chip-height: var(--xh-chip-compact-height);
+  }
+
+  &--large {
+    --xh-chip-font-size: var(--xh-chip-large-font-size);
+    --xh-chip-height: var(--xh-chip-large-height);
+  }
+
+  &--round {
+    border-radius: var(--xh-chip-round-border-radius);
+  }
+
+  &__remove {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.3em;
+    height: 1.3em;
+    margin: 0 -0.3em 0 0;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: calc(var(--xh-chip-border-radius) / 2);
+    cursor: pointer;
+    opacity: 0.75;
+
+    // Widens the hit area for touch without growing the chip.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        opacity: 1;
+        background-color: color-mix(in srgb, currentColor 15%, transparent);
+      }
+    }
+
+    // The ring draws on the edge of this small button, so it stays within the chip.
+    &:focus-visible {
+      opacity: 1;
+      outline: var(--xh-focus-outline);
+      outline-offset: 0;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
