@@ -221,7 +221,8 @@ export class View
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
 
-    // Dimension values the query filter fixes for every group - null if it cannot be read that way.
+    // Dimension values the query filter fixes for every group - null if it cannot be read that way,
+    // or the query is pivoted.
     private _filterDims: PlainObject = null;
 
     /** @internal - applications should use {@link Cube.createView} */
@@ -499,7 +500,7 @@ export class View
         );
 
         const prevFilterDims = this._filterDims;
-        this._filterDims = this.foldFilterDims(query.filter);
+        this._filterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
         // Rows a filter change keeps hold keyed values pinned by the old filter.
         if (
             !isEqual(prevFilterDims, this._filterDims) &&
