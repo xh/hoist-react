@@ -56,8 +56,9 @@ panel({
 })
 ```
 
-The drawer lays out its children in a column, as a `vbox` does. A `panel` flexes to fill the
-space below the optional title bar. Other children keep their own size unless you set `flex`.
+Put the drawer's content in a `panel`, with any buttons in the panel's `bbar`. The drawer lays out
+its children in a column, as a `vbox` does. A `panel` flexes to fill the space below the optional
+title bar. Other children keep their own size unless you set `flex`.
 
 ## Props
 

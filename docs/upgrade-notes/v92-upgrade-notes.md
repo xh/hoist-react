@@ -114,7 +114,7 @@ Run the import codemod from `client-app`. It also moves the shared buttons and i
 node node_modules/@xh/hoist/docs/codemod/v92/codemod-imports.mjs src
 ```
 
-It moves each name that kept its API to its new package: `dialog` and `dialogBody`, `popover`,
+It moves each name that kept its API to its new package: `dialog`, `popover`,
 `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and `showContextMenu`. It splits an import that
 also names something else. It lists, with file and line, each import it leaves for you: a
 Blueprint name with no Hoist component of the same name, such as `menuItem`, and each import from
@@ -128,8 +128,8 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | Was (Blueprint) | Now |
 |---|---|
 | `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog` |
-| `dialogBody` | The same name from `@xh/hoist/cmp/dialog` |
-| `dialogFooter`, `dialogFooterActions` | The `bbar` of a panel inside the dialog, or a `toolbar` from `@xh/hoist/desktop/cmp/toolbar` as the dialog's last child, with `filler()` before the buttons |
+| `dialogBody` | A `panel` inside the dialog, with `contentBoxProps: {padding: true}`. Set `scrollable: true` when the content can be tall |
+| `dialogFooter`, `dialogFooterActions` | The `bbar` of the panel inside the dialog, with `filler()` before the buttons |
 | `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
@@ -380,8 +380,8 @@ grep -rn "@xh/hoist/mobile/cmp/dialog" src
 
 | Was (mobile `dialog`) | Now |
 |---|---|
-| `content` | `children`, usually in a `dialogBody` |
-| `buttons` | A `toolbar` from `@xh/hoist/mobile/cmp/toolbar`, as the last child |
+| `content` | The `children` of a `panel` from `@xh/hoist/mobile/cmp/panel`, with `contentBoxProps: {padding: true}` |
+| `buttons` | The panel's `bbar` |
 | `onCancel` | `onClose` |
 | `isCancelable: false` | Pass no `onClose` |
 | `isOpen`, `icon`, `title` | Unchanged |
@@ -406,20 +406,25 @@ dialog({
 After:
 
 ```typescript
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 
 dialog({
     isOpen: model.isOpen,
     title: 'Rename',
     onClose: () => model.close(),
-    children: [dialogBody(textInput({bind: 'name'})), toolbar(filler(), cancelButton, saveButton)]
+    children: panel({
+        contentBoxProps: {padding: true},
+        children: textInput({bind: 'name'}),
+        bbar: [filler(), cancelButton, saveButton]
+    })
 });
 ```
 
-A dialog is 500px wide at most, less a margin on each side. A dialog with a `dialogBody` is at
-most the height of the window. It keeps its title and buttons on screen and scrolls the body. A
-dialog without one scrolls as a whole when it is taller than the window. For a full-screen form on
-mobile, use `DialogPanel`. Its props do not change.
+A dialog is 500px wide at most, less a margin on each side. It is at most the window height less a
+32px margin above and below. The panel inside shrinks to fit and keeps its `bbar` on screen. Set
+`scrollable: true` on the panel when its content can be tall, or the content clips on a short
+window. For a full-screen form on mobile, use `DialogPanel`. Its props do not change.
 
 Mobile dialogs now render the shared markup. App CSS on the old classes needs new selectors:
 
@@ -430,8 +435,8 @@ Mobile dialogs now render the shared markup. App CSS on the old classes needs ne
 | `xh-dialog__frame` | `xh-dialog` |
 | `xh-dialog__container` inside the card | `xh-dialog`. `xh-dialog__container` now centers the card in the window |
 | `xh-dialog__title` | `xh-dialog__header` for the title bar. `xh-dialog__title` is the heading inside it |
-| `xh-dialog__inner` | `xh-dialog__body`, from `dialogBody` |
-| `xh-dialog__toolbar` | `.xh-dialog > .xh-toolbar` |
+| `xh-dialog__inner` | `xh-panel__content`, in the panel inside the dialog |
+| `xh-dialog__toolbar` | The `xh-toolbar` of that panel's `bbar` |
 
 The mobile dialog also has a new look, set by the `--xh-popup-*` vars. See Dialogs, Drawers and
 Popovers in the styles README to change it.
@@ -562,7 +567,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-dialog` | `xh-dialog` |  |
 | `bp6-dialog-header` | `xh-dialog__header` |  |
 | `bp6-dialog-close-button` | `xh-dialog__close-button` |  |
-| `bp6-dialog-body` | `xh-dialog__body` |  |
+| `bp6-dialog-body` | None. Style the `.xh-panel__content` of the panel inside the dialog |  |
 | `bp6-dialog-footer`, `bp6-dialog-footer-actions` | None. Style the `.xh-toolbar` that holds the buttons |  |
 | `bp6-dialog-container` | `xh-dialog__container` |  |
 | `bp6-drawer` | `xh-drawer` |  |

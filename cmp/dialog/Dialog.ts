@@ -59,6 +59,10 @@ export interface DialogProps extends HoistProps, StyleProps, TestSupportProps {
  * keyboard focus, closes on Escape or a click outside it, and stops the page behind it from
  * scrolling.
  *
+ * Its content is one `panel`, with buttons in the panel's `bbar`. The dialog is at most the window
+ * height less its margins, and the panel shrinks to fit. Set `scrollable` on the panel when its
+ * content can be tall.
+ *
  * For alerts and confirmations, use `XH.message()` and `XH.confirm()` instead.
  */
 export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({

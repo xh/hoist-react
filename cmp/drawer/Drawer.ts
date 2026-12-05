@@ -45,8 +45,9 @@ export interface DrawerProps extends DialogProps {
  *
  * Set `inline` to cover only its parent element, such as a panel, instead of the window.
  *
- * Works on desktop and mobile. Lays out its children in a column, so a `panel` fills the space
- * below the optional title bar.
+ * Works on desktop and mobile. Put its content in a `panel`, with buttons in the panel's `bbar`.
+ * The drawer lays out its children in a column, so the panel fills the space below the optional
+ * title bar.
  */
 export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
     displayName: 'Drawer',

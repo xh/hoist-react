@@ -30,8 +30,8 @@
   returns focus to its target on Escape and closes on a route change.
 * Added `Tooltip` to `@xh/hoist/cmp/tooltip`, with `intent` and `compact` options. It opens on
   keyboard focus as well as hover, and closes when its target is pressed.
-* Added `Dialog` to `@xh/hoist/cmp/dialog`, with `dialogBody`. Dialogs move focus inside when they
-  open and restore it when they close.
+* Added `Dialog` to `@xh/hoist/cmp/dialog`. Dialogs move focus inside when they open and restore it
+  when they close.
 * Desktop `ButtonProps.tooltip` now also takes a `ButtonTooltipConfig`, for rich content, an
   `intent` or a `position`.
 * Added keyboard support to desktop menus: arrow keys, Home and End, type-ahead, and ArrowRight

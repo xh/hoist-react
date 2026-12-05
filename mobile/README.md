@@ -267,27 +267,29 @@ tabContainer({model: tabModel})
 
 ### Dialog
 
-Mobile uses the cross-platform `Dialog` from `@xh/hoist/cmp/dialog`. Put content in a
-`dialogBody`, and buttons in a mobile `toolbar` as the last child. For alerts and confirmations,
-use `XH.message()` and `XH.confirm()` instead. For a full-screen form, use `DialogPanel` from
+Mobile uses the cross-platform `Dialog` from `@xh/hoist/cmp/dialog`. Its content is one mobile
+`panel`, with buttons in the panel's `bbar`. Set `contentBoxProps: {padding: true}` to pad the
+content, and `scrollable: true` when it can be tall. For alerts and confirmations, use
+`XH.message()` and `XH.confirm()` instead. For a full-screen form, use `DialogPanel` from
 `@xh/hoist/mobile/cmp/panel`.
 
 ```typescript
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
-import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 
 dialog({
     title: 'Rename',
     isOpen: model.isRenaming,
     onClose: () => model.cancelRename(),
-    children: [
-        dialogBody(textInput({bind: 'name'})),
-        toolbar(
+    children: panel({
+        contentBoxProps: {padding: true},
+        children: textInput({bind: 'name'}),
+        bbar: [
             filler(),
             button({text: 'Cancel', onClick: () => model.cancelRename()}),
             button({text: 'Save', intent: 'primary', onClick: () => model.saveRename()})
-        )
-    ]
+        ]
+    })
 })
 ```
 
