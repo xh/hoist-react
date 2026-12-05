@@ -69,6 +69,8 @@ How it works:
   `CHANGELOG.md` lacks the version or fragments are left over.
 - A release without breaking changes goes out as the next minor or patch from the latest tag. Keep
   `package.json` on the snapshot, because Deploy Release sets the published version.
+- Before a major release, change any `next`-tagged devDependency in `package.json` to a caret
+  range on its release.
 - After a major release, bump `package.json` on `develop` to the next major snapshot.
 - A hotfix branch cut from v91.0.0 or an earlier tag has no `changelog.d/`. Edit `CHANGELOG.md`
   there directly, as before.

@@ -6,10 +6,34 @@
  */
 
 .xh-form-field {
+  // Height of one line of the field's input. A side label centers on it, as does a checkbox or
+  // other control shorter than an input. Each size sets it from its own input height.
+  --_line: var(--xh-input-height);
+
   display: flex;
   flex-direction: column;
   padding: var(--xh-form-field-padding);
   margin: var(--xh-form-field-margin);
+
+  // Sizes. A standard field takes the tokens as set. Compact and large swap in their own, as the
+  // input size classes do.
+  &--compact {
+    --_line: var(--xh-input-compact-height);
+    --xh-form-field-margin: var(--xh-form-field-compact-margin);
+    --xh-form-field-label-font-size: var(--xh-form-field-compact-label-font-size);
+    --xh-form-field-label-margin: var(--xh-form-field-compact-label-margin);
+    --xh-form-field-inline-label-gap: var(--xh-form-field-compact-inline-label-gap);
+    --xh-form-field-message-font-size: var(--xh-form-field-compact-message-font-size);
+  }
+
+  &--large {
+    --_line: var(--xh-input-large-height);
+    --xh-form-field-margin: var(--xh-form-field-large-margin);
+    --xh-form-field-label-font-size: var(--xh-form-field-large-label-font-size);
+    --xh-form-field-label-margin: var(--xh-form-field-large-label-margin);
+    --xh-form-field-inline-label-gap: var(--xh-form-field-large-inline-label-gap);
+    --xh-form-field-message-font-size: var(--xh-form-field-large-message-font-size);
+  }
 
   &__label {
     // Common label attrs
@@ -25,16 +49,16 @@
     margin: var(--xh-form-field-label-margin);
     padding: var(--xh-form-field-label-padding);
 
-    // Borders + padding - readonly, not inline - commonly used to add bottom border when using
+    // Borders + padding - readonly, label on top - commonly used to add bottom border when using
     // forms as a kind of detail view, as readonly fields often lack other visual boundaries.
-    .xh-form-field--readonly:not(.xh-form-field--inline) & {
+    .xh-form-field--readonly.xh-form-field--label-top & {
       border-bottom: var(--xh-form-field-readonly-label-border-bottom);
       margin: var(--xh-form-field-readonly-label-margin);
       padding: var(--xh-form-field-readonly-label-padding);
     }
 
-    // Borders + padding - inline, both editable and readonly.
-    .xh-form-field--inline & {
+    // Borders + padding - label on the left, both editable and readonly.
+    .xh-form-field--label-left & {
       border-bottom: var(--xh-form-field-inline-label-border-bottom);
       margin: var(--xh-form-field-inline-label-margin);
       padding: var(--xh-form-field-inline-label-padding);
@@ -97,21 +121,65 @@
     }
   }
 
-  &--inline {
+  // A label on the left sits on the first line of its input. The label centers on that line, and
+  // so does a control shorter than an input. A taller input, such as a TextArea, starts at the
+  // label's line, and messages flow below the input.
+  &--label-left {
     flex-direction: row;
-    align-items: baseline;
-
-    &.xh-form-field--json-input {
-      align-items: start;
-    }
+    align-items: flex-start;
+    column-gap: var(--xh-form-field-inline-label-gap);
 
     .xh-form-field__label {
-      padding: 0 var(--xh-spacing-half) 0 0;
+      display: flex;
+      flex: none;
+      align-items: center;
+      min-height: var(--_line);
+      min-width: var(--xh-form-field-inline-label-min-width);
+    }
+
+    // The text fills the label, so the label's `text-align` applies to it.
+    .xh-form-field__label__text {
+      flex: 1 1 auto;
+    }
+
+    .xh-form-field__inner > .xh-control,
+    .xh-form-field__inner > .xh-popover__target-wrapper > .xh-control {
+      display: flex;
+      align-items: center;
+      min-height: var(--_line);
+    }
+  }
+
+  // In a row, such as a toolbar, a field sits on the row's line. A side label fits its text, and
+  // messages sit beside the input, so the row keeps its height.
+  &--in-row {
+    --xh-form-field-inline-label-min-width: 0;
+
+    padding: 0;
+    margin: 0 var(--xh-spacing-half);
+    overflow: visible !important;
+
+    .xh-form-field__label {
+      white-space: nowrap;
+    }
+
+    .xh-form-field__inner {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      column-gap: var(--xh-form-field-inline-label-gap);
+      min-height: var(--_line);
+    }
+
+    .xh-form-field__inner__info-msg,
+    .xh-form-field__inner__validation-msg {
+      margin: 0;
+      white-space: nowrap;
     }
   }
 
   &--readonly {
-    .xh-form-field__validation-msg {
+    .xh-form-field__inner__validation-msg {
       display: none;
     }
 
@@ -152,22 +220,4 @@
 ul.xh-form-field__validation-tooltip {
   margin: 0;
   padding: 0 1em 0 2em;
-}
-
-// Toolbar specific style
-.xh-toolbar .xh-form-field {
-  padding: 0;
-  margin: 0 var(--xh-spacing-half);
-  flex-direction: row;
-  align-items: baseline;
-  overflow: visible !important;
-
-  .xh-form-field__inner--flex {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .xh-form-field__validation-msg {
-    margin: 0 var(--xh-spacing);
-  }
 }

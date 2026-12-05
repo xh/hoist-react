@@ -38,11 +38,7 @@ h2.xh-dialog__title {
 .xh-dialog {
   background: var(--xh-popup-bg);
   border-radius: 4px;
-  // Shadow: dark alpha reads on any surface.
-  box-shadow:
-    0 0 0 1px rgb(17 20 24 / 0.1),
-    0 20px 25px -5px rgb(17 20 24 / 0.1),
-    0 10px 15px -3px rgb(17 20 24 / 0.1);
+  box-shadow: var(--xh-popup-box-shadow);
   display: flex;
   flex-direction: column;
   margin: 32px 0;
@@ -57,7 +53,6 @@ h2.xh-dialog__title {
   outline: 0;
 }
 .xh-dark .xh-dialog {
-  box-shadow: var(--xh-popover-box-shadow);
   color: var(--xh-text-color);
 }
 .xh-dialog__header {

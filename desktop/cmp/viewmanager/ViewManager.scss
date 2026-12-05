@@ -150,8 +150,7 @@
           background-color: var(--xh-bg);
           border: 1px solid var(--xh-border-color);
           border-radius: 0.15em;
-          // Shadow: dark alpha reads on any surface.
-          box-shadow: 0 1px 3px rgb(17 20 24 / 0.15);
+          box-shadow: var(--xh-box-shadow-small);
           transform: rotate(calc((var(--card-i) - (var(--card-n) - 1) / 2) * var(--card-angle)));
           transform-origin: 50% 150%;
 
@@ -171,7 +170,7 @@
 
       .xh-form-field {
         &--readonly {
-          &:not(.xh-form-field--inline) {
+          &.xh-form-field--label-top {
             .xh-form-field__label {
               border-bottom: var(--xh-border-solid);
             }

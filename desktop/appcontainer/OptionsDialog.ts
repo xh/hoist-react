@@ -44,7 +44,7 @@ export const optionsDialog = hoistCmp.factory({
                     children: dialogBody(
                         form({
                             model: formModel,
-                            fieldDefaults: {minimal: true, inline: true},
+                            fieldDefaults: {minimal: true, labelSide: 'left'},
                             children: model.options.map(option => {
                                 return formField({field: option.name, ...option.formField});
                             })
@@ -63,6 +63,7 @@ export const optionsDialog = hoistCmp.factory({
                             text: reloadRequired ? 'Save & Reload' : 'Save',
                             icon: reloadRequired ? Icon.refresh() : Icon.check(),
                             intent: 'success',
+                            outlined: true,
                             testId: 'xh-options-save-btn',
                             onClick: () => model.saveAsync()
                         })

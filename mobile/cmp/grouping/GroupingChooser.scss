@@ -5,6 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 .xh-grouping-chooser {
+  // Toolbars keep their items from shrinking - let the label's ellipsis absorb the squeeze.
+  .xh-toolbar > & {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
   .xh-grouping-chooser-button {
     width: 100%;
     justify-content: flex-start;
@@ -44,8 +50,7 @@
       top: unset !important;
       left: unset !important;
       border: var(--xh-border-solid);
-      // Shadow: dark alpha reads on any surface.
-      box-shadow: 0 2px 5px rgb(17 20 24 / 0.1);
+      box-shadow: var(--xh-box-shadow);
     }
   }
 

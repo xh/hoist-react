@@ -502,12 +502,21 @@ const MyComponent = hoistCmp({
     render() {
         const el = div('Right-click me');
         return useContextMenu(el, [
-            {text: 'Copy', action: copy},
+            {text: 'Copy', actionFn: copy},
             '-',
-            {text: 'Delete', action: del, intent: 'danger'}
+            {text: 'Delete', actionFn: del, intent: 'danger'}
         ]);
     }
 });
+```
+
+To open a context menu from code, such as on a click in a grid cell, call `showContextMenu` with a
+`contextMenu` element and a point:
+
+```typescript
+import {contextMenu, showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
+
+showContextMenu(contextMenu({menuItems}), {left: e.clientX, top: e.clientY});
 ```
 
 ### useHotkeys
