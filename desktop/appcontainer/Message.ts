@@ -11,8 +11,9 @@ import {div, filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import './Message.scss';
@@ -37,7 +38,20 @@ export const message = hoistCmp.factory({
             className: classNames(className, model.className),
             onClose: () => model.doEscape(),
             ...props,
-            children: [dialogBody(model.message, inputsCmp()), bbar()]
+            children: panel({
+                scrollable: true,
+                // Extra space above and below a short message. The sides stay aligned with the title.
+                contentBoxProps: {padding: 'var(--xh-spacing-double) var(--xh-spacing)'},
+                children: [
+                    div({
+                        omit: !model.message,
+                        className: 'xh-message-content',
+                        children: model.message
+                    }),
+                    inputsCmp()
+                ],
+                bbar: bbar()
+            })
         });
     }
 });
@@ -95,10 +109,7 @@ const inputsCmp = hoistCmp.factory<MessageModel>(({model}) => {
     return form({
         model: formModel,
         fieldDefaults: {commitOnChange: true, minimal: true},
-        children: div({
-            className: 'xh-pad',
-            children
-        })
+        children
     });
 });
 

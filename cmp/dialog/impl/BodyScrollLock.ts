@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {useEffect} from 'react';
+import './BodyScrollLock.scss';
 
 /**
  * Classes set on the body while any modal layer is open, which stop the page behind it from
