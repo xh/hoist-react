@@ -56,7 +56,9 @@ export const exceptionDialog = hoistCmp.factory({
                         }),
                         button({
                             omit: !identityService?.isImpersonating,
-                            text: 'End Impers',
+                            // Icon only, so the row fits a 320px screen.
+                            icon: Icon.impersonate(),
+                            title: 'End Impersonation',
                             minimal: true,
                             testId: 'xh-exception-end-impersonation-btn',
                             onClick: () => identityService.endImpersonateAsync()
