@@ -239,12 +239,6 @@ describe('KeyedUniqueAggregator', () => {
         });
     });
 
-    it('rejects an unknown acrossKeys', () => {
-        expect(
-            () => new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'AVG' as any})
-        ).toThrow(/Unknown acrossKeys 'AVG'/);
-    });
-
     it('follows a leaf that moves to another key in place', async () => {
         const cube = createCube({acrossKeys: 'SUM'}),
             view = connectView(cube, {dimensions: ['sector'], includeRoot: true});

@@ -14,8 +14,6 @@ import {Aggregator} from './Aggregator';
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
 export type AcrossKeysToken = 'SUM' | 'MIN' | 'MAX';
 
-const ACROSS_KEYS_TOKENS: AcrossKeysToken[] = ['SUM', 'MIN', 'MAX'];
-
 export interface KeyedUniqueAggregatorConfig {
     /** Fields that identify the key the value belongs to, such as `['fund']`. */
     keyFields: string[];
@@ -56,10 +54,6 @@ export class KeyedUniqueAggregator extends Aggregator {
     }: KeyedUniqueAggregatorConfig) {
         super();
         throwIf(isEmpty(keyFields), 'KeyedUniqueAggregator requires keyFields.');
-        throwIf(
-            acrossKeys && !ACROSS_KEYS_TOKENS.includes(acrossKeys),
-            `Unknown acrossKeys '${acrossKeys}' - use one of ${ACROSS_KEYS_TOKENS.join(', ')}.`
-        );
         this.keyFields = keyFields;
         this.acrossKeys = acrossKeys;
         this.useNonStructuralKey = useNonStructuralKey;
