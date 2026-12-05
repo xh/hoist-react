@@ -82,6 +82,8 @@ const cube = new Cube({
 | `'CHILD_COUNT'` | Count of immediate children |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
+| `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
+| `MinByAggregator` | The value of the leaf with the least value of a second field |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
@@ -92,6 +94,24 @@ than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregato
 reads the weight from each leaf's source record, so the weight field need not be queried, and
 updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
 field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
+
+`MaxByAggregator` and `MinByAggregator` choose one leaf of each group and give its value. They take
+what orders the leaves, read from each leaf's source record:
+
+```typescript
+new MaxByAggregator('date')                    // the latest by one field
+new MaxByAggregator(['date', 'time'])          // by several fields, in priority order
+new MaxByAggregator(data => RANKS[data.status], {dependsOn: ['status']})   // by a function
+```
+
+A function must name the fields it reads in `dependsOn`, or a change to one of them will not update
+the choice. A leaf with no value, or with a null in any part of its sort value, is skipped - so the
+latest price of a symbol is its latest known price.
+
+Several leaves can tie for the greatest sort value. This is the usual case above the level at which
+that value is unique: every symbol in a sector may have a price for the same latest date. One of the
+tied leaves is then chosen, and which is unspecified. Add fields to break the tie, or pass
+`{nullOnTie: true}` to give null for such a row instead.
 
 A field is never aggregated at or below the level at which it is applied as a dimension - rows
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
