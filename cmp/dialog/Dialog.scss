@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-@use '../../../cmp/dialog/impl/DialogHeader';
+@use './impl/DialogHeader';
 
 @include DialogHeader.dialog-header('xh-dialog');
 

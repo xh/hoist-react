@@ -10,7 +10,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
 
 import {RegroupDialogModel} from './RegroupDialogModel';
 

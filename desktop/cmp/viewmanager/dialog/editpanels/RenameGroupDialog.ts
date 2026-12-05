@@ -13,7 +13,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {RenameGroupDialogModel} from './RenameGroupDialogModel';
 
 /**

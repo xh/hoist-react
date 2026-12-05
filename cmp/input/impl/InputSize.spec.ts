@@ -13,7 +13,7 @@ import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize} from '@xh/hoist/core';
 import {HoistModel} from '@xh/hoist/core';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';

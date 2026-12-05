@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {popover} from '@xh/hoist/cmp/popover';
-import {dialog, type DialogProps} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog, type DialogProps} from '@xh/hoist/cmp/dialog';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';

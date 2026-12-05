@@ -6,7 +6,7 @@
  */
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {ModalColChooserModel} from './ModalColChooserModel';
 import {colChooser} from './ColChooser';
 

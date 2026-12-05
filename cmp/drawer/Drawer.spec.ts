@@ -7,7 +7,7 @@
 import {drawer, type DrawerProps} from '@xh/hoist/cmp/drawer';
 import {popover} from '@xh/hoist/cmp/popover';
 import {XH} from '@xh/hoist/core';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement, Fragment, type ReactNode} from 'react';

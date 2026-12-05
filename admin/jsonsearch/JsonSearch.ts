@@ -19,7 +19,7 @@ import {buttonGroupInput, jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {pluralize} from '@xh/hoist/utils/js';
 import {startCase} from 'lodash';
 import {JsonSearchImplModel} from './impl/JsonSearchImplModel';

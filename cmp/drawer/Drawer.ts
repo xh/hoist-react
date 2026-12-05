@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {BaseDialogProps} from '@xh/hoist/cmp/dialog/Types';
+import type {DialogProps} from '@xh/hoist/cmp/dialog';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
 import type {Side} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
@@ -13,7 +13,7 @@ import classNames from 'classnames';
 import {useEffect} from 'react';
 import './Drawer.scss';
 
-export interface DrawerProps extends BaseDialogProps {
+export interface DrawerProps extends DialogProps {
     /** Edge of the window the drawer docks to. Default 'left'. */
     side?: Side;
 

@@ -26,10 +26,10 @@ import {usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
 import {useId, useInsertionEffect, useRef} from 'react';
-import type {BaseDialogProps} from '../Types';
+import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
-export interface DialogLayerProps extends BaseDialogProps {
+export interface DialogLayerProps extends DialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
     block: string;
 
@@ -71,8 +71,8 @@ function getReturnTarget(): HTMLElement {
 }
 
 /**
- * The layer that the desktop Dialog and the Drawer render through, modal unless `inline`. Joins Floating UI's tree,
- * so popovers opened within the layer count as inside it.
+ * The layer that the Dialog and the Drawer render through, modal unless `inline`. Joins Floating
+ * UI's tree, so popovers opened within the layer count as inside it.
  * @internal
  */
 export const dialogLayer = hoistCmp.factory<DialogLayerProps>({

@@ -6,7 +6,7 @@
  */
 import {div, h4, kbd, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
 import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
 import {
