@@ -154,29 +154,27 @@ describe('codemod-imports', () => {
     it('moves dialog imports from the desktop package to cmp/dialog', () => {
         const {read, output} = run({
             'src/Panel.ts':
-                "import {dialog, dialogBody, type DialogProps} from '@xh/hoist/desktop/cmp/dialog';\n" +
+                "import {dialog, type DialogProps} from '@xh/hoist/desktop/cmp/dialog';\n" +
                 "import {overlay} from '@xh/hoist/desktop/cmp/dialog/Overlay';\n"
         });
         expect(read('src/Panel.ts')).toBe(
-            "import {dialog, dialogBody, type DialogProps} from '@xh/hoist/cmp/dialog';\n" +
+            "import {dialog, type DialogProps} from '@xh/hoist/cmp/dialog';\n" +
                 "import {overlay} from '@xh/hoist/desktop/cmp/dialog/Overlay';\n"
         );
-        expect(output).toContain('Moved 3 name(s) in 1 file(s).');
+        expect(output).toContain('Moved 2 name(s) in 1 file(s).');
         expect(output).toContain(
             'Panel.ts:2  `@xh/hoist/desktop/cmp/dialog` is gone, and nothing replaces `overlay`'
         );
     });
 
-    it('reports the Blueprint dialog footer parts, which Hoist does not keep', () => {
-        const {read, output} = run({
+    it('reports the Blueprint dialog body and footer parts, which Hoist does not keep', () => {
+        const files = {
             'src/Panel.ts': "import {dialogBody, dialogFooter, dialogFooterActions} from '@xh/hoist/kit/blueprint';\n"
-        });
-        expect(read('src/Panel.ts')).toBe(
-            "import {dialogBody} from '@xh/hoist/cmp/dialog';\n" +
-                "import {dialogFooter, dialogFooterActions} from '@xh/hoist/kit/blueprint';\n"
-        );
+        };
+        const {read, output} = run(files);
+        expect(read('src/Panel.ts')).toBe(files['src/Panel.ts']);
         expect(output).toContain(
-            '`@xh/hoist/kit/blueprint` is gone. Replace `dialogFooter`, `dialogFooterActions` - see the Step 2 table'
+            '`@xh/hoist/kit/blueprint` is gone. Replace `dialogBody`, `dialogFooter`, `dialogFooterActions` - see the Step 2 table'
         );
     });
 
