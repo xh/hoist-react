@@ -64,7 +64,9 @@
     }
   }
 
-  .#{$block}__title {
+  // Two classes, to beat the global `body.xh-app h2` rule in XH.scss, which sets the color and
+  // margin of every heading.
+  .#{$block}__header .#{$block}__title {
     flex: 1 1 auto;
     margin: 0;
     overflow: hidden;
@@ -76,7 +78,7 @@
     line-height: inherit;
 
     &:last-child {
-      margin-right: var(--xh-spacing-double);
+      margin-right: 16px;
     }
   }
 
