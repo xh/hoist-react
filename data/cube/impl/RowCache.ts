@@ -113,6 +113,13 @@ export class RowCache {
         this.usedParents = null;
     }
 
+    /** Have cached parent rows re-aggregate in full when next reused. */
+    markParentsStale() {
+        this.rows.forEach(row => {
+            if (!row.isLeaf) (row as ParentRow).staleAggs = true;
+        });
+    }
+
     /**
      * Drop cached rows minted against a parent template or exposed-leaf class since rebuilt for a
      * new pivot cell field set. Exposed leaves drop on any change. Group rows drop only when cell

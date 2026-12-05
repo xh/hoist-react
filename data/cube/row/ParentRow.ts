@@ -251,6 +251,18 @@ export class AggregateRow extends ParentRow {
     readonly dim: CubeField = null;
     readonly dimName: string = null;
 
+    /**
+     * Values of the dimensions applied at this row, by name - empty for a summary row.
+     * @internal
+     */
+    get appliedDims(): PlainObject {
+        const ret = {};
+        this.view.query.dimensions?.slice(0, this.depth).forEach(({name}) => {
+            ret[name] = this.data[name];
+        });
+        return ret;
+    }
+
     protected get dimOrBucketName(): string {
         return this.dimName;
     }
