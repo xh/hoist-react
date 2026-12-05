@@ -8,26 +8,10 @@
 .xh-about-dialog {
   &__inner {
     background-color: var(--xh-bg);
+    padding: var(--xh-spacing) var(--xh-spacing-double);
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  th {
-    background-color: var(--xh-bg-alt);
-    border-bottom: var(--xh-border-solid);
-    border-right: var(--xh-border-solid);
-    padding: var(--xh-spacing-half) var(--xh-spacing);
-    text-align: right;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-
-  td {
-    border-bottom: var(--xh-border-solid);
+  &__copyable {
     cursor: copy;
-    padding: var(--xh-spacing-half);
   }
 }
