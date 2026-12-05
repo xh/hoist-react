@@ -37,11 +37,7 @@
   pointer-events: all;
   background: var(--xh-popup-bg);
   color: var(--xh-text-color);
-  // Shadow: dark alpha reads on any surface.
-  box-shadow:
-    0 0 0 1px rgb(17 20 24 / 0.1),
-    0 20px 25px -5px rgb(17 20 24 / 0.1),
-    0 10px 15px -3px rgb(17 20 24 / 0.1);
+  box-shadow: var(--xh-popup-box-shadow);
 
   &:focus {
     outline: 0;
@@ -50,10 +46,6 @@
   .xh-drawer__header {
     border-radius: 0;
   }
-}
-
-.xh-dark .xh-drawer {
-  box-shadow: var(--xh-popover-box-shadow);
 }
 
 // Each side docks flush to its edge, spans the window along it, keeps clear of device safe areas

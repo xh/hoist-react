@@ -1080,18 +1080,28 @@ body {
   //------------------------
   // Popups - dialogs and popovers
   //------------------------
-  // Shared by dialogs and popovers. Dialogs read these directly. Popovers read the
-  // `--xh-popover-*` variables below, which default to these.
+  // Shared by dialogs, drawers and popovers. Dialogs and drawers read these directly. Popovers read
+  // the `--xh-popover-*` variables below, which default to these.
   --xh-popup-bg: var(--xh-bg);
   --xh-popup-border-color: var(--xh-border-color);
   --xh-popup-border-radius: var(--xh-border-radius);
   --xh-popup-border-width: var(--xh-border-width);
+  // A box-shadow list for dialogs and drawers, which sit on a backdrop. Dark alpha reads on any
+  // surface. Popovers take the stronger `--xh-popover-box-shadow`.
+  --xh-popup-box-shadow:
+    #{0 0 0 1px rgb(17 20 24 / 0.1)},
+    #{0 20px 25px (-5px) rgb(17 20 24 / 0.1)},
+    #{0 10px 15px (-3px) rgb(17 20 24 / 0.1)};
   --xh-popup-title-bg: var(--xh-title-bg);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
   // Desktop dialog titles use a semi-bold heading weight.
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
+
+  &:where(.xh-dark) {
+    --xh-popup-box-shadow: var(--xh-popover-box-shadow);
+  }
 
   &:where(.xh-mobile) {
     --xh-popup-border-width: 2px;

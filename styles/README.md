@@ -507,10 +507,10 @@ Hoist themes its tooltips with shared vars. To change their look, set the `--xh-
 `body.xh-app`, such as `--xh-tooltip-bg` or `--xh-tooltip-border-color`. Do not target
 `.xh-tooltip` directly.
 
-### Dialogs and Popovers
+### Dialogs, Drawers and Popovers
 
-Dialogs and popovers share the `--xh-popup-*` vars for background, border, corner radius, and
-title bar. Dialogs read them directly. Popovers read a matching `--xh-popover-*` set, which
+Dialogs, drawers and popovers share the `--xh-popup-*` vars for background, border, corner radius,
+and title bar. Dialogs and drawers read them directly, including `--xh-popup-box-shadow`. Popovers read a matching `--xh-popover-*` set, which
 defaults to the popup values. This applies to Hoist's `Popover` on desktop and mobile.
 
 A dialog sits on a mask that dims the app. A popover has no mask and often opens over busy content
@@ -526,13 +526,13 @@ such as a grid. For this reason a popover takes a stronger border and its own sh
 | `--xh-popover-box-shadow` | Drop shadow, with a dark halo in dark theme |
 | `--xh-popover-backdrop-bg` | Mobile `Popover` with `backdrop: true` only |
 
-Set the popup vars to change dialogs and popovers together. Set the popover vars to change popovers
+Set the popup vars to change dialogs, drawers and popovers together. Set the popover vars to change popovers
 alone. To change one popover, set the popover vars on its `popoverClassName`. Popovers render
 in a portal, so a selector on the popover's target does not reach them.
 
 ```scss
 body.xh-app {
-    --xh-popup-border-radius: 6px;    // Dialogs and popovers
+    --xh-popup-border-radius: 6px;    // Dialogs, drawers and popovers
     --xh-popover-border-width: 2px;   // Popovers only
 }
 
