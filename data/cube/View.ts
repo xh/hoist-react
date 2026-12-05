@@ -42,6 +42,7 @@ import {
     uniqBy
 } from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
+import {KeyedUniqueAggregator} from './aggregate/KeyedUniqueAggregator';
 import {SuppliedAggregator} from './aggregate/SuppliedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
@@ -227,6 +228,9 @@ export class View
     // row depth, with entry 0 (no dimensions applied) holding the superset for the whole query.
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
+    _appliedDimNamesByDepth: Set<string>[] = null;
+    // Names of the fields the query filter pins to one value - see `filterPinnedNames()`.
+    _filterPinnedNames: Set<string> = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
@@ -568,6 +572,15 @@ export class View
                 (v, idx) => new Set(dimensions.slice(0, idx + 1).map(it => it.name))
             );
         appliedDimNames.unshift(new Set());
+        this._appliedDimNamesByDepth = appliedDimNames;
+
+        // Rows a filter change keeps hold keyed values shown or hidden by the old filter's pins.
+        const pinnedNames = this.filterPinnedNames(query.filter),
+            hasKeyedFields = aggFields.some(it => it.aggregator instanceof KeyedUniqueAggregator);
+        if (hasKeyedFields && !isEqual(pinnedNames, this._filterPinnedNames)) {
+            this._rowCache.markParentsStale();
+        }
+        this._filterPinnedNames = pinnedNames;
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
@@ -615,6 +628,17 @@ export class View
             return ret;
         }
         return null;
+    }
+
+    // Names of the fields a filter pins to one value - those of its single-value `=` clauses, alone
+    // or joined by AND. Clauses of any other kind pin nothing.
+    private filterPinnedNames(filter: Filter, ret = new Set<string>()): Set<string> {
+        if (FieldFilter.isFieldFilter(filter)) {
+            if (filter.op === '=' && castArray(filter.value).length === 1) ret.add(filter.field);
+        } else if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
+            filter.filters.forEach(it => this.filterPinnedNames(it, ret));
+        }
+        return ret;
     }
 
     private fullUpdate(trigger: 'load' | 'update' | 'query', start: number) {
@@ -825,8 +849,9 @@ export class View
             dimName = dim.name,
             groups = groupBy(records, it => it.data[dimName]);
 
-        // Bucket rows share the level of the aggregate row above them - see `_appliedDimNames`.
-        // Note this object is mutated as we move across groups - rows must clone to retain it.
+        // Bucket rows share the level of the aggregate row above them - see
+        // `_appliedDimNamesByDepth`. Note this object is mutated as we move across groups - rows
+        // must clone to retain it.
         const groupDepth = depth + 1,
             groupDimensions = {...appliedDimensions};
         return map(groups, (groupRecords, strVal) => {
