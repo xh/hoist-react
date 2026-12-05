@@ -36,7 +36,8 @@ interacts with Hoist.
 | `/cmp/callout/` | 4 | Callout - note set off within content, compared with Banner and Card | [Done](../../cmp/callout/README.md) |
 | `/cmp/button/` | 4 | Button, ButtonGroup, MenuButton, SplitButton and the preconfigured buttons, shared by desktop and mobile - sizes, loading, platform differences | [Done](../../cmp/button/README.md) |
 | `/cmp/popover/` | 6 | Popover - floating content opened by click or hover, closing and nesting rules, portals, mobile defaults | 📝 [Draft](../../cmp/popover/README.md) |
-| `/cmp/drawer/` | 2 | Drawer - modal panel docked to one side of the window, for menu blades and side panels | [Done](../../cmp/drawer/README.md) |
+| `/cmp/dialog/` | 2 | Dialog - modal dialog over the app, for forms and other rich content | [Done](../../cmp/dialog/README.md) |
+| `/cmp/drawer/` | 2 | Drawer - modal container docked to one side of the window, for menu blades and side panels | [Done](../../cmp/drawer/README.md) |
 | `/cmp/tooltip/` | 2 | Tooltip - short label on hover or focus, a hover Popover with tooltip defaults | 📝 [Draft](../../cmp/tooltip/README.md) |
 | `/cmp/progressbar/` | 4 | ProgressBar - value against a maximum or indeterminate progress, compared with masks and loading indicators | [Done](../../cmp/progressbar/README.md) |
 | `/cmp/chart/` | 24 | Chart - raw ChartModel, and TimeSeriesChartModel and CategoryChartModel with their config, state, persistence, copy and export | 📝 [Draft](../../cmp/chart/README.md) |

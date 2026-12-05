@@ -2,9 +2,9 @@
 
 ## Overview
 
-`Drawer` is a modal panel docked to one side of the window. Use it for a menu blade on the left,
-or for a form or detail panel on the right. Set `inline` to dock it within a panel instead. It works
-on desktop and mobile and takes no model.
+`Drawer` is a modal container docked to one side of the window. Use it for a menu blade on the
+left, or for a form or detail view on the right. Set `inline` to dock it within a panel instead. It
+works on desktop and mobile and takes no model.
 
 A drawer shows over the app with a backdrop and spans the full window along its side, app bar
 included. While open it holds keyboard focus and stops the page behind it from scrolling. It asks
@@ -56,16 +56,16 @@ panel({
 })
 ```
 
-Put the drawer's content in a `panel`, with any buttons in the panel's `bbar`. The drawer lays out
-its children in a column, as a `vbox` does. A `panel` flexes to fill the space below the optional
-title bar. Other children keep their own size unless you set `flex`.
+The drawer lays out its children in a column, as a `vbox` does. A common pattern is to render a
+single `panel` as its content, with any buttons in the panel's `bbar`. A `panel` flexes to fill the
+space below the optional title bar. Other children keep their own size unless you set `flex`.
 
 ## Props
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `side` | `Side` | `'left'` | Edge of the window it docks to |
-| `size` | `number \| string` | `'min(320px, 85%)'` | Width for left and right, height for top and bottom. Pixels or a CSS length |
+| `size` | `number \| string` | `'min(320px, 85%)'` | Width for left and right, height for top and bottom. Pixels or a CSS length. A `width` or `height` layout prop wins over it |
 | `animate` | `boolean` | `false` | Slide in from the side and fade in the backdrop, reversed on close. Off when the user prefers reduced motion |
 | `inline` | `boolean` | `false` | Cover the parent element instead of the window. See [Inline drawers](#inline-drawers) |
 | `title`, `icon` | | | Title bar content. With no title, there is no title bar |
@@ -93,6 +93,6 @@ own backdrop, on Escape and on a change of route. A click elsewhere in the app d
 - A closing drawer returns focus and stops taking input at once, even while it slides out.
 - An item in a drawer can close the drawer and open a dialog in one step. When the dialog closes,
   focus returns to the element that opened the drawer.
-- On mobile, a drawer pads the edges it touches for the device's safe areas. Its title bar uses
-  the desktop dialog style, so a mobile menu blade usually leaves `title` unset and renders its
-  own header.
+- On mobile, a drawer pads the edges it touches for the device's safe areas. Its title bar takes
+  the mobile dialog look, on the drawer's background with no line below it. A mobile menu blade
+  often leaves `title` unset and renders its own header.

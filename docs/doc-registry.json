@@ -176,11 +176,19 @@
             "keywords": ["Callout", "callout", "admonition", "note", "caveat", "warning", "alert", "intent", "Banner", "Card"]
         },
         {
+            "id": "cmp/dialog/README.md",
+            "title": "Dialog Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Dialog - a modal dialog over the app for forms and other rich content, on desktop and mobile - a panel as content, size and height limits, the mobile card look, and focus handling.",
+            "keywords": ["Dialog", "dialog", "DialogProps", "modal", "onClose", "isCloseButtonShown", "canOutsideClickClose", "bbar", "scrollable", "DialogPanel"]
+        },
+        {
             "id": "cmp/drawer/README.md",
             "title": "Drawer Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
-            "description": "Drawer - a modal panel docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate and inline options, and focus handling.",
+            "description": "Drawer - a modal container docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate and inline options, and focus handling.",
             "keywords": ["Drawer", "drawer", "DrawerProps", "animate", "inline drawer", "blade", "menu blade", "nav blade", "side panel", "DialogProps"]
         },
         {

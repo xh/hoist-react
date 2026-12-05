@@ -44,6 +44,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Show progress or usage against a limit as a bar | [`/cmp/tooltip/`](../cmp/tooltip/README.md) | Short label shown beside a target on hover or focus, a hover Popover with tooltip defaults | Tooltip, TooltipProps, content, intent, compact, position, targetTagName |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
 | Open content beside a target on click or hover | [`/cmp/popover/`](../cmp/popover/README.md) |
+| Show a form or other rich content in a modal dialog | [`/cmp/dialog/`](../cmp/dialog/README.md) |
 | Show a menu blade or side panel docked to the window edge | [`/cmp/drawer/`](../cmp/drawer/README.md) |
 | Show a short label on hover or focus | [`/cmp/tooltip/`](../cmp/tooltip/README.md) |
 | Chart values over time from a Store, with panes, rebase and range buttons | [`/cmp/chart/`](../cmp/chart/README.md) |
@@ -106,7 +107,8 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/callout/`](../cmp/callout/README.md) | Short note set off within content, tinted by its intent | Callout, intent, icon, title, Callout or Banner or Card, untrusted text |
 | [`/cmp/button/`](../cmp/button/README.md) | Buttons shared by desktop and mobile | Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons, size, loading, minimal, outlined, platform differences |
 | [`/cmp/layout/`](../cmp/layout/README.md) | Flexbox-based layout containers | Box, VBox, HBox, Frame, Viewport, Separator, LayoutProps, pixel conversion |
-| [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal panel docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
+| [`/cmp/dialog/`](../cmp/dialog/README.md) | Modal dialog over the app, for desktop and mobile | Dialog, DialogProps, onClose, panel content, bbar, scrollable, size, DialogPanel |
+| [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal container docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |

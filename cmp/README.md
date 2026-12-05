@@ -207,8 +207,8 @@ techniques.
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
 | `/clock/` | Real-time clock display |
-| `/dialog/` | Modal dialog over the app, for desktop and mobile. Its content is a panel, with buttons in the panel's `bbar` |
-| `/drawer/` | Modal panel docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
+| `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog). [See README](./dialog/README.md) |
+| `/drawer/` | Modal container docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
 | `/error/` | Error boundary and error message display |
 | `/markdown/` | Markdown rendering component |
 | `/pdfviewer/` | PDF document viewer built on pdf.js. [See README](./pdfviewer/README.md) |
@@ -364,11 +364,16 @@ A short note set off within a body of content, with an intent, its icon, an opti
 body. Use it for a caveat or a warning inside content, and a `Banner` for a status strip in panel
 chrome. See the [Callout README](./callout/README.md).
 
+### Dialog (`/dialog/`)
+
+A modal dialog shown over the app with a backdrop, on desktop and mobile. Use it for forms and other
+rich content. See the [Dialog README](./dialog/README.md).
+
 ### Drawer (`/drawer/`)
 
-A modal panel docked to one side of the window, on desktop and mobile. Use it for a menu blade or
-a side panel, or set `inline` to dock it within one panel. It shares its modal behavior with
-`Dialog`. See the [Drawer README](./drawer/README.md).
+A modal container docked to one side of the window, on desktop and mobile. Use it for a menu blade
+or a side panel, or set `inline` to dock it within one panel. See the
+[Drawer README](./drawer/README.md).
 
 ### Popover (`/popover/`)
 

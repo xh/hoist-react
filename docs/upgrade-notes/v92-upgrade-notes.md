@@ -127,7 +127,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 
 | Was (Blueprint) | Now |
 |---|---|
-| `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog` |
+| `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog`. It also takes layout props, so `width` can replace `style: {width}`. See the dialog height note below |
 | `dialogBody` | A `panel` inside the dialog, with `contentBoxProps: {padding: true}`. Set `scrollable: true` when the content can be tall |
 | `dialogFooter`, `dialogFooterActions` | The `bbar` of the panel inside the dialog, with `filler()` before the buttons |
 | `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
@@ -173,6 +173,12 @@ tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Ico
 // Or, for a desktop button, pass the tooltip to the button itself
 button({icon: Icon.refresh(), tooltip: {content: 'Refresh now', position: 'bottom'}});
 ```
+
+A dialog is now at most the window height less a 32px margin above and below. Blueprint let a tall
+dialog scroll as a whole. Content that does not scroll now clips on a short window. A common
+pattern is to render a single `panel` as the dialog's content, with `scrollable: true` and the
+buttons in its `bbar`. The panel shrinks to fit and keeps its `bbar` on screen. See the
+[Dialog README](../../cmp/dialog/README.md).
 
 Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting the native `title`.
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
@@ -239,7 +245,7 @@ nearest component, such as a tree-mode `Grid` for a `Tree` or a `textInput` for 
 Builds with `@xh/hoist-dev-utils` may log `Could not resolve @blueprintjs/icons - Blueprint icon
 stubs disabled`. With no Blueprint in the app, this is harmless.
 
-A desktop `Mask` with `inline: false` renders in Hoist's own overlay, not a Blueprint one.
+A desktop `Mask` with `inline: false` renders in a Hoist portal, not a Blueprint overlay.
 
 ### 3. Move to the Shared Buttons, Inputs and Dialog
 
@@ -380,8 +386,8 @@ grep -rn "@xh/hoist/mobile/cmp/dialog" src
 
 | Was (mobile `dialog`) | Now |
 |---|---|
-| `content` | The `children` of a `panel` from `@xh/hoist/mobile/cmp/panel`, with `contentBoxProps: {padding: true}` |
-| `buttons` | The panel's `bbar` |
+| `content` | `children`. Typically a `panel` from `@xh/hoist/mobile/cmp/panel`, with `contentBoxProps: {padding: true}` |
+| `buttons` | The `bbar` of that panel |
 | `onCancel` | `onClose` |
 | `isCancelable: false` | Pass no `onClose` |
 | `isOpen`, `icon`, `title` | Unchanged |
@@ -422,9 +428,10 @@ dialog({
 ```
 
 A dialog is 500px wide at most, less a margin on each side. It is at most the window height less a
-32px margin above and below. The panel inside shrinks to fit and keeps its `bbar` on screen. Set
+32px margin above and below. A panel inside shrinks to fit and keeps its `bbar` on screen. Set
 `scrollable: true` on the panel when its content can be tall, or the content clips on a short
-window. For a full-screen form on mobile, use `DialogPanel`. Its props do not change.
+window. For a full-screen form on mobile, use `DialogPanel`. Its props do not change, but its
+markup does. See the table below.
 
 Mobile dialogs now render the shared markup. App CSS on the old classes needs new selectors:
 
@@ -437,6 +444,7 @@ Mobile dialogs now render the shared markup. App CSS on the old classes needs ne
 | `xh-dialog__title` | `xh-dialog__header` for the title bar. `xh-dialog__title` is the heading inside it |
 | `xh-dialog__inner` | `xh-panel__content`, in the panel inside the dialog |
 | `xh-dialog__toolbar` | The `xh-toolbar` of that panel's `bbar` |
+| `xh-dialog-panel > xh-dialog__frame` | `xh-dialog.xh-dialog-panel`, the `DialogPanel` element itself |
 
 The mobile dialog also has a new look, set by the `--xh-popup-*` vars. See Dialogs, Drawers and
 Popovers in the styles README to change it.
