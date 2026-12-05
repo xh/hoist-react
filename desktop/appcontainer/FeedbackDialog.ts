@@ -9,7 +9,7 @@ import {FeedbackDialogModel} from '@xh/hoist/appcontainer/FeedbackDialogModel';
 import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {dialog} from '@xh/hoist/cmp/dialog';
 
 /**
@@ -29,8 +29,8 @@ export const feedbackDialog = hoistCmp.factory({
             isOpen: true,
             onClose: () => model.hide(),
             canOutsideClickClose: false,
-            children: [
-                textArea({
+            children: panel({
+                children: textArea({
                     placeholder: 'Please enter your comments...',
                     autoFocus: true,
                     height: 250,
@@ -38,7 +38,7 @@ export const feedbackDialog = hoistCmp.factory({
                     bind: 'message',
                     testId: 'xh-feedback-message'
                 }),
-                toolbar(
+                bbar: [
                     filler(),
                     button({
                         text: 'Cancel',
@@ -48,13 +48,13 @@ export const feedbackDialog = hoistCmp.factory({
                     button({
                         text: 'Send Feedback',
                         intent: 'success',
-                        minimal: false,
+                        outlined: true,
                         disabled: !model.message,
                         testId: 'xh-feedback-send-btn',
                         onClick: () => model.submitAsync()
                     })
-                )
-            ]
+                ]
+            })
         });
     }
 });

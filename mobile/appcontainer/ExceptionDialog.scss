@@ -1,3 +1,8 @@
+.xh-exception-dialog {
+  // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
+  overflow-wrap: break-word;
+}
+
 .xh-exception-dialog__trace-id {
   width: 100%;
   padding-top: var(--xh-spacing);
@@ -10,12 +15,6 @@
 .xh-dialog.xh-exception-dialog-details {
   height: calc(var(--xh-dialog-fill-height) - 64px);
   width: 100%;
-
-  .xh-dialog__body {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
 
   th {
     width: 90px;

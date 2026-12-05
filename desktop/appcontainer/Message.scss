@@ -5,6 +5,17 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-.xh-message .xh-form-field {
-  margin: 0;
+.xh-message {
+  .xh-form-field {
+    margin: 0;
+  }
+
+  .xh-message-content {
+    // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
+    overflow-wrap: break-word;
+
+    + .xh-form-field {
+      margin-top: var(--xh-spacing);
+    }
+  }
 }

@@ -8,9 +8,10 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/cmp/input';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 
 import {RegroupDialogModel} from './RegroupDialogModel';
 
@@ -27,22 +28,21 @@ export const regroupDialog = hoistCmp.factory({
             style: {width: 300},
             isOpen: true,
             isCloseButtonShown: false,
-            children: [
-                dialogBody(
-                    select({
-                        bind: 'groupName',
-                        enableCreate: true,
-                        options: model.options,
-                        width: 260
-                    })
-                ),
-                tbar()
-            ]
+            children: panel({
+                contentBoxProps: {padding: true},
+                children: select({
+                    bind: 'groupName',
+                    enableCreate: true,
+                    options: model.options,
+                    width: '100%'
+                }),
+                bbar: bbar()
+            })
         });
     }
 });
 
-const tbar = hoistCmp.factory<RegroupDialogModel>(({model}) => {
+const bbar = hoistCmp.factory<RegroupDialogModel>(({model}) => {
     return toolbar(
         filler(),
         button({

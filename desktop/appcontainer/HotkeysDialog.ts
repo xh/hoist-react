@@ -6,8 +6,9 @@
  */
 import {div, h4, kbd, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
 import {
     comboKeysForDisplay,
@@ -51,7 +52,13 @@ export const hotkeysDialog = hoistCmp.factory({
             className: 'xh-hotkeys-dialog',
             isOpen: isDialogOpen,
             onClose: () => hotkeysRegistry.closeDialog(),
-            children: isDialogOpen ? dialogBody(hotkeyList(hotkeysRegistry.hotkeys)) : null
+            children: isDialogOpen
+                ? panel({
+                      scrollable: true,
+                      contentBoxProps: {padding: true},
+                      children: hotkeyList(hotkeysRegistry.hotkeys)
+                  })
+                : null
         });
     }
 });
@@ -59,7 +66,7 @@ export const hotkeysDialog = hoistCmp.factory({
 //------------------------
 // Implementation
 //------------------------
-function hotkeyList(hotkeys: HotkeyConfig[]) {
+function hotkeyList(hotkeys: HotkeyConfig[]): ReactNode[] {
     const entries = sortBy(uniqWith(hotkeys, sameHotkey), [
             it => !it.global,
             it => groupOf(it) ?? ''
@@ -86,7 +93,7 @@ function hotkeyList(hotkeys: HotkeyConfig[]) {
             })
         );
     });
-    return div({className: 'xh-hotkeys-dialog__list', children});
+    return children;
 }
 
 function keyComboTag(combo: string) {

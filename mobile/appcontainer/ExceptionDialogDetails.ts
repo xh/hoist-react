@@ -11,8 +11,8 @@ import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
-import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {dismissButton} from './ExceptionDialog';
 
 /**
@@ -47,9 +47,10 @@ export const exceptionDialogDetails = hoistCmp.factory({
             icon: Icon.search(),
             isOpen: true,
             onClose: !requireReload ? () => model.close() : null,
-            children: [
-                dialogBody(header, pre(errorStr)),
-                toolbar(
+            children: panel({
+                contentBoxProps: {padding: true},
+                children: [header, pre(errorStr)],
+                bbar: [
                     button({
                         icon: Icon.envelope(),
                         text: 'Send Message',
@@ -76,8 +77,8 @@ export const exceptionDialogDetails = hoistCmp.factory({
                     }),
                     filler(),
                     dismissButton()
-                )
-            ]
+                ]
+            })
         });
     }
 });

@@ -10,9 +10,9 @@ import {form} from '@xh/hoist/cmp/form';
 import {div, filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {withDefault} from '@xh/hoist/utils/js';
 import './Message.scss';
 
@@ -63,13 +63,15 @@ export const message = hoistCmp.factory({
             className: 'xh-message',
             isCloseButtonShown: false,
             onClose: model.dismissable ? () => model.doEscape() : null,
-            children: [
-                dialogBody(
+            children: panel({
+                scrollable: true,
+                contentBoxProps: {padding: true},
+                children: [
                     div({omit: !message, className: 'xh-message-content', children: message}),
                     inputCmp()
-                ),
-                toolbar({omit: !buttons.length, children: buttons})
-            ]
+                ],
+                bbar: buttons.length ? buttons : null
+            })
         });
     }
 });

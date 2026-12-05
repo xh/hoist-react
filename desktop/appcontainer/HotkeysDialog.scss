@@ -6,11 +6,6 @@
  */
 
 .xh-hotkeys-dialog {
-  &__list {
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-
   // Group headings match the section headings in menus.
   &__group {
     margin: var(--xh-spacing-double) 0 var(--xh-spacing-half);

@@ -8,9 +8,10 @@ import {ExceptionDialogModel} from '@xh/hoist/appcontainer/ExceptionDialogModel'
 import {div, filler, fragment} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import './ExceptionDialog.scss';
 import {exceptionDialogDetails} from './ExceptionDialogDetails';
 
@@ -37,15 +38,19 @@ export const exceptionDialog = hoistCmp.factory({
                 className: 'xh-exception-dialog',
                 onClose,
                 icon: Icon.warning(),
-                children: [
-                    dialogBody(options.message),
-                    div({
-                        omit: !exception.traceId || exception.isRoutine,
-                        className: 'xh-exception-dialog__trace-id',
-                        children: `Trace ID: ${exception.traceId}`
-                    }),
-                    bbar()
-                ]
+                children: panel({
+                    scrollable: true,
+                    contentBoxProps: {padding: true},
+                    children: [
+                        options.message,
+                        div({
+                            omit: !exception.traceId || exception.isRoutine,
+                            className: 'xh-exception-dialog__trace-id',
+                            children: `Trace ID: ${exception.traceId}`
+                        })
+                    ],
+                    bbar: bbar()
+                })
             }),
             exceptionDialogDetails()
         );
