@@ -565,6 +565,10 @@ take other defaults on mobile. Drawers and popovers read them too:
 | `--xh-popup-title-text-color` | `--xh-text-color` |
 | `--xh-popover-border-width` | `2px`, so popovers keep a border |
 
+A mobile card dialog also sets `--xh-panel-bg`, `--xh-toolbar-bg` and `--xh-toolbar-border-color`
+for its content, so a panel and its toolbars sit on the card. These override an app's theme values
+inside the card. `DialogPanel` does not set them.
+
 Tooltips are popovers too, but they read their own `--xh-tooltip-*` vars.
 
 ## Related Packages

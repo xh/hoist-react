@@ -3,9 +3,9 @@
 * Replace Blueprint's `drawer` with `drawer` from `@xh/hoist/cmp/drawer`. Its `side` prop
   replaces `position` and defaults to `'left'`. See Step 2 of the upgrade notes.
 * Removed `@xh/hoist/mobile/cmp/dialog`. Mobile apps use the shared `dialog` from
-  `@xh/hoist/cmp/dialog`, which takes `children` in place of `content` and `buttons`, and `onClose`
-  in place of `onCancel` and `isCancelable`. A titled dialog with an `onClose` now shows a close
-  button. See Step 3 of the upgrade notes.
+  `@xh/hoist/cmp/dialog`. Its content is a `panel`, with the old `buttons` in the panel's `bbar`.
+  `onClose` replaces `onCancel` and `isCancelable`. A titled dialog with an `onClose` now shows a
+  close button. See Step 3 of the upgrade notes.
 * A dialog is now at most the window height less a 32px margin above and below, on desktop and
   mobile. The panel inside shrinks to fit and keeps its `bbar` on screen. Content in a panel that
   is not `scrollable` clips on a short window, where the whole dialog used to scroll. Set
@@ -25,6 +25,8 @@
   headline on the card, and the panel inside and its toolbars sit on the card. In dark theme,
   mobile dialogs, drawers and popovers sit on a raised surface. Mobile popovers keep their border.
   These are new mobile defaults for the `--xh-popup-*` vars. See the styles README.
+* Hoist's built-in dialogs, such as messages, exceptions, About, Options and Keyboard Shortcuts,
+  now pad their content with the standard panel padding of 10px, where the dialog body used 20px.
 * Added `--xh-popup-title-border-color`, for the line under a dialog or drawer title. It is
   transparent on mobile.
 * Desktop dialog titles now read `--xh-popup-title-font-size`, a little larger than Blueprint's
