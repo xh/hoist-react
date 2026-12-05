@@ -233,10 +233,12 @@ export class View
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
 
-    // Fields with a SuppliedAggregator, and the dimension values the query filter fixes for every
-    // group - null if the filter cannot be expressed as such.
+    // Fields with a SuppliedAggregator.
     private _suppliedFields: CubeField[] = null;
-    private _suppliedFilterDims: PlainObject = null;
+
+    // Dimension values the query filter fixes for every group - null if it cannot be read that way,
+    // or the query is pivoted.
+    private _filterDims: PlainObject = null;
 
     /** @internal - applications should use {@link Cube.createView} */
     constructor(config: ViewConfig) {
@@ -298,7 +300,7 @@ export class View
      * rows read no supplied values, and show null.
      */
     get suppliedGroupingSets(): string[][] {
-        const filterDims = this._suppliedFilterDims;
+        const filterDims = this._filterDims;
         if (!filterDims) return null;
 
         const dimNames = map(this.query.dimensions, 'name'),
@@ -499,7 +501,7 @@ export class View
      * @internal
      */
     _getSuppliedValue(row: ParentRow, fieldName: string): any {
-        if (!this._suppliedFilterDims) return null;
+        if (!this._filterDims) return null;
         const dims = this._pinnedDims(row);
         return dims ? this.cube._getSuppliedValue(dims, fieldName) : null;
     }
@@ -507,12 +509,12 @@ export class View
     /**
      * The dimension values that pin a group row's leaves: those applied at the row, plus those the
      * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
-     * such as a bucket or a pivot cell.
+     * such as a bucket.
      * @internal
      */
     _pinnedDims(row: ParentRow): PlainObject {
         if (!row?.isAggregate) return null;
-        return {...this._suppliedFilterDims, ...(row as AggregateRow).appliedDims};
+        return {...this._filterDims, ...(row as AggregateRow).appliedDims};
     }
 
     //------------------------
@@ -581,14 +583,14 @@ export class View
             fields.filter(it => !it.aggregator.dependsOnChildrenOnly)
         );
 
-        const prevFilterDims = this._suppliedFilterDims;
+        const prevFilterDims = this._filterDims;
         this._suppliedFields = this.fields.filter(
             it => it.aggregator instanceof SuppliedAggregator
         );
-        this._suppliedFilterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
+        this._filterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
         // Rows a filter change keeps hold values pinned by the old filter.
         if (
-            !isEqual(prevFilterDims, this._suppliedFilterDims) &&
+            !isEqual(prevFilterDims, this._filterDims) &&
             this.fields.some(
                 it =>
                     it.aggregator instanceof SuppliedAggregator ||

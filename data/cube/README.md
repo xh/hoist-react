@@ -83,9 +83,9 @@ const cube = new Cube({
 | `'SUPPLIED'` | The value supplied to the Cube for the group - see [Supplied Aggregates](#supplied-aggregates) |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
-| `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see below |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
 | `MinByAggregator` | The value of the leaf with the least value of a second field |
+| `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
