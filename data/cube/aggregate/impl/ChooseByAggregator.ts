@@ -6,7 +6,7 @@
  */
 import type {PlainObject, Some} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, isArray, isFunction, isString} from 'lodash';
+import {castArray, isArray, isEqual, isFunction, isString} from 'lodash';
 import type {AggregationContext} from '../AggregationContext';
 import {Aggregator} from '../Aggregator';
 import type {RowUpdate} from '../../row/RowUpdate';
@@ -15,17 +15,11 @@ import type {ViewLeafRow, ViewRow} from '../../ViewRow';
 /**
  * What orders the leaves of a {@link MaxByAggregator} or {@link MinByAggregator}: the name of a
  * field, several names in priority order, or a function of a leaf's source record data returning
- * a sort value - or an array of them, compared in turn.
+ * a sort value - or an array of them, compared in turn. A null sort value skips the leaf.
  */
 export type ChooseBySpec = Some<string> | ((data: PlainObject) => unknown);
 
 export interface ChooseByOptions {
-    /**
-     * True to return null when more than one leaf holds the winning sort value. By default one of
-     * them is chosen, and which is unspecified.
-     */
-    nullOnTie?: boolean;
-
     /**
      * Names of the fields read by a `by` function, other than the aggregated field itself.
      * Required with a function, and ignored otherwise.
@@ -35,30 +29,31 @@ export interface ChooseByOptions {
 
 /** The leaves a row chose among. Null on a row with no leaf to choose. */
 interface ChooseByState {
-    /** Value of the chosen leaf. */
+    /** Value of one leaf holding the winning sort value - the row's value if `agree`. */
     value: unknown;
     /** Winning sort value. */
     order: unknown;
     /** Number of leaves holding the winning sort value. */
     count: number;
+    /** True if every leaf holding the winning sort value has the same value. */
+    agree: boolean;
 }
 
 /**
- * Base of {@link MaxByAggregator} and {@link MinByAggregator}: the value of one leaf, chosen by a
- * sort value read from its source record. Composes from direct children through each child's
- * choice, held as aggregator state.
+ * Base of {@link MaxByAggregator} and {@link MinByAggregator}: the value of the leaf chosen by a
+ * sort value read from its source record, or null if leaves tied for that sort value disagree on
+ * the value. Composes from direct children through each child's choice, held as aggregator state.
  * @internal
  */
 export abstract class ChooseByAggregator extends Aggregator {
     readonly by: ChooseBySpec;
-    readonly nullOnTie: boolean;
     private readonly _dependsOn: string[];
     private readonly orderFn: (data: PlainObject) => unknown;
 
     /** 1 to choose the greatest sort value, -1 to choose the least. */
     protected abstract get direction(): number;
 
-    constructor(by: ChooseBySpec, {nullOnTie = false, dependsOn}: ChooseByOptions = {}) {
+    constructor(by: ChooseBySpec, {dependsOn}: ChooseByOptions = {}) {
         super();
         const name = this.constructor.name;
         if (isFunction(by)) {
@@ -76,7 +71,6 @@ export abstract class ChooseByAggregator extends Aggregator {
             this._dependsOn = fields;
         }
         this.by = by;
-        this.nullOnTie = nullOnTie;
     }
 
     override get dependsOn() {
@@ -96,6 +90,7 @@ export abstract class ChooseByAggregator extends Aggregator {
                 best = row.isLeaf ? pick : {...pick};
             } else if (cmp === 0) {
                 best.count += pick.count;
+                best.agree &&= pick.agree && isEqual(pick.value, best.value);
             }
         }
         return this.publish(best, context);
@@ -117,59 +112,68 @@ export abstract class ChooseByAggregator extends Aggregator {
         // 1) The leaf now beats every other - it is the choice.
         if (cmp > 0) return this.publish(next, context);
 
-        // 2) The leaf now ties the choice. With several leaves tied any may be chosen, so take
-        //    this one if it could have been the choice before.
+        // 2) The leaf now ties the winning sort value.
         if (cmp === 0) {
-            if (!prevTied) return this.publish({...state, count: state.count + 1}, context);
-            if (!Object.is(prev.value, state.value)) return currAgg;
-            return this.publish({...state, value: next.value}, context);
+            if (!prevTied) {
+                const agree = state.agree && isEqual(next.value, state.value);
+                return this.publish({...state, count: state.count + 1, agree}, context);
+            }
+            if (isEqual(prev.value, next.value)) return currAgg;
+            if (state.count === 1) return this.publish(next, context);
+            // Leaves that agreed now disagree. Leaves that disagreed might now agree - rescan.
+            if (state.agree) return this.publish({...state, agree: false}, context);
+            return super.replace(rows, currAgg, update, context);
         }
 
-        // 3) The leaf no longer ties the choice. The choice stands if it was another leaf - else
-        //    choose again.
+        // 3) The leaf no longer ties the winning sort value. Rescan if it was the only one, or if
+        //    the leaves left might now agree.
         if (prevTied) {
-            if (state.count === 1 || Object.is(prev.value, state.value)) {
+            if (state.count === 1 || !state.agree) {
                 return super.replace(rows, currAgg, update, context);
             }
             return this.publish({...state, count: state.count - 1}, context);
         }
 
-        // 4) The leaf was not the choice, and still is not.
+        // 4) The leaf did not tie the winning sort value, and still does not.
         return currAgg;
     }
 
     //------------------
     // Implementation
     //------------------
-    // A leaf's value and sort value - null if it has no value, or any part of its sort value is
-    // null.
+    // A leaf's value and sort value - null if it has no value, or no sort value. A sort value
+    // that is an array needs its first part - a null in a later part only loses ties.
     private pickFrom(data: PlainObject, fieldName: string): ChooseByState {
         const value = data[fieldName];
         if (value == null) return null;
         const order = this.orderFn(data);
-        if (order == null || (isArray(order) && order.some(it => it == null))) return null;
-        return {value, order, count: 1};
+        if (order == null || (isArray(order) && order[0] == null)) return null;
+        return {value, order, count: 1, agree: true};
     }
 
     private publish(state: ChooseByState, context: AggregationContext): unknown {
         context.setAggState(state);
-        if (!state || (this.nullOnTie && state.count > 1)) return null;
-        return state.value;
+        return state?.agree ? state.value : null;
     }
 
-    // Positive if sort value `a` is preferred to `b`, negative if `b` is, and 0 on a tie.
+    // Positive if sort value `a` is preferred to `b`, negative if `b` is, and 0 on a tie. Parts of
+    // an array are compared in turn, and a null part loses to any other in either direction.
     private compare(a: unknown, b: unknown): number {
-        return this.direction * compareOrders(a, b);
-    }
-}
-
-function compareOrders(a: any, b: any): number {
-    if (isArray(a) && isArray(b)) {
+        if (!isArray(a) || !isArray(b)) return this.direction * compareValues(a, b);
         for (let i = 0; i < a.length; i++) {
-            const cmp = compareOrders(a[i], b[i]);
-            if (cmp) return cmp;
+            const x = a[i],
+                y = b[i];
+            if (x == null || y == null) {
+                if (x == null && y == null) continue;
+                return x == null ? -1 : 1;
+            }
+            const cmp = compareValues(x, y);
+            if (cmp) return this.direction * cmp;
         }
         return 0;
     }
+}
+
+function compareValues(a: any, b: any): number {
     return a > b ? 1 : a < b ? -1 : 0;
 }

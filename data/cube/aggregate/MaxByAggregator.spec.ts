@@ -15,7 +15,7 @@ import {
     type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {groupBy, isEmpty, maxBy, minBy, uniq} from 'lodash';
+import {maxBy, minBy, uniq, uniqBy} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -45,25 +45,37 @@ describe('MaxByAggregator and MinByAggregator', () => {
         expect(values(view).MSFT).toEqual({max: 205, min: 200});
     });
 
-    it('order by several fields in turn', () => {
+    it('order by several fields in turn, where only the first must have a value', async () => {
         const byDateAndTime = {
             max: new MaxByAggregator(['date', 'time']),
             min: new MinByAggregator(['date', 'time'])
         };
-        const view = connectView(
-            createCube(
+        const cube = createCube(
                 [
                     {id: 1, symbol: 'AAPL', date: '2026-09-01', time: 2, price: 100},
                     {id: 2, symbol: 'AAPL', date: '2026-09-01', time: 1, price: 101},
                     {id: 3, symbol: 'AAPL', date: '2026-09-02', time: 1, price: 102},
                     {id: 4, symbol: 'AAPL', date: '2026-09-02', time: 3, price: 103},
-                    {id: 5, symbol: 'AAPL', date: '2026-09-02', time: null, price: 999}
+                    {id: 5, symbol: 'AAPL', date: '2026-09-02', time: null, price: 997},
+                    {id: 6, symbol: 'AAPL', date: '2026-09-01', time: null, price: 998},
+                    {id: 7, symbol: 'AAPL', date: null, time: 5, price: 999}
                 ],
+                byDateAndTime
+            ),
+            view = connectView(cube);
+
+        // A leaf with no time loses ties on its date in both directions, and a leaf with no date
+        // is skipped.
+        expect(values(view).AAPL).toEqual({max: 103, min: 101});
+
+        // Alone on the latest date, a leaf with no time is chosen.
+        await cube.updateDataAsync(
+            withPicks(
+                [{id: 8, symbol: 'AAPL', date: '2026-09-03', time: null, price: 104}],
                 byDateAndTime
             )
         );
-
-        expect(values(view).AAPL).toEqual({max: 103, min: 101});
+        expect(values(view).AAPL).toEqual({max: 104, min: 101});
     });
 
     it('order by a function of the leaf, which must declare the fields it reads', async () => {
@@ -97,32 +109,30 @@ describe('MaxByAggregator and MinByAggregator', () => {
         expect(() => new MaxByAggregator(byRank)).toThrow('dependsOn');
     });
 
-    it('choose one of several tied leaves, or null with `nullOnTie`', async () => {
-        const cube = createCube(
-                [
-                    {id: 1, symbol: 'AAPL', date: '2026-09-01', price: 100},
-                    {id: 2, symbol: 'AAPL', date: '2026-09-02', price: 101},
-                    {id: 3, symbol: 'MSFT', date: '2026-09-02', price: 200}
-                ],
-                {
-                    max: new MaxByAggregator('date'),
-                    min: new MaxByAggregator('date', {nullOnTie: true})
-                }
-            ),
+    it('give the value of tied leaves that agree, and null where they disagree', async () => {
+        const cube = createCube([
+                {id: 1, symbol: 'AAPL', date: '2026-09-01', price: 100},
+                {id: 2, symbol: 'AAPL', date: '2026-09-02', price: 101},
+                {id: 3, symbol: 'AAPL', date: '2026-09-02', price: 101},
+                {id: 4, symbol: 'MSFT', date: '2026-09-02', price: 200}
+            ]),
             view = connectView(cube);
 
-        // Both symbols were last priced on 09-02, so the total has no one latest price.
-        expect([101, 200]).toContain(values(view).Total.max);
-        expect(values(view)).toMatchObject({
-            Total: {min: null},
-            AAPL: {max: 101, min: 101}
-        });
+        // Two AAPL leaves hold the same latest price. Both symbols were last priced on 09-02 at
+        // different prices, so the total has no one latest price.
+        expect(values(view)).toMatchObject({Total: {max: null}, AAPL: {max: 101}});
 
         // A later price for one symbol breaks the tie.
         await cube.updateDataAsync(
-            withPicks([{id: 3, symbol: 'MSFT', date: '2026-09-03', price: 201}])
+            withPicks([{id: 4, symbol: 'MSFT', date: '2026-09-03', price: 201}])
         );
-        expect(values(view).Total).toEqual({max: 201, min: 201});
+        expect(values(view).Total.max).toBe(201);
+
+        // Tied leaves that come to agree give their value again.
+        await cube.updateDataAsync(
+            withPicks([{id: 4, symbol: 'MSFT', date: '2026-09-02', price: 101}])
+        );
+        expect(values(view).Total.max).toBe(101);
     });
 
     it('read the sort fields from the source record, so a query need not include them', () => {
@@ -160,32 +170,30 @@ describe('MaxByAggregator and MinByAggregator', () => {
             randomLeaf = (id: number) => ({
                 id,
                 symbol: 'S' + (id % 4),
+                book: 'B' + int(2),
                 // Few distinct dates and prices, so that leaves often tie and are often null.
                 date: int(6) ? `2026-09-0${1 + int(4)}` : null,
-                price: int(6) ? 100 + int(5) : null
+                price: int(6) ? 100 + int(3) : null
             }),
-            aggregators = {
-                max: new MaxByAggregator('date'),
-                min: new MinByAggregator('date'),
-                maxStrict: new MaxByAggregator('date', {nullOnTie: true}),
-                minStrict: new MinByAggregator('date', {nullOnTie: true})
-            },
             leaves = new Map<number, PlainObject>();
 
         for (let id = 0; id < 24; id++) leaves.set(id, randomLeaf(id));
-        const cube = createCube([...leaves.values()], aggregators),
-            view = connectView(cube);
+        const cube = createCube([...leaves.values()]),
+            view = connectView(cube, {dimensions: ['symbol', 'book'], includeRoot: true});
 
+        // Leaves that change book move between groups, so rounds mix full and incremental updates.
+        let dataOnly = 0;
         for (let round = 0; round < 200; round++) {
-            const changes = Array.from({length: 1 + int(3)}, () => randomLeaf(int(24)));
+            const changes = uniqBy(
+                Array.from({length: 1 + int(3)}, () => randomLeaf(int(24))),
+                'id'
+            );
             changes.forEach(it => leaves.set(it.id, it));
-            await cube.updateDataAsync(withPicks(changes, aggregators));
-
-            const all = [...leaves.values()];
-            expectChoices(view, 'Total', all);
-            forEachGroup(all, (symbol, group) => expectChoices(view, symbol, group));
+            await cube.updateDataAsync(withPicks(changes));
+            if (view.diagnostics.update.last.type === 'dataOnly') dataOnly++;
+            expectChoices(view.result.rows[0], [...leaves.values()]);
         }
-        expect(view.diagnostics.update.last.type).toBe('dataOnly');
+        expect(dataOnly).toBeGreaterThan(50);
     });
 
     it('require something to order by', () => {
@@ -215,6 +223,7 @@ function createCube(data: PlainObject[] = PRICES, aggregators: PlainObject = BY_
             {name: 'symbol', isDimension: true},
             {name: 'date', type: 'string'},
             {name: 'time', type: 'number'},
+            {name: 'book', isDimension: true},
             {name: 'status', type: 'string'},
             {name: 'price', type: 'number'},
             ...Object.entries(aggregators).map(([name, aggregator]): CubeFieldSpec => ({
@@ -263,28 +272,27 @@ function values(view: View): PlainObject {
     return ret;
 }
 
-function forEachGroup(leaves: PlainObject[], fn: (symbol: string, group: PlainObject[]) => void) {
-    Object.entries(groupBy(leaves, 'symbol')).forEach(([symbol, group]) => fn(symbol, group));
-}
-
-// Check a row's four choices against the leaves of its group: one of the prices tied for the
-// latest or earliest date, and with `nullOnTie` the price only if a single leaf holds that date.
-function expectChoices(view: View, label: string, leaves: PlainObject[]) {
-    const row = rowsByLabel(view)[label],
-        valid = leaves.filter(it => it.price != null && it.date != null),
-        check = (field: string, strictField: string, date: string) => {
-            const tied = valid.filter(it => it.date === date),
-                prices = uniq(tied.map(it => it.price));
-            if (isEmpty(tied)) {
-                expect(row[field]).toBeNull();
-            } else {
-                expect(prices).toContain(row[field]);
-            }
-            expect(row[strictField]).toBe(tied.length === 1 ? prices[0] : null);
+// Check a row's choices, and those of every row below it, against the leaves of its group: the
+// price of the leaves tied for the latest or earliest date if they agree, and null if they do not.
+function expectChoices(row: ViewRowData, leaves: PlainObject[]) {
+    const valid = leaves.filter(it => it.price != null && it.date != null),
+        expected = (date: string) => {
+            const prices = uniq(valid.filter(it => it.date === date).map(it => it.price));
+            return prices.length === 1 ? prices[0] : null;
         };
 
-    check('max', 'maxStrict', maxBy(valid, 'date')?.date);
-    check('min', 'minStrict', minBy(valid, 'date')?.date);
+    expect({label: row.cubeLabel, max: row.max, min: row.min}).toEqual({
+        label: row.cubeLabel,
+        max: expected(maxBy(valid, 'date')?.date),
+        min: expected(minBy(valid, 'date')?.date)
+    });
+
+    row.children?.forEach(child =>
+        expectChoices(
+            child,
+            leaves.filter(it => it[child.cubeDimension] === child.cubeLabel)
+        )
+    );
 }
 
 // Deterministic random numbers in [0, 1), so that a failure can be reproduced.

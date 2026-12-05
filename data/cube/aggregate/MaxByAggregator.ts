@@ -22,11 +22,11 @@ import {ChooseByAggregator} from './impl/ChooseByAggregator';
  * query need not include their fields. A function must name the fields it reads in `dependsOn`,
  * for a change to one of them to update the choice.
  *
- * Skips a leaf with a null value, or with a sort value that is null in any part. Where several
- * leaves tie for the greatest sort value, one of them is chosen and which is unspecified - as for
- * every row above the level at which that value is unique, such as a sector of symbols all priced
- * on the same date. Add fields to break the tie, or pass `{nullOnTie: true}` to return null
- * instead.
+ * Skips a leaf with a null value, or a null first part of its sort value. A null in a later part,
+ * such as a missing tie-breaker, keeps the leaf but loses any tie that part decides. Where several
+ * leaves tie for the greatest sort value, gives their value if they all hold the same one, and null
+ * if they disagree - as for a sector of symbols all priced on the same date. Add fields to `by` to
+ * break such ties.
  *
  * Not supported where the query groups by the aggregated field itself - rows above that dimension
  * are null.

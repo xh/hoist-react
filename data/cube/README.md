@@ -105,13 +105,14 @@ new MaxByAggregator(data => RANKS[data.status], {dependsOn: ['status']})   // by
 ```
 
 A function must name the fields it reads in `dependsOn`, or a change to one of them will not update
-the choice. A leaf with no value, or with a null in any part of its sort value, is skipped - so the
-latest price of a symbol is its latest known price.
+the choice. A leaf with no value, or no sort value, is skipped - so the latest price of a symbol is
+its latest known price. With several fields, only the first must have a value. A null in a later
+field, such as a missing time, loses any tie that field decides. To skip such a leaf instead, use a
+function that returns null for it.
 
-Several leaves can tie for the greatest sort value. This is the usual case above the level at which
-that value is unique: every symbol in a sector may have a price for the same latest date. One of the
-tied leaves is then chosen, and which is unspecified. Add fields to break the tie, or pass
-`{nullOnTie: true}` to give null for such a row instead.
+Several leaves can tie for the greatest sort value. If they all hold the same value, the row gives
+it. If they disagree, the row is null: every symbol in a sector may have a price for the same latest
+date, and no one of those prices is the sector's latest. Add fields to `by` to break such ties.
 
 A field is never aggregated at or below the level at which it is applied as a dimension - rows
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
