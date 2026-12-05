@@ -64,6 +64,7 @@ export type {
     RowHeightParams,
     RowDropZoneEvents,
     CellClickedEvent,
+    CellFocusedEvent,
     CellContextMenuEvent,
     CellDoubleClickedEvent,
     CellEditingStartedEvent,

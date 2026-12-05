@@ -11,7 +11,7 @@ import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import type {AgColumn} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {compact, findLastIndex, isEmpty, isEqual, last, min, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, min, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -302,20 +302,19 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return record ? [this.rowOrdinals.get(record.id) ?? -1, col] : [-1, col];
     }
 
-    // Key of the grid's active cell, else of the active match, else the start of the selected row,
-    // else null. The active cell moves when the user selects another cell. A range started on a
-    // group row has no active cell - the group row sits above its first record, so starts its row.
+    // Key of the grid's active cell, else of a group row the user focused, else of the active
+    // match, else the start of the selected row, else null. The active cell moves when the user
+    // selects another cell. A group row is a full-width row, so a click on it focuses it but starts
+    // no range. It sits above its first record, so anchors at the start of that record's row.
     private getAnchorKey(activeMatch: FindMatch): FindKey {
         const {rowOrdinals, colOrdinals, innerGridModel} = this,
-            {cellSelectionModel} = innerGridModel,
-            {activeCell} = cellSelectionModel;
+            {activeCell} = innerGridModel.cellSelectionModel;
         if (activeCell) {
             const row = rowOrdinals.get(activeCell.record.id);
             if (row != null) return [row, colOrdinals.get(activeCell.column.colId) ?? -1];
-        } else if (!cellSelectionModel.isEmpty) {
-            const row = this.getRangeGroupRowOrdinal();
-            if (row != null) return [row, -1];
         }
+        const groupRow = this.getFocusedGroupRowOrdinal();
+        if (groupRow != null) return [groupRow, -1];
         if (activeMatch) return this.keyOf(activeMatch);
 
         const record = innerGridModel.selectedRecord,
@@ -323,14 +322,17 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         return row != null ? [row, -1] : null;
     }
 
-    // Display-order position of the first record under the group row the newest range starts on.
-    private getRangeGroupRowOrdinal(): number {
-        const {agApi} = this.innerGridModel,
-            startRow = last(agApi?.getCellRanges())?.startRow;
-        if (!startRow || startRow.rowPinned) return null;
-
-        const node = agApi.getDisplayedRowAtIndex(startRow.rowIndex),
-            ordinals = (node?.allLeafChildren ?? []).map(it => this.rowOrdinals.get(it.data?.id));
+    // Display-order position of the first record under the group row the user focused. A regroup
+    // replaces the group rows, so a row the grid no longer displays is dropped, freeing its nodes.
+    private getFocusedGroupRowOrdinal(): number {
+        const gridModel = this.innerGridModel,
+            {_focusedGroupRow: node, agApi} = gridModel;
+        if (!node) return null;
+        if (node.rowIndex == null || agApi?.getDisplayedRowAtIndex(node.rowIndex) !== node) {
+            gridModel._focusedGroupRow = null;
+            return null;
+        }
+        const ordinals = (node.allLeafChildren ?? []).map(it => this.rowOrdinals.get(it.data?.id));
         return min(ordinals.filter(it => it != null)) ?? null;
     }
 
@@ -347,7 +349,11 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         this.activeIdx = idx;
         const match = this.activeMatch;
         this.markActiveHeader(match);
-        if (match && reveal) this.revealAsync(match).catchDefault();
+        if (match && reveal) {
+            // Find has moved, so steps go on from its match, not a group row the user focused.
+            this.innerGridModel._focusedGroupRow = null;
+            this.revealAsync(match).catchDefault();
+        }
     }
 
     private async revealAsync({record, colId}: FindMatch) {
