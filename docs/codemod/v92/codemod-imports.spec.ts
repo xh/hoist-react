@@ -167,6 +167,19 @@ describe('codemod-imports', () => {
         );
     });
 
+    it('reports the Blueprint dialog footer parts, which Hoist does not keep', () => {
+        const {read, output} = run({
+            'src/Panel.ts': "import {dialogBody, dialogFooter, dialogFooterActions} from '@xh/hoist/kit/blueprint';\n"
+        });
+        expect(read('src/Panel.ts')).toBe(
+            "import {dialogBody} from '@xh/hoist/cmp/dialog';\n" +
+                "import {dialogFooter, dialogFooterActions} from '@xh/hoist/kit/blueprint';\n"
+        );
+        expect(output).toContain(
+            '`@xh/hoist/kit/blueprint` is gone. Replace `dialogFooter`, `dialogFooterActions` - see the Step 2 table'
+        );
+    });
+
     it('reports mobile dialog imports as removed', () => {
         const files = {'src/Panel.ts': "import {dialog, type DialogProps} from '@xh/hoist/mobile/cmp/dialog';\n"};
         const {read, output} = run(files);

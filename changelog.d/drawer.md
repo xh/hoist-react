@@ -15,8 +15,9 @@
 * Added `Drawer` to `@xh/hoist/cmp/drawer`, a modal panel docked to one side of the window, for
   desktop and mobile. Use it for a menu blade or a side panel. Set `animate` to slide it in and
   out. Set `inline` to dock it within a panel instead of the window.
-* `Dialog` in `@xh/hoist/cmp/dialog` now serves desktop and mobile, with `dialogBody`,
-  `dialogFooter` and `dialogFooterActions`. `DrawerProps` extends its `DialogProps`.
+* `Dialog` in `@xh/hoist/cmp/dialog` now serves desktop and mobile, with `dialogBody` for its
+  content. Put buttons in a `toolbar` as its last child, as Hoist's own dialogs do. `DrawerProps`
+  extends its `DialogProps`.
 
 ### ✨ Styles
 

@@ -10,9 +10,9 @@
  *     `@xh/hoist/cmp/button`;
  *   - shared inputs, from the desktop and mobile `cmp/input` packages to `@xh/hoist/cmp/input`;
  *   - mobile `popover`, from `@xh/hoist/mobile/cmp/popover` to `@xh/hoist/cmp/popover`;
- *   - `dialog` and its parts, from `@xh/hoist/desktop/cmp/dialog` to `@xh/hoist/cmp/dialog`;
+ *   - `dialog` and `dialogBody`, from `@xh/hoist/desktop/cmp/dialog` to `@xh/hoist/cmp/dialog`;
  *   - the parts of `@xh/hoist/kit/blueprint` with a Hoist component of the same name: `dialog` and
- *     its body and footer parts, `popover`, `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and
+ *     `dialogBody`, `popover`, `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and
  *     `showContextMenu`;
  *   - `showContextMenu` imported from Hoist's internal `desktop/cmp/contextmenu/impl` path, to
  *     `@xh/hoist/desktop/cmp/contextmenu`.
@@ -74,8 +74,7 @@ const INPUTS = [
     'MENU_PORTAL_ID', 'RadioOption', 'TextInputModel'
 ];
 
-const DIALOGS = [...cmp('Dialog'), 'DialogBody', 'dialogBody', 'DialogFooter', 'dialogFooter',
-    'DialogFooterActions', 'dialogFooterActions'];
+const DIALOGS = [...cmp('Dialog'), 'DialogBody', 'dialogBody'];
 
 const to = (module, names) => Object.fromEntries(names.map(name => [name, module]));
 

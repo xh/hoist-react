@@ -111,8 +111,6 @@ const COMPONENTS = {
     'dialog-close-button': ['xh-dialog__close-button'],
     'dialog-body': ['xh-dialog__body'],
     'overlay-scroll-container': ['xh-dialog__overlay'],
-    'dialog-footer': ['xh-dialog__footer'],
-    'dialog-footer-actions': ['xh-dialog__footer-actions'],
     'dialog-container': ['xh-dialog__container'],
     'drawer': ['xh-drawer'],
     'drawer-header': ['xh-drawer__header'],

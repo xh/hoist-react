@@ -114,7 +114,7 @@ Run the import codemod from `client-app`. It also moves the shared buttons and i
 node node_modules/@xh/hoist/docs/codemod/v92/codemod-imports.mjs src
 ```
 
-It moves each name that kept its API to its new package: `dialog` and its parts, `popover`,
+It moves each name that kept its API to its new package: `dialog` and `dialogBody`, `popover`,
 `tooltip`, `callout`, `useHotkeys`, `HotkeyConfig` and `showContextMenu`. It splits an import that
 also names something else. It lists, with file and line, each import it leaves for you: a
 Blueprint name with no Hoist component of the same name, such as `menuItem`, and each import from
@@ -128,7 +128,8 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | Was (Blueprint) | Now |
 |---|---|
 | `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog` |
-| `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/cmp/dialog` |
+| `dialogBody` | The same name from `@xh/hoist/cmp/dialog` |
+| `dialogFooter`, `dialogFooterActions` | A `toolbar` from `@xh/hoist/desktop/cmp/toolbar` as the dialog's last child, with `filler()` before the buttons |
 | `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
@@ -562,8 +563,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-dialog-header` | `xh-dialog__header` |  |
 | `bp6-dialog-close-button` | `xh-dialog__close-button` |  |
 | `bp6-dialog-body` | `xh-dialog__body` |  |
-| `bp6-dialog-footer` | `xh-dialog__footer` |  |
-| `bp6-dialog-footer-actions` | `xh-dialog__footer-actions` |  |
+| `bp6-dialog-footer`, `bp6-dialog-footer-actions` | None. Style the `.xh-toolbar` that holds the buttons |  |
 | `bp6-dialog-container` | `xh-dialog__container` |  |
 | `bp6-drawer` | `xh-drawer` |  |
 | `bp6-drawer-header` | `xh-drawer__header` |  |

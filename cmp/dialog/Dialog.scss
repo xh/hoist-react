@@ -63,19 +63,6 @@ $margin: 32px;
   overflow-wrap: break-word;
 }
 
-// Matches the background and side padding of the body above it.
-.xh-dialog__footer {
-  flex: none;
-  padding: var(--xh-spacing) var(--xh-spacing-double) var(--xh-spacing-double);
-  background: var(--xh-popup-bg);
-}
-
-.xh-dialog__footer-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--xh-spacing-half);
-}
-
 // On mobile the dialog is a card that fades in. It clips its children to its large corners, and a
 // toolbar of buttons as its direct child sits on the card instead of a filled strip.
 .xh-mobile {
