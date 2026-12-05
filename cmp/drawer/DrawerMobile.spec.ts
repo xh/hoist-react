@@ -24,7 +24,7 @@ describe('Drawer on mobile', () => {
     });
 
     it('shows a minimal close button in its title bar', async () => {
-        render(drawer({isOpen: true, title: 'Menu', children: 'Nav'}));
+        render(drawer({isOpen: true, title: 'Menu', onClose: vi.fn(), children: 'Nav'}));
         const close = await screen.findByLabelText('Close');
         expect(close.classList).toContain('xh-button--minimal');
     });
