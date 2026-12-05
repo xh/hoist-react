@@ -81,12 +81,9 @@ const cube = new Cube({
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'SUPPLIED'` | The value supplied to the Cube for the group - see [Supplied Aggregates](#supplied-aggregates) |
-| `'SERIES_SUM'` | Series values, such as daily P&L as arrays, summed point by point and aligned from the end |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see below |
-| `LastAggregator` | The value of the latest leaf by a second field, such as the latest price by date |
-| `FirstAggregator` | The value of the earliest leaf by a second field |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
 | `MinByAggregator` | The value of the leaf with the least value of a second field |
 
@@ -99,9 +96,6 @@ than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregato
 reads the weight from each leaf's source record, so the weight field need not be queried, and
 updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
 field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
-`LastAggregator` and `FirstAggregator` take the field that orders the leaves, read from each leaf's
-source record: `new LastAggregator('date')`. They skip leaves with no value or no order, so the
-latest price of a symbol is its latest known price.
 
 `MaxByAggregator` and `MinByAggregator` give the value of the leaf with the greatest or least value
 of a second field, read from each leaf's source record: `new MaxByAggregator('date')` gives the
