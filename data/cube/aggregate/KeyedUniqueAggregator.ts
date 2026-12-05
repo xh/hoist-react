@@ -69,6 +69,10 @@ export class KeyedUniqueAggregator extends Aggregator {
         return this.keyFields;
     }
 
+    override get dependsOnFilter() {
+        return true;
+    }
+
     override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
         const state: KeyValues = {};
         for (const row of rows) {

@@ -29,9 +29,8 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
+import {castArray, forEach, groupBy, isEmpty, isNil, map} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
-import {KeyedUniqueAggregator} from './aggregate/KeyedUniqueAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
@@ -216,7 +215,6 @@ export class View
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
     _appliedDimNamesByDepth: Set<string>[] = null;
-    // Names of the fields the query filter pins to one value - see `filterPinnedNames()`.
     _filterPinnedNames: Set<string> = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
@@ -301,6 +299,14 @@ export class View
         this.query = newQuery;
         this._rowDataGenerator.onQueryChange();
         this.buildIndices();
+
+        // Rows reused across a filter change hold values aggregated against the old filter.
+        const {filter: oldFilter} = oldQuery,
+            {filter: newFilter} = newQuery,
+            filterChanged = oldFilter ? !oldFilter.equals(newFilter) : newFilter != null;
+        if (filterChanged && this._aggFieldsByDepth[0].some(it => it.aggregator.dependsOnFilter)) {
+            this._rowCache.markParentsStale();
+        }
 
         // If the cube is changing potentially disconnect from the old cube and connect to the new
         const {cube: oldCube} = oldQuery,
@@ -474,13 +480,7 @@ export class View
         appliedDimNames.unshift(new Set());
         this._appliedDimNamesByDepth = appliedDimNames;
 
-        // Rows a filter change keeps hold keyed values shown or hidden by the old filter's pins.
-        const pinnedNames = this.filterPinnedNames(query.filter),
-            hasKeyedFields = aggFields.some(it => it.aggregator instanceof KeyedUniqueAggregator);
-        if (hasKeyedFields && !isEqual(pinnedNames, this._filterPinnedNames)) {
-            this._rowCache.markParentsStale();
-        }
-        this._filterPinnedNames = pinnedNames;
+        this._filterPinnedNames = this.filterPinnedNames(query.filter);
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
