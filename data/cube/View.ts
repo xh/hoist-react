@@ -29,9 +29,21 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
+import {
+    castArray,
+    forEach,
+    groupBy,
+    isEmpty,
+    isEqual,
+    isNil,
+    map,
+    sortBy,
+    uniq,
+    uniqBy
+} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
 import {KeyedAggregator} from './aggregate/KeyedAggregator';
+import {SuppliedAggregator} from './aggregate/SuppliedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
@@ -221,6 +233,9 @@ export class View
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
 
+    // Fields with a SuppliedAggregator.
+    private _suppliedFields: CubeField[] = null;
+
     // Dimension values the query filter fixes for every group - null if it cannot be read that way,
     // or the query is pivoted.
     private _filterDims: PlainObject = null;
@@ -269,6 +284,34 @@ export class View
 
     get isConnected(): boolean {
         return this.cube.viewIsConnected(this);
+    }
+
+    /**
+     * The grouping sets for which this View reads supplied aggregates - see
+     * {@link SuppliedAggregate}. Each set lists, in sorted order, the dimensions whose values
+     * define a group row at one level: the query's dimensions down to that level, plus the
+     * dimension of each single-value `=` clause in the query's filter. The filter's dimensions
+     * stand in for the filter, so the grand total of a View filtered to `sector = Tech` reads the
+     * value supplied for `{sector: 'Tech'}`. The sets start with the grand total, if the query
+     * includes the root.
+     *
+     * Null if the filter holds anything else - an OR, a list of values, another operator or a
+     * clause on a field that is not a dimension - or if the query is pivoted. Such a View's group
+     * rows read no supplied values, and show null.
+     */
+    get suppliedGroupingSets(): string[][] {
+        const filterDims = this._filterDims;
+        if (!filterDims) return null;
+
+        const dimNames = map(this.query.dimensions, 'name'),
+            filterDimNames = Object.keys(filterDims),
+            levels = dimNames.map((it, idx) => dimNames.slice(0, idx + 1));
+        if (this.query.includeRoot) levels.unshift([]);
+
+        return uniqBy(
+            levels.map(it => sortBy(uniq([...it, ...filterDimNames]))),
+            it => it.join()
+        );
     }
 
     get isFiltered(): boolean {
@@ -423,6 +466,47 @@ export class View
     }
 
     /**
+     * Re-read supplied aggregates on all group rows, pushing rows whose values changed to
+     * connected stores.
+     * @internal - called by Cube when its supplied aggregates change.
+     */
+    @action
+    noteSuppliedAggregatesChanged() {
+        const {_suppliedFields, _rootRows} = this;
+        if (isEmpty(_suppliedFields) || this.result?.exception) return;
+
+        const changed = new Set<BaseRow>(),
+            visited = new Set<BaseRow>(),
+            refresh = (rows: BaseRow[]) =>
+                rows?.forEach(row => {
+                    if (row.isLeaf) return;
+                    visited.add(row);
+                    if ((row as ParentRow).refreshAggregates(_suppliedFields)) changed.add(row);
+                    refresh(row.children);
+                });
+        refresh(_rootRows);
+        // Cached rows outside the tree take the new values when a later query reuses them.
+        this._rowCache?.markParentsStale(visited);
+        if (!changed.size) return;
+
+        changed.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
+        const fieldNames = new Set(map(_suppliedFields, 'name')),
+            rows = this._pivot ? this._pivot.projectUpdatedRows(changed, fieldNames) : changed;
+        this.loadUpdatedRows(rows, fieldNames);
+        this.updateResults();
+    }
+
+    /**
+     * The supplied value of a field for a group row - see {@link SuppliedAggregator}.
+     * @internal
+     */
+    _getSuppliedValue(row: ParentRow, fieldName: string): any {
+        if (!this._filterDims) return null;
+        const dims = this._pinnedDims(row);
+        return dims ? this.cube._getSuppliedValue(dims, fieldName) : null;
+    }
+
+    /**
      * The dimension values that pin a group row's leaves: those applied at the row, plus those the
      * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
      * such as a bucket.
@@ -500,11 +584,18 @@ export class View
         );
 
         const prevFilterDims = this._filterDims;
+        this._suppliedFields = this.fields.filter(
+            it => it.aggregator instanceof SuppliedAggregator
+        );
         this._filterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
-        // Rows a filter change keeps hold keyed values pinned by the old filter.
+        // Rows a filter change keeps hold values pinned by the old filter.
         if (
             !isEqual(prevFilterDims, this._filterDims) &&
-            this.fields.some(it => it.aggregator instanceof KeyedAggregator)
+            this.fields.some(
+                it =>
+                    it.aggregator instanceof SuppliedAggregator ||
+                    it.aggregator instanceof KeyedAggregator
+            )
         ) {
             this._rowCache?.markParentsStale();
         }

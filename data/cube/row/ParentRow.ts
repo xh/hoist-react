@@ -200,6 +200,19 @@ export abstract class ParentRow extends BaseRow {
         return changed;
     }
 
+    /**
+     * Re-aggregate the given fields in place, returning true if any value changed.
+     * @internal
+     */
+    refreshAggregates(fields: CubeField[]): boolean {
+        let changed = false;
+        fields.forEach(field => {
+            if (this.aggFieldNames.has(field.name) && this.recomputeAggregate(field))
+                changed = true;
+        });
+        return changed;
+    }
+
     // Re-aggregate a single field in place, returning true if anything our parent aggregates over
     // changed - the published value, or the aggregator state a parent composes from, which may
     // differ behind an unchanged value.
