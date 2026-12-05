@@ -95,24 +95,10 @@ reads the weight from each leaf's source record, so the weight field need not be
 updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
 field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
 
-`MaxByAggregator` and `MinByAggregator` choose one leaf of each group and give its value. They take
-what orders the leaves, read from each leaf's source record:
-
-```typescript
-new MaxByAggregator('date')                    // the latest by one field
-new MaxByAggregator(['date', 'time'])          // by several fields, in priority order
-new MaxByAggregator(data => RANKS[data.status], {dependsOn: ['status']})   // by a function
-```
-
-A function must name the fields it reads in `dependsOn`, or a change to one of them will not update
-the choice. A leaf with no value, or no sort value, is skipped - so the latest price of a symbol is
-its latest known price. With several fields, only the first must have a value. A null in a later
-field, such as a missing time, loses any tie that field decides. To skip such a leaf instead, use a
-function that returns null for it.
-
-Several leaves can tie for the greatest sort value. If they all hold the same value, the row gives
-it. If they disagree, the row is null: every symbol in a sector may have a price for the same latest
-date, and no one of those prices is the sector's latest. Add fields to `by` to break such ties.
+`MaxByAggregator` and `MinByAggregator` give the value of the leaf with the greatest or least value
+of a second field, read from each leaf's source record: `new MaxByAggregator('date')` gives the
+latest price, and `new MaxByAggregator(['date', 'time'])` orders by several fields in turn. Leaves
+tied for the winning sort value give their value if they agree, and null if they disagree.
 
 A field is never aggregated at or below the level at which it is applied as a dimension - rows
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.

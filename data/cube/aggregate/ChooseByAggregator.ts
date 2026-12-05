@@ -6,26 +6,11 @@
  */
 import type {PlainObject, Some} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, isArray, isEqual, isFunction, isString} from 'lodash';
-import type {AggregationContext} from '../AggregationContext';
-import {Aggregator} from '../Aggregator';
-import type {RowUpdate} from '../../row/RowUpdate';
-import type {ViewLeafRow, ViewRow} from '../../ViewRow';
-
-/**
- * What orders the leaves of a {@link MaxByAggregator} or {@link MinByAggregator}: the name of a
- * field, several names in priority order, or a function of a leaf's source record data returning
- * a sort value - or an array of them, compared in turn. A null sort value skips the leaf.
- */
-export type ChooseBySpec = Some<string> | ((data: PlainObject) => unknown);
-
-export interface ChooseByOptions {
-    /**
-     * Names of the fields read by a `by` function, other than the aggregated field itself.
-     * Required with a function, and ignored otherwise.
-     */
-    dependsOn?: string[];
-}
+import {castArray, isArray, isEqual, isString} from 'lodash';
+import type {AggregationContext} from './AggregationContext';
+import {Aggregator} from './Aggregator';
+import type {RowUpdate} from '../row/RowUpdate';
+import type {ViewLeafRow, ViewRow} from '../ViewRow';
 
 /** The leaves a row chose among. Null on a row with no leaf to choose. */
 interface ChooseByState {
@@ -43,34 +28,28 @@ interface ChooseByState {
  * Base of {@link MaxByAggregator} and {@link MinByAggregator}: the value of the leaf chosen by a
  * sort value read from its source record, or null if leaves tied for that sort value disagree on
  * the value. Composes from direct children through each child's choice, held as aggregator state.
- * @internal
  */
 export abstract class ChooseByAggregator extends Aggregator {
-    readonly by: ChooseBySpec;
+    /** Name of the field that orders the leaves, or several names in priority order. */
+    readonly by: Some<string>;
+
     private readonly _dependsOn: string[];
     private readonly orderFn: (data: PlainObject) => unknown;
 
     /** 1 to choose the greatest sort value, -1 to choose the least. */
     protected abstract get direction(): number;
 
-    constructor(by: ChooseBySpec, {dependsOn}: ChooseByOptions = {}) {
+    constructor(by: Some<string>) {
         super();
-        const name = this.constructor.name;
-        if (isFunction(by)) {
-            throwIf(!dependsOn, `${name} requires 'dependsOn' when 'by' is a function.`);
-            this.orderFn = by;
-            this._dependsOn = dependsOn;
-        } else {
-            const fields = castArray(by);
-            throwIf(
-                !fields.length || !fields.every(it => it && isString(it)),
-                `${name} requires 'by' - a field name, an array of them, or a function.`
-            );
-            this.orderFn =
-                fields.length === 1 ? data => data[fields[0]] : data => fields.map(f => data[f]);
-            this._dependsOn = fields;
-        }
+        const fields = castArray(by);
+        throwIf(
+            !fields.length || !fields.every(it => it && isString(it)),
+            `${this.constructor.name} requires 'by' - a field name or an array of them.`
+        );
         this.by = by;
+        this._dependsOn = fields;
+        this.orderFn =
+            fields.length === 1 ? data => data[fields[0]] : data => fields.map(f => data[f]);
     }
 
     override get dependsOn() {
@@ -141,8 +120,8 @@ export abstract class ChooseByAggregator extends Aggregator {
     //------------------
     // Implementation
     //------------------
-    // A leaf's value and sort value - null if it has no value, or no sort value. A sort value
-    // that is an array needs its first part - a null in a later part only loses ties.
+    // A leaf's value and sort value - null if it has no value, or a null first sort field. A null
+    // in a later sort field only loses ties.
     private pickFrom(data: PlainObject, fieldName: string): ChooseByState {
         const value = data[fieldName];
         if (value == null) return null;
@@ -156,8 +135,8 @@ export abstract class ChooseByAggregator extends Aggregator {
         return state?.agree ? state.value : null;
     }
 
-    // Positive if sort value `a` is preferred to `b`, negative if `b` is, and 0 on a tie. Parts of
-    // an array are compared in turn, and a null part loses to any other in either direction.
+    // Positive if sort value `a` is preferred to `b`, negative if `b` is, and 0 on a tie. Several
+    // sort fields are compared in turn, and a null loses to any other value in either direction.
     private compare(a: unknown, b: unknown): number {
         if (!isArray(a) || !isArray(b)) return this.direction * compareValues(a, b);
         for (let i = 0; i < a.length; i++) {

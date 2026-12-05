@@ -78,37 +78,6 @@ describe('MaxByAggregator and MinByAggregator', () => {
         expect(values(view).AAPL).toEqual({max: 104, min: 101});
     });
 
-    it('order by a function of the leaf, which must declare the fields it reads', async () => {
-        const RANKS = {low: 1, mid: 2, high: 3},
-            byRank = (data: PlainObject) => RANKS[data.status],
-            cube = createCube(
-                [
-                    {id: 1, symbol: 'AAPL', status: 'mid', price: 100},
-                    {id: 2, symbol: 'AAPL', status: 'high', price: 101},
-                    {id: 3, symbol: 'AAPL', status: 'low', price: 102}
-                ],
-                {
-                    max: new MaxByAggregator(byRank, {dependsOn: ['status']}),
-                    min: new MinByAggregator(byRank, {dependsOn: ['status']})
-                }
-            ),
-            view = connectView(cube);
-
-        expect(values(view).AAPL).toEqual({max: 101, min: 102});
-
-        await cube.updateDataAsync(
-            withPicks([
-                {id: 1, symbol: 'AAPL', status: 'high', price: 100},
-                {id: 2, symbol: 'AAPL', status: 'low', price: 101},
-                {id: 3, symbol: 'AAPL', status: 'mid', price: 102}
-            ])
-        );
-        expect(view.diagnostics.update.last.type).toBe('dataOnly');
-        expect(values(view).AAPL).toEqual({max: 100, min: 101});
-
-        expect(() => new MaxByAggregator(byRank)).toThrow('dependsOn');
-    });
-
     it('give the value of tied leaves that agree, and null where they disagree', async () => {
         const cube = createCube([
                 {id: 1, symbol: 'AAPL', date: '2026-09-01', price: 100},
@@ -224,7 +193,6 @@ function createCube(data: PlainObject[] = PRICES, aggregators: PlainObject = BY_
             {name: 'date', type: 'string'},
             {name: 'time', type: 'number'},
             {name: 'book', isDimension: true},
-            {name: 'status', type: 'string'},
             {name: 'price', type: 'number'},
             ...Object.entries(aggregators).map(([name, aggregator]): CubeFieldSpec => ({
                 name,
