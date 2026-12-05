@@ -14,6 +14,7 @@ import {
     type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
+import {isNil, omitBy, pick} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -145,6 +146,57 @@ describe('KeyedUniqueAggregator', () => {
         });
     });
 
+    describe('in a pivoted View', () => {
+        it("shows the key's value in cells under a pivot column of the key", () => {
+            const view = connectView(createCube(), {
+                dimensions: ['sector'],
+                includeRoot: true,
+                pivot: {dimensions: ['fund'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view)).toEqual({
+                Total: {nav: null, 'A>>nav': 1000, 'B>>nav': 500, 'C>>nav': 300},
+                Energy: {nav: null, 'A>>nav': 1000, 'C>>nav': 300},
+                Tech: {nav: null, 'A>>nav': 1000, 'B>>nav': 500}
+            });
+        });
+
+        it("shows the key's value in every cell of a row grouped by the key", () => {
+            const view = connectView(createCube(), {
+                dimensions: ['fund'],
+                includeRoot: true,
+                pivot: {dimensions: ['sector'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view)).toEqual({
+                Total: {nav: null},
+                A: {nav: 1000, 'Energy>>nav': 1000, 'Tech>>nav': 1000},
+                B: {nav: 500, 'Tech>>nav': 500},
+                C: {nav: 300, 'Energy>>nav': 300}
+            });
+        });
+
+        it('combines several keys in a cell with crossKeyAggregator', () => {
+            const view = connectView(createCube({crossKeyAggregator: 'SUM'}), {
+                dimensions: ['style'],
+                includeRoot: true,
+                pivot: {dimensions: ['sector'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view)).toEqual({
+                Total: {nav: 1800, 'Energy>>nav': 1300, 'Tech>>nav': 1500},
+                Growth: {nav: 1300, 'Energy>>nav': 1300, 'Tech>>nav': 1000},
+                Value: {nav: 500, 'Tech>>nav': 500}
+            });
+        });
+    });
+
+    it('rejects an unknown crossKeyAggregator', () => {
+        expect(
+            () => new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'AVG' as any})
+        ).toThrow(/Unknown crossKeyAggregator 'AVG'/);
+    });
+
     it('follows a leaf that moves to another key in place', async () => {
         const cube = createCube({crossKeyAggregator: 'SUM'}),
             view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
@@ -211,12 +263,22 @@ function connectView(cube: Cube, query: QueryConfig): View {
 
 // NAV by the path of labels to each row, as 'Total', 'A' or 'A/Tech'.
 function navByPath(view: View): PlainObject {
+    return valuesByPath(view, row => row.nav);
+}
+
+// The non-null NAV pivot cells of each row by its path, with the row's own NAV as `nav`.
+function navCellsByPath(view: View): PlainObject {
+    const names = view.result.cellFields.map(it => it.name);
+    return valuesByPath(view, row => ({nav: row.nav, ...omitBy(pick(row, names), isNil)}));
+}
+
+function valuesByPath(view: View, valueFn: (row: ViewRowData) => unknown): PlainObject {
     const ret = {},
         walk = (rows: ViewRowData[], path: string[]) =>
             rows?.forEach(row => {
                 if (row.isCubeLeaf) return;
                 const label = row.cubeLabel === 'Total' ? [] : [...path, row.cubeLabel];
-                ret[label.length ? label.join('/') : 'Total'] = row.nav;
+                ret[label.length ? label.join('/') : 'Total'] = valueFn(row);
                 walk(row.children, label);
             });
     walk(view.result.rows, []);
