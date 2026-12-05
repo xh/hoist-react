@@ -8,6 +8,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {
     Cube,
     KeyedUniqueAggregator,
+    type FilterLike,
     type KeyedUniqueAggregatorConfig,
     type QueryConfig,
     type View,
@@ -51,8 +52,8 @@ describe('KeyedUniqueAggregator', () => {
             expect(navByPath(view)).toEqual({Total: null, Growth: null, Value: null});
         });
 
-        it('shows its value on any row whose leaves share it, with recognizeUniqueKey', () => {
-            const view = connectView(createCube({recognizeUniqueKey: true}), {
+        it('shows its value on any row whose leaves share it, with useNonStructuralKey', () => {
+            const view = connectView(createCube({useNonStructuralKey: true}), {
                 dimensions: ['style'],
                 includeRoot: true
             });
@@ -60,27 +61,74 @@ describe('KeyedUniqueAggregator', () => {
             expect(navByPath(view)).toEqual({Total: null, Growth: null, Value: 500});
         });
 
-        it('shows its value on a View filtered to one key, with recognizeUniqueKey', () => {
-            const query: QueryConfig = {
+        it('shows its value on every row of a View whose filter pins the key', () => {
+            const view = connectView(createCube(), {
                 dimensions: ['sector'],
                 includeRoot: true,
-                filter: {field: 'fund', op: '=', value: 'A'}
-            };
-
-            expect(navByPath(connectView(createCube(), query))).toEqual({
-                Total: null,
-                Energy: null,
-                Tech: null
+                filter: [
+                    {field: 'fund', op: '=', value: 'A'},
+                    {field: 'style', op: '!=', value: 'Value'}
+                ]
             });
-            expect(navByPath(connectView(createCube({recognizeUniqueKey: true}), query))).toEqual({
-                Total: 1000,
-                Energy: 1000,
-                Tech: 1000
+
+            expect(navByPath(view)).toEqual({Total: 1000, Energy: 1000, Tech: 1000});
+        });
+
+        it.each<[string, FilterLike]>([
+            ['a list of values', {field: 'fund', op: '=', value: ['A', 'C']}],
+            ['another operator', {field: 'fund', op: '!=', value: 'B'}],
+            [
+                'an OR',
+                {
+                    op: 'OR',
+                    filters: [
+                        {field: 'fund', op: '=', value: 'A'},
+                        {field: 'sector', op: '=', value: 'Energy'}
+                    ]
+                }
+            ],
+            ['a function', {key: 'fundA', testFn: rec => rec.data.fund == 'A'}]
+        ])('does not treat %s as pinning the key', (_, filter) => {
+            const view = connectView(createCube(), {
+                dimensions: ['sector'],
+                includeRoot: true,
+                filter
+            });
+
+            expect(navByPath(view).Tech).toBeNull();
+        });
+
+        it('follows a filter change that pins or frees the key over the same leaves', () => {
+            const view = connectView(createCube(), {
+                dimensions: ['sector'],
+                filter: {field: 'fund', op: '=', value: 'A'}
+            });
+            expect(navByPath(view)).toEqual({Energy: 1000, Tech: 1000});
+
+            view.setFilter({field: 'fund', op: '=', value: ['A', 'Z']});
+            expect(navByPath(view)).toEqual({Energy: null, Tech: null});
+
+            view.setFilter({field: 'fund', op: '=', value: 'A'});
+            expect(navByPath(view)).toEqual({Energy: 1000, Tech: 1000});
+        });
+
+        it('shows its value in the cells of a pivoted View whose filter pins the key', () => {
+            const view = connectView(createCube(), {
+                dimensions: ['style'],
+                includeRoot: true,
+                filter: {field: 'fund', op: '=', value: 'A'},
+                pivot: {dimensions: ['sector'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view).Growth).toEqual({
+                nav: 1000,
+                'Energy>>nav': 1000,
+                'Tech>>nav': 1000
             });
         });
 
         it('tells keys apart by the key fields, not by their values', async () => {
-            const cube = createCube({recognizeUniqueKey: true}),
+            const cube = createCube({useNonStructuralKey: true}),
                 view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
 
             await cube.updateDataAsync([position(5, 'C', 'Energy', 1000)]);
@@ -91,7 +139,7 @@ describe('KeyedUniqueAggregator', () => {
 
     describe('values within a key', () => {
         it('show null for a key whose leaves disagree', async () => {
-            const cube = createCube({crossKeyAggregator: 'SUM'}),
+            const cube = createCube({acrossKeys: 'SUM'}),
                 view = connectView(cube, {dimensions: ['fund', 'sector'], includeRoot: true});
 
             await cube.updateDataAsync([position(2, 'A', 'Energy', 999)]);
@@ -106,7 +154,7 @@ describe('KeyedUniqueAggregator', () => {
         });
 
         it('skip leaves with a null value', async () => {
-            const cube = createCube({crossKeyAggregator: 'SUM'}),
+            const cube = createCube({acrossKeys: 'SUM'}),
                 view = connectView(cube, {dimensions: ['fund'], includeRoot: true});
 
             await cube.updateDataAsync([position(2, 'A', 'Energy', null)]);
@@ -116,8 +164,8 @@ describe('KeyedUniqueAggregator', () => {
     });
 
     describe('several keys', () => {
-        it('combine each key once with crossKeyAggregator, at the root and every other level', () => {
-            const view = connectView(createCube({crossKeyAggregator: 'SUM'}), {
+        it('combine each key once with acrossKeys, at the root and every other level', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM'}), {
                 dimensions: ['sector', 'fund'],
                 includeRoot: true
             });
@@ -136,8 +184,8 @@ describe('KeyedUniqueAggregator', () => {
         it.each([
             ['MIN', 300],
             ['MAX', 1000]
-        ] as const)('combine with %s', (crossKeyAggregator, expected) => {
-            const view = connectView(createCube({crossKeyAggregator}), {
+        ] as const)('combine with %s', (acrossKeys, expected) => {
+            const view = connectView(createCube({acrossKeys}), {
                 dimensions: ['fund'],
                 includeRoot: true
             });
@@ -176,8 +224,8 @@ describe('KeyedUniqueAggregator', () => {
             });
         });
 
-        it('combines several keys in a cell with crossKeyAggregator', () => {
-            const view = connectView(createCube({crossKeyAggregator: 'SUM'}), {
+        it('combines several keys in a cell with acrossKeys', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM'}), {
                 dimensions: ['style'],
                 includeRoot: true,
                 pivot: {dimensions: ['sector'], measures: ['nav']}
@@ -191,14 +239,14 @@ describe('KeyedUniqueAggregator', () => {
         });
     });
 
-    it('rejects an unknown crossKeyAggregator', () => {
+    it('rejects an unknown acrossKeys', () => {
         expect(
-            () => new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'AVG' as any})
-        ).toThrow(/Unknown crossKeyAggregator 'AVG'/);
+            () => new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'AVG' as any})
+        ).toThrow(/Unknown acrossKeys 'AVG'/);
     });
 
     it('follows a leaf that moves to another key in place', async () => {
-        const cube = createCube({crossKeyAggregator: 'SUM'}),
+        const cube = createCube({acrossKeys: 'SUM'}),
             view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
 
         await cube.updateDataAsync([position(5, 'B', 'Energy')]);
@@ -208,7 +256,7 @@ describe('KeyedUniqueAggregator', () => {
     });
 
     it('follows an update to the value in place', async () => {
-        const cube = createCube({crossKeyAggregator: 'SUM'}),
+        const cube = createCube({acrossKeys: 'SUM'}),
             view = connectView(cube, {dimensions: ['fund'], includeRoot: true});
 
         await cube.updateDataAsync([position(3, 'B', 'Tech', 600), position(4, 'B', 'Tech', 600)]);

@@ -115,22 +115,29 @@ writes it - must not be summed, or each fund counts once per position. Give the 
 ```typescript
 {
     name: 'nav',
-    aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], crossKeyAggregator: 'SUM'})
+    aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'SUM'})
 }
 ```
 
 Each key takes the unique value of its leaves, or null if they disagree. Every group row, the root
 included, then follows one rule:
 
-* A row grouped by the key, or under such a row, shows the key's value: a fund row, or a sector row
-  under a fund. With `recognizeUniqueKey: true`, so does any row whose leaves share one key - a
-  sector that holds a single fund, or any row of a View filtered to one fund.
-* Any other row combines its keys' values once each with `crossKeyAggregator` - `SUM` for the NAV
+* A row with a structural key shows the key's value. A key is structural where the View's shape
+  fixes it: on a row grouped by the key or under such a row - a fund row, or a sector row under a
+  fund - and on any row of a View whose filter pins the key, such as `fund = 'A'`. With
+  `useNonStructuralKey: true`, so does any row whose leaves happen to share one key - a sector that
+  holds a single fund.
+* Any other row combines its keys' values once each with `acrossKeys` - `SUM` for the NAV
   of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
 
-`recognizeUniqueKey` matters only without a `crossKeyAggregator`, which gives a single key's value
-either way. If the data source sends the value apart from the leaves, copy it onto them before
-loading the Cube.
+A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
+AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not
+sum to their parent: each fund row under a trader shows the whole fund's NAV.
+
+`useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's value
+either way. It tests the key and not the value, so two funds with the same NAV still count as two -
+where `UNIQUE` would show the value they share. If the data source sends the value apart from the
+leaves, copy it onto them before loading the Cube.
 
 ## Custom Aggregators
 

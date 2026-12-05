@@ -7,23 +7,25 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
 import {forOwn, isEmpty, isEqual, max, min, sum} from 'lodash';
-import type {ParentRow} from '../row/ParentRow';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
-export type CrossKeyAggregatorToken = 'SUM' | 'MIN' | 'MAX';
+export type AcrossKeysToken = 'SUM' | 'MIN' | 'MAX';
 
-const CROSS_KEY_AGGREGATORS: CrossKeyAggregatorToken[] = ['SUM', 'MIN', 'MAX'];
+const ACROSS_KEYS_TOKENS: AcrossKeysToken[] = ['SUM', 'MIN', 'MAX'];
 
 export interface KeyedUniqueAggregatorConfig {
     /** Fields that identify the key the value belongs to, such as `['fund']`. */
     keyFields: string[];
     /** How a row combines the values of several keys. Default none - such a row is null. */
-    crossKeyAggregator?: CrossKeyAggregatorToken;
-    /** True to show a key's value on any row whose leaves share that key. Default false. */
-    recognizeUniqueKey?: boolean;
+    acrossKeys?: AcrossKeysToken;
+    /**
+     * True to also show a key's value on a row whose single key is not structural - its leaves
+     * happen to share one key, though no grouping or filter fixes it. Default false.
+     */
+    useNonStructuralKey?: boolean;
 }
 
 /**
@@ -32,34 +34,35 @@ export interface KeyedUniqueAggregatorConfig {
  *
  * Each key takes the unique value of its leaves, or null if they disagree. Leaves with a null value
  * are skipped. Every group row, the root included, then follows one rule:
- * - A row grouped by every key field, or under such a row, shows its key's value. With
- *   `recognizeUniqueKey`, so does any row whose leaves share one key, however grouped or filtered.
- * - Any other row combines its keys' values with `crossKeyAggregator`, or shows null without one.
+ * - A row shows its key's value if the key is structural: every key field is grouped at the row or
+ *   above it, or pinned by the View's filter with an `=` clause on a single value. With
+ *   `useNonStructuralKey`, so does any row whose leaves happen to share one key.
+ * - Any other row combines its keys' values with `acrossKeys`, or shows null without it.
  *   A row with a null key value shows null.
  *
- * `recognizeUniqueKey` matters only without a `crossKeyAggregator`, which gives a single key's
+ * `useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's
  * value either way. Key fields are read from each leaf's source record, so the query need not
  * include them. Create one per field: `new KeyedUniqueAggregator({keyFields: ['fund']})`.
  */
 export class KeyedUniqueAggregator extends Aggregator {
     readonly keyFields: string[];
-    readonly crossKeyAggregator: CrossKeyAggregatorToken;
-    readonly recognizeUniqueKey: boolean;
+    readonly acrossKeys: AcrossKeysToken;
+    readonly useNonStructuralKey: boolean;
 
     constructor({
         keyFields,
-        crossKeyAggregator = null,
-        recognizeUniqueKey = false
+        acrossKeys = null,
+        useNonStructuralKey = false
     }: KeyedUniqueAggregatorConfig) {
         super();
         throwIf(isEmpty(keyFields), 'KeyedUniqueAggregator requires keyFields.');
         throwIf(
-            crossKeyAggregator && !CROSS_KEY_AGGREGATORS.includes(crossKeyAggregator),
-            `Unknown crossKeyAggregator '${crossKeyAggregator}' - use one of ${CROSS_KEY_AGGREGATORS.join(', ')}.`
+            acrossKeys && !ACROSS_KEYS_TOKENS.includes(acrossKeys),
+            `Unknown acrossKeys '${acrossKeys}' - use one of ${ACROSS_KEYS_TOKENS.join(', ')}.`
         );
         this.keyFields = keyFields;
-        this.crossKeyAggregator = crossKeyAggregator;
-        this.recognizeUniqueKey = recognizeUniqueKey;
+        this.acrossKeys = acrossKeys;
+        this.useNonStructuralKey = useNonStructuralKey;
     }
 
     override get dependsOn() {
@@ -80,9 +83,9 @@ export class KeyedUniqueAggregator extends Aggregator {
 
         const values = Object.values(state);
         if (!values.length) return null;
-        if (values.length === 1 && this.showsSingleKey(context.activeRow)) return values[0];
-        if (!this.crossKeyAggregator || values.includes(null)) return null;
-        switch (this.crossKeyAggregator) {
+        if (values.length === 1 && this.showsSingleKey(context)) return values[0];
+        if (!this.acrossKeys || values.includes(null)) return null;
+        switch (this.acrossKeys) {
             case 'SUM':
                 return sum(values);
             case 'MIN':
@@ -105,11 +108,13 @@ export class KeyedUniqueAggregator extends Aggregator {
         return JSON.stringify(this.keyFields.map(it => data[it]));
     }
 
-    // True if the row may show a lone key's value without combining it.
-    private showsSingleKey(row: ParentRow): boolean {
-        if (this.recognizeUniqueKey) return true;
-        const {appliedDimNames} = row;
-        return this.keyFields.every(it => appliedDimNames.has(it));
+    // True if the row may show a lone key's value without combining it - each key field must be
+    // grouped at the row or pinned by the View's filter.
+    private showsSingleKey({activeRow, view}: AggregationContext): boolean {
+        if (this.useNonStructuralKey) return true;
+        const {appliedDimNames} = activeRow,
+            pinnedNames = view._filterPinnedNames;
+        return this.keyFields.every(it => appliedDimNames.has(it) || pinnedNames.has(it));
     }
 }
 

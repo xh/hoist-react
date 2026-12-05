@@ -23,14 +23,15 @@ import type {
     StoreRecord,
     StoreRecordId
 } from '@xh/hoist/data';
-import {Cube, Store} from '@xh/hoist/data';
+import {CompoundFilter, Cube, FieldFilter, Store} from '@xh/hoist/data';
 import type {ViewRowData} from '@xh/hoist/data/cube/ViewRowData';
 import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isNil, map} from 'lodash';
+import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
+import {KeyedUniqueAggregator} from './aggregate/KeyedUniqueAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
@@ -215,6 +216,8 @@ export class View
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
     _appliedDimNamesByDepth: Set<string>[] = null;
+    // Names of the fields the query filter pins to one value - see `filterPinnedNames()`.
+    _filterPinnedNames: Set<string> = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
@@ -471,6 +474,14 @@ export class View
         appliedDimNames.unshift(new Set());
         this._appliedDimNamesByDepth = appliedDimNames;
 
+        // Rows a filter change keeps hold keyed values shown or hidden by the old filter's pins.
+        const pinnedNames = this.filterPinnedNames(query.filter),
+            hasKeyedFields = aggFields.some(it => it.aggregator instanceof KeyedUniqueAggregator);
+        if (hasKeyedFields && !isEqual(pinnedNames, this._filterPinnedNames)) {
+            this._rowCache.markParentsStale();
+        }
+        this._filterPinnedNames = pinnedNames;
+
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
         );
@@ -486,6 +497,17 @@ export class View
 
         if (query.pivot) this._pivot ??= new PivotCells(this);
         this._pivot?.buildIndices();
+    }
+
+    // Names of the fields a filter pins to one value - those of its single-value `=` clauses, alone
+    // or joined by AND. Clauses of any other kind pin nothing.
+    private filterPinnedNames(filter: Filter, ret = new Set<string>()): Set<string> {
+        if (FieldFilter.isFieldFilter(filter)) {
+            if (filter.op === '=' && castArray(filter.value).length === 1) ret.add(filter.field);
+        } else if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
+            filter.filters.forEach(it => this.filterPinnedNames(it, ret));
+        }
+        return ret;
     }
 
     private fullUpdate(trigger: 'load' | 'update' | 'query', start: number) {
