@@ -23,14 +23,15 @@ import type {
     StoreRecord,
     StoreRecordId
 } from '@xh/hoist/data';
-import {Cube, Store} from '@xh/hoist/data';
+import {CompoundFilter, Cube, FieldFilter, Store} from '@xh/hoist/data';
 import type {ViewRowData} from '@xh/hoist/data/cube/ViewRowData';
 import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isNil, map} from 'lodash';
+import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
+import {KeyedAggregator} from './aggregate/KeyedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
@@ -38,6 +39,7 @@ import type {PivotCellField, PivotPath} from './pivot/PivotPath';
 import {BaseRow} from './row/BaseRow';
 import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
+import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
@@ -218,6 +220,9 @@ export class View
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
+
+    // Dimension values the query filter fixes for every group - null if it cannot be read that way.
+    private _filterDims: PlainObject = null;
 
     /** @internal - applications should use {@link Cube.createView} */
     constructor(config: ViewConfig) {
@@ -416,6 +421,17 @@ export class View
         return this.cube.store.getValuesForFieldFilter(fieldName, filter);
     }
 
+    /**
+     * The dimension values that pin a group row's leaves: those applied at the row, plus those the
+     * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
+     * such as a bucket.
+     * @internal
+     */
+    _pinnedDims(row: ParentRow): PlainObject {
+        if (!row?.isAggregate) return null;
+        return {...this._filterDims, ...(row as AggregateRow).appliedDims};
+    }
+
     //------------------------
     // Implementation
     //------------------------
@@ -482,8 +498,39 @@ export class View
             fields.filter(it => !it.aggregator.dependsOnChildrenOnly)
         );
 
+        const prevFilterDims = this._filterDims;
+        this._filterDims = this.foldFilterDims(query.filter);
+        // Rows a filter change keeps hold keyed values pinned by the old filter.
+        if (
+            !isEqual(prevFilterDims, this._filterDims) &&
+            this.fields.some(it => it.aggregator instanceof KeyedAggregator)
+        ) {
+            this._rowCache?.markParentsStale();
+        }
+
         if (query.pivot) this._pivot ??= new PivotCells(this);
         this._pivot?.buildIndices();
+    }
+
+    // The dimension values fixed by single-value `=` clauses joined by AND - null for any other filter.
+    private foldFilterDims(filter: Filter): PlainObject {
+        if (!filter) return {};
+        if (FieldFilter.isFieldFilter(filter)) {
+            const field = this.cube.getField(filter.field),
+                values = castArray(filter.value);
+            if (filter.op !== '=' || !field?.isDimension || values.length !== 1) return null;
+            return {[field.name]: field.parseVal(values[0])};
+        }
+        if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
+            const ret = {};
+            for (const it of filter.filters) {
+                const dims = this.foldFilterDims(it);
+                if (!dims) return null;
+                Object.assign(ret, dims);
+            }
+            return ret;
+        }
+        return null;
     }
 
     private fullUpdate(trigger: 'load' | 'update' | 'query', start: number) {

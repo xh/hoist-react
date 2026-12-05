@@ -84,6 +84,7 @@ const cube = new Cube({
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
 | `MinByAggregator` | The value of the leaf with the least value of a second field |
+| `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
@@ -104,6 +105,24 @@ A field is never aggregated at or below the level at which it is applied as a di
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
 `MIN`, `MAX` and `UNIQUE` remain meaningful for such a field; `SUM` and `AVG` do not. To average a
 field you also group by, add a second measure field over the same value.
+
+## Keyed Values
+
+A value copied onto leaves from a coarser key - a fund's NAV on each of its positions, as a join
+writes it - must not be summed, or each fund counts once per position. Give the field a
+`KeyedAggregator` with the fields that identify its key:
+
+```typescript
+{name: 'nav', aggregator: new KeyedAggregator({keyFields: ['fund'], rootAggregator: 'SUM'})}
+```
+
+* A group row that pins every key field shows the value its leaves share: a fund row, or a
+  strategy row under a fund. Single-value `=` clauses in the query's filter pin keys too.
+* The root totals the value once per distinct key among its leaves, with `rootAggregator` (`SUM`,
+  `AVG`, `MIN`, `MAX` or `UNIQUE`) - the NAV of the funds the View shows. Without one, it is null.
+* With `keyAttributes`, dimensions that have one value per key, such as a fund's `style`, a row
+  grouped only by those and the key fields totals the same way: the NAV of the funds in a style.
+* Any other row is null, such as NAV by sector.
 
 ## Custom Aggregators
 
