@@ -24,6 +24,6 @@ export const dashEmptyPrompt = hoistCmp.factory({
         const ref = useRef<HTMLDivElement>(null);
         useEffect(() => ref.current?.focus(), []);
 
-        return vbox({ref, className, tabIndex: 0, children});
+        return vbox({ref, className, tabIndex: -1, children});
     }
 });

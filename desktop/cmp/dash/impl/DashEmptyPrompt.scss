@@ -10,6 +10,8 @@
   position: absolute;
   inset: 0;
   z-index: 20;
+  // A long prompt on a small dashboard scrolls.
+  overflow: auto;
   align-items: center;
   justify-content: center;
   gap: 10px;
