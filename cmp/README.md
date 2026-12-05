@@ -195,8 +195,8 @@ techniques.
 | Sub-package | Description                                              |
 |-------------|----------------------------------------------------------|
 | `/badge/` | Badge component for counts and status indicators         |
-| `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
 | `/callout/` | Short note set off within content, with an intent, icon and optional title (Callout). [See README](./callout/README.md) |
+| `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
 | `/loadingindicator/` | Loading state display in a compact and non-blocking form |
 | `/mask/` | Overlay mask for blocking interactions                   |
 | `/progressbar/` | Bar that shows a value against a maximum, or indeterminate progress (ProgressBar). [See README](./progressbar/README.md) |

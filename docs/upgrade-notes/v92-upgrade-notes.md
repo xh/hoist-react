@@ -142,7 +142,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `radio`, `radioGroup` | `radioInput` from `@xh/hoist/cmp/input` |
 | `textArea` | `textArea` from `@xh/hoist/cmp/input` |
 | `rangeSlider` | `slider` from `@xh/hoist/desktop/cmp/input`, with a two-number array as its value |
-| `tag` | No standalone equivalent. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
+| `tag` | `chip` from `@xh/hoist/cmp/chip`. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
 | `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/cmp/button`, `@xh/hoist/cmp/input` and `@xh/hoist/desktop/cmp/input`. Step 3 maps Blueprint-only button props |
 | `Position.BOTTOM_LEFT` and other `Position` values | The string, e.g. `'bottom-left'`, typed as `PopoverPosition` from `@xh/hoist/cmp/popover` |
 | `PopoverInteractionKind.HOVER` and other kinds | The string, e.g. `'hover'` |

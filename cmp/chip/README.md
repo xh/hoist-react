@@ -50,14 +50,16 @@ chip({
 })
 ```
 
-There are three styles. A **filled** chip, the default, uses the intent's `-darker` step
-with white text. A **`minimal`** chip uses the intent's 15% tint with its
-text color. An **`outlined`** chip has a border in that text color and no fill. A chip with no
-`intent` is neutral.
+There are three styles. A **filled** chip, the default, is a solid fill with a white label. A
+**`minimal`** chip is a light tint of its color, with text in that color. An **`outlined`** chip
+has a border and text in that color, and no fill.
+
+A chip with no `intent` is neutral. Filled, it is slate with a white label, as a `Badge` is.
+Minimal or outlined, it is a gray tint or border with the body text color.
 
 `color` takes any CSS color for categories that the intents don't cover, and takes precedence over
-`intent`. Its text and border are mixed with the theme's text color, so one value reads in both
-light and dark themes.
+`intent`. Hoist derives its hover, tint and text shades as it does for an intent, so one value
+reads in both light and dark themes. The named colors, such as `var(--xh-purple)`, suit it.
 
 `size` is `'compact'`, `'standard'` or `'large'`. Sizes are relative to the font size of the
 container, so a chip in a grid cell scales with the grid's sizing mode. Set `round` for fully
@@ -70,7 +72,8 @@ rounded ends. For monospace text, add the `xh-font-family-mono` class.
 - **`active`** marks a toggle chip as selected. A minimal or outlined chip renders filled, and a
   clickable chip gets `aria-pressed`. Toggle chips should start minimal or outlined, since `active`
   changes nothing visible on a filled chip.
-- **`onRemove`** adds a remove button, named "Remove {text}" for screen readers. A click on it never
+- **`onRemove`** adds a remove button, named "Remove {text}" for screen readers. The name comes from
+  the chip's text, or from its `title` when the content is not a string. A click on it never
   fires `onClick`. Backspace or Delete on the focused chip or its button also call `onRemove`. On a
   clickable chip the button is for pointers only, so the chip stays a single tab stop.
 - **`disabled`** dims the chip and ignores all interaction.
@@ -82,7 +85,7 @@ ancestor's shortcut, such as Delete to remove the selected item. Other keys bubb
 
 Set the `--xh-chip-*` variables on `body.xh-app` to change the size, padding, radius and the
 neutral colors. The full set is in the `Chips` block of
-[`styles/vars.scss`](../../styles/vars.scss). Intent colors come from the `--xh-intent-*` variables:
+[`styles/vars.scss`](../../styles/vars.scss). For example:
 
 ```scss
 body.xh-app {
@@ -92,10 +95,18 @@ body.xh-app {
 }
 ```
 
+Intent colors come from the `--xh-intent-*` variables, so an app that re-colors an intent also
+re-colors its chips. See [Theming](../../docs/theming.md).
+
 ## Common Pitfalls
 
 - **The text truncates, but only when the chip is constrained.** Set `maxWidth`, or place it in a
   container that limits it, and pass `title` so the full text shows on hover.
+- **A filled chip labels a custom `color` in white.** Orange and yellow are too bright for a white
+  label. Make those chips `minimal` or `outlined`, where the text takes a shade that reads in each
+  theme.
+- **Sizes compound with the font size of the container.** A compact chip in small text, such as a
+  compact toolbar, can fall below 10px. Use the standard size there.
 - **`stopPropagation` reaches React handlers and `document` listeners only.** A native listener
   added directly to an element between the chip and the React root still sees the event.
 

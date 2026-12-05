@@ -150,6 +150,13 @@ describe('Chip', () => {
         expect(el.className).not.toMatch(/--intent-/);
     });
 
+    it('keeps a role and tab index set by the app when it is not clickable', () => {
+        const el = renderChip({role: 'listitem', tabIndex: -1, children: 'Rates'});
+
+        expect(el.getAttribute('role')).toBe('listitem');
+        expect(el.tabIndex).toBe(-1);
+    });
+
     it('applies layout props, a class name and a test ID to its root', () => {
         const el = renderChip({
             className: 'my-chip',

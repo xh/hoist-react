@@ -3,6 +3,7 @@
 
   .roles-renderer {
     align-items: center;
+    gap: var(--xh-spacing-half);
 
     &__role--effective {
       cursor: pointer;

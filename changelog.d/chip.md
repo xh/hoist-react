@@ -7,4 +7,7 @@
 ### ✨ Styles
 
 * Added `--xh-chip-*` variables for the new `Chip`.
-* `FilterChooser` favorites now show their filter labels as minimal `Chip`s.
+* Changed the grid `tags` column and `tagsRenderer` to show each tag as a minimal `Chip`, without
+  the pointed tag shape. The `xh-tags-renderer__tag` class remains on each tag.
+* Changed `FilterChooser` favorites, the version tags in the changelog dialog and several Admin
+  Console labels to render as `Chip`s.

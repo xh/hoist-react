@@ -17,6 +17,7 @@ import {splitLayoutProps} from '@xh/hoist/utils/react';
 
 import './Chip.scss';
 
+/** The click or key event passed to a chip's `onClick` and `onRemove` handlers. */
 export type ChipEvent = MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>;
 
 export interface ChipProps extends HoistProps, BoxProps {
@@ -30,14 +31,15 @@ export interface ChipProps extends HoistProps, BoxProps {
 
     /**
      * Any CSS color, for categories the intents don't cover - e.g. `'var(--xh-purple)'`. Takes
-     * precedence over `intent`.
+     * precedence over `intent`. A filled chip labels it in white, so the color must be dark
+     * enough for that.
      */
     color?: string;
 
-    /** True for a tinted background with colored text. */
+    /** True for a light tint of the chip's color, with text in that color. */
     minimal?: boolean;
 
-    /** True for a border with colored text and no fill. */
+    /** True for a border and text in the chip's color, with no fill. */
     outlined?: boolean;
 
     /** Default 'standard'. */
@@ -160,10 +162,10 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
         return div({
             ref,
             ...divProps,
-            role: onClick ? 'button' : null,
-            tabIndex: clickable ? 0 : null,
+            role: onClick ? 'button' : divProps.role,
+            tabIndex: clickable ? 0 : divProps.tabIndex,
             'aria-pressed': onClick && active != null ? active : null,
-            'aria-disabled': disabled || null,
+            'aria-disabled': (onClick && disabled) || null,
             onClick: clickable ? (e: MouseEvent<HTMLDivElement>) => onClick(e) : null,
             onKeyDown: handleKeyDown,
             children: [
