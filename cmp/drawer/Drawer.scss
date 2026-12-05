@@ -96,6 +96,22 @@ $border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
     var(--xh-safe-area-inset-left);
 }
 
+// With `inline`, the drawer covers its parent element, as an inline mask does, and clips to it.
+// It keeps clear of no safe areas, as its parent does that.
+.xh-drawer__overlay.xh-drawer--inline {
+  position: absolute;
+  overflow: hidden;
+
+  .xh-drawer__backdrop,
+  .xh-drawer__container {
+    position: absolute;
+  }
+
+  .xh-drawer {
+    padding: 0;
+  }
+}
+
 // With `animate`, the drawer slides in from its side and the backdrop fades in. Both stay hidden
 // in every status but `open`, so the first style computed is the hidden one and the slide plays.
 // A closing drawer no longer takes clicks.

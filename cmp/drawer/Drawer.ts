@@ -28,12 +28,22 @@ export interface DrawerProps extends BaseDialogProps {
      * Has no effect when the user prefers reduced motion. Default false.
      */
     animate?: boolean;
+
+    /**
+     * True to render within the parent element and cover only that element, as an inline mask
+     * does, instead of the window. Place the drawer as a child of the panel or box it should cover.
+     * An inline drawer is not modal: the rest of the app stays usable, and clicks there do not
+     * close it. Default false.
+     */
+    inline?: boolean;
 }
 
 /**
  * A modal panel docked to an edge of the window, such as a menu blade on the left or a form panel
  * on the right. It shows over the app with a backdrop, holds keyboard focus while open, and asks to
  * close on Escape, a click outside it, or a change of route.
+ *
+ * Set `inline` to cover only its parent element, such as a panel, instead of the window.
  *
  * Works on desktop and mobile. Lays out its children in a column, so a `panel` fills the space
  * below the optional title bar.
@@ -65,7 +75,8 @@ export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
             ...rest,
             block: 'xh-drawer',
             overlayClassName: classNames(`xh-drawer--${side}`, {
-                'xh-drawer--animate': animating
+                'xh-drawer--animate': animating,
+                'xh-drawer--inline': rest.inline
             }),
             style: {...sizeStyle, ...style},
             transitionDuration: animating ? TRANSITION_MS : 0

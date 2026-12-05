@@ -366,7 +366,8 @@ chrome. See the [Callout README](./callout/README.md).
 ### Drawer (`/drawer/`)
 
 A modal panel docked to one side of the window, on desktop and mobile. Use it for a menu blade or
-a side panel. It shares its modal behavior with the desktop `Dialog`. See the
+a side panel, or set `inline` to dock it within one panel. It shares its modal behavior with the
+desktop `Dialog`. See the
 [Drawer README](./drawer/README.md).
 
 ### Popover (`/popover/`)

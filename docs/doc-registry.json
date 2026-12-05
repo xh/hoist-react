@@ -180,8 +180,8 @@
             "title": "Drawer Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
-            "description": "Drawer - a modal panel docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate option, and focus handling.",
-            "keywords": ["Drawer", "drawer", "DrawerProps", "animate", "blade", "menu blade", "nav blade", "side panel", "BaseDialogProps"]
+            "description": "Drawer - a modal panel docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate and inline options, and focus handling.",
+            "keywords": ["Drawer", "drawer", "DrawerProps", "animate", "inline drawer", "blade", "menu blade", "nav blade", "side panel", "BaseDialogProps"]
         },
         {
             "id": "cmp/popover/README.md",

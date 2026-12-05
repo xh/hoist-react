@@ -33,6 +33,13 @@ export interface DialogLayerProps extends BaseDialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
     block: string;
 
+    /**
+     * True to render within the parent element instead of in a portal, covering only that element.
+     * An inline layer is not modal: the rest of the app stays usable, focus is not trapped and the
+     * page can scroll. `enforceFocus`, `lazy` and `portalContainer` do not apply. Default false.
+     */
+    inline?: boolean;
+
     /** Extra classes for the `{block}__overlay` root, such as a modifier. */
     overlayClassName?: string;
 
@@ -64,7 +71,7 @@ function getReturnTarget(): HTMLElement {
 }
 
 /**
- * The modal layer that the desktop Dialog and the Drawer render through. Joins Floating UI's tree,
+ * The layer that the desktop Dialog and the Drawer render through, modal unless `inline`. Joins Floating UI's tree,
  * so popovers opened within the layer count as inside it.
  * @internal
  */
@@ -93,8 +100,8 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             canOutsideClickClose = true,
             children,
             className,
-            enforceFocus = true,
             icon,
+            inline = false,
             isCloseButtonShown = true,
             isOpen = false,
             lazy = true,
@@ -110,6 +117,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         const contextContainer = usePortalContainer(),
             // Floating UI renders nothing for a null root - pass undefined for `document.body`.
             portalContainer = props.portalContainer ?? contextContainer ?? undefined,
+            modal = !inline && (props.enforceFocus ?? true),
             titleId = useId(),
             nodeId = useFloatingNodeId(),
             {context, refs} = useFloating({
@@ -121,7 +129,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             // Without a transition, mount and unmount with `isOpen`, in the same commit.
             isMounted = transitionDuration ? transition.isMounted : isOpen;
 
-        useBodyScrollLock(isOpen);
+        useBodyScrollLock(isOpen && !inline);
 
         // Floating UI records the focused element in a layout effect, after a child with `autoFocus`
         // has taken focus. Record it here instead, before any layout work, to return focus to it.
@@ -171,7 +179,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             const layerEl = div({
                 ref: refs.setFloating,
                 role: 'dialog',
-                'aria-modal': enforceFocus,
+                'aria-modal': modal,
                 'aria-labelledby': title != null ? titleId : undefined,
                 className: classNames(block, className),
                 style,
@@ -197,7 +205,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                             context,
                             // Disabled once closing, so focus returns as the close starts.
                             disabled: !isOpen,
-                            modal: enforceFocus,
+                            modal,
                             initialFocus: autoFocus ? refs.floating : -1,
                             returnFocus: shouldReturnFocusOnClose ? returnFocusRef : false,
                             closeOnFocusOut: false,
@@ -211,11 +219,13 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         return floatingNode({
             id: nodeId,
             // A lazy layer creates its portal when first opened. Otherwise it keeps an empty one.
-            children: floatingPortal({
-                omit: !isMounted && lazy,
-                root: portalContainer,
-                children: content
-            })
+            children: inline
+                ? content
+                : floatingPortal({
+                      omit: !isMounted && lazy,
+                      root: portalContainer,
+                      children: content
+                  })
         });
     }
 });

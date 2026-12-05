@@ -7,7 +7,7 @@
 
 * Added `Drawer` to `@xh/hoist/cmp/drawer`, a modal panel docked to one side of the window, for
   desktop and mobile. Use it for a menu blade or a side panel. Set `animate` to slide it in and
-  out.
+  out. Set `inline` to dock it within a panel instead of the window.
 
 ### ⚙️ Typescript API Adjustments
 

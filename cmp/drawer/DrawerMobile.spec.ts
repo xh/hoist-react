@@ -37,4 +37,12 @@ describe('Drawer on mobile', () => {
         expect(container.contains(nav)).toBe(false);
         expect(nav.closest('[data-floating-ui-portal]')).toBeTruthy();
     });
+
+    it('renders within its parent when inline', async () => {
+        const {container} = render(
+            drawer({isOpen: true, inline: true, children: createElement('nav', null, 'Nav')})
+        );
+        expect(container.contains(await screen.findByText('Nav'))).toBe(true);
+        expect(document.body.classList.contains('xh-overlay-open')).toBe(false);
+    });
 });

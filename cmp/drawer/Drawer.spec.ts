@@ -187,6 +187,63 @@ describe('Drawer', () => {
         }
     );
 
+    describe('with inline', () => {
+        // A drawer within a panel, with a button elsewhere in the app beside it.
+        const app = (props: DrawerProps = {}) =>
+            createElement(
+                'div',
+                null,
+                createElement('button', {type: 'button'}, 'Elsewhere'),
+                createElement('div', {className: 'host'}, open({inline: true, ...props}))
+            );
+
+        it('renders within its parent, not in a portal', async () => {
+            render(app());
+            const el = await screen.findByRole('dialog');
+            expect(document.querySelector('.host').contains(el)).toBe(true);
+            expect(el.closest('[data-floating-ui-portal]')).toBeNull();
+            expect(document.querySelector('.xh-drawer__overlay').classList).toContain(
+                'xh-drawer--inline'
+            );
+        });
+
+        it('leaves the rest of the app usable and the page free to scroll', async () => {
+            render(app());
+            const el = await screen.findByRole('dialog');
+            const elsewhere = screen.getByText('Elsewhere');
+            await waitFor(() => expect(el.contains(document.activeElement)).toBe(true));
+
+            expect(el.getAttribute('aria-modal')).toBe('false');
+            expect(elsewhere.closest('[aria-hidden="true"], [inert]')).toBeNull();
+            expect(document.body.classList.contains('xh-overlay-open')).toBe(false);
+        });
+
+        it('asks to close on its backdrop and on Escape, but not on a click elsewhere', async () => {
+            const onClose = vi.fn();
+            render(app({onClose}));
+            const el = await screen.findByRole('dialog');
+
+            fireEvent.mouseDown(screen.getByText('Elsewhere'));
+            expect(onClose).not.toHaveBeenCalled();
+
+            fireEvent.mouseDown(document.querySelector('.xh-drawer__backdrop'));
+            fireEvent.keyDown(el, {key: 'Escape'});
+            expect(onClose).toHaveBeenCalledTimes(2);
+        });
+
+        it('leaves focus where the user moved it when it closes', async () => {
+            const {rerender} = render(app());
+            const el = await screen.findByRole('dialog');
+            await waitFor(() => expect(el.contains(document.activeElement)).toBe(true));
+
+            const elsewhere = screen.getByText('Elsewhere');
+            elsewhere.focus();
+            rerender(app({isOpen: false}));
+            await waitFor(() => expect(document.querySelector('.xh-drawer')).toBeNull());
+            expect(document.activeElement).toBe(elsewhere);
+        });
+    });
+
     describe('with animate', () => {
         const overlay = () => document.querySelector<HTMLElement>('.xh-drawer__overlay');
 
