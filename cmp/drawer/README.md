@@ -11,8 +11,8 @@ included. While open it holds keyboard focus and stops the page behind it from s
 to close through `onClose` on Escape, on its close button, on a click outside it, and on a change of
 route. A select or popover opened within it counts as inside it.
 
-The desktop `Dialog` shares its modal behavior and its close and focus props (`BaseDialogProps`
-in `cmp/dialog/Types.ts`).
+`Dialog` in `@xh/hoist/cmp/dialog` shares its modal behavior. `DrawerProps` extends its
+`DialogProps`, for the close and focus props.
 
 ## Usage
 

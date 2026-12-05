@@ -106,7 +106,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/callout/`](../cmp/callout/README.md) | Short note set off within content, tinted by its intent | Callout, intent, icon, title, Callout or Banner or Card, untrusted text |
 | [`/cmp/button/`](../cmp/button/README.md) | Buttons shared by desktop and mobile | Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons, size, loading, minimal, outlined, platform differences |
 | [`/cmp/layout/`](../cmp/layout/README.md) | Flexbox-based layout containers | Box, VBox, HBox, Frame, Viewport, Separator, LayoutProps, pixel conversion |
-| [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal panel docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, BaseDialogProps |
+| [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal panel docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |

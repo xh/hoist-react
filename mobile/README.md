@@ -265,20 +265,28 @@ const tabModel = new TabContainerModel({
 tabContainer({model: tabModel})
 ```
 
-### Dialog (`/cmp/dialog/`)
+### Dialog
 
-Mobile dialog/action sheet:
+Mobile uses the cross-platform `Dialog` from `@xh/hoist/cmp/dialog`. Put content in a
+`dialogBody`, and buttons in a mobile `toolbar` as the last child. For alerts and confirmations,
+use `XH.message()` and `XH.confirm()` instead. For a full-screen form, use `DialogPanel` from
+`@xh/hoist/mobile/cmp/panel`.
 
 ```typescript
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 
 dialog({
-    title: 'Confirm',
-    isOpen: model.showConfirm,
-    content: 'Are you sure?',
-    buttons: [
-        button({text: 'Cancel', onClick: () => model.setShowConfirm(false)}),
-        button({text: 'OK', intent: 'primary', onClick: confirm})
+    title: 'Rename',
+    isOpen: model.isRenaming,
+    onClose: () => model.cancelRename(),
+    children: [
+        dialogBody(textInput({bind: 'name'})),
+        toolbar(
+            filler(),
+            button({text: 'Cancel', onClick: () => model.cancelRename()}),
+            button({text: 'Save', intent: 'primary', onClick: () => model.saveRename()})
+        )
     ]
 })
 ```

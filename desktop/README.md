@@ -403,7 +403,7 @@ For simple alerts and confirmations, use the built-in `XH.message()` and `XH.con
 (see the [appcontainer README](../appcontainer/README.md#messages)).
 
 For custom dialogs with rich content (forms, grids, etc.), use the `dialog` element factory from
-`@xh/hoist/desktop/cmp/dialog`. A dialog holds keyboard focus while open, closes on Escape or a
+`@xh/hoist/cmp/dialog`, shared with mobile. A dialog holds keyboard focus while open, closes on Escape or a
 click outside it (unless `canOutsideClickClose` is false), and returns focus when it closes. Wrap
 padded content in `dialogBody`, and buttons in `dialogFooter` and `dialogFooterActions`.
 
@@ -482,7 +482,7 @@ export const todoPanel = hoistCmp.factory({
 ```
 
 Key points:
-- Import `dialog` from `@xh/hoist/desktop/cmp/dialog`.
+- Import `dialog` from `@xh/hoist/cmp/dialog`.
 - The parent model owns the dialog model as a `@managed` property and calls `open()`/`close()`.
 - The parent component renders the dialog factory in its `children` alongside other children -
   the dialog shows/hides itself based on its model's `isOpen` state.

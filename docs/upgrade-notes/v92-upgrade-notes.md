@@ -21,6 +21,8 @@ optional, and moves grid column renderers to faster named formats.
   buttons used on both platforms now import from `@xh/hoist/cmp/button`. Shared inputs, such as
   `TextInput` and `Checkbox`, import from `@xh/hoist/cmp/input`. Blueprint-only button props, such
   as `small` and `fill`, are gone.
+- **Mobile dialog replaced (required if your mobile app imports `@xh/hoist/mobile/cmp/dialog`)** -
+  see Step 3. Use the shared `dialog` from `@xh/hoist/cmp/dialog`, which takes other props.
 - **Blueprint class names removed (required if your app CSS targets `bp6-*` classes)** - see
   Step 4. A codemod renames them to Hoist's `xh-*` classes.
 - **Input box variables renamed (required if your app CSS sets or reads them)** - see Step 5. The
@@ -125,8 +127,8 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 
 | Was (Blueprint) | Now |
 |---|---|
-| `dialog`, `Dialog` | `dialog` from `@xh/hoist/desktop/cmp/dialog` |
-| `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/desktop/cmp/dialog` |
+| `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog` |
+| `dialogBody`, `dialogFooter`, `dialogFooterActions` | The same names from `@xh/hoist/cmp/dialog` |
 | `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |
@@ -161,8 +163,8 @@ tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Ico
 After:
 
 ```typescript
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 
 dialog({title: 'Edit', isOpen: model.isOpen, onClose: () => model.close(), children: form()});
 tooltip({content: 'Refresh now', position: 'bottom', children: button({icon: Icon.refresh()})});
@@ -364,6 +366,72 @@ The grep cannot tell a Button's `fill` from other `fill` props. The app's typech
 | `endIcon` | `rightIcon` |
 | `variant: 'minimal'`, `variant: 'outlined'` | `minimal: true`, `outlined: true` |
 | `alignText`, `ellipsizeText`, `textClassName` | Removed. Button text truncates with an ellipsis. Style `.xh-button__text` with app CSS |
+
+#### Mobile Dialogs
+
+`@xh/hoist/mobile/cmp/dialog` is gone. Mobile apps use the shared `dialog` from
+`@xh/hoist/cmp/dialog`, the same component as desktop. Its props differ from the old mobile ones,
+so the import codemod lists each use and does not rewrite it. Find them:
+
+```bash
+grep -rn "@xh/hoist/mobile/cmp/dialog" src
+```
+
+| Was (mobile `dialog`) | Now |
+|---|---|
+| `content` | `children`, usually in a `dialogBody` |
+| `buttons` | A `toolbar` from `@xh/hoist/mobile/cmp/toolbar`, as the last child |
+| `onCancel` | `onClose` |
+| `isCancelable: false` | Pass no `onClose`, and set `isCloseButtonShown: false` |
+| `isOpen`, `icon`, `title` | Unchanged |
+
+A titled dialog now shows a close button in its header. Set `isCloseButtonShown: false` to hide it.
+
+Before:
+
+```typescript
+import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+
+dialog({
+    isOpen: model.isOpen,
+    title: 'Rename',
+    content: textInput({bind: 'name'}),
+    buttons: [cancelButton, saveButton],
+    onCancel: () => model.close()
+});
+```
+
+After:
+
+```typescript
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+
+dialog({
+    isOpen: model.isOpen,
+    title: 'Rename',
+    onClose: () => model.close(),
+    children: [dialogBody(textInput({bind: 'name'})), toolbar(filler(), cancelButton, saveButton)]
+});
+```
+
+A mobile dialog is 500px wide at most, less a margin on each side. A tall dialog scrolls as a
+whole, so on a phone a long message can push its buttons below the fold. For a full-screen form,
+use `DialogPanel`, which keeps its bottom bar on screen. Its props do not change.
+
+Mobile dialogs now render the shared markup. App CSS on the old classes needs new selectors:
+
+| Was | Now |
+|---|---|
+| `xh-dialog` on the outer wrapper | `xh-dialog` is the card itself, and carries the dialog's `className` |
+| `xh-dialog__mask` | `xh-dialog__backdrop` |
+| `xh-dialog__frame` | `xh-dialog` |
+| `xh-dialog__container` inside the card | `xh-dialog`. `xh-dialog__container` now centers the card in the window |
+| `xh-dialog__title` | `xh-dialog__header` for the title bar. `xh-dialog__title` is the heading inside it |
+| `xh-dialog__inner` | `xh-dialog__body`, from `dialogBody` |
+| `xh-dialog__toolbar` | `.xh-dialog > .xh-toolbar` |
+
+The mobile dialog also has a new look, set by the `--xh-popup-*` vars. See Dialogs, Drawers and
+Popovers in the styles README to change it.
 
 #### Other TypeScript Changes
 

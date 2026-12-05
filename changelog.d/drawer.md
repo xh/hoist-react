@@ -2,14 +2,29 @@
 
 * Replace Blueprint's `drawer` with `drawer` from `@xh/hoist/cmp/drawer`. Its `side` prop
   replaces `position` and defaults to `'left'`. See Step 2 of the upgrade notes.
+* Removed `@xh/hoist/mobile/cmp/dialog`. Mobile apps use the shared `dialog` from
+  `@xh/hoist/cmp/dialog`, which takes `children` in place of `content` and `buttons`, and `onClose`
+  in place of `onCancel` and `isCancelable`. A titled dialog now shows a close button. See Step 3
+  of the upgrade notes.
+* A tall dialog now scrolls as a whole, on desktop and mobile. On a phone, a long message can push
+  a dialog's buttons below the fold. Mobile dialogs used to keep their title and buttons on screen
+  and scroll only their content.
 
 ### 🎁 New Features
 
 * Added `Drawer` to `@xh/hoist/cmp/drawer`, a modal panel docked to one side of the window, for
   desktop and mobile. Use it for a menu blade or a side panel. Set `animate` to slide it in and
   out. Set `inline` to dock it within a panel instead of the window.
+* `Dialog` in `@xh/hoist/cmp/dialog` now serves desktop and mobile, with `dialogBody`,
+  `dialogFooter` and `dialogFooterActions`. `DrawerProps` extends its `DialogProps`.
 
-### ⚙️ Typescript API Adjustments
+### ✨ Styles
 
-* Added `BaseDialogProps` in `@xh/hoist/cmp/dialog/Types`, the props that the desktop `Dialog`
-  and `Drawer` share. `DialogProps` extends it and keeps the same members.
+* Mobile dialogs are now borderless cards with large corners that fade in. The title is a bold
+  headline on the card, and a toolbar of buttons sits on the card. In dark theme, mobile dialogs,
+  drawers and popovers sit on a raised surface. Mobile popovers keep their border. These are new
+  mobile defaults for the `--xh-popup-*` vars. See the styles README.
+* Added `--xh-popup-title-border-color`, for the line under a dialog or drawer title. It is
+  transparent on mobile.
+* Desktop dialog titles now read `--xh-popup-title-font-size`, a little larger than Blueprint's
+  14px. Set that var to `14px` to keep the old size.

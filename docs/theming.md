@@ -85,6 +85,10 @@ Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`
 mobile, `--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it
 matches a toolbar beside it.
 
+One exception: on mobile in dark theme, `--xh-popup-bg` reads `--xh-neutral-4`, a step above the
+page. Mobile dialogs and drawers have no border, so the raised surface sets them apart. Popovers
+read the same var.
+
 Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
 app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.

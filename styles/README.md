@@ -549,6 +549,22 @@ The popover border is an outset box-shadow ring, so it does not change the size 
 `--xh-popover-box-shadow` holds a list of shadows drawn outside that ring. To remove the shadow,
 set it to `0 0 transparent`, not `none`.
 
+`--xh-popup-title-border-color` sets the line under a dialog or drawer title. It defaults to
+`--xh-popup-border-color`.
+
+On mobile, a dialog is a borderless card with large corners and its title on the card. These vars
+take other defaults on mobile. Drawers and popovers read them too:
+
+| Variable | Mobile default |
+|----------|----------------|
+| `--xh-popup-bg` | `--xh-neutral-4` in dark theme, a raised surface. Unchanged in light theme |
+| `--xh-popup-border-radius` | `14px` |
+| `--xh-popup-border-width` | `0` |
+| `--xh-popup-title-bg` | `--xh-popup-bg` |
+| `--xh-popup-title-border-color` | `transparent` |
+| `--xh-popup-title-text-color` | `--xh-text-color` |
+| `--xh-popover-border-width` | `2px`, so popovers keep a border |
+
 Tooltips are popovers too, but they read their own `--xh-tooltip-*` vars.
 
 ## Related Packages
