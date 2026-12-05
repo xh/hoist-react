@@ -111,6 +111,7 @@ export function parseMenuItems(
                 disabled: item.disabled,
                 active: item.active,
                 rightElement: item.rightElement,
+                hoverRightElement: item.hoverRightElement,
                 shouldDismissPopover: !item.keepMenuOpen,
                 [TEST_ID]: item.testId
             };

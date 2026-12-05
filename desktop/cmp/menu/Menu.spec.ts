@@ -6,6 +6,7 @@
  */
 import {button} from '@xh/hoist/cmp/button';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
+import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';
@@ -175,6 +176,58 @@ describe('Menu', () => {
 
         fireEvent.click(screen.getByTestId('shortcut'));
         await waitFor(() => expect(actionFn).toHaveBeenCalledTimes(1));
+    });
+
+    it('renders hoverRightElement beside rightElement, whose controls act alone', async () => {
+        const actionFn = vi.fn(),
+            onPin = vi.fn();
+        render(
+            menu({
+                menuItems: [
+                    {
+                        text: 'Report',
+                        testId: 'report',
+                        actionFn,
+                        rightElement: createElement('span', {'data-testid': 'status'}, 'Draft'),
+                        hoverRightElement: button({text: 'Pin', testId: 'pin', onClick: onPin})
+                    }
+                ]
+            })
+        );
+
+        const item = screen.getByTestId('report');
+        expect(item.querySelector('.xh-menu-item__rest [data-testid=status]')).not.toBeNull();
+        expect(item.querySelector('.xh-menu-item__hover [data-testid=pin]')).not.toBeNull();
+
+        fireEvent.click(screen.getByTestId('pin'));
+        expect(onPin).toHaveBeenCalledOnce();
+        await wait(20);
+        expect(actionFn).not.toHaveBeenCalled();
+    });
+
+    // The swap is CSS on `:hover` and `:focus-within`, so focus within the item keeps it shown.
+    it('keeps focus within an item while its hoverRightElement holds focus', () => {
+        render(
+            menu({
+                menuItems: [
+                    {
+                        text: 'Report',
+                        testId: 'report',
+                        hoverRightElement: button({text: 'Pin', testId: 'pin'})
+                    },
+                    {text: 'Other', testId: 'other'}
+                ]
+            })
+        );
+        const item = screen.getByTestId('report'),
+            pin = screen.getByTestId('pin');
+
+        item.focus();
+        pin.focus();
+        fireEvent.mouseEnter(item);
+
+        expect(item.matches(':focus-within')).toBe(true);
+        expect(screen.getByTestId('other').matches(':focus-within')).toBe(false);
     });
 
     const linkMenu = () =>
