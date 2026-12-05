@@ -49,6 +49,16 @@ export abstract class Aggregator {
     }
 
     /**
+     * Does this aggregator read the View's query filter? False by default.
+     *
+     * True has a View re-aggregate the rows it reuses across a change to the filter - e.g.
+     * `KeyedUniqueAggregator`, which shows a key's value on a View filtered to that key.
+     */
+    get dependsOnFilter(): boolean {
+        return false;
+    }
+
+    /**
      * Aggregate values
      * @param rows - current rows in aggregation.  Will never be empty.
      * @param fieldName - name of field to perform the aggregation on.

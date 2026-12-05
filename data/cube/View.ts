@@ -23,7 +23,7 @@ import type {
     StoreRecord,
     StoreRecordId
 } from '@xh/hoist/data';
-import {Cube, Store} from '@xh/hoist/data';
+import {CompoundFilter, Cube, FieldFilter, Store} from '@xh/hoist/data';
 import type {ViewRowData} from '@xh/hoist/data/cube/ViewRowData';
 import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
@@ -214,6 +214,8 @@ export class View
     // row depth, with entry 0 (no dimensions applied) holding the superset for the whole query.
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
+    _appliedDimNamesByDepth: Set<string>[] = null;
+    _filterPinnedNames: Set<string> = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
@@ -297,6 +299,14 @@ export class View
         this.query = newQuery;
         this._rowDataGenerator.onQueryChange();
         this.buildIndices();
+
+        // Rows reused across a filter change hold values aggregated against the old filter.
+        const {filter: oldFilter} = oldQuery,
+            {filter: newFilter} = newQuery,
+            filterChanged = oldFilter ? !oldFilter.equals(newFilter) : newFilter != null;
+        if (filterChanged && this._aggFieldsByDepth[0].some(it => it.aggregator.dependsOnFilter)) {
+            this._rowCache.markParentsStale();
+        }
 
         // If the cube is changing potentially disconnect from the old cube and connect to the new
         const {cube: oldCube} = oldQuery,
@@ -468,6 +478,9 @@ export class View
                 (v, idx) => new Set(dimensions.slice(0, idx + 1).map(it => it.name))
             );
         appliedDimNames.unshift(new Set());
+        this._appliedDimNamesByDepth = appliedDimNames;
+
+        this._filterPinnedNames = this.filterPinnedNames(query.filter);
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
@@ -484,6 +497,17 @@ export class View
 
         if (query.pivot) this._pivot ??= new PivotCells(this);
         this._pivot?.buildIndices();
+    }
+
+    // Names of the fields a filter pins to one value - those of its single-value `=` clauses, alone
+    // or joined by AND. Clauses of any other kind pin nothing.
+    private filterPinnedNames(filter: Filter, ret = new Set<string>()): Set<string> {
+        if (FieldFilter.isFieldFilter(filter)) {
+            if (filter.op === '=' && castArray(filter.value).length === 1) ret.add(filter.field);
+        } else if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
+            filter.filters.forEach(it => this.filterPinnedNames(it, ret));
+        }
+        return ret;
     }
 
     private fullUpdate(trigger: 'load' | 'update' | 'query', start: number) {
@@ -694,8 +718,9 @@ export class View
             dimName = dim.name,
             groups = groupBy(records, it => it.data[dimName]);
 
-        // Bucket rows share the level of the aggregate row above them - see `_appliedDimNames`.
-        // Note this object is mutated as we move across groups - rows must clone to retain it.
+        // Bucket rows share the level of the aggregate row above them - see
+        // `_appliedDimNamesByDepth`. Note this object is mutated as we move across groups - rows
+        // must clone to retain it.
         const groupDepth = depth + 1,
             groupDimensions = {...appliedDimensions};
         return map(groups, (groupRecords, strVal) => {

@@ -46,13 +46,22 @@ export abstract class ParentRow extends BaseRow {
     /**
      * True if this row sat out a generation without receiving updates, so {@link reuse} must
      * re-aggregate rather than take unchanged children as proof its aggregates are current. Set by
-     * `PivotCells` only - a plain View keeps discarded rows' parent links live.
+     * `PivotCells`, and by a View whose filter changes under a `dependsOnFilter` field - a plain
+     * View otherwise keeps discarded rows' parent links live.
      */
     staleAggs: boolean = false;
 
     /** The dimension or bucket by which this row groups its children, and its value here. */
     protected abstract get dimOrBucketName(): string;
     protected abstract get dimOrBucketVal(): any;
+
+    /**
+     * Names of the dimensions applied at this row or above - empty for a summary row.
+     * @internal
+     */
+    get appliedDimNames(): Set<string> {
+        return this.view._appliedDimNamesByDepth[this.depth];
+    }
 
     // Aggregation field lists for this row's depth; pivot cell rows override with narrower ones.
     protected get aggFields(): CubeField[] {
