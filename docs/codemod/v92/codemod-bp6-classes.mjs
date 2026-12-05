@@ -110,6 +110,7 @@ const COMPONENTS = {
     'dialog-header': ['xh-dialog__header'],
     'dialog-close-button': ['xh-dialog__close-button'],
     'dialog-body': ['xh-dialog__body'],
+    'overlay-scroll-container': ['xh-dialog__overlay'],
     'dialog-footer': ['xh-dialog__footer'],
     'dialog-footer-actions': ['xh-dialog__footer-actions'],
     'dialog-container': ['xh-dialog__container'],
@@ -169,11 +170,10 @@ const COMPONENTS = {
 // Classes with more than one Hoist equivalent, reported with a hint.
 const AMBIGUOUS = {
     'input': '`xh-input-group__input` on an InputGroup input, `xh-text-area__input` on a TextArea',
-    'overlay': '`xh-dialog__overlay` on a Dialog, `xh-overlay` on an Overlay',
-    'overlay-content': '`xh-dialog__container` on a Dialog, `xh-overlay__content` on an Overlay',
-    'overlay-backdrop': '`xh-dialog__backdrop`, `xh-overlay__backdrop` or `xh-popover__content-overlay`',
+    'overlay': '`xh-dialog__overlay` on a Dialog, `xh-drawer__overlay` on a Drawer',
+    'overlay-content': '`xh-dialog__container` on a Dialog, `xh-drawer__container` on a Drawer',
+    'overlay-backdrop': '`xh-dialog__backdrop` on a Dialog, `xh-drawer__backdrop` on a Drawer, `xh-popover__content-overlay` on a Popover',
     'overlay-open': 'nothing on the overlay itself, `xh-overlay-open` on the body',
-    'overlay-scroll-container': '`xh-dialog__overlay` on a Dialog, `xh-overlay--scroll-container` on an Overlay',
     'heading': '`xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading'
 };
 

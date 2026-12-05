@@ -1,0 +1,18 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Covers the dashboard, above its views and grid background.
+.xh-dash-empty-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: var(--xh-bg);
+  outline: none;
+}

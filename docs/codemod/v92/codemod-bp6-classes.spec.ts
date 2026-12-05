@@ -208,10 +208,15 @@ describe('codemod-bp6-classes', () => {
         expect(output).toContain('`bp6-button` was not rewritten here - its Hoist name is `xh-button`');
     });
 
-    it('reports bp6-overlay-scroll-container with its Hoist names', () => {
-        const {output} = run({'src/app.scss': '.bp6-overlay-scroll-container { color: red; }\n'});
+    it('renames bp6-overlay-scroll-container to the dialog overlay', () => {
+        const {read} = run({'src/app.scss': '.bp6-overlay-scroll-container { color: red; }\n'});
+        expect(read('src/app.scss')).toBe('.xh-dialog__overlay { color: red; }\n');
+    });
+
+    it('reports bp6-overlay with its Hoist names', () => {
+        const {output} = run({'src/app.scss': '.bp6-overlay { color: red; }\n'});
         expect(output).toContain(
-            '`bp6-overlay-scroll-container` has more than one Hoist name: `xh-dialog__overlay` on a Dialog, `xh-overlay--scroll-container` on an Overlay'
+            '`bp6-overlay` has more than one Hoist name: `xh-dialog__overlay` on a Dialog, `xh-drawer__overlay` on a Drawer'
         );
     });
 
