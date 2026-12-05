@@ -27,6 +27,7 @@
   These are new mobile defaults for the `--xh-popup-*` vars. See the styles README.
 * Hoist's built-in dialogs, such as messages, exceptions, About, Options and Keyboard Shortcuts,
   now pad their content with the standard panel padding of 10px, where the dialog body used 20px.
+  Alerts, confirms and prompts keep 20px above and below the message.
 * Added `--xh-popup-title-border-color`, for the line under a dialog or drawer title. It is
   transparent on mobile.
 * Desktop dialog titles now read `--xh-popup-title-font-size`, a little larger than Blueprint's

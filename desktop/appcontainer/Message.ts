@@ -40,7 +40,8 @@ export const message = hoistCmp.factory({
             ...props,
             children: panel({
                 scrollable: true,
-                contentBoxProps: {padding: true},
+                // Extra space above and below a short message. The sides stay aligned with the title.
+                contentBoxProps: {padding: 'var(--xh-spacing-double) var(--xh-spacing)'},
                 children: [
                     div({
                         omit: !model.message,
