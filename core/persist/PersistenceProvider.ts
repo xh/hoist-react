@@ -106,6 +106,7 @@ export abstract class PersistenceProvider<S = any> {
         try {
             // default owner to target
             cfg = {owner: cfg.target instanceof HoistBase ? cfg.target : cfg.owner, ...cfg};
+            if (cfg.owner?.isDestroyed) return null;
 
             const providerClass = this.parseProviderClass<S>(cfg.persistOptions);
             ret = new providerClass(cfg);

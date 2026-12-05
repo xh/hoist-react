@@ -45,6 +45,8 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
 | Open content beside a target on click or hover | [`/cmp/popover/`](../cmp/popover/README.md) |
 | Show a short label on hover or focus | [`/cmp/tooltip/`](../cmp/tooltip/README.md) |
+| Chart values over time from a Store, with panes, rebase and range buttons | [`/cmp/chart/`](../cmp/chart/README.md) |
+| Chart values by category from a Store, as columns, bars, a pie or a waterfall | [`/cmp/chart/`](../cmp/chart/README.md) |
 | Show a small inline trend chart beside a figure or in a grid cell | [`/cmp/sparkline/`](../cmp/sparkline/README.md) |
 | Use layout containers (Box, HBox, VBox, Frame) | [`/cmp/layout/`](../cmp/layout/README.md)                                                                           |
 | Work with Stores, Records, Fields, or Filters | [`/data/`](../data/README.md)                                                                                       |
@@ -52,6 +54,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Use FetchService, ConfigService, or PrefService | [`/svc/`](../svc/README.md)                                                                                         |
 | Add tracing, metrics, or activity tracking | [Telemetry & Observability](./telemetry.md)                                                                                         |
 | Format numbers, dates, or currencies | [`/format/`](../format/README.md)                                                                                   |
+| Define a format as data (named formats, JSON Schema) | [`/format/` Named Formats](../format/README.md#named-formats) |
 | Understand localization / locale support | [`/format/` Localization](../format/README.md#localization) |
 | Understand app lifecycle (startup sequence) | [Lifecycle: App](./lifecycle-app.md)                                                                                |
 | Understand model/service lifecycles and loading | [Lifecycle: Models & Services](./lifecycle-models-and-services.md)                                                  |
@@ -109,6 +112,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/viewmanager/`](../cmp/viewmanager/README.md) | Save/load named bundles of component state | ViewManagerModel, views, sharing, pinning, auto-save, JsonBlob persistence |
 | [`/cmp/daterange/`](../cmp/daterange/README.md) | Period selection as presets, relative lookbacks, months/years, or custom ranges, resolved to dates and filters | DateRangePickerModel, DateRangePicker, DateRangeSelection, presets, anchorDate, LocalDateRange, currentRangeFilter, priorRange |
 | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) | PDF document viewer built on pdf.js, with a configurable toolbar and observable model API | PdfViewerModel, PdfViewer, PdfSource, toolbar tokens, find, zoom presets, pdfjs-dist |
+| [`/cmp/chart/`](../cmp/chart/README.md) | Highcharts charts - raw ChartModel, and declarative time series and category models built from a config | Chart, ChartModel, TimeSeriesChartModel, TimeSeriesChartConfig, CategoryChartModel, CategoryChartConfig, panes, splitBy, stacking, waterfall, rebase, range presets, navigator, persistence, copyToClipboardAsync, localExportAsync |
 | [`/cmp/sparkline/`](../cmp/sparkline/README.md) | Small inline trend chart in plain SVG, for a stat card or a grid cell | Sparkline, line, area, bar, colorBy, markers, baseline, shared scale, grid column renderer, scope, Sparkline or Chart, AG Grid sparkline |
 | [`/desktop/`](../desktop/README.md) | Desktop-specific components and app container | Desktop components, dialogs, desktop navigation |
 | [`/desktop/cmp/dash/`](../desktop/cmp/dash/README.md) | Configurable dashboard system with draggable, resizable widgets | DashContainerModel, DashCanvasModel, DashViewSpec, DashViewModel, widget persistence, ViewManager integration |
@@ -119,7 +123,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 
 | Package | Description | Key Topics |
 |---------|-------------|------------|
-| [`/format/`](../format/README.md) | Number, date, and miscellaneous formatting for grids and display | fmtNumber, fmtPercent, fmtMillions, numberRenderer, dateRenderer, numberTextRenderer, dateTextRenderer, ledger, colorSpec, auto-precision, localization |
+| [`/format/`](../format/README.md) | Number, date, and miscellaneous formatting for grids and display | fmtNumber, fmtPercent, fmtMillions, numberRenderer, dateRenderer, numberTextRenderer, dateTextRenderer, Formats, FormatRef, named formats, ledger, colorSpec, auto-precision, localization |
 | [`/appcontainer/`](../appcontainer/README.md) | Application shell — lifecycle, dialogs, toasts, banners, theming, and environment | AppContainerModel, MessageSpec, ToastSpec, BannerSpec, ExceptionDialogModel, ThemeModel, RouterModel, AppOption |
 | [`/utils/`](../utils/README.md) | Async, datetime, JS, and React utility functions used throughout hoist-react | Timer, LocalDate, forEachAsync, decorators (@debounced, @computeOnce, @sharePendingPromise), logging, hooks |
 | [`/promise/`](../promise/README.md) | Promise prototype extensions for error handling, tracking, masking, and timeouts | catchDefault, catchWhen, track, linkTo, timeout, thenAction, wait, waitFor, tap |
@@ -190,7 +194,7 @@ breaking changes, before/after code examples, and verification checklists.
 
 | Version | Released | Difficulty | Key Changes |
 |---------|----------|------------|-------------|
-| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls, `bp6-*` class names removed with a codemod. Inputs rebuilt on one shared box, width model and size system |
+| [v92](./upgrade-notes/v92-upgrade-notes.md) | TBD | 🟠 MEDIUM | Blueprint removed - Hoist's own popovers, tooltips, dialogs, menus, toasts and controls. Shared buttons and inputs moved to `cmp/button` and `cmp/input`. `bp6-*` class names removed. Inputs rebuilt on one shared box, width model and size system, with renamed `--xh-input-*` variables. Three codemods cover the import moves, the class names and the variables |
 | [v91](./upgrade-notes/v91-upgrade-notes.md) | 2026-11-20 | 🟠 MEDIUM | hoist-core >= 45.0.0, CSS custom property overhaul (override hooks removed, units in values, renamed vars), element factory `children` key - both with codemods, AG Grid 36.3 required, inline masks without a Blueprint overlay, `params`-only fetches sent as GET, MCP server and `hoist-docs` / `hoist-ts` CLIs moved to Hoist Docs |
 | [v90](./upgrade-notes/v90-upgrade-notes.md) | 2026-11-02 | 🟢 LOW | numbro removed (`formatConfig`), desktop `DateInput` on react-day-picker 10, Onsen UI removed from mobile, `Column.textRenderer` on built-in column specs, panel splitter redesign, renderer import paths, removed libraries |
 | [v89](./upgrade-notes/v89-upgrade-notes.md) | 2026-10-13 | 🟢 LOW | TypeScript 7 (strongly recommended), `GridFilterModelConfig.fieldSpecs` no longer an allow-list |

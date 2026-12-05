@@ -70,6 +70,18 @@ describe('Popover', () => {
         expect(floating.style[other]).toBe('');
     });
 
+    it('publishes the height available to its content, for a long menu to scroll within', async () => {
+        render(withPopover({isOpen: true}));
+        const floating = (await screen.findByText('Body')).closest<HTMLElement>(
+            '.xh-popover__floating'
+        );
+        await waitFor(() =>
+            expect(floating.style.getPropertyValue('--xh-popover-available-height')).toMatch(
+                /^\d+px$/
+            )
+        );
+    });
+
     it('targets the child of a fragment given as its target', async () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
         render(withPopover({children: createElement(Fragment, null, target())}));

@@ -20,6 +20,9 @@ The package exports three categories of tools for each data type:
   that always returns a string, for a grid column `textRenderer`. Prefer these for grid columns that
   show text.
 
+For a format defined as data rather than in code, the package also offers
+[named formats](#named-formats): a JSON-safe reference to one of these formatters and its options.
+
 ## Architecture
 
 ```
@@ -30,8 +33,11 @@ The package exports three categories of tools for each data type:
 ├── RenderDate.ts     # Date cell factories: dateRenderer, dateTextRenderer, etc.
 ├── FormatMisc.ts     # Utilities: fmtSpan, fmtJson, capitalizeWords
 ├── FormatUtils.ts    # createRenderer() - the renderer factory utility, and TextRenderer
+├── Formats.ts        # Named formats: the Formats registry and the FormatRef type
 └── impl/
-    └── Utils.ts      # Internal helpers (saveOriginal, ROUNDED_ZERO)
+    ├── FormatRegistry.ts     # Registry behind Formats
+    ├── FormatOptionSpecs.ts  # Option table behind validation and the JSON Schema
+    └── Utils.ts              # Internal helpers (saveOriginal, ROUNDED_ZERO)
 ```
 
 ## Formatters vs Renderers
@@ -109,7 +115,7 @@ return always returns a **string**. Use it as a grid column's `textRenderer`. ag
 text into the cell, with no React component per cell, which makes this the cheaper path for numbers
 and dates in grids. Every renderer factory above has a text renderer factory with the same prefix,
 such as `numberTextRenderer` and `dateTextRenderer`. The built-in `number` and date column specs in
-`@xh/hoist/cmp/grid` use them.
+`@xh/hoist/cmp/grid` use them through a named `format`.
 
 ```typescript
 import {numberTextRenderer, millionsTextRenderer, dateTextRenderer} from '@xh/hoist/format';
@@ -137,6 +143,162 @@ also through a variable or a spread of shared renderer options.
 
 The `colorSpec` and ledger rules ride on the returned function as `cellClassRules`. `Column` applies
 them beneath its own `cellClassRules`, so a column rule for the same class name wins.
+
+## Named Formats
+
+A **format reference** (`FormatRef`) says "format this value with this Hoist formatter and these
+options" as plain JSON data. Use it where a format is defined as data: stored in a document, sent
+from a server, or generated. A reference is a name, or a flat object of a name plus options:
+
+```typescript
+'millions'
+{name: 'millions', precision: 1}
+{name: 'percent', precision: 2, withPlusSign: true, colorSpec: true}
+{name: 'date', fmt: 'MMM D, YYYY'}
+```
+
+The `Formats` object formats with a reference, checks one, and registers app presets.
+
+### Names
+
+Each built-in name is the prefix of a renderer factory, and applies its `fmt*` function:
+
+| Type | Names |
+|------|-------|
+| Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent` |
+| Date | `date`, `dateTime`, `dateTimeSec`, `time`, `compactDate` |
+
+`Formats.names` lists every name now registered, built-ins included.
+
+### Options
+
+The options of a reference are the options of its formatter that are plain JSON data. Function
+options, React node values, `asHtml`, `originalValue` and `formatConfig` are not options of a
+reference.
+
+| Names | Options |
+|-------|---------|
+| Number names | `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`, `withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix`, `label`, `labelCls`, `colorSpec`, `nullDisplay`, `zeroDisplay`, `tooltip` |
+| `quantity` | The number options, plus `useMillions`, `useBillions`, `lossless` |
+| `date`, `dateTime`, `dateTimeSec`, `time` | `fmt`, `nullDisplay` |
+| `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
+
+`nullDisplay` and `zeroDisplay` take strings only, and `tooltip` takes a boolean only. A
+`colorSpec` takes a boolean, or a class name for each of `pos`, `neg` and `neutral`. It takes no
+style objects. The types `NumberFormatRefOptions`, `QuantityFormatRefOptions`,
+`DateFormatRefOptions` and `CompactDateFormatRefOptions` list them.
+
+Every option also takes null, which Hoist treats as no value. `Formats` passes null to the
+formatter as is, so `{name: 'number', precision: null}` formats as `fmtNumber(v, {precision: null})`,
+with full precision.
+
+A reference can add class names to a cell, so `labelCls` and the class names in a `colorSpec` take
+only letters, digits, `_`, `-` and spaces.
+
+Three options need markup, which plain text cannot draw: `withSignGlyph`, `labelCls` and
+`tooltip`.
+
+When it formats, `Formats` ignores an option that the formatter does not take. It also ignores an
+option with a bad value, such as a `colorSpec` with a style object, and logs a console warning.
+
+### Formatting and Outputs
+
+`Formats.format(value, ref, opts?)` formats one value. `Formats.getFormatter(ref, opts?)` returns a
+function of the value alone, and resolves the reference once. Both take an `output`:
+
+| Output | Result |
+|--------|--------|
+| `'node'` (default) | What the `fmt*` function returns - a string or a React element |
+| `'html'` | An HTML string, as with `asHtml: true` |
+| `'text'` | Plain text, as from the `*TextRenderer` factories. Options that need markup are ignored |
+
+```typescript
+import {Formats} from '@xh/hoist/format';
+
+Formats.format(-1234567, {name: 'millions', precision: 1, ledger: true}); // element: (1.2)
+Formats.format(0.0456, 'percent', {output: 'text'});                      // '4.56%'
+
+const fmtPnl = Formats.getFormatter({name: 'number', colorSpec: true}, {output: 'html'});
+fmtPnl(1500); // '<span class="xh-pos-val" style="">1,500</span>'
+```
+
+The `fmt*` functions insert `prefix`, `label`, `labelCls`, `nullDisplay`, `zeroDisplay` and
+`colorSpec` values into an HTML string as given, and a date `fmt` can add literal text. A
+reference can come from a document that the app does not control, so the `'html'` output escapes
+that text first.
+
+An unknown name does not throw. `Formats` renders the value as plain text, and logs a warning once
+per name.
+
+### Grid Columns
+
+A grid column takes a reference as its `format`. See [Grid](../cmp/grid/README.md#named-formats).
+
+```typescript
+columns: [
+    {field: 'mktVal', format: {name: 'millions', precision: 1, ledger: true}},
+    {field: 'tradeDate', format: 'date'}
+]
+```
+
+### Presets
+
+`Formats.register()` adds a preset - a name for a built-in format with options. `base` must be one
+of the built-in names, and always names Hoist's stock formatter of that name, even after an app
+replaces that name. A reference to the preset can add options, which apply over the preset's.
+
+```typescript
+Formats.register({name: 'pnl', base: 'number', precision: 0, ledger: true, colorSpec: true});
+
+Formats.format(-1500, 'pnl');                       // (1,500) in red
+Formats.format(-1500, {name: 'pnl', precision: 2}); // (1,500.00) in red
+```
+
+A name that already exists keeps its format, and Hoist logs a warning. Pass `{replace: true}` as
+the second argument to replace it. That includes a built-in name, so an app can change what a
+reference to `'millions'` renders:
+
+```typescript
+Formats.register({name: 'millions', base: 'millions', label: true}, {replace: true});
+```
+
+A preset with `base: 'millions'` still applies the stock millions formatter. A second
+registration of an app preset with the same `base` updates it without a warning, as when hot
+reload re-runs a module. `register()` throws for a bad `base` or a bad option.
+
+Register presets at startup, before the app builds grid models. A grid column resolves its
+`format` once, when it is created.
+
+### Validation and the JSON Schema
+
+`Formats.validate(ref, opts?)` returns a list of problems, empty for a valid reference. Each
+problem leads with the path of the bad option. Pass `path` to nest the problems in a larger document:
+
+```typescript
+Formats.validate({name: 'millions', precision: 13, fmt: 'YYYY'}, {path: 'columns[2].format'});
+// [
+//   "columns[2].format.precision: must be 'auto', an integer from 0 to 12 or null",
+//   "columns[2].format.fmt: not an option of 'millions' - expected precision, zeroPad, ..."
+// ]
+```
+
+It reports a reference that is not a string or an object, an unknown name, an unknown option, an
+option of another formatter, and a bad value.
+
+Pass `type: 'number'` or `type: 'date'` to accept only names of that type. The number type covers
+`number`, `thousands`, `millions`, `billions`, `quantity`, `price` and `percent`. The date type
+covers `date`, `dateTime`, `dateTimeSec`, `time` and `compactDate`. A preset has the type of its
+`base`. Use `type` where only one type of format suits the values:
+
+```typescript
+Formats.validate({name: 'date'}, {type: 'number', path: 'columns[2].format'});
+// ["columns[2].format.name: 'date' is not a number format - expected one of number, thousands, ..."]
+```
+
+`Formats.getSchema(opts?)` returns a JSON Schema for a reference, with a one-line `description` of
+each option. Hoist builds it on each call, so it lists the names registered at that time. It takes
+the same `type` as `validate()`. The schema accepts and rejects the same references as
+`validate()`, because one table of options and one list of types drive both.
 
 ## Number Formatting
 

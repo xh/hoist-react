@@ -85,7 +85,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Primary data grid built on ag-Grid.",
-            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField"]
+            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField", "column format", "named format"]
         },
         {
             "id": "cmp/cubegrid/README.md",
@@ -200,6 +200,14 @@
             "keywords": ["ProgressBar", "progress", "progress bar", "utilization", "quota", "indeterminate", "target", "valueRenderer"]
         },
         {
+            "id": "cmp/chart/README.md",
+            "title": "Chart Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Highcharts charts: ChartModel for raw Highcharts options, TimeSeriesChartModel, a declarative time series chart over a Store, built from a config, with panes, split series, rebase, range presets and a navigator, and CategoryChartModel, a declarative chart over named categories as columns, bars, lines, areas, a pie or a waterfall, with stacking. Both keep the user's state apart from the config, with persistence, copy and export.",
+            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "ChartFormatFn", "FormatRef", "persistWith", "onPointClick"]
+        },
+        {
             "id": "cmp/sparkline/README.md",
             "title": "Sparkline Package",
             "mcpCategory": "package",
@@ -245,7 +253,7 @@
             "mcpCategory": "package",
             "viewerCategory": "utilities",
             "description": "Number, date, and miscellaneous formatting for grids and display.",
-            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
+            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "Formats", "FormatRef", "named format", "format reference", "JSON Schema", "Column.format", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
         },
         {
             "id": "appcontainer/README.md",
@@ -453,7 +461,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Local development environment setup for Hoist and app developers.",
-            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server"]
+            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server", "xh-server", "xh-checkouts", "@xh/hoist-cli"]
         },
         {
             "id": "docs/unit-testing.md",
@@ -469,7 +477,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Notes on TypeScript/SWC compilation, build tooling internals, and running an app against a local hoist-react checkout.",
-            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "inline Hoist", "inline packages", "startWithHoist", "testWithHoist", "XH_HOIST_REACT_PATH", "XH_INLINE_PACKAGES"]
+            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "local checkouts", "inline Hoist", "xh-checkouts", "xh-checkouts.local.json", "XH_CHECKOUTS", "xh-server", "@xh/hoist-cli"]
         },
         {
             "id": "docs/changelog-format.md",
@@ -636,7 +644,7 @@
             "title": "v92 Upgrade Notes",
             "mcpCategory": "devops",
             "viewerCategory": "upgrade",
-            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables, with a codemod.",
+            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables.",
             "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names"]
         }
     ]

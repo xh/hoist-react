@@ -24,7 +24,7 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import {
@@ -429,7 +429,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                             className: 'xh-popover__content',
                             children: buttonGroupContextProvider({
                                 value: null,
-                                children: componentSizeProvider({value: null, children: content})
+                                children: layoutProvider({reset: true, children: content})
                             })
                         })
                     ]
@@ -604,19 +604,26 @@ function buildMiddleware({
     }
     ret.push(placement ? flip(bounds) : autoPlacement(bounds));
     ret.push(shift(bounds));
-    if (matchTargetWidth) {
-        ret.push(
-            size({
-                apply({rects, elements}) {
-                    const {style} = elements.floating,
-                        width = `${rects.reference.width}px`,
+    ret.push(
+        size({
+            ...bounds,
+            apply({availableHeight, rects, elements}) {
+                const {style} = elements.floating;
+                // Publish the height left on the popover's side of its target, so content such as
+                // a long menu can cap its height and scroll instead of running off the window.
+                style.setProperty(
+                    '--xh-popover-available-height',
+                    `${Math.max(0, Math.floor(availableHeight))}px`
+                );
+                if (matchTargetWidth) {
+                    const width = `${rects.reference.width}px`,
                         isMin = matchTargetWidth === 'min';
                     style.width = isMin ? '' : width;
                     style.minWidth = isMin ? width : '';
                 }
-            })
-        );
-    }
+            }
+        })
+    );
     if (!minimal) ret.push(arrow({element: arrowRef}));
     return ret;
 }

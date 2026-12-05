@@ -7,7 +7,7 @@
 import {Button, button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, TaskObserver} from '@xh/hoist/core';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {menuButton} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -223,7 +223,7 @@ describe('Button size from its row', () => {
     beforeAll(() => initTestAppAsync());
 
     const inCompactRow = (children: ReactNode) =>
-        componentSizeProvider({value: 'compact', children});
+        layoutProvider({kind: 'row', size: 'compact', children});
 
     const sizeClasses = (testId: string) =>
         [...screen.getByTestId(testId).classList].filter(it => /--(compact|large)$/.test(it));

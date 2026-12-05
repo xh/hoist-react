@@ -8,6 +8,7 @@
 import type {StoreRecord} from '@xh/hoist/data';
 import {isEqual, map} from 'lodash';
 import type {Query} from '../Query';
+import {PivotCellRow} from '../pivot/PivotCellRow';
 import {BaseRow} from '../row/BaseRow';
 import {ExposedLeafRow, type LeafRow} from '../row/LeafRow';
 import type {ParentRow} from '../row/ParentRow';
@@ -120,12 +121,23 @@ export class RowCache {
     }
 
     /**
-     * Drop cached exposed leaves, whose data objects were minted against a leaf class since
-     * rebuilt. Parents are retained and rewired onto the fresh leaves on regeneration.
+     * Drop cached rows minted against a parent template or exposed-leaf class since rebuilt for a
+     * new pivot cell field set. Exposed leaves drop on any change. Group rows drop only when cell
+     * fields were `gained`, as for query field gains in `pruneForQueryChange` - a retained row
+     * keeps a removed cell's slot, nulled by `PivotCells`. Cell rows mint from their own template
+     * and are retained, rebound to fresh owners on regeneration, as are hidden leaves.
      */
-    invalidateExposedLeaves() {
-        this.rows.forEach((row, id) => {
-            if (row.isLeaf) this.rows.delete(id);
+    invalidateForCellFieldsChange(gained: boolean) {
+        const {rows} = this,
+            {exposesLeaves} = this.view;
+        rows.forEach((row, id) => {
+            if (row instanceof PivotCellRow) return;
+            if (row.isLeaf ? exposesLeaves : gained) {
+                rows.delete(id);
+            } else if (gained) {
+                // Null the link into a dropped group row, so dead chains are not pinned.
+                row.parent = null;
+            }
         });
     }
 

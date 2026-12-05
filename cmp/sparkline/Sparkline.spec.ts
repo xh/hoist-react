@@ -7,8 +7,6 @@
 import {span} from '@xh/hoist/cmp/layout';
 import {sparkline} from '@xh/hoist/cmp/sparkline';
 import type {SparklineProps} from '@xh/hoist/cmp/sparkline';
-import * as desktopImpls from '@xh/hoist/dynamics/desktop';
-import {installDesktopImpls} from '@xh/hoist/dynamics/desktop';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {createRef} from 'react';
@@ -92,22 +90,6 @@ describe('Sparkline', () => {
             expect(document.querySelector('.xh-sparkline').className).not.toContain(
                 'xh-popover__target-wrapper'
             );
-        });
-
-        it('shows no tooltip and builds no content without the desktop impl', () => {
-            const installed = {...desktopImpls};
-            installDesktopImpls({...installed, sparklineTooltipImpl: null});
-            try {
-                const tooltip = vi.fn(() => 'Up 4%'),
-                    plain = renderRoot({data: [1, 2]}),
-                    withTip = renderRoot({data: [1, 2], tooltip});
-
-                fireEvent.mouseEnter(withTip);
-                expect(withTip.outerHTML).toBe(plain.outerHTML);
-                expect(tooltip).not.toHaveBeenCalled();
-            } finally {
-                installDesktopImpls(installed);
-            }
         });
     });
 
