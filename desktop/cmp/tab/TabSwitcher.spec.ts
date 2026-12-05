@@ -4,7 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {tabContainer, TabContainerModel, type TabSwitcherMenuContext} from '@xh/hoist/cmp/tab';
+import {
+    tabContainer,
+    type TabContainerConfig,
+    TabContainerModel,
+    type TabSwitcherMenuContext
+} from '@xh/hoist/cmp/tab';
 import type {MenuItem, MenuItemLike, MenuToken} from '@xh/hoist/core';
 import {tabSwitcher} from '@xh/hoist/desktop/cmp/tab';
 import '@xh/hoist/desktop/register';
@@ -99,6 +104,47 @@ describe('TabSwitcher', () => {
 
             await wait(50);
             expect(strip.scrollBy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('closing a tab', () => {
+        const renderClosable = (beforeRemoveTabFn?: TabContainerConfig['beforeRemoveTabFn']) => {
+            const model = new TabContainerModel({
+                tabs: [
+                    {id: 'alpha', title: 'Alpha', content: () => null},
+                    {id: 'beta', title: 'Beta', content: () => null, showRemoveAction: true}
+                ],
+                beforeRemoveTabFn
+            });
+            onTestFinished(() => model.destroy());
+            render(tabSwitcher({model}));
+            return model;
+        };
+        const middleClick = (title: string) =>
+            fireEvent(
+                screen.getByText(title),
+                new MouseEvent('auxclick', {button: 1, bubbles: true})
+            );
+        const tabIds = (model: TabContainerModel) => model.tabs.map(it => it.id);
+
+        it('closes a tab that shows its remove button on a middle-click, and only such a tab', async () => {
+            const model = renderClosable();
+
+            middleClick('Alpha');
+            middleClick('Beta');
+
+            await waitFor(() => expect(tabIds(model)).toEqual(['alpha']));
+        });
+
+        it('asks beforeRemoveTabFn on a middle-click or the remove button, for any tab', async () => {
+            const beforeRemoveTabFn = vi.fn(tab => tab.id === 'alpha'),
+                model = renderClosable(beforeRemoveTabFn);
+
+            fireEvent.click(screen.getByText('Beta').parentElement.querySelector('button'));
+            middleClick('Alpha');
+
+            await waitFor(() => expect(tabIds(model)).toEqual(['beta']));
+            expect(beforeRemoveTabFn.mock.calls.map(([tab]) => tab.id)).toEqual(['beta', 'alpha']);
         });
     });
 

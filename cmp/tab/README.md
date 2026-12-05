@@ -20,7 +20,7 @@ TabContainerModel
 ├── refreshMode: RefreshMode      # Default refresh strategy for tabs
 ├── refreshContextModel           # RefreshContext for coordinated refresh
 ├── dynamicTabSwitcherModel       # For user-configurable tabs
-└── Methods: setActiveTabId(), activateTab(), addTab(), removeTab(), setTabs()
+└── Methods: setActiveTabId(), activateTab(), addTab(), removeTab(), requestRemoveTabAsync(), setTabs()
 
 TabModel
 ├── id: string                    # Unique identifier
@@ -70,6 +70,7 @@ tabContainer({model: tabModel})
 | `switcher` | `TabSwitcherConfig` | Tab switcher behavior (default: `{mode: 'static'}`) |
 | `persistWith` | `PersistOptions` | Persistence configuration |
 | `emptyText` | `ReactNode` | Placeholder when no tabs |
+| `beforeRemoveTabFn` | `(tab) => Awaitable<boolean>` | Decide whether a user's close request removes a tab |
 
 ### Routing (Desktop Only)
 
@@ -205,12 +206,32 @@ tabModel.addTab({
 tabModel.removeTab('newTab');
 tabModel.removeTab(tabModel.findTab('newTab'));
 
+// Remove a tab at the user's request, as its close button and a middle-click do
+await tabModel.requestRemoveTabAsync('newTab');
+
 // Update tab title
 tabModel.setTabTitle('details', 'User Details');
 
 // Replace all tabs
 tabModel.setTabs(newTabs);
 ```
+
+#### Closing Tabs
+
+The desktop `TabSwitcher` shows a close button on a tab with `showRemoveAction`, and closes that tab
+on a middle-click. Set `beforeRemoveTabFn` to decide each close yourself. It runs for every tab,
+including tabs with no close button, so an app can confirm a close or allow it on any tab:
+
+```typescript
+new TabContainerModel({
+    tabs: [...],
+    beforeRemoveTabFn: tab =>
+        !isPinned(tab) || XH.confirm({message: `Close ${tab.title}?`})
+});
+```
+
+The static switcher's overflow menu uses the same path. The dynamic switcher's close button hides
+a tab and does not remove it, so the hook does not apply there.
 
 ### User-Configurable Tabs (Dynamic Switcher) - Desktop Only
 
@@ -331,7 +352,7 @@ Configuration for individual tabs within a container.
 | `tooltip` | `ReactNode` | Tooltip on hover |
 | `disabled` | `boolean` | Prevent activation |
 | `excludeFromSwitcher` | `boolean` | Hide from UI but allow programmatic/routed access |
-| `showRemoveAction` | `boolean` | Show close button (desktop only) |
+| `showRemoveAction` | `boolean` | Show close button, and close on a middle-click (desktop only) |
 | `group` | `string` | Group key - see [Grouped Tabs](#grouped-tabs-vertical-switchers---desktop-only) |
 | `content` | `Content` | Tab body - function, element, or nested tabs |
 | `renderMode` | `RenderMode` | Override container's render mode |
