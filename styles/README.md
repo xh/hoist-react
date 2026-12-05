@@ -171,6 +171,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | **Typography** | `--xh-font-*` | `--xh-font-family`, `--xh-font-size`, `--xh-font-size-large` |
 | **Spacing** | `--xh-spacing*` | `--xh-spacing`, `--xh-spacing-half`, `--xh-spacing-double` |
 | **Borders** | `--xh-border-*` | `--xh-border-color`, `--xh-border-solid`, `--xh-border-radius` |
+| **Shadows** | `--xh-shadow-color`, `--xh-box-shadow*` | `--xh-shadow-color`, `--xh-box-shadow-small`, `--xh-box-shadow-large` |
 | **Component-Specific** | `--xh-{component}-*` | `--xh-grid-bg`, `--xh-panel-title-bg`, `--xh-toolbar-min-size` |
 
 These components have their own variable sets:
@@ -276,14 +277,15 @@ the `.xh-dark &` selector pattern:
 ### Mobile Variants
 
 Several variables also have `&:where(.xh-mobile)` overrides with platform-specific defaults, for
-example larger font sizes and taller toolbars. These combine with the dark theme:
+example larger font sizes and taller toolbars. Nest `&:where(.xh-dark)` inside one for a value that
+is both mobile and dark:
 
 ```scss
 &:where(.xh-mobile) {
     --xh-font-size: 16px;
 
     &:where(.xh-dark) {
-        --xh-popover-box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7);
+        --xh-my-var: ...;
     }
 }
 ```
@@ -509,8 +511,8 @@ Hoist themes its tooltips with shared vars. To change their look, set the `--xh-
 
 ### Dialogs and Popovers
 
-Dialogs and popovers share the `--xh-popup-*` vars for background, border, corner radius, and
-title bar. Dialogs read them directly. Popovers read a matching `--xh-popover-*` set, which
+Dialogs and popovers share the `--xh-popup-*` vars for background, border, corner radius, shadow
+and title bar. Dialogs read them directly. Popovers read a matching `--xh-popover-*` set, which
 defaults to the popup values. This applies to Hoist's `Popover` on desktop and mobile.
 
 A dialog sits on a mask that dims the app. A popover has no mask and often opens over busy content
@@ -523,7 +525,7 @@ such as a grid. For this reason a popover takes a stronger border and its own sh
 | `--xh-popover-border-color` | `--xh-popup-border-color`, mixed toward `--xh-text-color` |
 | `--xh-popover-border-radius` | `--xh-popup-border-radius` |
 | `--xh-popover-border-width` | `--xh-popup-border-width` |
-| `--xh-popover-box-shadow` | Drop shadow, with a dark halo in dark theme |
+| `--xh-popover-box-shadow` | `--xh-popup-box-shadow`, with a dark halo in dark theme |
 | `--xh-popover-backdrop-bg` | Mobile `Popover` with `backdrop: true` only |
 
 Set the popup vars to change dialogs and popovers together. Set the popover vars to change popovers

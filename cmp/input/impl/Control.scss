@@ -22,7 +22,7 @@
   --_on-active-bg: oklch(from var(--_on-bg) calc(l - 0.1) c h);
   --_on-disabled-bg: color-mix(in srgb, var(--_on-bg) 50%, transparent);
   // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
-  --_fill-edge: inset 0 0 0 1px rgb(17 20 24 / 0.2);
+  --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
   position: relative;
   display: block;
@@ -32,7 +32,7 @@
   text-transform: none;
 
   .xh-dark & {
-    --_fill-edge: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
+    --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-white) r g b / 0.1);
   }
 
   &--inline {
@@ -184,12 +184,12 @@
 .xh-control--checkbox > .xh-control__input {
   &:where(:checked, :indeterminate) ~ .xh-control__indicator::before {
     background-color: var(--xh-white);
-    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e")
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23000' d='M11.72 4.72a.75.75 0 1 1 1.06 1.06l-5.5 5.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l2.47 2.47z'/%3e%3c/svg%3e")
       center / contain no-repeat;
   }
 
   &:where(:indeterminate) ~ .xh-control__indicator::before {
-    mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23111418' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
+    mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23000' d='M11.5 7.25a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5z'/%3e%3c/svg%3e");
   }
 }
 

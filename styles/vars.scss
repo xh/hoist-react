@@ -54,7 +54,7 @@ body {
   --xh-gray-dark: var(--xh-neutral-10);
   --xh-gray-light: var(--xh-neutral-2);
   // A label on a fill is white in both themes - see Contrast Rules in theming.md.
-  --xh-white: hsl(0, 0%, 100%);
+  --xh-white: oklch(1 0 0);
 
   &:where(.xh-dark) {
     --xh-blue-text-color: oklch(from var(--xh-blue) 0.76 c h);
@@ -230,8 +230,10 @@ body {
   //---------
   --xh-appbar-bg: var(--xh-bg-alt);
   --xh-appbar-border-color: transparent;
-  // Shadow: dark alpha reads on any surface.
-  --xh-appbar-box-shadow: #{0 0 0 1px rgb(17 20 24 / 0.1), 0 1px 1px rgb(17 20 24 / 0.2)};
+  // A hairline edge, and the small elevation level for a bar that sits on the page.
+  --xh-appbar-box-shadow:
+    0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.1),
+    var(--xh-box-shadow-small);
   --xh-appbar-text-color: var(--xh-text-color);
   --xh-appbar-height: 42px;
   --xh-appbar-title-text-color: var(--xh-neutral-9);
@@ -311,6 +313,32 @@ body {
   // Border Radius (buttons, panels)
   --xh-border-radius: 4px;
 
+  //------------------------
+  // Shadows
+  //------------------------
+  // One dark tone for every shadow and dark edge. It follows the neutral seeds, but keeps the same
+  // lightness in both themes, so a shadow reads on any surface.
+  --xh-shadow-color: oklch(0.19 calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+  // Multiplies the alpha of every elevation shadow. A dark surface absorbs shadow, so the dark
+  // theme raises it. The shape of each level does not change between themes.
+  --xh-shadow-alpha-mult: 1;
+  // Elevation scale. An element takes the level for how high it sits, not a shadow of its own.
+  // Small: a control or badge that sits on its surface. One tight layer.
+  // Default: content raised off its surface - a card, a page, a dragged chip, a tooltip.
+  // Large: anything that floats over the app - a popover, menu, toast, dialog or docked panel.
+  // The default and large levels have a close key layer and a wider ambient layer.
+  --xh-box-shadow-small: 0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.15 * var(--xh-shadow-alpha-mult)));
+  --xh-box-shadow:
+    0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult))),
+    0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult)));
+  --xh-box-shadow-large:
+    0 2px 4px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult))),
+    0 8px 24px rgb(from var(--xh-shadow-color) r g b / calc(0.16 * var(--xh-shadow-alpha-mult)));
+
+  &:where(.xh-dark) {
+    --xh-shadow-alpha-mult: 2.5;
+  }
+
   // Space between an icon and the text or icon beside it, in buttons and inputs. Icons there are
   // sized to their text (1em), so this is the visible space.
   --xh-icon-gap: 6px;
@@ -350,8 +378,9 @@ body {
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
   --xh-button-active-text-color: var(--xh-button-text-color);
-  // Shadow: dark alpha reads on any surface.
-  --xh-button-active-box-shadow: #{inset 0 0 0 1px rgb(17 20 24 / 0.2), inset 0 1px 2px rgb(17 20 24 / 0.2)};
+  --xh-button-active-box-shadow:
+    inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2),
+    inset 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
   &:where(.xh-dark) {
     --xh-button-bg: oklch(0.342 calc(0.017 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -673,8 +702,7 @@ body {
   --xh-switch-track-box-shadow: none;
   --xh-switch-track-height: 16px;
   --xh-switch-track-width: 28px;
-  // Shadow: dark alpha reads on any track.
-  --xh-switch-knob-box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
+  --xh-switch-knob-box-shadow: 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.5);
   --xh-switch-knob-size: 12px;
 
   &:where(.xh-dark) {
@@ -1028,15 +1056,10 @@ body {
   // PDF Viewer
   //------------------------
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
-  // Shadow: dark alpha reads on any surface.
-  --xh-pdf-viewer-page-shadow: 0 1px 4px rgb(17 20 24 / 0.25);
+  --xh-pdf-viewer-page-shadow: var(--xh-box-shadow);
   --xh-pdf-viewer-page-gap: 10px;
   --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
   --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
-
-  &:where(.xh-dark) {
-    --xh-pdf-viewer-page-shadow: 0 1px 6px rgb(17 20 24 / 0.6);
-  }
 
 
   //------------------------
@@ -1070,8 +1093,8 @@ body {
   // Intent headers (`Panel.headerIntent`) - text color, and minimal and outlined button fills.
   --xh-panel-title-intent-text-color: var(--xh-white);
   // White washes, which read on any intent fill.
-  --xh-panel-title-intent-button-hover-bg: rgba(255, 255, 255, 0.15);
-  --xh-panel-title-intent-button-active-bg: rgba(255, 255, 255, 0.25);
+  --xh-panel-title-intent-button-hover-bg: rgb(from var(--xh-white) r g b / 0.15);
+  --xh-panel-title-intent-button-active-bg: rgb(from var(--xh-white) r g b / 0.25);
 
   &:where(.xh-dark) {
     --xh-panel-title-border-color: var(--xh-bg);
@@ -1086,6 +1109,7 @@ body {
   --xh-popup-border-color: var(--xh-border-color);
   --xh-popup-border-radius: var(--xh-border-radius);
   --xh-popup-border-width: var(--xh-border-width);
+  --xh-popup-box-shadow: var(--xh-box-shadow-large);
   --xh-popup-title-bg: var(--xh-title-bg);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
@@ -1102,7 +1126,7 @@ body {
   // Popovers
   //------------------------
   // A dialog sits on a mask that dims the app behind it. A popover has no mask and often opens
-  // over busy content such as a grid, so it takes a stronger border and shadow to stand apart.
+  // over busy content such as a grid, so it takes a stronger border to stand apart.
   // The border color mixes the popup border toward the text color - a little darker in light
   // theme, where the drop shadow does most of the work, and lighter in dark theme, where a drop
   // shadow alone does not read.
@@ -1113,24 +1137,20 @@ body {
   --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 20%);
   --xh-popover-border-radius: var(--xh-popup-border-radius);
   --xh-popover-border-width: var(--xh-popup-border-width);
-  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it. Dark alpha
-  // reads on any surface.
-  --xh-popover-box-shadow: #{0 2px 4px rgb(17 20 24 / 0.08), 0 8px 24px rgb(17 20 24 / 0.16)};
+  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it. Only a
+  // popover frame reads it - other floating elements read `--xh-box-shadow-large`. It defaults to
+  // the popup shadow, and adds a halo in dark theme.
+  --xh-popover-box-shadow: var(--xh-popup-box-shadow);
 
   &:where(.xh-dark) {
     // Black scrim: dims content without a tint.
     --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
     --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 45%);
-    // A dark halo around the lighter border keeps it legible over light content beneath.
-    --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 12px 32px rgb(17 20 24 / 0.8)};
-  }
-
-  &:where(.xh-mobile) {
-    --xh-popover-box-shadow: #{0 0 20px rgb(17 20 24 / 0.4)};
-
-    &:where(.xh-dark) {
-      --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 0 20px rgb(17 20 24 / 0.7)};
-    }
+    // A dark halo around the lighter border keeps it legible over light content beneath. The halo
+    // belongs to the popover frame, so other floating elements do not inherit it.
+    --xh-popover-box-shadow:
+      0 0 0 3px rgb(from var(--xh-shadow-color) r g b / 0.5),
+      var(--xh-popup-box-shadow);
   }
 
   //------------------------
@@ -1420,8 +1440,8 @@ body {
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);
   --xh-tooltip-border-radius: var(--xh-border-radius);
-  // Shadow: dark alpha reads on any surface.
-  --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.15))};
+  // A filter, so it follows the arrow. It chains the two layers of the default elevation level.
+  --xh-tooltip-shadow: drop-shadow(0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult)))) drop-shadow(0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult))));
   --xh-tooltip-font-size: calc(var(--xh-font-size) * 0.9);
   --xh-tooltip-max-width: 400px;
   --xh-tooltip-padding: 6px 10px;
@@ -1430,8 +1450,15 @@ body {
   // Dark theme sets tooltips on the alt background, a step lighter than the page.
   &:where(.xh-dark) {
     --xh-tooltip-bg: var(--xh-bg-alt);
-    --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.5))};
   }
+
+  //------------------------
+  // Version Bar
+  //------------------------
+  // The test environment bar is a fixed teal, outside the named palette, so it reads the same in
+  // every app. It takes the lightness of the named colors, so a white label holds its contrast.
+  // The other environments use named colors.
+  --xh-version-bar-test-bg: oklch(0.54 0.093 195);
 
   //------------------------
   // Viewport
