@@ -1111,6 +1111,8 @@ body {
   --xh-popup-border-width: var(--xh-border-width);
   --xh-popup-box-shadow: var(--xh-box-shadow-large);
   --xh-popup-title-bg: var(--xh-title-bg);
+  // The line under the title bar.
+  --xh-popup-title-border-color: var(--xh-popup-border-color);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
   // Desktop dialog titles use a semi-bold heading weight.

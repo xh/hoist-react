@@ -4,82 +4,41 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+@use './impl/DialogLayer';
 
-@use './impl/DialogHeader';
+@include DialogLayer.dialog-layer('xh-dialog');
 
-@include DialogHeader.dialog-header('xh-dialog');
-
-//-----------------------------------------------
-// Base dialog styles
-//-----------------------------------------------
-.xh-dialog__container {
-  opacity: 1;
-  transform: scale(1);
+// The overlay scrolls, so a dialog taller than the window can be read end to end. The container
+// centers the dialog and grows with it, keeping clear of device safe areas.
+.xh-dialog__overlay {
+  overflow: auto;
 }
+
 .xh-dialog__container {
-  align-items: center;
+  position: relative;
   display: flex;
+  align-items: center;
   justify-content: center;
   min-height: 100%;
-  pointer-events: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
+  padding: var(--xh-safe-area-inset);
   user-select: none;
-  width: 100%;
 }
+
 .xh-dialog {
-  background: var(--xh-popup-bg);
-  border-radius: 4px;
-  box-shadow: var(--xh-popup-box-shadow);
-  display: flex;
-  flex-direction: column;
-  margin: 32px 0;
-  pointer-events: all;
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  -ms-user-select: text;
-  user-select: text;
   width: 500px;
+  max-width: calc(100% - 2 * var(--xh-spacing));
+  margin: 32px 0;
+  border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
+  border-radius: var(--xh-popup-border-radius);
+  user-select: text;
 }
-.xh-dialog:focus {
-  outline: 0;
-}
-.xh-dark .xh-dialog {
-  color: var(--xh-text-color);
-}
+
 .xh-dialog__body {
   flex: 1 1 auto;
-  margin: 16px;
-}
-.xh-dialog__footer {
-  flex: 0 0 auto;
-  margin: 16px;
-}
-.xh-dialog__footer-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-.xh-dialog__footer-actions .xh-button {
-  margin-left: 8px;
-}
-
-//-----------------------------------------------
-// Hoist dialog styles
-//-----------------------------------------------
-.xh-dialog {
-  padding-bottom: 0;
-  border-radius: var(--xh-popup-border-radius);
-  border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
-
-  .xh-dialog__body {
-    margin: 0;
-    padding: var(--xh-spacing-double);
-    background: var(--xh-popup-bg);
-
-    // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
-    overflow-wrap: break-word;
-  }
+  padding: var(--xh-spacing-double);
+  background: var(--xh-popup-bg);
+  // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
+  overflow-wrap: break-word;
 }
 
 // Matches the background and side padding of the body above it.

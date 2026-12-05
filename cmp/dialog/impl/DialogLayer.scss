@@ -1,0 +1,95 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// Styles shared by every layer that renders through `DialogLayer` - the Dialog and the Drawer.
+// Pass the layer's BEM block. Each component adds its own placement on top.
+@mixin dialog-layer($block) {
+  // A fixed layer over the window. Its z-index makes it a stacking context, so the backdrop and the
+  // container inside it stack in DOM order.
+  .#{$block}__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .#{$block}__backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--xh-backdrop-bg);
+    user-select: none;
+  }
+
+  // Clicks pass through the container to the backdrop, except on the layer itself.
+  .#{$block}__container {
+    pointer-events: none;
+  }
+
+  .#{$block} {
+    display: flex;
+    flex-direction: column;
+    pointer-events: all;
+    background: var(--xh-popup-bg);
+    color: var(--xh-text-color);
+    box-shadow: var(--xh-popup-box-shadow);
+
+    &:focus {
+      outline: 0;
+    }
+  }
+
+  // Title bar.
+  .#{$block}__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 38px;
+    padding: 4px 4px 4px var(--xh-spacing);
+    color: var(--xh-popup-title-text-color);
+    background-color: var(--xh-popup-title-bg);
+    // A single line under the title bar. A ring around it would double the layer's own border.
+    box-shadow: 0 1px 0 var(--xh-popup-title-border-color);
+    border-top-left-radius: var(--xh-popup-border-radius);
+    border-top-right-radius: var(--xh-popup-border-radius);
+    font-family: var(--xh-popup-title-font-family);
+    font-size: var(--xh-popup-title-font-size);
+    // Paints the line above the body, which comes later in the column.
+    z-index: 0;
+
+    > svg:first-child {
+      margin-right: var(--xh-spacing);
+    }
+  }
+
+  .#{$block}__title {
+    flex: 1 1 auto;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: inherit;
+    font-size: inherit;
+    font-weight: var(--xh-popup-title-font-weight);
+    line-height: inherit;
+
+    &:last-child {
+      margin-right: var(--xh-spacing-double);
+    }
+  }
+
+  // The close button sits on the title bar, so its icon takes the title color rather than the
+  // default button text color. Set on the icon, which the button's own color rules do not reach.
+  .#{$block}__close-button svg {
+    color: var(--xh-popup-title-text-color);
+  }
+
+  // Forced colors drop the box-shadow line under the title bar, so draw a border instead.
+  @media (forced-colors: active) {
+    .#{$block}__header {
+      border-bottom: 1px solid ButtonBorder;
+    }
+  }
+}
