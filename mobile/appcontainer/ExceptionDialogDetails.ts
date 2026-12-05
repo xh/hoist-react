@@ -6,12 +6,13 @@
  */
 import {textArea} from '@xh/hoist/cmp/input';
 import {ExceptionDialogModel} from '@xh/hoist/appcontainer/ExceptionDialogModel';
-import {filler, fragment, pre, table, tbody, td, th, tr} from '@xh/hoist/cmp/layout';
+import {filler, pre, table, tbody, td, th, tr} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import {dismissButton} from './ExceptionDialog';
 
 /**
@@ -45,35 +46,38 @@ export const exceptionDialogDetails = hoistCmp.factory({
             className: 'xh-exception-dialog-details',
             icon: Icon.search(),
             isOpen: true,
-            onCancel: !requireReload ? () => model.close() : null,
-            content: fragment(header, pre(errorStr)),
-            buttons: [
-                button({
-                    icon: Icon.envelope(),
-                    text: 'Send Message',
-                    testId: 'xh-exception-details-send-btn',
-                    onClick: () => {
-                        XH.prompt<string>({
-                            title: 'Send Message',
-                            message: null,
-                            input: {
-                                item: textArea({
-                                    placeholder: 'Add message here...',
-                                    commitOnChange: true
-                                }),
-                                rules: [required]
-                            },
-                            confirmProps: {icon: Icon.envelope(), text: 'Send'}
-                        }).then(userMessage => {
-                            if (userMessage) {
-                                model.userMessage = userMessage;
-                                model.sendReportAsync();
-                            }
-                        });
-                    }
-                }),
-                filler(),
-                dismissButton()
+            isCloseButtonShown: !requireReload,
+            onClose: !requireReload ? () => model.close() : null,
+            children: [
+                dialogBody(header, pre(errorStr)),
+                toolbar(
+                    button({
+                        icon: Icon.envelope(),
+                        text: 'Send Message',
+                        testId: 'xh-exception-details-send-btn',
+                        onClick: () => {
+                            XH.prompt<string>({
+                                title: 'Send Message',
+                                message: null,
+                                input: {
+                                    item: textArea({
+                                        placeholder: 'Add message here...',
+                                        commitOnChange: true
+                                    }),
+                                    rules: [required]
+                                },
+                                confirmProps: {icon: Icon.envelope(), text: 'Send'}
+                            }).then(userMessage => {
+                                if (userMessage) {
+                                    model.userMessage = userMessage;
+                                    model.sendReportAsync();
+                                }
+                            });
+                        }
+                    }),
+                    filler(),
+                    dismissButton()
+                )
             ]
         });
     }

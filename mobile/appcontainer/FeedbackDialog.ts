@@ -10,7 +10,8 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import './FeedbackDialog.scss';
 
 /**
@@ -27,29 +28,33 @@ export const feedbackDialog = hoistCmp.factory({
             title: 'Submit Feedback',
             className: 'xh-feedback-dialog',
             isOpen: true,
-            onCancel: () => model.hide(),
-            content: textArea({
-                placeholder: 'Please enter your comments...',
-                bind: 'message',
-                height: 250,
-                testId: 'xh-feedback-message'
-            }),
-            buttons: [
-                filler(),
-                button({
-                    text: 'Cancel',
-                    minimal: true,
-                    testId: 'xh-feedback-cancel-btn',
-                    onClick: () => model.hide()
-                }),
-                button({
-                    text: 'Send',
-                    icon: Icon.mail(),
-                    intent: 'primary',
-                    outlined: true,
-                    testId: 'xh-feedback-send-btn',
-                    onClick: () => model.submitAsync()
-                })
+            onClose: () => model.hide(),
+            children: [
+                dialogBody(
+                    textArea({
+                        placeholder: 'Please enter your comments...',
+                        bind: 'message',
+                        height: 250,
+                        testId: 'xh-feedback-message'
+                    })
+                ),
+                toolbar(
+                    filler(),
+                    button({
+                        text: 'Cancel',
+                        minimal: true,
+                        testId: 'xh-feedback-cancel-btn',
+                        onClick: () => model.hide()
+                    }),
+                    button({
+                        text: 'Send',
+                        icon: Icon.mail(),
+                        intent: 'primary',
+                        outlined: true,
+                        testId: 'xh-feedback-send-btn',
+                        onClick: () => model.submitAsync()
+                    })
+                )
             ]
         });
     }

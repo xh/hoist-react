@@ -5,11 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {ExceptionDialogModel} from '@xh/hoist/appcontainer/ExceptionDialogModel';
-import {div, filler, fragment, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, fragment} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog, dialogBody} from '@xh/hoist/cmp/dialog';
+import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import './ExceptionDialog.scss';
 import {exceptionDialogDetails} from './ExceptionDialogDetails';
 
@@ -34,32 +35,35 @@ export const exceptionDialog = hoistCmp.factory({
                 title: options.title,
                 className: 'xh-exception-dialog',
                 icon: Icon.warning(),
-                content: vbox(
-                    options.message,
-                    div({
-                        omit: !exception.traceId || exception.isRoutine,
-                        className: 'xh-exception-dialog__trace-id',
-                        children: `Trace ID: ${exception.traceId}`
-                    })
-                ),
-                onCancel: !options.requireReload ? () => model.close() : null,
-                buttons: [
-                    button({
-                        icon: Icon.search(),
-                        text: 'Details',
-                        testId: 'xh-exception-details-btn',
-                        onClick: () => model.openDetails(),
-                        omit: !options.showAsError
-                    }),
-                    button({
-                        omit: !identityService?.isImpersonating,
-                        text: 'End Impers',
-                        minimal: true,
-                        testId: 'xh-exception-end-impersonation-btn',
-                        onClick: () => identityService.endImpersonateAsync()
-                    }),
-                    filler(),
-                    dismissButton()
+                isCloseButtonShown: !options.requireReload,
+                onClose: !options.requireReload ? () => model.close() : null,
+                children: [
+                    dialogBody(
+                        options.message,
+                        div({
+                            omit: !exception.traceId || exception.isRoutine,
+                            className: 'xh-exception-dialog__trace-id',
+                            children: `Trace ID: ${exception.traceId}`
+                        })
+                    ),
+                    toolbar(
+                        button({
+                            icon: Icon.search(),
+                            text: 'Details',
+                            testId: 'xh-exception-details-btn',
+                            onClick: () => model.openDetails(),
+                            omit: !options.showAsError
+                        }),
+                        button({
+                            omit: !identityService?.isImpersonating,
+                            text: 'End Impers',
+                            minimal: true,
+                            testId: 'xh-exception-end-impersonation-btn',
+                            onClick: () => identityService.endImpersonateAsync()
+                        }),
+                        filler(),
+                        dismissButton()
+                    )
                 ]
             }),
             exceptionDialogDetails()
