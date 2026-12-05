@@ -85,6 +85,10 @@ Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`
 mobile, `--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it
 matches a toolbar beside it.
 
+One exception: on mobile in dark theme, `--xh-popup-bg` reads `--xh-neutral-4`, a step above the
+page. Mobile dialogs and drawers have no border, so the raised surface sets them apart. Popovers
+read the same var.
+
 Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
 app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.
@@ -222,7 +226,7 @@ softer shadow.
 |-------------------------|---------|---------------------------------------------------------------|
 | `--xh-box-shadow-small` | Small   | A control or badge on its surface: the app bar, a splitter badge |
 | `--xh-box-shadow`       | Default | Content raised off its surface: a card, a PDF page, a dragged chip, a tooltip |
-| `--xh-box-shadow-large` | Large   | Anything that floats over the app: a popover, menu, toast, dialog or docked panel |
+| `--xh-box-shadow-large` | Large   | Anything that floats over the app: a popover, menu, toast, dialog, drawer or docked panel |
 
 Small is one tight layer. Default and large have a close key layer and a wider ambient layer.
 
@@ -233,7 +237,7 @@ level has a dark value of its own. Platform changes nothing: mobile reads the sa
 **Component vars.** A component keeps its own var, so an app can change one component. The var
 maps to a level, as a component color maps to a ramp step:
 
-- `--xh-popup-box-shadow` reads `large`. Dialogs read it.
+- `--xh-popup-box-shadow` reads `large`. Dialogs and drawers read it.
 - `--xh-popover-box-shadow` reads `--xh-popup-box-shadow`, as every popover var reads its popup
   twin.
 - `--xh-pdf-viewer-page-shadow` reads the default level.

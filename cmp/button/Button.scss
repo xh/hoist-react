@@ -384,11 +384,12 @@
 //------------------------
 // Header buttons
 //------------------------
-// Minimal buttons in panel, dock and dialog headers tint the header in the light theme. A trigger
-// drawn as an input keeps the input look.
+// Minimal buttons in panel, dock, dialog and drawer headers tint the header in the light theme. A
+// trigger drawn as an input keeps the input look.
 .xh-app:not(.xh-dark)
   :is(
     .xh-dialog__header,
+    .xh-drawer__header,
     .xh-dock-view__header,
     .xh-panel-header__items,
     .xh-panel-header--right,
@@ -399,10 +400,10 @@
   --_bg-pressed: var(--xh-intent-neutral-trans2);
 }
 
-// A dialog's title bar keeps its color in the dark theme, so the standard dark hover - a darker
-// background - shows as a dark block on it. Tint with the title text color instead.
+// A dialog or drawer title bar keeps its color in the dark theme, so the standard dark hover - a
+// darker background - shows as a dark block on it. Tint with the title text color instead.
 .xh-dark
-  .xh-dialog__header
+  :is(.xh-dialog__header, .xh-drawer__header)
   .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: color-mix(in srgb, currentColor 15%, transparent);
   --_bg-pressed: color-mix(in srgb, currentColor 25%, transparent);

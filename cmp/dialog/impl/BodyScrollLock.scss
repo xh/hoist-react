@@ -4,5 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-export * from './Dialog';
-export * from './DialogParts';
+
+// Set on the body while any modal layer is open, to stop the page behind it from scrolling.
+body.xh-overlay-open {
+  overflow: hidden;
+}

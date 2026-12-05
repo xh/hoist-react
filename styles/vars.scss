@@ -325,7 +325,7 @@ body {
   // Elevation scale. An element takes the level for how high it sits, not a shadow of its own.
   // Small: a control or badge that sits on its surface. One tight layer.
   // Default: content raised off its surface - a card, a page, a dragged chip, a tooltip.
-  // Large: anything that floats over the app - a popover, menu, toast, dialog or docked panel.
+  // Large: anything that floats over the app - a popover, menu, toast, dialog, drawer or dock.
   // The default and large levels have a close key layer and a wider ambient layer.
   --xh-box-shadow-small: 0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.15 * var(--xh-shadow-alpha-mult)));
   --xh-box-shadow:
@@ -1133,25 +1133,37 @@ body {
   }
 
   //------------------------
-  // Popups - dialogs and popovers
+  // Popups - dialogs, drawers and popovers
   //------------------------
-  // Shared by dialogs and popovers. Dialogs read these directly. Popovers read the
-  // `--xh-popover-*` variables below, which default to these.
+  // Shared by dialogs, drawers and popovers. Dialogs and drawers read these directly. Popovers read
+  // the `--xh-popover-*` variables below, which default to these.
   --xh-popup-bg: var(--xh-bg);
   --xh-popup-border-color: var(--xh-border-color);
   --xh-popup-border-radius: var(--xh-border-radius);
   --xh-popup-border-width: var(--xh-border-width);
   --xh-popup-box-shadow: var(--xh-box-shadow-large);
   --xh-popup-title-bg: var(--xh-title-bg);
+  // The line under the title bar.
+  --xh-popup-title-border-color: var(--xh-popup-border-color);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Desktop dialog titles use a semi-bold heading weight.
+  // Dialog titles use a semi-bold heading weight.
   --xh-popup-title-font-weight: 600;
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
+  // On mobile a popup is a borderless card with large corners, and its title is a headline on the
+  // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
-    --xh-popup-border-width: 2px;
-    --xh-popup-title-font-weight: normal;
+    --xh-popup-border-radius: 14px;
+    --xh-popup-border-width: 0;
+    --xh-popup-title-bg: var(--xh-popup-bg);
+    --xh-popup-title-border-color: transparent;
+    --xh-popup-title-text-color: var(--xh-text-color);
+
+    // With no border, a dark card stands on a raised surface, a step above the page.
+    &:where(.xh-dark) {
+      --xh-popup-bg: var(--xh-neutral-4);
+    }
   }
 
   //------------------------
@@ -1183,6 +1195,11 @@ body {
     --xh-popover-box-shadow:
       0 0 0 3px rgb(from var(--xh-shadow-color) r g b / 0.5),
       var(--xh-popup-box-shadow);
+  }
+
+  // Popovers have no dimming backdrop, so they keep a border on mobile.
+  &:where(.xh-mobile) {
+    --xh-popover-border-width: 2px;
   }
 
   //------------------------

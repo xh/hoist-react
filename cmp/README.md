@@ -208,6 +208,8 @@ techniques.
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
 | `/clock/` | Real-time clock display |
+| `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog). [See README](./dialog/README.md) |
+| `/drawer/` | Modal container docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
 | `/error/` | Error boundary and error message display |
 | `/markdown/` | Markdown rendering component |
 | `/pdfviewer/` | PDF document viewer built on pdf.js. [See README](./pdfviewer/README.md) |
@@ -368,6 +370,17 @@ chrome. See the [Callout README](./callout/README.md).
 A compact label for a status, a category or a value, in filled, minimal or outlined style. It can be
 clickable, a toggle, or removable. Use a `Badge` for a count attached to other content, and a
 `Button` for a command. See the [Chip README](./chip/README.md).
+
+### Dialog (`/dialog/`)
+
+A modal dialog shown over the app with a backdrop, on desktop and mobile. Use it for forms and other
+rich content. See the [Dialog README](./dialog/README.md).
+
+### Drawer (`/drawer/`)
+
+A modal container docked to one side of the window, on desktop and mobile. Use it for a menu blade
+or a side panel, or set `inline` to dock it within one panel. See the
+[Drawer README](./drawer/README.md).
 
 ### Popover (`/popover/`)
 

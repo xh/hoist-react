@@ -118,7 +118,9 @@
 
     // `alwaysShowVerticalScroll` (see ColChooser.ts) also forces the fake scrollbar's track visible;
     // reset the viewport to `auto` so the bar paints only on real overflow, gutter width intact.
-    .ag-body-vertical-scroll-viewport {
+    // Skip ag-grid's scrollbar probe, which shares the viewport class: under `auto` it measures 0,
+    // and ag-grid then treats scrollbars as overlays and drops the gutter.
+    .ag-body-vertical-scroll-viewport:not(.ag-scrollbar-probe) {
       overflow-y: auto !important;
     }
   }
