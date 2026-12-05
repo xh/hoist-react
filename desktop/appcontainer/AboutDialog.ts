@@ -38,7 +38,7 @@ export const aboutDialog = hoistCmp.factory({
             style: {width: 450},
             children: panel({
                 scrollable: true,
-                contentBoxProps: {className: 'xh-about-dialog__inner'},
+                contentBoxProps: {padding: true},
                 children: model.getTable(),
                 bbar: [
                     button({

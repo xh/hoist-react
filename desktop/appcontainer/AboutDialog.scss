@@ -6,10 +6,6 @@
  */
 
 .xh-about-dialog {
-  &__inner {
-    padding: var(--xh-spacing) var(--xh-spacing-double);
-  }
-
   &__copyable {
     cursor: copy;
   }

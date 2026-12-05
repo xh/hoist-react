@@ -12,7 +12,7 @@
 $margin: 32px;
 
 // The container centers the dialog and keeps it clear of device safe areas. The overlay scrolls a
-// dialog taller than the window, unless the dialog scrolls its own body.
+// dialog whose minimum height is taller than the window.
 .xh-dialog__overlay {
   overflow: auto;
 }
@@ -35,57 +35,33 @@ $margin: 32px;
 .xh-dialog {
   width: 500px;
   max-width: calc(100% - 2 * var(--xh-spacing));
+  // At most the window height less its margins. A panel inside shrinks to fit and keeps its bbar on
+  // screen.
+  max-height: calc(var(--xh-dialog-fill-height) - 2 * $margin);
   margin: $margin 0;
   border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
   border-radius: var(--xh-popup-border-radius);
   user-select: text;
-
-  // A toolbar of buttons as the last child keeps its height.
-  > .xh-toolbar {
-    flex: none;
-  }
 }
 
-// A dialog with a body is at most the window height, less its margins. When tall, it keeps its
-// title and buttons on screen and scrolls the body. A dialog without one scrolls as a whole in the
-// overlay. The body may sit inside a panel, so this looks for any descendant.
-.xh-dialog:has(.xh-dialog__body) {
-  max-height: calc(var(--xh-dialog-fill-height) - 2 * $margin);
-}
-
-.xh-dialog__body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: var(--xh-spacing-double);
-  background: var(--xh-popup-bg);
-  // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
-  overflow-wrap: break-word;
-}
-
-// On mobile the dialog is a card that fades in. It clips its children to its large corners, and a
-// toolbar of buttons as its direct child sits on the card instead of a filled strip.
+// On mobile the dialog is a card that fades in, with wider side margins. It clips its children to
+// its large corners.
 .xh-mobile {
-  // Wider side margins, and the title and buttons line up with the body's padding.
   .xh-dialog {
     max-width: calc(100% - 2 * var(--xh-spacing-double));
     overflow: hidden;
   }
 
-  .xh-dialog__header {
-    padding-left: var(--xh-spacing-double);
+  // A panel and its toolbars sit on the card surface, without a line above the bbar.
+  .xh-dialog:not(.xh-dialog-panel) {
+    --xh-panel-bg: var(--xh-popup-bg);
+    --xh-toolbar-bg: var(--xh-popup-bg);
+    --xh-toolbar-border-color: transparent;
   }
 
   .xh-dialog,
   .xh-dialog__backdrop {
     animation: xh-dialog-fade-in 150ms ease-out;
-  }
-
-  .xh-dialog > .xh-toolbar {
-    --xh-toolbar-bg: var(--xh-popup-bg);
-    --xh-toolbar-border-color: transparent;
-    height: auto;
-    padding: var(--xh-spacing-half) var(--xh-spacing-double) var(--xh-spacing-double);
   }
 
   @media (prefers-reduced-motion: reduce) {
