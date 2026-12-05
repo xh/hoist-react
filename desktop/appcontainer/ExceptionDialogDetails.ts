@@ -49,7 +49,7 @@ export const exceptionDialogDetails = hoistCmp.factory<ExceptionDialogModel>(({m
         icon: Icon.search(),
         isOpen: true,
         onClose: !requireReload ? () => model.close() : null,
-        style: {width: 800},
+        width: 800,
         children: panel({
             className: 'xh-exception-dialog__details',
             scrollable: true,

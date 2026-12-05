@@ -57,6 +57,12 @@ describe('Drawer', () => {
         expect(el.style.width).toBe('');
     });
 
+    it('takes a width layout prop over its size', async () => {
+        render(open({size: 280, width: 400}));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('400px');
+    });
+
     it('uses its defaults when side, size and animate are null', async () => {
         render(open({side: null, size: null, animate: null}));
         await screen.findByRole('dialog');

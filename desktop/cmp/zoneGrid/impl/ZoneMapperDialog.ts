@@ -26,10 +26,8 @@ export const zoneMapperDialog = hoistCmp.factory({
             onClose: () => model.close(),
             children: zoneMapper({model}),
             // Size determined by inner component
-            style: {
-                width: 'unset',
-                height: 'unset'
-            }
+            width: 'unset',
+            height: 'unset'
         });
     }
 });

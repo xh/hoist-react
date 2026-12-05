@@ -29,7 +29,8 @@ export const differ = hoistCmp.factory({
             dialog({
                 title: `Compare ${startCase(pluralize(model.displayName))}`,
                 icon: Icon.diff(),
-                style: {height: 600, width: '70vw'},
+                width: '70vw',
+                height: 600,
                 isOpen: true,
                 canOutsideClickClose: false,
                 onClose: () => model.parentModel.closeDiffer(),

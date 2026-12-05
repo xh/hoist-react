@@ -71,7 +71,8 @@ const modalContainer = hoistCmp.factory<ModalSupportModel>({
         const {isModal, width, height, canOutsideClickClose} = model;
         return dialog({
             className: 'xh-modal-support__modal',
-            style: {width, height},
+            width,
+            height,
             canOutsideClickClose,
             isOpen: isModal,
             onClose: () => model.toggleIsModal(),

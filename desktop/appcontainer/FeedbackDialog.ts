@@ -25,7 +25,7 @@ export const feedbackDialog = hoistCmp.factory({
 
         return dialog({
             title: `${XH.clientAppName} Feedback`,
-            style: {width: 450},
+            width: 450,
             isOpen: true,
             onClose: () => model.hide(),
             canOutsideClickClose: false,

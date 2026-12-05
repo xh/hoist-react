@@ -40,7 +40,7 @@ export const renameGroupDialog = hoistCmp.factory({
             title: 'Rename Group',
             icon: Icon.edit(),
             isOpen: true,
-            style: {width: 400},
+            width: 400,
             canOutsideClickClose: false,
             onClose: () => cancel(),
             children: panel({

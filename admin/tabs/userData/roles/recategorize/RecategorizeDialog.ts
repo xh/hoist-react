@@ -24,7 +24,7 @@ export const recategorizeDialog = hoistCmp.factory({
         return dialog({
             title: `Change Category (${model.selectedRecords.length} roles)`,
             icon: Icon.folder(),
-            style: {width: 400},
+            width: 400,
             isOpen: true,
             isCloseButtonShown: false,
             children: panel({

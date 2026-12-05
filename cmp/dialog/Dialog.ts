@@ -5,15 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
-import type {HoistProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
+import type {HoistProps, LayoutProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
 import './Dialog.scss';
 
 /**
- * Props for a Dialog. The `Drawer` takes the same props, as both render through one modal layer.
+ * Props for a Dialog. Layout props such as `width` and `height` size the dialog element.
  */
-export interface DialogProps extends HoistProps, StyleProps, TestSupportProps {
+export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSupportProps {
     /** True to show the layer. */
     isOpen?: boolean;
 
@@ -59,9 +59,12 @@ export interface DialogProps extends HoistProps, StyleProps, TestSupportProps {
  * keyboard focus, closes on Escape or a click outside it, and stops the page behind it from
  * scrolling.
  *
- * Its content is one `panel`, with buttons in the panel's `bbar`. The dialog is at most the window
- * height less its margins, and the panel shrinks to fit. Set `scrollable` on the panel when its
- * content can be tall.
+ * A dialog is 500px wide by default. Set `width` and the other layout props to size it. It is at
+ * most the window height less its margins.
+ *
+ * A common pattern is to render a single `panel` as its content, with buttons in the panel's
+ * `bbar`. The panel then shrinks to fit the dialog. Set `scrollable` on the panel when its content
+ * can be tall.
  *
  * For alerts and confirmations, use `XH.message()` and `XH.confirm()` instead.
  */

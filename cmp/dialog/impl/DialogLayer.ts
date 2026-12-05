@@ -22,7 +22,7 @@ import {
     floatingTree
 } from '@xh/hoist/kit/floating-ui';
 import {TEST_ID} from '@xh/hoist/utils/js';
-import {usePortalContainer} from '@xh/hoist/utils/react';
+import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
 import {useId, useInsertionEffect, useRef} from 'react';
@@ -108,7 +108,6 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             onClose,
             overlayClassName,
             shouldReturnFocusOnClose = true,
-            style,
             testId,
             title,
             transitionDuration = 0
@@ -182,7 +181,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                 'aria-modal': modal,
                 'aria-labelledby': title != null ? titleId : undefined,
                 className: classNames(block, className),
-                style,
+                style: getLayoutStyle(props),
                 tabIndex: -1,
                 [TEST_ID]: testId,
                 // A layer is not part of the toolbar or other container it is declared in, so its

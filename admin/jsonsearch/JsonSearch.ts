@@ -71,10 +71,8 @@ const jsonSearchDialog = hoistCmp.factory<JsonSearchImplModel>({
 
         return dialog({
             title: `JSON Search: ${subjectName}`,
-            style: {
-                width: '90vw',
-                height: '90vh'
-            },
+            width: '90vw',
+            height: '90vh',
             icon: Icon.json(),
             isOpen: true,
             className: 'xh-admin-diff-detail',

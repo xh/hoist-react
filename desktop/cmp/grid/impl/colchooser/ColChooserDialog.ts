@@ -28,7 +28,8 @@ export const colChooserDialog = hoistCmp.factory({
             children: colChooser({model}),
             className,
             // Hug the chooser's content - it sizes itself to the buckets plus the library when shown.
-            style: {width: 'fit-content', maxWidth: '90vw'}
+            width: 'fit-content',
+            maxWidth: '90vw'
         });
     }
 });

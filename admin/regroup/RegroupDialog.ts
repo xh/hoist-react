@@ -25,7 +25,7 @@ export const regroupDialog = hoistCmp.factory({
         return dialog({
             title: 'Change Group',
             icon: Icon.folder(),
-            style: {width: 300},
+            width: 300,
             isOpen: true,
             isCloseButtonShown: false,
             children: panel({

@@ -47,7 +47,9 @@ export const manageDialog = hoistCmp.factory({
                 icon: defaultViewIcon,
                 className,
                 isOpen: true,
-                style: {width: '1000px', maxWidth: '90vw', minHeight: '600px'},
+                width: 1000,
+                maxWidth: '90vw',
+                minHeight: 600,
                 canOutsideClickClose: false,
                 onClose: () => model.close(),
                 children: panel({

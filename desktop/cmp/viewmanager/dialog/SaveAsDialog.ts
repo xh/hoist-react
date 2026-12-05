@@ -35,7 +35,7 @@ export const saveAsDialog = hoistCmp.factory<SaveAsDialogModel>({
             title: `Save as...`,
             className,
             isOpen: true,
-            style: {width: 550},
+            width: 550,
             canOutsideClickClose: false,
             onClose: () => model.close(),
             children: formPanel({testId})

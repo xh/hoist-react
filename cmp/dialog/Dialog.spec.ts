@@ -135,6 +135,14 @@ describe('Dialog', () => {
         );
     });
 
+    it('sizes the dialog with layout props, which win over its style', async () => {
+        render(open({width: 600, maxHeight: '50vh', style: {width: 300, color: 'red'}}));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('600px');
+        expect(el.style.maxHeight).toBe('50vh');
+        expect(el.style.color).toBe('red');
+    });
+
     it('creates its portal before opening when not lazy', async () => {
         const before = document.querySelectorAll('[data-floating-ui-portal]').length;
         render(open({isOpen: false, lazy: false}));
