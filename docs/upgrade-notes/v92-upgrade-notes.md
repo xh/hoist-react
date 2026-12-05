@@ -129,7 +129,7 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 |---|---|
 | `dialog`, `Dialog` | `dialog` from `@xh/hoist/cmp/dialog` |
 | `dialogBody` | The same name from `@xh/hoist/cmp/dialog` |
-| `dialogFooter`, `dialogFooterActions` | A `toolbar` from `@xh/hoist/desktop/cmp/toolbar` as the dialog's last child, with `filler()` before the buttons |
+| `dialogFooter`, `dialogFooterActions` | The `bbar` of a panel inside the dialog, or a `toolbar` from `@xh/hoist/desktop/cmp/toolbar` as the dialog's last child, with `filler()` before the buttons |
 | `drawer`, `Drawer` | `drawer` from `@xh/hoist/cmp/drawer`, on desktop or mobile. `side` replaces `position` and defaults to `'left'`, not `'right'`. `size` takes pixels or a CSS length. Drop `transitionName` and `transitionDuration`, and set `animate: true` for a slide |
 | `popover`, `Popover` | The same names from `@xh/hoist/cmp/popover` |
 | `tooltip`, `Tooltip` | The same names from `@xh/hoist/cmp/tooltip` |

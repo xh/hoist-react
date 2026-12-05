@@ -9,7 +9,8 @@ import {hoistCmp} from '@xh/hoist/core';
 
 /**
  * Padded content area of a dialog, below its header. A tall dialog scrolls its body and keeps its
- * title and buttons on screen. Put buttons in a toolbar as the dialog's last child.
+ * title and buttons on screen. Put buttons in the `bbar` of a panel inside the dialog, or in a
+ * toolbar as the dialog's last child.
  */
 export const [DialogBody, dialogBody] = hoistCmp.withFactory({
     displayName: 'DialogBody',

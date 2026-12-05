@@ -405,8 +405,8 @@ For simple alerts and confirmations, use the built-in `XH.message()` and `XH.con
 For custom dialogs with rich content (forms, grids, etc.), use the `dialog` element factory from
 `@xh/hoist/cmp/dialog`, shared with mobile. A dialog holds keyboard focus while open, closes on Escape or a
 click outside it (unless `canOutsideClickClose` is false), and returns focus when it closes. Wrap
-padded content in `dialogBody`, and put buttons in a `toolbar` as the last child, as Hoist's own
-dialogs do.
+padded content in `dialogBody`. Put buttons in the `bbar` of a panel inside the dialog, or in a
+`toolbar` as the dialog's last child.
 
 The typical pattern uses a dedicated model to manage the dialog's open/closed state and content,
 with the parent component always rendering the dialog component alongside its other children.

@@ -207,7 +207,7 @@ techniques.
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
 | `/clock/` | Real-time clock display |
-| `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog, DialogBody) |
+| `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog, DialogBody). Buttons go in a panel's `bbar` or a toolbar as its last child |
 | `/drawer/` | Modal panel docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
 | `/error/` | Error boundary and error message display |
 | `/markdown/` | Markdown rendering component |
