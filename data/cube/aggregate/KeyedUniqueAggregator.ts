@@ -5,16 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {throwIf} from '@xh/hoist/utils/js';
-import {forOwn, isEmpty, isEqual, max, min, sum} from 'lodash';
+import {forOwn, isEqual, max, min, sum} from 'lodash';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
 export type AcrossKeysToken = 'SUM' | 'MIN' | 'MAX';
-
-const ACROSS_KEYS_TOKENS: AcrossKeysToken[] = ['SUM', 'MIN', 'MAX'];
 
 export interface KeyedUniqueAggregatorConfig {
     /** Fields that identify the key the value belongs to, such as `['fund']`. */
@@ -55,11 +52,6 @@ export class KeyedUniqueAggregator extends Aggregator {
         useNonStructuralKey = false
     }: KeyedUniqueAggregatorConfig) {
         super();
-        throwIf(isEmpty(keyFields), 'KeyedUniqueAggregator requires keyFields.');
-        throwIf(
-            acrossKeys && !ACROSS_KEYS_TOKENS.includes(acrossKeys),
-            `Unknown acrossKeys '${acrossKeys}' - use one of ${ACROSS_KEYS_TOKENS.join(', ')}.`
-        );
         this.keyFields = keyFields;
         this.acrossKeys = acrossKeys;
         this.useNonStructuralKey = useNonStructuralKey;
@@ -67,6 +59,10 @@ export class KeyedUniqueAggregator extends Aggregator {
 
     override get dependsOn() {
         return this.keyFields;
+    }
+
+    override get dependsOnFilter() {
+        return true;
     }
 
     override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {

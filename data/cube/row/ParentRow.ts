@@ -46,7 +46,8 @@ export abstract class ParentRow extends BaseRow {
     /**
      * True if this row sat out a generation without receiving updates, so {@link reuse} must
      * re-aggregate rather than take unchanged children as proof its aggregates are current. Set by
-     * `PivotCells` only - a plain View keeps discarded rows' parent links live.
+     * `PivotCells`, and by a View whose filter changes under a `dependsOnFilter` field - a plain
+     * View otherwise keeps discarded rows' parent links live.
      */
     staleAggs: boolean = false;
 

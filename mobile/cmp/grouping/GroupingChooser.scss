@@ -50,8 +50,7 @@
       top: unset !important;
       left: unset !important;
       border: var(--xh-border-solid);
-      // Shadow: dark alpha reads on any surface.
-      box-shadow: 0 2px 5px rgb(17 20 24 / 0.1);
+      box-shadow: var(--xh-box-shadow);
     }
   }
 

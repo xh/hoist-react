@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {hoistCmp} from '@xh/hoist/core';
-import {dialogContainer} from '@xh/hoist/mobile/cmp/dialog/impl/DialogContainer';
 import '@xh/hoist/mobile/register';
 import './DialogPanel.scss';
 import type {PanelProps} from './Panel';
@@ -24,21 +24,19 @@ export interface DialogPanelProps extends PanelProps {
  */
 export const [DialogPanel, dialogPanel] = hoistCmp.withFactory<DialogPanelProps>({
     displayName: 'DialogPanel',
-    className: 'xh-dialog xh-dialog-panel',
+    className: 'xh-dialog-panel',
     memo: false,
     model: false,
     observer: false,
 
     render({className, isOpen, children, ...rest}) {
-        if (!isOpen) return null;
-
-        return dialogContainer({
-            isCancelable: false,
+        return dialog({
+            isOpen,
             className,
-            children: panel({
-                children,
-                ...rest
-            })
+            canOutsideClickClose: false,
+            canEscapeKeyClose: false,
+            isCloseButtonShown: false,
+            children: panel({children, ...rest})
         });
     }
 });

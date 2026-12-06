@@ -9,10 +9,9 @@
   height: 100%;
 
   .swiper-slide {
-    // Shadow: dark alpha reads on any surface.
     box-shadow:
       0 0 0 1px var(--xh-border-color),
-      0 0 20px rgb(17 20 24 / 0.3);
+      var(--xh-box-shadow-large);
   }
 
   .div.swiper-container {

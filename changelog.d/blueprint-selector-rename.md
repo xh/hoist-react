@@ -2,7 +2,7 @@
 
 * Removed Blueprint. Hoist's desktop components now render their own markup, styles and behavior,
   and `@blueprintjs/core` is no longer a dependency. See Steps 2 and 4 of the upgrade notes.
-    * Removed `@xh/hoist/kit/blueprint`. Use `dialog` from `@xh/hoist/desktop/cmp/dialog`,
+    * Removed `@xh/hoist/kit/blueprint`. Use `dialog` from `@xh/hoist/cmp/dialog`,
       `popover` from `@xh/hoist/cmp/popover`, `tooltip` from `@xh/hoist/cmp/tooltip`, and
       `MenuItem` configs in place of `menuItem` and `menuDivider`. Replace any direct
       `@blueprintjs/core` imports the same way. Run `docs/codemod/v92/codemod-imports.mjs` to
@@ -30,8 +30,8 @@
   returns focus to its target on Escape and closes on a route change.
 * Added `Tooltip` to `@xh/hoist/cmp/tooltip`, with `intent` and `compact` options. It opens on
   keyboard focus as well as hover, and closes when its target is pressed.
-* Added `Dialog` to `@xh/hoist/desktop/cmp/dialog`, with `dialogBody`, `dialogFooter` and
-  `dialogFooterActions`. Dialogs move focus inside when they open and restore it when they close.
+* Added `Dialog` to `@xh/hoist/cmp/dialog`, for desktop and mobile. It takes layout props such as
+  `width`. Dialogs move focus inside when they open and restore it when they close.
 * Desktop `ButtonProps.tooltip` now also takes a `ButtonTooltipConfig`, for rich content, an
   `intent` or a `position`.
 * Added keyboard support to desktop menus: arrow keys, Home and End, type-ahead, and ArrowRight
