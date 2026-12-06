@@ -5,19 +5,26 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {forOwn, isEqual, max, min, sum} from 'lodash';
+import {forOwn, isEqual, max, mean, min, sum} from 'lodash';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
-export type AcrossKeysToken = 'SUM' | 'MIN' | 'MAX';
+export type AcrossKeysToken = 'SUM' | 'AVG' | 'MIN' | 'MAX';
 
 export interface KeyedUniqueAggregatorConfig {
     /** Fields that identify the key the value belongs to, such as `['fund']`. */
     keyFields: string[];
     /** How a row combines the values of several keys. Default none - such a row is null. */
     acrossKeys?: AcrossKeysToken;
+    /**
+     * Dimensions with one value per key, such as a fund's style. When set, only a row grouped by
+     * nothing but key fields and these dimensions combines its keys with `acrossKeys`. Any other
+     * row of several keys is null, as a sum by sector would count a fund once per sector.
+     * Default none - every row of several keys combines them.
+     */
+    keyAttributes?: string[];
     /**
      * True to also show a key's value on a row whose single key is not structural - its leaves
      * happen to share one key, though no grouping or filter fixes it. Default false.
@@ -35,6 +42,7 @@ export interface KeyedUniqueAggregatorConfig {
  *   above it, or pinned by the View's filter with an `=` clause on a single value. With
  *   `useNonStructuralKey`, so does any row whose leaves happen to share one key.
  * - Any other row combines its keys' values with `acrossKeys`, or shows null without it.
+ *   With `keyAttributes`, only a row grouped by nothing else combines them.
  *   A row with a null key value shows null.
  *
  * `useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's
@@ -44,16 +52,19 @@ export interface KeyedUniqueAggregatorConfig {
 export class KeyedUniqueAggregator extends Aggregator {
     readonly keyFields: string[];
     readonly acrossKeys: AcrossKeysToken;
+    readonly keyAttributes: string[];
     readonly useNonStructuralKey: boolean;
 
     constructor({
         keyFields,
         acrossKeys = null,
+        keyAttributes = null,
         useNonStructuralKey = false
     }: KeyedUniqueAggregatorConfig) {
         super();
         this.keyFields = keyFields;
         this.acrossKeys = acrossKeys;
+        this.keyAttributes = keyAttributes;
         this.useNonStructuralKey = useNonStructuralKey;
     }
 
@@ -80,10 +91,12 @@ export class KeyedUniqueAggregator extends Aggregator {
         const values = Object.values(state);
         if (!values.length) return null;
         if (values.length === 1 && this.showsSingleKey(context)) return values[0];
-        if (!this.acrossKeys || values.includes(null)) return null;
+        if (!this.acrossKeys || values.includes(null) || !this.combinesKeys(context)) return null;
         switch (this.acrossKeys) {
             case 'SUM':
                 return sum(values);
+            case 'AVG':
+                return mean(values);
             case 'MIN':
                 return min(values);
             case 'MAX':
@@ -111,6 +124,15 @@ export class KeyedUniqueAggregator extends Aggregator {
         const {appliedDimNames} = activeRow,
             pinnedNames = view._filterPinnedNames;
         return this.keyFields.every(it => appliedDimNames.has(it) || pinnedNames.has(it));
+    }
+
+    // True if the row's grouping keeps each key whole, so combining counts each key once.
+    private combinesKeys({activeRow}: AggregationContext): boolean {
+        const {keyFields, keyAttributes} = this;
+        if (!keyAttributes) return true;
+        return [...activeRow.appliedDimNames].every(
+            it => keyFields.includes(it) || keyAttributes.includes(it)
+        );
     }
 }
 
