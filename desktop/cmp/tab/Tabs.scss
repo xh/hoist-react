@@ -39,6 +39,8 @@
   // Generic tab defaults - orientation-specific blocks below layer on top of these.
   .xh-tab-list__tab {
     color: var(--xh-tab-text-color);
+    font-family: var(--xh-tab-font-family);
+    font-size: var(--xh-tab-font-size);
     font-weight: var(--xh-tab-font-weight);
 
     &[aria-disabled='true'] {
@@ -150,8 +152,6 @@
 
   &__tab {
     align-items: baseline;
-    font-family: var(--xh-tab-font-family);
-    font-size: var(--xh-tab-font-size);
     user-select: none;
 
     // Flex items ignore vertical-align, so baseline alignment sets the icon high.
