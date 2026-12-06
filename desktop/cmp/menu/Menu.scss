@@ -415,8 +415,7 @@ button.xh-menu-item {
     }
   }
 
-  // Section headings - see MenuHeading, rendered here as a titled menu divider. Label is
-  // aligned with the item text rather than the item icons, matching the grid context menu.
+  // Section headings - see MenuHeading, rendered here as a titled menu divider.
   .xh-menu-header {
     // The base styles put the rule above the header - Hoist moves it below, tying the label to the
     // items it introduces and sparing a leading header a stray rule at the top of the menu.
