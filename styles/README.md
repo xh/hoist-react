@@ -150,7 +150,7 @@ Conventions within that grammar:
   (`--xh-grid-compact-font-size`, `--xh-title-compact-height`). Variants of a global token follow
   its property (`--xh-bg-alt`, `--xh-text-color-muted`, `--xh-font-family-mono`).
 * **Scales** - global tokens use `-small` / `-large` and `-half` / `-double`. A `-mult` variable
-  holds the ratio behind a scale (`--xh-font-size-large-mult`).
+  holds a ratio that scales other values (`--xh-shadow-alpha-mult`).
 * **No platform or theme in names** - dark and mobile values use the same variable, redefined
   under `.xh-dark` / `.xh-mobile`. A variable that only one platform uses still carries no
   platform prefix, for example `--xh-input-height`, which is mobile only.

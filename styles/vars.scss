@@ -237,7 +237,7 @@ body {
   --xh-appbar-text-color: var(--xh-text-color);
   --xh-appbar-height: 42px;
   --xh-appbar-title-text-color: var(--xh-neutral-9);
-  --xh-appbar-title-font-size: calc(var(--xh-font-size) * 1.9);
+  --xh-appbar-title-font-size: 24px;
   --xh-appbar-user-profile-hover-color: var(--xh-orange-text-color);
 
   &:where(.xh-dark) {
@@ -373,7 +373,7 @@ body {
   --xh-button-large-height: 38px;
   --xh-button-large-padding: 8px 16px;
   --xh-button-large-minimal-padding: 8px 10px;
-  --xh-button-large-font-size: var(--xh-font-size-large);
+  --xh-button-large-font-size: 14px;
 
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
@@ -412,6 +412,7 @@ body {
     --xh-button-compact-minimal-padding: 2px 8px;
     --xh-button-compact-icon-gap: var(--xh-icon-gap);
     --xh-button-large-height: 48px;
+    --xh-button-large-font-size: var(--xh-font-size-large);
     --xh-button-large-padding: 6px 16px;
     --xh-button-large-minimal-padding: 6px 16px;
     // Slightly rounder corners to suit the taller mobile button (the desktop default is tighter).
@@ -563,21 +564,24 @@ body {
   // Monospace font family for code and data display.
   --xh-font-family-mono: #{(Monaco, Consolas, monospace)};
 
-  // OpenType font feature settings. For Hoist's default Inter font, see https://rsms.me/inter/#features.
+  // OpenType font feature settings for all text. For Hoist's default Inter font, see
+  // https://rsms.me/inter/#features. Grids read their own `--xh-grid-font-feature-settings`.
   --xh-font-feature-settings: 'tnum';
 
-  // Base font size. The `-large`, `-compact` and `-small` variants scale it by their `-mult`
-  // ratios. Compact buttons, inputs and toolbars use the `-compact` size.
+  // Text sizes, in whole pixels. `--xh-font-size` is body text. `-small` is for captions and caps
+  // labels. `-compact` is for compact buttons, inputs and toolbars. `-large` is for titles. Each
+  // size is set on its own, so a change to `--xh-font-size` does not move the others.
   --xh-font-size: 13px;
-  --xh-font-size-large-mult: 1.2;
-  --xh-font-size-compact-mult: 0.9;
-  --xh-font-size-small-mult: 0.8;
-  --xh-font-size-large: calc(var(--xh-font-size) * var(--xh-font-size-large-mult));
-  --xh-font-size-compact: calc(var(--xh-font-size) * var(--xh-font-size-compact-mult));
-  --xh-font-size-small: calc(var(--xh-font-size) * var(--xh-font-size-small-mult));
+  --xh-font-size-large: 16px;
+  --xh-font-size-compact: 11px;
+  --xh-font-size-small: 11px;
   // Relative sizes (in em) for text scaled to its container - see the `.xh-font-size-*` classes.
   --xh-font-size-large-relative: 1.2em;
   --xh-font-size-small-relative: 0.9em;
+
+  // Line height of body text on desktop. A ratio, so that it follows the text size: 18px for 13px
+  // text.
+  --xh-line-height: calc(18 / 13);
 
   // Caps labels - one recipe for small uppercase labels, such as menu headings and tab group
   // headers. Read these vars or apply the `.xh-caps` class rather than writing the look by hand.
@@ -591,6 +595,9 @@ body {
 
   &:where(.xh-mobile) {
     --xh-font-size: 16px;
+    --xh-font-size-large: 19px;
+    --xh-font-size-compact: 14px;
+    --xh-font-size-small: 13px;
     // Mobile inputs only. Important: keep at 16px or larger - smaller sizes make Safari auto-zoom
     // on focus.
     --xh-input-font-size: var(--xh-font-size);
@@ -607,7 +614,7 @@ body {
 
   // Label styling - common to all variants
   --xh-form-field-label-text-color: var(--xh-neutral-9);
-  --xh-form-field-label-font-size: calc(var(--xh-font-size) * 0.92);
+  --xh-form-field-label-font-size: 12px;
   --xh-form-field-label-font-style: normal;
   --xh-form-field-label-font-weight: 500;
   --xh-form-field-label-text-transform: none;
@@ -633,7 +640,7 @@ body {
   --xh-form-field-inline-label-min-width: 80px;
 
   // Messages (general info text + validation results)
-  --xh-form-field-message-font-size: calc(var(--xh-font-size) * 0.885);
+  --xh-form-field-message-font-size: 12px;
   --xh-form-field-message-line-height: 1.5em;
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
@@ -650,6 +657,11 @@ body {
   --xh-form-field-large-label-margin: 0 0 4px 0;
   --xh-form-field-large-inline-label-gap: 8px;
   --xh-form-field-large-message-font-size: var(--xh-font-size);
+
+  &:where(.xh-mobile) {
+    --xh-form-field-label-font-size: 15px;
+    --xh-form-field-message-font-size: 14px;
+  }
 
   // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
   // the other input vars below.
@@ -734,9 +746,14 @@ body {
   --xh-grid-border-color: var(--xh-neutral-4);
   --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
   --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
-  --xh-grid-cell-padding-inline: 11px;
+  --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
+  // Font features for grid text. The default adds two Inter sets to tabular digits: open digits
+  // (`ss01`) and disambiguation (`ss04`), which tells I, l and 1 apart. Set this to
+  // `var(--xh-font-feature-settings)` to turn them off. An app with another `--xh-grid-font-family`
+  // must set it, as the same codes select other glyphs in other fonts.
+  --xh-grid-font-feature-settings: 'tnum', 'ss01', 'ss04';
   --xh-grid-font-size: var(--xh-font-size);
   --xh-grid-group-bg: oklch(0.91 calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-group-border-color: var(--xh-neutral-5);
@@ -760,10 +777,10 @@ body {
   --xh-grid-header-border-color: var(--xh-grid-border-color);
   --xh-grid-header-icon-color: var(--xh-text-color-muted);
   --xh-grid-header-icon-width: 1.4em;
-  --xh-grid-header-padding-inline: 11px;
+  --xh-grid-header-padding-inline: 8px;
   --xh-grid-header-font-family: var(--xh-grid-font-family);
   --xh-grid-header-font-size: var(--xh-grid-font-size);
-  --xh-grid-header-font-weight: 600;
+  --xh-grid-header-font-weight: 500;
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
   --xh-grid-range-bg: var(--xh-intent-primary-trans1);
@@ -782,21 +799,27 @@ body {
   --xh-grid-tree-indent: 1.2em;
   --xh-grid-tree-icon-size: 10px;
 
+  // Sizing modes come in two pairs. Tiny and compact share a text size, as do standard and large.
+  // Within a pair, the modes differ by row height (see `AgGrid.ROW_HEIGHTS`) and padding.
+
   // Large Grid
   --xh-grid-large-cell-padding-inline: 12px;
-  --xh-grid-large-font-size: 14px;
+  --xh-grid-large-font-size: var(--xh-grid-font-size);
   --xh-grid-large-header-font-size: var(--xh-grid-large-font-size);
   --xh-grid-large-header-padding-inline: 12px;
 
   // Compact Grid
-  --xh-grid-compact-cell-padding-inline: 4px;
-  --xh-grid-compact-font-size: 12px;
+  --xh-grid-compact-cell-padding-inline: 6px;
+  --xh-grid-compact-font-size: var(--xh-grid-tiny-font-size);
+  // Tighter tracking recovers some width at the small size.
+  --xh-grid-compact-letter-spacing: -0.02em;
   --xh-grid-compact-header-font-size: var(--xh-grid-compact-font-size);
   --xh-grid-compact-header-padding-inline: 6px;
 
   // Tiny Grid
   --xh-grid-tiny-cell-padding-inline: 2px;
   --xh-grid-tiny-font-size: 11px;
+  --xh-grid-tiny-letter-spacing: -0.02em;
   --xh-grid-tiny-header-font-size: var(--xh-grid-tiny-font-size);
   --xh-grid-tiny-header-padding-inline: 4px;
 
@@ -835,8 +858,14 @@ body {
 
   // Mobile Grid
   &:where(.xh-mobile) {
+    --xh-grid-cell-padding-inline: 11px;
     --xh-grid-font-size: 14px;
+    --xh-grid-header-font-weight: 600;
+    --xh-grid-header-padding-inline: 11px;
+    --xh-grid-compact-cell-padding-inline: 4px;
     --xh-grid-compact-font-size: 13px;
+    --xh-grid-compact-letter-spacing: normal;
+    --xh-grid-tiny-letter-spacing: normal;
   }
 
 
@@ -914,7 +943,7 @@ body {
   // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
   // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
   // input matches a compact button's height, font and icon gap. An edge icon's inset equals the
-  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11.7px icon
+  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11px icon
   // in a 24px box.
   --xh-input-compact-height: var(--xh-button-compact-height);
   --xh-input-compact-font-size: var(--xh-font-size-compact);
@@ -923,7 +952,7 @@ body {
   --xh-input-compact-icon-gap: var(--xh-button-compact-icon-gap);
   --xh-input-compact-natural-width: 140px;
   --xh-input-large-height: 38px;
-  --xh-input-large-font-size: var(--xh-font-size-large);
+  --xh-input-large-font-size: 14px;
   --xh-input-large-padding-x: 10px;
   --xh-input-large-icon-inset: 10px;
   --xh-input-large-icon-gap: 8px;
@@ -934,6 +963,7 @@ body {
     --xh-input-icon-inset: var(--xh-spacing);
     // Scaled to the larger mobile font.
     --xh-input-natural-width: 200px;
+    --xh-input-large-font-size: var(--xh-font-size-large);
   }
 
   &:where(.xh-dark) {
@@ -1115,8 +1145,7 @@ body {
   --xh-popup-title-border-color: var(--xh-popup-border-color);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Dialog titles use a semi-bold heading weight.
-  --xh-popup-title-font-weight: 600;
+  --xh-popup-title-font-weight: var(--xh-title-font-weight);
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
   // On mobile a popup is a borderless card with large corners, and its title is a headline on the
@@ -1126,6 +1155,7 @@ body {
     --xh-popup-border-width: 0;
     --xh-popup-title-bg: var(--xh-popup-bg);
     --xh-popup-title-border-color: transparent;
+    --xh-popup-title-font-weight: 600;
     --xh-popup-title-text-color: var(--xh-text-color);
 
     // With no border, a dark card stands on a raised surface, a step above the page.
@@ -1323,25 +1353,32 @@ body {
   --xh-stat-card-large-detail-font-size: 1em;
   --xh-stat-card-large-min-content-width: 200px;
   --xh-stat-card-large-padding: var(--xh-spacing) calc(var(--xh-spacing) * 1.5);
-  --xh-stat-card-large-sub-value-font-size: calc(var(--xh-font-size) * 1.5);
+  --xh-stat-card-large-sub-value-font-size: 20px;
   --xh-stat-card-large-title-font-size: 1em;
-  --xh-stat-card-large-value-font-size: calc(var(--xh-font-size) * 3);
+  --xh-stat-card-large-value-font-size: 40px;
   --xh-stat-card-large-value-gap: var(--xh-spacing);
   --xh-stat-card-min-content-width: 150px;
   --xh-stat-card-padding: var(--xh-spacing-half) var(--xh-spacing);
   --xh-stat-card-primary-color: var(--xh-intent-primary-text-color);
   --xh-stat-card-strip-gap: var(--xh-spacing);
   --xh-stat-card-strip-padding: 0;
-  --xh-stat-card-sub-value-font-size: calc(var(--xh-font-size) * 1.15);
+  --xh-stat-card-sub-value-font-size: 14px;
   --xh-stat-card-success-color: var(--xh-intent-success-text-color);
   --xh-stat-card-title-font-size: var(--xh-font-size-small-relative);
   --xh-stat-card-title-letter-spacing: normal;
   --xh-stat-card-title-text-color: var(--xh-blue-gray);
   --xh-stat-card-title-text-transform: none;
-  --xh-stat-card-value-font-size: calc(var(--xh-font-size) * 1.85);
+  --xh-stat-card-value-font-size: 24px;
   --xh-stat-card-value-font-weight: 400;
   --xh-stat-card-value-gap: var(--xh-spacing-half);
   --xh-stat-card-warning-color: var(--xh-intent-warning-text-color);
+
+  &:where(.xh-mobile) {
+    --xh-stat-card-large-sub-value-font-size: 24px;
+    --xh-stat-card-large-value-font-size: 48px;
+    --xh-stat-card-sub-value-font-size: 18px;
+    --xh-stat-card-value-font-size: 30px;
+  }
 
   // The muted text color is too faint for captions on a light background, but reads well on a dark one.
   &:where(.xh-dark) {
@@ -1438,7 +1475,10 @@ body {
   --xh-toolbar-border-color: var(--xh-neutral-5);
   --xh-toolbar-item-spacing: var(--xh-spacing-half);
   --xh-toolbar-font-size: var(--xh-font-size);
-  --xh-toolbar-min-size: 41px;
+  // A standard toolbar is as tall as a panel header, so the two line up across adjacent panels.
+  --xh-toolbar-min-size: var(--xh-title-height);
+  // Space above and below the items. Applies when an item is taller than the bar allows for.
+  --xh-toolbar-padding-block: 2px;
   --xh-toolbar-separator-color: var(--xh-neutral-6);
   --xh-toolbar-text-color: var(--xh-text-color);
   --xh-toolbar-compact-font-size: var(--xh-font-size-compact);
@@ -1459,10 +1499,14 @@ body {
   --xh-tooltip-border-radius: var(--xh-border-radius);
   // A filter, so it follows the arrow. It chains the two layers of the default elevation level.
   --xh-tooltip-shadow: drop-shadow(0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult)))) drop-shadow(0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult))));
-  --xh-tooltip-font-size: calc(var(--xh-font-size) * 0.9);
+  --xh-tooltip-font-size: 12px;
   --xh-tooltip-max-width: 400px;
   --xh-tooltip-padding: 6px 10px;
   --xh-tooltip-text-color: var(--xh-text-color);
+
+  &:where(.xh-mobile) {
+    --xh-tooltip-font-size: 14px;
+  }
 
   // Dark theme sets tooltips on the alt background, a step lighter than the page.
   &:where(.xh-dark) {
