@@ -741,6 +741,10 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         await this.runner()
             .span('updateState')
             .run(ctx => this.dataAccess.updateStateAsync(update, ctx))
+            .then(() => {
+                // Pins and auto-save are shared across the type - the current view is not.
+                if ('userPinned' in update || 'autoSave' in update) this.refreshOtherInstances();
+            })
             .catch(e => this.handleException(e, {showAlert: false}));
         this.savedUserState = state;
     }

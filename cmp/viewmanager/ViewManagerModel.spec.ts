@@ -615,6 +615,15 @@ describe('ViewManagerModel', () => {
             await vi.waitFor(() => expect(names(b.views)).not.toContain('My Positions'));
         });
 
+        it('show a pin changed by another instance', async () => {
+            const a = await createInstanceAsync({instance: 'a'}),
+                b = await createInstanceAsync({instance: 'b'});
+
+            a.userUnpin(findView(a, 'mine'));
+
+            await vi.waitFor(() => expect(b.userPinned).toEqual({mine: false}), {timeout: 2000});
+        });
+
         it('leave instances of another type alone', async () => {
             const a = await createInstanceAsync({instance: 'a', initialViewSpec: onView('mine')});
             await createInstanceAsync({type: 'otherType'});
