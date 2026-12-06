@@ -134,9 +134,9 @@ included, then follows one rule:
 
 A sector row that sums NAV counts each fund once per sector it holds, so its total is wrong. To
 blank such rows, name `keyAttributes`: the dimensions with one value per key, such as a fund's
-style. Only a row grouped by nothing but key fields and these dimensions then combines its keys -
-the root, or a style row. Any other row of several keys is null. A filter on another dimension
-does not block combining - the root of a View filtered to one sector sums the funds it holds.
+style. A row then combines its keys only if its grouping and the View's filter test nothing but
+key fields and these dimensions. The root and a style row do. Any other row of several keys is
+null. So is every such row of a View filtered to one sector, or filtered by a function.
 
 A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
 AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not

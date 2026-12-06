@@ -6,6 +6,8 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {forOwn, isEqual, max, mean, min, sum} from 'lodash';
+import {FieldFilter} from '../../filter/FieldFilter';
+import {flattenFilter} from '../../filter/Utils';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
@@ -19,10 +21,10 @@ export interface KeyedUniqueAggregatorConfig {
     /** How a row combines the values of several keys. Default none - such a row is null. */
     acrossKeys?: AcrossKeysToken;
     /**
-     * Dimensions with one value per key, such as a fund's style. When set, only a row grouped by
-     * nothing but key fields and these dimensions combines its keys with `acrossKeys`. Any other
-     * row of several keys is null, as a sum by sector would count a fund once per sector.
-     * Default none - every row of several keys combines them.
+     * Dimensions with one value per key, such as a fund's style. When set, a row combines its keys
+     * with `acrossKeys` only if its grouping and the View's filter test no other field, so its
+     * slice holds each key whole. Any other row of several keys is null, as a sum by sector would
+     * count a fund once per sector. Default none - every row of several keys combines them.
      */
     keyAttributes?: string[];
     /**
@@ -42,7 +44,7 @@ export interface KeyedUniqueAggregatorConfig {
  *   above it, or pinned by the View's filter with an `=` clause on a single value. With
  *   `useNonStructuralKey`, so does any row whose leaves happen to share one key.
  * - Any other row combines its keys' values with `acrossKeys`, or shows null without it.
- *   With `keyAttributes`, only a row grouped by nothing else combines them.
+ *   With `keyAttributes`, only a row whose grouping and filter test nothing else combines them.
  *   A row with a null key value shows null.
  *
  * `useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's
@@ -126,13 +128,20 @@ export class KeyedUniqueAggregator extends Aggregator {
         return this.keyFields.every(it => appliedDimNames.has(it) || pinnedNames.has(it));
     }
 
-    // True if the row's grouping keeps each key whole, so combining counts each key once.
-    private combinesKeys({activeRow}: AggregationContext): boolean {
-        const {keyFields, keyAttributes} = this;
-        if (!keyAttributes) return true;
-        return [...activeRow.appliedDimNames].every(
-            it => keyFields.includes(it) || keyAttributes.includes(it)
+    // True if the row's grouping and the View's filter keep each key whole, so combining counts
+    // each key once. A function filter may split keys, so it blocks combining.
+    private combinesKeys({activeRow, view}: AggregationContext): boolean {
+        if (!this.keyAttributes) return true;
+        return (
+            [...activeRow.appliedDimNames].every(it => this.keepsKeysWhole(it)) &&
+            flattenFilter(view.query.filter).every(
+                it => FieldFilter.isFieldFilter(it) && this.keepsKeysWhole(it.field)
+            )
         );
+    }
+
+    private keepsKeysWhole(fieldName: string): boolean {
+        return this.keyFields.includes(fieldName) || this.keyAttributes.includes(fieldName);
     }
 }
 
