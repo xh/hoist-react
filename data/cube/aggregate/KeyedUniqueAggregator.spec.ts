@@ -182,6 +182,7 @@ describe('KeyedUniqueAggregator', () => {
         });
 
         it.each([
+            ['AVG', 600],
             ['MIN', 300],
             ['MAX', 1000]
         ] as const)('combine with %s', (acrossKeys, expected) => {
@@ -191,6 +192,48 @@ describe('KeyedUniqueAggregator', () => {
             });
 
             expect(navByPath(view).Total).toBe(expected);
+        });
+    });
+
+    describe('several keys, with keyAttributes', () => {
+        it('combine on rows grouped only by key fields and keyAttributes, and leave others null', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: ['style']}), {
+                dimensions: ['style', 'sector'],
+                includeRoot: true
+            });
+
+            expect(navByPath(view)).toEqual({
+                Total: 1800,
+                Growth: 1300,
+                'Growth/Energy': null,
+                'Growth/Tech': null,
+                Value: 500,
+                'Value/Tech': null
+            });
+        });
+
+        it('combine the keys a filter leaves at the root', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: []}), {
+                dimensions: ['sector'],
+                includeRoot: true,
+                filter: {field: 'sector', op: '=', value: 'Energy'}
+            });
+
+            expect(navByPath(view)).toEqual({Total: 1300, Energy: null});
+        });
+
+        it('leave a pivot cell null when its column is not a key field or keyAttribute', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: ['style']}), {
+                dimensions: ['style'],
+                includeRoot: true,
+                pivot: {dimensions: ['sector'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view)).toEqual({
+                Total: {nav: 1800},
+                Growth: {nav: 1300},
+                Value: {nav: 500}
+            });
         });
     });
 
