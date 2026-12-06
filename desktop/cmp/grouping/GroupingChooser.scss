@@ -141,10 +141,7 @@
     }
 
     --xh-menu-border: none;
-
-    .xh-menu-list {
-      padding: 0;
-    }
+    --xh-menu-padding: 0;
 
     &__favorite {
       align-items: center;
