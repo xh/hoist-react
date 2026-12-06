@@ -4,56 +4,25 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-@use '../dialog/impl/DialogHeader';
+@use '../dialog/impl/DialogLayer';
 
-@include DialogHeader.dialog-header('xh-drawer');
+@include DialogLayer.dialog-layer('xh-drawer');
 
-// The drawer's own layout - it does not rely on the desktop Overlay styles, which a mobile app
-// does not load.
-.xh-drawer__overlay,
-.xh-drawer__backdrop,
+// The container covers the window, so each side below can dock the drawer to an edge of it.
 .xh-drawer__container {
   position: fixed;
   inset: 0;
-  z-index: 20;
-}
-
-.xh-drawer__backdrop {
-  background-color: var(--xh-backdrop-bg);
-  user-select: none;
-}
-
-.xh-drawer__container {
-  pointer-events: none;
 }
 
 .xh-drawer {
   position: absolute;
-  display: flex;
-  flex-direction: column;
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
-  pointer-events: all;
-  background: var(--xh-popup-bg);
-  color: var(--xh-text-color);
-  // Shadow: dark alpha reads on any surface.
-  box-shadow:
-    0 0 0 1px rgb(17 20 24 / 0.1),
-    0 20px 25px -5px rgb(17 20 24 / 0.1),
-    0 10px 15px -3px rgb(17 20 24 / 0.1);
-
-  &:focus {
-    outline: 0;
-  }
 
   .xh-drawer__header {
     border-radius: 0;
   }
-}
-
-.xh-dark .xh-drawer {
-  box-shadow: var(--xh-popover-box-shadow);
 }
 
 // Each side docks flush to its edge, spans the window along it, keeps clear of device safe areas

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {BaseDialogProps} from '@xh/hoist/cmp/dialog/Types';
+import type {DialogProps} from '@xh/hoist/cmp/dialog';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
 import type {Side} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
@@ -13,13 +13,13 @@ import classNames from 'classnames';
 import {useEffect} from 'react';
 import './Drawer.scss';
 
-export interface DrawerProps extends BaseDialogProps {
+export interface DrawerProps extends DialogProps {
     /** Edge of the window the drawer docks to. Default 'left'. */
     side?: Side;
 
     /**
      * Width for a left or right drawer, height for a top or bottom one - in pixels or as a CSS
-     * length. Default 'min(320px, 85%)'.
+     * length. Default 'min(320px, 85%)'. A `width` or `height` layout prop wins over it.
      */
     size?: number | string;
 
@@ -39,14 +39,15 @@ export interface DrawerProps extends BaseDialogProps {
 }
 
 /**
- * A modal panel docked to an edge of the window, such as a menu blade on the left or a form panel
- * on the right. It shows over the app with a backdrop, holds keyboard focus while open, and asks to
+ * A modal container docked to an edge of the window, such as a menu blade on the left or a form on
+ * the right. It shows over the app with a backdrop, holds keyboard focus while open, and asks to
  * close on Escape, a click outside it, or a change of route.
  *
  * Set `inline` to cover only its parent element, such as a panel, instead of the window.
  *
- * Works on desktop and mobile. Lays out its children in a column, so a `panel` fills the space
- * below the optional title bar.
+ * Works on desktop and mobile. The drawer lays out its children in a column, below the optional
+ * title bar. A common pattern is to render a single `panel` as its content, with buttons in the
+ * panel's `bbar`. The panel then fills the space below the title bar.
  */
 export const [Drawer, drawer] = hoistCmp.withFactory<DrawerProps>({
     displayName: 'Drawer',

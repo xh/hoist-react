@@ -464,8 +464,8 @@ every card, or on a container for the cards within it.
 Popovers have a stronger border and shadow in v91, so they stand out from the content beneath them.
 If your app styles `.bp6-popover` or `.bp6-popover-content` directly to change a border, shadow, or
 background, set the new `--xh-popover-*` variables instead. To change one popover, set them on its
-`popoverClassName`. See "Dialogs and Popovers" in
-[`styles/README.md`](../../styles/README.md#dialogs-and-popovers).
+`popoverClassName`. See "Dialogs, Drawers and Popovers" in
+[`styles/README.md`](../../styles/README.md#dialogs-drawers-and-popovers).
 
 The `.xh-border-top`, `-right`, `-bottom` and `-left`, `.xh-pad-none` and `.xh-margin-none`
 utility classes no longer use `!important`. Inline styles, including layout props such as

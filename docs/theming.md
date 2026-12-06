@@ -85,6 +85,10 @@ Put what a user reads or edits on `--xh-bg`. Put what frames it on `--xh-bg-alt`
 mobile, `--xh-bg-alt` is the toolbar and app bar color in both themes, so an area filled with it
 matches a toolbar beside it.
 
+One exception: on mobile in dark theme, `--xh-popup-bg` reads `--xh-neutral-4`, a step above the
+page. Mobile dialogs and drawers have no border, so the raised surface sets them apart. Popovers
+read the same var.
+
 Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, and
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
 app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.
@@ -206,6 +210,50 @@ For maintainers changing Hoist's own styles:
 6. Check the [Contrast Rules](#contrast-rules) in both themes.
 7. Add a `✨ Styles` changelog entry, as [Changelog Format](./changelog-format.md) describes.
 
+## Shadows
+
+Shadows are a system of one tone, one dark-theme multiplier and three elevation levels. An element
+takes the level for how high it sits. It does not pick its own offset, blur or alpha.
+
+**Tone.** `--xh-shadow-color` is an `oklch()` with a fixed low lightness that reads
+`--xh-neutral-hue` and `--xh-neutral-tint`. A re-tint reaches shadows too. It stays dark in both
+themes, so a shadow reads on any surface.
+
+**Elevation.** Each level fixes offset, blur and alpha together. A higher element casts a larger,
+softer shadow.
+
+| Var                     | Level   | Use for                                                       |
+|-------------------------|---------|---------------------------------------------------------------|
+| `--xh-box-shadow-small` | Small   | A control or badge on its surface: the app bar, a splitter badge |
+| `--xh-box-shadow`       | Default | Content raised off its surface: a card, a PDF page, a dragged chip, a tooltip |
+| `--xh-box-shadow-large` | Large   | Anything that floats over the app: a popover, menu, toast, dialog, drawer or docked panel |
+
+Small is one tight layer. Default and large have a close key layer and a wider ambient layer.
+
+**Dark theme.** A dark surface absorbs shadow. The dark theme sets `--xh-shadow-alpha-mult` to
+2.5, which multiplies the alpha of every level. The shape of each level does not change, and no
+level has a dark value of its own. Platform changes nothing: mobile reads the same levels.
+
+**Component vars.** A component keeps its own var, so an app can change one component. The var
+maps to a level, as a component color maps to a ramp step:
+
+- `--xh-popup-box-shadow` reads `large`. Dialogs and drawers read it.
+- `--xh-popover-box-shadow` reads `--xh-popup-box-shadow`, as every popover var reads its popup
+  twin.
+- `--xh-pdf-viewer-page-shadow` reads the default level.
+- `--xh-tooltip-shadow` is a filter, so it chains the default level's two layers as
+  `drop-shadow()` functions.
+
+**The popover halo.** In dark theme, `--xh-popover-box-shadow` adds a 3px dark ring around the
+popup shadow. It keeps the lighter popover border legible over light content. It belongs to the
+popover frame, so only an element with that frame reads it, such as a popover, a select menu or a
+toast with no intent. Any other floating element reads `--xh-box-shadow-large`, so it never gets
+the ring.
+
+**Edges and control shading.** Rings, hairlines and inset shading are not elevation. They read the
+tone at a fixed alpha that does not take the multiplier. Controls such as buttons and sliders cast
+a tight `0 1px 2px` shadow that darkens on hover and press.
+
 ## Colors Outside the System
 
 These colors do not follow the seeds or the intent fills. An app that re-tints or re-colors must
@@ -231,8 +279,9 @@ set them itself if they should match.
   theme. Highcharts blends between its stops, so they are literal colors.
 - **File-type icons** - the `.xh-file-icon-*` classes take the brand color of each file type, so
   a user can recognize the type.
-- **Test version bar** - the version bar of a test environment is a fixed teal, so it reads the
-  same in every app. The other environments use named colors.
+- **Test version bar** - `--xh-version-bar-test-bg` is a fixed teal, so a test environment reads
+  the same in every app. It has the lightness of the named colors. The other environments use
+  named colors.
 - **Mobile safe areas** - `--xh-viewport-bg` is black in both themes, so the areas of a phone
   screen that an app cannot reach read as off.
 
@@ -241,15 +290,19 @@ set them itself if they should match.
 A Hoist stylesheet writes a literal color only in the cases below. Each one has a comment that
 gives its reason. These are the only exceptions to the rule against a fixed gray.
 
-- **Shadows** - dark alpha in one tone, `rgb(17 20 24 / <alpha>)`, reads on any surface.
 - **Scrims** - the dark theme backdrops are black alpha, which dims content without a tint.
-- **Edges on a fill** - rings, hairlines and inset shading use fixed alpha: dark in light and
-  white in dark. They read on any fill below them.
-- **White on a fill** - a label, check or knob on an intent or named color fill reads
-  `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill stay literal,
-  because they read on any intent color.
 - **Forced colors** - none. Rules for high-contrast mode use CSS system colors only.
 - **Mask shapes** - the fill of an SVG mask path is a placeholder. A mask uses only its alpha.
+
+These read a var, but at a fixed alpha rather than a ramp step:
+
+- **Shadows and dark edges** - `--xh-shadow-color` at an alpha. See [Shadows](#shadows).
+- **Edges on a fill** - rings, hairlines and inset shading darken a fill with `--xh-shadow-color`
+  at an alpha. Where a dark-theme fill is too dark for that, they lighten it with `--xh-white` at an
+  alpha instead. Either way they read on any fill below them.
+- **White on a fill** - a label, check or knob on an intent or named color fill reads
+  `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill read
+  `--xh-white` at an alpha, because they read on any intent color.
 
 The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
 in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.

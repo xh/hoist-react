@@ -138,7 +138,7 @@ describe('codemod-imports', () => {
                 "import {callout} from '@xh/hoist/kit/blueprint/Wrappers';\n"
         });
         expect(read('src/Panel.ts')).toBe(
-            "import {dialog} from '@xh/hoist/desktop/cmp/dialog';\n" +
+            "import {dialog} from '@xh/hoist/cmp/dialog';\n" +
                 "import {popover} from '@xh/hoist/cmp/popover';\n" +
                 "import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu';\n" +
                 "import {tooltip} from '@xh/hoist/cmp/tooltip';\n" +
@@ -148,6 +148,43 @@ describe('codemod-imports', () => {
         );
         expect(output).toContain(
             'Panel.ts:6  `@xh/hoist/kit/blueprint` is gone. Replace `menuItem` - see the Step 2 table'
+        );
+    });
+
+    it('moves dialog imports from the desktop package to cmp/dialog', () => {
+        const {read, output} = run({
+            'src/Panel.ts':
+                "import {dialog, type DialogProps} from '@xh/hoist/desktop/cmp/dialog';\n" +
+                "import {overlay} from '@xh/hoist/desktop/cmp/dialog/Overlay';\n"
+        });
+        expect(read('src/Panel.ts')).toBe(
+            "import {dialog, type DialogProps} from '@xh/hoist/cmp/dialog';\n" +
+                "import {overlay} from '@xh/hoist/desktop/cmp/dialog/Overlay';\n"
+        );
+        expect(output).toContain('Moved 2 name(s) in 1 file(s).');
+        expect(output).toContain(
+            'Panel.ts:2  `@xh/hoist/desktop/cmp/dialog` is gone, and nothing replaces `overlay`'
+        );
+    });
+
+    it('reports the Blueprint dialog body and footer parts, which Hoist does not keep', () => {
+        const files = {
+            'src/Panel.ts': "import {dialogBody, dialogFooter, dialogFooterActions} from '@xh/hoist/kit/blueprint';\n"
+        };
+        const {read, output} = run(files);
+        expect(read('src/Panel.ts')).toBe(files['src/Panel.ts']);
+        expect(output).toContain(
+            '`@xh/hoist/kit/blueprint` is gone. Replace `dialogBody`, `dialogFooter`, `dialogFooterActions` - see the Step 2 table'
+        );
+    });
+
+    it('reports mobile dialog imports as removed', () => {
+        const files = {'src/Panel.ts': "import {dialog, type DialogProps} from '@xh/hoist/mobile/cmp/dialog';\n"};
+        const {read, output} = run(files);
+        expect(read('src/Panel.ts')).toBe(files['src/Panel.ts']);
+        expect(output).toContain(
+            'Panel.ts:1  `@xh/hoist/mobile/cmp/dialog` is gone. Replace `dialog`, `DialogProps` - ' +
+                'use the ones in `@xh/hoist/cmp/dialog`, which take other props'
         );
     });
 

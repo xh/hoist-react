@@ -84,9 +84,9 @@ const cube = new Cube({
 | `'SERIES_SUM'` | Series values, such as daily P&L as arrays, summed point by point and aligned from the end |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
-| `KeyedAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see below |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
 | `MinByAggregator` | The value of the leaf with the least value of a second field |
+| `KeyedUniqueAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
@@ -112,19 +112,34 @@ field you also group by, add a second measure field over the same value.
 
 A value copied onto leaves from a coarser key - a fund's NAV on each of its positions, as a join
 writes it - must not be summed, or each fund counts once per position. Give the field a
-`KeyedAggregator` with the fields that identify its key:
+`KeyedUniqueAggregator` with the fields that identify its key:
 
 ```typescript
-{name: 'nav', aggregator: new KeyedAggregator({keyFields: ['fund'], rootAggregator: 'SUM'})}
+{
+    name: 'nav',
+    aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'SUM'})
+}
 ```
 
-* A group row that pins every key field shows the value its leaves share: a fund row, or a
-  strategy row under a fund. Single-value `=` clauses in the query's filter pin keys too.
-* The root totals the value once per distinct key among its leaves, with `rootAggregator` (`SUM`,
-  `AVG`, `MIN`, `MAX` or `UNIQUE`) - the NAV of the funds the View shows. Without one, it is null.
-* With `keyAttributes`, dimensions that have one value per key, such as a fund's `style`, a row
-  grouped only by those and the key fields totals the same way: the NAV of the funds in a style.
-* Any other row is null, such as NAV by sector.
+Each key takes the unique value of its leaves, or null if they disagree. Every group row, the root
+included, then follows one rule:
+
+* A row with a structural key shows the key's value. A key is structural where the View's shape
+  fixes it: on a row grouped by the key or under such a row - a fund row, or a sector row under a
+  fund - and on any row of a View whose filter pins the key, such as `fund = 'A'`. With
+  `useNonStructuralKey: true`, so does any row whose leaves happen to share one key - a sector that
+  holds a single fund.
+* Any other row combines its keys' values once each with `acrossKeys` - `SUM` for the NAV
+  of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
+
+A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
+AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not
+sum to their parent: each fund row under a trader shows the whole fund's NAV.
+
+`useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's value
+either way. It tests the key and not the value, so two funds with the same NAV still count as two -
+where `UNIQUE` would show the value they share. If the data source sends the value apart from the
+leaves, copy it onto them before loading the Cube.
 
 ## Supplied Aggregates
 
@@ -192,6 +207,8 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
+* **Override `dependsOnFilter` to return true if the aggregate reads the query's filter**, as
+  `KeyedUniqueAggregator` does. Rows a View reuses across a filter change then re-aggregate.
 
 ## Querying with Views
 

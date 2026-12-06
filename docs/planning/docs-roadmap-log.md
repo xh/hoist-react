@@ -638,8 +638,15 @@
 - Added a package README for `Chip`, with a short entry in `cmp/README.md`.
 
 ### 2026-12-03
-- Added a package README for `Drawer`, the modal panel docked to one side of the window, for
+- Added a package README for `Drawer`, the modal container docked to one side of the window, for
   desktop and mobile. It covers usage, props, the `animate` option and focus handling.
 - Added a short `Drawer` entry to `cmp/README.md` and a row to the v92 upgrade notes table.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
+  `docs/doc-registry.json`.
+
+### 2026-12-05
+- Added a package README for `Dialog`, shared by desktop and mobile. It covers usage, a panel as
+  content, size and height limits, the mobile card look, and props.
+- Pointed the desktop and mobile README dialog sections and `cmp/README.md` at it.
 - Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
   `docs/doc-registry.json`.

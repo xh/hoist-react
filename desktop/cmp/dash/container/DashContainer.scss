@@ -1,16 +1,3 @@
-.xh-dash-container {
-  &--empty-overlay {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    .xh-overlay__backdrop {
-      background-color: var(--xh-bg);
-    }
-  }
-}
-
 .xh-dash-container-menu-btn {
   margin: 2px 0;
   padding: 0 !important;

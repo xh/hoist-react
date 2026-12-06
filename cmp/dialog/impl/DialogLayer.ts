@@ -22,14 +22,14 @@ import {
     floatingTree
 } from '@xh/hoist/kit/floating-ui';
 import {TEST_ID} from '@xh/hoist/utils/js';
-import {usePortalContainer} from '@xh/hoist/utils/react';
+import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
 import {useId, useInsertionEffect, useRef} from 'react';
-import type {BaseDialogProps} from '../Types';
+import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
-export interface DialogLayerProps extends BaseDialogProps {
+export interface DialogLayerProps extends DialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
     block: string;
 
@@ -71,8 +71,8 @@ function getReturnTarget(): HTMLElement {
 }
 
 /**
- * The layer that the desktop Dialog and the Drawer render through, modal unless `inline`. Joins Floating UI's tree,
- * so popovers opened within the layer count as inside it.
+ * The layer that the Dialog and the Drawer render through, modal unless `inline`. Joins Floating
+ * UI's tree, so popovers opened within the layer count as inside it.
  * @internal
  */
 export const dialogLayer = hoistCmp.factory<DialogLayerProps>({
@@ -102,13 +102,12 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             className,
             icon,
             inline = false,
-            isCloseButtonShown = true,
+            isCloseButtonShown = props.onClose != null,
             isOpen = false,
             lazy = true,
             onClose,
             overlayClassName,
             shouldReturnFocusOnClose = true,
-            style,
             testId,
             title,
             transitionDuration = 0
@@ -182,7 +181,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
                 'aria-modal': modal,
                 'aria-labelledby': title != null ? titleId : undefined,
                 className: classNames(block, className),
-                style,
+                style: getLayoutStyle(props),
                 tabIndex: -1,
                 [TEST_ID]: testId,
                 // A layer is not part of the toolbar or other container it is declared in, so its

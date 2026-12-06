@@ -4,17 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {HoistProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
+import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
+import type {HoistProps, LayoutProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
+import './Dialog.scss';
 
 /**
- * Props shared by Hoist's modal layers - the desktop `Dialog` and the `Drawer`. Each shows over the
- * app with a backdrop, holds keyboard focus while open, and closes on Escape or a click outside.
- *
- * This package holds only these shared types. Import `dialog` from `@xh/hoist/desktop/cmp/dialog`
- * or `@xh/hoist/mobile/cmp/dialog`, and `drawer` from `@xh/hoist/cmp/drawer`.
+ * Props for a Dialog. Layout props such as `width` and `height` size the dialog element.
  */
-export interface BaseDialogProps extends HoistProps, StyleProps, TestSupportProps {
+export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSupportProps {
     /** True to show the layer. */
     isOpen?: boolean;
 
@@ -27,7 +26,7 @@ export interface BaseDialogProps extends HoistProps, StyleProps, TestSupportProp
     /** Icon shown before the title. */
     icon?: ReactElement;
 
-    /** False to omit the close button from the header. Default true. */
+    /** False to omit the close button from the header. Defaults to true when `onClose` is set. */
     isCloseButtonShown?: boolean;
 
     /** False to stay open on a click outside. Default true. */
@@ -54,3 +53,27 @@ export interface BaseDialogProps extends HoistProps, StyleProps, TestSupportProp
     /** Element to render the layer in. Default `document.body`. */
     portalContainer?: HTMLElement;
 }
+
+/**
+ * A modal dialog for desktop and mobile, shown over the app with a backdrop. While open it holds
+ * keyboard focus, closes on Escape or a click outside it, and stops the page behind it from
+ * scrolling.
+ *
+ * A dialog is 500px wide by default. Set `width` and the other layout props to size it. It is at
+ * most the window height less its margins.
+ *
+ * A common pattern is to render a single `panel` as its content, with buttons in the panel's
+ * `bbar`. The panel then shrinks to fit the dialog. Set `scrollable` on the panel when its content
+ * can be tall.
+ *
+ * For alerts and confirmations, use `XH.message()` and `XH.confirm()` instead.
+ */
+export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
+    displayName: 'Dialog',
+    model: false,
+    observer: false,
+
+    render(props) {
+        return dialogLayer({...props, block: 'xh-dialog'});
+    }
+});

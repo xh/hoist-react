@@ -7,7 +7,7 @@
 import {drawer, type DrawerProps} from '@xh/hoist/cmp/drawer';
 import {popover} from '@xh/hoist/cmp/popover';
 import {XH} from '@xh/hoist/core';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement, Fragment, type ReactNode} from 'react';
@@ -55,6 +55,12 @@ describe('Drawer', () => {
         const el = document.querySelector<HTMLElement>('.xh-drawer');
         expect(el.style.height).toBe('50%');
         expect(el.style.width).toBe('');
+    });
+
+    it('takes a width layout prop over its size', async () => {
+        render(open({size: 280, width: 400}));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('400px');
     });
 
     it('uses its defaults when side, size and animate are null', async () => {

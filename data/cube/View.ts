@@ -42,7 +42,6 @@ import {
     uniqBy
 } from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
-import {KeyedAggregator} from './aggregate/KeyedAggregator';
 import {SuppliedAggregator} from './aggregate/SuppliedAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
@@ -228,6 +227,9 @@ export class View
     // row depth, with entry 0 (no dimensions applied) holding the superset for the whole query.
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
+    _appliedDimNamesByDepth: Set<string>[] = null;
+    // Names of the fields the query filter pins to one value - see `filterPinnedNames()`.
+    _filterPinnedNames: Set<string> = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
@@ -238,10 +240,12 @@ export class View
     _deferredAggs: Map<BaseRow, Set<CubeField>> = null;
     _rowCache: RowCache = null;
 
-    // Fields with a SuppliedAggregator, and the dimension values the query filter fixes for every
-    // group - null if the filter cannot be expressed as such.
+    // Fields with a SuppliedAggregator.
     private _suppliedFields: CubeField[] = null;
-    private _suppliedFilterDims: PlainObject = null;
+
+    // Dimension values the query filter fixes for every group - null if it cannot be read that way,
+    // or the query is pivoted.
+    private _filterDims: PlainObject = null;
 
     /** @internal - applications should use {@link Cube.createView} */
     constructor(config: ViewConfig) {
@@ -303,7 +307,7 @@ export class View
      * rows read no supplied values, and show null.
      */
     get suppliedGroupingSets(): string[][] {
-        const filterDims = this._suppliedFilterDims;
+        const filterDims = this._filterDims;
         if (!filterDims) return null;
 
         const dimNames = map(this.query.dimensions, 'name'),
@@ -349,6 +353,14 @@ export class View
         this.query = newQuery;
         this._rowDataGenerator.onQueryChange();
         this.buildIndices();
+
+        // Rows reused across a filter change hold values aggregated against the old filter.
+        const {filter: oldFilter} = oldQuery,
+            {filter: newFilter} = newQuery,
+            filterChanged = oldFilter ? !oldFilter.equals(newFilter) : newFilter != null;
+        if (filterChanged && this._aggFieldsByDepth[0].some(it => it.aggregator.dependsOnFilter)) {
+            this._rowCache.markParentsStale();
+        }
 
         // If the cube is changing potentially disconnect from the old cube and connect to the new
         const {cube: oldCube} = oldQuery,
@@ -504,7 +516,7 @@ export class View
      * @internal
      */
     _getSuppliedValue(row: ParentRow, fieldName: string): any {
-        if (!this._suppliedFilterDims) return null;
+        if (!this._filterDims) return null;
         const dims = this._pinnedDims(row);
         return dims ? this.cube._getSuppliedValue(dims, fieldName) : null;
     }
@@ -512,12 +524,12 @@ export class View
     /**
      * The dimension values that pin a group row's leaves: those applied at the row, plus those the
      * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
-     * such as a bucket or a pivot cell.
+     * such as a bucket.
      * @internal
      */
     _pinnedDims(row: ParentRow): PlainObject {
         if (!row?.isAggregate) return null;
-        return {...this._suppliedFilterDims, ...(row as AggregateRow).appliedDims};
+        return {...this._filterDims, ...(row as AggregateRow).appliedDims};
     }
 
     //------------------------
@@ -572,6 +584,9 @@ export class View
                 (v, idx) => new Set(dimensions.slice(0, idx + 1).map(it => it.name))
             );
         appliedDimNames.unshift(new Set());
+        this._appliedDimNamesByDepth = appliedDimNames;
+
+        this._filterPinnedNames = this.filterPinnedNames(query.filter);
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
@@ -586,20 +601,13 @@ export class View
             fields.filter(it => !it.aggregator.dependsOnChildrenOnly)
         );
 
-        const prevFilterDims = this._suppliedFilterDims;
+        const prevFilterDims = this._filterDims;
         this._suppliedFields = this.fields.filter(
             it => it.aggregator instanceof SuppliedAggregator
         );
-        this._suppliedFilterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
-        // Rows a filter change keeps hold values pinned by the old filter.
-        if (
-            !isEqual(prevFilterDims, this._suppliedFilterDims) &&
-            this.fields.some(
-                it =>
-                    it.aggregator instanceof SuppliedAggregator ||
-                    it.aggregator instanceof KeyedAggregator
-            )
-        ) {
+        this._filterDims = query.isPivoted ? null : this.foldFilterDims(query.filter);
+        // Rows a filter change keeps hold supplied values pinned by the old filter.
+        if (!isEqual(prevFilterDims, this._filterDims) && !isEmpty(this._suppliedFields)) {
             this._rowCache?.markParentsStale();
         }
 
@@ -626,6 +634,17 @@ export class View
             return ret;
         }
         return null;
+    }
+
+    // Names of the fields a filter pins to one value - those of its single-value `=` clauses, alone
+    // or joined by AND. Clauses of any other kind pin nothing.
+    private filterPinnedNames(filter: Filter, ret = new Set<string>()): Set<string> {
+        if (FieldFilter.isFieldFilter(filter)) {
+            if (filter.op === '=' && castArray(filter.value).length === 1) ret.add(filter.field);
+        } else if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
+            filter.filters.forEach(it => this.filterPinnedNames(it, ret));
+        }
+        return ret;
     }
 
     private fullUpdate(trigger: 'load' | 'update' | 'query', start: number) {
@@ -852,8 +871,9 @@ export class View
             dimName = dim.name,
             groups = groupBy(records, it => it.data[dimName]);
 
-        // Bucket rows share the level of the aggregate row above them - see `_appliedDimNames`.
-        // Note this object is mutated as we move across groups - rows must clone to retain it.
+        // Bucket rows share the level of the aggregate row above them - see
+        // `_appliedDimNamesByDepth`. Note this object is mutated as we move across groups - rows
+        // must clone to retain it.
         const groupDepth = depth + 1,
             groupDimensions = {...appliedDimensions};
         return map(groups, (groupRecords, strVal) => {
