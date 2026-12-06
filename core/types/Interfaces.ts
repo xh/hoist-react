@@ -405,13 +405,6 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
     rightElement?: ReactNode;
 
     /**
-     * Element shown in place of `rightElement` while the item is hovered or holds focus, such as
-     * buttons that act on the item. Its controls behave as in `rightElement`. Desktop only - mobile
-     * renders `rightElement` alone, as touch has no hover.
-     */
-    hoverRightElement?: ReactNode;
-
-    /**
      * True to leave the menu open when the user clicks this item, so they can toggle several
      * items in turn. Default false.
      *

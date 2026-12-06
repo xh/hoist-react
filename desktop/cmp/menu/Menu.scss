@@ -83,18 +83,6 @@
   height: 1lh;
 }
 
-// `hoverRightElement` replaces `rightElement` while the item is hovered or holds focus.
-.xh-menu-item .xh-menu-item__rest,
-.xh-menu-item .xh-menu-item__hover {
-  display: flex;
-  align-items: center;
-}
-
-.xh-menu-item:is(:hover, :focus-within) .xh-menu-item__rest,
-.xh-menu-item:not(:hover, :focus-within) .xh-menu-item__hover {
-  display: none;
-}
-
 .xh-menu-item::before,
 .xh-menu-item .xh-menu-item__submenu-icon {
   margin-top: 3px;
