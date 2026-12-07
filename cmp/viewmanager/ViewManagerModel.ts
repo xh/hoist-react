@@ -96,8 +96,9 @@ export interface ViewManagerConfig {
     defaultDisplayName?: string;
 
     /**
-     * Full label for the default view in the menu and its button, such as "Default". Defaults to
-     * `defaultDisplayName` followed by `typeDisplayName`, title-cased, such as "Default View".
+     * Full label for the default view in the menu, its button and the auto-save tooltip, such as
+     * "Default". Defaults to `defaultDisplayName` followed by `typeDisplayName`, title-cased, such
+     * as "Default View".
      */
     defaultViewName?: string;
 
@@ -334,12 +335,11 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     }
 
     get autoSaveUnavailableReason(): string {
-        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultDisplayName} =
-            this;
+        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultViewName} = this;
         if (isViewAutoSavable) return null;
         if (view.isGlobal) return `Cannot auto-save ${globalDisplayName} ${typeDisplayName}.`;
         if (view.isShared) return `Cannot auto-save shared ${typeDisplayName}.`;
-        if (view.isDefault) return `Cannot auto-save ${defaultDisplayName} ${typeDisplayName}.`;
+        if (view.isDefault) return `Cannot auto-save ${defaultViewName}.`;
         if (XH.identityService.isImpersonating) return `Auto-save disabled during impersonation.`;
         return null;
     }
