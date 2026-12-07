@@ -430,6 +430,15 @@ class ViewManagers {
 export const viewManagers = new ViewManagers();
 ```
 
+### Show One Type in Several Places
+
+Give each `ViewManagerModel` of a type its own `instance`, such as one per tab. Each instance keeps
+its own current view. A change made through one instance refreshes the others: a save, a new or
+deleted view, a pin, or the auto-save setting. An auto-save refreshes only the instances that show
+the saved view.
+
+Two instances that edit the same view save over each other, and the last write wins.
+
 ### Bind Grid State
 
 ```typescript
