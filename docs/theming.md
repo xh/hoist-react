@@ -244,9 +244,9 @@ component var in `vars.scss`, with a mobile value where the component renders on
 
 ### Heights
 
-Desktop bars, controls and grid headers share a ladder of heights 4px apart. A bar is as tall as
-the control it holds plus padding, and a grid header is as tall as a bar. Two panels set side by
-side then line up, whatever mix of headers, toolbars and grids they hold.
+Desktop bars, controls and grid headers share a ladder of heights. Elements on the same step line
+up when two panels sit side by side. A standard grid header lines up with a compact toolbar or
+compact panel header, and a standard toolbar lines up with a standard panel header.
 
 | Height | Elements                                                                  |
 |--------|---------------------------------------------------------------------------|
@@ -254,7 +254,7 @@ side then line up, whatever mix of headers, toolbars and grids they hold.
 | 24px   | Compact grid header, compact buttons and inputs                           |
 | 28px   | Standard grid header, compact toolbar, compact panel header, tab strip    |
 | 32px   | Large grid header                                                         |
-| 36px   | Standard toolbar, standard panel header                                   |
+| 38px   | Standard toolbar, standard panel header                                   |
 
 Standard buttons and inputs are 30px, and large ones are 38px. The grid draws a 1px line under its
 header, so the `AgGrid.HEADER_HEIGHTS` values are 1px less than the heights in the table.

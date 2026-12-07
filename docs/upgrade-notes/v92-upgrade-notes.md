@@ -52,10 +52,10 @@ The most significant impacts are:
   instead. See Step 8.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
-- **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, grid headers line up
-  with the bars beside them, and a standard toolbar is 36px, down from 41px. Step 9 lists the new
-  sizes. Review app overrides of the old ones, and remove those that repeat or barely change a
-  default.
+- **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, a standard grid
+  header lines up with a compact bar, and a standard toolbar is 38px, down from 41px. Step 9
+  lists the new sizes. Review app overrides of the old ones, and remove those that repeat or
+  barely change a default.
 
 ## Prerequisites
 
@@ -1308,9 +1308,9 @@ Mobile text keeps its sizes, rounded to whole pixels: 19px large, 14px compact a
 Mobile grids and bar heights do not change.
 
 A desktop dialog title takes the panel title weight, regular, in place of semi-bold. A standard
-toolbar is 36px tall, the height of a panel header, in place of 41px. Its buttons and inputs stay
-30px. A top or bottom tab strip is 28px tall, in place of 30px, to line up with a compact panel
-header.
+toolbar is 38px tall, in place of 41px, and a standard panel header is 38px, in place of 36px.
+The two match, so they line up across adjacent panels. Toolbar buttons and inputs stay 30px. A
+top or bottom tab strip is 28px tall, in place of 30px, to line up with a compact panel header.
 
 Desktop grids change the most. The four sizing modes are now two pairs. Tiny and compact share one
 text size, as standard and large do, and the modes in a pair differ by row height and padding.
@@ -1335,8 +1335,8 @@ Check these cases:
   gain 6px of room. Compact cells lose 4px, and the smaller compact text takes less width.
 - A renderer or `rowHeight` that assumes a 28px standard row needs the new height, 26px.
 - A standard grid header lines up with a compact toolbar or compact panel header beside it, at
-  28px. A large header lines up with a 32px bar.
-- A toolbar that holds an item taller than 32px grows to fit it, with 2px above and below the item.
+  28px.
+- A toolbar that holds an item taller than 33px grows to fit it, with 2px above and below the item.
 
 These sizes are deliberate new defaults. Do not set variables to bring back v91 values. Instead,
 review the app CSS and code that override Hoist's text sizes, grid density or bar heights. Find

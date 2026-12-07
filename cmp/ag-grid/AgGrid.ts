@@ -122,8 +122,8 @@ export const [AgGrid, agGrid] = hoistCmp.withFactory<AgGridProps>({
 
     /**
      * Header heights (in pixels). The grid draws a 1px line under the header on top of this
-     * height, so a desktop header takes 32, 28, 24 or 20px. Those match the bars beside a grid: a
-     * standard header lines up with a compact panel header or compact toolbar at 28px.
+     * height, so a desktop header takes 32, 28, 24 or 20px. A standard header lines up with a
+     * compact panel header or compact toolbar at 28px.
      */
     AgGrid.HEADER_HEIGHTS = {large: 31, standard: 27, compact: 23, tiny: 19};
     AgGrid.HEADER_HEIGHTS_MOBILE = {large: 42, standard: 38, compact: 34, tiny: 30};
