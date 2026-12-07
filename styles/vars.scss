@@ -284,6 +284,12 @@ body {
     --xh-bg-highlight-alt: oklch(from var(--xh-yellow) 0.48 0.1 h);
   }
 
+  //------------------------
+  // About Dialog
+  //------------------------
+  // Desktop only. The mobile About dialog takes the default dialog width.
+  --xh-about-dialog-width: 450px;
+
   //-----------------------------------------
   // Badges
   //-----------------------------------------
