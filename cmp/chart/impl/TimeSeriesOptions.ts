@@ -6,6 +6,7 @@
  */
 import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import type {StoreRecord} from '@xh/hoist/data';
 import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
@@ -50,6 +51,8 @@ export interface TimeSeriesChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
     onPointClick?: (seriesId: string, index: number, time: number, value: number) => void;
     onAfterSetExtremes?: (e: {min: number; max: number; trigger: string}) => void;
+    /** The store record behind a point, by series id and point index. */
+    getRecord?: (seriesId: string, index: number) => StoreRecord;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -218,7 +221,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
             legendItemCount(series) > 1,
             handlers.onLegendItemClick
         ),
-        tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
+        tooltip: buildTooltip(spec.tooltip, series, layout, intraday, handlers.getRecord),
         // One-item array, so an app's `highchartsConfig.xAxis` array merges by index.
         xAxis: [
             {
@@ -287,7 +290,8 @@ function buildTooltip(
     tooltip: ChartTooltipSpec,
     series: ResolvedTimeSeries[],
     layout: TimeSeriesLayout,
-    intraday: boolean
+    intraday: boolean,
+    getRecord: TimeSeriesChartHandlers['getRecord']
 ): PlainObject {
     const shared = tooltip?.mode !== 'single',
         formats = seriesFormats(series, layout.axes),
@@ -319,7 +323,8 @@ function buildTooltip(
                         : (formats[id] ?? resolveChartFormat('number'))(p.y, {
                               target: 'tooltip',
                               seriesId: id,
-                              axisId: s.yAxis?.options?.id
+                              axisId: s.yAxis?.options?.id,
+                              record: getRecord?.(id, p.index) ?? null
                           });
                 if (shared && pane !== lastPane && paneTitles[pane]) {
                     rows.push(`<span style="opacity:0.7">${paneTitles[pane]}</span>`);
