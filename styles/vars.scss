@@ -659,7 +659,7 @@ body {
   --xh-form-field-large-message-font-size: var(--xh-font-size);
 
   &:where(.xh-mobile) {
-    --xh-form-field-label-font-size: 15px;
+    --xh-form-field-label-font-size: var(--xh-input-label-font-size);
     --xh-form-field-message-font-size: 14px;
   }
 

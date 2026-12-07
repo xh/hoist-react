@@ -1290,9 +1290,13 @@ Desktop text changes as follows. Body text stays 13px.
 | Large buttons and inputs | 15.6px | 14px |
 | Line height of body text, `--xh-line-height` | 16.7px | 18px |
 
-A dialog title takes the panel title weight, regular, in place of semi-bold. A standard toolbar is 36px tall, the height of a
-panel header, in place of 41px. Its buttons and inputs stay 30px. A top or bottom tab strip is
-28px tall, in place of 30px, to line up with a compact panel header.
+Mobile text keeps its sizes, rounded to whole pixels: 19px large, 14px compact and 13px small.
+Mobile grids and bar heights do not change.
+
+A desktop dialog title takes the panel title weight, regular, in place of semi-bold. A standard
+toolbar is 36px tall, the height of a panel header, in place of 41px. Its buttons and inputs stay
+30px. A top or bottom tab strip is 28px tall, in place of 30px, to line up with a compact panel
+header.
 
 Desktop grids change the most. The four sizing modes are now two pairs. Tiny and compact share one
 text size, as standard and large do, and the modes in a pair differ by row height and padding.
