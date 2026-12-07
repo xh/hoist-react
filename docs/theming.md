@@ -213,7 +213,8 @@ For maintainers changing Hoist's own styles:
 ## Type Sizes
 
 Hoist sets text in a few fixed sizes and sets its bars and grid rows on shared heights. Each
-default is a CSS variable, or for grid heights a static property, so an app can change any of them.
+default is a CSS variable, or for grid heights a static property. The defaults are tuned to work
+together, so change one only for a specific need of the app.
 
 ### Text Sizes
 
@@ -251,7 +252,7 @@ side then line up, whatever mix of headers, toolbars and grids they hold.
 |--------|---------------------------------------------------------------------------|
 | 20px   | Tiny grid header                                                          |
 | 24px   | Compact grid header, compact buttons and inputs                           |
-| 28px   | Standard grid header, compact toolbar, compact panel header               |
+| 28px   | Standard grid header, compact toolbar, compact panel header, tab strip    |
 | 32px   | Large grid header                                                         |
 | 36px   | Standard toolbar, standard panel header                                   |
 
@@ -314,8 +315,9 @@ that sets `--xh-font-family` or `--xh-grid-font-family` must set both feature va
 
 ### Recipes for Type
 
-Set each override on `body.xh-app`. A value set there also applies to a mobile client that loads
-the same stylesheet. To change desktop only, use `body.xh-app:not(.xh-mobile)`.
+These recipes are for an app with a specific need. A theme shared by a client's apps belongs in
+that client's plugin. Set each override on `body.xh-app`. A value set there also applies to a
+mobile client that loads the same stylesheet. To change desktop only, use `body.xh-app:not(.xh-mobile)`.
 
 To change the text size of the whole app, set all four sizes. Set `--xh-line-height` only if the
 default ratio does not suit the new size.

@@ -8,5 +8,5 @@
 
 ### ✨ Styles
 
-* Added vars for body line height, tab height, toolbar padding, and grid font features and
-  letter spacing.
+* Added vars for body line height, tab height, the active tab indicator, toolbar padding, and grid
+  font features and letter spacing.

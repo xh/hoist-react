@@ -608,7 +608,7 @@ body.xh-app { --xh-font-size: 14px; }
 ```
 
 A bare number is not a valid length. It silently breaks every property and derived variable that
-uses it, for example `calc(var(--xh-font-size) * 1.2)` for `--xh-font-size-large`. Hoist versions
+uses it, for example `--xh-grid-font-size`, which reads `--xh-font-size`. Hoist versions
 before v91 used unitless size variables. See the
 [v91 upgrade notes](../docs/upgrade-notes/v91-upgrade-notes.md) for the migration.
 
