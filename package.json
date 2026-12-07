@@ -140,7 +140,6 @@
     "@xh/hoist-docs-builder": "^1.1.0",
     "ag-grid-community": "~36.3.0",
     "ag-grid-react": "~36.3.0",
-    "csstype": "^3.2.4",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-tsdoc": "^0.5.4",

@@ -351,9 +351,6 @@ importers:
       ag-grid-react:
         specifier: ~36.3.0
         version: 36.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      csstype:
-        specifier: ^3.2.4
-        version: 3.2.4
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(supports-color@8.1.1)
