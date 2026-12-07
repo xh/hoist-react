@@ -1308,6 +1308,41 @@ body {
   }
 
   //------------------------
+  // Sortable Lists
+  //------------------------
+  // Item background in a list with dividers.
+  --xh-sortable-list-bg: var(--xh-bg);
+  // Outer border and lines between items in a list with dividers.
+  --xh-sortable-list-border-color: var(--xh-border-color);
+  // Outer corners of a list with dividers.
+  --xh-sortable-list-border-radius: var(--xh-border-radius);
+  --xh-sortable-list-compact-item-min-height: 24px;
+  // Background, border and corners of the item lifted by a drag.
+  --xh-sortable-list-drag-bg: var(--xh-bg);
+  --xh-sortable-list-drag-border-color: var(--xh-border-color);
+  --xh-sortable-list-drag-border-radius: var(--xh-border-radius);
+  --xh-sortable-list-drag-rotate: 0deg;
+  --xh-sortable-list-drag-shadow: 0 4px 14px rgba(38, 50, 56, 0.2), 0 1px 3px rgba(38, 50, 56, 0.15);
+  // Gap between items, as one length with a unit. The `gap` prop sets it for one list.
+  --xh-sortable-list-gap: 0px;
+  // Opacity of a grip handle until its item is hovered or the handle is focused.
+  --xh-sortable-list-handle-opacity: 0.55;
+  --xh-sortable-list-item-min-height: 30px;
+  // Padding of each item, around its handle and content. Set 0 for content that draws its own.
+  --xh-sortable-list-item-padding: #{0 var(--xh-spacing-half)};
+  // The dragged item's slot, outlined where it will drop.
+  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-trans1);
+  --xh-sortable-list-placeholder-border-color: var(--xh-intent-primary-text-color);
+  // Gap between the handle and the content.
+  --xh-sortable-list-row-gap: var(--xh-spacing-half);
+
+  &:where(.xh-dark) {
+    // The standard border barely shows against a dark page behind the lifted item.
+    --xh-sortable-list-drag-border-color: var(--xh-blue-gray);
+    --xh-sortable-list-drag-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  //------------------------
   // Sparklines
   //------------------------
   // The line's color by default. Resolves on the area, so it follows `intent` and `colorBy`.
