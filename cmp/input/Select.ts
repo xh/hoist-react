@@ -535,6 +535,11 @@ class SelectInputModel extends HoistInputModel {
     //-------------------------
     // Options / value handling
     //-------------------------
+    // Default filter's word-start regex, kept with the input text it was built from. react-select
+    // calls `filterOption` once per option, so escape and build it once per change of that text.
+    private filterRegex: RegExp = null;
+    private filterRegexInput: string = null;
+
     filterOption = (opt, inputVal) => {
         const {componentProps, asyncMode, inputValue, inputValueChangedSinceSelect} = this;
 
@@ -554,11 +559,13 @@ class SelectInputModel extends HoistInputModel {
         }
 
         // 3) ...or use default word start search
-        const searchTerm = escapeRegExp(inputVal);
-        if (!searchTerm) return true;
+        if (!inputVal) return true;
         if (!opt.label) return false;
-        const regex = new RegExp(`(^|\\W)${searchTerm}`, 'i');
-        return regex.test(opt.label);
+        if (inputVal !== this.filterRegexInput) {
+            this.filterRegex = new RegExp(`(^|\\W)${escapeRegExp(inputVal)}`, 'i');
+            this.filterRegexInput = inputVal;
+        }
+        return this.filterRegex.test(opt.label);
     };
 
     // Convert external value (which may be a primitive string or number) into option object(s).
