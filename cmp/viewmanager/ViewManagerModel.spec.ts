@@ -643,6 +643,7 @@ describe('ViewManagerModel', () => {
             await wait();
 
             const refresh = vi.spyOn(ViewManagerModel.prototype, 'refreshAsync');
+            onTestFinished(() => refresh.mockRestore());
             a.setValue({sortBy: 'name'});
             await a.saveAsync();
             release();
