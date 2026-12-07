@@ -442,12 +442,14 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                     if (!hadUnsavedState && !this.hasUnsavedState) this.applyUserState(state);
                 });
 
-                // Fast-forward the current view if it was updated elsewhere.
-                // Skip while an explicit view load is pending - this is subordinate background work
+                // Fast-forward the current view if it was updated elsewhere, or leave it if it was
+                // deleted. Skip while an explicit view load is pending - this is background work.
                 const {view} = this;
                 if (!view.isDefault && !this.selectTask.isPending) {
                     const latestInfo = find(views, {token: view.token});
-                    if (latestInfo && latestInfo.lastUpdated > view.lastUpdated) {
+                    if (!latestInfo) {
+                        await this.loadViewAsync(this.initialViewSpec?.(views)?.token, null, ctx);
+                    } else if (latestInfo.lastUpdated > view.lastUpdated) {
                         this.loadViewAsync(view.token, this.pendingValue, ctx);
                     }
                 }
@@ -635,16 +637,9 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                     exception = e;
                 }
 
+                // The refresh moves this instance off a deleted current view.
                 await this.refreshAsync();
                 this.refreshOtherInstances();
-                const {views} = this;
-
-                if (
-                    toDelete.some(view => view.isCurrentView) &&
-                    !views.some(view => view.isCurrentView)
-                ) {
-                    await this.loadViewAsync(this.initialViewSpec?.(views)?.token, null, ctx);
-                }
 
                 if (exception) throw exception;
             });
