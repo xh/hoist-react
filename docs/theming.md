@@ -286,32 +286,18 @@ Tiny and compact grids track their text tighter, with `--xh-grid-tiny-letter-spa
 `--xh-font-feature-settings` sets the OpenType features of all text. The default is `'tnum'`,
 tabular digits, so that numbers line up in a column.
 
-Grids read their own var, `--xh-grid-font-feature-settings`. Its default adds two sets of Hoist's
-default Inter font. `ss01` draws open digits. `ss04` draws an `I`, `l` and `1` that differ. Hoist
-uses these forms for dense data and keeps them out of prose and labels. Inline cell editors take
-the grid's features.
-
-The two vars give three settings:
+Grids and their inline cell editors read `--xh-grid-font-feature-settings`, which defaults to
+the app var. Set it to give grids features that other text does not use. For example, Hoist's
+default Inter font has open digits (`ss01`) and an `I`, `l` and `1` that differ (`ss04`):
 
 ```scss
-// Grids only - the default.
 body.xh-app {
   --xh-grid-font-feature-settings: 'tnum', 'ss01', 'ss04';
-}
-
-// Off - grids match all other text.
-body.xh-app {
-  --xh-grid-font-feature-settings: var(--xh-font-feature-settings);
-}
-
-// On for all text.
-body.xh-app {
-  --xh-font-feature-settings: 'tnum', 'ss01', 'ss04';
 }
 ```
 
 Feature codes belong to a font. `ss01` selects other glyphs in another font, or nothing. An app
-that sets `--xh-font-family` or `--xh-grid-font-family` must set both feature vars for that font.
+that changes its font must review any feature codes it sets.
 
 ### Recipes for Type
 

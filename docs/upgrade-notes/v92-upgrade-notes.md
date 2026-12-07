@@ -1310,13 +1310,10 @@ text size, as standard and large do, and the modes in a pair differ by row heigh
 | Header, with its bottom line | 21px to 20px | 23px to 24px | 25px to 28px | 29px to 32px |
 | Cell padding | 2px | 4px to 6px | 11px to 8px | 12px |
 
-Three more grid defaults change:
+Two more grid defaults change:
 
 - Header text is medium weight (500), in place of semi-bold (600).
 - Tiny and compact grids track their text 0.02em tighter.
-- Grid text uses two more glyph sets of Hoist's default Inter font: open digits, and letterforms
-  that tell `I`, `l` and `1` apart. An app that sets `--xh-grid-font-family` to another font must
-  also set `--xh-grid-font-feature-settings`. The same codes select other glyphs in other fonts.
 
 Check these cases:
 

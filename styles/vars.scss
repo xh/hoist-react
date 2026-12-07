@@ -565,7 +565,8 @@ body {
   --xh-font-family-mono: #{(Monaco, Consolas, monospace)};
 
   // OpenType font feature settings for all text. For Hoist's default Inter font, see
-  // https://rsms.me/inter/#features. Grids read their own `--xh-grid-font-feature-settings`.
+  // https://rsms.me/inter/#features. Grids read `--xh-grid-font-feature-settings`, which
+  // defaults to this.
   --xh-font-feature-settings: 'tnum';
 
   // Text sizes, in whole pixels. `--xh-font-size` is body text. `-small` is for captions and caps
@@ -749,11 +750,9 @@ body {
   --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
-  // Font features for grid text. The default adds two Inter sets to tabular digits: open digits
-  // (`ss01`) and disambiguation (`ss04`), which tells I, l and 1 apart. Set this to
-  // `var(--xh-font-feature-settings)` to turn them off. An app with another `--xh-grid-font-family`
-  // must set it, as the same codes select other glyphs in other fonts.
-  --xh-grid-font-feature-settings: 'tnum', 'ss01', 'ss04';
+  // Font features for grid text and inline cell editors. Set this to give grids features that
+  // other text does not use.
+  --xh-grid-font-feature-settings: var(--xh-font-feature-settings);
   --xh-grid-font-size: var(--xh-font-size);
   --xh-grid-group-bg: oklch(0.91 calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-group-border-color: var(--xh-neutral-5);
