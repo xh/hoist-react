@@ -1349,18 +1349,16 @@ body {
   --xh-stat-card-bg: var(--xh-bg);
   --xh-stat-card-border: var(--xh-border-solid);
   --xh-stat-card-border-radius: var(--xh-border-radius);
-  --xh-stat-card-compact-detail-font-size: var(--xh-font-size-small);
   // Tighter than the body, so a compact title over its value fits a standard toolbar.
   --xh-stat-card-compact-line-height: 1.2;
   --xh-stat-card-compact-min-content-width: 100px;
   --xh-stat-card-compact-padding: var(--xh-spacing-half);
-  --xh-stat-card-compact-sub-value-font-size: 12px;
-  --xh-stat-card-compact-title-font-size: var(--xh-font-size-small);
-  --xh-stat-card-compact-value-font-size: 15px;
+  --xh-stat-card-compact-sub-value-font-size: var(--xh-font-size-compact);
+  --xh-stat-card-compact-value-font-size: var(--xh-font-size-large);
   --xh-stat-card-compact-value-font-weight: 500;
   --xh-stat-card-compact-value-gap: 4px;
   --xh-stat-card-danger-color: var(--xh-intent-danger-text-color);
-  --xh-stat-card-detail-font-size: var(--xh-font-size-small-relative);
+  --xh-stat-card-detail-font-size: var(--xh-font-size-small);
   --xh-stat-card-detail-text-color: var(--xh-blue-gray);
   --xh-stat-card-hover-bg: var(--xh-bg-alt);
   --xh-stat-card-justify-content: flex-start;
@@ -1386,7 +1384,7 @@ body {
   --xh-stat-card-success-color: var(--xh-intent-success-text-color);
   // Horizontal alignment of each line: start, center or end.
   --xh-stat-card-text-align: start;
-  --xh-stat-card-title-font-size: var(--xh-font-size-small-relative);
+  --xh-stat-card-title-font-size: var(--xh-font-size-small);
   // Space between a title on the left and its value.
   --xh-stat-card-title-gap: var(--xh-spacing-half);
   --xh-stat-card-title-letter-spacing: normal;
@@ -1399,8 +1397,6 @@ body {
   --xh-stat-card-warning-color: var(--xh-intent-warning-text-color);
 
   &:where(.xh-mobile) {
-    --xh-stat-card-compact-sub-value-font-size: 14px;
-    --xh-stat-card-compact-value-font-size: 19px;
     --xh-stat-card-large-sub-value-font-size: 24px;
     --xh-stat-card-large-value-font-size: 48px;
     --xh-stat-card-sub-value-font-size: 18px;

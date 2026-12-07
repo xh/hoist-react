@@ -81,11 +81,9 @@
   // Swaps in the compact-size variables, and tightens the lines so a title over a value fits a
   // standard toolbar.
   &--compact {
-    --xh-stat-card-detail-font-size: var(--xh-stat-card-compact-detail-font-size);
     --xh-stat-card-min-content-width: var(--xh-stat-card-compact-min-content-width);
     --xh-stat-card-padding: var(--xh-stat-card-compact-padding);
     --xh-stat-card-sub-value-font-size: var(--xh-stat-card-compact-sub-value-font-size);
-    --xh-stat-card-title-font-size: var(--xh-stat-card-compact-title-font-size);
     --xh-stat-card-value-font-size: var(--xh-stat-card-compact-value-font-size);
     --xh-stat-card-value-font-weight: var(--xh-stat-card-compact-value-font-weight);
     --xh-stat-card-value-gap: var(--xh-stat-card-compact-value-gap);
