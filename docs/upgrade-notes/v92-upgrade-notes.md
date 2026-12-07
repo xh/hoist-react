@@ -35,8 +35,8 @@ optional, and moves grid column renderers to faster named formats.
   each input on its root or its box.
 - **FormField label class renamed (required if your app CSS targets `xh-form-field--inline`)** -
   see Step 8. `FormField.labelSide` replaces the deprecated `inline` prop.
-- **Font scale variables removed (required if your app CSS sets `--xh-font-size-large-mult` or
-  `--xh-font-size-small-mult`)** - see Step 9. Set the size itself.
+- **Font scale variables removed (required if your app CSS sets an `--xh-font-size-*-mult`
+  variable)** - see Step 9. Set the size itself.
 
 The most significant impacts are:
 
@@ -54,7 +54,7 @@ The most significant impacts are:
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 - **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, grid headers line up
   with the bars beside them, and a standard toolbar is 36px, down from 41px. Step 9 lists the new
-  sizes and how to restore the old ones.
+  sizes. Keep them, and remove app overrides of the old ones.
 
 ## Prerequisites
 
@@ -1253,12 +1253,15 @@ recipes to re-skin a theme. Check these cases:
 v92 sets Hoist's desktop text sizes in whole pixels and puts grids, toolbars and headers on shared
 heights. See [Type Sizes](../theming.md#type-sizes) for the system and the variables behind it.
 
-The `--xh-font-size-large-mult` and `--xh-font-size-small-mult` variables are gone. Each size is
-now a variable of its own, so set the size. Find them:
+The `--xh-font-size-large-mult`, `--xh-font-size-small-mult` and `--xh-font-size-compact-mult`
+variables are gone. Remove any override of them. Find them:
 
 ```bash
 grep -rn "font-size-.*-mult" src
 ```
+
+Each size is now a variable of its own. If the app has a specific need for another size, set the
+size itself:
 
 ```scss
 // Before
@@ -1287,9 +1290,9 @@ Desktop text changes as follows. Body text stays 13px.
 | Large buttons and inputs | 15.6px | 14px |
 | Line height of body text, `--xh-line-height` | 16.7px | 18px |
 
-A dialog title takes the panel title weight, regular, in place of semi-bold. Set
-`--xh-popup-title-font-weight` to change it. A standard toolbar is 36px tall, the height of a
-panel header, in place of 41px. Its buttons and inputs stay 30px.
+A dialog title takes the panel title weight, regular, in place of semi-bold. A standard toolbar is 36px tall, the height of a
+panel header, in place of 41px. Its buttons and inputs stay 30px. A top or bottom tab strip is
+28px tall, in place of 30px, to line up with a compact panel header.
 
 Desktop grids change the most. The four sizing modes are now two pairs. Tiny and compact share one
 text size, as standard and large do, and the modes in a pair differ by row height and padding.
@@ -1320,44 +1323,17 @@ Check these cases:
   28px. A large header lines up with a 32px bar.
 - A toolbar that holds an item taller than 32px grows to fit it, with 2px above and below the item.
 
-To restore a v91 value, set its variable on `body.xh-app`. If the app also has a mobile client that
-loads the same stylesheet, use `body.xh-app:not(.xh-mobile)`. Mobile grid sizes and bar heights do
-not change in v92.
+These sizes are deliberate new defaults. Do not set variables to bring back v91 values. Instead,
+remove app CSS and code that override Hoist's text sizes, grid density or bar heights, so the app
+takes the new defaults. Find them:
 
-```scss
-body.xh-app {
-  --xh-line-height: 1.28581;
-  --xh-toolbar-min-size: 41px;
-  --xh-popup-title-font-weight: 600;
-
-  --xh-grid-header-font-weight: 600;
-  --xh-grid-cell-padding-inline: 11px;
-  --xh-grid-header-padding-inline: 11px;
-  --xh-grid-compact-cell-padding-inline: 4px;
-  --xh-grid-compact-font-size: 12px;
-  --xh-grid-large-font-size: 14px;
-  --xh-grid-compact-letter-spacing: normal;
-  --xh-grid-tiny-letter-spacing: normal;
-  // Plain digits and letterforms in grids, as in all other text.
-  --xh-grid-font-feature-settings: var(--xh-font-feature-settings);
-}
+```bash
+grep -rnE -- "--xh-[a-z-]*(font-size|font-weight|line-height|letter-spacing|padding-inline|min-size)" src
+grep -rnE "ROW_HEIGHTS|HEADER_HEIGHTS" src
 ```
 
-Grid heights are static properties of `AgGrid`, not CSS. Set them in `Bootstrap.ts`. The
-properties are not typed, so the code casts `AgGrid`:
-
-```typescript
-import {AgGrid} from '@xh/hoist/cmp/ag-grid';
-
-Object.assign(AgGrid as any, {
-    ROW_HEIGHTS: {large: 32, standard: 28, compact: 24, tiny: 18},
-    GROUP_ROW_HEIGHTS: {large: 28, standard: 24, compact: 22, tiny: 18},
-    HEADER_HEIGHTS: {large: 28, standard: 24, compact: 22, tiny: 20}
-});
-```
-
-An app that already sets these heights keeps its own values. Check that they still suit the new
-text sizes and bar heights.
+Keep an override only where the app has a specific need for it. A theme shared by a client's apps
+belongs in that client's plugin, not in each app.
 
 #### Grid, Cube and Chart Changes
 
@@ -1431,7 +1407,7 @@ After completing all steps:
   compact items (Step 8).
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
-- [ ] App CSS sets no `--xh-font-size-large-mult` or `--xh-font-size-small-mult` (Step 9).
+- [ ] App CSS sets no `--xh-font-size-*-mult` variable (Step 9).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
 - [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
 
