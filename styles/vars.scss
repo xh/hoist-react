@@ -1395,8 +1395,12 @@ body {
   --xh-tab-font-family: var(--xh-font-family);
   --xh-tab-font-size: var(--xh-font-size);
   --xh-tab-font-weight: normal;
+  // Height of a desktop tab, set as its line height. The default matches a compact panel header or
+  // toolbar, so a tab strip lines up with the bars beside it.
+  --xh-tab-height: 28px;
   // Bar marking the active tab in a top or bottom TabSwitcher.
   --xh-tab-active-indicator-color: var(--xh-tab-active-text-color);
+  --xh-tab-active-indicator-size: 2px;
 
   // Vertical (left/right) TabSwitcher - the styled "rail" of rounded, hoverable items with a
   // filled active "pill".
@@ -1404,7 +1408,7 @@ body {
   --xh-tab-switcher-vertical-padding: var(--xh-spacing-half);
   --xh-tab-switcher-vertical-border: var(--xh-border-solid);
   --xh-tab-switcher-vertical-item-gap: 2px;
-  --xh-tab-switcher-vertical-item-padding: var(--xh-spacing-half) var(--xh-spacing);
+  --xh-tab-switcher-vertical-item-padding: 0 var(--xh-spacing);
   --xh-tab-switcher-vertical-item-border-radius: var(--xh-border-radius);
   --xh-tab-switcher-vertical-item-text-color: var(--xh-text-color-muted);
   --xh-tab-switcher-vertical-item-active-text-color: var(--xh-tab-active-text-color);
