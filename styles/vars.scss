@@ -1310,11 +1310,11 @@ body {
   //------------------------
   // Sortable Lists
   //------------------------
-  // Item background in the divided and spaced variants.
+  // Item background in a list with dividers.
   --xh-sortable-list-bg: var(--xh-bg);
-  // Outer border and dividers in the divided variant, and item borders in the spaced one.
+  // Outer border and lines between items in a list with dividers.
   --xh-sortable-list-border-color: var(--xh-border-color);
-  // Outer corners in the divided variant, and item corners in the spaced one.
+  // Outer corners of a list with dividers.
   --xh-sortable-list-border-radius: var(--xh-border-radius);
   --xh-sortable-list-compact-item-min-height: 24px;
   // Background, border and corners of the item lifted by a drag.
@@ -1323,7 +1323,7 @@ body {
   --xh-sortable-list-drag-border-radius: var(--xh-border-radius);
   --xh-sortable-list-drag-rotate: 0deg;
   --xh-sortable-list-drag-shadow: 0 4px 14px rgba(38, 50, 56, 0.2), 0 1px 3px rgba(38, 50, 56, 0.15);
-  // Gap between items in the plain variant.
+  // Gap between items. The `gap` prop sets it for one list.
   --xh-sortable-list-gap: 0;
   // Opacity of a grip handle until its item is hovered or the handle is focused.
   --xh-sortable-list-handle-opacity: 0.55;
@@ -1335,7 +1335,6 @@ body {
   --xh-sortable-list-placeholder-border-color: var(--xh-intent-primary-text-color);
   // Gap between the handle and the content.
   --xh-sortable-list-row-gap: var(--xh-spacing-half);
-  --xh-sortable-list-spaced-gap: var(--xh-spacing-half);
 
   &:where(.xh-dark) {
     // The standard border barely shows against a dark page behind the lifted item.

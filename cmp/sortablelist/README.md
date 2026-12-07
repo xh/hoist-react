@@ -85,17 +85,15 @@ the list.
 
 ## Styling
 
-Pick a frame for the items with `variant`:
-
-- **`'plain'`** (default) - no frame. Your rows draw their own, as in `GroupingChooser`.
-- **`'divided'`** - one rounded border around the list, and a line between items, which sit flush.
-- **`'spaced'`** - items set apart by a gap, each in its own rounded border.
+By default the list draws no frame. Your rows draw their own, as in `GroupingChooser`. Set
+`dividers: true` for one rounded border around the list and a line between items. To set items
+apart, pass `gap`, a layout prop like `maxHeight`, in pixels. `gap` suits a list without dividers,
+whose rows draw their own borders.
 
 The list also draws the drag chrome: the lifted item's background, border, shadow and any tilt,
-and the dashed placeholder, which takes the shape of the slot it marks - square in a divided list,
-rounded in a spaced one. Each item has horizontal padding around its handle and content,
-`--xh-sortable-list-item-padding`, Hoist's half spacing by default. Set it to `0` for rows that
-draw their own padding or a full-width background.
+and the dashed placeholder, which marks the slot the item will drop into. Each item has horizontal
+padding around its handle and content, `--xh-sortable-list-item-padding`, Hoist's half spacing by
+default. Set it to `0` for rows that draw their own padding or a full-width background.
 
 Set the `--xh-sortable-list-*` variables on `body.xh-app` to change any of these. The full set is in
 the `Sortable Lists` block of [`styles/vars.scss`](../../styles/vars.scss):
@@ -103,7 +101,7 @@ the `Sortable Lists` block of [`styles/vars.scss`](../../styles/vars.scss):
 ```scss
 body.xh-app {
   --xh-sortable-list-border-radius: 2px;
-  --xh-sortable-list-spaced-gap: 6px;
+  --xh-sortable-list-gap: 6px;
   --xh-sortable-list-drag-rotate: 1deg;
 }
 ```

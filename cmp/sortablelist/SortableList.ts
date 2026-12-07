@@ -80,11 +80,10 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     dragRotation?: number;
 
     /**
-     * How the list frames its items. 'plain' (default) draws nothing - the caller's content does.
-     * 'divided' draws one rounded border around the list and lines between items, which sit flush.
-     * 'spaced' sets the items apart, each in its own rounded border.
+     * True to draw one rounded border around the list and a line between items. By default the
+     * list draws no frame - the caller's content does. To set items apart, pass `gap`.
      */
-    variant?: 'plain' | 'divided' | 'spaced';
+    dividers?: boolean;
 
     /** Name of an item in screen reader announcements. Default: its key. */
     getItemLabel?: (item: T) => string;
@@ -137,7 +136,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                     disabled,
                     compact,
                     dragRotation,
-                    variant = 'plain',
+                    dividers,
                     getItemLabel,
                     testId,
                     domAttrs,
@@ -222,7 +221,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                 className: classNames(
                     className,
                     `xh-sortable-list--${horizontal ? 'horizontal' : 'vertical'}`,
-                    `xh-sortable-list--${variant}`,
+                    dividers && 'xh-sortable-list--dividers',
                     `xh-sortable-list--handle-${handle}`,
                     horizontal && wrap && 'xh-sortable-list--wrap',
                     compact && 'xh-sortable-list--compact',
