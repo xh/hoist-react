@@ -239,14 +239,14 @@ const revertButton = hoistCmp.factory<ViewManagerLocalModel>({
 });
 
 function getButtonText(model: ViewManagerModel, mode: ViewManagerButtonTextMode): ReactNode {
-    const {view, defaultDisplayName, typeDisplayName} = model;
+    const {view, defaultViewName, typeDisplayName} = model;
     switch (mode) {
         case null:
             return null;
         case 'type':
             return pluralize(startCase(typeDisplayName));
     }
-    if (view.isDefault) return `${startCase(defaultDisplayName)} ${startCase(typeDisplayName)}`;
+    if (view.isDefault) return defaultViewName;
     if (mode === 'fullPath') {
         return groupPathBreadcrumb({
             path: [getPathRoot(model), ...splitGroupPath(view.group), view.name],

@@ -122,6 +122,7 @@ and clear naming keeps them distinct.
 | `manageGlobal` | `boolean` | `false` to hide global view management even if the server allows it. Defaults to the server's answer - see [Global views](#sharing-and-visibility). |
 | `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh |
 | `defaultDisplayName` | `string` | Label for in-code default option |
+| `defaultViewName` | `string` | Full label for the default view, such as "Default". Defaults to `defaultDisplayName` + `typeDisplayName`. |
 | `globalDisplayName` | `string` | Label for global views |
 | `initialViewSpec` | `(views) => ViewInfo` | Function to select initial view |
 
@@ -352,6 +353,7 @@ It has no `token` and no `info`.
 
 The default view is enabled via `enableDefault: true` (the default) and appears as an option in
 the ViewManager menu, labeled with `defaultDisplayName` (default "Default") + `typeDisplayName`.
+Set `defaultViewName` to give it a full label of your own, such as "Default".
 
 ```typescript
 vmModel.view.isDefault;  // true when on the in-code default

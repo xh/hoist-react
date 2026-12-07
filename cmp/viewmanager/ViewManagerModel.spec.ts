@@ -132,6 +132,17 @@ describe('ViewManagerModel', () => {
         });
     });
 
+    describe('defaultViewName', () => {
+        it.each<[string, Partial<ViewManagerConfig>, string]>([
+            ['joins defaultDisplayName and typeDisplayName', {}, 'Default Portfolio Grid'],
+            ['uses a custom defaultDisplayName', {defaultDisplayName: 'new'}, 'New Portfolio Grid'],
+            ['takes a full label from config', {defaultViewName: 'Default'}, 'Default']
+        ])('%s', async (_, config, expected) => {
+            const vmm = await createAsync(config);
+            expect(vmm.defaultViewName).toBe(expected);
+        });
+    });
+
     describe('setValue', () => {
         it('tracks unsaved changes against the value of the current view', async () => {
             setState({currentView: 'mine'});
