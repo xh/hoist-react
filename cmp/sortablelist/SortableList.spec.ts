@@ -51,7 +51,7 @@ describe('SortableList', () => {
 
         it('uses the left and right arrows in a horizontal list', () => {
             const onChange = vi.fn(),
-                el = renderList({value: DIMS, onChange, orientation: 'horizontal'});
+                el = renderList({value: DIMS, onChange, vertical: false});
 
             fireEvent.keyDown(handles(el)[1], {key: 'ArrowDown', altKey: true});
             expect(onChange).not.toHaveBeenCalled();

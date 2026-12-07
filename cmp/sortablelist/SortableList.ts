@@ -53,10 +53,10 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     /** Renders one item's content. The list adds the handle and drag behavior around it. */
     itemRenderer: (item: T, ctx: SortableItemContext) => ReactNode;
 
-    /** Default 'vertical'. */
-    orientation?: 'vertical' | 'horizontal';
+    /** True (default) to stack items in a column. False to lay them out in a row. */
+    vertical?: boolean;
 
-    /** Horizontal only - true to wrap items onto multiple rows. */
+    /** With `vertical: false` only - true to wrap items onto multiple rows. */
     wrap?: boolean;
 
     /**
@@ -130,7 +130,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                     itemKey = 'id',
                     itemRenderer,
                     onChange,
-                    orientation = 'vertical',
+                    vertical = true,
                     wrap,
                     handle = 'start',
                     disabled,
@@ -147,7 +147,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             keyOf = (it: any): SortableKey => (isFunction(itemKey) ? itemKey(it) : it?.[itemKey]),
             labelOf = (it: any): string => (getItemLabel ? getItemLabel(it) : String(keyOf(it))),
             keys: SortableKey[] = items.map(keyOf),
-            horizontal = orientation === 'horizontal',
+            horizontal = !vertical,
             [keyboardDrag, setKeyboardDrag] = useState(false),
             keyboardDragging = useRef(false),
             // Live order during a drag - React renders it, so dnd-kit never moves the DOM itself.
@@ -220,7 +220,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             {
                 className: classNames(
                     className,
-                    `xh-sortable-list--${orientation}`,
+                    `xh-sortable-list--${horizontal ? 'horizontal' : 'vertical'}`,
                     `xh-sortable-list--${variant}`,
                     `xh-sortable-list--handle-${handle}`,
                     horizontal && wrap && 'xh-sortable-list--wrap',

@@ -67,7 +67,7 @@ doesn't also trigger an ancestor's shortcuts.
 
 ### Layout
 
-Set `orientation: 'horizontal'` for a row of items, and `wrap: true` to let it wrap.
+Set `vertical: false` for a row of items, and `wrap: true` to let it wrap.
 
 Give the list a `maxHeight` and it fits its items up to that height, then scrolls them. A fixed
 `height`, or a `flex` in a sized container, scrolls the same way, but keeps its full height when the
