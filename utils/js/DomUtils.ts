@@ -27,7 +27,7 @@ export function isDisplayed(elem: HTMLElement): boolean {
  * @param node - The DOM node to observe
  * @param opts - extra options, currently supporting a `debounce` specified in ms.
  * @returns ResizeObserver used to implement this function. Be sure to call disconnect()
- *      on this when finished.
+ *      on this when finished. Disconnecting also cancels a debounced call not yet run.
  *
  * Unlike the raw ResizeObserver implementation, this function will not run the
  * callback when the dimensions are both changed to 0 or is changed back from 0
@@ -43,7 +43,7 @@ export function observeResize(
 ): ResizeObserver {
     let prevWidth = null,
         prevHeight = null;
-    let wrappedFn = e => {
+    const callback = (e: ResizeObserverEntry[]) => {
         const {contentRect} = e[0],
             {width, height} = contentRect,
             isVisible = width !== 0 && height !== 0,
@@ -55,28 +55,33 @@ export function observeResize(
             fn(contentRect);
         }
     };
-    if (isFinite(opts.debounce) && opts.debounce >= 0) {
-        wrappedFn = lodashDebounce(wrappedFn, opts.debounce);
-    }
-
-    const ret = new ResizeObserver(wrappedFn);
-    ret.observe(node);
-    return ret;
+    return createResizeObserver(callback, node, opts.debounce);
 }
 
 /**
  * Observe when a dom node's visibility changes.
  *
+ * By default, `fn` runs before the browser paints the change, so the browser does not show a newly
+ * visible node until `fn` returns. Set `debounce` to run `fn` later instead. A `debounce` of 0 runs
+ * it just after the paint, so heavy work that `fn` starts, such as refreshing a view on a tab
+ * switch, does not delay showing the node. A debounced `fn` gets only the latest visibility, and
+ * runs only if that visibility differs from the last one it got.
+ *
  * @param fn - function that takes a single argument with visibility.
  * @param node - The DOM node to observe
+ * @param opts - extra options, currently supporting a `debounce` specified in ms.
  * @returns ResizeObserver used to implement this function. Be sure to call disconnect() on this
- *      when finished.
+ *      when finished. Disconnecting also cancels a debounced call not yet run.
  *
  * For a hook that conveniently wraps this function see {@link useOnVisibleChange}.
  */
-export function observeVisibleChange(fn: (visible: boolean) => any, node: Element): ResizeObserver {
+export function observeVisibleChange(
+    fn: (visible: boolean) => any,
+    node: Element,
+    opts: {debounce?: number} = {}
+): ResizeObserver {
     let prevVisible = null;
-    const ret = new ResizeObserver(e => {
+    const callback = (e: ResizeObserverEntry[]) => {
         const {width, height} = e[0].contentRect,
             visible = width !== 0 && height !== 0,
             hasChanged = visible !== prevVisible;
@@ -85,7 +90,33 @@ export function observeVisibleChange(fn: (visible: boolean) => any, node: Elemen
             prevVisible = visible;
             fn(visible);
         }
-    });
+    };
+    return createResizeObserver(callback, node, opts.debounce);
+}
+
+/**
+ * Observe `node` with `callback`, debounced if `debounce` is a number of ms. Disconnecting the
+ * returned observer cancels a debounced call not yet run, so `callback` never runs after its owner
+ * has stopped observing, e.g. once a component has unmounted.
+ */
+function createResizeObserver(
+    callback: (e: ResizeObserverEntry[]) => void,
+    node: Element,
+    debounce: number
+): ResizeObserver {
+    if (!isFinite(debounce) || debounce < 0) {
+        const ret = new ResizeObserver(callback);
+        ret.observe(node);
+        return ret;
+    }
+
+    const debounced = lodashDebounce(callback, debounce),
+        ret = new ResizeObserver(debounced),
+        disconnect = ret.disconnect.bind(ret);
+    ret.disconnect = () => {
+        debounced.cancel();
+        disconnect();
+    };
     ret.observe(node);
     return ret;
 }
