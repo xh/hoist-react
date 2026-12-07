@@ -80,8 +80,9 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     dragRotation?: number;
 
     /**
-     * True to draw one rounded border around the list and a line between items. By default the
-     * list draws no frame - the caller's content does. To set items apart, pass `gap`.
+     * True to draw one rounded border around the list and a line between items, centered in any
+     * `gap`. By default the list draws no frame - the caller's content does. To set items apart,
+     * pass `gap`.
      */
     dividers?: boolean;
 
@@ -143,6 +144,8 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                     ...restProps
                 }
             ] = splitLayoutProps(props),
+            // Applied as a variable, so the list can also center its dividers in the gap.
+            {gap, ...layoutStyle} = layoutProps,
             items: any[] = (model && bind ? model[bind] : value) ?? [],
             keyOf = (it: any): SortableKey => (isFunction(itemKey) ? itemKey(it) : it?.[itemKey]),
             labelOf = (it: any): string => (getItemLabel ? getItemLabel(it) : String(keyOf(it))),
@@ -232,7 +235,8 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             {
                 style: {
                     ...style,
-                    ...layoutProps,
+                    ...layoutStyle,
+                    ...(isNil(gap) ? null : {'--xh-sortable-list-gap': gap}),
                     ...(isNil(dragRotation)
                         ? null
                         : {'--xh-sortable-list-drag-rotate': `${dragRotation}deg`})

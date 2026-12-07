@@ -252,14 +252,14 @@ describe('SortableList', () => {
             }));
     });
 
-    it('draws dividers only when asked, and spaces items by the gap layout prop', () => {
+    it('draws dividers only when asked, and passes the gap layout prop to its styles', () => {
         const plain = renderList({value: DIMS}),
             framed = renderList({value: DIMS, dividers: true, gap: 8});
 
         expect(plain.classList).not.toContain('xh-sortable-list--dividers');
-        expect(plain.style.gap).toBe('');
+        expect(plain.style.getPropertyValue('--xh-sortable-list-gap')).toBe('');
         expect(framed.classList).toContain('xh-sortable-list--dividers');
-        expect(framed.style.gap).toBe('8px');
+        expect(framed.style.getPropertyValue('--xh-sortable-list-gap')).toBe('8px');
     });
 
     it('throws for a duplicate or missing item key', () => {

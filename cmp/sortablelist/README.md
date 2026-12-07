@@ -87,8 +87,8 @@ the list.
 
 By default the list draws no frame. Your rows draw their own, as in `GroupingChooser`. Set
 `dividers: true` for one rounded border around the list and a line between items. To set items
-apart, pass `gap`, a layout prop like `maxHeight`, in pixels. `gap` suits a list without dividers,
-whose rows draw their own borders.
+apart, pass `gap`, a layout prop like `maxHeight`, in pixels. With dividers, each line sits in the
+center of the gap.
 
 The list also draws the drag chrome: the lifted item's background, border, shadow and any tilt,
 and the dashed placeholder, which marks the slot the item will drop into. Each item has horizontal

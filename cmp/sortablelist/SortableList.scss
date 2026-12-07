@@ -60,28 +60,41 @@
   // Dividers
   //------------------------
   &--dividers {
+    // The gap also holds the divider.
+    gap: calc(var(--xh-sortable-list-gap) + var(--xh-border-width));
+    background-color: var(--xh-sortable-list-bg);
     border: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
     border-radius: var(--xh-sortable-list-border-radius);
   }
 
   &--dividers &__item {
+    position: relative;
     background-color: var(--xh-sortable-list-bg);
   }
 
-  // Dividers go between items only. The lifted item floats outside the list, so its placeholder
-  // takes its divider - none if it is first.
-  &--dividers &__item:not(:first-child, [data-dnd-dragging]) {
+  // Dividers go between items only, centered in the gap. The lifted item floats outside the list,
+  // so its placeholder takes its divider - none if it is first.
+  &--dividers &__item:not(:first-child, [data-dnd-dragging])::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--xh-sortable-list-gap) / -2 - var(--xh-border-width));
+    right: 0;
+    left: 0;
     border-top: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
+    pointer-events: none;
   }
 
-  &--dividers#{&}--horizontal &__item:not(:first-child, [data-dnd-dragging]) {
+  &--dividers#{&}--horizontal &__item:not(:first-child, [data-dnd-dragging])::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: calc(var(--xh-sortable-list-gap) / -2 - var(--xh-border-width));
     border-top: none;
     border-left: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
   }
 
-  &--dividers &__item[data-dnd-dragging]:first-child + &__item {
-    border-top: none;
-    border-left: none;
+  &--dividers &__item[data-dnd-dragging]:first-child + &__item::before {
+    display: none;
   }
 
   &--keyboard-drag &__item[data-dnd-dragging] {
