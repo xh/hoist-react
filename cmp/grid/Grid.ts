@@ -9,7 +9,7 @@ import type {GridApi, AgColumnState, CellSelectionChangedEvent} from '@xh/hoist/
 import {agGrid} from '@xh/hoist/cmp/ag-grid';
 import type {ColumnGroupState, ColumnState} from '@xh/hoist/cmp/grid';
 import {getTreeStyleClasses} from '@xh/hoist/cmp/grid';
-import {getAgGridMenuItems} from '@xh/hoist/cmp/grid/impl/MenuSupport';
+import {getAgGridMenuItems, setMenuTestId} from '@xh/hoist/cmp/grid/impl/MenuSupport';
 import {div, fragment, frame, hframe} from '@xh/hoist/cmp/layout';
 import type {
     HoistProps,
@@ -353,7 +353,8 @@ export class GridLocalModel extends HoistModel {
                 ...ret,
                 allowContextMenuWithControlKey: true,
                 getContextMenuItems: this.getContextMenuItems as any,
-                getMainMenuItems: this.getHeaderContextMenuItems as any
+                getMainMenuItems: this.getHeaderContextMenuItems as any,
+                postProcessPopup: params => setMenuTestId(params, this.componentProps.testId)
             };
         }
 

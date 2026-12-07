@@ -12,7 +12,7 @@ import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 
 export const recategorizeDialog = hoistCmp.factory({
     model: uses(RecategorizeDialogModel),
@@ -24,20 +24,19 @@ export const recategorizeDialog = hoistCmp.factory({
         return dialog({
             title: `Change Category (${model.selectedRecords.length} roles)`,
             icon: Icon.folder(),
-            style: {width: 400},
+            width: 400,
             isOpen: true,
             isCloseButtonShown: false,
             children: panel({
                 mask: savingTask,
-                children: dialogBody(
-                    select({
-                        autoFocus: true,
-                        bind: 'categoryName',
-                        enableCreate: true,
-                        options: model.options,
-                        width: '100%'
-                    })
-                ),
+                contentBoxProps: {padding: true},
+                children: select({
+                    autoFocus: true,
+                    bind: 'categoryName',
+                    enableCreate: true,
+                    options: model.options,
+                    width: '100%'
+                }),
                 bbar: bbar()
             })
         });

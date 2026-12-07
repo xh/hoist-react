@@ -5,20 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 .xh-exception-dialog {
-  max-height: 80vh;
   gap: 0;
-
-  .xh-dialog__body {
-    max-height: inherit;
-    overflow-y: auto;
-  }
+  // See https://github.com/xh/hoist-react/issues/862 for why this is necessary.
+  overflow-wrap: break-word;
 
   &__trace-id {
-    padding-right: var(--xh-spacing);
-    padding-bottom: var(--xh-spacing-half);
+    padding-top: var(--xh-spacing);
     text-align: right;
     font-size: var(--xh-font-size-small);
-    background-color: var(--xh-bg);
     color: var(--xh-text-color-muted);
   }
 

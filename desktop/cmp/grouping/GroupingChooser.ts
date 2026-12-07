@@ -230,14 +230,14 @@ const editor = hoistCmp.factory<GroupingChooserLocalModel>({
                     children: editorTitle,
                     omit: isNil(editorTitle)
                 }),
-                dimensionList({emptyText})
+                dimensionList({emptyText, testId})
             ]
         });
     }
 });
 
 const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, emptyText}) {
+    render({model, emptyText, testId}) {
         const {parentModel} = model;
         return sortableList({
             className: 'xh-grouping-chooser__list',
@@ -249,14 +249,14 @@ const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
             onReorder: e => model.movePendingDimToIndex(e.item, e.toIndex),
             onRemove: e => model.removePendingDimAtIdx(e.index),
             onAdd: e => model.addPendingDim(e.item),
-            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index}),
-            addRenderer: model.isAddEnabled ? ({add}) => addLevelSelect({add}) : null
+            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index, testId}),
+            addRenderer: model.isAddEnabled ? ({add}) => addLevelSelect({add, testId}) : null
         });
     }
 });
 
 const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, dimension, idx}) {
+    render({model, dimension, idx, testId}) {
         // The options for this select include its current value
         const options = model.getDimSelectOpts([...model.availableDims, dimension]);
 
@@ -267,6 +267,7 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
                 options,
                 value: dimension,
                 flex: 1,
+                testId: getTestId(testId, `level-${dimension}-select`),
                 onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
             })
         });
@@ -274,7 +275,7 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
 });
 
 const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, add}) {
+    render({model, add, testId}) {
         const options = model.getDimSelectOpts();
         return select({
             // A new key when the options change clears the select's typed text.
@@ -285,6 +286,7 @@ const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
             flex: 1,
             hideDropdownIndicator: true,
             hideSelectedOptionCheck: true,
+            testId: getTestId(testId, 'add-select'),
             onChange: add
         });
     }

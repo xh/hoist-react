@@ -101,8 +101,11 @@ export const [AgGrid, agGrid] = hoistCmp.withFactory<AgGridProps>({
      * Row heights (in pixels) enumerated here and available for global override if required
      * by stomping on these values directly. To override for individual grids, supply a custom
      * `getRowHeight` function as a direct prop to this component, or via `Grid.agOptions`.
+     *
+     * The sizing modes come in two pairs. Tiny and compact share a text size, as do standard and
+     * large. Within a pair, the modes differ by these heights and by cell padding.
      */
-    AgGrid.ROW_HEIGHTS = {large: 32, standard: 28, compact: 24, tiny: 18};
+    AgGrid.ROW_HEIGHTS = {large: 30, standard: 26, compact: 20, tiny: 16};
     AgGrid.ROW_HEIGHTS_MOBILE = {large: 38, standard: 34, compact: 30, tiny: 26};
     AgGrid.getRowHeightForSizingMode = mode =>
         (XH.isMobileApp ? AgGrid.ROW_HEIGHTS_MOBILE : AgGrid.ROW_HEIGHTS)[mode];
@@ -112,15 +115,17 @@ export const [AgGrid, agGrid] = hoistCmp.withFactory<AgGridProps>({
      * `GridModel.groupRowHeight`. Group rows that do not use the full width of the row will take the
      * same height as the data rows.
      */
-    AgGrid.GROUP_ROW_HEIGHTS = {large: 28, standard: 24, compact: 22, tiny: 18};
+    AgGrid.GROUP_ROW_HEIGHTS = {large: 26, standard: 24, compact: 20, tiny: 16};
     AgGrid.GROUP_ROW_HEIGHTS_MOBILE = {large: 38, standard: 34, compact: 30, tiny: 26};
     AgGrid.getGroupRowHeightForSizingMode = mode =>
         (XH.isMobileApp ? AgGrid.GROUP_ROW_HEIGHTS_MOBILE : AgGrid.GROUP_ROW_HEIGHTS)[mode];
 
     /**
-     * Header heights (in pixels)
+     * Header heights (in pixels). The grid draws a 1px line under the header on top of this
+     * height, so a desktop header takes 32, 28, 24 or 20px. Those match the bars beside a grid: a
+     * standard header lines up with a compact panel header or compact toolbar at 28px.
      */
-    AgGrid.HEADER_HEIGHTS = {large: 28, standard: 24, compact: 22, tiny: 20};
+    AgGrid.HEADER_HEIGHTS = {large: 31, standard: 27, compact: 23, tiny: 19};
     AgGrid.HEADER_HEIGHTS_MOBILE = {large: 42, standard: 38, compact: 34, tiny: 30};
     AgGrid.getHeaderHeightForSizingMode = mode =>
         (XH.isMobileApp ? AgGrid.HEADER_HEIGHTS_MOBILE : AgGrid.HEADER_HEIGHTS)[mode];

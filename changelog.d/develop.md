@@ -2,6 +2,8 @@
 
 * `@xh/hoist/mobx` now re-exports MobX `createAtom` and its `IAtom` type. Use an atom to make
   non-observable data, such as a service cache kept in a plain `Map`, take part in MobX tracking.
+* Added `--xh-about-dialog-width` to set the width of the desktop About dialog. It replaces a fixed
+  inline width that apps could only override with `!important`.
 
 ### 🐞 Bug Fixes
 

@@ -184,6 +184,22 @@
             "keywords": ["Callout", "callout", "admonition", "note", "caveat", "warning", "alert", "intent", "Banner", "Card"]
         },
         {
+            "id": "cmp/dialog/README.md",
+            "title": "Dialog Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Dialog - a modal dialog over the app for forms and other rich content, on desktop and mobile - a panel as content, size and height limits, the mobile card look, and focus handling.",
+            "keywords": ["Dialog", "dialog", "DialogProps", "modal", "onClose", "isCloseButtonShown", "canOutsideClickClose", "bbar", "scrollable", "DialogPanel"]
+        },
+        {
+            "id": "cmp/drawer/README.md",
+            "title": "Drawer Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Drawer - a modal container docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate and inline options, and focus handling.",
+            "keywords": ["Drawer", "drawer", "DrawerProps", "animate", "inline drawer", "blade", "menu blade", "nav blade", "side panel", "DialogProps"]
+        },
+        {
             "id": "cmp/popover/README.md",
             "title": "Popover Package",
             "mcpCategory": "package",
@@ -428,8 +444,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",
@@ -653,7 +669,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "upgrade",
             "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables. Also covers replacing the removed kit/react-beautiful-dnd and @hello-pangea/dnd with SortableList or kit/dnd-kit, with DynamicTabSwitcherModel.moveTab replacing onDragEnd.",
-            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
+            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
         }
     ]
 }
