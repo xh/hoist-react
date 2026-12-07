@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
+import {type ColLibraryConfig, type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
 import {XH} from '@xh/hoist/core';
 import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
+import {uniq} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 import type {ColChooserModel} from './ColChooserModel';
 import type {ModalColChooserModel} from './ModalColChooserModel';
@@ -109,20 +110,20 @@ describe('ColChooserModel', () => {
         expect(await gridModelCountAsync()).toBe(before + 5);
     });
 
-    it('sorts its Column Library groups with the configured groupSortFn', () => {
-        const groupSortFn = (a: string, b: string) => b.localeCompare(a),
-            chooser = chooserOf(createGridModel({colChooserModel: {columnLibrary: {groupSortFn}}}));
+    it('lists its Column Library groups A to Z by default', () => {
+        const chooser = chooserOf(createGroupedLibraryGridModel());
         chooser.open();
 
-        expect(chooser.libraryModel.chooserGridModel.groupSortFn).toBe(groupSortFn);
+        expect(libraryGroupOrder(chooser)).toEqual(['Pricing', 'Risk', 'Volume']);
     });
 
-    it('sorts its Column Library groups A to Z by default', () => {
-        const chooser = chooserOf(createGridModel({colChooserModel: {columnLibrary: true}}));
+    it('lists its Column Library groups in the order of a configured groupSortFn', () => {
+        const order = ['Volume', 'Pricing', 'Risk'],
+            groupSortFn = (a: string, b: string) => order.indexOf(a) - order.indexOf(b),
+            chooser = chooserOf(createGroupedLibraryGridModel({groupSortFn}));
         chooser.open();
 
-        const {chooserGridModel} = chooser.libraryModel;
-        expect(chooserGridModel.groupSortFn).toBe(chooserGridModel.defaultGroupSortFn);
+        expect(libraryGroupOrder(chooser)).toEqual(order);
     });
 
     it('closes without error before it is ever shown', () => {
@@ -144,6 +145,27 @@ function createGridModel(config: Partial<GridConfig> = {}): GridModel {
         if (!ret.isDestroyed) ret.destroy();
     });
     return ret;
+}
+
+/** A grid whose hidden columns fill three Column Library groups. */
+function createGroupedLibraryGridModel(libraryConfig: ColLibraryConfig = {}): GridModel {
+    return createGridModel({
+        columns: [
+            {field: 'name'},
+            {field: 'vol', hidden: true, chooserGroup: 'Volume'},
+            {field: 'risk', hidden: true, chooserGroup: 'Risk'},
+            {field: 'price', hidden: true, chooserGroup: 'Pricing'}
+        ],
+        colChooserModel: {columnLibrary: libraryConfig}
+    });
+}
+
+/** The Column Library's groups, in the order its grid sorts them. */
+function libraryGroupOrder(chooser: ColChooserModel): string[] {
+    const groups = chooser.libraryModel.chooserGridModel
+        .getSortedRecords()
+        .map(rec => rec.data.chooserGroup);
+    return uniq(groups);
 }
 
 function chooserOf(gridModel: GridModel): ColChooserModel {
