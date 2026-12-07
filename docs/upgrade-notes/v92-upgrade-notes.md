@@ -154,6 +154,15 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `rangeSlider` | `slider` from `@xh/hoist/desktop/cmp/input`, with a two-number array as its value |
 | `tag` | No standalone equivalent. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
 | `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/cmp/button`, `@xh/hoist/cmp/input` and `@xh/hoist/desktop/cmp/input`. Step 3 maps Blueprint-only button props |
+| `tabs`, `tab` | `tabContainer` with a `TabContainerModel`, from `@xh/hoist/cmp/tab`. For a switch with no tabs, `segmentedControl` or `buttonGroupInput` from `@xh/hoist/desktop/cmp/input` |
+| `bpSegmentedControl` | `segmentedControl` from `@xh/hoist/desktop/cmp/input` |
+| `formGroup`, `label` | `formField` from `@xh/hoist/desktop/cmp/form`, in a `form` from `@xh/hoist/cmp/form`. For a plain label, `label` from `@xh/hoist/cmp/layout` |
+| `buttonGroup`, `controlGroup` | `buttonGroup` from `@xh/hoist/cmp/button`, or an `hbox` from `@xh/hoist/cmp/layout` |
+| `navbar`, `navbarGroup`, `navbarHeading`, `navbarDivider` | `toolbar` from `@xh/hoist/desktop/cmp/toolbar`, with `'-'` in its items for a divider |
+| `tagInput` | `select` from `@xh/hoist/cmp/input`, with `enableMulti: true` |
+| `fileInput` | `fileChooser` from `@xh/hoist/desktop/cmp/filechooser` |
+| `hotkey`, `hotkeys` | `useHotkeys` from `@xh/hoist/desktop/hooks` |
+| `tree`, `overlay`, `editableText`, `overflowList`, `text` | No direct equivalent. Use a `grid` whose `GridModel` sets `treeMode`, a `dialog`, a `textInput`, a toolbar's automatic overflow, or plain markup |
 | `Position.BOTTOM_LEFT` and other `Position` values | The string, e.g. `'bottom-left'`, typed as `PopoverPosition` from `@xh/hoist/cmp/popover` |
 | `PopoverInteractionKind.HOVER` and other kinds | The string, e.g. `'hover'` |
 | `Classes.*` | Your own class name - Hoist styles none of Blueprint's classes, see Step 4 |
@@ -1239,6 +1248,10 @@ recipes to re-skin a theme. Check these cases:
   `.xh-red-text-color` class. These meet 4.5:1 contrast. Keep the base color for icons and graphics.
 - To re-tint the whole app, set `--xh-neutral-hue` and `--xh-neutral-tint`, in place of overriding
   individual grays. The dark theme sets its own hue, so set the hue for both themes.
+- Re-check app overrides of `--xh-text-color-*`, `--xh-bg*` and the named grays. v92 retunes their
+  defaults, so an override written against a v91 value can now move the color the wrong way. For
+  example, a light-theme muted text color set to darken v91's muted text now lightens it. Remove
+  any override that v92's defaults already cover.
 - Remove any override of `--xh-input-disabled-checkmark-svg`. Hoist no longer reads it.
 - On mobile, `--xh-viewport-bg` fills only the safe-area padding, and the area inside takes
   `--xh-bg`. An app that set `--xh-viewport-bg` to color its whole background should set `--xh-bg`.
