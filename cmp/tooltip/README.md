@@ -33,6 +33,10 @@ tooltip({
 
 Pass exactly one target as the child. Nothing opens while `content` is null or empty.
 
+To show a tooltip at a point with no target, such as over a chart point, pass `anchorPoint` and
+control it with `isOpen`, as for a [`Popover`](../popover/README.md#usage). It leaves focus where
+it is.
+
 The target renders inside a `span`. Set `targetTagName: 'div'` for a block-level target, or
 `renderTarget` to render the target with no wrapper.
 
