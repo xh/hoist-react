@@ -13,7 +13,7 @@ import {div} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {ComponentSize} from '@xh/hoist/core';
 import {HoistModel} from '@xh/hoist/core';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
@@ -195,7 +195,11 @@ describe('Input size', () => {
         });
 
         it('keeps an input and the close button in a dialog declared in a compact toolbar standard', async () => {
-            render(compactBar(dialog({isOpen: true, title: 'Save', children: input()})));
+            render(
+                compactBar(
+                    dialog({isOpen: true, title: 'Save', onClose: () => {}, children: input()})
+                )
+            );
             const root = (await screen.findByTestId('input')).closest('.xh-text-input');
             expect(root.className).not.toMatch(/xh-input--/);
             const close = document.querySelector('.xh-dialog__close-button');

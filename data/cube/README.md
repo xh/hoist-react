@@ -206,6 +206,8 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
+* **Override `dependsOnFilter` to return true if the aggregate reads the query's filter**, as
+  `KeyedUniqueAggregator` does. Rows a View reuses across a filter change then re-aggregate.
 
 ## Querying with Views
 

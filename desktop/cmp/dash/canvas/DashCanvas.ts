@@ -16,17 +16,17 @@ import {
     wrapCompactor
 } from '@xh/hoist/kit/react-grid-layout';
 import {useComposedRefs, useOnResize} from '@xh/hoist/utils/react';
-import {div, vbox, vspacer} from '@xh/hoist/cmp/layout';
+import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
 import {dashCanvasAddViewButton} from '@xh/hoist/desktop/cmp/button/DashCanvasAddViewButton';
 import '@xh/hoist/desktop/register';
-import {OVERLAY_SCROLL_CONTAINER, overlay} from '@xh/hoist/desktop/cmp/dialog/impl/Overlay';
 import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ShowContextMenu';
 import {consumeEvent, mergeDeep, TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {DashCanvasModel} from './DashCanvasModel';
+import {dashEmptyPrompt} from '../impl/DashEmptyPrompt';
 import {dashCanvasContextMenu} from './impl/DashCanvasContextMenu';
 import {dashCanvasView} from './impl/DashCanvasView';
 
@@ -194,16 +194,9 @@ const emptyContainerOverlay = hoistCmp.factory<DashCanvasModel>(({model}) => {
     const {isEmpty, emptyText} = model;
     if (!isEmpty) return null;
 
-    return overlay({
-        className: `xh-dash-canvas--empty-overlay ${OVERLAY_SCROLL_CONTAINER}`,
-        autoFocus: true,
-        isOpen: true,
-        canEscapeKeyClose: false,
-        usePortal: false,
-        children: vbox({
-            alignItems: 'center',
-            children: [div(emptyText), vspacer(10), dashCanvasAddViewButton()]
-        })
+    return dashEmptyPrompt({
+        className: 'xh-dash-canvas--empty-overlay',
+        children: [div(emptyText), dashCanvasAddViewButton()]
     });
 });
 
