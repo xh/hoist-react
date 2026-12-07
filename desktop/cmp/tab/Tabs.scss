@@ -39,6 +39,8 @@
   // Generic tab defaults - orientation-specific blocks below layer on top of these.
   .xh-tab-list__tab {
     color: var(--xh-tab-text-color);
+    font-family: var(--xh-tab-font-family);
+    font-size: var(--xh-tab-font-size);
     font-weight: var(--xh-tab-font-weight);
 
     &[aria-disabled='true'] {
@@ -67,18 +69,23 @@
 
     // Active indicator sits on the bottom edge of the tab, adjacent to the content below.
     .xh-tab-list__tab[aria-selected='true'] {
-      box-shadow: inset 0 -3px 0 var(--xh-tab-active-indicator-color);
+      box-shadow: inset 0 calc(var(--xh-tab-active-indicator-size) * -1) 0
+        var(--xh-tab-active-indicator-color);
     }
   }
 
   &--bottom {
     padding-left: var(--xh-spacing);
-    padding-top: var(--xh-spacing-half);
     max-width: 100%;
 
-    // Flip the indicator to be on top of the tab label
+    // Flip the indicator to the top edge of the tab, adjacent to the content above.
     .xh-tab-list__tab[aria-selected='true'] {
-      box-shadow: inset 0 3px 0 var(--xh-tab-active-indicator-color);
+      box-shadow: inset 0 var(--xh-tab-active-indicator-size) 0 var(--xh-tab-active-indicator-color);
+    }
+
+    .xh-tab-list__indicator-wrapper .xh-tab-list__indicator {
+      top: 0;
+      bottom: auto;
     }
   }
 
@@ -88,6 +95,12 @@
     max-height: 100%;
     min-width: var(--xh-tab-switcher-vertical-min-width);
     padding: var(--xh-tab-switcher-vertical-padding);
+
+    // Scroll the tabs vertically when they don't fit, whether or not overflow is enabled.
+    .xh-tab-switcher__scroll {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
 
     // Make overflow button full width
     .xh-popover__target-wrapper {
@@ -144,11 +157,11 @@
 
   &__tab {
     align-items: baseline;
-    font-family: var(--xh-tab-font-family);
-    font-size: var(--xh-tab-font-size);
     user-select: none;
 
+    // Flex items ignore vertical-align, so baseline alignment sets the icon high.
     & > svg:first-child {
+      align-self: center;
       margin: 0 0.4em 0 0;
       min-width: 0;
     }
@@ -190,6 +203,10 @@
     white-space: nowrap;
     user-select: none;
     cursor: default;
+
+    & > svg:first-child {
+      align-self: center;
+    }
 
     // Rule line centered in the gap above each group after the first. Drawn outside the header
     // box, so a header background never touches the rule or skews the header's own padding.

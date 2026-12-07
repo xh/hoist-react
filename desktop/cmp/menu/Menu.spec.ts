@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {button} from '@xh/hoist/cmp/button';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
@@ -147,6 +148,15 @@ describe('Menu', () => {
         expect(onKeyDown).toHaveBeenCalledTimes(1);
         await new Promise(resolve => setTimeout(resolve, 10));
         expect(actionFn).not.toHaveBeenCalled();
+    });
+
+    it('makes a button in rightElement compact, so it fits the row', () => {
+        render(
+            menu({
+                menuItems: [{text: 'Fav', rightElement: button({text: 'x', testId: 'star'})}]
+            })
+        );
+        expect(screen.getByTestId('star').classList).toContain('xh-button--compact');
     });
 
     it('treats a click on non-control content in rightElement as a click on the item', async () => {

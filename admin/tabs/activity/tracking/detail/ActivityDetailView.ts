@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textInput} from '@xh/hoist/cmp/input';
 import {naSpan, valOrNa} from '@xh/hoist/admin/AdminUtils';
 import {badgeRenderer, elapsedRenderer} from '@xh/hoist/admin/columns';
 import {form} from '@xh/hoist/cmp/form';
@@ -14,7 +15,7 @@ import {creates, hoistCmp} from '@xh/hoist/core';
 import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {jsonInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {dateTimeSecRenderer} from '@xh/hoist/format';
@@ -73,7 +74,7 @@ const detailRecForm = hoistCmp.factory<ActivityDetailModel>(({model}) => {
     const {hasSelection, formModel} = model;
     return hasSelection
         ? form({
-              fieldDefaults: {inline: true, readonlyRenderer: valOrNa},
+              fieldDefaults: {labelSide: 'left', readonlyRenderer: valOrNa},
               children: hframe(
                   div({
                       className: 'xh-admin-activity-detail__form',

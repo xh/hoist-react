@@ -34,17 +34,6 @@
   overflow-x: hidden;
   overflow-y: auto;
 
-  &--empty-overlay {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    .xh-overlay__backdrop {
-      background-color: var(--xh-bg);
-    }
-  }
-
   .react-grid-item {
     border: var(--xh-border-solid);
     display: flex;
@@ -103,21 +92,11 @@
 
     > .xh-panel {
       > .xh-panel__inner {
-        // A compact header. Its colors default to the standard panel title colors.
-        > .xh-panel-header {
-          height: 24px;
-
-          // Set through the panel title vars, so the title, icon and header tools all follow.
-          &:not(.xh-panel-header--intent) {
-            --xh-panel-title-bg: var(--xh-dash-canvas-widget-title-bg);
-            --xh-panel-title-text-color: var(--xh-dash-canvas-widget-title-text-color);
-          }
-
-          .xh-panel-header__title,
-          > svg {
-            font-size: 12px;
-            margin-right: var(--xh-spacing-half);
-          }
+        // A standard compact header, in the widget title colors. Set through the panel title vars,
+        // so the title, icon and header tools all follow.
+        > .xh-panel-header:not(.xh-panel-header--intent) {
+          --xh-panel-title-bg: var(--xh-dash-canvas-widget-title-bg);
+          --xh-panel-title-text-color: var(--xh-dash-canvas-widget-title-text-color);
         }
       }
     }

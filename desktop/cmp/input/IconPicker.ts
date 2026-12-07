@@ -6,9 +6,10 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {div, filler, hbox, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {popover} from '@xh/hoist/cmp/popover';
-import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
+import type {ComponentSize, HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {elementFactory, hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
@@ -17,14 +18,14 @@ import type {HoistIconPrefix, IconCatalogEntry, IconFactory} from '@xh/hoist/ico
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
+import {createObservableRef, getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, isEmpty, union, uniqBy} from 'lodash';
 import type {CSSProperties, KeyboardEvent} from 'react';
 import {useEffect} from 'react';
 import type {ListImperativeAPI, RowComponentProps} from 'react-window';
 import {getScrollbarSize, List} from 'react-window';
-import {textInput} from './TextInput';
+import {textInput} from '@xh/hoist/cmp/input';
 import './IconPicker.scss';
 
 export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
@@ -33,9 +34,6 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
 
     /** Number of icons per row in the popover grid. Defaults to 8. */
     columns?: number;
-
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
-    compact?: boolean;
 
     /** True (default) to offer a "Clear" action in the popover footer. */
     enableClear?: boolean;
@@ -74,6 +72,12 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
     /** True (default) to render the selected icon's name alongside its glyph on the trigger. */
     showName?: boolean;
 
+    /**
+     * Size of the trigger and its popover. Defaults to the size of a compact toolbar or panel
+     * header that holds it, else `standard`. A compact popover has smaller cells.
+     */
+    size?: ComponentSize;
+
     /** True (default) to style trigger button background and borders to match inputs. */
     styleButtonAsInput?: boolean;
 
@@ -109,7 +113,7 @@ export const [IconPicker, iconPicker] = hoistCmp.withFactory<IconPickerProps>({
     displayName: 'IconPicker',
     className: 'xh-icon-picker',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, IconPickerModel);
+        return useHoistInputModel(cmp, props, ref, IconPickerModel, useInputSize(props.size));
     }
 });
 (IconPicker as any).hasLayoutSupport = true;
@@ -218,22 +222,8 @@ class IconPickerModel extends HoistInputModel {
         return this.componentProps.maxMenuHeight ?? 260;
     }
 
-    get cellSize(): number {
-        return this.componentProps.compact ? COMPACT_CELL_SIZE : CELL_SIZE;
-    }
-
-    /** Height of one grid row, including the gap below it. */
-    get rowHeight(): number {
-        return this.cellSize + CELL_GAP;
-    }
-
     get rowCount(): number {
         return Math.ceil(this.filteredOptions.length / this.columns);
-    }
-
-    /** Height of the scrolling grid - its rows, up to `maxMenuHeight`. */
-    get gridHeight(): number {
-        return Math.min(this.rowCount * this.rowHeight, this.maxMenuHeight);
     }
 
     override onLinked() {
@@ -293,6 +283,11 @@ class IconPickerModel extends HoistInputModel {
         this.filterValue = '';
     }
 
+    /** Height of the scrolling grid for cells of a given size: its rows, up to `maxMenuHeight`. */
+    gridHeight(cellSize: number): number {
+        return Math.min(this.rowCount * (cellSize + CELL_GAP), this.maxMenuHeight);
+    }
+
     @action
     onPopoverInteraction(nextOpen: boolean) {
         if (nextOpen) {
@@ -340,13 +335,15 @@ class IconPickerModel extends HoistInputModel {
     /**
      * Arrow keys move the highlight through the grid, page up and page down move it a grid height
      * at a time, enter selects it, and escape closes the popover - all handled from the filter
-     * input, so users can type and navigate without moving focus.
+     * input, so users can type and navigate without moving focus. The grid's cell size sets the
+     * page.
      */
     @action
-    onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent, cellSize: number) => {
         const {filteredOptions, columns, activeIdx} = this,
             {length} = filteredOptions,
-            pageSize = Math.max(Math.floor(this.gridHeight / this.rowHeight), 1) * columns;
+            rowHeight = cellSize + CELL_GAP,
+            pageSize = Math.max(Math.floor(this.gridHeight(cellSize) / rowHeight), 1) * columns;
 
         switch (e.key) {
             case 'Escape':
@@ -398,27 +395,36 @@ function withSearchText(option: Omit<IconOption, 'searchText'>): IconOption {
 // Inner render component
 //---------------------------------------------
 const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref) => {
-    const compact = !!props.compact;
+    const compact = props.size === 'compact';
 
-    return popover({
-        className: classNames(className, compact && 'xh-icon-picker--compact'),
-        isOpen: model.popoverIsOpen,
-        onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
-        // Without a filter input to take focus, focus the menu itself so keyboard nav works. The
-        // popover's own initial focus would land after this and take it, so it is turned off.
-        autoFocus: props.enableFilter === false ? false : undefined,
-        onOpened: () => {
-            if (props.enableFilter === false) model.menuRef.current?.focus();
-        },
-        minimal: withDefault(props.popoverMinimal, false),
-        position: withDefault(props.popoverPosition, 'bottom-left'),
-        popoverClassName: classNames(
-            'xh-icon-picker__popover',
-            compact && 'xh-icon-picker__popover--compact'
+    // The root takes the layout props and `style`. The popover target and the trigger fill it.
+    return div({
+        className: classNames(
+            className,
+            compact && 'xh-icon-picker--compact',
+            !withDefault(props.showName, true) && 'xh-icon-picker--icon-only'
         ),
-        children: triggerButton({model, props, ref}),
-        content: iconMenu({model, props}),
-        testId: props.testId
+        style: getLayoutStyle(props),
+        [TEST_ID]: props.testId,
+        children: popover({
+            targetTagName: 'div',
+            isOpen: model.popoverIsOpen,
+            onInteraction: nextOpen => model.onPopoverInteraction(nextOpen),
+            // Without a filter input to take focus, focus the menu itself so keyboard nav works.
+            // The popover's own initial focus would land after this and take it, so it is off.
+            autoFocus: props.enableFilter === false ? false : undefined,
+            onOpened: () => {
+                if (props.enableFilter === false) model.menuRef.current?.focus();
+            },
+            minimal: withDefault(props.popoverMinimal, false),
+            position: withDefault(props.popoverPosition, 'bottom-left'),
+            popoverClassName: classNames(
+                'xh-icon-picker__popover',
+                compact && 'xh-icon-picker__popover--compact'
+            ),
+            children: triggerButton({model, props, ref}),
+            content: iconMenu({model, props})
+        })
     });
 });
 
@@ -427,7 +433,6 @@ const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref
 //---------------------------------------------
 const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) => {
     const {selectedOption} = model,
-        {width, ...restLayout} = getLayoutProps(props),
         btnProps = props.buttonProps ?? {},
         styleAsInput = withDefault(props.styleButtonAsInput, true),
         showName = withDefault(props.showName, true),
@@ -437,11 +442,13 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         minimal: true,
         outlined: !styleAsInput,
         rightIcon: Icon.chevronDown(),
+        // Drawn as an input, the trigger takes its height, font and insets from the input tokens.
+        size: props.size,
         ...btnProps,
         ref,
         className: classNames(
             'xh-icon-picker__trigger',
-            styleAsInput && 'xh-icon-picker__trigger--as-input',
+            styleAsInput && 'xh-icon-picker__trigger--as-input xh-button--as-input',
             !selectedOption && 'xh-icon-picker__trigger--empty',
             btnProps.className
         ),
@@ -455,9 +462,6 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
         tabIndex: props.tabIndex,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        ...restLayout,
-        width: withDefault(width, showName ? 160 : null),
-        style: props.style,
         [TEST_ID]: getTestId(props, 'trigger'),
         ...props.domAttrs,
         onClick: () => {
@@ -474,12 +478,14 @@ const triggerButton = hoistCmp.factory<IconPickerModel>(({model, props}, ref) =>
 // Popover content - filter, icon grid, footer
 //---------------------------------------------
 const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
-    const enableFilter = withDefault(props.enableFilter, true);
+    const enableFilter = withDefault(props.enableFilter, true),
+        // The resolved size, which can come from a toolbar or panel header.
+        cellSize = props.size === 'compact' ? COMPACT_CELL_SIZE : CELL_SIZE;
 
     return div({
         className: 'xh-icon-picker__menu',
         ref: model.menuRef,
-        onKeyDown: model.onKeyDown,
+        onKeyDown: e => model.onKeyDown(e, cellSize),
         // Keyboard nav is driven from whatever holds focus within the popover - the filter input
         // when present, otherwise this container itself (focused on open - see `onOpened`).
         tabIndex: enableFilter ? null : 0,
@@ -499,7 +505,7 @@ const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
                     testId: getTestId(props, 'filter')
                 })
             }),
-            iconGrid({model, props}),
+            iconGrid({model, props, cellSize}),
             menuFooter({model, props})
         ]
     });
@@ -509,8 +515,8 @@ const iconMenu = hoistCmp.factory<IconPickerModel>(({model, props}) => {
  * Grid of icon cells, windowed by row with react-window - only the rows in or near view render, so
  * the picker stays fast with thousands of icons.
  */
-const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
-    const {filteredOptions, activeIdx, columns, cellSize, gridHeight} = model;
+const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props, cellSize}) => {
+    const {filteredOptions, activeIdx, columns} = model;
 
     // Keep the highlighted icon in view as it moves - see also `centerOnOpen`. Run as an effect, not
     // a reaction, so the list has rendered any new rows before scrolling to one.
@@ -530,7 +536,7 @@ const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
             listRef: model.listRef,
             rowComponent: iconRow,
             rowCount: model.rowCount,
-            rowHeight: model.rowHeight,
+            rowHeight: cellSize + CELL_GAP,
             rowProps: {
                 model,
                 prefix: props.prefix,
@@ -541,7 +547,7 @@ const iconGrid = hoistCmp.factory<IconPickerModel>(({model, props}) => {
             },
             overscanCount: 4,
             style: {
-                height: gridHeight,
+                height: model.gridHeight(cellSize),
                 width: rowWidth + getScrollbarSize(),
                 '--xh-icon-picker-cell-size': `${cellSize}px`
             } as CSSProperties

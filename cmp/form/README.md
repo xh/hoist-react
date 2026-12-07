@@ -369,12 +369,12 @@ to their FieldModels.
 ```typescript
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput, numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
     fieldDefaults: {
-        inline: true,
+        labelSide: 'left',
         labelWidth: 120
     },
     children: [
@@ -413,7 +413,7 @@ FormFieldSet is backed by `FormFieldSetModel`, which extends `CardModel` with:
 import {form} from '@xh/hoist/cmp/form';
 import {formFieldSet, FormFieldSetModel} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput, numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -596,7 +596,7 @@ panel({
     scrollable: true,
     contentBoxProps: {padding: true},
     children: form({
-        fieldDefaults: {inline: true},
+        fieldDefaults: {labelSide: 'left'},
         children: [
             formField({field: 'firstName', children: textInput()}),
             formField({field: 'lastName', children: textInput()}),

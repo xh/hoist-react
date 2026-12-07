@@ -8,6 +8,7 @@ import {div, hbox, hframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps, Intent, StyleProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/desktop/register';
@@ -40,7 +41,7 @@ export interface BannerProps extends HoistProps<null>, StyleProps, TestSupportPr
      */
     filled?: boolean;
 
-    /** True to render with reduced padding, height and font size. */
+    /** True to render with reduced padding, height and font size, and compact buttons and inputs. */
     compact?: boolean;
 
     /** False to truncate a long message to a single line. Default true to wrap. */
@@ -86,6 +87,7 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
     }) {
         if (icon === undefined) icon = Icon.forIntent(intent);
 
+        // A banner is a row. A compact banner makes the buttons and inputs in it compact.
         return hbox({
             className: classNames(
                 className,
@@ -97,40 +99,44 @@ export const [Banner, banner] = hoistCmp.withFactory<BannerProps>({
             ),
             style,
             testId,
-            children: [
-                hframe({
-                    className: 'xh-banner__content',
-                    onClick,
-                    children: [
-                        icon,
-                        div({
-                            className: 'xh-banner__message',
-                            title: isString(message) && !wrap ? message : undefined,
-                            children: isString(message) ? markdown({content: message}) : message
-                        })
-                    ]
-                }),
-                isEmpty(actionButtonProps)
-                    ? null
-                    : button({
-                          outlined: true,
-                          intent: filled ? undefined : intent,
-                          ...actionButtonProps,
-                          className: classNames(
-                              'xh-banner__action-button',
-                              actionButtonProps.className
-                          ),
-                          testId: actionButtonProps.testId ?? getTestId(testId, 'action-btn')
-                      }),
-                onClose
-                    ? button({
-                          icon: Icon.close(),
-                          className: 'xh-banner__dismiss-button',
-                          testId: getTestId(testId, 'dismiss-btn'),
-                          onClick: onClose
-                      })
-                    : null
-            ]
+            children: layoutProvider({
+                kind: 'row',
+                size: compact ? 'compact' : null,
+                children: [
+                    hframe({
+                        className: 'xh-banner__content',
+                        onClick,
+                        children: [
+                            icon,
+                            div({
+                                className: 'xh-banner__message',
+                                title: isString(message) && !wrap ? message : undefined,
+                                children: isString(message) ? markdown({content: message}) : message
+                            })
+                        ]
+                    }),
+                    isEmpty(actionButtonProps)
+                        ? null
+                        : button({
+                              outlined: true,
+                              intent: filled ? undefined : intent,
+                              ...actionButtonProps,
+                              className: classNames(
+                                  'xh-banner__action-button',
+                                  actionButtonProps.className
+                              ),
+                              testId: actionButtonProps.testId ?? getTestId(testId, 'action-btn')
+                          }),
+                    onClose
+                        ? button({
+                              icon: Icon.close(),
+                              className: 'xh-banner__dismiss-button',
+                              testId: getTestId(testId, 'dismiss-btn'),
+                              onClick: onClose
+                          })
+                        : null
+                ]
+            })
         });
     }
 });

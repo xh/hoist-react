@@ -9,6 +9,7 @@ import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
 import {div, h6, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {createElement, elementFactory, hoistCmp} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import classNames from 'classnames';
 import {stopRightElementControlEvent} from '@xh/hoist/cmp/menu/impl/Menus';
 import '@xh/hoist/desktop/register';
@@ -257,7 +258,12 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
                     omit: rightElement == null,
                     className: 'xh-menu-item__label',
                     onClick: stopRightElementControlEvent,
-                    children: rightElement
+                    // A compact row, so buttons and inputs here fit the item.
+                    children: layoutProvider({
+                        kind: 'row',
+                        size: 'compact',
+                        children: rightElement
+                    })
                 }),
                 hasSubmenu ? caretIcon() : null
             ]

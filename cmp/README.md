@@ -147,11 +147,12 @@ techniques.
 |-------------|-------------|
 | `/grid/` | Primary data grid built on ag-Grid (sorting, grouping, filtering, editing, export). [See README](./grid/README.md) |
 | `/dataview/` | Custom item rendering using Grid infrastructure |
-| `/chart/` | Highcharts integration for data visualization |
+| `/chart/` | Highcharts integration for data visualization. [See README](./chart/README.md) |
 | `/treemap/` | Hierarchical treemap and split treemap visualizations. Needs the Highcharts `treemap` module, and `heatmap` or `coloraxis` for its colors |
 | `/zoneGrid/` | Multi-zone grid layout for complex record displays |
 | `/cubegrid/` | Cube View as a tree grid, with pivot paths as nested column groups when pivoted. [See README](./cubegrid/README.md) |
-| `/statcard/` | Tiles that call out key figures (StatCard), laid out in equal-width rows (StatCardStrip) |
+| `/statcard/` | Tiles that call out key figures (StatCard), laid out in equal-width rows (StatCardStrip). A card in a desktop toolbar or panel header shows its title and value on the bar |
+| `/sortablelist/` | Container users reorder by drag or keyboard, with caller-rendered items (SortableList). [See README](./sortablelist/README.md) |
 | `/propertytable/` | Display-only list of labeled values (PropertyTable), such as the fields of a record in a detail panel. [See README](./propertytable/README.md) |
 | `/sparkline/` | Small inline trend chart in plain SVG (Sparkline), for a stat card or a grid cell. [See README](./sparkline/README.md) |
 
@@ -207,6 +208,8 @@ techniques.
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
 | `/clock/` | Real-time clock display |
+| `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog). [See README](./dialog/README.md) |
+| `/drawer/` | Modal container docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
 | `/error/` | Error boundary and error message display |
 | `/markdown/` | Markdown rendering component |
 | `/pdfviewer/` | PDF document viewer built on pdf.js. [See README](./pdfviewer/README.md) |
@@ -262,6 +265,9 @@ const chartModel = new ChartModel({
 
 chartModel.setSeries([{name: 'Series 1', data: [...]}]);
 ```
+
+`TimeSeriesChartModel` draws values over time from a `Store`, from a short definition that is plain
+JSON. See the [Chart README](./chart/README.md).
 
 ### Sparkline (`/sparkline/`)
 
@@ -353,11 +359,28 @@ A display-only list of labeled values, such as the fields of a record in a detai
 in as many columns as the width allows. See the
 [PropertyTable README](./propertytable/README.md).
 
+### SortableList (`/sortablelist/`)
+
+A container users reorder by dragging an item or with the keyboard. The caller renders each item;
+the list supplies handles, the drop placeholder, auto-scrolling and screen reader announcements, and
+reports each completed move once. See the [SortableList README](./sortablelist/README.md).
+
 ### Callout (`/callout/`)
 
 A short note set off within a body of content, with an intent, its icon, an optional title and a
 body. Use it for a caveat or a warning inside content, and a `Banner` for a status strip in panel
 chrome. See the [Callout README](./callout/README.md).
+
+### Dialog (`/dialog/`)
+
+A modal dialog shown over the app with a backdrop, on desktop and mobile. Use it for forms and other
+rich content. See the [Dialog README](./dialog/README.md).
+
+### Drawer (`/drawer/`)
+
+A modal container docked to one side of the window, on desktop and mobile. Use it for a menu blade
+or a side panel, or set `inline` to dock it within one panel. See the
+[Drawer README](./drawer/README.md).
 
 ### Popover (`/popover/`)
 

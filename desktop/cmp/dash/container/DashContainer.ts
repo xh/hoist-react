@@ -4,16 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {div, frame, vbox, vspacer} from '@xh/hoist/cmp/layout';
+import {div, frame} from '@xh/hoist/cmp/layout';
 import type {HoistProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
 import {mask} from '@xh/hoist/cmp/mask';
 import {dashContainerView} from '@xh/hoist/desktop/cmp/dash/container/impl/DashContainerView';
-import {OVERLAY_SCROLL_CONTAINER, overlay} from '@xh/hoist/desktop/cmp/dialog/impl/Overlay';
 import {useComposedRefs, useOnResize} from '@xh/hoist/utils/react';
 import './DashContainer.scss';
 import {createPortal} from 'react-dom';
 import {DashContainerModel} from './DashContainerModel';
+import {dashEmptyPrompt} from '../impl/DashEmptyPrompt';
 import {dashContainerAddViewButton} from './impl/DashContainerContextMenu';
 
 export type DashContainerProps = HoistProps<DashContainerModel> & TestSupportProps;
@@ -52,15 +52,8 @@ const emptyContainerOverlay = hoistCmp.factory<DashContainerModel>(({model}) => 
     const {isEmpty, emptyText, loadingStateTask} = model;
     if (!isEmpty || loadingStateTask.isPending) return null;
 
-    return overlay({
-        className: `xh-dash-container--empty-overlay ${OVERLAY_SCROLL_CONTAINER}`,
-        autoFocus: true,
-        isOpen: true,
-        canEscapeKeyClose: false,
-        usePortal: false,
-        children: vbox({
-            alignItems: 'center',
-            children: [div(emptyText), vspacer(10), dashContainerAddViewButton()]
-        })
+    return dashEmptyPrompt({
+        className: 'xh-dash-container--empty-overlay',
+        children: [div(emptyText), dashContainerAddViewButton()]
     });
 });

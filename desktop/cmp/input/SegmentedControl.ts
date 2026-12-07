@@ -12,12 +12,13 @@ import type {
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
-import {TEST_ID} from '@xh/hoist/utils/js';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {apiDeprecated, TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
 import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
@@ -25,21 +26,22 @@ import {useRef} from 'react';
 import './SegmentedControl.scss';
 
 export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /**
-     * True (default) to render all segments at an equal width when {@link fill} is enabled,
-     * dividing the available width into equal parts regardless of label length - the conventional
-     * segmented-control appearance. Set false to instead size each segment to its content and
-     * share only the leftover space, so a longer label yields a wider segment. No effect when
-     * `fill` is false.
+     * True (default) to give every segment an equal share of a stretched control, whatever its
+     * label length. Set false to size each segment to its label and share only the leftover space.
+     * Applies only when the control stretches - see `fill`. A segment never shrinks below its
+     * label.
      */
     equalSegmentWidths?: boolean;
 
     /**
-     * True (default) to stretch the control to fill available width. Set false to size the control
-     * to its options. See `equalSegmentWidths` for how the filled width is divided up.
+     * True (default) to stretch the control across a parent that stacks it, such as a form, a vbox
+     * or a block. Its segments then share that width, as `equalSegmentWidths` sets. In a row, such
+     * as a toolbar or an hbox, the control keeps its content width either way. Set false to size
+     * the control to its options in any parent.
      */
     fill?: boolean;
 
@@ -77,6 +79,12 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps, Layo
      * the tray offers no other cue that its options are separate and selectable.
      */
     showOptionDividers?: boolean | 'auto';
+
+    /**
+     * Size of the input. Defaults to the size of a compact toolbar or panel header that holds it,
+     * else `standard`.
+     */
+    size?: ComponentSize;
 }
 
 /**
@@ -92,7 +100,14 @@ export const [SegmentedControl, segmentedControl] = hoistCmp.withFactory<Segment
     displayName: 'SegmentedControl',
     className: 'xh-segmented-control',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, SegmentedControlModel);
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'SegmentedControl'
+        });
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, SegmentedControlModel, size);
     }
 });
 (SegmentedControl as any).hasLayoutSupport = true;
@@ -176,6 +191,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         options,
         // Consumed by this component
         compact,
+        size,
         equalSegmentWidths = true,
         fill = true,
         intent,
@@ -211,7 +227,6 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
     return div({
         className: classNames(
             className,
-            compact && 'xh-segmented-control--compact',
             fill && 'xh-segmented-control--fill',
             fill && equalSegmentWidths && 'xh-segmented-control--equal-widths',
             defaultIntent && `xh-segmented-control--${defaultIntent}`,
@@ -222,13 +237,12 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         ref,
         onFocus: model.onFocus,
         onBlur: model.onBlur,
-        style: {...style, ...getLayoutProps(props)},
+        style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         ...domAttrs,
         children: segmentedControlImpl({
             ...segmentProps,
             fill,
-            size: compact ? 'small' : undefined,
             options: segmentOptions,
             value: model.selectedKey,
             onValueChange: model.onValueChange,
@@ -256,7 +270,6 @@ interface SegmentedControlImplProps extends HoistProps {
     disabled?: boolean;
     fill?: boolean;
     inline?: boolean;
-    size?: 'small';
     [attr: string]: any;
 }
 
@@ -269,7 +282,7 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
     model: false,
     observer: false,
 
-    render({options, value, onValueChange, disabled, fill, inline, size, ...rest}) {
+    render({options, value, onValueChange, disabled, fill, inline, ...rest}) {
         const groupRef = useRef<HTMLDivElement>(null),
             isAnySelected = options.some(it => it.value === value);
 

@@ -77,6 +77,10 @@
 // Secondary text, such as a shortcut hint, at the right of an item.
 .xh-menu-item .xh-menu-item__label {
   color: var(--xh-text-color-muted);
+  // One line tall, with a control centered on it, so a compact button can't grow the item.
+  display: flex;
+  align-items: center;
+  height: 1lh;
 }
 
 .xh-menu-item::before,
@@ -341,11 +345,10 @@ button.xh-menu-item {
   border: var(--xh-menu-border);
   color: var(--xh-menu-item-text-color);
 
-  // Constrain menu height to the viewport, for menus with more items than will fit vertically.
-  // Note that this is not perfect - menus are shown relative to their target, and if a menu is
-  // in the middle of the page and forced to render above/below the target, it can still clip.
-  // The 100px offset is designed to account for menus shown from app/tab-level top/bottom toolbars.
-  max-height: calc(100vh - 100px);
+  // Cap the height of a long menu and scroll it. In a popover, the cap is the space left between
+  // the target and the window edge, which the popover sets as `--xh-popover-available-height`.
+  // Elsewhere, it is the viewport less room for app and tab toolbars.
+  max-height: var(--xh-popover-available-height, calc(100vh - 100px));
   overflow-y: auto;
 
   .xh-menu-item {
@@ -353,6 +356,7 @@ button.xh-menu-item {
     // more specifically if this is a problem in any other contexts.
     align-items: center;
     color: var(--xh-menu-item-text-color);
+    font-size: var(--xh-menu-item-font-size);
     font-weight: var(--xh-menu-item-font-weight);
     padding: 5px 10px;
 

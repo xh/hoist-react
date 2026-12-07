@@ -12,7 +12,7 @@ import {slider} from '@xh/hoist/desktop/cmp/input';
 import type {SliderProps} from '@xh/hoist/desktop/cmp/input';
 import {bindableRef} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -116,9 +116,9 @@ describe('Slider', () => {
 
     describe('size', () => {
         // The track fills the wrapper along its length, so these set the length of the track.
-        it('defaults the width of a horizontal slider, and leaves its height to its content', () => {
+        it('takes the default width of a horizontal slider from CSS, and its height from content', () => {
             renderSlider(5);
-            expect(wrapper().style.width).toBe('200px');
+            expect(wrapper().style.width).toBe('');
             expect(wrapper().style.height).toBe('');
         });
 
@@ -129,6 +129,39 @@ describe('Slider', () => {
 
             renderSlider(5, {vertical: true, height: 160});
             expect(wrapper().style.height).toBe('160px');
+        });
+    });
+
+    describe('labels', () => {
+        const scale = {min: 0, max: 100, labelStepSize: 25};
+
+        it('hides each axis label that the value label covers', () => {
+            stubLabelLayout();
+            renderSlider(30, scale);
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '75', '100']);
+        });
+
+        it('shows an axis label again once the value label moves off it', () => {
+            stubLabelLayout();
+            const {model} = renderSlider(30, scale);
+            act(() => (model.value = 62));
+
+            expect(visibleAxisLabels()).toEqual(['0', '25', '50', '75', '100']);
+        });
+
+        it('hides the axis labels under each value label of a range', () => {
+            stubLabelLayout();
+            renderSlider([30, 70], scale);
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '100']);
+        });
+
+        it('hides each axis label that the value label covers on a vertical slider', () => {
+            stubLabelLayout();
+            renderSlider(30, {...scale, vertical: true});
+
+            expect(visibleAxisLabels()).toEqual(['0', '50', '75', '100']);
         });
     });
 
@@ -234,6 +267,43 @@ class ValueModel extends HoistModel {
         super();
         this.value = value;
     }
+}
+
+/**
+ * Lay labels out along a 200px slider at 2px per unit, 16px square and centered on their value, as
+ * a browser would for a 0-100 scale. A vertical slider runs bottom to top. jsdom has no layout of
+ * its own.
+ */
+function stubLabelLayout() {
+    const rect = (left: number, top: number, size: number) =>
+            ({
+                left,
+                top,
+                right: left + size,
+                bottom: top + size,
+                width: size,
+                height: size
+            }) as DOMRect,
+        spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+            this: HTMLElement
+        ) {
+            if (this.classList.contains('xh-slider')) return rect(0, 0, 200);
+            if (!this.classList.contains('xh-slider__label')) return rect(0, 0, 0);
+            const offset = parseFloat(this.textContent) * 2,
+                shift = parseFloat(this.style.translate) || 0;
+            return this.closest('.xh-slider__body--vertical')
+                ? rect(0, 200 - offset - 8, 16)
+                : rect(offset - 8 + shift, 0, 16);
+        });
+    onTestFinished(() => spy.mockRestore());
+}
+
+/** Text of the axis labels left visible. */
+function visibleAxisLabels(): string[] {
+    const labels = document.querySelectorAll<HTMLElement>('.xh-slider__axis .xh-slider__label');
+    return Array.from(labels)
+        .filter(it => it.style.visibility !== 'hidden')
+        .map(it => it.textContent);
 }
 
 function renderSlider(value: Some<number>, props: SliderProps = {}) {

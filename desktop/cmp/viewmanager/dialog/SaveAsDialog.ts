@@ -5,15 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {form} from '@xh/hoist/cmp/form';
 import {filler, vframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {getTestId} from '@xh/hoist/utils/js';
 import {startCase} from 'lodash';
 import {groupField} from './editpanels/GroupField';
@@ -35,7 +35,7 @@ export const saveAsDialog = hoistCmp.factory<SaveAsDialogModel>({
             title: `Save as...`,
             className,
             isOpen: true,
-            style: {width: 550},
+            width: 550,
             canOutsideClickClose: false,
             onClose: () => model.close(),
             children: formPanel({testId})
@@ -58,7 +58,7 @@ const formPanel = hoistCmp.factory<SaveAsDialogModel>({
                 testId,
                 fieldDefaults: {
                     commitOnChange: true,
-                    inline: true,
+                    labelSide: 'left',
                     minimal: true
                 },
                 children: vframe({

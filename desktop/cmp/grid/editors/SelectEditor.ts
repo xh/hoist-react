@@ -5,8 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {hoistCmp} from '@xh/hoist/core';
-import type {SelectProps} from '@xh/hoist/desktop/cmp/input';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import type {SelectProps} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/desktop/register';
 import {wait} from '@xh/hoist/promise';
 import type {EditorProps} from './EditorProps';

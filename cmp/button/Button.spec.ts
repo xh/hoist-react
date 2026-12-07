@@ -4,14 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
+import {Button, button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, TaskObserver} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {menuButton} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen} from '@testing-library/react';
-import {beforeAll, describe, expect, it, vi} from 'vitest';
+import type {ReactNode} from 'react';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * The shared Button features - sizes, loading, group props and SplitButton. Platform specs in
@@ -201,6 +203,33 @@ describe('Button (shared)', () => {
         });
     });
 
+    describe('active', () => {
+        it('marks a button with active set as a toggle, pressed or not', () => {
+            render(button({text: 'On', active: true, testId: 'on'}));
+            render(button({text: 'Off', active: false, testId: 'off'}));
+            expect(screen.getByTestId('on').getAttribute('aria-pressed')).toBe('true');
+            expect(screen.getByTestId('on').classList).toContain('xh-button--active');
+            expect(screen.getByTestId('off').getAttribute('aria-pressed')).toBe('false');
+        });
+
+        it('leaves aria-pressed off a button that does not use active', () => {
+            render(button({text: 'Plain', testId: 'plain'}));
+            expect(screen.getByTestId('plain').hasAttribute('aria-pressed')).toBe(false);
+        });
+
+        it('leaves aria-pressed off a popover trigger, which reports aria-expanded instead', () => {
+            render(
+                popover({
+                    content: 'Panel',
+                    children: button({text: 'Open', active: false, testId: 'trigger'})
+                })
+            );
+            const trigger = screen.getByTestId('trigger');
+            expect(trigger.getAttribute('aria-expanded')).toBe('false');
+            expect(trigger.hasAttribute('aria-pressed')).toBe(false);
+        });
+    });
+
     it('joins a MenuButton in a group like a plain button', () => {
         render(
             buttonGroup({
@@ -209,5 +238,58 @@ describe('Button (shared)', () => {
             })
         );
         expect(screen.getByTestId('g').querySelectorAll('button')).toHaveLength(2);
+    });
+});
+
+/**
+ * A Button with no size of its own takes the size of the row that holds it, such as a compact
+ * toolbar or panel header. A ButtonGroup's size wins over the Button's own, which wins over the
+ * row, which wins over `Button.defaults.size`.
+ */
+describe('Button size from its row', () => {
+    beforeAll(() => initTestAppAsync());
+
+    const inCompactRow = (children: ReactNode) =>
+        layoutProvider({kind: 'row', size: 'compact', children});
+
+    const sizeClasses = (testId: string) =>
+        [...screen.getByTestId(testId).classList].filter(it => /--(compact|large)$/.test(it));
+
+    it('takes the size of a compact row', () => {
+        render(inCompactRow(button({text: 'A', testId: 'a'})));
+        expect(sizeClasses('a')).toEqual(['xh-button--compact']);
+    });
+
+    it('keeps its own size in a compact row', () => {
+        render(inCompactRow(button({text: 'A', size: 'large', testId: 'a'})));
+        render(inCompactRow(button({text: 'B', size: 'standard', testId: 'b'})));
+        expect(sizeClasses('a')).toEqual(['xh-button--large']);
+        expect(sizeClasses('b')).toEqual([]);
+    });
+
+    it("takes a group's size over its own and the row's", () => {
+        render(
+            inCompactRow(
+                buttonGroup({
+                    size: 'large',
+                    children: [button({text: 'A', size: 'standard', testId: 'a'})]
+                })
+            )
+        );
+        expect(sizeClasses('a')).toEqual(['xh-button--large']);
+    });
+
+    it('takes the row size over Button.defaults.size, and the default outside a row', () => {
+        const {defaults} = Button,
+            {size} = defaults;
+        defaults.size = 'large';
+        onTestFinished(() => {
+            defaults.size = size;
+        });
+
+        render(inCompactRow(button({text: 'A', testId: 'a'})));
+        render(button({text: 'B', testId: 'b'}));
+        expect(sizeClasses('a')).toEqual(['xh-button--compact']);
+        expect(sizeClasses('b')).toEqual(['xh-button--large']);
     });
 });

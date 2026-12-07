@@ -5,7 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {LayoutProps, ResolvedLayoutProps, PlainObject} from '@xh/hoist/core';
-import {forOwn, isEmpty, isNumber, isString, isNil, omit, pick} from 'lodash';
+import {forOwn, isEmpty, isNumber, isString, isNil, isUndefined, omit, omitBy, pick} from 'lodash';
+import type {CSSProperties} from 'react';
 
 const XH_PAD_VAR = 'var(--xh-spacing)';
 
@@ -76,6 +77,15 @@ export function getLayoutProps(props: PlainObject): ResolvedLayoutProps {
     if (ret.padding) ret.padding = toTlbrPx(ret.padding);
 
     return ret as ResolvedLayoutProps;
+}
+
+/**
+ * Return a component's `style` prop merged with its layout props, which win over it. An unset
+ * layout prop leaves the style alone. Apply the result as the `style` of a component's root
+ * element, when that root is a DOM element rather than a `Box`, which applies layout props itself.
+ */
+export function getLayoutStyle(props: PlainObject): CSSProperties {
+    return {...props.style, ...omitBy(getLayoutProps(props), isUndefined)};
 }
 
 /**

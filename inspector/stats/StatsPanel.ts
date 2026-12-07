@@ -40,6 +40,7 @@ export const statsPanel = hoistCmp.factory({
                 })
             ],
             bbar: toolbar({
+                compact: true,
                 children: [
                     popover({
                         children: span('JS Heap ', Icon.info()),

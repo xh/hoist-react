@@ -9,20 +9,36 @@ import {FieldModel, FormContext, FormFieldSetContext} from '@xh/hoist/cmp/form';
 import {box, div, label as labelEl, li, span, ul} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import type {DefaultHoistProps, HoistProps, HSide, TestSupportProps} from '@xh/hoist/core';
+import type {
+    ComponentSize,
+    DefaultHoistProps,
+    HoistProps,
+    HSide,
+    TestSupportProps
+} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {instanceManager} from '@xh/hoist/core/impl/InstanceManager';
+import {layoutProvider, useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import type {ValidationResult} from '@xh/hoist/data';
 import {maxSeverity} from '@xh/hoist/data';
 import {fmtDate, fmtDateTime, fmtJson, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {isLocalDate} from '@xh/hoist/utils/datetime';
-import {errorIf, getTestId, logWarn, TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
+import {
+    apiDeprecated,
+    errorIf,
+    getTestId,
+    logWarn,
+    TEST_ID,
+    throwIf,
+    withDefault
+} from '@xh/hoist/utils/js';
 import {getLayoutProps, getReactElementName, useComposedRefs} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {
     first,
+    isArray,
     isDate,
     isEmpty,
     isFinite,
@@ -44,15 +60,24 @@ export interface FormFieldProps extends BaseFormFieldProps {
     clickableLabel?: boolean;
 
     /**
-     * Layout field inline with label to the left.
-     * Defaulted from containing Form, or false.
+     * @deprecated Use `labelSide: 'left'` in place of `inline: true`, and `labelSide: 'top'` in
+     *      place of `inline: false`.
      */
     inline?: boolean;
+
+    /**
+     * Where the label sits against its input. Defaulted from containing Form, else `left` in a row,
+     * such as a toolbar or panel header, else `top`.
+     */
+    labelSide?: 'left' | 'top';
 
     /** Alignment of label text, default 'left'. */
     labelTextAlign?: HSide;
 
-    /** Width of the label in pixels. */
+    /**
+     * Width of the label in pixels, when `labelSide` is `left`. By default, a label in a form is at
+     * least 80px, so a column of labels lines up, and a label in a row fits its text.
+     */
     labelWidth?: number;
 
     /**
@@ -64,9 +89,17 @@ export interface FormFieldProps extends BaseFormFieldProps {
 
     /**
      * Display validation messages in a tooltip, as opposed to inline within the component.
-     * Defaulted from containing Form, or false.
+     * Defaulted from containing Form, else true in a row, such as a toolbar or panel header, so a
+     * message never shifts the items beside the field, else false.
      */
     minimal?: boolean;
+
+    /**
+     * Size of the field: its label, spacing and messages, and its input. An explicit `size` on the
+     * input wins. Defaulted from containing Form, else the size of a compact toolbar or panel
+     * header the field sits in, else 'standard'.
+     */
+    size?: ComponentSize;
 
     /** Area the minimal validation tooltip stays within. */
     tooltipBoundary?: PopoverBoundary;
@@ -89,9 +122,14 @@ export interface FormFieldProps extends BaseFormFieldProps {
  * HoistInput and passing all props along to it.   At the very least, all custom inputs
  * must accept 'model' and 'bind' props in order to show and edit data.
  *
- * FormFields can be sized and otherwise customized via standard layout props. They will
- * adjust their child inputs to fill their available space (if appropriate given the input type),
- * so the recommended approach is to specify any sizing on the FormField (as opposed to the input).
+ * FormFields take the standard layout props. Text inputs, selects, pickers and other inputs that
+ * fill their parent fill the field. Size the field with its own layout props, and set `width` on
+ * the input only to make it narrower than the field. A field's width includes a label on the
+ * left, so in a row set `width` on the input to size the input alone.
+ *
+ * A FormField in a row, such as a toolbar or panel header, puts its label on the left and shows
+ * validation in a tooltip by default. Set `labelSide: 'top'` on the fields in a toolbar to lay it
+ * out as a ribbon, with labels above the inputs.
  */
 export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     displayName: 'FormField',
@@ -155,9 +193,13 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
             childIsSizeable = child?.type?.hasLayoutSupport ?? false,
             childElementName = child ? getReactElementName(child) : null;
 
-        // Display related props
-        const inline = defaultProp('inline', props, formContext, false),
-            minimal = defaultProp('minimal', props, formContext, false),
+        // Display related props. A row, such as a toolbar, sets the defaults for label side and
+        // minimal, and the size of the field unless it or its Form sets one.
+        const layout = useLayoutContext(),
+            inRow = layout.kind === 'row',
+            size = defaultProp('size', props, formContext, layout.size ?? 'standard'),
+            labelSide = resolveLabelSide(props, formContext, inRow),
+            minimal = defaultProp('minimal', props, formContext, inRow),
             leftErrorIcon = defaultProp('leftErrorIcon', props, formContext, false),
             clickableLabel = defaultProp('clickableLabel', props, formContext, true),
             labelTextAlign = defaultProp('labelTextAlign', props, formContext, 'left'),
@@ -176,8 +218,10 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         // Styles
         const classes = [];
         if (childElementName) classes.push(`xh-form-field--${kebabCase(childElementName)}`);
+        classes.push(`xh-form-field--label-${labelSide}`);
+        if (size !== 'standard') classes.push(`xh-form-field--${size}`);
+        if (inRow) classes.push('xh-form-field--in-row');
         if (isRequired) classes.push('xh-form-field--required');
-        if (inline) classes.push('xh-form-field--inline');
         if (minimal) classes.push('xh-form-field--minimal');
         if (readonly) classes.push('xh-form-field--readonly');
         if (disabled) classes.push('xh-form-field--disabled');
@@ -202,7 +246,6 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 : editableChild({
                       model,
                       child,
-                      childIsSizeable,
                       childId,
                       disabled,
                       displayNotValid: severityToDisplay === 'error',
@@ -219,12 +262,13 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     severityToDisplay && `xh-input--${severityToDisplay}`,
                     displayInvalid && 'xh-input--invalid'
                 ),
-                targetTagName:
-                    !blockChildren.includes(childElementName) || childWidth ? 'span' : 'div',
+                // A sizeable input needs a block target to fill the field. Other inputs, and an input
+                // with its own width, keep their size, and the tooltip stays beside them.
+                targetTagName: childIsSizeable && childWidth == null ? 'div' : 'span',
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
-                content: getValidationTooltipContent(validationResultsToDisplay)
+                content: getValidationTooltipContent(validationResultsToDisplay, testId)
             });
         }
 
@@ -239,13 +283,16 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     ? tooltip({
                           openOnTargetFocus: false,
                           className: validationMsgCls,
+                          testId: getTestId(testId, 'validation-msg'),
                           children: firstMsg + ' (...)',
                           content: getValidationTooltipContent(
-                              validationResultsToDisplay
+                              validationResultsToDisplay,
+                              testId
                           ) as ReactElement
                       })
                     : div({
                           className: validationMsgCls,
+                          [TEST_ID]: getTestId(testId, 'validation-msg'),
                           children: firstMsg
                       });
         }
@@ -261,7 +308,10 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 labelEl({
                     omit: !label,
                     className: 'xh-form-field__label',
-                    children: [label, requiredIndicator],
+                    children: span({
+                        className: 'xh-form-field__label__text',
+                        children: [label, requiredIndicator]
+                    }),
                     // Id lets inputs that are not labelable elements (e.g. RadioCardInput) name
                     // themselves via `aria-labelledby`.
                     id: `${childId}-label`,
@@ -269,7 +319,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     style: {
                         textAlign: labelTextAlign,
                         width: labelWidth,
-                        minWidth: isNil(labelWidth) ? 80 : 0
+                        minWidth: isNil(labelWidth) ? null : 0
                     }
                 }),
                 div({
@@ -280,9 +330,11 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                             : 'xh-form-field__inner--block'
                     ),
                     children: [
-                        childEl,
+                        // The input takes the field's size, unless it sets its own.
+                        layoutProvider({size, children: childEl}),
                         div({
                             className: 'xh-form-field__inner__info-msg',
+                            [TEST_ID]: getTestId(testId, 'info-msg'),
                             omit: !info,
                             children: info
                         }),
@@ -317,7 +369,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
     render({
         model,
         child,
-        childIsSizeable,
         childId,
         disabled,
         displayNotValid,
@@ -336,20 +387,6 @@ const editableChild = hoistCmp.factory<FieldModel>({
             ref: useComposedRefs(model?.boundInputRef, child.ref),
             testId: props.testId ?? testId
         };
-
-        // If a sizeable child input doesn't specify its own dimensions,
-        // the input should fill the available size of the FormField.
-        // Note: We explicitly set width / height to null to override defaults.
-        if (childIsSizeable) {
-            if (isUndefined(props.width) && isUndefined(props.flex)) {
-                overrides.width = null;
-                overrides.flex = 1;
-            }
-
-            if (isUndefined(props.height)) {
-                overrides.height = null;
-            }
-        }
 
         if (displayNotValid && leftErrorIcon) {
             overrides.leftIcon = Icon.warningCircle();
@@ -370,6 +407,8 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     if (isLocalDate(value)) return fmtDate(value);
     if (isDate(value)) return fmtDateTime(value);
     if (isFinite(value)) return fmtNumber(value);
+    // A list of plain values, as from a multi-value Select, reads as a comma-separated list.
+    if (isArray(value) && !value.some(isObjectLike)) return value.join(', ');
     if (isObjectLike(value)) return fmtJson(value);
 
     // ... pretty printing json strings as well.
@@ -385,8 +424,6 @@ export function defaultReadonlyRenderer(value: any): ReactNode {
     // Otherwise just fall back to string rendering
     return span(value?.toString());
 }
-
-const blockChildren = ['CodeInput', 'JsonInput', 'Select', 'TextInput'];
 
 function getValidChild(children) {
     const count = Children.count(children);
@@ -407,18 +444,39 @@ function getValidChild(children) {
     return child;
 }
 
-function getValidationTooltipContent(validationResults: ValidationResult[]): ReactElement | string {
+function getValidationTooltipContent(
+    validationResults: ValidationResult[],
+    fieldTestId: string
+): ReactElement {
+    const testId = getTestId(fieldTestId, 'validation-tooltip');
     if (isEmpty(validationResults)) {
         return null;
     } else if (validationResults.length === 1) {
-        return first(validationResults).message;
+        return span({[TEST_ID]: testId, children: first(validationResults).message});
     } else {
         const severity = first(validationResults).severity;
         return ul({
             className: `xh-form-field__validation-tooltip xh-form-field__validation-tooltip--${severity}`,
+            [TEST_ID]: testId,
             children: validationResults.map((it, idx) => li({key: idx, children: it.message}))
         });
     }
+}
+
+function resolveLabelSide(
+    props: Partial<FormFieldProps>,
+    formContext: FormContextType,
+    inRow: boolean
+): FormFieldProps['labelSide'] {
+    const inline = defaultProp('inline', props, formContext, null);
+    if (inline != null) {
+        apiDeprecated('FormField.inline', {
+            v: 'v94',
+            msg: "Use labelSide: 'left' in place of inline: true, and labelSide: 'top' in place of inline: false.",
+            source: FormField
+        });
+    }
+    return defaultProp('labelSide', props, formContext, inline ? 'left' : inRow ? 'left' : 'top');
 }
 
 function defaultProp<N extends keyof Partial<FormFieldProps>>(

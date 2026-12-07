@@ -20,8 +20,8 @@
   flex-direction: column;
   width: 64px;
   height: 36px;
-  // Black alpha hairline, which reads on either preview fill.
-  border: 1px solid rgba(0, 0, 0, 0.18);
+  // Shadow-tone hairline, which reads on either preview fill.
+  border: 1px solid rgb(from var(--xh-shadow-color) r g b / 0.18);
   border-radius: 5px;
   overflow: hidden;
 
@@ -33,22 +33,22 @@
     padding: 0 4px;
   }
 
-  // Window controls in the preview chrome, in their usual red, yellow and green.
+  // Window controls in the preview chrome, in the named red, yellow and green.
   &__dot {
     width: 3px;
     height: 3px;
     border-radius: 50%;
 
     &:nth-child(1) {
-      background: #ff5f57;
+      background: var(--xh-red);
     }
 
     &:nth-child(2) {
-      background: #febc2e;
+      background: var(--xh-yellow);
     }
 
     &:nth-child(3) {
-      background: #28c840;
+      background: var(--xh-green);
     }
   }
 

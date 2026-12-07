@@ -110,6 +110,12 @@
     padding-right: 0;
   }
 
+  // A column header holding the active match of a GridFindField in `cells` mode, outlined as a
+  // selected cell range is. Cell matches are shown as a cell range.
+  .ag-header-cell.xh-column-header--find-active {
+    box-shadow: inset 0 0 0 2px var(--xh-grid-range-border-color);
+  }
+
   // Cell corner flags - small triangular markers in a cell's top-right corner, colored by Intent.
   // Driven by `Column.cellFlag`, and by the framework to surface cell validation state.
   .ag-cell.xh-cell--flag-primary {
@@ -318,6 +324,33 @@
 //------------------------
 .xh-grid--highlight-row-on-click .xh-ag-grid .ag-row .ag-cell-data-changed {
   background-color: var(--xh-grid-row-selected-bg) !important;
+}
+
+//------------------------
+// Cell range selection
+//------------------------
+// A solid border and a light tint, drawn over the selected-row style. Takes precedence over
+// `--no-cell-focus`, which hides the range border along with the focus border.
+.xh-grid--cell-selection .xh-ag-grid {
+  --ag-range-selection-border-color: var(--xh-grid-range-border-color);
+  --ag-range-selection-background-color: var(--xh-grid-range-bg);
+}
+
+// Range edges, and the outline of a focused cell outside any range, take precedence over the
+// borders of column groups, and over the `--no-cell-focus` rule in AgGrid.scss that resets a
+// focused cell's right border. A focused cell inside a range gets no outline of its own.
+.xh-grid--cell-selection .xh-ag-grid .ag-cell {
+  &.ag-cell-range-left,
+  &.ag-cell-range-single-cell,
+  &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
+    border-left-color: var(--ag-range-selection-border-color);
+  }
+
+  &.ag-cell-range-right,
+  &.ag-cell-range-single-cell,
+  &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
+    border-right-color: var(--ag-range-selection-border-color);
+  }
 }
 
 //------------------------

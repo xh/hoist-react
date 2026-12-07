@@ -81,10 +81,13 @@ machine at user scope, which covers every repo and worktree and auto-updates. If
 appear in your available skills, tell the developer the plugin is missing and give them the
 command `claude plugin install xh@hoist-ai --scope user`. Offer to run it for them.
 
-Three of its skills apply in this repo:
+Four of its skills apply in this repo:
 
 - `xh:clear-writing` - house style for CHANGELOG entries, PR descriptions, docs, and comments.
   Prose written here follows its rules. Lint a draft with its script before you commit it.
+- `xh:dev-servers` - rules for running an app's dev servers with `xh-server` and `xh-checkouts`.
+  Its description skips repos that are not Hoist apps, so load it yourself before you run Toolbox
+  against this checkout.
 - `xh:setup-worktree` - provisions a runnable worktree. It knows this repo has no `client-app/`.
 - `xh:using-hoist-react-reference` - routes Hoist API questions to the MCP tools above. It
   restates what this file already says, so it adds little here. It is the skill that app
@@ -425,39 +428,15 @@ hoist-react as a dependency.
 
 ### Running Toolbox against this checkout
 
-To see a hoist-react change in a real browser, run Toolbox with this checkout compiled inline:
+To see a hoist-react change in a real browser, run Toolbox with this checkout compiled inline.
+Load the `xh:dev-servers` skill first and follow its rules.
 
-- **Client** - `cd ../toolbox/client-app && pnpm startWithHoist` serves `http://localhost:3000`
-  and rebuilds when files here change. The page reloads after each rebuild.
-- **Server** - `cd ../toolbox && ./gradlew bootRun` serves the Grails API on port 8080, against
-  the developer's MySQL and login by default.
+Run the commands in the Toolbox checkout, or pass `--dir <path of Toolbox>`. Point Toolbox at this
+checkout with `xh-checkouts set hoist-react <absolute path of this checkout>`, then start the
+servers. Rsbuild serves `http://localhost:3000` and rebuilds when files here change. Grails serves
+the API on port 8080. A Toolbox worktree uses other ports.
 
-From a worktree of this repo, `../toolbox` does not resolve. Run both commands in the Toolbox
-checkout, and start the client with
-`XH_HOIST_REACT_PATH=<absolute path of this worktree> pnpm startWithHoist`. Without it, Toolbox
-builds the `hoist-react` checkout next to its own repo, not the worktree. The build banner shows
-the path and branch in use.
-
-Check first whether both are already running (`curl -s -o /dev/null -w '%{http_code}'
-http://localhost:3000/admin/` and the same for `:8080`). Leave servers you did not start running
-when you finish - another session may depend on them.
-
-If you need to log in yourself and have no session to use, never enter the developer's
-credentials. Start the server on a throwaway in-memory H2 database with a temporary admin instead:
-
-```bash
-cd ../toolbox
-APP_TOOLBOX_USE_H2=true APP_TOOLBOX_OAUTH_PROVIDER=NONE \
-APP_TOOLBOX_BOOTSTRAP_ADMIN_USER=agent@xh.io \
-APP_TOOLBOX_BOOTSTRAP_ADMIN_PASSWORD=localDevOnly ./gradlew bootRun
-```
-
-Always use exactly `agent@xh.io` / `localDevOnly`, never a generated password. Then the developer
-and other agents can sign in to any throwaway server they find. The user exists only in a local
-in-memory database, so the password protects nothing.
-
-Startup logs `Local admin user available as per instanceConfig`. Then log in by POSTing the
-credentials to `/api/xh/login` from a page on `localhost:3000` (a form fill can be blocked by
-password-manager overlays) and reload. The database starts empty and is discarded on stop, so
-features that depend on stored data may not work. Full details, including the login snippet, are in
-`../toolbox/docs/running-locally.md` under "Agent-driven sessions with a throwaway database".
+For an agent login, the user and password come from Toolbox's
+[`xh-server.json`](https://github.com/xh/toolbox/blob/develop/xh-server.json). To log in, POST them
+to `/api/xh/login` from a page on `localhost:3000`, then reload. See "Agent-driven sessions with a
+throwaway database" in `../toolbox/docs/running-locally.md`.

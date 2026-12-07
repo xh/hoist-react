@@ -5,8 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import type {ComponentSize} from '@xh/hoist/core';
 import {hoistCmp, useContextModel} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {modalToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
@@ -34,7 +36,7 @@ export const panelHeader = hoistCmp.factory({
                 showHeaderCollapseButton,
                 showCollapsedStrip
             } = panelModel,
-            {title, icon, compact, intent} = props,
+            {title, icon, compact, intent, titleTestId} = props,
             expandedByClick = useRef(false);
 
         // Title and icon can vary based on collapsed state.
@@ -93,54 +95,68 @@ export const panelHeader = hoistCmp.factory({
                 ? ['xh-panel-header--intent', `xh-panel-header--intent-${intent}`]
                 : null;
 
+        // A compact header makes the buttons and inputs in it compact.
+        const size: ComponentSize = compact ? 'compact' : null;
+
         // Return a vertically oriented header if collapsed to left or right side.
         if (isCollapsedToLeftOrRight) {
-            return vbox({
-                className: classNames(className, sideCls, compactCls, collapsedCls, intentCls),
-                flex: 1,
+            // A header collapsed to a side stacks its items, so it is not a row.
+            return layoutProvider({
+                kind: null,
+                size,
+                children: vbox({
+                    className: classNames(className, sideCls, compactCls, collapsedCls, intentCls),
+                    flex: 1,
+                    children: [
+                        displayedIcon,
+                        displayedTitle
+                            ? box({
+                                  className: titleCls,
+                                  flex: 1,
+                                  testId: titleTestId,
+                                  children: span({
+                                      className: `${titleCls}__inner`,
+                                      children: displayedTitle
+                                  })
+                              })
+                            : filler(),
+                        ...displayedHeaderItems
+                    ],
+                    onClick,
+                    onDoubleClick
+                })
+            });
+        }
+
+        // Return a standard horizontal header otherwise.
+        // Panel is expanded, modal, and/or collapsed to the top or bottom side.
+        return layoutProvider({
+            kind: 'row',
+            size,
+            children: hbox({
+                className: classNames(className, compactCls, collapsedCls, intentCls),
                 children: [
                     displayedIcon,
                     displayedTitle
                         ? box({
                               className: titleCls,
                               flex: 1,
+                              testId: titleTestId,
                               children: span({
                                   className: `${titleCls}__inner`,
                                   children: displayedTitle
                               })
                           })
                         : filler(),
-                    ...displayedHeaderItems
+                    hbox({
+                        className: 'xh-panel-header__items',
+                        children: displayedHeaderItems,
+                        onDoubleClick: e => e.stopPropagation()
+                    })
                 ],
                 onClick,
                 onDoubleClick
-            });
-        }
-
-        // Return a standard horizontal header otherwise.
-        // Panel is expanded, modal, and/or collapsed to the top or bottom side.
-        return hbox({
-            className: classNames(className, compactCls, collapsedCls, intentCls),
-            children: [
-                displayedIcon,
-                displayedTitle
-                    ? box({
-                          className: titleCls,
-                          flex: 1,
-                          children: span({
-                              className: `${titleCls}__inner`,
-                              children: displayedTitle
-                          })
-                      })
-                    : filler(),
-                hbox({
-                    className: 'xh-panel-header__items',
-                    children: displayedHeaderItems,
-                    onDoubleClick: e => e.stopPropagation()
-                })
-            ],
-            onClick,
-            onDoubleClick
+            })
         });
     }
 });

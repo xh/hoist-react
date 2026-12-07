@@ -355,6 +355,20 @@ describe('Column.getAgSpec', () => {
             expect(editable({node: {data: null}})).toBe(false);
         });
     });
+
+    describe('find active match', () => {
+        it('marks only the header of the column holding the active header match', () => {
+            const gridModel = createGridModel({}, [{field: 'name'}, {field: 'other'}]),
+                headerClass = (colId: string) =>
+                    (gridModel.getColumn(colId).getAgSpec().headerClass as Function)({});
+
+            expect(headerClass('name')).not.toContain('xh-column-header--find-active');
+
+            gridModel._findActiveHeader = 'name';
+            expect(headerClass('name')).toContain('xh-column-header--find-active');
+            expect(headerClass('other')).not.toContain('xh-column-header--find-active');
+        });
+    });
 });
 
 function createGridModel(config: object = {}, columns: ColumnSpec[] = [{field: 'name'}]) {

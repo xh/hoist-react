@@ -6,7 +6,7 @@
  */
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {ZoneMapperModel} from '@xh/hoist/cmp/zoneGrid/impl/ZoneMapperModel';
 import {zoneMapper} from './ZoneMapper';
 
@@ -26,10 +26,8 @@ export const zoneMapperDialog = hoistCmp.factory({
             onClose: () => model.close(),
             children: zoneMapper({model}),
             // Size determined by inner component
-            style: {
-                width: 'unset',
-                height: 'unset'
-            }
+            width: 'unset',
+            height: 'unset'
         });
     }
 });

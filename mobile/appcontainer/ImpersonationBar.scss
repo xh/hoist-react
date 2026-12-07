@@ -10,12 +10,11 @@
   }
 
   .xh-select {
-    border-color: transparent;
     flex: 1;
 
     // Dark wash, which reads on the bar fill.
     &__control {
-      background-color: rgb(0, 0, 0, 0.3);
+      background-color: rgb(from var(--xh-shadow-color) r g b / 0.3);
     }
 
     &__single-value,

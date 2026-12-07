@@ -7,7 +7,8 @@
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
-import {box, div, hbox} from '@xh/hoist/cmp/layout';
+import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
+import {box, div, fragment} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
@@ -15,15 +16,15 @@ import {Icon} from '@xh/hoist/icon';
 import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {Property} from 'csstype';
-import type {ReactElement} from 'react';
+import type {CSSProperties, ReactElement} from 'react';
 import './DateInput.scss';
 
 export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps, LayoutProps {
@@ -61,7 +62,7 @@ export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps,
     minDate?: Date | LocalDate;
 
     /** Alignment of entry text within control, default 'left'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /** Type of value to publish. Defaults to 'date'. */
     valueType?: 'date' | 'localDate';
@@ -138,40 +139,43 @@ class DateInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<DateInputModel>(({model, className, ...props}, ref) => {
-    const {width, ...layoutProps} = getLayoutProps(props),
-        textAlign = withDefault(props.textAlign, 'left'),
-        leftIcon = withDefault(props.leftIcon, null),
-        rightIcon = withDefault(props.rightIcon, Icon.calendar());
+    const rightIcon = withDefault(props.rightIcon, Icon.calendar()),
+        pickerButton = rightIcon
+            ? box({
+                  className: 'xh-date-input__picker-button',
+                  onClick: () => model.openPicker(),
+                  children: rightIcon
+              })
+            : null;
 
-    return hbox({
+    return div({
         ref,
         className,
-        style: {
-            ...props.style,
-            ...layoutProps,
-            width: withDefault(width, null)
-        },
+        // The root takes `style` and the layout props, which win over it. Its default width comes
+        // from CSS.
+        style: getLayoutStyle(props),
         children: [
-            leftIcon,
-            div({
-                className: classNames(
-                    'xh-date-input__display',
-                    props.disabled ? 'xh-date-input__display--disabled' : null
-                ),
-                style: {textAlign},
-                tabIndex: props.tabIndex,
-                [TEST_ID]: props.testId,
-                ...props.domAttrs,
-                children: model.formattedRenderValue,
-                onClick: () => model.openPicker()
+            inputGroup({
+                disabled: props.disabled,
+                leftIcon: props.leftIcon,
+                rightElement:
+                    model.showClearButton || pickerButton
+                        ? fragment(clearButton(), pickerButton)
+                        : null,
+                children: div({
+                    className: classNames(
+                        'xh-input-group__input',
+                        'xh-date-input__display',
+                        props.disabled ? 'xh-date-input__display--disabled' : null
+                    ),
+                    style: {textAlign: withDefault(props.textAlign, 'left')},
+                    tabIndex: props.tabIndex,
+                    [TEST_ID]: props.testId,
+                    ...props.domAttrs,
+                    children: model.formattedRenderValue,
+                    onClick: () => model.openPicker()
+                })
             }),
-            clearButton(),
-            rightIcon &&
-                box({
-                    className: 'xh-date-input__picker-button',
-                    onClick: () => model.openPicker(),
-                    children: rightIcon
-                }),
             pickerDialog()
         ]
     });
@@ -184,22 +188,24 @@ const pickerDialog = hoistCmp.factory<DateInputModel>(({model}) => {
     return dialog({
         isOpen: model.pickerIsOpen,
         className: 'xh-date-input__picker-dialog',
-        onCancel: () => (model.pickerIsOpen = false),
-        content: dayPicker(
-            getDayPickerProps({
-                value: renderValue,
-                minDate,
-                maxDate,
-                dayPickerProps,
-                onSelect: model.onDaySelect
-            })
-        )
+        onClose: () => (model.pickerIsOpen = false),
+        children: panel({
+            contentBoxProps: {padding: true},
+            children: dayPicker(
+                getDayPickerProps({
+                    value: renderValue,
+                    minDate,
+                    maxDate,
+                    dayPickerProps,
+                    onSelect: model.onDaySelect
+                })
+            )
+        })
     });
 });
 
 const clearButton = hoistCmp.factory<DateInputModel>(({model}) =>
     button({
-        className: 'xh-date-input__clear-button',
         icon: Icon.cross(),
         tabIndex: -1,
         minimal: true,

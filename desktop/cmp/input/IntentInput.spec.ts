@@ -17,14 +17,22 @@ import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 describe('IntentInput (desktop)', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('applies layout props as styles, not HTML attributes', () => {
+    function renderRoot(props: object): HTMLElement {
         const model = new FormModel();
         onTestFinished(() => model.destroy());
-        render(intentInput({model, bind: 'value', width: 150, flexGrow: 2}));
-        const el = screen.getByRole('radiogroup');
+        render(intentInput({model, bind: 'value', ...props}));
+        return screen.getByRole('radiogroup');
+    }
+
+    it('applies layout props as styles, not HTML attributes', () => {
+        const el = renderRoot({width: 150, flexGrow: 2});
         expect(el.style.width).toBe('150px');
         expect(el.style.flexGrow).toBe('2');
         expect(el.hasAttribute('width')).toBe(false);
+    });
+
+    it('treats the deprecated compact flag as size compact', () => {
+        expect(renderRoot({compact: true}).classList).toContain('xh-input--compact');
     });
 });
 
