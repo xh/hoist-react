@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {
+    type ChartFormatFn,
     type TimeSeriesChartConfig,
     TimeSeriesChartModel,
     type TimeSeriesChartPersistOptions
@@ -564,6 +565,23 @@ describe('TimeSeriesChartModel', () => {
                 record: model.store.records[3],
                 value: 69,
                 time: 5
+            });
+        });
+
+        it('passes the record behind a point to a tooltip format', () => {
+            const format = vi.fn<ChartFormatFn>(v => String(v)),
+                model = create({series: [SERIES[0], {...SERIES[1], format}]});
+            model.store.loadData(ROWS);
+            const {formatter} = model.chartModel.highchartsConfig.tooltip;
+            formatter.call({
+                x: 5,
+                points: [{y: 69, index: 1, series: {name: 'NDX', options: {id: 'peers|NDX'}}}]
+            });
+            expect(format).toHaveBeenCalledWith(69, {
+                target: 'tooltip',
+                seriesId: 'peers|NDX',
+                axisId: undefined,
+                record: model.store.records[3]
             });
         });
 

@@ -296,9 +296,13 @@ format: v => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
 The context says where the value shows: `target` is `'axis'` or `'tooltip'`, with the `axisId`
-and, in a tooltip, the `seriesId`. An axis without a format takes the format of its first series,
-and a series without one takes the format of its axis. With neither, values show as
-`fmtNumber()` shows them.
+and, in a tooltip, the `seriesId` and the `record` behind the point. Use the record to show other
+fields of the row next to the value. The record is null where a point has no row, such as a
+category that a split series has no row for. A rebased value in a time series tooltip does not
+go through the format.
+
+An axis without a format takes the format of its first series, and a series without one takes the
+format of its axis. With neither, values show as `fmtNumber()` shows them.
 
 The string is plain text or simple HTML. The chart draws it as HTML, as given, so the function
 must escape any text it takes from data or from users.

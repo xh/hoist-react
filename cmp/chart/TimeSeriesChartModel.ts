@@ -646,8 +646,7 @@ export class TimeSeriesChartModel extends HoistModel {
         onPointClick: (seriesId, index, time, value) => {
             const series = this.resolvedSeries.find(it => it.id === seriesId);
             if (!series || !this.onPointClick) return;
-            const recordId = this.data.recordIds[seriesId]?.[index],
-                record = isNil(recordId) ? null : this.store.getById(recordId);
+            const record = this.handlers.getRecord(seriesId, index);
             this.onPointClick({
                 seriesId,
                 splitValue: series.splitValue,
@@ -665,6 +664,10 @@ export class TimeSeriesChartModel extends HoistModel {
                 range = rangeFromExtremes(min, max, extent, intraday);
             this.chartRange = {value: range};
             this.setRange(range);
+        },
+        getRecord: (seriesId, index) => {
+            const recordId = this.data.recordIds[seriesId]?.[index];
+            return isNil(recordId) ? null : this.store.getById(recordId);
         }
     };
 

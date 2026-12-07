@@ -536,10 +536,14 @@ export class CategoryChartModel extends HoistModel {
             this.onPointClick({
                 seriesId,
                 splitValue: series.splitValue,
-                record: isNil(point?.recordId) ? null : this.store.getById(point.recordId),
+                record: this.handlers.getRecord(seriesId, index),
                 value: point?.value ?? null,
                 category: point?.category ?? null
             });
+        },
+        getRecord: (seriesId, index) => {
+            const recordId = this.data.points[seriesId]?.[index]?.recordId;
+            return isNil(recordId) ? null : this.store.getById(recordId);
         }
     };
 

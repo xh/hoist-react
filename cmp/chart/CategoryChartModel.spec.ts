@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {
+    type ChartFormatFn,
     type CategoryChartConfig,
     CategoryChartModel,
     type CategoryChartPersistOptions
@@ -643,6 +644,22 @@ describe('CategoryChartModel', () => {
                 category: 'Health'
             });
             expect(e.record.data).toMatchObject({sector: 'Health', fund: 'Beta', pnl: 3});
+        });
+
+        it('passes the record behind a point to a tooltip format, or null where it has none', () => {
+            const format = vi.fn<ChartFormatFn>(v => String(v)),
+                model = create({series: [{...SERIES[0], format}, SERIES[1]]});
+            model.store.loadData(ROWS);
+            const {formatter} = model.chartModel.highchartsConfig.tooltip,
+                hover = (index: number) =>
+                    formatter.call({
+                        points: [{y: 3, index, category: 'x', series: {options: {id: 'pnl|Beta'}}}]
+                    });
+            hover(2);
+            hover(1);
+            const [health, energy] = format.mock.calls.map(([, ctx]) => ctx.record);
+            expect(health.data).toMatchObject({sector: 'Health', fund: 'Beta', pnl: 3});
+            expect(energy).toBeNull();
         });
 
         it('passes the chart model to context menu functions and items', () => {

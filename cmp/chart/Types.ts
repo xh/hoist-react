@@ -54,6 +54,8 @@ export interface ChartFormatContext {
     axisId?: string;
     /** Id of the series, for tooltip values. */
     seriesId?: string;
+    /** The store record behind the point, for tooltip values. Null where the point has none. */
+    record?: StoreRecord;
 }
 
 /**

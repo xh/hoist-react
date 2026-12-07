@@ -6,7 +6,7 @@
  */
 import {isDate, isEmpty, isNil} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
-import type {StoreRecordId} from '@xh/hoist/data';
+import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {fmtDate, fmtPercent} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
@@ -49,6 +49,8 @@ export interface CategoryPoint {
 export interface CategoryChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
     onPointClick?: (seriesId: string, index: number) => void;
+    /** The store record behind a point, by series id and point index. */
+    getRecord?: (seriesId: string, index: number) => StoreRecord;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -168,7 +170,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
             !isPie && legendItemCount(series) > 1,
             isPie ? null : handlers.onLegendItemClick
         ),
-        tooltip: buildTooltip(spec, series, axes),
+        tooltip: buildTooltip(spec, series, axes, handlers.getRecord),
         plotOptions: {
             series: {
                 ...(handlers.onPointClick
@@ -244,7 +246,8 @@ function applySignColors(ret: PlainObject, spec: CategorySeriesSpec, type: strin
 function buildTooltip(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
+    axes: ValueAxisSpec[],
+    getRecord: CategoryChartHandlers['getRecord']
 ): PlainObject {
     const tooltip: ChartTooltipSpec = spec.tooltip,
         isPie = spec.type === 'pie',
@@ -270,7 +273,8 @@ function buildTooltip(
                     let value = fmt(p.y, {
                         target: 'tooltip',
                         seriesId: id,
-                        axisId: s.yAxis?.options?.id
+                        axisId: s.yAxis?.options?.id,
+                        record: getRecord?.(id, p.index) ?? null
                     });
                     if (withShare && p.percentage != null) {
                         value += ` (${fmtPercent(p.percentage / 100, {precision: 1, asHtml: true})})`;
