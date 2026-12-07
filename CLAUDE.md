@@ -352,6 +352,17 @@ If you forget `--no-track`: `git branch --unset-upstream`, then `git push -u ori
 Flag the slip - don't silently fix it. Git prints `set up to track 'origin/develop'` when this
 happens; treat that line as the signal, not as noise.
 
+### Updating `develop`
+
+`develop` avoids merge commits. When a push to `develop` is rejected because the remote moved
+ahead, run `git pull --rebase` to replay your unpushed local commits on top, then push.
+
+- Rebase only commits that have never been pushed. Never rebase or rewrite commits already on the
+  remote, and never force-push.
+- If the rebase hits conflicts beyond a trivial one, stop and ask.
+
+Feature branches are the opposite: merge `develop` in, as the next section describes.
+
 ### Feature branch workflow
 
 On feature branches, prefer multiple small commits over amending - PRs are squash-merged into
