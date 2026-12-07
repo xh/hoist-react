@@ -74,8 +74,11 @@
     &__multi-value {
       background-color: var(--xh-bg-alt);
 
+      // Two pixels under the input font, in place of react-select's 85%, so the size stays a
+      // whole pixel and a chip still fits a compact input.
       &__label {
         color: var(--xh-text-color);
+        font-size: calc(1em - 2px);
       }
 
       &__remove {

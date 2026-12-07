@@ -35,6 +35,8 @@ optional, and moves grid column renderers to faster named formats.
   each input on its root or its box.
 - **FormField label class renamed (required if your app CSS targets `xh-form-field--inline`)** -
   see Step 8. `FormField.labelSide` replaces the deprecated `inline` prop.
+- **Font scale variables removed (required if your app CSS sets an `--xh-font-size-*-mult`
+  variable)** - see Step 9. Set the size itself.
 
 The most significant impacts are:
 
@@ -50,6 +52,10 @@ The most significant impacts are:
   instead. See Step 8.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
+- **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, grid headers line up
+  with the bars beside them, and a standard toolbar is 36px, down from 41px. Step 9 lists the new
+  sizes. Review app overrides of the old ones, and remove those that repeat or barely change a
+  default.
 
 ## Prerequisites
 
@@ -1016,7 +1022,7 @@ no longer size compact buttons and inputs either:
   inputs.
 
 Move these var overrides and rules to two tokens, `--xh-button-compact-height` and
-`--xh-font-size-compact-mult`, or give one component its own `size`. Find them:
+`--xh-font-size-compact`, or give one component its own `size`. Find them:
 
 ```bash
 grep -rnE "toolbar-compact|title-compact|xh-toolbar--compact" src
@@ -1036,7 +1042,7 @@ body.xh-app {
 // After
 body.xh-app {
   --xh-button-compact-height: 22px;
-  --xh-font-size-compact-mult: 0.85;
+  --xh-font-size-compact: 10px;
 }
 ```
 
@@ -1045,7 +1051,7 @@ toolbar or panel header is 4px taller than its items. A compact panel header tit
 `--xh-title-compact-font-size`, which is the base font, not the compact font.
 
 Set both tokens on `body.xh-app`, because the derived tokens resolve on `body`. On a lower element,
-`--xh-font-size-compact-mult` has no effect, and `--xh-button-compact-height` reaches only the
+`--xh-font-size-compact` has no effect, and `--xh-button-compact-height` reaches only the
 buttons under it. These tokens tune the compact components within a standard app. They do not
 change the app-wide density.
 
@@ -1170,13 +1176,11 @@ differ:
 Check these cases:
 
 - Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
-  icons grow from 10.4px to 11.7px, the compact font `--xh-font-size-compact`, which is 0.9 x the
-  base font.
+  icons grow from 10.4px to 11px, the compact font `--xh-font-size-compact`.
 - Buttons and inputs in a compact panel header are compact and fit the 28px bar. `DashCanvas`
   widgets take the standard compact header, 28px tall, in place of their own 24px header with a
   12px title.
-- Compact and large `Button`s use the fixed `--xh-font-size-compact` and `--xh-font-size-large`
-  fonts.
+- A compact `Button` uses the compact font, 11px. A large desktop `Button` uses 14px text.
 - A `SegmentedControl` is the input height at its size. Its options take the control's font, in
   place of a fixed 14px.
 - A `Picker`, `IconPicker`, `DateRangePicker` or `GroupingChooser` drawn as a button, with
@@ -1244,6 +1248,110 @@ recipes to re-skin a theme. Check these cases:
   color. Update any test or app style that relied on that.
 - The `highlights` and `colors` tree styles fill expanded parent rows only.
 - Mobile buttons have a 44px minimum width, or 32px when compact. Check tight mobile toolbars.
+
+#### Type Sizes and Density
+
+v92 sets Hoist's desktop text sizes in whole pixels and puts grids, toolbars and headers on shared
+heights. See [Type Sizes](../theming.md#type-sizes) for the system and the variables behind it.
+
+The `--xh-font-size-large-mult`, `--xh-font-size-small-mult` and `--xh-font-size-compact-mult`
+variables are gone. Remove any override of them. Find them:
+
+```bash
+grep -rn "font-size-.*-mult" src
+```
+
+Each size is now a variable of its own. If the app has a specific need for another size, set the
+size itself:
+
+```scss
+// Before
+body.xh-app {
+  --xh-font-size-large-mult: 1.3;
+}
+
+// After
+body.xh-app {
+  --xh-font-size-large: 17px;
+}
+```
+
+The sizes no longer follow `--xh-font-size`. An app that sets `--xh-font-size` to scale all text
+must also set `--xh-font-size-large`, `--xh-font-size-small` and `--xh-font-size-compact`.
+
+Desktop text changes as follows. Body text stays 13px.
+
+| Text | v91 | v92 |
+|------|-----|-----|
+| `--xh-font-size-large`, for titles | 15.6px | 16px |
+| `--xh-font-size-small`, for captions and caps labels | 10.4px | 11px |
+| `--xh-form-field-label-font-size` | 13px | 12px |
+| `--xh-form-field-message-font-size` | 10.4px | 12px |
+| `--xh-tooltip-font-size` | 11.7px | 12px |
+| Large buttons and inputs | 15.6px | 14px |
+| Line height of body text, `--xh-line-height` | 16.7px | 18px |
+
+Mobile text keeps its sizes, rounded to whole pixels: 19px large, 14px compact and 13px small.
+Mobile grids and bar heights do not change.
+
+A desktop dialog title takes the panel title weight, regular, in place of semi-bold. A standard
+toolbar is 36px tall, the height of a panel header, in place of 41px. Its buttons and inputs stay
+30px. A top or bottom tab strip is 28px tall, in place of 30px, to line up with a compact panel
+header.
+
+Desktop grids change the most. The four sizing modes are now two pairs. Tiny and compact share one
+text size, as standard and large do, and the modes in a pair differ by row height and padding.
+
+| | Tiny | Compact | Standard | Large |
+|---|---|---|---|---|
+| Text | 11px | 12px to 11px | 13px | 14px to 13px |
+| Row height | 18px to 16px | 24px to 20px | 28px to 26px | 32px to 30px |
+| Group row height | 18px to 16px | 22px to 20px | 24px | 28px to 26px |
+| Header, with its bottom line | 21px to 20px | 23px to 24px | 25px to 28px | 29px to 32px |
+| Cell padding | 2px | 4px to 6px | 11px to 8px | 12px |
+
+Three more grid defaults change:
+
+- Header text is medium weight (500), in place of semi-bold (600).
+- Tiny and compact grids track their text 0.02em tighter.
+- Grid text uses two more glyph sets of Hoist's default Inter font: open digits, and letterforms
+  that tell `I`, `l` and `1` apart. An app that sets `--xh-grid-font-family` to another font must
+  also set `--xh-grid-font-feature-settings`. The same codes select other glyphs in other fonts.
+
+Check these cases:
+
+- A grid shows more rows in the same space. Check a grid that sizes to a fixed count of rows.
+- A column with a fixed `width` shows its content at the new padding and text size. Standard cells
+  gain 6px of room. Compact cells lose 4px, and the smaller compact text takes less width.
+- A renderer or `rowHeight` that assumes a 28px standard row needs the new height, 26px.
+- A standard grid header lines up with a compact toolbar or compact panel header beside it, at
+  28px. A large header lines up with a 32px bar.
+- A toolbar that holds an item taller than 32px grows to fit it, with 2px above and below the item.
+
+These sizes are deliberate new defaults. Do not set variables to bring back v91 values. Instead,
+review the app CSS and code that override Hoist's text sizes, grid density or bar heights. Find
+them:
+
+```bash
+grep -rnE -- "--xh-[a-z-]*(font-size|font-weight|line-height|letter-spacing|padding-inline|min-size)" src
+grep -rnE "ROW_HEIGHTS|HEADER_HEIGHTS" src
+```
+
+Sort each override into one of three kinds. Clean up the first two, and leave the third alone.
+
+- **Remove** an override that sets the v91 or v92 default, or a size within 1px of either. Also
+  remove one that only patched a v91 size, such as a line height or padding set to fit text in a
+  compact row. These repeat Hoist or fix sizes that v92 replaces.
+- **Consolidate** the same size set in several places, or a literal size that the scale now names,
+  onto its variable. For example, use `var(--xh-font-size-small)` in place of `11px`.
+- **Keep** an override that a comment explains, or that sets an app-wide choice such as the base
+  font size or family. Also keep one that differs from both defaults by 2px or more. Do not change
+  it. List it for the app's developers, with its file, its value and the default it replaces.
+
+If you are not sure which kind an override is, keep it and list it. Make the cleanup a separate
+commit, so the developers can review it and revert any part of it.
+
+A theme shared by a client's apps belongs in that client's plugin, not in each app.
 
 #### Grid, Cube and Chart Changes
 
@@ -1317,6 +1425,10 @@ After completing all steps:
   compact items (Step 8).
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
+- [ ] App CSS sets no `--xh-font-size-*-mult` variable (Step 9).
+- [ ] App overrides of text sizes, grid density and bar heights have been sorted. Repeats and
+  patches are removed or consolidated in a separate commit, and kept overrides are listed for the
+  app's developers (Step 9).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
 - [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
 

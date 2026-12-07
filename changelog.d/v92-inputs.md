@@ -15,7 +15,7 @@
     * Desktop inputs take a `size` of `compact`, `standard` or `large`. A compact `Toolbar`, panel
       header or Dock header makes the buttons and inputs in it compact. Remove `compact` or `size`
       props set only to match a compact row.
-    * Compact sizes derive from `--xh-button-compact-height` and `--xh-font-size-compact-mult`, not
+    * Compact sizes derive from `--xh-button-compact-height` and `--xh-font-size-compact`, not
       the `--xh-toolbar-compact-*` or `--xh-title-compact-height` vars.
     * Validation draws an inset edge in the state color, not a border.
     * Renamed the `--xh-form-field-*` CSS vars that draw the input box to `--xh-input-*`. A codemod

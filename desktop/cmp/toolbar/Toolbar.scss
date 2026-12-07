@@ -1,5 +1,6 @@
 .xh-toolbar {
-  padding: var(--xh-spacing-half) var(--xh-spacing) var(--xh-spacing-half) var(--xh-spacing-half);
+  padding: var(--xh-toolbar-padding-block) var(--xh-spacing) var(--xh-toolbar-padding-block)
+    var(--xh-spacing-half);
   font-size: var(--xh-toolbar-font-size);
   color: var(--xh-toolbar-text-color);
   background-color: var(--xh-toolbar-bg);
