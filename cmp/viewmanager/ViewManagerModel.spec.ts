@@ -141,6 +141,14 @@ describe('ViewManagerModel', () => {
             const vmm = await createAsync(config);
             expect(vmm.defaultViewName).toBe(expected);
         });
+
+        it('names the default view in the auto-save reason', async () => {
+            setState({currentView: null, autoSave: true});
+            const vmm = await createAsync({defaultViewName: 'Default'});
+
+            expect(vmm.view.isDefault).toBe(true);
+            expect(vmm.autoSaveUnavailableReason).toBe('Cannot auto-save Default.');
+        });
     });
 
     describe('setValue', () => {
