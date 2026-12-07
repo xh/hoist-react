@@ -246,6 +246,15 @@ export class View
     // Dimension values the query filter fixes for every group - null if it cannot be read that way.
     private _filterDims: PlainObject = null;
 
+    // The external values last read, and what they were read for - a row computing several
+    // external fields finds its entry once.
+    private _lastExternal: {
+        row: ParentRow;
+        filterDims: PlainObject;
+        version: number;
+        values: PlainObject;
+    } = null;
+
     /** @internal - applications should use {@link Cube.createView} */
     constructor(config: ViewConfig) {
         super();
@@ -493,9 +502,7 @@ export class View
      * @internal
      */
     _getExternalValue(row: ParentRow, fieldName: string): any {
-        if (!this._filterDims) return null;
-        const dims = this._pinnedDims(row);
-        return dims ? this.cube._getExternalValue(dims, fieldName) : null;
+        return this.getExternalValues(row)?.[fieldName] ?? null;
     }
 
     /**
@@ -512,6 +519,19 @@ export class View
     //------------------------
     // Implementation
     //------------------------
+    private getExternalValues(row: ParentRow): PlainObject {
+        const {_filterDims: filterDims, _lastExternal: last, cube} = this,
+            version = cube._externalVersion;
+        if (last?.row === row && last.filterDims === filterDims && last.version === version) {
+            return last.values;
+        }
+
+        const dims = filterDims ? this._pinnedDims(row) : null,
+            values = dims ? cube._getExternalValues(dims) : null;
+        this._lastExternal = {row, filterDims, version, values};
+        return values;
+    }
+
     /**
      * True if leaf rows are exposed on results - i.e. Query sets includeLeaves or provideLeaves.
      * @internal

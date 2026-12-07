@@ -207,6 +207,12 @@ export class Cube extends HoistBase {
     // Values of external aggregates, by the key of their dimension values.
     private _externalAggregates = new Map<string, PlainObject>();
 
+    /**
+     * Incremented on each change to the external aggregates.
+     * @internal
+     */
+    _externalVersion = 0;
+
     // Info given with the data and with the external aggregates - merged into `info`.
     private _dataInfo: PlainObject = {};
     private _externalInfo: PlainObject = {};
@@ -475,12 +481,12 @@ export class Cube extends HoistBase {
     }
 
     /**
-     * The external value of a field for a group of leaves, or null if none was given.
+     * The external values given for a group of leaves, by field name - null if none were given.
      * @param dims - dimension values that define the group, parsed by field type.
      * @internal
      */
-    _getExternalValue(dims: PlainObject, fieldName: string): any {
-        return this._externalAggregates.get(externalKey(dims))?.[fieldName] ?? null;
+    _getExternalValues(dims: PlainObject): PlainObject {
+        return this._externalAggregates.get(externalKey(dims)) ?? null;
     }
 
     /**
@@ -506,6 +512,7 @@ export class Cube extends HoistBase {
     }
 
     private mergeExternal(aggregates: ExternalAggregate[]) {
+        this._externalVersion++;
         aggregates.forEach(({dims, values}) => {
             const parsed = mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v),
                 key = externalKey(parsed),
