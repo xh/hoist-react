@@ -142,7 +142,7 @@ const columnList = hoistCmp.factory({
             disabled: group !== 'visible'
         });
         return div({
-            ref: group === 'visible' ? droppable.ref : undefined,
+            ref: group === 'visible' ? droppable.ref : null,
             className: classNames('xh-col-chooser__list', className),
             children: isEmpty(cols)
                 ? placeholderCmp('All columns have been added to the grid.')

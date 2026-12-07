@@ -76,9 +76,8 @@ describe('dndPlugins', () => {
     const acceleration = (plugins: any[]) =>
         plugins.find(it => it.plugin === AutoScroller)?.options.acceleration;
 
-    it('sets the auto-scroll acceleration, defaulting to 15', () => {
+    it('sets the auto-scroll acceleration to 15', () => {
         expect(acceleration(DND_PLUGINS as any[])).toBe(15);
-        expect(acceleration(dndPlugins({scrollAcceleration: 8}) as any[])).toBe(8);
     });
 
     it('gives screen reader users the instructions it is passed, defaulting to Space or Enter', () => {

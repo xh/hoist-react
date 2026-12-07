@@ -55,7 +55,7 @@ export const DND_SPACE_LIFT_SENSORS: DragDropProviderProps['sensors'] = [
 ];
 
 /** Hoist's auto-scroll speed - below dnd-kit's default of 25. */
-export const DND_SCROLL_ACCELERATION = 15;
+const DND_SCROLL_ACCELERATION = 15;
 
 /** Screen reader instructions for a handle that lifts and drops on Space or Enter. */
 export const DND_INSTRUCTIONS =
@@ -68,12 +68,11 @@ export const DND_INSTRUCTIONS =
  *      supports.
  */
 export function dndPlugins({
-    scrollAcceleration = DND_SCROLL_ACCELERATION,
     instructions = DND_INSTRUCTIONS
-}: {scrollAcceleration?: number; instructions?: string} = {}): DragDropProviderProps['plugins'] {
+}: {instructions?: string} = {}): DragDropProviderProps['plugins'] {
     return [
         accessibility(instructions),
-        AutoScroller.configure({acceleration: scrollAcceleration}),
+        AutoScroller.configure({acceleration: DND_SCROLL_ACCELERATION}),
         ...REST
     ];
 }

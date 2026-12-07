@@ -1170,7 +1170,7 @@ import {sortableList} from '@xh/hoist/cmp/sortablelist';
 sortableList({
     value: model.widgets,
     getItemLabel: w => w.title,
-    onReorder: e => model.moveWidget(e.item.id, e.toIndex),
+    onChange: widgets => model.setWidgets(widgets),
     itemRenderer: w => widgetRow({w})
 });
 ```

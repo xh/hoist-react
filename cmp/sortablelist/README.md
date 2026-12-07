@@ -2,10 +2,13 @@
 
 ## Overview
 
-`SortableList` is a list that users reorder by dragging an item or with the keyboard. You render
-each item; the list supplies the drag behavior: handles, the lifted item, the placeholder that marks
-the drop position, auto-scrolling, keyboard moves and screen reader announcements. It works on
-desktop and mobile. The props are documented in `SortableList.ts`.
+`SortableList` is a container that users reorder by dragging an item or with the keyboard. You render
+each item; the list lays the items out and supplies the drag behavior: handles, the lifted item, the
+placeholder that marks the drop position, auto-scrolling, keyboard moves and screen reader
+announcements. It works on desktop and mobile. The props are documented in `SortableList.ts`.
+
+The list only lays out and reorders. Controls that add, remove, edit or expand items belong to your
+item renderer or the surrounding layout, as in `GroupingChooser`.
 
 It is built on [dnd-kit](https://dndkit.com) (`@dnd-kit/react`), which Hoist wraps in
 [`/kit/dnd-kit/`](../../kit/README.md). Use the kit directly only for layouts a list can't express,
@@ -28,16 +31,15 @@ sortableList({
 sortableList({
     value: model.steps,
     getItemLabel: step => step.name,
-    onReorder: e => model.moveStepAsync(e.item, e.toIndex),
-    itemRenderer: (step, {isDragging}) => stepRow({step, isDragging}),
-    detailRenderer: step => stepEditor({step})
+    onChange: steps => model.saveStepOrderAsync(steps),
+    itemRenderer: (step, {isDragging}) => stepRow({step, isDragging})
 })
 ```
 
 The list is controlled. It never keeps its own order. When a reorder completes it writes the new
-order to `bind`, if set, and then calls `onReorder` once with `{item, fromIndex, toIndex, items,
-source}`. `items` is the whole list in its new order. A caller that applies neither sees the item
-settle back. `onReorder` never fires mid-drag, on Escape, or for a drop in place.
+order to `bind`, if set, and then calls `onChange(value, oldValue)` once with the items in their new
+and old orders, as a Hoist input does. A caller that applies neither sees the item settle back.
+`onChange` never fires mid-drag, on Escape, or for a drop in place.
 
 Items are matched by `itemKey`, `'id'` by default, so keys must be stable and unique. The list
 throws if a key is missing or repeated.
@@ -59,7 +61,7 @@ list.
 
 Tab to a handle, then press Space or Enter to lift the item. Arrow keys move it, and Space or Enter
 drops it. Escape puts it back. Alt with an arrow key moves the focused item one place at once, and
-fires one `onReorder` per press. Each step is announced to screen readers by name, from
+fires one `onChange` per press. Each step is announced to screen readers by name, from
 `getItemLabel`. The list stops the keys it handles from propagating, so a list inside a widget
 doesn't also trigger an ancestor's shortcuts.
 
@@ -67,86 +69,16 @@ doesn't also trigger an ancestor's shortcuts.
 
 Set `orientation: 'horizontal'` for a row of items, and `wrap: true` to let it wrap.
 
-Give the list a `maxHeight` and it fits its items up to that height, then scrolls them, with the Add
-row pinned below. A fixed `height`, or a `flex` in a sized container, scrolls the same way, but
-keeps its full height when the items are fewer - they and the Add row sit at the top. During a drag
-the list auto-scrolls its items, any scrolling ancestors and the window when the dragged item nears
-an edge. `scrollAcceleration` sets how fast - 15 by default, below dnd-kit's own 25.
+Give the list a `maxHeight` and it fits its items up to that height, then scrolls them. A fixed
+`height`, or a `flex` in a sized container, scrolls the same way, but keeps its full height when the
+items are fewer - they sit at the top. During a drag the list auto-scrolls itself, any scrolling
+ancestors and the window when the dragged item nears an edge.
 
-### Removing and adding items
+### Locking
 
-Set `removable: true`, or `onRemove`, to give each item a remove button, after its content and any
-chevron, so the buttons line up in one column. Delete or Backspace on an item's handle removes it
-too. `isItemRemovable` limits which items have one. Set `showRemoveOnHover` to show the buttons only
-while their item is hovered or focused - they always show on touch devices. With `bind`, the list
-writes the list without the item and then calls `onRemove({item, index, items})`, if set, for any
-other work the removal needs. Without `bind`, apply `items` yourself.
-
-The list shows an Add row after the items in one of two ways:
-
-- **`getNewItem`** - a built-in Add button, labelled by `addText`. The list cannot build your data,
-  so `getNewItem` returns the new item, or a promise of it, or null to add nothing. The list then
-  focuses the new item and opens its detail, if it has one.
-- **`addRenderer`** - your own control in the Add row, such as a select, picker or menu. It gets
-  `{add, value, disabled}` and calls `add(item)` with each pick. `value` holds the current items,
-  so a picker can leave out ones already chosen. When the list has a `detailRenderer`, the new
-  item takes focus and its detail opens. Otherwise focus stays in the control, ready for the next
-  pick - or moves to the new item, if the add leaves the row with no control.
-
-```typescript
-sortableList({
-    value: model.pendingDims,
-    itemKey: dim => dim,
-    emptyText: 'Ungrouped',
-    onAdd: e => model.addPendingDim(e.item),
-    itemRenderer: dim => dimensionRow({dim}),
-    addRenderer: ({add, value}) =>
-        select({
-            options: model.dimOptions.filter(it => !value.includes(it.value)),
-            placeholder: 'Add level...',
-            leftIcon: Icon.add(),
-            onChange: add
-        })
-})
-```
-
-Either way, with `bind` the list appends the item and then calls `onAdd({item, index, items})`, if
-set. Without `bind`, add `e.item` to `value` in `onAdd`. The Add row is the list's frame, lined up
-with the items' rows - any "+" belongs to your control, such as Select's `leftIcon`.
-
-Set `emptyText` to show a line in place of the items while there are none.
-
-After a removal, focus moves to the item that took its place, or the one before it, or the Add row's
-control once the list is empty. Screen readers hear "Removed {item}." and "Added {item}.".
-
-### Expandable rows
-
-Set `detailRenderer` to make items expandable. Each item gets a chevron, which opens a detail under
-the row at the list's full width - an editor, say - and closes it again. The chevron always follows
-everything `itemRenderer` draws, and precedes an end handle, so chevrons line up in one column even
-when rows have different trailing controls. The chevron is a button with `aria-expanded`, and the
-detail is a region named for its item. The list calls `detailRenderer` only for open items, and the
-detail moves with its item when the list reorders.
-
-- **Which items expand:** every item by default. `isItemExpandable` limits it. An item it rejects
-  shows its detail whenever `detailRenderer` returns one, with no chevron - so
-  `isItemExpandable: () => false` gives details that are always shown, such as a step's body under
-  its header.
-- **How many open at once:** one by default - opening an item closes the open one. Set
-  `multiExpand: true` to allow several.
-- **Who owns the open state:** the list, by default. Pass `expandedKeys` - item keys - to control
-  it, and apply the keys `onExpandedChange` reports. `onExpandedChange` also reports changes when
-  the list owns the state.
-- **Row clicks:** a click on an expandable row opens or closes it, and the row shows a pointer and
-  a hover tint. A click on a button, link, chip, Hoist input or other control in the row does only
-  its own job, as does a pick in a menu or popover the row opens, the click that ends a drag, and
-  one that ends a text selection. Set
-  `toggleOnRowClick: false` for rows that are mostly controls. Row clicks never toggle with
-  `handle: 'item'`, where a press on the row starts a drag - use the chevron.
-
-`isItemMovable` limits which items can be picked up - the rest show a lock in place of their grip.
-Other items still move past them, so render items that must keep a fixed position, such as pinned
-columns, outside the list. `disabled` disables all reordering.
+Set `disabled` to lock the list. Its grips stay in place but leave the tab order, and no drag or
+keyboard move starts. Render items that must keep a fixed position, such as pinned columns, outside
+the list.
 
 ## Styling
 
@@ -156,9 +88,9 @@ Pick a frame for the items with `variant`:
 - **`'divided'`** - one rounded border around the list, and a line between items, which sit flush.
 - **`'spaced'`** - items set apart by a gap, each in its own rounded border.
 
-The list also draws the drag chrome: the lifted item's background, border, shadow and slight tilt,
+The list also draws the drag chrome: the lifted item's background, border, shadow and any tilt,
 and the dashed placeholder, which takes the shape of the slot it marks - square in a divided list,
-rounded in a spaced one. Each row has horizontal padding around its handle and content,
+rounded in a spaced one. Each item has horizontal padding around its handle and content,
 `--xh-sortable-list-item-padding`, Hoist's half spacing by default. Set it to `0` for rows that
 draw their own padding or a full-width background.
 
@@ -169,16 +101,18 @@ the `Sortable Lists` block of [`styles/vars.scss`](../../styles/vars.scss):
 body.xh-app {
   --xh-sortable-list-border-radius: 2px;
   --xh-sortable-list-spaced-gap: 6px;
-  --xh-sortable-list-drag-rotate: 0deg;
+  --xh-sortable-list-drag-rotate: 1deg;
 }
 ```
+
+Set `dragRotation` to tilt the lifted item of one list, in degrees.
 
 ## Common Pitfalls
 
 - **Pass the list as `value`, not `items`.** Hoist's element factories treat `items` as an alias
   for `children`.
-- **Apply the reorder, or bind.** A list with neither `bind` nor an `onReorder` that updates
-  `value` always snaps back.
+- **Apply the reorder, or bind.** A list with neither `bind` nor an `onChange` that updates `value`
+  always snaps back.
 - **Keys must not change during a drag.** Derive `itemKey` from a stable id, never from an index
   or a value the row edits.
 

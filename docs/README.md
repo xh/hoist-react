@@ -111,7 +111,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/dialog/`](../cmp/dialog/README.md) | Modal dialog over the app, for desktop and mobile | Dialog, DialogProps, onClose, panel content, bbar, scrollable, size, DialogPanel |
 | [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal container docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
-| [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) | List users reorder by drag or keyboard, with caller-rendered items | SortableList, onReorder, bind, value, itemKey, handle, detailRenderer, keyboard reorder, dnd-kit, addRenderer, getNewItem, emptyText |
+| [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) | Container users reorder by drag or keyboard, with caller-rendered items | SortableList, onChange, bind, value, itemKey, handle, keyboard reorder, dnd-kit |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |
 | [`/cmp/tab/`](../cmp/tab/README.md) | Tabbed interface system | TabContainerModel, routing integration, render modes, refresh strategies |

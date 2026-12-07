@@ -8,35 +8,27 @@
 .xh-sortable-list {
   display: flex;
   flex-direction: column;
+  gap: var(--xh-sortable-list-gap);
   min-width: 0;
   min-height: 0;
+  overflow: auto;
 
-  // Scrolls once the list is given less room than its items need, keeping the Add row in view.
-  // Never grows, so the Add row sits right under the last item in a taller list.
-  &__items {
-    display: flex;
-    flex: 0 1 auto;
-    flex-direction: column;
-    gap: var(--xh-sortable-list-gap);
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-  }
-
-  &--horizontal,
-  &--horizontal &__items {
+  &--horizontal {
     flex-direction: row;
   }
 
-  &--wrap &__items {
+  &--wrap {
     flex-wrap: wrap;
   }
 
   &__item {
     display: flex;
-    flex-direction: column;
     flex: none;
+    align-items: center;
+    gap: var(--xh-sortable-list-row-gap);
     min-width: 0;
+    min-height: var(--xh-sortable-list-item-min-height);
+    padding: var(--xh-sortable-list-item-padding);
 
     // The item lifted by a drag, in the browser's top layer.
     // The ring sits in the shadow, so it adds no size to the lifted item.
@@ -70,7 +62,6 @@
   &--divided {
     border: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
     border-radius: var(--xh-sortable-list-border-radius);
-    overflow: clip;
   }
 
   &--divided &__item,
@@ -94,23 +85,8 @@
     border-left: none;
   }
 
-  &--spaced,
-  &--spaced &__items {
+  &--spaced {
     gap: var(--xh-sortable-list-spaced-gap);
-  }
-
-  &--divided &__items:not(:empty) + &__add {
-    border-top: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
-  }
-
-  &--divided#{&}--horizontal &__items:not(:empty) + &__add {
-    border-top: none;
-    border-left: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
-  }
-
-  &--spaced &__add {
-    border: var(--xh-border-width) dashed var(--xh-sortable-list-border-color);
-    border-radius: var(--xh-sortable-list-border-radius);
   }
 
   &--spaced &__item {
@@ -124,154 +100,13 @@
     outline: var(--xh-border-width) solid var(--xh-intent-primary-text-color);
   }
 
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: var(--xh-sortable-list-row-gap);
-    min-height: var(--xh-sortable-list-item-min-height);
-    padding: var(--xh-sortable-list-item-padding);
-  }
-
-  &--compact &__row {
+  &--compact &__item {
     min-height: var(--xh-sortable-list-compact-item-min-height);
   }
 
   &__content {
     flex: 1;
     min-width: 0;
-  }
-
-  &__expander,
-  &__remove {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    background: none;
-    border: none;
-    border-radius: 2px;
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: var(--xh-focus-outline);
-    }
-  }
-
-  &__expander {
-    color: var(--xh-text-color-muted);
-
-    .xh-icon {
-      transition: rotate var(--xh-sortable-list-expander-transition);
-    }
-
-    &--open .xh-icon {
-      rotate: 180deg;
-    }
-
-    &:hover {
-      color: var(--xh-text-color);
-    }
-  }
-
-  &__remove {
-    color: var(--xh-intent-danger-text-color);
-
-    &:hover {
-      background-color: var(--xh-intent-danger-trans1);
-    }
-  }
-
-  @media (hover: hover) {
-    &--remove-on-hover &__remove {
-      opacity: 0;
-    }
-
-    &--remove-on-hover &__item:hover &__remove,
-    &--remove-on-hover &__item:focus-within &__remove {
-      opacity: 1;
-    }
-  }
-
-  // The Add row lines up with the items' rows.
-  &__add {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--xh-sortable-list-row-gap);
-    min-height: var(--xh-sortable-list-item-min-height);
-    padding: var(--xh-sortable-list-item-padding);
-    font: inherit;
-    color: var(--xh-text-color-muted);
-    text-align: start;
-    background: none;
-    border: none;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      color: var(--xh-text-color);
-      background-color: var(--xh-sortable-list-row-hover-bg);
-    }
-
-    &:focus-visible {
-      outline: var(--xh-focus-outline);
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-    }
-  }
-
-  // An `addRenderer` control brings its own pointer and hover states.
-  &__add--custom {
-    color: inherit;
-    cursor: auto;
-
-    &:hover:not(:disabled) {
-      color: inherit;
-      background: none;
-    }
-  }
-
-  &--compact &__add {
-    min-height: var(--xh-sortable-list-compact-item-min-height);
-  }
-
-  &__empty {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    min-height: var(--xh-sortable-list-item-min-height);
-    padding: var(--xh-sortable-list-item-padding);
-    color: var(--xh-text-color-muted);
-  }
-
-  &--compact &__empty {
-    min-height: var(--xh-sortable-list-compact-item-min-height);
-  }
-
-  &--divided &__empty + &__add {
-    border-top: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
-  }
-
-  &__status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  &__item--row-toggle > &__row {
-    cursor: pointer;
-
-    &:hover {
-      background-color: var(--xh-sortable-list-row-hover-bg);
-    }
   }
 
   &__handle {
@@ -306,9 +141,7 @@
     }
   }
 
-  &__item--fixed &__handle,
   &--disabled &__handle,
-  &--handle-item &__item--fixed,
   &--handle-item.xh-sortable-list--disabled &__item {
     cursor: not-allowed;
   }
@@ -316,10 +149,6 @@
   @media (prefers-reduced-motion: reduce) {
     &__item[data-dnd-dragging] {
       rotate: none;
-    }
-
-    &__expander .xh-icon {
-      transition: none;
     }
   }
 }
