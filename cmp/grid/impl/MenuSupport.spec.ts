@@ -5,11 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
-import type {GetMainMenuItemsParams, MenuItemDef} from '@xh/hoist/kit/ag-grid';
+import type {
+    GetMainMenuItemsParams,
+    MenuItemDef,
+    PostProcessPopupParams
+} from '@xh/hoist/kit/ag-grid';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
-import {getAgGridMenuItems} from './MenuSupport';
+import {getAgGridMenuItems, setMenuTestId} from './MenuSupport';
 
 /**
  * Resolution of grid menu tokens into ag-Grid menu items, for the column header context menu.
@@ -178,6 +182,40 @@ describe('Grid header context menu', () => {
             items = headerItems(gridModel, 'pnl');
 
         expect(texts(items)).toEqual(['Column pnl of 3']);
+    });
+});
+
+describe('Grid menu testIds', () => {
+    beforeAll(() => initTestAppAsync());
+
+    it('marks the cell and header context menus with ids derived from the grid testId', () => {
+        const mark = (type: string, gridTestId: string) => {
+            const ePopup = document.createElement('div');
+            setMenuTestId({type, ePopup} as unknown as PostProcessPopupParams, gridTestId);
+            return ePopup.getAttribute('data-testid');
+        };
+
+        expect(mark('contextMenu', 'positions')).toBe('positions-context-menu');
+        expect(mark('columnMenu', 'positions')).toBe('positions-header-context-menu');
+        expect(mark('tooltip', 'positions')).toBeNull();
+        expect(mark('contextMenu', undefined)).toBeNull();
+    });
+
+    it('passes a heading testId through to its menu item', () => {
+        const gridModel = createGridModel({
+                contextMenu: [
+                    {heading: 'Actions', testId: 'actions-heading'},
+                    {text: 'Approve', actionFn: () => {}}
+                ]
+            }),
+            params = {node: null, column: null} as unknown as GetMainMenuItemsParams,
+            [heading] = getAgGridMenuItems(
+                params,
+                gridModel,
+                gridModel.contextMenu
+            ) as MenuItemDef[];
+
+        expect(heading.menuItemParams.heading.testId).toBe('actions-heading');
     });
 });
 

@@ -36,6 +36,7 @@ export const message = hoistCmp.factory({
             title: model.title,
             icon: model.icon,
             className: classNames(className, model.className),
+            testId: 'xh-message',
             onClose: () => model.doEscape(),
             ...props,
             children: panel({

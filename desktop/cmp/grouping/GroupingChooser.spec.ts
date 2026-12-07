@@ -49,6 +49,20 @@ describe('GroupingChooser', () => {
         press(container.querySelector('.outer'));
         await waitFor(() => expect(screen.queryByTestId('a-editor')).toBeNull());
     });
+
+    it('derives ids for each level and the add-level select from the editor testId', async () => {
+        render(chooser('a'));
+        press(screen.getByTestId('a'));
+        await screen.findByTestId('a-editor');
+
+        expect(screen.getByTestId('a-editor-level-region-select')).toBeTruthy();
+        expect(screen.getByTestId('a-editor-add-select')).toBeTruthy();
+
+        press(screen.getByTestId('a-editor-level-region-remove-btn'));
+        await waitFor(() =>
+            expect(screen.queryByTestId('a-editor-level-region-select')).toBeNull()
+        );
+    });
 });
 
 function chooser(testId: string, props: GroupingChooserProps = {}) {

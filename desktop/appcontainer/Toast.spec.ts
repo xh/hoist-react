@@ -82,6 +82,15 @@ describe('Toast (desktop)', () => {
         expect(model.isOpen).toBe(false);
     });
 
+    it('marks each toast and its dismiss button with fixed testIds', () => {
+        const {show} = renderSource(),
+            model = show({message: 'Saved'});
+
+        expect(screen.getByTestId('xh-toast').textContent).toBe('Saved');
+        fireEvent.click(screen.getByTestId('xh-toast-dismiss-btn'));
+        expect(model.isOpen).toBe(false);
+    });
+
     it('runs its action and then dismisses', () => {
         const onClick = vi.fn(),
             {show} = renderSource(),

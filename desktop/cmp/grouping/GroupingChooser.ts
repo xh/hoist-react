@@ -241,15 +241,15 @@ const editor = hoistCmp.factory<GroupingChooserLocalModel>({
                     children: editorTitle,
                     omit: isNil(editorTitle)
                 }),
-                dimensionList({emptyText}),
-                addDimensionControl()
+                dimensionList({emptyText, testId}),
+                addDimensionControl({testId})
             ]
         });
     }
 });
 
 const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, emptyText}) {
+    render({model, emptyText, testId}) {
         if (isEmpty(model.pendingValue)) {
             return model.parentModel.allowEmpty
                 ? hbox({
@@ -269,7 +269,7 @@ const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
                         className: 'xh-grouping-chooser__list',
                         children: [
                             ...model.pendingValue.map((dimension, idx) =>
-                                dimensionRow({dimension, idx})
+                                dimensionRow({dimension, idx, testId})
                             ),
                             dndProps.placeholder
                         ]
@@ -280,9 +280,10 @@ const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
 });
 
 const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, dimension, idx}) {
+    render({model, dimension, idx, testId}) {
         // The options for this select include its current value
-        const options = model.getDimSelectOpts([...model.availableDims, dimension]);
+        const options = model.getDimSelectOpts([...model.availableDims, dimension]),
+            levelTestId = getTestId(testId, `level-${dimension}`);
 
         return draggable({
             key: dimension,
@@ -336,6 +337,7 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
                             value: dimension,
                             flex: 1,
                             hideDropdownIndicator: true,
+                            testId: getTestId(levelTestId, 'select'),
                             onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
                         }),
                         button({
@@ -343,6 +345,7 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
                             intent: 'danger',
                             tabIndex: -1,
                             className: 'xh-grouping-chooser__row__remove-btn',
+                            testId: getTestId(levelTestId, 'remove-btn'),
                             onClick: () => model.removePendingDimAtIdx(idx)
                         })
                     ],
@@ -359,7 +362,7 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
 });
 
 const addDimensionControl = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model}) {
+    render({model, testId}) {
         if (!model.isAddEnabled) return null;
 
         const options = model.getDimSelectOpts();
@@ -379,6 +382,7 @@ const addDimensionControl = hoistCmp.factory<GroupingChooserLocalModel>({
                     flex: 1,
                     hideDropdownIndicator: true,
                     hideSelectedOptionCheck: true,
+                    testId: getTestId(testId, 'add-select'),
                     onChange: newDim => model.addPendingDim(newDim)
                 })
             ]

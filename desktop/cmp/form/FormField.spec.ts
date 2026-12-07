@@ -12,7 +12,7 @@ import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
 import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {act, render} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import type {ReactElement} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
@@ -81,6 +81,71 @@ describe('FormField (desktop)', () => {
             expect(root.classList).toContain('xh-input--invalid');
         }
     );
+
+    describe('testIds', () => {
+        const tooShort = () => 'Too short',
+            noDigits = () => 'Needs a digit';
+
+        async function renderInvalid(rules, props: Partial<FormFieldProps> = {}) {
+            const model = new FormModel({fields: [{name: 'code', rules}]});
+            onTestFinished(() => model.destroy());
+            const ret = render(
+                form({
+                    model,
+                    testId: 'order',
+                    children: formField({
+                        field: 'code',
+                        info: 'Six letters',
+                        ...props,
+                        children: textInput()
+                    })
+                })
+            );
+            await act(() => model.validateAsync({display: true}));
+            return ret;
+        }
+
+        it('derives ids for the info and validation messages from the field testId', async () => {
+            await renderInvalid([tooShort]);
+            expect(screen.getByTestId('order-code-info-msg').textContent).toBe('Six letters');
+            const msg = screen.getByTestId('order-code-validation-msg');
+            expect(msg.classList).toContain('xh-form-field__inner__validation-msg');
+            expect(msg.textContent).toBe('Too short');
+        });
+
+        it('puts the validation id on the first message when several show', async () => {
+            await renderInvalid([tooShort, noDigits]);
+            expect(screen.getByTestId('order-code-validation-msg').textContent).toBe(
+                'Too short (...)'
+            );
+        });
+
+        it('shows no message ids on a valid field', () => {
+            const model = new FormModel({fields: [{name: 'code'}]});
+            onTestFinished(() => model.destroy());
+            render(
+                form({
+                    model,
+                    testId: 'order',
+                    children: formField({field: 'code', children: textInput()})
+                })
+            );
+            expect(screen.queryByTestId('order-code-validation-msg')).toBeNull();
+            expect(screen.queryByTestId('order-code-info-msg')).toBeNull();
+        });
+
+        it('derives an id for the validation tooltip of a minimal field', async () => {
+            const {container} = await renderInvalid([tooShort, noDigits], {minimal: true});
+            expect(screen.queryByTestId('order-code-validation-msg')).toBeNull();
+
+            fireEvent.mouseEnter(container.querySelector('.xh-popover__target-wrapper'));
+            const tip = await screen.findByTestId('order-code-validation-tooltip');
+            expect([...tip.querySelectorAll('li')].map(it => it.textContent)).toEqual([
+                'Too short',
+                'Needs a digit'
+            ]);
+        });
+    });
 });
 
 /**
