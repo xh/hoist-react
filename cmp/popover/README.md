@@ -42,6 +42,18 @@ popover({
 
 Pass exactly one target as the child. Nothing opens while `content` is null or empty.
 
+To open at a point or box with no target, such as a chart point under the pointer, pass
+`anchorPoint` in viewport coordinates and control the popover with `isOpen`:
+
+```typescript
+popover({
+    anchorPoint: {left: e.clientX, top: e.clientY},
+    isOpen: model.tipIsOpen,
+    onInteraction: open => (model.tipIsOpen = open),
+    content: pointDetail()
+})
+```
+
 ## Closing
 
 A click popover closes on a second click of its target, a click outside it, or Escape. Escape

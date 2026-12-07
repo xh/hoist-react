@@ -10,7 +10,7 @@ import {XH} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement, Fragment} from 'react';
-import {beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 /**
  * How Hoist's Popover opens, closes and nests. Menus, pickers and choosers across desktop build on
@@ -297,5 +297,50 @@ describe('Popover', () => {
         fireEvent.click(screen.getByText('Open'));
         await waitFor(() => expect(closed).toHaveBeenCalledOnce());
         expect(closed.mock.calls[0][0]).toBe(opened.mock.calls[0][0]);
+    });
+
+    describe('with anchorPoint', () => {
+        // jsdom has no layout, so give the viewport a size for the popover to fit in.
+        beforeEach(() => {
+            const root = document.documentElement;
+            vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(1000);
+            vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(800);
+        });
+        afterEach(() => vi.restoreAllMocks());
+
+        const anchored = (anchorPoint: PopoverProps['anchorPoint']) =>
+            popover({
+                anchorPoint,
+                isOpen: true,
+                minimal: true,
+                position: 'bottom-left',
+                content: createElement('div', null, 'Body')
+            });
+
+        // The popover is 0 x 0 in jsdom, so its corner is where it opens.
+        const corner = async () => {
+            const floating = (await screen.findByText('Body')).closest<HTMLElement>(
+                '.xh-popover__floating'
+            );
+            return waitFor(() => {
+                expect(floating.style.transform).not.toBe('');
+                return floating.style.transform;
+            });
+        };
+
+        it('opens at a point, with no target', async () => {
+            render(anchored({left: 100, top: 50}));
+
+            expect(await corner()).toBe('translate(100px, 50px)');
+            expect(document.querySelector('.xh-popover__target')).toBeNull();
+        });
+
+        it('opens beside a rect, and follows it as it changes', async () => {
+            const {rerender} = render(anchored({left: 100, top: 50, width: 20, height: 10}));
+            expect(await corner()).toBe('translate(100px, 60px)');
+
+            rerender(anchored({left: 100, top: 50, width: 20, height: 30}));
+            await waitFor(async () => expect(await corner()).toBe('translate(100px, 80px)'));
+        });
     });
 });

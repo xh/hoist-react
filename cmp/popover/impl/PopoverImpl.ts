@@ -72,9 +72,6 @@ const buttonGroupContextProvider = elementFactory(ButtonGroupContext.Provider);
 
 /** Options for Hoist's own components built on the popover, beyond the public `PopoverProps`. */
 export interface PopoverImplProps extends PopoverProps {
-    /** Point on the page to open at, in place of a target element - e.g. for a context menu. */
-    anchorPoint?: {left: number; top: number};
-
     /** Props for the backdrop, when `hasBackdrop` is set. */
     backdropProps?: HTMLAttributes<HTMLDivElement>;
 
@@ -350,23 +347,23 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         const mergedPanelRef = useMergeRefs([panelRef, popoverRef]),
             side = floating.placement.split('-')[0];
 
-        // Anchored at a point - position against a zero-size virtual element there.
+        // Anchored at a point or box - position against a virtual element there.
         useLayoutEffect(() => {
             if (!anchorPoint) return;
-            const {left, top} = anchorPoint;
+            const {left, top, width = 0, height = 0} = anchorPoint;
             refs.setPositionReference({
                 getBoundingClientRect: () => ({
                     x: left,
                     y: top,
                     left,
                     top,
-                    right: left,
-                    bottom: top,
-                    width: 0,
-                    height: 0
+                    right: left + width,
+                    bottom: top + height,
+                    width,
+                    height
                 })
             });
-        }, [anchorPoint?.left, anchorPoint?.top]); // eslint-disable-line react-hooks/exhaustive-deps
+        }, [anchorPoint?.left, anchorPoint?.top, anchorPoint?.width, anchorPoint?.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
         const target = anchorPoint
             ? null
