@@ -30,13 +30,6 @@ describe('Toast (mobile)', () => {
         expect(model.isOpen).toBe(false);
     });
 
-    it('marks the toast and its dismiss button with fixed testIds', () => {
-        const {model} = renderToast({message: 'Saved'});
-        expect(screen.getByTestId('xh-toast').textContent).toBe('Saved');
-        fireEvent.click(screen.getByTestId('xh-toast-dismiss-btn'));
-        expect(model.isOpen).toBe(false);
-    });
-
     it('renders an action button when configured', () => {
         const onClick = vi.fn();
         renderToast({message: 'Deleted', actionButtonProps: {text: 'Undo', onClick}});

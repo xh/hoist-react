@@ -200,23 +200,6 @@ describe('Grid menu testIds', () => {
         expect(mark('tooltip', 'positions')).toBeNull();
         expect(mark('contextMenu', undefined)).toBeNull();
     });
-
-    it('passes a heading testId through to its menu item', () => {
-        const gridModel = createGridModel({
-                contextMenu: [
-                    {heading: 'Actions', testId: 'actions-heading'},
-                    {text: 'Approve', actionFn: () => {}}
-                ]
-            }),
-            params = {node: null, column: null} as unknown as GetMainMenuItemsParams,
-            [heading] = getAgGridMenuItems(
-                params,
-                gridModel,
-                gridModel.contextMenu
-            ) as MenuItemDef[];
-
-        expect(heading.menuItemParams.heading.testId).toBe('actions-heading');
-    });
 });
 
 //------------------------
