@@ -96,8 +96,9 @@ export interface ViewManagerConfig {
     defaultDisplayName?: string;
 
     /**
-     * Full label for the default view in the menu and its button, such as "Default". Defaults to
-     * `defaultDisplayName` followed by `typeDisplayName`, title-cased, such as "Default View".
+     * Full label for the default view in the menu, its button and the auto-save tooltip, such as
+     * "Default". Defaults to `defaultDisplayName` followed by `typeDisplayName`, title-cased, such
+     * as "Default View".
      */
     defaultViewName?: string;
 
@@ -334,12 +335,11 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     }
 
     get autoSaveUnavailableReason(): string {
-        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultDisplayName} =
-            this;
+        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultViewName} = this;
         if (isViewAutoSavable) return null;
         if (view.isGlobal) return `Cannot auto-save ${globalDisplayName} ${typeDisplayName}.`;
         if (view.isShared) return `Cannot auto-save shared ${typeDisplayName}.`;
-        if (view.isDefault) return `Cannot auto-save ${defaultDisplayName} ${typeDisplayName}.`;
+        if (view.isDefault) return `Cannot auto-save ${defaultViewName}.`;
         if (XH.identityService.isImpersonating) return `Auto-save disabled during impersonation.`;
         return null;
     }
@@ -832,7 +832,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                         .linkTo(this.saveTask);
 
                     this.applySavedView(updated, pendingValue);
-                    this.refreshOtherInstances();
+                    this.refreshOtherInstances(updated.token);
                 } catch (e) {
                     // TODO: How to alert but avoid for flaky or spam when user editing a deleted view
                     // Keep count and alert server and user once at count n?
@@ -874,9 +874,16 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.providers.forEach(it => it.read());
     }
 
-    private refreshOtherInstances() {
+    /** Refresh other live instances of this type - only those showing `viewToken`, if given. */
+    private refreshOtherInstances(viewToken?: string) {
         XH.getModels<ViewManagerModel>(ViewManagerModel)
-            .filter(it => it !== this && it.type === this.type)
+            .filter(
+                it =>
+                    it !== this &&
+                    it.type === this.type &&
+                    it.view != null && // Still initializing - its own load is current.
+                    (viewToken == null || it.view.token === viewToken)
+            )
             .forEach(it => it.refreshAsync());
     }
 

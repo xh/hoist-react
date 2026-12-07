@@ -143,6 +143,14 @@ describe('ViewManagerModel', () => {
             const vmm = await createAsync(config);
             expect(vmm.defaultViewName).toBe(expected);
         });
+
+        it('names the default view in the auto-save reason', async () => {
+            setState({currentView: null, autoSave: true});
+            const vmm = await createAsync({defaultViewName: 'Default'});
+
+            expect(vmm.view.isDefault).toBe(true);
+            expect(vmm.autoSaveUnavailableReason).toBe('Cannot auto-save Default.');
+        });
     });
 
     describe('setValue', () => {
@@ -639,6 +647,11 @@ describe('ViewManagerModel', () => {
         const onView = (token: string) => (views: ViewInfo[]) =>
             views.find(it => it.token === token);
 
+        const loadsOf = (vmm: ViewManagerModel) =>
+            hoistCore
+                .requestsTo('xhView/allData')
+                .filter(it => it.query.viewInstance === vmm.instance);
+
         // Models join `XH.getModels()` a tick after construction, and the fake server answers sooner.
         const createInstanceAsync = async (config: Partial<ViewManagerConfig>) => {
             const ret = await createAsync(config);
@@ -675,6 +688,38 @@ describe('ViewManagerModel', () => {
 
             await a.deleteViewsAsync([findView(a, 'mine')]);
             await vi.waitFor(() => expect(names(b.views)).not.toContain('My Positions'));
+        });
+
+        it('refresh only the instances showing a view after its auto-save', async () => {
+            setState({autoSave: true});
+            const a = await createInstanceAsync({instance: 'a', initialViewSpec: onView('mine')}),
+                b = await createInstanceAsync({instance: 'b', initialViewSpec: onView('mine')}),
+                c = await createInstanceAsync({instance: 'c', initialViewSpec: onView('firm')});
+            hoistCore.clearRequests();
+            vi.useFakeTimers();
+
+            a.setValue({sortBy: 'name'});
+            await vi.advanceTimersByTimeAsync(2000);
+
+            await vi.waitFor(() => expect(loadsOf(b)).toHaveLength(1));
+            expect(loadsOf(c)).toHaveLength(0);
+        });
+
+        it('skip an instance that is still initializing', async () => {
+            const a = await createInstanceAsync({instance: 'a', initialViewSpec: onView('mine')});
+            const {arrived, release} = holdRequests('xhView/allData', {once: true}),
+                bCreated = createAsync({instance: 'b'});
+            await arrived;
+            await wait();
+
+            const refresh = vi.spyOn(ViewManagerModel.prototype, 'refreshAsync');
+            onTestFinished(() => refresh.mockRestore());
+            a.setValue({sortBy: 'name'});
+            await a.saveAsync();
+            release();
+            const b = await bCreated;
+
+            expect(refresh.mock.contexts).not.toContain(b);
         });
 
         it('show a pin changed by another instance', async () => {
