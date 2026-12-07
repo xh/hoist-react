@@ -358,7 +358,8 @@ class SelectInputModel extends HoistInputModel {
             run: opts => {
                 opts = this.normalizeOptions(opts);
                 this.internalOptions = opts;
-                if (this.windowedMode) {
+                // A given `menuWidth` wins over the measured width, so skip measuring.
+                if (this.windowedMode && this.componentProps.menuWidth == null) {
                     this.windowedMenuWidth = calcWindowedMenuWidth(
                         opts,
                         o => this.formatOptionLabel(o, {context: 'menu'}),
