@@ -190,32 +190,66 @@ describe('SortableList', () => {
             expect(rendered().sort()).toEqual(['region', 'sector']);
         });
 
-        // A keyboard drag runs in jsdom given the two browser APIs dnd-kit's drag start calls.
-        it('re-renders only the lifted row at drag start', async () => {
-            vi.stubGlobal(
-                'IntersectionObserver',
-                class {
-                    observe() {}
-                    disconnect() {}
-                }
-            );
-            Document.prototype.getAnimations = Element.prototype.getAnimations = () => [];
-            try {
+        it('re-renders only the lifted row at drag start', () =>
+            withDragApis(async () => {
                 const {el, rendered} = setup();
-                await act(() => wait());
-                handles(el)[2].focus();
-                fireEvent.keyDown(handles(el)[2], {key: ' ', code: 'Space'});
-                await waitFor(() =>
-                    expect(el.classList).toContain('xh-sortable-list--keyboard-drag')
-                );
+                await liftWithKeyboard(el, 2);
                 await waitFor(() => expect(rendered()).toContain('fund'));
                 expect(uniq(rendered())).toEqual(['fund']);
-            } finally {
-                delete Document.prototype.getAnimations;
-                delete Element.prototype.getAnimations;
-                vi.unstubAllGlobals();
-            }
-        });
+            }));
+    });
+
+    describe('keyboard drag', () => {
+        it('keeps the Escape that cancels it from ancestors, and reports no reorder', () =>
+            withDragApis(async () => {
+                const ancestorKeyDown = vi.fn(),
+                    documentKeyDown = vi.fn(),
+                    onChange = vi.fn(),
+                    el = render(
+                        div({
+                            onKeyDown: ancestorKeyDown,
+                            children: sortableList({
+                                value: DIMS,
+                                onChange,
+                                itemRenderer: it => span(it.name)
+                            })
+                        })
+                    ).container.querySelector<HTMLElement>('.xh-sortable-list');
+                document.addEventListener('keydown', documentKeyDown);
+                try {
+                    await liftWithKeyboard(el, 0);
+                    fireEvent.keyDown(handles(el)[0], {key: 'ArrowDown', code: 'ArrowDown'});
+                    fireEvent.keyDown(handles(el)[0], {key: 'Escape', code: 'Escape'});
+
+                    await waitFor(() =>
+                        expect(el.classList).not.toContain('xh-sortable-list--keyboard-drag')
+                    );
+                    expect(ancestorKeyDown).not.toHaveBeenCalled();
+                    expect(documentKeyDown).not.toHaveBeenCalled();
+                    expect(onChange).not.toHaveBeenCalled();
+                } finally {
+                    document.removeEventListener('keydown', documentKeyDown);
+                }
+            }));
+
+        it('lets Escape through once the drag is over', () =>
+            withDragApis(async () => {
+                const ancestorKeyDown = vi.fn(),
+                    el = render(
+                        div({
+                            onKeyDown: ancestorKeyDown,
+                            children: sortableList({value: DIMS, itemRenderer: it => span(it.name)})
+                        })
+                    ).container.querySelector<HTMLElement>('.xh-sortable-list');
+
+                await liftWithKeyboard(el, 0);
+                fireEvent.keyDown(handles(el)[0], {key: 'Escape', code: 'Escape'});
+                await waitFor(() =>
+                    expect(el.classList).not.toContain('xh-sortable-list--keyboard-drag')
+                );
+                fireEvent.keyDown(handles(el)[0], {key: 'Escape', code: 'Escape'});
+                expect(ancestorKeyDown).toHaveBeenCalledTimes(1);
+            }));
     });
 
     it('throws for a duplicate or missing item key', () => {
@@ -247,6 +281,32 @@ class DimsModel extends HoistModel {
         this.setCount++;
         this.dims = dims;
     }
+}
+
+/** A keyboard drag runs in jsdom given the two browser APIs dnd-kit's drag start calls. */
+async function withDragApis(fn: () => Promise<void>) {
+    vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+            observe() {}
+            disconnect() {}
+        }
+    );
+    Document.prototype.getAnimations = Element.prototype.getAnimations = () => [];
+    try {
+        await fn();
+    } finally {
+        delete Document.prototype.getAnimations;
+        delete Element.prototype.getAnimations;
+        vi.unstubAllGlobals();
+    }
+}
+
+async function liftWithKeyboard(el: HTMLElement, index: number) {
+    await act(() => wait());
+    handles(el)[index].focus();
+    fireEvent.keyDown(handles(el)[index], {key: ' ', code: 'Space'});
+    await waitFor(() => expect(el.classList).toContain('xh-sortable-list--keyboard-drag'));
 }
 
 function renderList(props: Partial<SortableListProps>): HTMLElement {

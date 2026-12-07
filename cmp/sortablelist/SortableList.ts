@@ -198,6 +198,10 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
         const onDragEnd = (e: DragEndEvent) => {
             const {keys, pendingKeys} = latest.current,
                 key = e.operation.source?.id;
+            // dnd-kit ends a keyboard drag from a capturing document listener, before the key
+            // reaches the handle. Stop it here, so Escape does not also close an overlay that
+            // holds the list.
+            if (keyboardDragging.current) e.nativeEvent?.stopPropagation();
             keyboardDragging.current = false;
             setKeyboardDrag(false);
             setDragKeys(null);
