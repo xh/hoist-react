@@ -12,7 +12,10 @@ item renderer or the surrounding layout, as in `GroupingChooser`.
 
 It is built on [dnd-kit](https://dndkit.com) (`@dnd-kit/react`), which Hoist wraps in
 [`/kit/dnd-kit/`](../../kit/README.md). Use the kit directly only for layouts a list can't express,
-such as dragging between two lists.
+such as dragging between two lists. Its `dragDropProvider` applies the same sensors and plugins as
+this list, and it exports the helpers the list uses: `DND_TRANSITION` for `useSortable`, `moveItem`
+for the live order and `stopDragKeys` for a handle's `onKeyDown`. Give each sortable a `data.label`
+and `data.count`, which the screen reader announcements read.
 
 ## Usage
 

@@ -4,23 +4,32 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {DragDropManager, DragDropProviderProps} from '@xh/hoist/kit/dnd-kit';
+import {Plugin} from '@dnd-kit/abstract';
+import type {DragDropManager} from '@dnd-kit/dom';
 import {
     Accessibility,
     AutoScroller,
     Feedback,
-    isSortable,
     KeyboardSensor,
     PointerActivationConstraints,
-    PointerSensor,
-    Plugin
-} from '@xh/hoist/kit/dnd-kit';
+    PointerSensor
+} from '@dnd-kit/dom';
+import type {DragDropProvider} from '@dnd-kit/react';
+import {isSortable} from '@dnd-kit/react/sortable';
+import type {ComponentProps} from 'react';
+import type {SetOptional} from 'type-fest';
 import './Dnd.scss';
 
-/**
- * Hoist's drag-and-drop defaults, shared by `SortableList` and the components that use dnd-kit
- * directly. Announcements read each sortable's `data.label` and `data.count`.
- */
+export type DragDropProviderProps = SetOptional<
+    ComponentProps<typeof DragDropProvider>,
+    'children'
+>;
+
+// Hoist's drag-and-drop defaults, shared by `SortableList` and the components and apps that use
+// dnd-kit directly. `dragDropProvider` applies `DND_SENSORS` and `DND_PLUGINS` unless given its
+// own. Announcements read each sortable's `data.label` and `data.count`.
+
+/** Pass as `transition` to `useSortable`, so items settle as they do in a `SortableList`. */
 export const DND_TRANSITION = {duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)'};
 
 // A drag starts on a 200ms hold - the lifted item is the cue that it's held - or, for a mouse, as
@@ -38,6 +47,7 @@ const CLICKABLE_POINTER_SENSOR = PointerSensor.configure({
     activationConstraints: (e: PointerEvent) => [e.pointerType === 'touch' ? hold() : move()]
 });
 
+/** Hoist's default sensors, for items grabbed by a handle. */
 export const DND_SENSORS: DragDropProviderProps['sensors'] = [POINTER_SENSOR, KeyboardSensor];
 
 /** For lists whose whole item is the handle, and may also be clicked. */
@@ -171,4 +181,5 @@ const accessibility = (draggable: string) =>
         }),
     REST = [Feedback.configure({dropAnimation: DND_TRANSITION}), ScopedDragStyles, CancelOnEscape];
 
+/** Hoist's default plugins. */
 export const DND_PLUGINS = dndPlugins();

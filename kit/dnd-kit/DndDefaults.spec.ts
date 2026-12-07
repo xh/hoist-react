@@ -4,21 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {Cursor, PreventSelection} from '@dnd-kit/dom';
 import {
+    Accessibility,
+    AutoScroller,
     CancelOnEscape,
     DND_INSTRUCTIONS,
     DND_PLUGINS,
     DND_SENSORS,
     DND_SPACE_LIFT_SENSORS,
     dndPlugins,
-    ScopedDragStyles
-} from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
-import {
-    Accessibility,
-    AutoScroller,
-    Cursor,
     PointerActivationConstraints,
-    PreventSelection
+    ScopedDragStyles
 } from '@xh/hoist/kit/dnd-kit';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 

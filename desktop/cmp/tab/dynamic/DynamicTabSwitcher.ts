@@ -19,14 +19,12 @@ import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ShowContextMenu
 import {
     DND_SPACE_LIFT_SENSORS,
     DND_TRANSITION,
-    dndPlugins
-} from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
-import {stopDragKeys} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
-import {
+    dndPlugins,
     dragDropProvider,
     isSortable,
     RestrictToHorizontalAxis,
     RestrictToVerticalAxis,
+    stopDragKeys,
     useSortable
 } from '@xh/hoist/kit/dnd-kit';
 import {wait} from '@xh/hoist/promise';

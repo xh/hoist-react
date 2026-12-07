@@ -13,20 +13,21 @@ import {div} from '@xh/hoist/cmp/layout';
 import type {BoxProps, HoistModel, HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import type {DragEndEvent, DragOverEvent, DragStartEvent} from '@xh/hoist/kit/dnd-kit';
-import {dragDropProvider, useSortable} from '@xh/hoist/kit/dnd-kit';
-import {TEST_ID, mergeDeep, throwIf} from '@xh/hoist/utils/js';
-import {splitLayoutProps} from '@xh/hoist/utils/react';
-
+import type {DragEndEvent, DragOverEvent, DragStartEvent, SortableKey} from '@xh/hoist/kit/dnd-kit';
 import {
     DND_CLICKABLE_SENSORS,
     DND_INSTRUCTIONS,
     DND_SENSORS,
     DND_TRANSITION,
-    dndPlugins
-} from './impl/DndDefaults';
-import type {SortableKey} from './impl/DndUtils';
-import {moveItem, stopDragKeys} from './impl/DndUtils';
+    dndPlugins,
+    dragDropProvider,
+    moveItem,
+    stopDragKeys,
+    useSortable
+} from '@xh/hoist/kit/dnd-kit';
+import {TEST_ID, mergeDeep, throwIf} from '@xh/hoist/utils/js';
+import {splitLayoutProps} from '@xh/hoist/utils/react';
+
 import './SortableList.scss';
 
 export type {SortableKey};

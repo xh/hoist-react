@@ -1181,7 +1181,9 @@ writes the new order through the property's setter. See the
 
 **Two lists with drags between them** - such as "on your home" and "available" - use dnd-kit through
 `@xh/hoist/kit/dnd-kit`: one `dragDropProvider`, and `useSortable` on each row with a `group` per
-list. Hoist's mobile column chooser (`mobile/cmp/grid/impl/ColChooser.ts`) is a worked example.
+list. The provider applies Hoist's drag sensors and plugins by default, and the kit exports the
+helpers `SortableList` uses, such as `DND_TRANSITION`, `moveItem` and `stopDragKeys`. Hoist's mobile
+column chooser (`mobile/cmp/grid/impl/ColChooser.ts`) is a worked example.
 Apply the live order in `onDragOver` and call `e.preventDefault()`, so React moves the rows - if
 dnd-kit moves a row's DOM node to another list, React fails when it next updates that list.
 

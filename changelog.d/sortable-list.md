@@ -10,6 +10,9 @@
   each item. The list supplies handles, the drop placeholder, auto-scrolling and screen reader
   announcements, and reports each completed move once through `bind` or `onChange`. See
   [`cmp/sortablelist/README.md`](cmp/sortablelist/README.md).
+* Added `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. Its `dragDropProvider` applies Hoist's
+  drag sensors and plugins by default, and it exports the helpers `SortableList` uses, such as
+  `DND_TRANSITION`, `moveItem` and `stopDragKeys`.
 * Users can now reorder `GroupingChooser` and the mobile column chooser with the keyboard.
 * Added `Icon.gripVertical()`.
 

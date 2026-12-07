@@ -9,14 +9,17 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, lookup, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {action, observableRef} from '@xh/hoist/mobx';
-import {
-    DND_PLUGINS,
-    DND_SENSORS,
-    DND_TRANSITION
-} from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
-import {moveIndexForOrder, moveItem, stopDragKeys} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
 import type {DragEndEvent, DragOverEvent} from '@xh/hoist/kit/dnd-kit';
-import {dragDropProvider, isSortable, useDroppable, useSortable} from '@xh/hoist/kit/dnd-kit';
+import {
+    DND_TRANSITION,
+    dragDropProvider,
+    isSortable,
+    moveIndexForOrder,
+    moveItem,
+    stopDragKeys,
+    useDroppable,
+    useSortable
+} from '@xh/hoist/kit/dnd-kit';
 import {button} from '@xh/hoist/cmp/button';
 import {checkboxButton} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
@@ -60,8 +63,6 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
             children: div({
                 className: 'xh-col-chooser__internal',
                 children: dragDropProvider({
-                    sensors: DND_SENSORS,
-                    plugins: DND_PLUGINS,
                     onDragOver: impl.onDragOver,
                     onDragEnd: impl.onDragEnd,
                     children: [
