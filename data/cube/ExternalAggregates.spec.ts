@@ -84,6 +84,20 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view, 'US')).toMatchObject({var95: 65, retYtd: 0.05});
     });
 
+    it('removes a value updated to null, and an entry left with no values', async () => {
+        const cube = createCube(),
+            view = connectView(cube);
+        await loadAsync(cube, [{dims: {region: 'US'}, values: {var95: 60, retYtd: 0.05}}]);
+        const entries = cube['_externalAggregates'];
+
+        await cube.updateExternalAggregatesAsync([{dims: {region: 'US'}, values: {var95: null}}]);
+        expect(rowAt(view, 'US')).toMatchObject({var95: null, retYtd: 0.05});
+
+        await cube.updateExternalAggregatesAsync([{dims: {region: 'US'}, values: {retYtd: null}}]);
+        expect(rowAt(view, 'US')).toMatchObject({var95: null, retYtd: null});
+        expect(entries.size).toBe(0);
+    });
+
     it('keeps values through a leaf update applied in place', async () => {
         const cube = createCube(),
             view = connectView(cube);

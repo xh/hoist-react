@@ -11,7 +11,7 @@ import {instanceManager} from '@xh/hoist/core/impl/InstanceManager';
 import {action, observableRef} from '@xh/hoist/mobx';
 import {forEachAsync} from '@xh/hoist/utils/async';
 import {throwIf} from '@xh/hoist/utils/js';
-import {defaultsDeep, isArray, isEmpty, mapValues, sortBy, toPairs} from 'lodash';
+import {defaultsDeep, isArray, isEmpty, isNil, mapValues, omitBy, sortBy, toPairs} from 'lodash';
 import type {StoreConfig, StoreRecordIdSpec, StoreTransaction} from '../Store';
 import {Store} from '../Store';
 import type {RecordSetDelta} from '../impl/RecordSet';
@@ -456,7 +456,7 @@ export class Cube extends HoistBase {
     /**
      * Update the values read by fields with an {@link ExternalAggregator}, and apply them to
      * connected views. Each entry merges into any existing entry for the same dimension values,
-     * field by field.
+     * field by field. A null value removes that field's value.
      *
      * @param aggregates - values for each group, keyed by its dimension values.
      * @param infoUpdates - new key-value pairs to be applied to the info given with the external
@@ -508,8 +508,13 @@ export class Cube extends HoistBase {
     private mergeExternal(aggregates: ExternalAggregate[]) {
         aggregates.forEach(({dims, values}) => {
             const parsed = mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v),
-                key = externalKey(parsed);
-            this._externalAggregates.set(key, {...this._externalAggregates.get(key), ...values});
+                key = externalKey(parsed),
+                merged = omitBy({...this._externalAggregates.get(key), ...values}, isNil);
+            if (isEmpty(merged)) {
+                this._externalAggregates.delete(key);
+            } else {
+                this._externalAggregates.set(key, merged);
+            }
         });
     }
 
