@@ -10,6 +10,12 @@
   background-color: var(--xh-popover-backdrop-bg);
 }
 
+// A hover-target popover closes once the pointer leaves its target, so it holds nothing to click.
+// Let the pointer through, so a popover opened under the pointer cannot fire its target's mouse-out.
+.xh-popover__floating--hover-target {
+  pointer-events: none;
+}
+
 // Fill the floating element, which `matchTargetWidth` sizes to the target.
 .xh-popover__content-wrapper--match-target-width {
   width: 100%;

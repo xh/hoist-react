@@ -396,7 +396,9 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         if (open) {
             const panel = div({
                 ref: refs.setFloating,
-                className: 'xh-popover__floating',
+                className: classNames('xh-popover__floating', {
+                    'xh-popover__floating--hover-target': isTooltip
+                }),
                 style: floatingStyles,
                 ...getFloatingProps({
                     onKeyDown: onFloatingKeyDown,
