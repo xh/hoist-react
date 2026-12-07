@@ -832,7 +832,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                         .linkTo(this.saveTask);
 
                     this.applySavedView(updated, pendingValue);
-                    this.refreshOtherInstances();
+                    this.refreshOtherInstances(updated.token);
                 } catch (e) {
                     // TODO: How to alert but avoid for flaky or spam when user editing a deleted view
                     // Keep count and alert server and user once at count n?
@@ -874,9 +874,16 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.providers.forEach(it => it.read());
     }
 
-    private refreshOtherInstances() {
+    /** Refresh other live instances of this type - only those showing `viewToken`, if given. */
+    private refreshOtherInstances(viewToken?: string) {
         XH.getModels<ViewManagerModel>(ViewManagerModel)
-            .filter(it => it !== this && it.type === this.type)
+            .filter(
+                it =>
+                    it !== this &&
+                    it.type === this.type &&
+                    it.view != null && // Still initializing - its own load is current.
+                    (viewToken == null || it.view.token === viewToken)
+            )
             .forEach(it => it.refreshAsync());
     }
 
