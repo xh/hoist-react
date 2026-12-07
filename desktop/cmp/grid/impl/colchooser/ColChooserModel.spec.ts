@@ -109,6 +109,22 @@ describe('ColChooserModel', () => {
         expect(await gridModelCountAsync()).toBe(before + 5);
     });
 
+    it('sorts its Column Library groups with the configured groupSortFn', () => {
+        const groupSortFn = (a: string, b: string) => b.localeCompare(a),
+            chooser = chooserOf(createGridModel({colChooserModel: {columnLibrary: {groupSortFn}}}));
+        chooser.open();
+
+        expect(chooser.libraryModel.chooserGridModel.groupSortFn).toBe(groupSortFn);
+    });
+
+    it('sorts its Column Library groups A to Z by default', () => {
+        const chooser = chooserOf(createGridModel({colChooserModel: {columnLibrary: true}}));
+        chooser.open();
+
+        const {chooserGridModel} = chooser.libraryModel;
+        expect(chooserGridModel.groupSortFn).toBe(chooserGridModel.defaultGroupSortFn);
+    });
+
     it('closes without error before it is ever shown', () => {
         const chooser = chooserOf(createGridModel({colChooserModel: true}));
         expect(() => chooser.close()).not.toThrow();
