@@ -435,7 +435,7 @@ export const viewManagers = new ViewManagers();
 Give each `ViewManagerModel` of a type its own `instance`, such as one per tab. Each instance keeps
 its own current view. A change made through one instance refreshes the others: a save, a new or
 deleted view, a pin, or the auto-save setting. An auto-save refreshes only the instances that show
-the saved view.
+the saved view. An instance whose current view was deleted moves to its `initialViewSpec`.
 
 Two instances that edit the same view save over each other, and the last write wins.
 

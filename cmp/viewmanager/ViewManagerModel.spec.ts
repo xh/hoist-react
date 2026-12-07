@@ -620,6 +620,18 @@ describe('ViewManagerModel', () => {
             await vi.waitFor(() => expect(names(b.views)).not.toContain('My Positions'));
         });
 
+        it('move off a view deleted by another instance, to its initialViewSpec', async () => {
+            const mineElseFirm = (views: ViewInfo[]) =>
+                    onView('mine')(views) ?? onView('firm')(views),
+                a = await createInstanceAsync({instance: 'a', initialViewSpec: onView('mine')}),
+                b = await createInstanceAsync({instance: 'b', initialViewSpec: mineElseFirm});
+            expect(b.view.token).toBe('mine');
+
+            await a.deleteViewsAsync([findView(a, 'mine')]);
+
+            await vi.waitFor(() => expect(b.view.token).toBe('firm'));
+        });
+
         it('refresh only the instances showing a view after its auto-save', async () => {
             setState({autoSave: true});
             const a = await createInstanceAsync({instance: 'a', initialViewSpec: onView('mine')}),
