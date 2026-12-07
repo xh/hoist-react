@@ -54,7 +54,8 @@ The most significant impacts are:
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
 - **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, grid headers line up
   with the bars beside them, and a standard toolbar is 36px, down from 41px. Step 9 lists the new
-  sizes. Keep them, and remove app overrides of the old ones.
+  sizes. Review app overrides of the old ones, and remove those that repeat or barely change a
+  default.
 
 ## Prerequisites
 
@@ -1328,16 +1329,29 @@ Check these cases:
 - A toolbar that holds an item taller than 32px grows to fit it, with 2px above and below the item.
 
 These sizes are deliberate new defaults. Do not set variables to bring back v91 values. Instead,
-remove app CSS and code that override Hoist's text sizes, grid density or bar heights, so the app
-takes the new defaults. Find them:
+review the app CSS and code that override Hoist's text sizes, grid density or bar heights. Find
+them:
 
 ```bash
 grep -rnE -- "--xh-[a-z-]*(font-size|font-weight|line-height|letter-spacing|padding-inline|min-size)" src
 grep -rnE "ROW_HEIGHTS|HEADER_HEIGHTS" src
 ```
 
-Keep an override only where the app has a specific need for it. A theme shared by a client's apps
-belongs in that client's plugin, not in each app.
+Sort each override into one of three kinds. Clean up the first two, and leave the third alone.
+
+- **Remove** an override that sets the v91 or v92 default, or a size within 1px of either. Also
+  remove one that only patched a v91 size, such as a line height or padding set to fit text in a
+  compact row. These repeat Hoist or fix sizes that v92 replaces.
+- **Consolidate** the same size set in several places, or a literal size that the scale now names,
+  onto its variable. For example, use `var(--xh-font-size-small)` in place of `11px`.
+- **Keep** an override that a comment explains, or that sets an app-wide choice such as the base
+  font size or family. Also keep one that differs from both defaults by 2px or more. Do not change
+  it. List it for the app's developers, with its file, its value and the default it replaces.
+
+If you are not sure which kind an override is, keep it and list it. Make the cleanup a separate
+commit, so the developers can review it and revert any part of it.
+
+A theme shared by a client's apps belongs in that client's plugin, not in each app.
 
 #### Grid, Cube and Chart Changes
 
@@ -1412,6 +1426,9 @@ After completing all steps:
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
 - [ ] App CSS sets no `--xh-font-size-*-mult` variable (Step 9).
+- [ ] App overrides of text sizes, grid density and bar heights have been sorted. Repeats and
+  patches are removed or consolidated in a separate commit, and kept overrides are listed for the
+  app's developers (Step 9).
 - [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
 - [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
 
