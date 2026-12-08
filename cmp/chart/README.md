@@ -774,9 +774,9 @@ exposure. Scatter markers draw at partial opacity, so points that overlap stay v
 The Toolbox demo draws 1,500 points across three series. Points go to Highcharts as plain arrays,
 so a series is not held to the point limit Highcharts sets on point objects.
 
-A store load updates the live chart in place. Highcharts matches the new points to the old ones
-by x, so a row whose x is unchanged moves to its new y. Two rows that share an x can trade
-places as they animate.
+A store load replaces the points of the live chart. The model finds a point's record by its
+position, and Highcharts would keep a point it matched to new data at its old position. Points do
+not animate from old values to new ones.
 
 ### The x axis
 

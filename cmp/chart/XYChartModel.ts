@@ -198,7 +198,11 @@ export class XYChartModel extends BaseStoreChartModel<
         super(config, {
             name: 'XYChartModel',
             specKeys: XY_CHART_SPEC_KEYS,
-            defaults: XYChartModel.defaults
+            defaults: XYChartModel.defaults,
+            // Points keep store order, and the model finds each point's record by its index.
+            // Highcharts keeps a point it matches by x at its old index, so a load that reorders
+            // rows would show the wrong record. New data replaces the points instead.
+            matchPointsOnUpdate: false
         });
         this.initChart(config);
     }

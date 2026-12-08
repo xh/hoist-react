@@ -145,6 +145,12 @@ describe('XYChartModel', () => {
     });
 
     describe('live chart', () => {
+        // Highcharts keeps a point it matches by x at its old index. A load that reordered rows
+        // then showed the wrong record for a clicked point.
+        it('replaces live points on new data, so point indexes follow the new rows', () => {
+            expect(create().chartModel.matchPointsOnUpdate).toBe(false);
+        });
+
         it('zooms the live chart out on resetZoom', () => {
             const model = create(),
                 chart = {series: [], zoomOut: vi.fn(), redraw: vi.fn()};

@@ -107,6 +107,8 @@ export interface BaseStoreChartModelSetup<S extends BaseStoreChartSeriesSpec> {
     defaults: BaseStoreChartModelDefaults<S>;
     /** Default 'chart'. */
     highchartsConstructor?: 'chart' | 'stockChart';
+    /** See the `ChartModel` config of the same name. Default true. */
+    matchPointsOnUpdate?: boolean;
 }
 
 /**
@@ -249,6 +251,7 @@ export abstract class BaseStoreChartModel<
             highchartsConfig: {},
             contextMenu: buildChartModelContextMenu(contextMenu, this, setup.defaults.contextMenu),
             highchartsConstructor: setup.highchartsConstructor ?? 'chart',
+            matchPointsOnUpdate: setup.matchPointsOnUpdate ?? true,
             escapedText: true,
             xhName: this.childXhName('chartModel'),
             xhImpl: true
