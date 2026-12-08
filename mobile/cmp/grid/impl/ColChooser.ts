@@ -134,9 +134,9 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
 // The visible list is also a drop target itself, so a column can drop into it while it's empty.
 const VISIBLE_LIST = 'xh-col-chooser-visible-list';
 
-const columnList = hoistCmp.factory({
-    model: false,
-    render({cols, group, className}) {
+const columnList = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
+    render({model, cols, group, className}) {
         const droppable = useDroppable({
             id: VISIBLE_LIST,
             accept: 'column',
@@ -148,7 +148,7 @@ const columnList = hoistCmp.factory({
             children: isEmpty(cols)
                 ? placeholderCmp('All columns have been added to the grid.')
                 : cols.map((col, idx) =>
-                      sortableRow({key: col.colId, col, idx, group, count: cols.length})
+                      sortableRow({key: col.colId, model, col, idx, group, count: cols.length})
                   )
         });
     }
@@ -156,9 +156,9 @@ const columnList = hoistCmp.factory({
 
 // Visible columns reorder among themselves. Hidden columns can be dragged into the visible list,
 // but nothing drops into the hidden list.
-const sortableRow = hoistCmp.factory({
-    model: false,
-    render({col, idx, group, count}) {
+const sortableRow = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
+    render({model, col, idx, group, count}) {
         const {colId, pinned, text} = col,
             hiddenGroup = group === 'hidden',
             sortable = useSortable({
@@ -173,6 +173,7 @@ const sortableRow = hoistCmp.factory({
             });
 
         return row({
+            model,
             col,
             isDragging: sortable.isDragging,
             ref: sortable.ref,
@@ -182,6 +183,7 @@ const sortableRow = hoistCmp.factory({
 });
 
 const row = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
     render({model, col, isDragging, ...props}, ref) {
         if (!col) return null;
 
