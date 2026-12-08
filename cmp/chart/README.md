@@ -603,7 +603,7 @@ describe the chart:
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
 | `categoryFormat` | Date format reference for `Date` and `LocalDate` categories. See [Categories and rows](#categories-and-rows). |
-| `categoryColors` | Pie only. Colors of some slices, by category label as shown: `{Cash: 'neutral'}`, or `{'Jan 2026': 'series1'}` with a `categoryFormat`. |
+| `categoryColors` | Colors of some categories, by category label as shown: `{Cash: 'neutral'}`, or `{'Jan 2026': 'series1'}` with a `categoryFormat`. For a pie, or a chart with one column series. See [Chart types](#chart-types). |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
 | `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
@@ -654,8 +654,18 @@ series with no value for a category shows a gap there.
 - `pie` draws one series, with one slice per category. It takes no `splitBy`, and it ignores
   `axes` and `stacking`. Its legend is off by default, and each slice shows its category. Each
   slice takes a palette color, which it keeps as data reloads, as a split value does.
-  `categoryColors` sets the color of some slices, by category label.
 - `waterfall` draws each value as a rise or a fall from the running total.
+
+`categoryColors` sets the color of some categories, by category label. It applies to two kinds of
+chart:
+
+- A pie. A slice not listed takes a palette color, as above.
+- A chart with one series that draws columns or bars, with no `splitBy` and no `colorBy`. A
+  column not listed takes the series' color, so one entry highlights one column. An `auto` entry
+  also leaves a column in the series' color.
+
+With more than one series, or a split, color tells the series apart, so `categoryColors` does
+not apply. A waterfall, a line and a sign-colored series have colors of their own.
 
 `stacking` applies to the series of the chart's `type`. A series that sets another type, such
 as a line over stacked columns, does not stack. With `'percent'`, the axis of the stacked series
@@ -718,8 +728,8 @@ same rules. Other config keys are fixed after construction.
 `seriesState` at `<path>.series`.
 
 The model checks its config as a time series chart does. It also logs a pie with more or less
-than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart that is not a
-pie, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
+than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart it does not
+apply to, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
 that names the series' `field` or `splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its

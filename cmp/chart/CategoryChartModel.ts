@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEqual, isFinite, isNil, keyBy, uniq, uniqBy} from 'lodash';
+import {isEmpty, isEqual, isFinite, isNil, keyBy, uniq, uniqBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import type {FormatRef} from '@xh/hoist/format';
@@ -27,6 +27,7 @@ import {
     categoryAxisLabels,
     type CategoryBuildInput,
     type CategoryChartHandlers,
+    categoryColorsTarget,
     categoryLabeler,
     type CategoryPoint,
     resolveCategoryAxes,
@@ -38,6 +39,7 @@ import {
     initChartPersist
 } from './impl/ChartModelSupport';
 import {hasFieldValue, type SplitSeries, splitRows} from './impl/ChartSeriesSupport';
+import {isValidChartColor, resolveChartColor} from './impl/ChartSpecSupport';
 import type {
     ChartColor,
     ChartLegendSpec,
@@ -81,10 +83,16 @@ export interface CategoryChartConfig {
     categoryFormat?: FormatRef;
 
     /**
-     * Colors of the slices of some categories in a pie, by category label, such as
+     * Colors of some categories, by category label, such as
      * `{Equities: 'series2', Cash: 'neutral'}`. The key is the label as shown, so with a
-     * `categoryFormat` of `{name: 'date', fmt: 'MMM YYYY'}` key a month as `'Jan 2026'`. A
-     * category not listed takes a palette color, which it keeps as data reloads. Pie charts only.
+     * `categoryFormat` of `{name: 'date', fmt: 'MMM YYYY'}` key a month as `'Jan 2026'`. It
+     * colors:
+     *  - The slices of a pie. A category not listed takes a palette color, which it keeps as data
+     *    reloads.
+     *  - The columns of a column or bar chart with one series, no `splitBy` and no `colorBy`. A
+     *    category not listed takes the series' color, so one entry highlights one column.
+     *
+     * It does not apply to other charts, where color tells the series apart.
      */
     categoryColors?: Record<string, ChartColor>;
 
@@ -261,7 +269,10 @@ export class CategoryChartModel extends BaseStoreChartModel<
     }
 
     protected override validateSpec(spec: CategoryChartSpec): string[] {
-        return validateCategoryChartSpec(spec, {fields: this.specFields});
+        return validateCategoryChartSpec(spec, {
+            fields: this.specFields,
+            seriesDefaults: this.seriesDefaults
+        });
     }
 
     protected override recordIdAt(seriesId: string, index: number) {
@@ -355,7 +366,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
      */
     @computed
     protected override get colorSlotPoints() {
-        if (this.type !== 'pie') return null;
+        if (this.categoryColorsTarget !== 'pie') return null;
         const {categoryColors, data} = this,
             label = categoryLabeler(this.categoryFormat),
             labels = uniq(
@@ -376,7 +387,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
             series: this.resolvedSeries,
             categories: data.categories,
             points: data.points,
-            sliceColors: this.sliceColors,
+            pointColors: this.pointColors,
             defaultCategoryTitle: this.defaultCategoryTitle,
             handlers: {
                 ...this.handlers,
@@ -385,10 +396,26 @@ export class CategoryChartModel extends BaseStoreChartModel<
         };
     }
 
-    /** CSS colors of the slices of a pie, by category label. */
-    private get sliceColors(): Record<string, string> {
-        const points = this.colorSlotPoints;
-        return points ? Object.fromEntries(points.map(p => [p.id, this.pointColor(p)])) : null;
+    /** What `categoryColors` colors, if anything. */
+    private get categoryColorsTarget(): 'pie' | 'column' {
+        return categoryColorsTarget(this.type, this.templates);
+    }
+
+    /** CSS colors of the points that `categoryColors` colors, by category label. */
+    private get pointColors(): Record<string, string> {
+        const {categoryColors, categoryColorsTarget} = this;
+        if (categoryColorsTarget === 'pie') {
+            return Object.fromEntries(this.colorSlotPoints.map(p => [p.id, this.pointColor(p)]));
+        }
+        if (categoryColorsTarget === 'column' && !isEmpty(categoryColors)) {
+            // 'auto', or a color validation reports, leaves a column in the series' color.
+            return Object.fromEntries(
+                Object.entries(categoryColors)
+                    .filter(([, color]) => color !== 'auto' && isValidChartColor(color))
+                    .map(([label, color]) => [label, resolveChartColor(color)])
+            );
+        }
+        return null;
     }
 
     protected override buildOptions() {

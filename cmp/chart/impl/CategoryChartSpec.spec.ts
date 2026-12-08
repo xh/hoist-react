@@ -278,7 +278,7 @@ describe('validateCategoryChartSpec', () => {
             ]
         });
         expect(problems).toEqual([
-            "categoryColors: applies only with type 'pie'",
+            'categoryColors: applies only to a pie, or to a chart with one column series and no splitBy',
             'series[0].splitColors: applies only with splitBy',
             "series[1].splitColors.Alpha: unknown palette color 'series11' - use series1 to series10",
             "series[2].splitColors: not used with colorBy 'sign'"
@@ -291,6 +291,55 @@ describe('validateCategoryChartSpec', () => {
                 series: [{id: 'a', field: 'pnl'}]
             })
         ).toEqual([`categoryColors.Tech: invalid color 'red" onload="x'`]);
+    });
+
+    it('accepts category colors on a pie, or on one column series with no split', () => {
+        const check = (spec: Partial<CategoryChartSpec>) =>
+            validateCategoryChartSpec({
+                categoryField: 'sector',
+                categoryColors: {Tech: 'series2'},
+                series: [{id: 'a', field: 'pnl'}],
+                ...spec
+            });
+        expect(check({})).toEqual([]);
+        expect(check({type: 'bar'})).toEqual([]);
+        expect(check({type: 'line', series: [{id: 'a', field: 'pnl', type: 'column'}]})).toEqual(
+            []
+        );
+
+        const notApplied = [
+            'categoryColors: applies only to a pie, or to a chart with one column series and no splitBy'
+        ];
+        expect(check({type: 'line'})).toEqual(notApplied);
+        expect(check({type: 'waterfall'})).toEqual(notApplied);
+        expect(check({series: [{id: 'a', field: 'pnl', splitBy: 'fund'}]})).toEqual(notApplied);
+        expect(check({series: [{id: 'a', field: 'pnl', colorBy: 'sign'}]})).toEqual([
+            "categoryColors: not used with colorBy 'sign'"
+        ]);
+        expect(check({type: 'line', series: [{id: 'a', field: 'pnl', colorBy: 'sign'}]})).toEqual(
+            notApplied
+        );
+    });
+
+    it('decides where category colors apply with the series defaults, and never throws', () => {
+        const spec = {
+            categoryField: 'sector',
+            type: 'line' as const,
+            categoryColors: {Tech: 'series2'},
+            series: [{id: 'a', field: 'pnl'}]
+        };
+        expect(validateCategoryChartSpec(spec, {seriesDefaults: {type: 'column'}})).toEqual([]);
+        expect(
+            validateCategoryChartSpec(
+                {...spec, type: 'column'},
+                {seriesDefaults: {splitBy: 'fund'}}
+            )
+        ).toEqual([
+            'categoryColors: applies only to a pie, or to a chart with one column series and no splitBy'
+        ]);
+        expect(validateCategoryChartSpec({...spec, type: 'column', series: [null]} as any)).toEqual(
+            expect.arrayContaining(['series[0]: must be an object'])
+        );
     });
 
     it('requires categoryField and series', () => {

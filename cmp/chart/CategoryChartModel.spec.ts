@@ -382,6 +382,78 @@ describe('CategoryChartModel', () => {
             ]);
         });
 
+        it('colors the columns of one series by categoryColors, and the others in its color', () => {
+            const model = create({
+                series: [{id: 'pnl', field: 'pnl', color: 'series3'}],
+                categoryColors: {Cash: 'neutral', Tech: 'series1', Energy: 'auto'}
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 110},
+                {sector: 'Energy', pnl: 65},
+                {sector: 'Cash', pnl: 50},
+                {sector: 'constructor', pnl: 5}
+            ]);
+            const [series] = model.chartModel.series;
+            expect(series.color).toBe('var(--xh-chart-color-3)');
+            expect(series.data).toEqual([
+                {y: 110, color: 'var(--xh-chart-color-1)'},
+                {y: 65, color: null},
+                {y: 50, color: 'var(--xh-gray)'},
+                {y: 5, color: null}
+            ]);
+
+            // Each point sets its color, so a category that moves leaves no color behind.
+            model.store.loadData([
+                {sector: 'Energy', pnl: 65},
+                {sector: 'Tech', pnl: 110}
+            ]);
+            expect(model.chartModel.series[0].data).toEqual([
+                {y: 65, color: null},
+                {y: 110, color: 'var(--xh-chart-color-1)'}
+            ]);
+        });
+
+        it('applies series defaults, and leaves a column with an invalid color in the series color', () => {
+            const model = create({
+                type: 'line',
+                seriesDefaults: {type: 'column'},
+                series: [{id: 'pnl', field: 'pnl', color: 'series3'}],
+                categoryColors: {Tech: 'series11', Cash: 'neutral'}
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Cash', pnl: 5}
+            ]);
+            expect(model.chartModel.series[0].data).toEqual([
+                {y: 10, color: null},
+                {y: 5, color: 'var(--xh-gray)'}
+            ]);
+        });
+
+        it('colors the bars of a bar chart, but not the columns of a chart with more series', () => {
+            const rows = [
+                    {sector: 'Tech', fund: 'Alpha', pnl: 10, ret: 0.1},
+                    {sector: 'Cash', fund: 'Alpha', pnl: 5, ret: 0.01}
+                ],
+                bar = create({
+                    type: 'bar',
+                    series: [{id: 'pnl', field: 'pnl'}],
+                    categoryColors: {Cash: 'neutral'}
+                }),
+                split = create({
+                    series: [{id: 'pnl', field: 'pnl', splitBy: 'fund'}],
+                    categoryColors: {Cash: 'neutral'}
+                }),
+                two = create({categoryColors: {Cash: 'neutral'}});
+            [bar, split, two].forEach(it => it.store.loadData(rows));
+            expect(bar.chartModel.series[0].data).toEqual([
+                {y: 10, color: null},
+                {y: 5, color: 'var(--xh-gray)'}
+            ]);
+            expect(split.chartModel.series[0].data).toEqual([10, 5]);
+            expect(two.chartModel.series[0].data).toEqual([10, 5]);
+        });
+
         it('reads only the own keys of a color map, never inherited ones', () => {
             const model = create({
                 type: 'pie',
