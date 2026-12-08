@@ -254,9 +254,9 @@ describe('TimeSeriesOptions', () => {
             expect(head({name: 'date', fmt: 'D MMM [<b>]YYYY'})).toBe(
                 '<span>2 Jan &lt;b&gt;2026</span>'
             );
-            expect(head((v, ctx) => `${ctx.target} ${new Date(v).getFullYear()}`)).toBe(
-                '<span>tooltip 2026</span>'
-            );
+            expect(
+                head((v, ctx) => `${ctx.target} ${ctx.dimension} ${new Date(v).getFullYear()}`)
+            ).toBe('<span>tooltip x 2026</span>');
         });
 
         it('leaves time axis labels to Highcharts unless timeAxisFormat is set', () => {
@@ -269,8 +269,12 @@ describe('TimeSeriesOptions', () => {
                 )
             ).toBe('Jan 26');
             expect(
-                axisLabel(build({spec: {timeAxisFormat: (v, ctx) => ctx.target}}).xAxis[0], time)
-            ).toBe('axis');
+                axisLabel(
+                    build({spec: {timeAxisFormat: (v, ctx) => `${ctx.target} ${ctx.dimension}`}})
+                        .xAxis[0],
+                    time
+                )
+            ).toBe('axis x');
         });
 
         it('puts the first axis on each side of a pane on the plot edge', () => {

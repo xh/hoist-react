@@ -65,6 +65,8 @@ export interface CategoryBuildInput {
      * categories that have a value.
      */
     points: Record<string, CategoryPoint[]>;
+    /** CSS colors of the slices of a pie, by category label. */
+    sliceColors?: Record<string, string>;
     /** Title of the category axis when the spec sets none, e.g. the field's displayName. */
     defaultCategoryTitle?: string;
     handlers?: CategoryChartHandlers;
@@ -128,7 +130,7 @@ export function categoryAxisLabels(categories: any[], format?: FormatRef): strin
  * @internal
  */
 export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
-    const {series, points, spec} = input;
+    const {series, points, spec, sliceColors} = input;
     return series.map(s => {
         const {spec: seriesSpec, type} = s,
             pts = points[s.id] ?? [],
@@ -137,7 +139,7 @@ export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
                 name: escapeChartText(s.name),
                 type,
                 visible: !s.hidden,
-                data: buildData(s, pts, spec.categoryFormat)
+                data: buildData(s, pts, spec.categoryFormat, sliceColors)
             };
 
         if (type === 'pie') {
@@ -218,11 +220,15 @@ const STACKABLE_TYPES: CategorySeriesType[] = ['column', 'line', 'spline', 'area
 function buildData(
     s: ResolvedCategorySeries,
     points: CategoryPoint[],
-    categoryFormat: FormatRef
+    categoryFormat: FormatRef,
+    sliceColors: Record<string, string>
 ): any[] {
     if (s.type === 'pie') {
         const label = categoryLabeler(categoryFormat);
-        return points.map(p => ({name: escapeChartText(label(p.category)), y: p.value}));
+        return points.map(p => {
+            const name = label(p.category);
+            return {name: escapeChartText(name), y: p.value, color: sliceColors?.[name]};
+        });
     }
     if (s.type === 'waterfall') {
         // Each point sets both sum flags, and its color in a sign-colored waterfall. A load that
@@ -283,6 +289,7 @@ function buildTooltip(
                         fmt = formats[id] ?? resolveChartFormat('number');
                     let value = fmt(p.y, {
                         target: 'tooltip',
+                        dimension: 'y',
                         seriesId: id,
                         axisId: s.yAxis?.options?.id,
                         record: getRecord?.(id, p.index) ?? null
@@ -320,7 +327,7 @@ function buildValueAxes(
                 formatter() {
                     return percentStack
                         ? String(fmtPercent(this.value / 100, {precision: 0, asHtml: true}))
-                        : format(this.value, {target: 'axis', axisId: axis.id});
+                        : format(this.value, {target: 'axis', dimension: 'y', axisId: axis.id});
                 }
             },
             plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)

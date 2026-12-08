@@ -4,26 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEmpty, isEqual, isFinite, isNil, keyBy, omit, pick, uniqBy} from 'lodash';
-import {
-    type ContextMenuSpec,
-    HoistModel,
-    managed,
-    type PersistOptions,
-    type PlainObject
-} from '@xh/hoist/core';
+import {isEqual, isFinite, isNil, keyBy, uniq, uniqBy} from 'lodash';
+import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import type {FormatRef} from '@xh/hoist/format';
-import {action, computed, observableRef} from '@xh/hoist/mobx';
-import {Highcharts} from '@xh/hoist/kit/highcharts';
-import {throwIf} from '@xh/hoist/utils/js';
-import type {PartialDeep} from 'type-fest';
+import {computed, observableRef} from '@xh/hoist/mobx';
+import {getOwn} from '@xh/hoist/utils/js';
+import {BaseStoreChartModel} from './BaseStoreChartModel';
 import type {
     CategoryChartType,
     CategorySeriesSpec,
     ResolvedCategorySeries
 } from './CategoryChartTypes';
-import {ChartModel} from './ChartModel';
 import {
     CATEGORY_CHART_SPEC_KEYS,
     type CategoryChartSpec,
@@ -41,35 +33,15 @@ import {
     resolveCategorySeriesLayout
 } from './impl/CategoryOptions';
 import {
-    buildChartModelContextMenu,
     type ChartMenuOwnerContext,
     type ChartMenuOwnerToken,
-    initChartPersist,
-    parseChartStore
+    initChartPersist
 } from './impl/ChartModelSupport';
-import {
-    clearSeriesState,
-    hasFieldValue,
-    isSeriesHidden,
-    isValidSeriesState,
-    keepColorSlots,
-    linkTargetId,
-    pruneSeriesState,
-    resolveColorSlots,
-    seriesIdsToClear,
-    type SplitSeries,
-    splitRows,
-    splitValueKey,
-    templateIdOf,
-    withSeriesDefaults,
-    withSeriesHidden
-} from './impl/ChartSeriesSupport';
-import {applyMergePatch, resolveChartColor} from './impl/ChartSpecSupport';
+import {hasFieldValue, type SplitSeries, splitRows} from './impl/ChartSeriesSupport';
 import type {
-    ChartExportType,
+    ChartColor,
     ChartLegendSpec,
     ChartPointEvent,
-    ChartSeriesState,
     ChartTooltipSpec,
     ValueAxisSpec,
     ValueLineSpec
@@ -106,6 +78,14 @@ export interface CategoryChartConfig {
      * category. Default `fmtDate()` for a `Date` and the ISO date for a `LocalDate`.
      */
     categoryFormat?: FormatRef;
+
+    /**
+     * Colors of the slices of some categories in a pie, by category label, such as
+     * `{Equities: 'series2', Cash: 'neutral'}`. The key is the label as shown, so with a
+     * `categoryFormat` of `{name: 'date', fmt: 'MMM YYYY'}` key a month as `'Jan 2026'`. A
+     * category not listed takes a palette color, which it keeps as data reloads. Pie charts only.
+     */
+    categoryColors?: Record<string, ChartColor>;
 
     /**
      * Default type of every series. Default 'column'. 'bar' draws horizontal bars, by turning the
@@ -203,7 +183,12 @@ export interface CategoryChartModelDefaults {
  *
  * A waterfall needs the Highcharts `highcharts-more` module. See `cmp/chart/README.md`.
  */
-export class CategoryChartModel extends HoistModel {
+export class CategoryChartModel extends BaseStoreChartModel<
+    CategorySeriesSpec,
+    ResolvedCategorySeries,
+    CategoryChartSpec,
+    CategoryData
+> {
     /** App-level defaults. Instance config takes precedence. */
     static defaults: CategoryChartModelDefaults = {
         contextMenu: [
@@ -223,324 +208,32 @@ export class CategoryChartModel extends HoistModel {
 
     declare config: CategoryChartConfig;
 
-    //-----------------------
-    // Immutable Properties
-    //-----------------------
-    readonly store: Store;
-    readonly seriesDefaults: Partial<CategorySeriesSpec>;
-    readonly onPointClick: (e: ChartPointEvent) => void;
-    readonly appData: PlainObject;
-
-    /** The model of the rendered chart. @internal */
-    @managed readonly chartModel: ChartModel;
-
     //------------------------------------------------------------------------
-    // Config - read-only. Change series with the series methods, which keep
-    // the user's state in step.
+    // Config - read-only. Shared keys, such as `title` and `series`, are
+    // declared by BaseStoreChartModel.
     //------------------------------------------------------------------------
-    @observableRef accessor title: string = null;
-    @observableRef accessor subtitle: string = null;
-    @observableRef accessor legend: ChartLegendSpec = null;
-    @observableRef accessor tooltip: ChartTooltipSpec = null;
     @observableRef accessor categoryField: string = null;
     @observableRef accessor categoryTitle: string = null;
     @observableRef accessor categoryFormat: FormatRef = null;
+    @observableRef accessor categoryColors: Record<string, ChartColor> = null;
     @observableRef accessor type: CategoryChartType = null;
     @observableRef accessor axes: ValueAxisSpec[] = null;
-    @observableRef accessor series: CategorySeriesSpec[] = [];
     @observableRef accessor stacking: 'normal' | 'percent' = null;
-    @observableRef accessor valueLines: ValueLineSpec[] = null;
-    @observableRef accessor highchartsConfig: PlainObject = null;
-
-    //---------------------------------
-    // State - the user's adjustments
-    //---------------------------------
-    /**
-     * Per-series overrides of the config, by series id. Set with `showSeries()`,
-     * `hideSeries()` and `setSeriesState()`.
-     */
-    @observableRef accessor seriesState: ChartSeriesState[] = [];
-
-    //-----------------
-    // Derived state
-    //-----------------
-    /** Every series, fixed and split, with defaults, state, type, axis and color resolved. */
-    @computed
-    get resolvedSeries(): ResolvedCategorySeries[] {
-        const {templates, data, seriesState, store} = this,
-            spec = this.getSpec(),
-            axes = resolveCategoryAxes(spec),
-            templatesById = keyBy(templates, 'id'),
-            stateById = keyBy(seriesState, 'id'),
-            {keys: slotKeys, slots} = this.colorSlots;
-
-        return data.series.map((s, idx) => {
-            const seriesSpec = templatesById[s.templateId],
-                isSplit = s.id !== s.templateId,
-                hasColor = !isNil(seriesSpec.color) && seriesSpec.color !== 'auto';
-            return {
-                id: s.id,
-                templateId: s.templateId,
-                splitValue: s.splitValue,
-                name: isSplit
-                    ? splitValueKey(s.splitValue) || '[blank]'
-                    : (seriesSpec.name ??
-                      store.getField(seriesSpec.field)?.displayName ??
-                      seriesSpec.field),
-                spec: seriesSpec,
-                ...resolveCategorySeriesLayout(seriesSpec, spec, axes),
-                color: resolveChartColor(
-                    hasColor ? seriesSpec.color : null,
-                    slots.get(slotKeys[idx])
-                ),
-                linkedTo: linkTargetId(s, seriesSpec, templatesById),
-                hidden: isSeriesHidden(s, seriesSpec, templatesById, stateById)
-            };
-        });
-    }
-
-    /** Series that are not hidden. */
-    @computed
-    get visibleSeries(): ResolvedCategorySeries[] {
-        return this.resolvedSeries.filter(it => !it.hidden);
-    }
-
-    /** The rendered Highcharts chart, if any. For reading only. */
-    get highchart(): any {
-        return this.chartModel.highchart;
-    }
-
-    /**
-     * True if a series draws as a waterfall, but the app has not loaded `highcharts-more`. The
-     * component then shows a placeholder, and the model sends nothing to the chart. @internal
-     */
-    get waterfallUnavailable(): boolean {
-        return this.hasWaterfall && !!Highcharts && !Highcharts.seriesTypes?.waterfall;
-    }
 
     constructor(config: CategoryChartConfig) {
-        super();
-        const {
-                store,
-                seriesDefaults,
-                persistWith,
-                contextMenu,
-                onPointClick,
-                appData,
-                xhName,
-                ...rest
-            } = config,
-            unknownKeys = Object.keys(omit(rest, CATEGORY_CHART_SPEC_KEYS));
-        throwIf(
-            unknownKeys.length,
-            `Key(s) '${unknownKeys}' not supported in CategoryChartModel. For custom data, use the 'appData' property.`
-        );
-
-        this.xhName = xhName ?? null;
-        this.store = parseChartStore(this, store);
-        this.seriesDefaults = withSeriesDefaults(
-            seriesDefaults ?? {},
-            CategoryChartModel.defaults.seriesDefaults
-        );
-        this.onPointClick = onPointClick ?? null;
-        this.appData = appData ?? {};
-        this.chartModel = new ChartModel({
-            highchartsConfig: {},
-            contextMenu: buildChartModelContextMenu(
-                contextMenu,
-                this,
-                CategoryChartModel.defaults.contextMenu
-            ),
-            escapedText: true,
-            xhName: this.childXhName('chartModel'),
-            xhImpl: true
+        super(config, {
+            name: 'CategoryChartModel',
+            specKeys: CATEGORY_CHART_SPEC_KEYS,
+            defaults: CategoryChartModel.defaults
         });
-
-        this.applySpec(pick(rest, CATEGORY_CHART_SPEC_KEYS) as CategoryChartSpec, true);
-        if (persistWith) this.initPersist(persistWith);
-
-        this.addReaction(
-            {
-                track: () => this.colorSlots,
-                run: slots => this.saveColorSlots(slots),
-                fireImmediately: true
-            },
-            {
-                track: () => this.structureKey,
-                run: () => {
-                    if (!this.waterfallUnavailable) this.rebuildChart();
-                },
-                equals: 'structural',
-                fireImmediately: true
-            },
-            {
-                track: () => [this.seriesKey, this.data],
-                run: () => {
-                    if (this.waterfallUnavailable) return;
-                    const series = buildCategorySeries(this.buildInput()),
-                        chart = this.highchart;
-                    // Prepare the live chart for the new data, which it applies in place, in
-                    // one redraw.
-                    if (chart && !chart.destroyed) {
-                        this.syncCategories(chart);
-                        this.syncPieSlices(chart, series);
-                    }
-                    this.chartModel.setSeries(series);
-                },
-                equals: (a, b) => a[1] === b[1] && isEqual(a[0], b[0]),
-                fireImmediately: true
-            },
-            {
-                // A new chart may come from a rebuild the model did not start, such as a theme
-                // switch or a remount, and hold the state of its last build. Apply the current
-                // state at once, in the task that built it, before the browser paints it.
-                track: () => this.highchart,
-                run: () => this.syncChart()
-            },
-            {
-                track: () => [this.highchart, this.resolvedSeries],
-                run: () => this.syncChart(),
-                // Run after the rendered chart has taken any new series or options.
-                debounce: 0
-            }
-        );
-    }
-
-    //-------------------
-    // Series
-    //-------------------
-    /** Add a series, at `index` or at the end. */
-    @action
-    addSeries(spec: CategorySeriesSpec, index: number = null) {
-        throwIf(
-            this.series.some(it => it.id === spec.id),
-            `Series '${spec.id}' already exists.`
-        );
-        const series = [...this.series];
-        series.splice(index ?? series.length, 0, spec);
-        this.applySpec({...this.getSpec(), series});
-    }
-
-    /**
-     * Merge changes into one series. Objects merge key by key, arrays replace whole, and null
-     * deletes a key. An id that matches no series changes nothing.
-     */
-    @action
-    updateSeries(id: string, changes: PartialDeep<CategorySeriesSpec>) {
-        const series = this.series.map(it => (it.id === id ? applyMergePatch(it, changes) : it));
-        this.applySpec({...this.getSpec(), series});
-    }
-
-    /** Remove a series. */
-    @action
-    removeSeries(id: string) {
-        const series = this.series.filter(it => it.id !== id);
-        this.applySpec({...this.getSpec(), series});
-    }
-
-    /** Replace the series, e.g. to reorder them. State is kept by id. */
-    @action
-    setSeries(series: CategorySeriesSpec[]) {
-        this.applySpec({...this.getSpec(), series});
-    }
-
-    /**
-     * Replace the whole definition in place: every config key but the store, callbacks and other
-     * keys that stay in code. For framework code. State is kept, except for a series whose
-     * `hidden` changed, or that was removed.
-     * @internal
-     */
-    @action
-    setSpec(spec: CategoryChartSpec) {
-        this.applySpec(spec);
-    }
-
-    /**
-     * The whole definition: every config key but the store, callbacks and other keys that stay
-     * in code, as configured, without defaults filled in. For framework code. The mirror of
-     * `setSpec()`.
-     * @internal
-     */
-    getSpec(): CategoryChartSpec {
-        const ret: PlainObject = {};
-        CATEGORY_CHART_SPEC_KEYS.forEach(key => {
-            const value = this[key];
-            if (!isNil(value)) ret[key] = value;
-        });
-        return ret as CategoryChartSpec;
-    }
-
-    //-------------------
-    // State
-    //-------------------
-    /** Show a series. Takes a fixed or a split series id. */
-    @action
-    showSeries(id: string) {
-        this.setSeriesHidden(id, false);
-    }
-
-    /** Hide a series. Takes a fixed or a split series id. */
-    @action
-    hideSeries(id: string) {
-        this.setSeriesHidden(id, true);
-    }
-
-    /** Replace the series state. An invalid state is logged and ignored. */
-    @action
-    setSeriesState(state: ChartSeriesState[]) {
-        if (!isValidSeriesState(state)) {
-            this.logWarn('Ignoring invalid series state', state);
-            return;
-        }
-        this.seriesState = this.prune(
-            state.map(it => (isNil(it.hidden) ? {id: it.id} : {id: it.id, hidden: it.hidden}))
-        );
-    }
-
-    /** Clear the user's state, returning the chart to its config. */
-    @action
-    restoreDefaults() {
-        this.seriesState = [];
-    }
-
-    //-------------------
-    // Copy and export
-    //-------------------
-    /**
-     * Copy the chart to the clipboard, as a PNG image, and toast the result. WebKit-based
-     * browsers only. See {@link ChartModel.copyToClipboardAsync}.
-     */
-    async copyToClipboardAsync() {
-        await this.chartModel.copyToClipboardAsync();
-    }
-
-    /**
-     * Download the chart as an image or a PDF, or its data as CSV, built in the browser. See
-     * {@link ChartModel.localExportAsync}.
-     *
-     * @param filename - name of the file, without its extension. Null for a name taken from the
-     *      chart's title.
-     * @param type - default 'png'.
-     */
-    async localExportAsync(filename: string, type: ChartExportType = 'png') {
-        await this.chartModel.localExportAsync(filename, type);
+        this.initChart(config);
     }
 
     //-------------------
     // Implementation
     //-------------------
-    private loggedWarnings = new Set<string>();
-
     private readonly handlers: CategoryChartHandlers = {
-        onLegendItemClick: id => {
-            const series = this.resolvedSeries.find(it => it.id === id);
-            if (!series) return;
-            if (series.hidden) {
-                this.showSeries(id);
-            } else {
-                this.hideSeries(id);
-            }
-        },
+        onLegendItemClick: id => this.toggleSeries(id),
         onPointClick: (seriesId, index) => {
             const series = this.resolvedSeries.find(it => it.id === seriesId);
             if (!series || !this.onPointClick) return;
@@ -548,51 +241,30 @@ export class CategoryChartModel extends HoistModel {
             this.onPointClick({
                 seriesId,
                 splitValue: series.splitValue,
-                record: this.handlers.getRecord(seriesId, index),
+                record: this.getRecord(seriesId, index),
                 value: point?.value ?? null,
                 category: point?.category ?? null
             });
         },
-        getRecord: (seriesId, index) => {
-            const recordId = this.data.points[seriesId]?.[index]?.recordId;
-            return isNil(recordId) ? null : this.store.getById(recordId);
-        }
+        getRecord: (seriesId, index) => this.getRecord(seriesId, index)
     };
 
-    /**
-     * Palette slots kept for the life of the model, so a series keeps its color as data reloads
-     * and other series come and go. Written by `saveColorSlots()` only.
-     */
-    @observableRef private accessor keptColorSlots = new Map<string, number>();
-
-    /** True if any series draws as a waterfall, which needs `highcharts-more`. */
-    private get hasWaterfall(): boolean {
-        return this.resolvedSeries.some(it => it.type === 'waterfall');
+    protected override get requiredSeriesTypes(): string[] {
+        return this.resolvedSeries.some(it => it.type === 'waterfall') ? ['waterfall'] : [];
     }
 
-    /** The color slot key of each series, and the palette slots that color them. */
-    @computed
-    private get colorSlots() {
-        return resolveColorSlots(
-            this.data.series,
-            keyBy(this.templates, 'id'),
-            this.keptColorSlots
-        );
+    protected override seriesLayoutResolver() {
+        const spec = this.getSpec(),
+            axes = resolveCategoryAxes(spec);
+        return (s: CategorySeriesSpec) => resolveCategorySeriesLayout(s, spec, axes);
     }
 
-    @action
-    private saveColorSlots({keys, slots}: {keys: string[]; slots: Map<string, number>}) {
-        const kept = keepColorSlots(slots, keys);
-        if (!isEqual(kept, this.keptColorSlots)) this.keptColorSlots = kept;
+    protected override validateSpec(spec: CategoryChartSpec): string[] {
+        return validateCategoryChartSpec(spec, {fields: this.specFields});
     }
 
-    /** Series specs with `seriesDefaults` applied. */
-    @computed
-    private get templates(): CategorySeriesSpec[] {
-        const {seriesDefaults} = this;
-        return isEmpty(seriesDefaults)
-            ? this.series
-            : this.series.map(it => withSeriesDefaults(it, seriesDefaults));
+    protected override recordIdAt(seriesId: string, index: number) {
+        return this.data.points[seriesId]?.[index]?.recordId;
     }
 
     /**
@@ -602,7 +274,7 @@ export class CategoryChartModel extends HoistModel {
      * differ.
      */
     @computed
-    private get data(): CategoryData {
+    protected override get data(): CategoryData {
         const {categoryField, templates} = this,
             spec = this.getSpec(),
             axes = resolveCategoryAxes(spec),
@@ -668,7 +340,7 @@ export class CategoryChartModel extends HoistModel {
      * What the chart's options depend on, apart from data. Compared structurally. Categories are
      * data: a load that re-sorts, adds or removes them updates the live chart in place.
      */
-    private get structureKey() {
+    protected override get structureKey() {
         return {
             spec: this.getSpec(),
             series: this.seriesKey,
@@ -676,9 +348,19 @@ export class CategoryChartModel extends HoistModel {
         };
     }
 
-    /** The resolved series without their state. */
-    private get seriesKey() {
-        return this.resolvedSeries.map(it => omit(it, 'hidden'));
+    /**
+     * In a pie, the slices take the palette colors in place of the series. Each keeps its color
+     * by category label, as a split series keeps its color by split value.
+     */
+    @computed
+    protected override get colorSlotPoints() {
+        if (this.type !== 'pie') return null;
+        const {categoryColors, data} = this,
+            label = categoryLabeler(this.categoryFormat),
+            labels = uniq(
+                Object.values(data.points).flatMap(pts => pts.map(p => label(p.category)))
+            );
+        return labels.map(it => ({id: it, color: getOwn(categoryColors, it)}));
     }
 
     private get defaultCategoryTitle(): string {
@@ -693,6 +375,7 @@ export class CategoryChartModel extends HoistModel {
             series: this.resolvedSeries,
             categories: data.categories,
             points: data.points,
+            sliceColors: this.sliceColors,
             defaultCategoryTitle: this.defaultCategoryTitle,
             handlers: {
                 ...this.handlers,
@@ -701,58 +384,21 @@ export class CategoryChartModel extends HoistModel {
         };
     }
 
-    /**
-     * Give the chart new options, and series with the user's current state, so a rebuilt chart
-     * draws that state on its first paint.
-     */
-    private rebuildChart() {
-        const input = this.buildInput();
-        this.chartModel.setHighchartsConfig(buildCategoryOptions(input));
-        this.chartModel.setSeries(buildCategorySeries(input));
+    /** CSS colors of the slices of a pie, by category label. */
+    private get sliceColors(): Record<string, string> {
+        const points = this.colorSlotPoints;
+        return points ? Object.fromEntries(points.map(p => [p.id, this.pointColor(p)])) : null;
     }
 
-    @action
-    private applySpec(spec: CategoryChartSpec, initial = false) {
-        spec = spec ?? ({} as CategoryChartSpec);
-        const problems = validateCategoryChartSpec(spec, {
-            fields: this.store.fields.map(it => ({name: it.name, type: it.type}))
-        });
-        if (problems.length) this.logWarn('Problems in chart config:', problems);
-
-        if (!initial) {
-            const cleared = seriesIdsToClear(this.series, spec.series ?? []);
-            this.seriesState = clearSeriesState(this.seriesState, cleared);
-        }
-
-        DEFINITION_KEYS.forEach(key => ((this as any)[key] = spec[key] ?? null));
-        this.series = spec.series ?? [];
+    protected override buildOptions() {
+        return buildCategoryOptions(this.buildInput());
     }
 
-    private setSeriesHidden(id: string, hidden: boolean) {
-        const templateId = templateIdOf(id),
-            template = this.templates.find(it => it.id === templateId);
-        // A split id names a series that may not be in the data yet - its state is kept.
-        if (!template || !template.splitBy !== (id === templateId)) {
-            this.logWarn(`Unknown series '${id}'`);
-            return;
-        }
-        if (template.linkedTo) {
-            this.logWarn(
-                `Series '${id}' follows '${template.linkedTo}' - show or hide that series`
-            );
-            return;
-        }
-        this.seriesState = this.prune(
-            withSeriesHidden(this.seriesState, id, hidden, template.hidden)
-        );
+    protected override buildSeries() {
+        return buildCategorySeries(this.buildInput());
     }
 
-    private prune(state: ChartSeriesState[]): ChartSeriesState[] {
-        const liveIds = new Set(this.data.series.map(it => it.id));
-        return pruneSeriesState(state, this.templates, liveIds);
-    }
-
-    private initPersist({
+    protected override initPersist({
         path = 'chart',
         persistSeries = true,
         ...rootPersistWith
@@ -767,15 +413,6 @@ export class CategoryChartModel extends HoistModel {
         ]);
     }
 
-    private logOverflow(overflow: Record<string, number>) {
-        Object.entries(overflow).forEach(([id, count]) =>
-            this.logWarnOnce(
-                `overflow:${id}:${count}`,
-                `Series '${id}' has ${count} more split value(s) than its splitLimit. They are not shown.`
-            )
-        );
-    }
-
     private logDuplicates(duplicates: Record<string, number>) {
         Object.entries(duplicates).forEach(([id, count]) =>
             this.logWarnOnce(
@@ -785,27 +422,20 @@ export class CategoryChartModel extends HoistModel {
         );
     }
 
-    private logWarnOnce(key: string, msg: string) {
-        if (this.loggedWarnings.has(key)) return;
-        this.loggedWarnings.add(key);
-        this.logWarn(msg);
-    }
-
     //------------------------------------
     // Apply state to the live chart
     //------------------------------------
-    private syncChart() {
+    protected override beforeSetSeries(chart: any, series: PlainObject[]) {
+        this.syncCategories(chart);
+        this.syncPieSlices(chart, series);
+    }
+
+    protected override syncChart() {
         const chart = this.highchart;
         if (!chart || chart.destroyed) return;
 
         let redraw = this.syncCategories(chart);
-        this.resolvedSeries.forEach(rs => {
-            const s = chart.series?.find(it => it.options?.id === rs.id);
-            if (s && s.visible === rs.hidden) {
-                s.setVisible(!rs.hidden, false);
-                redraw = true;
-            }
-        });
+        if (this.syncSeriesVisibility(chart)) redraw = true;
         if (redraw) chart.redraw();
     }
 
@@ -849,8 +479,6 @@ interface CategoryData {
     categories: any[];
     points: Record<string, CategoryPoint[]>;
 }
-
-const DEFINITION_KEYS = CATEGORY_CHART_SPEC_KEYS.filter(it => it !== 'series');
 
 function toPoint(
     category: any,

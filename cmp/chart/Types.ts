@@ -50,7 +50,12 @@ export type ChartContextMenuSpec = ContextMenuSpec<ChartMenuToken, ChartMenuCont
 export interface ChartFormatContext {
     /** Where the value is shown. */
     target: 'axis' | 'tooltip';
-    /** Id of the value axis, if known. */
+    /**
+     * Which value of a point it is: 'y' for a series value, 'x' for the x of an XY chart or the
+     * time of a time series chart, or 'size' for the size of a bubble.
+     */
+    dimension: 'x' | 'y' | 'size';
+    /** Id of the value axis, if known. Null for an x value. */
     axisId?: string;
     /** Id of the series, for tooltip values. */
     seriesId?: string;
@@ -104,22 +109,29 @@ export interface ChartLegendSpec {
 export interface ChartTooltipSpec {
     /** Default true. */
     enabled?: boolean;
-    /** 'shared' (default) shows every series at the hovered point. 'single' shows one point. */
+    /**
+     * 'shared' shows every series at the hovered point. 'single' shows one point. Default
+     * 'shared', except in an XY chart, which takes 'single' only.
+     */
     mode?: 'shared' | 'single';
 }
 
-/** A value (y) axis. */
-export interface ValueAxisSpec {
-    id: string;
-    /** Default 'right' in a time series chart, 'left' in a category chart. */
-    side?: 'left' | 'right';
+/** The keys every chart axis takes. */
+export interface AxisSpec {
     title?: string;
     /**
-     * Format of the axis labels, and of tooltip values for series without their own format. A
+     * Format of the axis labels, and of tooltip values that have no format of their own. A
      * format reference, such as `{name: 'millions', label: true}` or
      * `{name: 'percent', precision: 1}`, or a function.
      */
     format?: FormatRef | ChartFormatFn;
+}
+
+/** A value axis: the y axis of a chart. */
+export interface ValueAxisSpec extends AxisSpec {
+    id: string;
+    /** Default 'right' in a time series chart, 'left' in a category or XY chart. */
+    side?: 'left' | 'right';
     min?: number;
     max?: number;
     /** Default 'linear'. */
@@ -158,4 +170,8 @@ export interface ChartPointEvent {
     time?: number;
     /** The point's raw category value. Category charts only. */
     category?: any;
+    /** The point's x, as epoch ms on a date axis. XY charts only. */
+    x?: number;
+    /** The point's size. XY bubble series only. */
+    size?: number;
 }

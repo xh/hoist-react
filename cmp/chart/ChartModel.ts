@@ -44,6 +44,15 @@ interface ChartConfig {
      */
     escapedText?: boolean;
 
+    /**
+     * True (default) to let Highcharts match the points of new data to the live points by x, and
+     * animate each point to its new value. False to replace the points. Highcharts keeps a matched
+     * point at its old index, so a model that finds a point's record by its index, and whose
+     * points can change order, must replace them.
+     * @internal
+     */
+    matchPointsOnUpdate?: boolean;
+
     /** @internal */
     xhImpl?: boolean;
 
@@ -95,6 +104,9 @@ export class ChartModel extends HoistModel {
     /** @internal */
     readonly escapedText: boolean;
 
+    /** @internal */
+    readonly matchPointsOnUpdate: boolean;
+
     /**
      * The HighCharts instance currently being displayed. This may be used for reading
      * information about the chart, but any mutations to the chart should
@@ -117,6 +129,7 @@ export class ChartModel extends HoistModel {
             contextMenu,
             highchartsConstructor = 'chart',
             escapedText = false,
+            matchPointsOnUpdate = true,
             xhName = null,
             xhImpl = false
         } = config ?? {};
@@ -128,6 +141,7 @@ export class ChartModel extends HoistModel {
         this.contextMenu = this.parseContextMenu(contextMenu);
         this.highchartsConstructor = highchartsConstructor;
         this.escapedText = escapedText;
+        this.matchPointsOnUpdate = matchPointsOnUpdate;
     }
 
     /**

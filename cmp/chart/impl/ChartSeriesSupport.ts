@@ -18,6 +18,7 @@ import {
     partition
 } from 'lodash';
 import type {ChartColor, ChartSeriesState} from '@xh/hoist/cmp/chart/Types';
+import {getOwn} from '@xh/hoist/utils/js';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {CHART_PALETTE_SIZE, paletteSlotOf} from './ChartSpecSupport';
 
@@ -31,6 +32,7 @@ export interface SeriesTemplateLike {
     field?: string;
     splitBy?: string;
     splitLimit?: number;
+    splitColors?: Record<string, ChartColor>;
     hidden?: boolean;
     color?: ChartColor;
     linkedTo?: string;
@@ -93,6 +95,22 @@ export function colorSlotKey(
     return template.splitBy && series.id !== template.id
         ? `${template.splitBy}|${splitValueKey(series.splitValue)}`
         : series.id;
+}
+
+/**
+ * The color that a template gives one of its series: the `splitColors` entry of a split series'
+ * value, else the template's `color`.
+ * @internal
+ */
+export function seriesSpecColor(
+    series: {id: string; splitValue?: unknown},
+    template: SeriesTemplateLike
+): ChartColor {
+    const isSplit = template.splitBy && series.id !== template.id,
+        splitColor = isSplit
+            ? getOwn(template.splitColors, splitValueKey(series.splitValue))
+            : null;
+    return splitColor ?? template.color;
 }
 
 /**
@@ -187,7 +205,8 @@ export function assignColorSlots(
 ): Map<string, number> {
     const taken = new Set<number>();
     series.forEach(s => {
-        const slot = paletteSlotOf(s.color) ?? slots.get(s.id);
+        // A series with an explicit color draws no palette color, even if it kept a slot.
+        const slot = paletteSlotOf(s.color) ?? (needsSlot(s.color) ? slots.get(s.id) : null);
         if (slot != null) taken.add(slot % CHART_PALETTE_SIZE);
     });
 
@@ -207,20 +226,30 @@ export const MAX_KEPT_COLOR_SLOTS = 100;
 /**
  * The color slot key of each series, and the palette slots that give each one its color. Pure:
  * `kept` holds the slots a model keeps, and is copied, never changed. A model then keeps the
- * result with {@link keepColorSlots}.
+ * slots of `liveKeys` with {@link keepColorSlots}.
+ *
+ * `points`, if given, take the palette slots in place of the series, as the slices of a pie do.
+ * Their slots are keyed by point id, so pass the slots a model keeps for points as `kept`.
  * @internal
  */
 export function resolveColorSlots(
     series: {id: string; templateId: string; splitValue?: unknown}[],
     templatesById: Record<string, SeriesTemplateLike>,
-    kept: Map<string, number>
-): {keys: string[]; slots: Map<string, number>} {
+    kept: Map<string, number>,
+    points: {id: string; color?: ChartColor}[] = null
+): {keys: string[]; liveKeys: string[]; slots: Map<string, number>} {
     const keys = series.map(s => colorSlotKey(s, templatesById[s.templateId])),
-        entries = series.map((s, idx) => ({
-            id: keys[idx],
-            color: templatesById[s.templateId].color
-        }));
-    return {keys, slots: assignColorSlots(entries, new Map(kept))};
+        entries =
+            points ??
+            series.map((s, idx) => ({
+                id: keys[idx],
+                color: seriesSpecColor(s, templatesById[s.templateId])
+            }));
+    return {
+        keys,
+        liveKeys: entries.map(it => it.id),
+        slots: assignColorSlots(entries, new Map(kept))
+    };
 }
 
 /**

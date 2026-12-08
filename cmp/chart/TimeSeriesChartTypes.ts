@@ -7,6 +7,7 @@
 import type {PlainObject} from '@xh/hoist/core';
 import type {FormatRef} from '@xh/hoist/format';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
+import type {BaseResolvedSeries} from './BaseStoreChartModel';
 import type {ChartColor, ChartDashStyle, ChartFormatFn, ValueAxisSpec} from './Types';
 
 export type TimeSeriesRebase = 'percent' | 'index100';
@@ -65,6 +66,12 @@ export interface TimeSeriesSpec {
     splitBy?: string;
     /** Cap on the series a split generates. Default 20. Extra values are dropped and logged. */
     splitLimit?: number;
+    /**
+     * Colors of the series of some split values, by value, such as `{AAPL: 'series2'}`. Key a
+     * `LocalDate` by its ISO date, a `Date` by its ISO date-time, and a blank value by `''`. A
+     * value not listed takes `color`. Only with `splitBy`, and not with `colorBy: 'sign'`.
+     */
+    splitColors?: Record<string, ChartColor>;
 
     /** Id of the pane. Default the pane of `axis`, else the first pane. */
     pane?: string;
@@ -125,23 +132,7 @@ export interface TimeBandSpec {
  * The type of `resolvedSeries` and `visibleSeries` on a {@link TimeSeriesChartModel}, which an app
  * may read to build its own legend or controls.
  */
-export interface ResolvedTimeSeries {
-    /** Series id. `<templateId>|<splitValue>` for a split series. */
-    id: string;
-    /** Id of the spec this series comes from. */
-    templateId: string;
-    /** The split value, or null for a fixed series. */
-    splitValue: any;
-    /** Display name, as plain text. */
-    name: string;
-    /** The template spec, with `seriesDefaults` applied. */
-    spec: TimeSeriesSpec;
+export interface ResolvedTimeSeries extends BaseResolvedSeries<TimeSeriesSpec> {
     pane: string;
     axis: string;
-    /** CSS color. */
-    color: string;
-    /** Id of the series this one follows, by its spec's `linkedTo`, or null. */
-    linkedTo: string;
-    /** True if hidden, by the user's state or else by the spec - or as the series it follows. */
-    hidden: boolean;
 }

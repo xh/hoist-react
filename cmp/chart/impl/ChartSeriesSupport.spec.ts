@@ -108,6 +108,15 @@ describe('ChartSeriesSupport', () => {
             expect(Object.fromEntries(slots)).toEqual({b: 1, d: 2});
         });
 
+        it('frees the palette color a kept slot held, once the series has an explicit color', () => {
+            // Slots 0 to 9 were kept. v0 now has an explicit color, and v9 has left the data.
+            const slots = new Map([...Array(10).keys()].map(i => [`v${i}`, i])),
+                live = [...Array(8).keys()].map(i => ({id: `v${i + 1}`}));
+            assignColorSlots([{id: 'v0', color: 'neutral'}, ...live, {id: 'new'}], slots);
+            // Colors 0 and 9 are free, and the next slot in order wraps to color 0.
+            expect(slots.get('new') % 10).toBe(0);
+        });
+
         it('gives a new series a color that no other series on the chart draws', () => {
             const slots = new Map<string, number>(),
                 ids = (list: string[]) => list.map(id => ({id}));
@@ -131,6 +140,18 @@ describe('ChartSeriesSupport', () => {
             expect(keys).toEqual(['a', 'b']);
             expect(Object.fromEntries(slots)).toEqual({a: 0, b: 1});
             expect(Object.fromEntries(kept)).toEqual({a: 0});
+        });
+
+        it('gives points the palette slots in place of the series, when a model has them', () => {
+            const {keys, liveKeys, slots} = resolveColorSlots(
+                [{id: 'pnl', templateId: 'pnl'}],
+                {pnl: {id: 'pnl'}},
+                new Map(),
+                [{id: '|Tech'}, {id: '|Cash', color: 'neutral'}, {id: '|Energy'}]
+            );
+            expect(keys).toEqual(['pnl']);
+            expect(liveKeys).toEqual(['|Tech', '|Cash', '|Energy']);
+            expect(Object.fromEntries(slots)).toEqual({'|Tech': 0, '|Energy': 1});
         });
 
         it('keeps every live slot, and only the newest slots of series that have left', () => {

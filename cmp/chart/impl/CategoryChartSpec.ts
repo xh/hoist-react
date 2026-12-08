@@ -39,6 +39,7 @@ export const CATEGORY_CHART_SPEC_KEYS = [
     'categoryField',
     'categoryTitle',
     'categoryFormat',
+    'categoryColors',
     'type',
     'axes',
     'series',
@@ -100,6 +101,7 @@ export function validateCategoryChartSpec(
         p.checkFormat(s.categoryFormat, 'categoryFormat', 'date');
     }
     p.checkEnum(s.type, CATEGORY_CHART_TYPES, 'type');
+    p.checkColorMap(s.categoryColors, 'categoryColors', {key: "type 'pie'", present: isPie});
 
     // Axes
     const axisIds = p.checkIdList(s.axes, 'axes', (axis, path) => p.checkValueAxis(axis, path));
@@ -118,9 +120,16 @@ export function validateCategoryChartSpec(
         p.checkFieldType(series.field, VALUE_FIELD_TYPES, `${path}.field`, fields);
         p.checkField(series.splitBy, `${path}.splitBy`, fields);
         p.checkNumber(series.splitLimit, `${path}.splitLimit`, {positive: true});
+        p.checkColorMap(series.splitColors, `${path}.splitColors`, {
+            key: 'splitBy',
+            present: !isNil(series.splitBy)
+        });
         p.checkRef(series.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(series.color, `${path}.color`);
         p.checkEnum(series.colorBy, ['sign'], `${path}.colorBy`);
+        if (series.colorBy === 'sign' && !isNil(series.splitColors)) {
+            p.add(`${path}.splitColors`, "not used with colorBy 'sign'");
+        }
         p.checkNumber(series.lineWidth, `${path}.lineWidth`);
         p.checkEnum(series.dashStyle, DASH_STYLES, `${path}.dashStyle`);
         p.checkFormat(series.format, `${path}.format`);
