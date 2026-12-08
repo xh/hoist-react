@@ -46,13 +46,22 @@ export abstract class ParentRow extends BaseRow {
     /**
      * True if this row sat out a generation without receiving updates, so {@link reuse} must
      * re-aggregate rather than take unchanged children as proof its aggregates are current. Set by
-     * `PivotCells` only - a plain View keeps discarded rows' parent links live.
+     * `PivotCells`, and by a View whose filter pins change under a `dependsOnFilter` field - a plain
+     * View otherwise keeps discarded rows' parent links live.
      */
     staleAggs: boolean = false;
 
     /** The dimension or bucket by which this row groups its children, and its value here. */
     protected abstract get dimOrBucketName(): string;
     protected abstract get dimOrBucketVal(): any;
+
+    /**
+     * Names of the dimensions applied at this row or above - empty for a summary row.
+     * @internal
+     */
+    get appliedDimNames(): Set<string> {
+        return this.view._appliedDimNamesByDepth[this.depth];
+    }
 
     // Aggregation field lists for this row's depth; pivot cell rows override with narrower ones.
     protected get aggFields(): CubeField[] {
@@ -200,6 +209,19 @@ export abstract class ParentRow extends BaseRow {
         return changed;
     }
 
+    /**
+     * Re-aggregate the given fields in place, returning true if any value changed.
+     * @internal
+     */
+    refreshAggregates(fields: CubeField[]): boolean {
+        let changed = false;
+        fields.forEach(field => {
+            if (this.aggFieldNames.has(field.name) && this.recomputeAggregate(field))
+                changed = true;
+        });
+        return changed;
+    }
+
     // Re-aggregate a single field in place, returning true if anything our parent aggregates over
     // changed - the published value, or the aggregator state a parent composes from, which may
     // differ behind an unchanged value.
@@ -250,6 +272,18 @@ export class AggregateRow extends ParentRow {
     /** The dimension for which this row is aggregating data. Null for a top-level summary row. */
     readonly dim: CubeField = null;
     readonly dimName: string = null;
+
+    /**
+     * Values of the dimensions applied at this row, by name - empty for a summary row.
+     * @internal
+     */
+    get appliedDims(): PlainObject {
+        const ret = {};
+        this.view.query.dimensions?.slice(0, this.depth).forEach(({name}) => {
+            ret[name] = this.data[name];
+        });
+        return ret;
+    }
 
     protected get dimOrBucketName(): string {
         return this.dimName;

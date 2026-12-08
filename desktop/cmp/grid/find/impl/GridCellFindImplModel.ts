@@ -11,7 +11,7 @@ import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import type {AgColumn} from '@xh/hoist/kit/ag-grid';
 import {action, compareStructural, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {compact, findLastIndex, isEmpty, isEqual, sortBy} from 'lodash';
+import {compact, findLastIndex, isEmpty, isEqual, last, min, sortBy} from 'lodash';
 import {BaseGridFindImplModel} from './BaseGridFindImplModel';
 
 /** A match - a column header if `record` is null, else the cell of that record and column. */
@@ -38,12 +38,6 @@ type FindKey = [row: number, col: number];
  * @internal
  */
 export class GridCellFindImplModel extends BaseGridFindImplModel {
-    /** Matches in display order, or null if no query is applied. */
-    @observableRef accessor matches: FindMatch[] = null;
-
-    /** Index into `matches` of the active match, or null if none is active. */
-    @observable accessor activeIdx: number = null;
-
     get matchMode(): FilterMatchMode {
         return this.componentProps.matchMode ?? 'any';
     }
@@ -67,10 +61,6 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
         const {matches, activeIdx} = this;
         return activeIdx == null ? null : (matches?.[activeIdx] ?? null);
     }
-
-    // Display-order positions of the records and columns searched by the latest update.
-    private rowOrdinals = new Map<StoreRecordId, number>();
-    private colOrdinals = new Map<string, number>();
 
     override onLinked() {
         super.onLinked();
@@ -99,6 +89,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
                 // Rows or columns that change in content, order or visibility change the matches.
                 track: () => [
                     innerGridModel.agApi,
+                    innerGridModel.cellSelectionModel.isEnabled,
                     innerGridModel.store.records,
                     innerGridModel.sortBy,
                     innerGridModel.groupBy,
@@ -164,6 +155,19 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     }
 
     //------------------------
+    // Implementation State
+    //------------------------
+    // Matches in display order, or null if no query is applied.
+    @observableRef private accessor matches: FindMatch[] = null;
+
+    // Index into `matches` of the active match, or null if none is active.
+    @observable private accessor activeIdx: number = null;
+
+    // Display-order positions of the records and columns searched by the latest update.
+    private rowOrdinals = new Map<StoreRecordId, number>();
+    private colOrdinals = new Map<string, number>();
+
+    //------------------------
     // Matching
     //------------------------
     /**
@@ -175,7 +179,8 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     private updateMatches(isNewQuery: boolean) {
         const {query, innerGridModel: gridModel} = this,
             agApi = gridModel?.agApi;
-        if (!query || !agApi) {
+        // Find nothing without ag-Grid Enterprise, as a match is shown by selecting it as a range.
+        if (!query || !agApi || !gridModel.cellSelectionModel.isEnabled) {
             this.clearMatches();
             return;
         }
@@ -300,17 +305,35 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
     }
 
     // Key of the grid's active cell, else of the active match, else the start of the selected row,
-    // else null. The active cell moves when the user selects another cell.
+    // else null. The active cell moves when the user selects another cell. A range started on a
+    // group row has no active cell - the group row sits above its first record, so starts its row.
     private getAnchorKey(activeMatch: FindMatch): FindKey {
         const {rowOrdinals, colOrdinals, innerGridModel} = this,
-            {activeCell} = innerGridModel.cellSelectionModel,
-            activeRow = activeCell ? rowOrdinals.get(activeCell.record.id) : null;
-        if (activeRow != null) return [activeRow, colOrdinals.get(activeCell.column.colId) ?? -1];
+            {cellSelectionModel} = innerGridModel,
+            {activeCell} = cellSelectionModel;
+        if (activeCell) {
+            const row = rowOrdinals.get(activeCell.record.id);
+            if (row != null) return [row, colOrdinals.get(activeCell.column.colId) ?? -1];
+        } else if (!cellSelectionModel.isEmpty) {
+            const row = this.getRangeGroupRowOrdinal();
+            if (row != null) return [row, -1];
+        }
         if (activeMatch) return this.keyOf(activeMatch);
 
         const record = innerGridModel.selectedRecord,
             row = record ? rowOrdinals.get(record.id) : null;
         return row != null ? [row, -1] : null;
+    }
+
+    // Display-order position of the first record under the group row the newest range starts on.
+    private getRangeGroupRowOrdinal(): number {
+        const {agApi} = this.innerGridModel,
+            startRow = last(agApi?.getCellRanges())?.startRow;
+        if (!startRow || startRow.rowPinned) return null;
+
+        const node = agApi.getDisplayedRowAtIndex(startRow.rowIndex),
+            ordinals = (node?.allLeafChildren ?? []).map(it => this.rowOrdinals.get(it.data?.id));
+        return min(ordinals.filter(it => it != null)) ?? null;
     }
 
     //------------------------

@@ -227,9 +227,9 @@ const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
 
 // All observable
 const {cellSelectionModel} = gridModel;
-cellSelectionModel.ranges;  // GridCellRange[] - records and columns per range, newest last
+cellSelectionModel.ranges;      // GridCellRange[] - records and columns per range, newest last
 cellSelectionModel.activeCell;  // GridCell - where the newest range started, as in Excel
-cellSelectionModel.cells;   // GridCell[] - each selected cell once. Built on each read.
+cellSelectionModel.cells;       // GridCell[] - each selected cell once. Built on each read.
 cellSelectionModel.isCellSelected(record, colId);
 cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the range and selects it
 cellSelectionModel.clear();
@@ -243,10 +243,10 @@ by a collapsed column group, are not part of it, unlike in Excel. Copy and Delet
 
 Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
 or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
-are shown, hidden or moved or a column group expands or collapses. It also clears them when app code
-changes the selected record. In-place value updates and column resizes keep the ranges. In editable
-grids, Delete clears the editable cells in the ranges, as Store modifications that `store.revert()`
-can undo.
+are shown, hidden, pinned or moved or a column group expands or collapses. It also clears them when
+app code changes the selected record. In-place value updates and column resizes keep the ranges. In
+editable grids, Delete clears the editable cells in the ranges, as Store modifications that
+`store.revert()` can undo.
 
 ### Filtering
 
@@ -402,6 +402,53 @@ columns: [
 - **Outside the cell** - autosize, header filters and `ZoneGrid` use the text, as do
   `StoreFilterField` and `GridFindField` on date fields. Copy and both exports send the cell's
   value, as for any column.
+
+### Named Formats
+
+A column defined as data can set `format` to a named format in place of a renderer. See
+[Named Formats](../../format/README.md#named-formats) for the names and options.
+
+```typescript
+columns: [
+    {field: 'pnl', format: {name: 'number', precision: 0, ledger: true, colorSpec: true}},
+    {field: 'change', format: {name: 'percent', precision: 1, withSignGlyph: true}},
+    {field: 'tradeDate', format: 'date'}
+]
+```
+
+- **Cheapest renderer** - the column takes the text renderer of the format with its options,
+  exactly as `numberTextRenderer(opts)` gives it, `cellClassRules` included. If an option needs
+  markup (`withSignGlyph`, `labelCls` or `tooltip`), the column takes the renderer instead, as from
+  `percentRenderer(opts)`.
+- **Alignment** - a format does not align the column. Alignment comes from `align` on the spec,
+  or from a store field of type `number` or `int`, which aligns right.
+- **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
+  format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
+  `colDefaults`.
+- **Pre-built specs** - the `number`, `date`, `time`, `dateTime`, `dateTimeSec` and
+  `compactDate` specs set `format` to the format of the same name. A `format` after the spread
+  replaces it, so `{...number, field: 'pnl', format: 'millions'}` keeps the spec's alignment and
+  takes the millions format. A preset registered over a built-in name with `{replace: true}` also
+  changes these specs.
+- **Resolved once** - the column resolves its format when it is created. Register any presets it
+  names at startup, before the app builds the grid model.
+- **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
+  column.
+
+A renderer from `numberRenderer`, `dateRenderer` or a sibling factory can usually move to `format`,
+with the same options. Unless an option needs markup, the column then gets a text renderer. This
+also speeds autosize, which renders each distinct value of a renderer column to HTML to measure it.
+On a large grid, such as a pivoted `CubeGrid`, that can take seconds.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can move this way,
+with the `format` to use.
 
 ### Custom Renderers
 
@@ -572,7 +619,7 @@ Key categories of `ColumnSpec` properties:
 | Editing | `editable`, `editor`, `editorIsPopup`                                                                        |
 | Export | `exportName`, `exportValue`, `excludeFromExport`, `excelFormat`, `excelWidth`                                |
 | Chooser | `chooserName`, `chooserGroup`, `chooserDescription`\*, `excludeFromChooser`, `hideable`                      |
-| Rendering | `textRenderer`, `renderer`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellFlag`        |
+| Rendering | `textRenderer`, `renderer`, `format`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellFlag` |
 | Tree | `isTreeColumn`, `headerHasExpandCollapse`                                                                    |
 | Autosize | `autosizable`, `autosizeIncludeHeader`, `autosizeIncludeHeaderIcons`, `autosizeMinWidth`, `autosizeMaxWidth` |
 

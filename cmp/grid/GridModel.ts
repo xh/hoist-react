@@ -158,7 +158,7 @@ export interface GridConfig {
 
     /**
      * Column configs to be set on all columns. Merges deeply, except that a column with its own
-     * `renderer` or `textRenderer` takes neither from the defaults.
+     * `renderer`, `textRenderer` or `format` takes none of them from the defaults.
      */
     colDefaults?: Partial<ColumnSpec>;
 
@@ -236,7 +236,10 @@ export interface GridConfig {
      */
     expandLevel?: number;
 
-    /** True (default) to show a count of group member rows within each full-width group row. */
+    /**
+     * True (default) to show a count of group member rows within each full-width group row. Can be
+     * changed on a mounted grid.
+     */
     showGroupRowCounts?: boolean;
 
     /** Size of text in grid.  If undefined, will default and bind to `XH.sizingMode`. */
@@ -294,7 +297,10 @@ export interface GridConfig {
      */
     rowClassRules?: Record<string, RowClassRuleFn>;
 
-    /** Height (in px) of a group row. Note that this will override `sizingMode` for group rows. */
+    /**
+     * Height (in px) of a group row. Note that this will override `sizingMode` for group rows. Can
+     * be changed on a mounted grid.
+     */
     groupRowHeight?: number;
 
     /** Function used to render group rows. */
@@ -595,10 +601,8 @@ export class GridModel extends HoistModel implements GridLikeModel {
     rowClassRules: Record<string, RowClassRuleFn>;
     contextMenu: GridContextMenuSpec;
     headerContextMenu: GridHeaderContextMenuSpec;
-    groupRowHeight: number;
     groupRowRenderer: GroupRowRenderer;
     groupSortFn: GridGroupSortFn;
-    showGroupRowCounts: boolean;
     enableColumnPinning: boolean;
     enableExport: boolean;
     externalSort: boolean;
@@ -643,6 +647,12 @@ export class GridModel extends HoistModel implements GridLikeModel {
     @observableRef accessor groupBy: string[] = null;
     @observable accessor expandLevel: number = 0;
 
+    /**
+     * True while {@link restoreDefaultsAsync} runs, through any `restoreDefaultsFn`. Observers that
+     * treat changes to this grid's state as user changes can skip those the restore makes.
+     */
+    @observable accessor isRestoringDefaults: boolean = false;
+
     /** @internal - latest RecordSet applied to ag-Grid, maintained by the Grid component. */
     @observableRef accessor _syncedRs: RecordSet = null;
 
@@ -664,6 +674,8 @@ export class GridModel extends HoistModel implements GridLikeModel {
     }
 
     @bindable accessor showSummary: boolean | VSide = false;
+    @bindable accessor showGroupRowCounts: boolean;
+    @bindable accessor groupRowHeight: number;
     @bindableRef accessor emptyText: ReactNode;
     @bindable accessor treeStyle: TreeStyle;
 
@@ -908,23 +920,33 @@ export class GridModel extends HoistModel implements GridLikeModel {
             if (!confirmed) return false;
         }
 
-        const {columns, sortBy, groupBy, filter, expandLevel} = this._defaultState;
-        this.setColumns(columns);
-        this.setSortBy(sortBy);
-        this.setGroupBy(groupBy);
-        this.expandToLevel(expandLevel);
+        this.setIsRestoringDefaults(true);
+        try {
+            const {columns, sortBy, groupBy, filter, expandLevel} = this._defaultState;
+            this.setColumns(columns);
+            this.setSortBy(sortBy);
+            this.setGroupBy(groupBy);
+            this.expandToLevel(expandLevel);
 
-        this.filterModel?.setFilter(filter);
+            this.filterModel?.setFilter(filter);
 
-        if (this.autosizeOptions.mode === 'managed') {
-            await this.autosizeAsync();
-        }
+            if (this.autosizeOptions.mode === 'managed') {
+                await this.autosizeAsync();
+            }
 
-        if (this.restoreDefaultsFn) {
-            await this.restoreDefaultsFn();
+            if (this.restoreDefaultsFn) {
+                await this.restoreDefaultsFn();
+            }
+        } finally {
+            this.setIsRestoringDefaults(false);
         }
 
         return true;
+    }
+
+    @action
+    private setIsRestoringDefaults(v: boolean) {
+        this.isRestoringDefaults = v;
     }
 
     /**
@@ -1966,13 +1988,15 @@ export class GridModel extends HoistModel implements GridLikeModel {
         config: Partial<ColumnSpec>,
         defaults: Partial<ColumnSpec>
     ): Partial<ColumnSpec> {
-        // A config's own tooltip, renderer or text renderer blocks the default, and is never
-        // deep-merged with it.
-        const {tooltip, renderer, textRenderer} = config ?? {};
-        if (tooltip || renderer || textRenderer) {
+        // A config's own tooltip, renderer, text renderer or format blocks the default, and is
+        // never deep-merged with it.
+        const {tooltip, renderer, textRenderer, format} = config ?? {};
+        if (tooltip || renderer || textRenderer || format) {
             defaults = {...defaults};
             if (tooltip) defaults.tooltip = null;
-            if (renderer || textRenderer) defaults.renderer = defaults.textRenderer = null;
+            if (renderer || textRenderer || format) {
+                defaults.renderer = defaults.textRenderer = defaults.format = null;
+            }
         }
         return defaultsDeep({}, config, defaults);
     }

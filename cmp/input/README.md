@@ -7,9 +7,9 @@ These abstractions define the common behavior for all form inputs across platfor
 value binding, change/commit lifecycle, focus management, and validation display.
 
 It also holds the inputs that both platforms share: the text inputs `TextInput`, `TextArea`,
-`NumberInput` and `SearchInput`, and the controls `Checkbox`, `SwitchInput` and `RadioInput`.
-Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the same base
-classes to provide components like Select and DateInput. Import the shared inputs from
+`NumberInput` and `SearchInput`, `Select`, and the controls `Checkbox`, `SwitchInput` and
+`RadioInput`. Platform-specific inputs in `/desktop/cmp/input/` and `/mobile/cmp/input/` extend the
+same base classes to provide components like DateInput and Picker. Import the shared inputs from
 `@xh/hoist/cmp/input`. The platform packages do not export them.
 
 ## Architecture
@@ -333,7 +333,7 @@ trigger inputs.
 | Token | Compact | Standard | Large |
 |-------|---------|----------|-------|
 | `--xh-input-height` | 24px | 30px | 38px |
-| Font size | `--xh-font-size-compact`, 11.7px | Inherited | `--xh-font-size-large` |
+| Font size | `--xh-font-size-compact`, 11px | Inherited, 13px | `--xh-input-large-font-size`, 14px |
 | `--xh-input-padding-x` | 8px | 8px | 10px |
 | `--xh-input-icon-inset` | 6px | 8px | 10px |
 | `--xh-icon-gap` | 4px | 6px | 8px |
@@ -354,14 +354,14 @@ textInput({bind: 'username', size: 'large'}); // large, anywhere
 ### Tuning compact density
 
 Compact buttons, inputs, toolbars and panel headers derive their sizes from two tokens: the
-compact item height and the compact font scale. Compact bars are the item height plus 4px. Set
+compact item height and the compact font size. Compact bars are the item height plus 4px. Set
 both on `body.xh-app` to tune them together. The derived tokens resolve on `body`, so an override
 on a lower element reaches only the buttons.
 
 ```scss
 body.xh-app {
   --xh-button-compact-height: 22px;
-  --xh-font-size-compact-mult: 0.85;
+  --xh-font-size-compact: 10px;
 }
 ```
 

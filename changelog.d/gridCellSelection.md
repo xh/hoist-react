@@ -6,6 +6,10 @@
 * Added `GridModel.ensureColumnVisibleAsync()`, which scrolls to a column, expanding or collapsing
   a column group as needed to display it.
 
+### 🐞 Bug Fixes
+
+* Fixed focused cells shifting their content by 1px in grids without cell borders.
+
 ### ✨ Styles
 
 * Added `--xh-grid-range-bg` and `--xh-grid-range-border-color` to style selected cell ranges.

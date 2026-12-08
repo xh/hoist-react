@@ -20,8 +20,9 @@ export interface GridCellRange {
     /**
      * Records of the displayed rows the range covers, in display order. Includes docked summary
      * records. Children of collapsed rows are not displayed, so are left out. Group rows in a grid
-     * with `groupBy` have no record and are left out too, so a range over group rows only has no
-     * records.
+     * with `groupBy`, and rows an app pins with `AgGridModel.setPinnedTopRowData()` or
+     * `setPinnedBottomRowData()`, have no record and are left out too, so a range over only such
+     * rows has no records.
      */
     records: StoreRecord[];
 
@@ -57,9 +58,9 @@ export interface GridCell {
  * user extends a range. Ranges never become selected records.
  *
  * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
- * change, when the rows a range covers change, when columns are shown, hidden or moved or a column
- * group expands or collapses, and when the selected record is changed by anything other than the
- * ranges themselves. Ranges are kept through in-place value updates, including a
+ * change, when the rows a range covers change, when columns are shown, hidden, pinned or moved or
+ * a column group expands or collapses, and when the selected record is changed by anything other
+ * than the ranges themselves. Ranges are kept through in-place value updates, including a
  * `loadData()` that only changes values, with `ranges` updated to the latest records. Clearing the
  * ranges leaves the selected record as it is, so it stays selected through a sort.
  *
@@ -82,8 +83,8 @@ export class GridCellSelectionModel extends HoistModel {
 
     /**
      * The cell where the newest range started, which a drag, Shift+click or Shift+arrow extends
-     * from - Excel's active cell. Null with no ranges, or if the newest range started on a group
-     * row, which has no record.
+     * from - Excel's active cell. Null with no ranges, or if the newest range started on a row with
+     * no record: a group row, or a row an app pins.
      */
     @observableRef accessor activeCell: GridCell = null;
 
@@ -118,15 +119,6 @@ export class GridCellSelectionModel extends HoistModel {
         return ret;
     }
 
-    // Id of the record the grid should select for the current ranges - see `isSelectionInSync`.
-    private anchorSelectionId: StoreRecordId = null;
-
-    // Record and column ids of each of `ranges`, for constant-time lookups.
-    private rangeKeys: RangeKeys[] = [];
-
-    // True between the start and end of a drag, while `ranges` holds the range as the drag started.
-    private isDragging = false;
-
     constructor(gridModel: GridModel) {
         super();
         this.gridModel = gridModel;
@@ -143,11 +135,11 @@ export class GridCellSelectionModel extends HoistModel {
                 run: () => this.clear()
             },
             {
-                // A range keeps the columns it started with, so a column shown, hidden or moved
-                // within it would leave a gap, or a hidden column, in it. Widths don't count.
+                // A range keeps the columns it started with, so a column shown, hidden, pinned or
+                // moved within it would leave a gap, or a hidden column, in it. Widths don't count.
                 track: () => [
                     gridModel.columnGroupState,
-                    gridModel.columnState.map(it => [it.colId, it.hidden])
+                    gridModel.columnState.map(it => [it.colId, it.hidden, it.pinned])
                 ],
                 run: () => this.clear(),
                 equals: compareStructural
@@ -299,6 +291,15 @@ export class GridCellSelectionModel extends HoistModel {
     //------------------------
     // Implementation
     //------------------------
+    // Id of the record the grid should select for the current ranges - see `isSelectionInSync`.
+    private anchorSelectionId: StoreRecordId = null;
+
+    // Record and column ids of each of `ranges`, for constant-time lookups.
+    private rangeKeys: RangeKeys[] = [];
+
+    // True between the start and end of a drag, while `ranges` holds the range as the drag started.
+    private isDragging = false;
+
     @action
     private setRanges(ranges: GridCellRange[], activeCell: GridCell = null) {
         if (isEmpty(ranges) && isEmpty(this.ranges)) return;
@@ -311,11 +312,11 @@ export class GridCellSelectionModel extends HoistModel {
         if (isEmpty(ranges)) this.anchorSelectionId = null;
     }
 
-    // The anchor rule: the selected record is the record of the active cell. An active cell in a
-    // pinned summary row, or in a group row, selects nothing, as a click there does.
+    // The anchor rule: the selected record is the record of the active cell. A range started in a
+    // pinned row, or in a group row, selects nothing, as a click there does.
     private getAnchorSelectionId(): StoreRecordId {
-        const record = this.activeCell?.record;
-        return record && !record.isSummary ? record.id : null;
+        const startRow = last(this.gridModel.agApi?.getCellRanges())?.startRow;
+        return startRow?.rowPinned ? null : (this.activeCell?.record.id ?? null);
     }
 
     private isSelectionInSync(): boolean {
@@ -346,8 +347,9 @@ export class GridCellSelectionModel extends HoistModel {
             i <= Math.max(startOrdinal, endOrdinal);
             i++
         ) {
-            const record = this.nodeAtOrdinal(i, agApi)?.data;
-            if (record) records.push(record);
+            // Skip group rows, which have no data, and rows an app pins, whose data is not a record.
+            const data = this.nodeAtOrdinal(i, agApi)?.data;
+            if (data instanceof StoreRecord) records.push(data);
         }
 
         return {records, columns};
@@ -359,9 +361,9 @@ export class GridCellSelectionModel extends HoistModel {
             range = last(agApi?.getCellRanges());
         if (!range?.startRow) return null;
 
-        const record: StoreRecord = this.nodeAt(range.startRow, agApi)?.data,
+        const data = this.nodeAt(range.startRow, agApi)?.data,
             column = gridModel.getColumn(range.startColumn.getColId());
-        return record && column ? {record, column} : null;
+        return data instanceof StoreRecord && column ? {record: data, column} : null;
     }
 
     // Rows in display order: pinned top, then body, then pinned bottom.

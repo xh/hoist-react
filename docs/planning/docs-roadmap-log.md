@@ -624,9 +624,28 @@
   `docs/doc-registry.json`.
 
 ### 2026-11-28
+- Added a package README for `SortableList`, and the v92 upgrade notes for the removal of
+  `kit/react-beautiful-dnd`.
+- Added a short `SortableList` entry to `cmp/README.md`, and a `kit/dnd-kit` row to `kit/README.md`.
+- Indexed in `docs/README.md` (Quick Reference, Components and Upgrade Notes), the roadmap Priority
+  2 table, and `docs/doc-registry.json`.
 - Added a concept doc, `docs/theming.md`, for the color system behind the light and dark themes.
   It covers the neutral ramp, surfaces, intent colors, contrast rules, app recipes and colors
   outside the system.
 - Moved the intent color section out of `styles/README.md` and fixed its stale examples.
 - Indexed in `docs/README.md` (Quick Reference and Concepts), the roadmap Concepts table (Done),
   and `docs/doc-registry.json`. The styles registry entry now lists its keywords as an array.
+
+### 2026-12-03
+- Added a package README for `Drawer`, the modal container docked to one side of the window, for
+  desktop and mobile. It covers usage, props, the `animate` option and focus handling.
+- Added a short `Drawer` entry to `cmp/README.md` and a row to the v92 upgrade notes table.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
+  `docs/doc-registry.json`.
+
+### 2026-12-05
+- Added a package README for `Dialog`, shared by desktop and mobile. It covers usage, a panel as
+  content, size and height limits, the mobile card look, and props.
+- Pointed the desktop and mobile README dialog sections and `cmp/README.md` at it.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
+  `docs/doc-registry.json`.

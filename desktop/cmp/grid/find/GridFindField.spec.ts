@@ -41,6 +41,17 @@ describe('GridFindField', () => {
             );
         });
 
+        it('finds nothing while cell selection is off, as without ag-Grid Enterprise', async () => {
+            const {gridModel, find} = await renderAsync();
+            act(() => gridModel.cellSelectionModel.setEnabled(false));
+
+            fireEvent.change(find.input, {target: {value: 'a'}});
+            await act(() => new Promise(resolve => setTimeout(resolve, 10)));
+            find.press('Enter');
+            expect(find.countLabel()).toBeNull();
+            expect(activeMatch(gridModel)).toBeNull();
+        });
+
         it('finds matching headers first, then cells row by row, left to right', async () => {
             const {gridModel, find} = await renderAsync();
 
@@ -336,6 +347,9 @@ async function renderAsync(
     if (waitForRows) {
         await waitFor(() => expect(container.querySelectorAll('.ag-row')).toHaveLength(3));
     }
+    // Find needs cell selection on, which needs ag-Grid Enterprise. Turn it on regardless - ag-Grid
+    // Community makes no ranges, so each step moves on from the active match.
+    act(() => gridModel.cellSelectionModel?.setEnabled(true));
 
     const input = container.querySelector('.xh-grid-find-field input') as HTMLInputElement,
         find = {

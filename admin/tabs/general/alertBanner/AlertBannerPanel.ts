@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {switchInput, textArea} from '@xh/hoist/cmp/input';
+import {select, switchInput, textArea} from '@xh/hoist/cmp/input';
 import {AppModel} from '@xh/hoist/admin/AppModel';
 import {form} from '@xh/hoist/cmp/form';
 import {
@@ -27,7 +27,7 @@ import {creates, hoistCmp, type MenuItem, type PlainObject, XH} from '@xh/hoist/
 import {appBanner} from '@xh/hoist/desktop/appcontainer/AppBanner';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {iconPicker, dateInput, intentInput, select} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, dateInput, intentInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {dateTimeRenderer} from '@xh/hoist/format';
@@ -63,7 +63,7 @@ const formPanel = hoistCmp.factory<AlertBannerModel>(({model}) => {
         className: `${baseClassName}__form-panel`,
         children: form({
             fieldDefaults: {
-                inline: true,
+                labelSide: 'left',
                 commitOnChange: true,
                 labelWidth: 100
             },

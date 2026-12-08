@@ -96,7 +96,7 @@ containers are the rare exception.
 
 ### Input Components (`/cmp/input/`)
 
-Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Checkbox`,
+Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Select`, `Checkbox`,
 `SwitchInput` and `RadioInput` are shared with mobile. Import them from
 [`/cmp/input/`](../cmp/input/README.md). This package does not export them.
 
@@ -122,8 +122,8 @@ Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Che
 | `JsonInput` | JSON editor with validation |
 
 ```typescript
-import {textInput} from '@xh/hoist/cmp/input';
-import {select, dateInput} from '@xh/hoist/desktop/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 
 formField({
     field: 'name',
@@ -384,7 +384,6 @@ leftRightChooser({model})
 | `/appOption/` | App-wide configuration options UI |
 | `/clipboard/` | Clipboard operations (copy with feedback) |
 | `/contextmenu/` | Right-click context menu support |
-| `/dialog/` | Modal `Dialog` and its body and footer parts |
 | `/daterange/` | Date range picker - presets, relative lookbacks, months and years, custom ranges (see [Date Range README](../cmp/daterange/README.md)) |
 | `/filechooser/` | File selection input |
 | `/filter/` | Filter chooser and filter editor |
@@ -403,9 +402,13 @@ For simple alerts and confirmations, use the built-in `XH.message()` and `XH.con
 (see the [appcontainer README](../appcontainer/README.md#messages)).
 
 For custom dialogs with rich content (forms, grids, etc.), use the `dialog` element factory from
-`@xh/hoist/desktop/cmp/dialog`. A dialog holds keyboard focus while open, closes on Escape or a
-click outside it (unless `canOutsideClickClose` is false), and returns focus when it closes. Wrap
-padded content in `dialogBody`, and buttons in `dialogFooter` and `dialogFooterActions`.
+`@xh/hoist/cmp/dialog`, shared with mobile. See the [Dialog README](../cmp/dialog/README.md) for its
+props, sizing and behavior.
+
+A common pattern is to render a single `panel` as the dialog's content, with buttons in its `bbar`.
+Set `contentBoxProps: {padding: true}` to pad the content. A dialog is at most the window height
+less a 32px margin above and below, and the panel shrinks to fit. Set `scrollable: true` on the
+panel when its content can be tall.
 
 The typical pattern uses a dedicated model to manage the dialog's open/closed state and content,
 with the parent component always rendering the dialog component alongside its other children.
@@ -438,10 +441,11 @@ export const taskDialog = hoistCmp.factory({
         if (!model.isOpen) return null;
         return dialog({
             title: 'Edit Task',
-            style: {width: 500},
+            width: 450,
             isOpen: true,
             onClose: () => model.close(),
             children: panel({
+                contentBoxProps: {padding: true},
                 children: form(
                     formField({field: 'description', children: textInput()})
                 ),
@@ -482,12 +486,12 @@ export const todoPanel = hoistCmp.factory({
 ```
 
 Key points:
-- Import `dialog` from `@xh/hoist/desktop/cmp/dialog`.
+- Import `dialog` from `@xh/hoist/cmp/dialog`.
 - The parent model owns the dialog model as a `@managed` property and calls `open()`/`close()`.
 - The parent component renders the dialog factory in its `children` alongside other children -
   the dialog shows/hides itself based on its model's `isOpen` state.
-- Use `onClose` to handle the dialog's close button and outside-click-to-close.
-- Wrap dialog content in a `panel()` when you need toolbars, masks, or standard layout.
+- Use `onClose` to handle the dialog's close button, Escape and outside-click-to-close.
+- Render a `panel()` as the dialog's content for toolbars, masks, padding and scrolling.
 
 ## Desktop Hooks
 
@@ -502,12 +506,21 @@ const MyComponent = hoistCmp({
     render() {
         const el = div('Right-click me');
         return useContextMenu(el, [
-            {text: 'Copy', action: copy},
+            {text: 'Copy', actionFn: copy},
             '-',
-            {text: 'Delete', action: del, intent: 'danger'}
+            {text: 'Delete', actionFn: del, intent: 'danger'}
         ]);
     }
 });
+```
+
+To open a context menu from code, such as on a click in a grid cell, call `showContextMenu` with a
+`contextMenu` element and a point:
+
+```typescript
+import {contextMenu, showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu';
+
+showContextMenu(contextMenu({menuItems}), {left: e.clientX, top: e.clientY});
 ```
 
 ### useHotkeys
@@ -570,8 +583,8 @@ const userListPanel = hoistCmp.factory({
 ```typescript
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput} from '@xh/hoist/cmp/input';
-import {select, dateInput} from '@xh/hoist/desktop/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 
 form({
     model: formModel,
