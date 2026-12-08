@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {button} from '@xh/hoist/cmp/button';
 import {div, input, span} from '@xh/hoist/cmp/layout';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import type {SortableListProps} from '@xh/hoist/cmp/sortablelist';
@@ -154,6 +155,18 @@ describe('SortableList', () => {
         expect(el.querySelector('.my-grip').getAttribute('aria-label')).toBe('Region');
     });
 
+    describe('compact', () => {
+        it('makes buttons inside its items compact', () => {
+            const el = renderList({
+                value: DIMS,
+                compact: true,
+                itemRenderer: it => button({text: it.name})
+            });
+
+            expect(el.querySelector('.xh-button').classList).toContain('xh-button--compact');
+        });
+    });
+
     /**
      * Rows can be heavy - a row may hold a whole editor - so a list re-render, a drag or a move must
      * re-render only the rows it changes.
@@ -252,14 +265,26 @@ describe('SortableList', () => {
             }));
     });
 
-    it('draws dividers only when asked, and passes the gap layout prop to its styles', () => {
-        const plain = renderList({value: DIMS}),
-            framed = renderList({value: DIMS, dividers: true, gap: 8});
+    describe('outlined', () => {
+        it('draws no outline unless asked', () => {
+            expect(renderList({value: DIMS}).classList).not.toContain('xh-sortable-list--outlined');
+        });
 
-        expect(plain.classList).not.toContain('xh-sortable-list--dividers');
-        expect(plain.style.getPropertyValue('--xh-sortable-list-gap')).toBe('');
-        expect(framed.classList).toContain('xh-sortable-list--dividers');
-        expect(framed.style.getPropertyValue('--xh-sortable-list-gap')).toBe('8px');
+        it.each([
+            ['flush items', {}, false],
+            ['a zero gap', {gap: 0}, false],
+            ['a gap', {gap: 8}, true],
+            ['wrapped items', {vertical: false, wrap: true}, true]
+        ])('outlines each item apart only for %s', (_, props, spaced) => {
+            const el = renderList({value: DIMS, outlined: true, ...props});
+
+            expect(el.classList).toContain('xh-sortable-list--outlined');
+            expect(el.classList.contains('xh-sortable-list--spaced')).toBe(spaced);
+        });
+
+        it('applies the gap layout prop as the gap', () => {
+            expect(renderList({value: DIMS, outlined: true, gap: 8}).style.gap).toBe('8px');
+        });
     });
 
     it('throws for a duplicate or missing item key', () => {

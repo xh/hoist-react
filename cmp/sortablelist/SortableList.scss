@@ -8,7 +8,6 @@
 .xh-sortable-list {
   display: flex;
   flex-direction: column;
-  gap: var(--xh-sortable-list-gap);
   min-width: 0;
   min-height: 0;
   overflow: auto;
@@ -39,7 +38,6 @@
       box-shadow:
         0 0 0 var(--xh-border-width) var(--xh-sortable-list-drag-border-color),
         var(--xh-sortable-list-drag-shadow);
-      rotate: var(--xh-sortable-list-drag-rotate);
     }
 
     // Its slot in the list, outlined where it will drop, in the slot's own shape. Outranks
@@ -57,48 +55,45 @@
   }
 
   //------------------------
-  // Dividers
+  // Outlined
   //------------------------
-  &--dividers {
-    // The gap also holds the divider.
-    gap: calc(var(--xh-sortable-list-gap) + var(--xh-border-width));
-    background-color: var(--xh-sortable-list-bg);
+  &--outlined:not(#{&}--spaced) {
     border: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
     border-radius: var(--xh-sortable-list-border-radius);
   }
 
-  &--dividers &__item {
-    position: relative;
+  &--outlined &__item {
     background-color: var(--xh-sortable-list-bg);
   }
 
-  // Dividers go between items only, centered in the gap. The lifted item floats outside the list,
-  // so its placeholder takes its divider - none if it is first.
-  &--dividers &__item:not(:first-child, [data-dnd-dragging])::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--xh-sortable-list-gap) / -2 - var(--xh-border-width));
-    right: 0;
-    left: 0;
+  // Lines go between flush items only. The lifted item floats outside the list, so its placeholder
+  // takes its line - none if it is first.
+  &--outlined:not(#{&}--spaced) &__item:not(:first-child, [data-dnd-dragging]) {
     border-top: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
-    pointer-events: none;
   }
 
-  &--dividers#{&}--horizontal &__item:not(:first-child, [data-dnd-dragging])::before {
-    top: 0;
-    right: auto;
-    bottom: 0;
-    left: calc(var(--xh-sortable-list-gap) / -2 - var(--xh-border-width));
+  &--outlined#{&}--horizontal:not(#{&}--spaced) &__item:not(:first-child, [data-dnd-dragging]) {
     border-top: none;
     border-left: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
   }
 
-  &--dividers &__item[data-dnd-dragging]:first-child + &__item::before {
-    display: none;
+  &--outlined:not(#{&}--spaced) &__item[data-dnd-dragging]:first-child + &__item {
+    border-top: none;
+    border-left: none;
+  }
+
+  &--outlined#{&}--spaced &__item {
+    overflow: clip;
+    border: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
+    border-radius: var(--xh-sortable-list-border-radius);
+
+    &[data-dnd-dragging] {
+      border-color: transparent;
+      border-radius: var(--xh-sortable-list-drag-border-radius);
+    }
   }
 
   &--keyboard-drag &__item[data-dnd-dragging] {
-    rotate: none;
     outline: var(--xh-border-width) solid var(--xh-intent-primary-text-color);
   }
 
@@ -146,11 +141,5 @@
   &--disabled &__handle,
   &--handle-item.xh-sortable-list--disabled &__item {
     cursor: not-allowed;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &__item[data-dnd-dragging] {
-      rotate: none;
-    }
   }
 }

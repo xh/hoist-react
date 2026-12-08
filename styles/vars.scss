@@ -1350,21 +1350,18 @@ body {
   //------------------------
   // Sortable Lists
   //------------------------
-  // Item background in a list with dividers.
+  // Item background in an outlined list.
   --xh-sortable-list-bg: var(--xh-bg);
-  // Outer border and lines between items in a list with dividers.
+  // Outline of an outlined list, or of each of its items when it has a gap or wraps.
   --xh-sortable-list-border-color: var(--xh-border-color);
-  // Outer corners of a list with dividers.
+  // Corners of an outlined list, or of each of its items when it has a gap or wraps.
   --xh-sortable-list-border-radius: var(--xh-border-radius);
   --xh-sortable-list-compact-item-min-height: 24px;
   // Background, border and corners of the item lifted by a drag.
   --xh-sortable-list-drag-bg: var(--xh-bg);
   --xh-sortable-list-drag-border-color: var(--xh-border-color);
   --xh-sortable-list-drag-border-radius: var(--xh-border-radius);
-  --xh-sortable-list-drag-rotate: 0deg;
   --xh-sortable-list-drag-shadow: 0 4px 14px rgba(38, 50, 56, 0.2), 0 1px 3px rgba(38, 50, 56, 0.15);
-  // Gap between items, as one length with a unit. The `gap` prop sets it for one list.
-  --xh-sortable-list-gap: 0px;
   // Opacity of a grip handle until its item is hovered or the handle is focused.
   --xh-sortable-list-handle-opacity: 0.55;
   --xh-sortable-list-item-min-height: 30px;
