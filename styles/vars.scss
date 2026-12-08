@@ -558,12 +558,13 @@ body {
   --xh-chip-compact-font-size: 11px;
   --xh-chip-compact-height: 18px;
   --xh-chip-disabled-opacity: var(--xh-button-disabled-opacity);
-  // Size of a chip with no size of its own. Each size, and each grid sizing mode, swaps these in.
+  // Font size and height of a chip with no size of its own. Each size, and each grid sizing mode,
+  // swaps them in.
   --xh-chip-font-size: var(--xh-chip-standard-font-size);
-  --xh-chip-height: var(--xh-chip-standard-height);
   --xh-chip-font-weight: 500;
   // Gap between icons and text.
   --xh-chip-gap: 0.4em;
+  --xh-chip-height: var(--xh-chip-standard-height);
   --xh-chip-hover-bg: oklch(from var(--xh-chip-bg) calc(l - 0.05) c h);
   --xh-chip-large-font-size: 13px;
   --xh-chip-large-height: 26px;
