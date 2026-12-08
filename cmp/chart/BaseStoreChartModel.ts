@@ -111,7 +111,7 @@ export interface BaseStoreChartModelSetup<S extends BaseStoreChartSeriesSpec> {
 
 /**
  * Base class of the declarative chart models, which draw series read from a `Store`: the
- * {@link TimeSeriesChartModel} and the {@link CategoryChartModel}. It owns what those models
+ * {@link TimeSeriesChartModel}, the {@link CategoryChartModel} and the {@link XYChartModel}. It owns what those models
  * share: the store, series specs and their edits, the user's series state, series colors,
  * persistence of series state, and copy and export.
  *

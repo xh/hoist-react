@@ -7,7 +7,6 @@
 import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
-import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
     ResolvedTimeSeries,
@@ -17,7 +16,7 @@ import type {
     TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
-import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
+import {defaultTimeFormat, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
     buildExporting,
@@ -307,10 +306,9 @@ function buildTooltip(
     const {tooltip} = spec,
         shared = tooltip?.mode !== 'single',
         formats = seriesFormats(series, layout.axes),
-        dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY',
         timeFormat: ChartFormatFn = spec.timeFormat
             ? resolveChartFormat(spec.timeFormat)
-            : v => String(fmtDate(v, dateFmt));
+            : defaultTimeFormat(intraday);
 
     // In a shared tooltip, rows of a later pane follow a line with that pane's title, if any.
     const paneTitles: Record<string, string> = {},

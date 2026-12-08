@@ -12,11 +12,20 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 | `ChartModel` | `chart` | Any Highcharts chart. You write the Highcharts options and series. |
 | `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short config. |
 | `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short config. |
+| `XYChartModel` | `xyChart` | Scatter, bubble and line charts of one value against another from a `Store`, over a numeric or date x axis. You write a short config. |
 
-`TimeSeriesChartModel` and `CategoryChartModel` are declarative models. An app builds each one
+To pick a declarative model, look at how the rows map to points:
+
+| Model | One point per | Use it for |
+|-------|---------------|------------|
+| Time series | Time and series. Two rows at one time are an error. | Values over time: prices, balances, metrics. |
+| Category | Category and series. Rows with the same category merge. | Values by name: P&L by sector, a breakdown. |
+| XY (scatter) | Row. Rows never merge. | The relationship between two measures: risk against return, a yield curve. |
+
+`TimeSeriesChartModel`, `CategoryChartModel` and `XYChartModel` are declarative models. An app builds each one
 from a config that names fields, series and axes, and the model writes the Highcharts options.
 They render through `ChartModel` and `chart`, so they share their sizing, theme, context menu,
-export and clipboard support. Both extend `BaseStoreChartModel`, which holds what they share: the
+export and clipboard support. All three extend `BaseStoreChartModel`, which holds what they share: the
 store, series edits, series state and colors, and copy and export.
 
 All components in this package are cross-platform. The context menu shows on desktop only.
@@ -678,5 +687,130 @@ percent share or a computed waterfall sum. The default context menu holds the `C
 defaults plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
 A `contextMenu` function and each custom item get a `CategoryChartMenuContext`, whose `model` is
 the `CategoryChartModel`.
+
+## XY Charts
+
+`XYChartModel` draws scatter, bubble and line charts of one value against another. Each store
+row is one point, and rows never merge, so a chart can hold any number of points at any x. The x
+axis holds numbers or dates.
+
+### A first XY chart
+
+```typescript
+import {xyChart, XYChartModel} from '@xh/hoist/cmp/chart';
+
+const model = new XYChartModel({
+    store: {
+        fields: [
+            'fund',
+            'sector',
+            {name: 'vol', type: 'number', displayName: 'Volatility'},
+            {name: 'ret', type: 'number', displayName: 'Return'},
+            {name: 'aum', type: 'number', displayName: 'AUM'}
+        ]
+    },
+    xField: 'vol',
+    xAxis: {format: {name: 'percent', precision: 0}},
+    labelField: 'fund',
+    axes: [{id: 'ret', format: {name: 'percent', precision: 1}}],
+    series: [{id: 'funds', field: 'ret', splitBy: 'sector'}],
+    valueLines: [{value: 0, label: 'Zero'}],
+    xLines: [{value: 0.25, label: 'Risk limit'}]
+});
+
+model.store.loadData(rows);
+panel({children: xyChart({model, flex: 1})});
+```
+
+This draws one scatter series per sector. Each point is a fund, named by `fund` in its tooltip.
+
+### Config
+
+`XYChartConfig` takes the same keys as the other models to set up the model: `store`,
+`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+describe the chart:
+
+| Key | Description |
+|-----|-------------|
+| `xField` | Required. The field that holds each point's x: a number, a `Date`, a `LocalDate` or epoch ms. |
+| `series` | Required. Series in draw and legend order. |
+| `xAxis` | The x axis: `{type, title, format, min, max}`. See [The x axis](#the-x-axis). |
+| `labelField` | The field that names each point, in its tooltip and in point labels. |
+| `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`, on the left. |
+| `title`, `subtitle`, `legend` | As for a time series chart. |
+| `tooltip` | `{enabled}`. A tooltip shows one point, so `mode` must be `'single'`, the default. |
+| `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. |
+| `xLines` | Vertical lines: `{value, label, color, dashStyle}`. `value` is a number, or an ISO date on a date axis. |
+| `highchartsConfig` | Highcharts options, deep-merged last. |
+
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
+`format`, `hidden`, `linkedTo` and `highchartsConfig`, as in the other models, and these:
+
+| Key | Description |
+|-----|-------------|
+| `type` | `scatter` (default), `bubble`, `line` or `spline`. |
+| `sizeField` | Bubble only, and required for a bubble. The field that sizes each point. |
+| `sizeFormat` | Bubble only. Format of the size in tooltips. |
+| `marker` | `{symbol, radius}`. Every series draws circles by default. A bubble ignores `radius`. |
+| `lineWidth`, `dashStyle` | Line and spline only. |
+| `showLabels` | True to draw each point's label beside it. Needs the chart's `labelField`. Highcharts hides labels that overlap. |
+
+An axis without a title takes the `displayName` of its field. A value axis takes it only when all
+its series read the same field.
+
+### Points
+
+A series skips rows with no number for x or y, and a bubble skips rows with no size. On a log
+axis, a series skips values at or below zero, and the model logs a warning.
+
+Scatter and bubble series keep their points in store order. Line and spline series draw their
+points in order of x. In each case, `onPointClick` and the tooltip find the record behind the
+point.
+
+Highcharts sizes bubbles from the smallest size in the data to the largest, so a negative size
+draws as one of the smallest bubbles. Size by a field that holds a magnitude, such as gross
+exposure. Scatter markers draw at partial opacity, so points that overlap stay visible.
+
+The Toolbox demo draws 1,500 points across three series. Points go to Highcharts as plain arrays,
+so a series is not held to the point limit Highcharts sets on point objects.
+
+A store load updates the live chart in place. Highcharts matches the new points to the old ones
+by x, so a row whose x is unchanged moves to its new y. Two rows that share an x can trade
+places as they animate.
+
+### The x axis
+
+`xAxis.type` is `'linear'`, `'logarithmic'` or `'datetime'`. Without it, an `xField` of type
+`date` or `localDate` gets a `'datetime'` axis, and any other field a `'linear'` one. An `xField`
+that holds epoch ms is a number field, so set `type: 'datetime'` for it.
+
+The x `format` takes a date format reference on a `'datetime'` axis and a number format
+otherwise. Without a format, Highcharts formats the axis labels. On a date axis they change with
+the zoom level. The tooltip shows a date as a time series chart does: a long date, with the time
+of day when any point has one.
+
+On a date axis, `xAxis.min`, `xAxis.max` and `xLines[].value` take ISO dates or date-times.
+
+### Tooltips
+
+A tooltip shows one point. Its header is the point's label, from `labelField`, followed by its
+series name. A point with no label shows its series name alone. Then one row each shows x, y and,
+for a bubble, size. Each row is named by its field's `displayName` and formatted by its own
+format. A format function gets a `dimension` of `'x'`, `'y'` or `'size'` in its context.
+
+### Zoom, state and persistence
+
+A user drags to zoom on both axes. Dragging right to left zooms out, as does `resetZoom()` and the
+`resetZoom` menu item. A zoom is not state: it is not persisted, and it lasts until the chart is
+rebuilt.
+
+The state of an XY chart is `seriesState` alone, as for a category chart. `persistWith` takes
+`path` (default `'chart'`) and `persistSeries` (default true).
+
+The bubble series type needs the Highcharts `highcharts-more` module. Without it, a bubble chart
+shows an error placeholder and logs an error once.
+
+`onPointClick` gets a `ChartPointEvent` with the point's `x`, its y as `value`, its `size` for a
+bubble, its `record`, and its `seriesId` and `splitValue`.
 
 [highcharts]: https://www.highcharts.com/
