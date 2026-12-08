@@ -29,17 +29,6 @@ export class PivotCellRow extends ParentRow {
     /** Cell field names last projected onto `ownerRow`, nulled by a generation that drops them. */
     projectedCellNames: string[] = null;
 
-    // The owner's dimensions plus each pivot dimension down this cell's path.
-    override getAppliedDimensions(): PlainObject {
-        const ret = (this.ownerRow as ParentRow).getAppliedDimensions();
-        for (let p = this.path; !p.isRoot; p = p.parent) ret[p.dimension.name] = p.value;
-        return ret;
-    }
-
-    override get pivotPath(): PivotPath {
-        return this.path;
-    }
-
     protected get dimOrBucketName(): string {
         return this.path.dimension?.name;
     }
@@ -53,6 +42,13 @@ export class PivotCellRow extends ParentRow {
         const ret = new Set((this.ownerRow as ParentRow).appliedDimNames),
             {dimensions} = this.view.query.pivot;
         for (let i = 0; i < this.path.depth; i++) ret.add(dimensions[i].name);
+        return ret;
+    }
+
+    // The owner's values plus each pivot value down the path - null for an empty segment.
+    override get appliedDims(): PlainObject {
+        const ret = (this.ownerRow as ParentRow).appliedDims;
+        for (let p = this.path; !p.isRoot; p = p.parent) ret[p.dimension.name] = p.value;
         return ret;
     }
 

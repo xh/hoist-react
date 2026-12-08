@@ -5,11 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-import {type PlainObject, XH} from '@xh/hoist/core';
-import {throwIf} from '@xh/hoist/utils/js';
+import {XH} from '@xh/hoist/core';
 import type {StoreRecord} from '../../StoreRecord';
 import type {CubeField} from '../CubeField';
-import type {PivotPath} from '../pivot/PivotPath';
 import type {ParentRow} from '../row/ParentRow';
 import type {RowUpdate} from '../row/RowUpdate';
 import type {ViewRow} from '../ViewRow';
@@ -60,29 +58,6 @@ export class AggregationContext {
             );
         }
         return view._records.list;
-    }
-
-    /**
-     * Pivot path of the cell being aggregated in a pivoted View, or null for a row that is not a
-     * pivot cell. Available only within a call to {@link Aggregator.aggregate} or
-     * {@link Aggregator.replace}.
-     */
-    get pivotPath(): PivotPath {
-        this.ensureActiveRow();
-        return this.activeRow.pivotPath;
-    }
-
-    /**
-     * Values of the dimensions applied to the row being aggregated, keyed by dimension name - e.g.
-     * `{region: 'US', sector: 'Tech'}`. On a pivot cell, this includes each pivot dimension down
-     * to the cell's path. Available only within a call to {@link Aggregator.aggregate} or
-     * {@link Aggregator.replace}.
-     *
-     * Builds a new object on each call - call once per aggregation and keep the result.
-     */
-    getAppliedDimensions(): PlainObject {
-        this.ensureActiveRow();
-        return this.activeRow.getAppliedDimensions();
     }
 
     constructor(view: View) {
@@ -150,15 +125,5 @@ export class AggregationContext {
      */
     getAggState<T>(row: ViewRow = this.activeRow): T {
         return (row as ParentRow).aggStates?.[this.activeField.name];
-    }
-
-    //------------------------
-    // Implementation
-    //------------------------
-    private ensureActiveRow() {
-        throwIf(
-            !this.activeRow,
-            'This AggregationContext member is available only within a call to aggregate() or replace().'
-        );
     }
 }

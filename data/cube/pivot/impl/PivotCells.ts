@@ -61,6 +61,9 @@ export class PivotCells {
     cellCanAggregateFnFields: CubeField[] = [];
     cellComplexAggFields: CubeField[] = [];
 
+    /** This generation's cell rows. */
+    cellRows: PivotCellRow[] = [];
+
     private allPaths: PivotPath[] = [];
     private pathKeys: string[] = null;
     private measureNames: string[] = [];
@@ -68,7 +71,6 @@ export class PivotCells {
     private cellFieldNamesByPath: Map<PivotPath, string[]> = new Map();
     /** This generation's path discovery - see `discoverPaths`. */
     private discovery: PivotPathDiscoveryResult = null;
-    private cellRows: PivotCellRow[] = [];
     /** Phase timings for the generation in progress, reported by `generateCells`. */
     private phases: PivotPhases = null;
     /** Cell fields last declared on each store, by identity - the structural-change signal. */

@@ -33,6 +33,7 @@ import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash'
 import {AggregationContext} from './aggregate/AggregationContext';
 import {ExternalAggregator} from './aggregate/ExternalAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
+import {PivotCellRow} from './pivot/PivotCellRow';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
 import type {PivotCellField, PivotPath} from './pivot/PivotPath';
@@ -146,6 +147,12 @@ export interface GroupShape {
      * grand total (`[]`) if the query includes the root.
      */
     groupings: string[][];
+
+    /**
+     * The dimensions that define a pivot cell in a pivoted View - each grouping above, plus each
+     * leading run of the pivot dimensions. Empty for a View that is not pivoted.
+     */
+    cellGroupings: string[][];
 
     /**
      * The dimension values the query's filter fixes for every group row - from its single-value
@@ -302,16 +309,22 @@ export class View
     }
 
     /**
-     * The shape of this View's group rows: the dimensions that define each level, and the
-     * dimension values the filter fixes for all of them. A group row is defined by `filterDims`
-     * plus the values of its level's dimensions - the key an {@link ExternalAggregate} gives for
-     * it, so an app can ask its data source for the values this View reads.
+     * The shape of this View's group rows and pivot cells: the dimensions that define each, and the
+     * dimension values the filter fixes for all of them. A row or cell is defined by `filterDims`
+     * plus the values of its dimensions - the key an {@link ExternalAggregate} gives for it, so an
+     * app can ask its data source for the values this View reads.
      */
     get groupShape(): GroupShape {
-        const dimNames = map(this.query.dimensions, 'name'),
+        const {query} = this,
+            dimNames = map(query.dimensions, 'name'),
             groupings = dimNames.map((it, idx) => dimNames.slice(0, idx + 1));
-        if (this.query.includeRoot) groupings.unshift([]);
-        return {groupings, filterDims: this._filterDims};
+        if (query.includeRoot) groupings.unshift([]);
+
+        const pivotNames = query.isPivoted ? map(query.pivot.dimensions, 'name') : [],
+            cellGroupings = groupings.flatMap(grouping =>
+                pivotNames.map((it, idx) => [...grouping, ...pivotNames.slice(0, idx + 1)])
+            );
+        return {groupings, cellGroupings, filterDims: this._filterDims};
     }
 
     get isFiltered(): boolean {
@@ -486,6 +499,10 @@ export class View
                     refresh(row.children);
                 });
         refresh(_rootRows);
+        this._pivot?.cellRows.forEach(cell => {
+            visited.add(cell);
+            if (cell.refreshAggregates(_externalFields)) changed.add(cell);
+        });
         // Cached rows outside the tree take the new values when a later query reuses them.
         this._rowCache?.markParentsStale(visited);
         if (!changed.size) return;
@@ -506,14 +523,15 @@ export class View
     }
 
     /**
-     * The dimension values that pin a group row's leaves: those applied at the row, plus those the
-     * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
-     * such as a bucket or a pivot cell.
+     * The dimension values that pin a group row's or pivot cell's leaves: those applied at it, plus
+     * those the query's filter fixes, if it can be read that way. Null for a bucket row, and for a
+     * pivot cell of one.
      * @internal
      */
     _pinnedDims(row: ParentRow): PlainObject {
-        if (!row?.isAggregate) return null;
-        return {...this._filterDims, ...(row as AggregateRow).appliedDims};
+        const groupRow = row instanceof PivotCellRow ? row.ownerRow : row;
+        if (!groupRow?.isAggregate) return null;
+        return {...this._filterDims, ...row.appliedDims};
     }
 
     //------------------------

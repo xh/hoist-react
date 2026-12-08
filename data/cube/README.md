@@ -172,7 +172,11 @@ await cube.loadExternalAggregatesAsync(
   `filterDims` its filter fixes for every group row. Each value it reads is keyed by `filterDims`
   plus the row's own dimension values - use it to ask the data source for what the View needs.
   A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
-  leaves the group rows null. Pivot cells read no external values.
+  leaves the group rows null.
+* In a pivoted View, a pivot cell reads the entry for its group row's dimensions plus the pivot
+  dimensions down to the cell, e.g. `{fund: 'Alpha', region: 'US'}` for the US cell of the Alpha
+  row. `View.groupShape.cellGroupings` lists these. A cell for an empty pivot value reads the
+  entry with null for that dimension.
 
 ## Custom Aggregators
 
@@ -192,12 +196,6 @@ and the `lockFn` / `omitFn` / `bucketSpecFn` hooks. Leaf rows additionally carry
 `cubeRecord`, typed as `ViewLeafRow` - the type passed to the `forEachLeaf()` callback, and the one
 to narrow to when a row's `isLeaf` is true. Note the distinction from `ViewRowData`, which is a
 row's *data* as published to a View's result and its connected stores.
-
-An aggregator can ask which group it is computing with `AggregationContext.getAppliedDimensions()`,
-which returns the dimension values applied to the row, such as `{region: 'US'}`. In a pivoted View
-it also holds the pivot dimensions down to the cell, and `AggregationContext.pivotPath` gives the
-cell's `PivotPath`, or null on a row that is not a cell. Use them to look up a value aggregated
-elsewhere, for example on the server. Both are available only during `aggregate()` and `replace()`.
 
 Rules to observe:
 

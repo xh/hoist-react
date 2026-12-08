@@ -7,10 +7,9 @@
 
 import type {PlainObject} from '@xh/hoist/core';
 import {shallowEqualArrays, shallowEqualObjects} from '@xh/hoist/utils/impl';
-import {isEmpty, map, pick, take} from 'lodash';
+import {isEmpty} from 'lodash';
 import type {BucketSpec} from '../BucketSpec';
 import type {CubeField} from '../CubeField';
-import type {PivotPath} from '../pivot/PivotPath';
 import type {View} from '../View';
 import type {ViewRowData} from '../ViewRowData';
 import {BaseRow, propagateUpdate} from './BaseRow';
@@ -62,6 +61,16 @@ export abstract class ParentRow extends BaseRow {
      */
     get appliedDimNames(): Set<string> {
         return this.view._appliedDimNamesByDepth[this.depth];
+    }
+
+    /**
+     * Values of the dimensions applied at this row or above, by name - empty for a summary row.
+     * @internal
+     */
+    get appliedDims(): PlainObject {
+        const ret = {};
+        this.appliedDimNames.forEach(name => (ret[name] = this.data[name]));
+        return ret;
     }
 
     // Aggregation field lists for this row's depth; pivot cell rows override with narrower ones.
@@ -116,23 +125,6 @@ export abstract class ParentRow extends BaseRow {
     // -----------
     // Data
     //-------------
-    /**
-     * Values of the dimensions applied at this row, read back from its data - see
-     * `AggregationContext.getAppliedDimensions`.
-     * @internal
-     */
-    getAppliedDimensions(): PlainObject {
-        return pick(this.data, map(take(this.view.query.dimensions, this.depth), 'name'));
-    }
-
-    /**
-     * Pivot path of this row - see `AggregationContext.pivotPath`.
-     * @internal
-     */
-    get pivotPath(): PivotPath {
-        return null;
-    }
-
     applyDataUpdate(childUpdates: RowUpdate[], updatedRows: Set<BaseRow>) {
         const {parent, pivotParent, data, children, canAggResults, aggFieldNames, view} = this,
             ctx = view._aggContext,
@@ -290,18 +282,6 @@ export class AggregateRow extends ParentRow {
     /** The dimension for which this row is aggregating data. Null for a top-level summary row. */
     readonly dim: CubeField = null;
     readonly dimName: string = null;
-
-    /**
-     * Values of the dimensions applied at this row, by name - empty for a summary row.
-     * @internal
-     */
-    get appliedDims(): PlainObject {
-        const ret = {};
-        this.view.query.dimensions?.slice(0, this.depth).forEach(({name}) => {
-            ret[name] = this.data[name];
-        });
-        return ret;
-    }
 
     protected get dimOrBucketName(): string {
         return this.dimName;

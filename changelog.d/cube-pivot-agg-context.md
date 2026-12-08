@@ -1,5 +1,5 @@
 ### 🎁 New Features
 
-* Added `AggregationContext.getAppliedDimensions()` and `AggregationContext.pivotPath`. A custom
-  aggregator can read the dimension values and pivot cell of the row it aggregates. Added
-  `PivotPath.parent`.
+* `EXTERNAL` Cube aggregator now fills pivot cells, from the external aggregate for the cell's group
+  and pivot dimension values. `View.groupShape.cellGroupings` lists the groupings a pivoted View
+  reads. Added `PivotPath.parent`.

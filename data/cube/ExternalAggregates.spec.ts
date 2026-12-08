@@ -6,6 +6,7 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {
+    BucketSpec,
     Cube,
     type FilterLike,
     type QueryConfig,
@@ -16,6 +17,7 @@ import {
 import {autorun} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {LocalDate} from '@xh/hoist/utils/datetime';
+import {pick} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -218,19 +220,79 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view).var95).toBeNull();
     });
 
-    it('fills the group rows of a pivoted View, but not its pivot cells', async () => {
+    it('fills pivot cells from values for their group and pivot dimensions together', async () => {
+        const cube = createCube(),
+            view = connectView(cube, PIVOT_QUERY);
+        await loadAsync(cube);
+
+        expect(pick(rowAt(view), 'var95', 'Tech>>var95')).toEqual({var95: 100, 'Tech>>var95': 70});
+        expect(pick(rowAt(view, 'US'), 'var95', 'Tech>>var95', 'Energy>>var95')).toEqual({
+            var95: 60,
+            'Tech>>var95': 45,
+            'Energy>>var95': 15
+        });
+        expect(rowAt(view, 'US')['Tech>>mktVal']).toBe(30);
+    });
+
+    it('pushes values that arrive after the rows to pivot cells and connected stores', async () => {
+        const cube = createCube(),
+            view = connectView(cube, PIVOT_QUERY),
+            store = view.createStore({connect: true});
+        onTestFinished(() => view.disconnectStore(store));
+        await cube.loadDataAsync(POSITIONS);
+        expect(rowAt(view, 'US')['Tech>>var95']).toBeNull();
+
+        await cube.updateExternalAggregatesAsync([
+            {dims: {region: 'US', sector: 'Tech'}, values: {var95: 45}}
+        ]);
+
+        const us = rowAt(view, 'US');
+        expect(us['Tech>>var95']).toBe(45);
+        expect(store.getById(us.id).data['Tech>>var95']).toBe(45);
+    });
+
+    it('fills pivot cells of a filtered View from values for the filter, group and path', async () => {
         const cube = createCube(),
             view = connectView(cube, {
-                dimensions: ['region'],
-                includeRoot: true,
-                pivot: {dimensions: ['sector'], measures: ['mktVal', 'var95']}
+                ...PIVOT_QUERY,
+                filter: {field: 'asOf', op: '=', value: '2026-11-17'}
+            });
+        await loadAsync(cube, [
+            {dims: {region: 'US', sector: 'Tech'}, values: {var95: 45}},
+            {dims: {asOf: '2026-11-17', region: 'US', sector: 'Tech'}, values: {var95: 40}}
+        ]);
+
+        expect(rowAt(view, 'US')['Tech>>var95']).toBe(40);
+    });
+
+    it('fills a pivot cell for an empty pivot value from the value given for null', async () => {
+        const cube = createCube(),
+            view = connectView(cube, PIVOT_QUERY);
+        await cube.loadDataAsync([...POSITIONS, {id: 5, region: 'US', sector: '', var95: 5}]);
+        await cube.loadExternalAggregatesAsync([
+            {dims: {region: 'US', sector: null}, values: {var95: 9}}
+        ]);
+
+        const empty = view.result.paths.find(it => it.isEmpty);
+        expect(rowAt(view, 'US')[`${empty.key}>>var95`]).toBe(9);
+    });
+
+    it('reads no values on the pivot cells of a bucket row', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {
+                ...PIVOT_QUERY,
+                bucketSpecFn: rows =>
+                    rows[0]?.isAggregate
+                        ? new BucketSpec({name: 'size', bucketFn: () => 'All'})
+                        : null
             });
         await loadAsync(cube);
 
-        const us = rowAt(view, 'US');
-        expect(us.var95).toBe(60);
-        expect(us['Tech>>mktVal']).toBe(30);
-        expect(us['Tech>>var95']).toBeNull();
+        const [bucket] = rowAt(view).children,
+            us = bucket.children.find(it => it.cubeLabel === 'US');
+        expect(bucket.cubeRowType).toBe('bucket');
+        expect(bucket['Tech>>var95']).toBeNull();
+        expect(us['Tech>>var95']).toBe(45);
     });
 
     it('reads no values on a pivot that excludes empty pivot values', async () => {
@@ -322,6 +384,7 @@ describe('View.groupShape', () => {
 
         expect(view.groupShape).toEqual({
             groupings: [[], ['region'], ['region', 'sector']],
+            cellGroupings: [],
             filterDims: {}
         });
     });
@@ -340,8 +403,24 @@ describe('View.groupShape', () => {
 
         expect(view.groupShape).toEqual({
             groupings: [['region']],
+            cellGroupings: [],
             filterDims: {sector: 'Tech', asOf: LocalDate.get('2026-11-17')}
         });
+    });
+
+    it('lists the groupings of pivot cells in a pivoted View', () => {
+        const view = connectView(createCube(), {
+            dimensions: ['region'],
+            includeRoot: true,
+            pivot: {dimensions: ['sector', 'asOf'], measures: ['var95']}
+        });
+
+        expect(view.groupShape.cellGroupings).toEqual([
+            ['sector'],
+            ['sector', 'asOf'],
+            ['region', 'sector'],
+            ['region', 'sector', 'asOf']
+        ]);
     });
 
     it.each<[string, FilterLike]>([
@@ -364,7 +443,11 @@ describe('View.groupShape', () => {
 
         await loadAsync(cube);
 
-        expect(view.groupShape).toEqual({groupings: [[], ['region']], filterDims: null});
+        expect(view.groupShape).toEqual({
+            groupings: [[], ['region']],
+            cellGroupings: [],
+            filterDims: null
+        });
         expect(rowAt(view).var95).toBeNull();
     });
 });
@@ -373,6 +456,12 @@ describe('View.groupShape', () => {
 // Test data
 //------------------
 const QUERY: QueryConfig = {dimensions: ['region', 'sector'], includeRoot: true};
+
+const PIVOT_QUERY: QueryConfig = {
+    dimensions: ['region'],
+    includeRoot: true,
+    pivot: {dimensions: ['sector'], measures: ['mktVal', 'var95']}
+};
 
 const POSITIONS: PlainObject[] = [
     {id: 1, asOf: '2026-11-17', region: 'US', sector: 'Tech', mktVal: 10, var95: 25},
