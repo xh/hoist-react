@@ -84,6 +84,11 @@ describe('getCellText', () => {
         ).toBe('1,234.50');
     });
 
+    it('gives the text a renderer carries, without rendering its markup', () => {
+        const renderer = numberRenderer({precision: 2, ledger: true, withSignGlyph: true});
+        expect(cellText({field: 'qty', renderer}, {qty: -1234.5})).toBe('(1,234.50)');
+    });
+
     it('gives the text a text renderer returns, as it is', () => {
         expect(cellText({field: 'name', textRenderer: v => `<${v}>`}, {name: 'a'})).toBe('<a>');
     });
@@ -111,9 +116,17 @@ describe('getCellText', () => {
 });
 
 describe('getSearchTextGetters', () => {
-    const qtyCol = {field: 'qty', renderer: numberRenderer({precision: 2})},
+    const qtyCol = {field: 'qty', renderer: v => span(`${v}`)},
+        qtyGlyphCol = {
+            field: 'qty',
+            renderer: numberRenderer({precision: 2, withSignGlyph: true, labelCls: 'units'})
+        },
         qtyTextCol = {field: 'qty', textRenderer: numberTextRenderer({precision: 2})},
-        dateCol = {field: 'tradeDate', renderer: dateRenderer()},
+        dateCol = {field: 'tradeDate', renderer: v => span(`${v}`)},
+        dateTooltipCol = {
+            field: 'tradeDate',
+            renderer: dateRenderer({fmt: 'D MMM YYYY', tooltip: () => 'Trade date'})
+        },
         dateTextCol = {field: 'tradeDate', textRenderer: dateTextRenderer({fmt: 'D MMM YYYY'})},
         data = {qty: 1234.5, tradeDate: new Date(2026, 0, 15), note: null};
 
@@ -122,13 +135,18 @@ describe('getSearchTextGetters', () => {
         expect(searchTexts('tradeDate', [dateTextCol], data)[0]).toBe('15 Jan 2026');
     });
 
+    it('reads the text a renderer carries, for a format with markup', () => {
+        expect(searchTexts('qty', [qtyGlyphCol], data)).toEqual(['1,234.50', '1234.50']);
+        expect(searchTexts('tradeDate', [dateTooltipCol], data)[0]).toBe('15 Jan 2026');
+    });
+
     it('also reads text without commas between digits, so 1234 finds 1,234', () => {
         expect(searchTexts('qty', [qtyTextCol], data)[1]).toBe('1234.50');
         const label = {field: 'note', textRenderer: () => 'Smith,John 1,000'};
         expect(searchTexts('note', [label], data)[1]).toBe('Smith,John 1000');
     });
 
-    it('reads the raw value for a column without a text renderer, once for all of them', () => {
+    it('reads the raw value for a column without text, once for all of them', () => {
         expect(searchTexts('qty', [qtyCol, {...qtyCol, colId: 'qty2'}], data)).toEqual(['1234.5']);
         expect(searchTexts('qty', [qtyTextCol, {...qtyCol, colId: 'qty2'}], data)).toEqual([
             '1,234.50',

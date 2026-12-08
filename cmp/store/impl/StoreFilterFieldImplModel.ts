@@ -204,7 +204,10 @@ export class StoreFilterFieldImplModel extends HoistModel {
 
     getValGetters(fieldName: string) {
         const {boundModel, store} = this,
-            columns = boundModel ? filter(this.getSearchColumns(), {field: fieldName}) : null;
+            columns =
+                boundModel && !this.componentProps.matchRawValues
+                    ? filter(this.getSearchColumns(), {field: fieldName})
+                    : null;
         return getSearchTextGetters(fieldName, store, columns, this.textCache);
     }
 

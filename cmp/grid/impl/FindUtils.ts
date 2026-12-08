@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnOrGroup, GridModel} from '@xh/hoist/cmp/grid';
+import type {ColumnOrGroup, ColumnTextRenderer, GridModel} from '@xh/hoist/cmp/grid';
 import {Column} from '@xh/hoist/cmp/grid';
 import type {Store, StoreRecord} from '@xh/hoist/data';
 import {fmtDate} from '@xh/hoist/format';
@@ -21,9 +21,9 @@ export type SearchTextGetter = (record: StoreRecord) => string;
  * if any of them gives matching text. Shared by `StoreFilterField` and both modes of
  * `GridFindField`, so all match the same way.
  *
- * Each match what a cell shows. A searched column with a `textRenderer` reads its text, so a number
- * matches as formatted - and also without commas between digits, so `1234` finds `1,234`. Other
- * columns show the raw value, which is read once for all of them.
+ * Each match what a cell shows. A searched column with a `textRenderer`, or a `renderer` carrying
+ * one, reads its text, so a number matches as formatted - and also without commas between digits,
+ * so `1234` finds `1,234`. Other columns read the raw value, once for all of them.
  *
  * @param columns - the grid's searched columns for the field, or null if not bound to a grid.
  *      Without a grid, or with no searched column for the field, the raw value is read, and a date
@@ -37,7 +37,7 @@ export function getSearchTextGetters(
     columns: Column[],
     cache: SearchTextCache
 ): SearchTextGetter[] {
-    const textColumns = filter(columns, it => !!it.textRenderer && !it.renderer),
+    const textColumns = filter(columns, it => !!getTextRenderer(it)),
         ret: SearchTextGetter[] = textColumns.flatMap(column => [
             rec => cache.getCellTexts(column, rec)[0],
             rec => cache.getCellTexts(column, rec)[1]
@@ -123,19 +123,18 @@ export function getHeaderText(colOrGroup: ColumnOrGroup, gridModel: GridModel): 
 }
 
 /**
- * The text a cell shows for a record - its value, passed through the column's renderer or text
- * renderer. A renderer's markup is rendered and stripped to its text, as autosize does, while a
- * text renderer's output and a raw value are used as they are. Empty if the value cannot be read.
+ * The text a cell shows for a record - its value, passed through the column's text renderer, or
+ * the one its renderer carries. Without one, a renderer's markup is rendered and stripped to its
+ * text, as autosize does. Empty if the value cannot be read.
  * @internal
  */
 export function getCellText(column: Column, record: StoreRecord): string {
-    const {gridModel, field, renderer, resolvedRenderer} = column;
+    const {gridModel, field, renderer} = column,
+        textRenderer = getTextRenderer(column),
+        fn = textRenderer ?? renderer;
     try {
         const value = column.getValueFn({record, field, store: record.store, column, gridModel});
-        return toText(
-            resolvedRenderer ? resolvedRenderer(value, {record, column, gridModel}) : value,
-            !!renderer
-        );
+        return toText(fn ? fn(value, {record, column, gridModel}) : value, !textRenderer && !!fn);
     } catch {
         return '';
     }
@@ -145,6 +144,12 @@ export function getCellText(column: Column, record: StoreRecord): string {
 // Implementation
 //------------------------
 type CellTexts = [text: string, withoutDigitCommas: string];
+
+// The column's text renderer, else the one its renderer carries.
+function getTextRenderer(column: Column): ColumnTextRenderer {
+    const {renderer} = column;
+    return renderer ? renderer.textRenderer : column.textRenderer;
+}
 
 // A comma between two digits, as in `1,234` - not one between words.
 const DIGIT_GROUP_COMMAS = /(\d),(?=\d)/g;

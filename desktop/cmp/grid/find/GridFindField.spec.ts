@@ -146,6 +146,18 @@ describe('GridFindField', () => {
             expect(find.countLabel()).toBe('1/1');
         });
 
+        it('matches raw values with matchRawValues', async () => {
+            const {find} = await renderAsync(
+                {columns: [{field: 'name'}, {field: 'qty', textRenderer: QTY_TEXT}]},
+                {matchRawValues: true}
+            );
+
+            await find.typeAsync('1234');
+            expect(find.countLabel()).toBe('1/1');
+            await find.typeAsync('1,234');
+            expect(find.countLabel()).toBe('0/0');
+        });
+
         it('searches only the store fields of visible columns, as rows mode does', async () => {
             const {find} = await renderAsync({
                 columns: [

@@ -4,7 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {getSearchTextGetters} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import type {FilterMatchMode, StoreRecord} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
 import {action, computed, observableRef, compareStructural} from '@xh/hoist/mobx';
@@ -131,7 +130,7 @@ export class GridFindFieldImplModel extends BaseGridFindImplModel {
             {store} = innerGridModel,
             searchCols = this.getSearchColumns(),
             valGetters = flatMap(activeFields, field =>
-                getSearchTextGetters(field, store, filter(searchCols, {field}), this.textCache)
+                this.getSearchTextGetters(field, store, filter(searchCols, {field}))
             );
 
         this.results = this.getRecords()

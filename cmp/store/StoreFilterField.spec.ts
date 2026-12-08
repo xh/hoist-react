@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {type ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
+import type {PlainObject} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, waitFor} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
@@ -12,7 +13,7 @@ import {storeFilterField} from './StoreFilterField';
 
 /**
  * `StoreFilterField` filters its store on what each cell shows - the text of a column's
- * `textRenderer`, else the raw value.
+ * `textRenderer`, or one its renderer carries, else the raw value.
  */
 describe('StoreFilterField', () => {
     beforeAll(() => initTestAppAsync());
@@ -30,6 +31,16 @@ describe('StoreFilterField', () => {
         await filterTo('1,234', [2]);
         await filterTo('1234', [2]);
         await filterTo('1,2', [2]);
+    });
+
+    it('filters on raw values with matchRawValues', async () => {
+        const filterTo = await renderAsync(
+            {field: 'qty', textRenderer: fmtQty},
+            {matchRawValues: true}
+        );
+
+        await filterTo('1234', [2]);
+        await filterTo('1,234', []);
     });
 
     it('formats each cell once while focused, and again after losing focus', async () => {
@@ -54,7 +65,7 @@ describe('StoreFilterField', () => {
 const fmtQty = (v: number) => v.toLocaleString('en-US');
 
 // Render a field over a two-row grid, and return a function that filters it and checks the ids.
-async function renderAsync(qtyCol: ColumnSpec) {
+async function renderAsync(qtyCol: ColumnSpec, props: PlainObject = {}) {
     const gridModel = new GridModel({columns: [{field: 'name'}, qtyCol]});
     onTestFinished(() => gridModel.destroy());
     gridModel.loadData([
@@ -64,7 +75,7 @@ async function renderAsync(qtyCol: ColumnSpec) {
 
     const {container} = render(
             // The component looks up a model from context, which this test has none of.
-            storeFilterField({model: gridModel, gridModel, filterBuffer: 0})
+            storeFilterField({model: gridModel, gridModel, filterBuffer: 0, ...props})
         ),
         input = container.querySelector('input');
 

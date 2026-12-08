@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
-import {getSearchTextGetters, isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindUtils';
+import {isHeaderMatch} from '@xh/hoist/cmp/grid/impl/FindUtils';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
 import type {FilterMatchMode, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {getFilterRegex} from '@xh/hoist/data';
@@ -193,9 +193,7 @@ export class GridCellFindImplModel extends BaseGridFindImplModel {
             ),
             searchedIds = new Set(columns.map(it => it.colId)),
             {store} = gridModel,
-            getters = columns.map(it =>
-                getSearchTextGetters(it.field, store, [it], this.textCache)
-            ),
+            getters = columns.map(it => this.getSearchTextGetters(it.field, store, [it])),
             records = gridModel.getSortedRecords(),
             prevActive = this.activeMatch,
             matches: FindMatch[] = [];

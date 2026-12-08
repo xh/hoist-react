@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {throwIf} from '@xh/hoist/utils/js';
-import {forEach, isEmpty, isFinite, isNil, isString} from 'lodash';
+import {forEach, isEmpty, isFinite, isNil, isString, omit} from 'lodash';
 import type {ReactNode} from 'react';
 import type {ColorClassSpec, NumberFormatOptions, QuantityFormatOptions} from './FormatNumber';
 import {
@@ -22,15 +22,16 @@ import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Uti
 
 /**
  * Renderer factories over {@link fmtNumber} and friends, for `Column.renderer`. Each takes the
- * options of its format function and returns a function of the value alone.
+ * options of its format function and returns a function of the value alone. The function carries
+ * a `textRenderer` giving the same text without markup, for find and filter fields to match on.
  */
-export const numberRenderer = createRenderer(fmtNumber),
-    thousandsRenderer = createRenderer(fmtThousands),
-    millionsRenderer = createRenderer(fmtMillions),
-    billionsRenderer = createRenderer(fmtBillions),
-    quantityRenderer = createRenderer(fmtQuantity),
-    priceRenderer = createRenderer(fmtPrice),
-    percentRenderer = createRenderer(fmtPercent);
+export const numberRenderer = createRenderer(fmtNumber, o => numberTextRenderer(plainOpts(o))),
+    thousandsRenderer = createRenderer(fmtThousands, o => thousandsTextRenderer(plainOpts(o))),
+    millionsRenderer = createRenderer(fmtMillions, o => millionsTextRenderer(plainOpts(o))),
+    billionsRenderer = createRenderer(fmtBillions, o => billionsTextRenderer(plainOpts(o))),
+    quantityRenderer = createRenderer(fmtQuantity, o => quantityTextRenderer(plainOpts(o))),
+    priceRenderer = createRenderer(fmtPrice, o => priceTextRenderer(plainOpts(o))),
+    percentRenderer = createRenderer(fmtPercent, o => percentTextRenderer(plainOpts(o)));
 
 /**
  * Text-returning counterparts of {@link numberRenderer} and friends, for `Column.textRenderer`.
@@ -95,6 +96,17 @@ export type QuantityTextRendererOptions = NumberTextRendererOptions<QuantityForm
 //---------------
 // Implementation
 //---------------
+// A renderer's options, less those that need markup, for its text renderer.
+function plainOpts(opts: NumberFormatOptions): NumberTextRendererOptions {
+    return omit(opts, [
+        'withSignGlyph',
+        'labelCls',
+        'tooltip',
+        'asHtml',
+        'colorSpec'
+    ]) as NumberTextRendererOptions;
+}
+
 function createNumberTextRenderer<O extends NumberFormatOptions>(
     fmt: (v: number, opts?: O) => ReactNode,
     fmtDefaults: {ledger?: boolean} = {}

@@ -58,6 +58,12 @@ export interface StoreFilterFieldProps extends DefaultHoistProps {
     /** Mode to use when filtering (default 'startWord'). */
     matchMode?: FilterMatchMode;
 
+    /**
+     * True to match each field's raw value, as a number's digits, not the text its column shows.
+     * Skips formatting cells, for speed on a large grid. Default false.
+     */
+    matchRawValues?: boolean;
+
     /** Optional model for raw value binding - see comments on the `bind` prop for details. */
     model?: HoistModel;
 
