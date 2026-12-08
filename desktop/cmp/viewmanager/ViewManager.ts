@@ -124,6 +124,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
             menu = popover({
                 disabled: !locModel.isVisible, // Prevent orphaned popover menu
                 children: menuButton({
+                    model: locModel,
                     textMode: buttonTextMode,
                     icon: buttonIcon({
                         model: locModel,
