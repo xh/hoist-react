@@ -8,7 +8,8 @@
 
 * Added `SortableList`, a container users reorder by dragging or with the keyboard. Callers render
   each item. The list supplies handles, the drop placeholder, auto-scrolling and screen reader
-  announcements, and reports each completed move once through `bind` or `onChange`. See
+  announcements, and reports each completed move once through `bind` or `onChange`. A `compact`
+  list makes the buttons and inputs in its items compact. See
   [`cmp/sortablelist/README.md`](cmp/sortablelist/README.md).
 * Added `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. Its `dragDropProvider` applies Hoist's
   drag sensors and plugins by default, and it exports the helpers `SortableList` uses, such as

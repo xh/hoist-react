@@ -12,6 +12,7 @@ import {useLayoutEffect, useRef, useState} from 'react';
 import {div} from '@xh/hoist/cmp/layout';
 import type {BoxProps, HoistModel, HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {Icon} from '@xh/hoist/icon';
 import type {DragEndEvent, DragOverEvent, DragStartEvent, SortableKey} from '@xh/hoist/kit/dnd-kit';
 import {
@@ -70,7 +71,7 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     /** True to lock the list, disabling all reordering. */
     disabled?: boolean;
 
-    /** True for a 24px minimum item height, rather than 30px. */
+    /** True for a 24px minimum item height, rather than 30px, and compact buttons and inputs. */
     compact?: boolean;
 
     /**
@@ -80,11 +81,11 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     dragRotation?: number;
 
     /**
-     * True to draw one rounded border around the list and a line between items, centered in any
-     * `gap`. By default the list draws no frame - the caller's content does. To set items apart,
-     * pass `gap`.
+     * True to outline the items, on the `--xh-sortable-list-bg` background. Flush items share one
+     * rounded border, with a line between each. Items set apart by `gap`, or wrapped onto rows,
+     * each take their own. By default the list draws no outline - the caller's content does.
      */
-    dividers?: boolean;
+    outlined?: boolean;
 
     /** Name of an item in screen reader announcements. Default: its key. */
     getItemLabel?: (item: T) => string;
@@ -137,20 +138,20 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                     disabled,
                     compact,
                     dragRotation,
-                    dividers,
+                    outlined,
                     getItemLabel,
                     testId,
                     domAttrs,
                     ...restProps
                 }
             ] = splitLayoutProps(props),
-            // Applied as a variable, so the list can also center its dividers in the gap.
-            {gap, ...layoutStyle} = layoutProps,
+            {gap} = layoutProps,
             items: any[] = (model && bind ? model[bind] : value) ?? [],
             keyOf = (it: any): SortableKey => (isFunction(itemKey) ? itemKey(it) : it?.[itemKey]),
             labelOf = (it: any): string => (getItemLabel ? getItemLabel(it) : String(keyOf(it))),
             keys: SortableKey[] = items.map(keyOf),
             horizontal = !vertical,
+            spaced = (!isNil(gap) && parseFloat(String(gap)) !== 0) || (horizontal && wrap),
             [keyboardDrag, setKeyboardDrag] = useState(false),
             keyboardDragging = useRef(false),
             // Live order during a drag - React renders it, so dnd-kit never moves the DOM itself.
@@ -224,7 +225,8 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                 className: classNames(
                     className,
                     `xh-sortable-list--${horizontal ? 'horizontal' : 'vertical'}`,
-                    dividers && 'xh-sortable-list--dividers',
+                    outlined && 'xh-sortable-list--outlined',
+                    outlined && spaced && 'xh-sortable-list--spaced',
                     `xh-sortable-list--handle-${handle}`,
                     horizontal && wrap && 'xh-sortable-list--wrap',
                     compact && 'xh-sortable-list--compact',
@@ -235,8 +237,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             {
                 style: {
                     ...style,
-                    ...layoutStyle,
-                    ...(isNil(gap) ? null : {'--xh-sortable-list-gap': gap}),
+                    ...layoutProps,
                     ...(isNil(dragRotation)
                         ? null
                         : {'--xh-sortable-list-drag-rotate': `${dragRotation}deg`})
@@ -253,27 +254,30 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             onDragStart,
             onDragOver,
             onDragEnd,
-            children: div({
-                ref,
-                ...divProps,
-                role: 'list',
-                children: shownKeys.map((key, index) => {
-                    const item = items[keys.indexOf(key)];
-                    return sortableItem({
-                        key,
-                        listItem: item,
-                        itemKey: key,
-                        index,
-                        count: shownKeys.length,
-                        label: labelOf(item),
-                        handle,
-                        horizontal,
-                        disabled: !!disabled,
-                        keyboardDragging,
-                        focusKey,
-                        itemRenderer,
-                        actions
-                    });
+            children: layoutProvider({
+                size: compact ? 'compact' : null,
+                children: div({
+                    ref,
+                    ...divProps,
+                    role: 'list',
+                    children: shownKeys.map((key, index) => {
+                        const item = items[keys.indexOf(key)];
+                        return sortableItem({
+                            key,
+                            listItem: item,
+                            itemKey: key,
+                            index,
+                            count: shownKeys.length,
+                            label: labelOf(item),
+                            handle,
+                            horizontal,
+                            disabled: !!disabled,
+                            keyboardDragging,
+                            focusKey,
+                            itemRenderer,
+                            actions
+                        });
+                    })
                 })
             })
         });

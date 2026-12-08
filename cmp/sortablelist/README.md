@@ -85,10 +85,12 @@ the list.
 
 ## Styling
 
-By default the list draws no frame. Your rows draw their own, as in `GroupingChooser`. Set
-`dividers: true` for one rounded border around the list and a line between items. To set items
-apart, pass `gap`, a layout prop like `maxHeight`, in pixels. With dividers, each line sits in the
-center of the gap.
+By default the list draws no outline. Your rows draw their own, as in `GroupingChooser`. To set
+items apart, pass `gap`, a layout prop like `maxHeight`, in pixels.
+
+Set `outlined: true` to have the list draw the outline, as an outlined `ButtonGroup` does. Flush
+items share one rounded border, with a line between each. Items set apart by a `gap`, or wrapped
+onto rows, each take their own rounded border. Give a wrapped list a `gap`, or its items touch.
 
 The list also draws the drag chrome: the lifted item's background, border, shadow and any tilt,
 and the dashed placeholder, which marks the slot the item will drop into. Each item has horizontal
@@ -101,7 +103,6 @@ the `Sortable Lists` block of [`styles/vars.scss`](../../styles/vars.scss):
 ```scss
 body.xh-app {
   --xh-sortable-list-border-radius: 2px;
-  --xh-sortable-list-gap: 6px;
   --xh-sortable-list-drag-rotate: 1deg;
 }
 ```
