@@ -222,7 +222,7 @@ describe('CategoryChartModel', () => {
             model.store.loadData(ROWS);
             const config = model.chartModel.highchartsConfig;
             model.setSpec(definition({type: 'waterfall'}));
-            expect(model.waterfallUnavailable).toBe(true);
+            expect(model.missingSeriesType).toBe('waterfall');
             expect(model.chartModel.highchartsConfig).toBe(config);
         });
 

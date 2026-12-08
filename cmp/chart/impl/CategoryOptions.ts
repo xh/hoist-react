@@ -283,6 +283,7 @@ function buildTooltip(
                         fmt = formats[id] ?? resolveChartFormat('number');
                     let value = fmt(p.y, {
                         target: 'tooltip',
+                        dimension: 'y',
                         seriesId: id,
                         axisId: s.yAxis?.options?.id,
                         record: getRecord?.(id, p.index) ?? null
@@ -320,7 +321,7 @@ function buildValueAxes(
                 formatter() {
                     return percentStack
                         ? String(fmtPercent(this.value / 100, {precision: 0, asHtml: true}))
-                        : format(this.value, {target: 'axis', axisId: axis.id});
+                        : format(this.value, {target: 'axis', dimension: 'y', axisId: axis.id});
                 }
             },
             plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)

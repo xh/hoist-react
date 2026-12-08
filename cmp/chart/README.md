@@ -16,7 +16,8 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 `TimeSeriesChartModel` and `CategoryChartModel` are declarative models. An app builds each one
 from a config that names fields, series and axes, and the model writes the Highcharts options.
 They render through `ChartModel` and `chart`, so they share their sizing, theme, context menu,
-export and clipboard support.
+export and clipboard support. Both extend `BaseStoreChartModel`, which holds what they share: the
+store, series edits, series state and colors, and copy and export.
 
 All components in this package are cross-platform. The context menu shows on desktop only.
 

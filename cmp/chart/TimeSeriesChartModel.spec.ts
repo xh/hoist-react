@@ -579,6 +579,7 @@ describe('TimeSeriesChartModel', () => {
             });
             expect(format).toHaveBeenCalledWith(69, {
                 target: 'tooltip',
+                dimension: 'y',
                 seriesId: 'peers|NDX',
                 axisId: undefined,
                 record: model.store.records[3]

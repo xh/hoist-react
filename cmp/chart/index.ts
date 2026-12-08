@@ -1,3 +1,4 @@
+export * from './BaseStoreChartModel';
 export * from './Chart';
 export * from './ChartModel';
 export * from './TimeSeriesChart';

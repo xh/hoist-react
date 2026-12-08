@@ -50,7 +50,12 @@ export type ChartContextMenuSpec = ContextMenuSpec<ChartMenuToken, ChartMenuCont
 export interface ChartFormatContext {
     /** Where the value is shown. */
     target: 'axis' | 'tooltip';
-    /** Id of the value axis, if known. */
+    /**
+     * Which value of a point it is: 'y' for a series value, 'x' for the time of a time series
+     * chart, or 'size' for the size of a bubble.
+     */
+    dimension: 'x' | 'y' | 'size';
+    /** Id of the value axis, if known. Null for an x value. */
     axisId?: string;
     /** Id of the series, for tooltip values. */
     seriesId?: string;

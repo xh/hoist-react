@@ -6,6 +6,7 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import type {FormatRef} from '@xh/hoist/format';
+import type {BaseResolvedSeries} from './BaseStoreChartModel';
 import type {ChartColor, ChartDashStyle, ChartFormatFn} from './Types';
 
 /** Chart types of a category chart. */
@@ -84,26 +85,10 @@ export interface CategorySeriesSpec {
  * The type of `resolvedSeries` and `visibleSeries` on a {@link CategoryChartModel}, which an app
  * may read to build its own legend or controls.
  */
-export interface ResolvedCategorySeries {
-    /** Series id. `<templateId>|<splitValue>` for a split series. */
-    id: string;
-    /** Id of the spec this series comes from. */
-    templateId: string;
-    /** The split value, or null for a fixed series. */
-    splitValue: any;
-    /** Display name, as plain text. */
-    name: string;
-    /** The template spec, with `seriesDefaults` applied. */
-    spec: CategorySeriesSpec;
+export interface ResolvedCategorySeries extends BaseResolvedSeries<CategorySeriesSpec> {
     /** Highcharts series type. 'bar' resolves to 'column' on an inverted chart. */
     type: CategorySeriesType | 'pie';
     /** True if the series stacks, by the chart's `stacking`. */
     stacked: boolean;
     axis: string;
-    /** CSS color. */
-    color: string;
-    /** Id of the series this one follows, by its spec's `linkedTo`, or null. */
-    linkedTo: string;
-    /** True if hidden, by the user's state or else by the spec - or as the series it follows. */
-    hidden: boolean;
 }
