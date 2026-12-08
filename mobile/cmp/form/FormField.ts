@@ -138,12 +138,12 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         let childEl =
             readonly || !child
                 ? readonlyChild({
-                      model,
+                      fieldModel: model,
                       readonlyRenderer,
                       testId: getTestId(testId, 'readonly-display')
                   })
                 : editableChild({
-                      model,
+                      fieldModel: model,
                       child,
                       disabled,
                       commitOnChange,
@@ -195,35 +195,36 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     }
 });
 
-interface ReadonlyChildProps extends HoistProps<FieldModel>, TestSupportProps {
+interface ReadonlyChildProps extends HoistProps, TestSupportProps {
+    fieldModel: FieldModel;
     readonlyRenderer: (v: any, model: FieldModel) => ReactNode;
 }
 
 const readonlyChild = hoistCmp.factory<ReadonlyChildProps>({
     model: false,
 
-    render({model, readonlyRenderer, testId}) {
-        const value = model ? model['value'] : null;
+    render({fieldModel, readonlyRenderer, testId}) {
+        const value = fieldModel ? fieldModel['value'] : null;
         return div({
             [TEST_ID]: testId,
             className: 'xh-form-field__readonly-display',
-            children: readonlyRenderer(value, model)
+            children: readonlyRenderer(value, fieldModel)
         });
     }
 });
 
-const editableChild = hoistCmp.factory<FieldModel>({
+const editableChild = hoistCmp.factory({
     model: false,
 
-    render({model, child, disabled, commitOnChange, testId}) {
+    render({fieldModel, child, disabled, commitOnChange, testId}) {
         const {props} = child;
 
         // Overrides -- be sure not to clobber selected properties on child
         const overrides: DefaultHoistProps = {
-            model,
+            model: fieldModel,
             bind: 'value',
             disabled: props.disabled || disabled,
-            ref: useComposedRefs(model?.boundInputRef, child.ref),
+            ref: useComposedRefs(fieldModel?.boundInputRef, child.ref),
             testId
         };
 

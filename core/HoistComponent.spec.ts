@@ -241,6 +241,26 @@ describe('hoistCmp', () => {
             expect(texts('.chart')).toEqual(['Orders', 'Positions', 'Chart']);
         });
 
+        it('does not publish a model passed to a model: false component, and warns', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            onTestFinished(() => warn.mockRestore());
+            const wrapper = hoistCmp.factory({
+                    model: false,
+                    render: ({children}) => div(children)
+                }),
+                chartOrDefault = hoistCmp.factory<ChartModel>({
+                    model: uses(ChartModel, {createDefault: true}),
+                    render: ({model}) => span({className: 'chart', children: model.title})
+                }),
+                orders = new ChartModel({title: 'Orders'});
+            onTestFinished(() => orders.destroy());
+
+            render(wrapper({model: orders, children: chartOrDefault()}));
+
+            expect(texts('.chart')).toEqual(['Chart']);
+            expect(warn).toHaveBeenCalledOnce();
+        });
+
         it('destroys a model it creates from modelConfig, but not one passed in props', () => {
             const passed = new ChartModel({title: 'Orders'}),
                 createdRef = createRef<ChartModel>();

@@ -23,7 +23,7 @@ import {
     uses,
     formatSelector
 } from './model';
-import {logError, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
+import {logError, logWarn, throwIf, warnIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isFunction, isPlainObject, isObject} from 'lodash';
@@ -173,7 +173,7 @@ export function hoistCmp<P extends HoistProps>(config: ComponentConfig<P>): FC<P
     );
 
     // 2) Wrap supplied render function with model and classname, support. Be sure to clone props.
-    render = cfg.modelSpec ? wrapWithModel(render, cfg) : wrapWithoutModel(render);
+    render = cfg.modelSpec ? wrapWithModel(render, cfg) : wrapWithoutModel(render, cfg);
     if (cfg.className) {
         render = wrapWithClassName(render, cfg);
     }
@@ -276,8 +276,20 @@ function wrapWithClonedProps(render: RenderFn): RenderFn {
 //------------------------------------------------------------------------------------
 // Context support for components without their own models.
 //------------------------------------------------------------------------------------
-function wrapWithoutModel(render: RenderFn): RenderFn {
-    return (props, ref) => withLocalModelContext(props, null, () => render(props, ref));
+function wrapWithoutModel(render: RenderFn, cfg: Config): RenderFn {
+    let warned = false;
+    return (props, ref) => {
+        // A model passed to a `model: false` component is not published to its children.
+        if (!warned && (props.model as HoistModel)?.isHoistModel) {
+            warned = true;
+            logWarn(
+                'Received a model prop but has `model: false`, so the model is not published to ' +
+                    'its children. Declare a `uses()` spec if they need it.',
+                cfg.displayName
+            );
+        }
+        return withLocalModelContext(props, null, () => render(props, ref));
+    };
 }
 
 //------------------------------------------------------------------------------------

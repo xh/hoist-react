@@ -239,12 +239,12 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         let childEl: ReactElement =
             !child || readonly
                 ? readonlyChild({
-                      model,
+                      fieldModel: model,
                       readonlyRenderer,
                       testId: getTestId(testId, 'readonly-display')
                   })
                 : editableChild({
-                      model,
+                      fieldModel: model,
                       child,
                       childId,
                       disabled,
@@ -346,28 +346,29 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
     }
 });
 
-interface ReadonlyChildProps extends HoistProps<FieldModel>, TestSupportProps {
+interface ReadonlyChildProps extends HoistProps, TestSupportProps {
+    fieldModel: FieldModel;
     readonlyRenderer: (v: any, model: FieldModel) => ReactNode;
 }
 
 const readonlyChild = hoistCmp.factory<ReadonlyChildProps>({
     model: false,
 
-    render({model, readonlyRenderer, testId}) {
-        const value = model ? model['value'] : null;
+    render({fieldModel, readonlyRenderer, testId}) {
+        const value = fieldModel ? fieldModel['value'] : null;
         return div({
             className: 'xh-form-field__readonly-display',
             [TEST_ID]: testId,
-            children: readonlyRenderer(value, model)
+            children: readonlyRenderer(value, fieldModel)
         });
     }
 });
 
-const editableChild = hoistCmp.factory<FieldModel>({
+const editableChild = hoistCmp.factory({
     model: false,
 
     render({
-        model,
+        fieldModel,
         child,
         childId,
         disabled,
@@ -380,11 +381,11 @@ const editableChild = hoistCmp.factory<FieldModel>({
 
         // Overrides -- be sure not to clobber selected properties on child
         const overrides: DefaultHoistProps = {
-            model,
+            model: fieldModel,
             bind: 'value',
             id: childId,
             disabled: props.disabled || disabled,
-            ref: useComposedRefs(model?.boundInputRef, child.ref),
+            ref: useComposedRefs(fieldModel?.boundInputRef, child.ref),
             testId: props.testId ?? testId
         };
 
