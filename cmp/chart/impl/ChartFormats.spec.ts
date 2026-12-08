@@ -73,6 +73,13 @@ describe('ChartFormats', () => {
             ]);
         });
 
+        it('checks a time format as a date format', () => {
+            expect(validateChartFormat({name: 'time', fmt: 'HH:mm'}, 'format', 'date')).toEqual([]);
+            expect(validateChartFormat('percent', 'format', 'date')).toEqual([
+                expect.stringMatching(/^format: 'percent' is not a date format/)
+            ]);
+        });
+
         it('reports the problems of a format reference under its path', () => {
             expect(validateChartFormat({name: 'percent', precision: 1}, 'format')).toEqual([]);
             expect(validateChartFormat({name: 'number', prefix: 5}, 'axes[0].format')).toEqual([

@@ -61,6 +61,43 @@ describe('CategoryChartModel', () => {
             ]);
         });
 
+        it('labels date categories with categoryFormat, and merges dates that share a label', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = new CategoryChartModel({
+                    store: {
+                        fields: [
+                            {name: 'day', type: 'date'},
+                            {name: 'pnl', type: 'number'}
+                        ],
+                        data: [
+                            {id: 1, day: new Date(2026, 0, 2), pnl: 1},
+                            {id: 2, day: new Date(2026, 1, 3), pnl: 2},
+                            {id: 3, day: new Date(2026, 0, 30), pnl: 3}
+                        ]
+                    },
+                    categoryField: 'day',
+                    categoryFormat: {name: 'date', fmt: 'MMM YYYY'},
+                    series: [{id: 'pnl', field: 'pnl'}]
+                });
+            onTestFinished(() => {
+                warn.mockRestore();
+                model.destroy();
+            });
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual([
+                'Jan 2026',
+                'Feb 2026'
+            ]);
+            expect(model.chartModel.series[0].data).toEqual([3, 2]);
+            expect(warn).toHaveBeenCalledWith(expect.stringMatching(/'pnl' has 1 row\(s\)/));
+
+            model.setSpec({...model.getSpec(), categoryFormat: null});
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual([
+                '2026-01-02',
+                '2026-02-03',
+                '2026-01-30'
+            ]);
+        });
+
         it('takes the last row where two rows of a series share a category, and warns', () => {
             const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
                 model = create({series: [{id: 'pnl', field: 'pnl'}]});
