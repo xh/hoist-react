@@ -38,9 +38,6 @@
       box-shadow:
         0 0 0 var(--xh-border-width) var(--xh-sortable-list-drag-border-color),
         var(--xh-sortable-list-drag-shadow);
-      rotate: var(--xh-sortable-list-drag-rotate);
-      // Tilt about the grab point dnd-kit records, so it stays under the pointer.
-      transform-origin: var(--dnd-transform-origin, 50% 50%);
     }
 
     // Its slot in the list, outlined where it will drop, in the slot's own shape. Outranks
@@ -97,7 +94,6 @@
   }
 
   &--keyboard-drag &__item[data-dnd-dragging] {
-    rotate: none;
     outline: var(--xh-border-width) solid var(--xh-intent-primary-text-color);
   }
 
@@ -145,11 +141,5 @@
   &--disabled &__handle,
   &--handle-item.xh-sortable-list--disabled &__item {
     cursor: not-allowed;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &__item[data-dnd-dragging] {
-      rotate: none;
-    }
   }
 }

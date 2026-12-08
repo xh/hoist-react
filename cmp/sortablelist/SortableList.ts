@@ -75,12 +75,6 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     compact?: boolean;
 
     /**
-     * Degrees to tilt the item lifted by a pointer drag. Default 0, or the app's
-     * `--xh-sortable-list-drag-rotate`.
-     */
-    dragRotation?: number;
-
-    /**
      * True to outline the items, on the `--xh-sortable-list-bg` background. Flush items share one
      * rounded border, with a line between each. Items set apart by `gap`, or wrapped onto rows,
      * each take their own. By default the list draws no outline - the caller's content does.
@@ -137,7 +131,6 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                     handle = 'start',
                     disabled,
                     compact,
-                    dragRotation,
                     outlined,
                     getItemLabel,
                     testId,
@@ -237,10 +230,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
             {
                 style: {
                     ...style,
-                    ...layoutProps,
-                    ...(isNil(dragRotation)
-                        ? null
-                        : {'--xh-sortable-list-drag-rotate': `${dragRotation}deg`})
+                    ...layoutProps
                 }
             },
             {[TEST_ID]: testId, ...domAttrs},
