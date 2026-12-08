@@ -176,7 +176,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Chip, Form Field, Input,
   Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
   Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
@@ -263,13 +263,12 @@ needs dark-specific styling that a variable swap cannot express. In that case, i
 the `.xh-dark &` selector pattern:
 
 ```scss
-.xh-tags-renderer {
-    &__tag {
-        --tag-bg: var(--xh-intent-neutral);
+.xh-control {
+    // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
+    --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
-        .xh-dark & {
-            --tag-bg: var(--xh-intent-neutral-darkest);
-        }
+    .xh-dark & {
+        --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-white) r g b / 0.1);
     }
 }
 ```

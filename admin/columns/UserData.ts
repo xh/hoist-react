@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import type {Intent} from '@xh/hoist/core';
@@ -44,19 +44,20 @@ export const valueType: ColumnSpec = {
     renderer: v => valueTypeRenderer(v)
 };
 
-/** Renders a config value type (json, string, int, bool, pwd...) as an icon + colored badge. */
+/** Renders a config value type (json, string, int, bool, pwd...) as a colored chip with an icon. */
 export function valueTypeRenderer(valueType: string): ReactElement {
     if (!valueType) return null;
-    const {icon, intent} = VALUE_TYPE_BADGES[valueType] ?? {};
-    return badge({
+    const {icon, intent} = VALUE_TYPE_CHIPS[valueType] ?? {};
+    return chip({
         children: valueType,
         icon: icon?.(),
         intent,
-        className: 'xh-value-type-badge'
+        size: 'compact',
+        className: 'xh-value-type-chip'
     });
 }
 
-const VALUE_TYPE_BADGES: Record<string, {icon: () => ReactElement; intent?: Intent}> = {
+const VALUE_TYPE_CHIPS: Record<string, {icon: () => ReactElement; intent?: Intent}> = {
     json: {icon: Icon.json, intent: 'primary'},
     bool: {icon: Icon.checkSquare, intent: 'success'},
     int: {icon: Icon.calculator, intent: 'warning'},

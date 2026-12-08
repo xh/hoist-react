@@ -103,7 +103,7 @@ and `danger`. Hoist derives the other shades from the fill with CSS relative col
 | `--xh-intent-<name>`    | The fill                                           | Button fills, icons, graphics        |
 | `-darker`, `-darkest`   | Fill lightness minus 0.05 and 0.1                  | Hover and pressed fills              |
 | `-lighter`, `-lightest` | Lightness 0.86 and 0.95 light, 0.76 and 0.84 dark  | Pale fills in light, bright shades in dark |
-| `-trans1`, `-trans2`    | Fill at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content, such as callouts |
+| `-trans1`, `-trans2`    | Fill at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content, such as callouts and minimal chips |
 | `-text-color`           | Fill at lightness 0.48 light, 0.76 dark            | Text in the intent color             |
 
 Two rules decide which shade to read:

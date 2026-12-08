@@ -195,8 +195,9 @@ techniques.
 
 | Sub-package | Description                                              |
 |-------------|----------------------------------------------------------|
-| `/badge/` | Badge component for counts and status indicators         |
+| `/badge/` | Badge component for counts and markers attached to other content         |
 | `/callout/` | Short note set off within content, with an intent, icon and optional title (Callout). [See README](./callout/README.md) |
+| `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
 | `/loadingindicator/` | Loading state display in a compact and non-blocking form |
 | `/mask/` | Overlay mask for blocking interactions                   |
 | `/progressbar/` | Bar that shows a value against a maximum, or indeterminate progress (ProgressBar). [See README](./progressbar/README.md) |
@@ -370,6 +371,12 @@ reports each completed move once. See the [SortableList README](./sortablelist/R
 A short note set off within a body of content, with an intent, its icon, an optional title and a
 body. Use it for a caveat or a warning inside content, and a `Banner` for a status strip in panel
 chrome. See the [Callout README](./callout/README.md).
+
+### Chip (`/chip/`)
+
+A compact label for a status, a category or a value, in filled, minimal or outlined style. It can be
+clickable, a toggle, or removable. Use a `Badge` for a count attached to other content, and a
+`Button` for a command. See the [Chip README](./chip/README.md).
 
 ### Dialog (`/dialog/`)
 
