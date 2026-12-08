@@ -568,6 +568,30 @@ describe('TimeSeriesChartModel', () => {
             });
         });
 
+        // Highcharts matches the points of new data to live points by time, and keeps each at its
+        // old index. A load that keeps time order - a rolling window - leaves indexes in step.
+        it('finds the record of a point by time order after a rolling window load', () => {
+            const onPointClick = vi.fn(),
+                model = create({onPointClick, series: [SERIES[0]]}),
+                {click} = model.chartModel.highchartsConfig.plotOptions.series.point.events,
+                clicked = (index: number) => {
+                    click.call({series: {options: {id: 'fund'}}, index, x: 0, y: 0});
+                    return onPointClick.mock.lastCall[0].record.data.fund;
+                };
+            model.store.loadData([
+                {date: '2026-01-01', fund: 1},
+                {date: '2026-01-02', fund: 2},
+                {date: '2026-01-03', fund: 3}
+            ]);
+            // Drop the oldest day and add a newer one, with the new row first in the store.
+            model.store.loadData([
+                {date: '2026-01-04', fund: 4},
+                {date: '2026-01-02', fund: 2},
+                {date: '2026-01-03', fund: 3}
+            ]);
+            expect([0, 1, 2].map(clicked)).toEqual([2, 3, 4]);
+        });
+
         it('passes the record behind a point to a tooltip format', () => {
             const format = vi.fn<ChartFormatFn>(v => String(v)),
                 model = create({series: [SERIES[0], {...SERIES[1], format}]});
