@@ -347,9 +347,13 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         const mergedPanelRef = useMergeRefs([panelRef, popoverRef]),
             side = floating.placement.split('-')[0];
 
-        // Anchored at a point or box - position against a virtual element there.
+        // Anchored at a point or box - position against a virtual element there. Clear it once the
+        // anchor is dropped, as it takes precedence over a target.
         useLayoutEffect(() => {
-            if (!anchorPoint) return;
+            if (!anchorPoint) {
+                refs.setPositionReference(null);
+                return;
+            }
             const {left, top, width = 0, height = 0} = anchorPoint;
             refs.setPositionReference({
                 getBoundingClientRect: () => ({

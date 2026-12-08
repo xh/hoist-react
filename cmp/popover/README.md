@@ -54,6 +54,10 @@ popover({
 })
 ```
 
+An anchored click popover closes itself on a press outside it or on Escape, and reports it through
+`onInteraction`. An anchored hover popover has no target to leave, so it closes only when the app
+sets `isOpen` to false.
+
 ## Closing
 
 A click popover closes on a second click of its target, a click outside it, or Escape. Escape
