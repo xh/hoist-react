@@ -108,6 +108,15 @@ describe('ChartSeriesSupport', () => {
             expect(Object.fromEntries(slots)).toEqual({b: 1, d: 2});
         });
 
+        it('frees the palette color a kept slot held, once the series has an explicit color', () => {
+            // Slots 0 to 9 were kept. v0 now has an explicit color, and v9 has left the data.
+            const slots = new Map([...Array(10).keys()].map(i => [`v${i}`, i])),
+                live = [...Array(8).keys()].map(i => ({id: `v${i + 1}`}));
+            assignColorSlots([{id: 'v0', color: 'neutral'}, ...live, {id: 'new'}], slots);
+            // Colors 0 and 9 are free, and the next slot in order wraps to color 0.
+            expect(slots.get('new') % 10).toBe(0);
+        });
+
         it('gives a new series a color that no other series on the chart draws', () => {
             const slots = new Map<string, number>(),
                 ids = (list: string[]) => list.map(id => ({id}));

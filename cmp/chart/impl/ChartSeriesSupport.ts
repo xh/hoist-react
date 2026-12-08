@@ -18,6 +18,7 @@ import {
     partition
 } from 'lodash';
 import type {ChartColor, ChartSeriesState} from '@xh/hoist/cmp/chart/Types';
+import {getOwn} from '@xh/hoist/utils/js';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {CHART_PALETTE_SIZE, paletteSlotOf} from './ChartSpecSupport';
 
@@ -106,7 +107,9 @@ export function seriesSpecColor(
     template: SeriesTemplateLike
 ): ChartColor {
     const isSplit = template.splitBy && series.id !== template.id,
-        splitColor = isSplit ? template.splitColors?.[splitValueKey(series.splitValue)] : null;
+        splitColor = isSplit
+            ? getOwn(template.splitColors, splitValueKey(series.splitValue))
+            : null;
     return splitColor ?? template.color;
 }
 
@@ -202,7 +205,8 @@ export function assignColorSlots(
 ): Map<string, number> {
     const taken = new Set<number>();
     series.forEach(s => {
-        const slot = paletteSlotOf(s.color) ?? slots.get(s.id);
+        // A series with an explicit color draws no palette color, even if it kept a slot.
+        const slot = paletteSlotOf(s.color) ?? (needsSlot(s.color) ? slots.get(s.id) : null);
         if (slot != null) taken.add(slot % CHART_PALETTE_SIZE);
     });
 
@@ -225,7 +229,7 @@ export const MAX_KEPT_COLOR_SLOTS = 100;
  * slots of `liveKeys` with {@link keepColorSlots}.
  *
  * `points`, if given, take the palette slots in place of the series, as the slices of a pie do.
- * Their ids must differ from every series' slot key.
+ * Their slots are keyed by point id, so pass the slots a model keeps for points as `kept`.
  * @internal
  */
 export function resolveColorSlots(

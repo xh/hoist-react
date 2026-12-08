@@ -72,8 +72,8 @@ export interface XYSeriesSpec {
     splitLimit?: number;
     /**
      * Colors of the series of some split values, by value, such as `{AAPL: 'series2'}`. Key a
-     * `LocalDate` by its ISO date, and a `Date` by its ISO date-time. A value not listed takes
-     * `color`. Only with `splitBy`.
+     * `LocalDate` by its ISO date, a `Date` by its ISO date-time, and a blank value by `''`. A
+     * value not listed takes `color`. Only with `splitBy`.
      */
     splitColors?: Record<string, ChartColor>;
 

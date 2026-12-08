@@ -367,11 +367,21 @@ symbol's price line and its volume bars match.
 {id: 'price', field: 'price', splitBy: 'symbol', splitColors: {AAPL: '#1c7ed6', MSFT: 'series2'}}
 ```
 
-A listed value takes its color, ahead of the series' `color`. Other values take `color`, or a
-palette color if the series sets none. A listed value takes no palette slot. Key a `LocalDate` by
-its ISO date, and a `Date` by its ISO date-time. Each series reads only its own `splitColors`. If
-two series split by one field, give both the same map to keep their colors in step. A series with
-`colorBy: 'sign'` takes its colors from the sign, so the model reports `splitColors` on it.
+A listed value takes its color, ahead of the series' `color`, and takes no palette slot. Other
+values take `color`, or a palette color if the series sets none. An `auto` entry gives a value a
+palette color even when the series sets `color`.
+
+Key each value by its text: a `LocalDate` by its ISO date, a `Date` by its ISO date-time, and a
+blank value by `''`. The legend shows a blank value as `[blank]`, but that is not its key.
+
+Each series reads only its own `splitColors`. For two series split by one field, such as a
+symbol's price line and its volume bars, set the map once in `seriesDefaults` to keep their colors
+in step. A series' own map merges over the default, key by key. A series without `splitBy` ignores
+the default. A series with `colorBy: 'sign'` takes its colors from the sign, so the model reports
+`splitColors` on it.
+
+Series and pie slices take their colors from these keys and the theme palette. A Highcharts
+`colors` option in `highchartsConfig` does not apply to them.
 
 ### Rebase
 
@@ -580,7 +590,7 @@ describe the chart:
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
 | `categoryFormat` | Date format reference for `Date` and `LocalDate` categories. See [Categories and rows](#categories-and-rows). |
-| `categoryColors` | Pie only. Colors of some slices, by category label: `{Cash: 'neutral'}`. |
+| `categoryColors` | Pie only. Colors of some slices, by category label as shown: `{Cash: 'neutral'}`, or `{'Jan 2026': 'series1'}` with a `categoryFormat`. |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
 | `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
@@ -590,7 +600,8 @@ describe the chart:
 
 A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `splitColors`,
 `axis`, `color`, `colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and
-`highchartsConfig`, as a time series spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
+`highchartsConfig`, as a time series spec does. A waterfall series also takes `sumField` and
+`intermediateSumField`.
 
 ### Categories and rows
 

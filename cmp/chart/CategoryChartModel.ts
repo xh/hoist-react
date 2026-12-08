@@ -9,6 +9,7 @@ import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core'
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import type {FormatRef} from '@xh/hoist/format';
 import {computed, observableRef} from '@xh/hoist/mobx';
+import {getOwn} from '@xh/hoist/utils/js';
 import {BaseStoreChartModel} from './BaseStoreChartModel';
 import type {
     CategoryChartType,
@@ -80,8 +81,9 @@ export interface CategoryChartConfig {
 
     /**
      * Colors of the slices of some categories in a pie, by category label, such as
-     * `{Equities: 'series2', Cash: 'neutral'}`. A category not listed takes a palette color, which
-     * it keeps as data reloads. Pie charts only.
+     * `{Equities: 'series2', Cash: 'neutral'}`. The key is the label as shown, so with a
+     * `categoryFormat` of `{name: 'date', fmt: 'MMM YYYY'}` key a month as `'Jan 2026'`. A
+     * category not listed takes a palette color, which it keeps as data reloads. Pie charts only.
      */
     categoryColors?: Record<string, ChartColor>;
 
@@ -358,8 +360,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
             labels = uniq(
                 Object.values(data.points).flatMap(pts => pts.map(p => label(p.category)))
             );
-        // A leading '|' keeps a slice's key apart from every series' color slot key.
-        return labels.map(it => ({id: `|${it}`, label: it, color: categoryColors?.[it]}));
+        return labels.map(it => ({id: it, color: getOwn(categoryColors, it)}));
     }
 
     private get defaultCategoryTitle(): string {
@@ -386,7 +387,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
     /** CSS colors of the slices of a pie, by category label. */
     private get sliceColors(): Record<string, string> {
         const points = this.colorSlotPoints;
-        return points ? Object.fromEntries(points.map(p => [p.label, this.pointColor(p)])) : null;
+        return points ? Object.fromEntries(points.map(p => [p.id, this.pointColor(p)])) : null;
     }
 
     protected override buildOptions() {

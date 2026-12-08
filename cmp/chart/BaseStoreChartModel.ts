@@ -174,7 +174,7 @@ export abstract class BaseStoreChartModel<
             layoutOf = this.seriesLayoutResolver(),
             templatesById = keyBy(templates, 'id'),
             stateById = keyBy(seriesState, 'id'),
-            {keys: slotKeys, slots} = this.colorSlots;
+            {keys: slotKeys, slots, forPoints} = this.colorSlots;
 
         return data.series.map((s, idx) => {
             const spec = templatesById[s.templateId],
@@ -188,7 +188,10 @@ export abstract class BaseStoreChartModel<
                     : (spec.name ?? store.getField(spec.field)?.displayName ?? spec.field),
                 spec,
                 ...layoutOf(spec),
-                color: resolveChartColor(seriesSpecColor(s, spec), slots.get(slotKeys[idx])),
+                color: resolveChartColor(
+                    seriesSpecColor(s, spec),
+                    forPoints ? null : slots.get(slotKeys[idx])
+                ),
                 linkedTo: linkTargetId(s, spec, templatesById),
                 hidden: isSeriesHidden(s, spec, templatesById, stateById)
             } as R;
@@ -443,6 +446,12 @@ export abstract class BaseStoreChartModel<
      */
     @observableRef private accessor keptColorSlots = new Map<string, number>();
 
+    /**
+     * Palette slots kept for `colorSlotPoints`, by point id. Kept apart from the series slots, so
+     * a chart that changes between a pie and another type starts each at its own first color.
+     */
+    @observableRef private accessor keptPointColorSlots = new Map<string, number>();
+
     /** Apply the config and start the model's reactions. Called once, by the subclass. */
     protected initChart(config: BaseStoreChartConfig<S>) {
         this.applySpec(pick(config, this.specKeys) as Spec, true);
@@ -501,8 +510,8 @@ export abstract class BaseStoreChartModel<
 
     /**
      * Points that take the palette colors in place of the series, such as the slices of a pie,
-     * or null if the series take them. A point keeps its color as data reloads, as a split series
-     * does. Each id must differ from every series' color slot key. Default null.
+     * or null if the series take them. A point keeps its color by id as data reloads, as a split
+     * series does by split value. Default null.
      */
     protected get colorSlotPoints(): {id: string; color?: ChartColor}[] {
         return null;
@@ -521,18 +530,35 @@ export abstract class BaseStoreChartModel<
     /** The color slot key of each series, and the palette slots that color them. */
     @computed
     private get colorSlots() {
-        return resolveColorSlots(
-            this.data.series,
-            keyBy(this.templates, 'id'),
-            this.keptColorSlots,
-            this.colorSlotPoints
-        );
+        const points = this.colorSlotPoints,
+            forPoints = points != null;
+        return {
+            ...resolveColorSlots(
+                this.data.series,
+                keyBy(this.templates, 'id'),
+                forPoints ? this.keptPointColorSlots : this.keptColorSlots,
+                points
+            ),
+            forPoints
+        };
     }
 
     @action
-    private saveColorSlots({liveKeys, slots}: {liveKeys: string[]; slots: Map<string, number>}) {
+    private saveColorSlots({
+        liveKeys,
+        slots,
+        forPoints
+    }: {
+        liveKeys: string[];
+        slots: Map<string, number>;
+        forPoints: boolean;
+    }) {
         const kept = keepColorSlots(slots, liveKeys);
-        if (!isEqual(kept, this.keptColorSlots)) this.keptColorSlots = kept;
+        if (forPoints) {
+            if (!isEqual(kept, this.keptPointColorSlots)) this.keptPointColorSlots = kept;
+        } else if (!isEqual(kept, this.keptColorSlots)) {
+            this.keptColorSlots = kept;
+        }
     }
 
     /**

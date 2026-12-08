@@ -367,6 +367,71 @@ describe('CategoryChartModel', () => {
             ]);
         });
 
+        it('reads only the own keys of a color map, never inherited ones', () => {
+            const model = create({
+                type: 'pie',
+                series: [{id: 'pnl', field: 'pnl'}],
+                categoryColors: {Tech: 'series5'}
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'constructor', pnl: 5},
+                {sector: 'toString', pnl: 4}
+            ]);
+            expect(model.chartModel.series[0].data.map(it => it.color)).toEqual([
+                'var(--xh-chart-color-5)',
+                'var(--xh-chart-color-1)',
+                'var(--xh-chart-color-2)'
+            ]);
+        });
+
+        it('starts series and pie slices each at the first palette color when the type changes', () => {
+            const model = create({type: 'pie', series: [{id: 'pnl', field: 'pnl'}]});
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Health', pnl: 5},
+                {sector: 'Energy', pnl: 4}
+            ]);
+            model.setSpec(
+                definition({type: 'column', axes: null, series: [{id: 'pnl', field: 'pnl'}]})
+            );
+            expect(model.chartModel.series[0].color).toBe('var(--xh-chart-color-1)');
+            model.setSpec(
+                definition({type: 'pie', axes: null, series: [{id: 'pnl', field: 'pnl'}]})
+            );
+            expect(model.chartModel.series[0].data.map(it => it.color)).toEqual([
+                'var(--xh-chart-color-1)',
+                'var(--xh-chart-color-2)',
+                'var(--xh-chart-color-3)'
+            ]);
+        });
+
+        it('takes splitColors from seriesDefaults for every split series, and ignores it elsewhere', () => {
+            const model = create({
+                seriesDefaults: {splitColors: {Beta: '#123456'}},
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund'},
+                    {
+                        id: 'ret',
+                        field: 'ret',
+                        type: 'line',
+                        splitBy: 'fund',
+                        splitColors: {Alpha: 'neutral'}
+                    },
+                    {id: 'avg', field: 'ret', type: 'line'}
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.color]));
+            expect(colors).toMatchObject({
+                'pnl|Beta': '#123456',
+                'ret|Beta': '#123456',
+                'ret|Alpha': 'var(--xh-gray)'
+            });
+            expect(colors.avg).toMatch(/^var\(--xh-chart-color-/);
+            expect(model.getSpec().series.some(it => it.splitColors?.Beta)).toBe(false);
+        });
+
         it('shows and hides a linked series with the series it follows', () => {
             const model = create({
                 series: [
