@@ -232,8 +232,9 @@ export class SpecProblems {
         }
     }
 
-    checkFormat(v: unknown, path: string) {
-        this.list.push(...validateChartFormat(v, path));
+    /** Check a format of chart values, or of times with a `type` of 'date'. */
+    checkFormat(v: unknown, path: string, type: 'number' | 'date' = 'number') {
+        this.list.push(...validateChartFormat(v, path, type));
     }
 
     checkDate(v: unknown, path: string, required = false) {

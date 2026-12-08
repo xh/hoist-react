@@ -121,6 +121,19 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
+    it('takes a date format or a function as a time format, and reports a number format', () => {
+        const check = (spec: Partial<TimeSeriesChartSpec>) =>
+            validateTimeSeriesChartSpec({timeField: 'date', series: [], ...spec});
+        expect(
+            check({timeFormat: 'dateTime', timeAxisFormat: {name: 'date', fmt: 'MMM YY'}})
+        ).toEqual([]);
+        expect(check({timeFormat: v => String(v), timeAxisFormat: v => String(v)})).toEqual([]);
+        expect(check({timeFormat: 'millions', timeAxisFormat: {name: 'percent'}})).toEqual([
+            expect.stringMatching(/^timeFormat: 'millions' is not a date format/),
+            expect.stringMatching(/^timeAxisFormat\.name: 'percent' is not a date format/)
+        ]);
+    });
+
     it('reports a date format, at the series and the axis', () => {
         const problems = validateTimeSeriesChartSpec({
             timeField: 'date',

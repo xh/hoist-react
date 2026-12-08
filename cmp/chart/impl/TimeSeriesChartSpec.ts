@@ -35,6 +35,8 @@ export const TIME_SERIES_CHART_SPEC_KEYS = [
     'legend',
     'tooltip',
     'timeField',
+    'timeFormat',
+    'timeAxisFormat',
     'collapseGaps',
     'panes',
     'axes',
@@ -135,6 +137,8 @@ export function validateTimeSeriesChartSpec(
     p.checkTooltip(s.tooltip, 'tooltip');
     p.checkField(s.timeField, 'timeField', fields, true);
     p.checkFieldType(s.timeField, TIME_FIELD_TYPES, 'timeField', fields);
+    p.checkFormat(s.timeFormat, 'timeFormat', 'date');
+    p.checkFormat(s.timeAxisFormat, 'timeAxisFormat', 'date');
     p.checkBoolean(s.collapseGaps, 'collapseGaps');
 
     // Panes and axes

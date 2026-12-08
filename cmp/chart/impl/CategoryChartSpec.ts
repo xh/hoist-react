@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isNil} from 'lodash';
+import {isFunction, isNil} from 'lodash';
 import type {CategoryChartConfig} from '@xh/hoist/cmp/chart/CategoryChartModel';
 import {
     CATEGORY_CHART_TYPES,
@@ -38,6 +38,7 @@ export const CATEGORY_CHART_SPEC_KEYS = [
     'tooltip',
     'categoryField',
     'categoryTitle',
+    'categoryFormat',
     'type',
     'axes',
     'series',
@@ -92,6 +93,12 @@ export function validateCategoryChartSpec(
     p.checkTooltip(s.tooltip, 'tooltip');
     p.checkField(s.categoryField, 'categoryField', fields, true);
     p.checkString(s.categoryTitle, 'categoryTitle');
+    // The label also keys each category, so a category format is a reference, never a function.
+    if (isFunction(s.categoryFormat)) {
+        p.add('categoryFormat', 'must be a format reference');
+    } else {
+        p.checkFormat(s.categoryFormat, 'categoryFormat', 'date');
+    }
     p.checkEnum(s.type, CATEGORY_CHART_TYPES, 'type');
 
     // Axes

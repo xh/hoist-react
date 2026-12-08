@@ -13,6 +13,7 @@ import {
     type PlainObject
 } from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
+import type {FormatRef} from '@xh/hoist/format';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {Highcharts} from '@xh/hoist/kit/highcharts';
 import {throwIf} from '@xh/hoist/utils/js';
@@ -34,7 +35,7 @@ import {
     categoryAxisLabels,
     type CategoryBuildInput,
     type CategoryChartHandlers,
-    categoryLabel,
+    categoryLabeler,
     type CategoryPoint,
     resolveCategoryAxes,
     resolveCategorySeriesLayout
@@ -95,6 +96,16 @@ export interface CategoryChartConfig {
 
     /** Title of the category axis. Default the `displayName` of `categoryField`. */
     categoryTitle?: string;
+
+    /**
+     * Format of date categories: a date format reference, such as
+     * `{name: 'date', fmt: 'MMM YYYY'}`. Applies to `Date` and `LocalDate` values, on the axis,
+     * in tooltips and in pie slice names. Other values show as strings.
+     *
+     * The label is also the category: rows whose dates format to the same label share one
+     * category. Default `fmtDate()` for a `Date` and the ISO date for a `LocalDate`.
+     */
+    categoryFormat?: FormatRef;
 
     /**
      * Default type of every series. Default 'column'. 'bar' draws horizontal bars, by turning the
@@ -233,6 +244,7 @@ export class CategoryChartModel extends HoistModel {
     @observableRef accessor tooltip: ChartTooltipSpec = null;
     @observableRef accessor categoryField: string = null;
     @observableRef accessor categoryTitle: string = null;
+    @observableRef accessor categoryFormat: FormatRef = null;
     @observableRef accessor type: CategoryChartType = null;
     @observableRef accessor axes: ValueAxisSpec[] = null;
     @observableRef accessor series: CategorySeriesSpec[] = [];
@@ -594,6 +606,7 @@ export class CategoryChartModel extends HoistModel {
         const {categoryField, templates} = this,
             spec = this.getSpec(),
             axes = resolveCategoryAxes(spec),
+            categoryLabel = categoryLabeler(spec.categoryFormat),
             records = this.store.records.filter(rec => !isBlank(rec.data[categoryField])),
             categories = uniqBy(
                 records.map(rec => rec.data[categoryField]),
@@ -804,7 +817,7 @@ export class CategoryChartModel extends HoistModel {
     private syncCategories(chart: any): boolean {
         const axis = this.type === 'pie' ? null : chart.xAxis?.[0];
         if (!axis) return false;
-        const categories = categoryAxisLabels(this.data.categories);
+        const categories = categoryAxisLabels(this.data.categories, this.categoryFormat);
         if (isEqual(axis.categories ?? [], categories)) return false;
         axis.setCategories(categories, false);
         return true;
