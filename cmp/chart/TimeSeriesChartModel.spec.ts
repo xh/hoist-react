@@ -51,6 +51,16 @@ describe('TimeSeriesChartModel', () => {
     });
 
     describe('series', () => {
+        it('counts the values and series of each split, and follows a change to splitLimit', () => {
+            const model = create();
+            model.store.loadData(ROWS);
+            expect(model.splitCounts).toEqual({peers: {valueCount: 2, seriesCount: 2}});
+
+            model.setSpec(definition({series: [SERIES[0], {...SERIES[1], splitLimit: 1}]}));
+            expect(model.resolvedSeries.map(it => it.id)).toEqual(['fund', 'peers|SPX']);
+            expect(model.splitCounts).toEqual({peers: {valueCount: 2, seriesCount: 1}});
+        });
+
         it('shows and hides a linked series with the series it follows, split value by value', () => {
             const model = create({
                     series: [

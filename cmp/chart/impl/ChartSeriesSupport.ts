@@ -17,7 +17,7 @@ import {
     max,
     partition
 } from 'lodash';
-import type {ChartColor, ChartSeriesState} from '@xh/hoist/cmp/chart/Types';
+import type {ChartColor, ChartSeriesState, ChartSplitCounts} from '@xh/hoist/cmp/chart/Types';
 import {getOwn} from '@xh/hoist/utils/js';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {CHART_PALETTE_SIZE, paletteSlotOf} from './ChartSpecSupport';
@@ -57,8 +57,8 @@ export interface SplitSeries<R extends ChartRowLike = ChartRowLike> {
 export interface SplitResult<R extends ChartRowLike = ChartRowLike> {
     /** Series in draw order - each template in turn, its split values in order of first appearance. */
     series: SplitSeries<R>[];
-    /** Count of split values dropped over `splitLimit`, by template id. */
-    overflow: Record<string, number>;
+    /** The split values and series made from them, by the id of each template with `splitBy`. */
+    splitCounts: Record<string, ChartSplitCounts>;
 }
 
 /**
@@ -145,7 +145,7 @@ export function splitRows<R extends ChartRowLike, T extends SeriesTemplateLike>(
     includeRow: (row: R, template: T) => boolean = hasFieldValue
 ): SplitResult<R> {
     const series: SplitSeries<R>[] = [],
-        overflow: Record<string, number> = {};
+        splitCounts: Record<string, ChartSplitCounts> = {};
 
     templates.forEach(t => {
         const tRows = rows.filter(row => includeRow(row, t));
@@ -176,10 +176,10 @@ export function splitRows<R extends ChartRowLike, T extends SeriesTemplateLike>(
             entry.rows.push(row);
         });
         series.push(...byKey.values());
-        if (dropped.size) overflow[t.id] = dropped.size;
+        splitCounts[t.id] = {valueCount: byKey.size + dropped.size, seriesCount: byKey.size};
     });
 
-    return {series, overflow};
+    return {series, splitCounts};
 }
 
 /**

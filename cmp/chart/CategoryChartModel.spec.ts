@@ -190,6 +190,21 @@ describe('CategoryChartModel', () => {
             ]);
         });
 
+        it('counts a shared sum row as no split value', () => {
+            const model = create({
+                type: 'waterfall',
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund', sumField: 'isTotal', splitLimit: 1}
+                ]
+            });
+            model.store.loadData([
+                {sector: 'Tech', fund: 'Alpha', pnl: 10},
+                {sector: 'Tech', fund: 'Beta', pnl: 7},
+                {sector: 'Total', isTotal: true}
+            ]);
+            expect(model.splitCounts).toEqual({pnl: {valueCount: 2, seriesCount: 1}});
+        });
+
         it('applies a sum row with a split value to that series only', () => {
             const model = create({
                 type: 'waterfall',

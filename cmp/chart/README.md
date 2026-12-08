@@ -218,7 +218,7 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `name` | Default the field's `displayName`. |
 | `type` | `line` (default), `spline`, `step`, `area`, `areaspline` or `column`. |
 | `splitBy` | A field. The series becomes a template for one series per value of the field. |
-| `splitLimit` | Most series a split makes. Default 20. Extra values are dropped, and the model logs a warning. |
+| `splitLimit` | Most series a split makes. Default 20. Values past it are not drawn. See `splitCounts` below. |
 | `splitColors` | Colors of some split values, by value: `{AAPL: 'series2'}`. See [Colors](#colors). |
 | `pane`, `axis` | Where the series draws. See [Panes and axes](#panes-and-axes). |
 | `color` | A `ChartColor`. See [Colors](#colors). |
@@ -237,6 +237,18 @@ series with more.
 `splitBy` partitions rows and never aggregates them. Aggregate in a `Cube` or on the server
 first. Split values appear in order of first appearance in the store, so sort the store to set
 the order.
+
+A split makes at most `splitLimit` series, from the first values in store order. The chart does
+not draw the later values, and the model logs a warning once. Read the model's observable
+`splitCounts` to tell users. It holds `{valueCount, seriesCount}` for each series with `splitBy`,
+by its id:
+
+```ts
+const {valueCount, seriesCount} = chartModel.splitCounts.peers;
+if (valueCount > seriesCount) note = `Showing the first ${seriesCount} of ${valueCount} symbols`;
+```
+
+To choose which values a chart draws, sort or filter the store.
 
 Each split series gets the id `<seriesId>|<value>`. Apps persist these ids and get them in
 `onPointClick`, so the value is written the same way everywhere, never by locale:
@@ -461,6 +473,7 @@ Derived, read-only members:
 - `resolvedSeries` - every series, fixed and split, with defaults, state, layout and color, as
   `ResolvedTimeSeries` objects. An app can read them to build its own legend or controls.
 - `visibleSeries` - the series that are not hidden.
+- `splitCounts` - the values of each split and the series made from them. See [Series](#series).
 - `visibleRange` - the window on screen as `{min, max}` in epoch ms.
 - `highchart` - the live Highcharts chart, for reading only.
 

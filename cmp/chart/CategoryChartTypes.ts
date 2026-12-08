@@ -33,7 +33,10 @@ export interface CategorySeriesSpec {
      * aggregated. Not supported in a pie.
      */
     splitBy?: string;
-    /** Cap on the series a split generates. Default 20. Extra values are dropped and logged. */
+    /**
+     * Cap on the series a split generates. Default 20. The chart does not draw the values past
+     * it. The model's `splitCounts` reports them.
+     */
     splitLimit?: number;
     /**
      * Colors of the series of some split values, by value, such as `{AAPL: 'series2'}`. Key a

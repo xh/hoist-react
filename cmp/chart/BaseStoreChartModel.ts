@@ -42,6 +42,7 @@ import type {
     ChartLegendSpec,
     ChartPointEvent,
     ChartSeriesState,
+    ChartSplitCounts,
     ChartTooltipSpec,
     ValueLineSpec
 } from './Types';
@@ -130,7 +131,10 @@ export abstract class BaseStoreChartModel<
     S extends BaseStoreChartSeriesSpec,
     R extends BaseResolvedSeries<S>,
     Spec extends {series?: S[]},
-    D extends {series: SplitSeries<StoreRecord>[]}
+    D extends {
+        series: SplitSeries<StoreRecord>[];
+        splitCounts: Record<string, ChartSplitCounts>;
+    }
 > extends HoistModel {
     //-----------------------
     // Immutable Properties
@@ -202,6 +206,15 @@ export abstract class BaseStoreChartModel<
     @computed
     get visibleSeries(): R[] {
         return this.resolvedSeries.filter(it => !it.hidden);
+    }
+
+    /**
+     * The values of each `splitBy` series and the series made from them, by the id of its spec.
+     * When `valueCount` is greater than `seriesCount`, the split reached its `splitLimit`, and the
+     * chart leaves out the values past it. Read it to tell users that a chart is not complete.
+     */
+    get splitCounts(): Record<string, ChartSplitCounts> {
+        return this.data.splitCounts;
     }
 
     /** The rendered Highcharts chart, if any. For reading only. */
@@ -628,13 +641,15 @@ export abstract class BaseStoreChartModel<
         return ret;
     }
 
-    protected logOverflow(overflow: Record<string, number>) {
-        Object.entries(overflow).forEach(([id, count]) =>
+    protected logSplitLimits(splitCounts: Record<string, ChartSplitCounts>) {
+        Object.entries(splitCounts).forEach(([id, {valueCount, seriesCount}]) => {
+            if (valueCount <= seriesCount) return;
             this.logWarnOnce(
-                `overflow:${id}:${count}`,
-                `Series '${id}' has ${count} more split value(s) than its splitLimit. They are not shown.`
-            )
-        );
+                `splitLimit:${id}:${valueCount}`,
+                `Series '${id}' has ${valueCount} split values, and its splitLimit draws the ` +
+                    `first ${seriesCount}. Read splitCounts to tell users.`
+            );
+        });
     }
 
     protected logWarnOnce(key: string, msg: string) {

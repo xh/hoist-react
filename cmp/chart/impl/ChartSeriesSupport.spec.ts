@@ -84,18 +84,32 @@ describe('ChartSeriesSupport', () => {
             expect(series.map(it => [it.id, it.rows.map(r => r.id)])).toEqual([['pnl|A', [1, 2]]]);
         });
 
-        it('drops values over splitLimit and counts them', () => {
+        it('keeps the first values up to splitLimit, and counts values and series per split', () => {
             const rows = [
                     {id: 1, data: {sym: 'SPX', nav: 1}},
                     {id: 2, data: {sym: 'NDX', nav: 2}},
                     {id: 3, data: {sym: 'SPX', nav: 3}},
-                    {id: 4, data: {sym: 'RUT', nav: 4}}
+                    {id: 4, data: {sym: 'RUT', nav: 4}},
+                    {id: 5, data: {sym: 'DJI', nav: null}}
                 ],
-                {series, overflow} = splitRows(rows, [
-                    {id: 'peers', splitBy: 'sym', splitLimit: 2}
+                {series, splitCounts} = splitRows(rows, [
+                    {id: 'fund', field: 'nav'},
+                    {id: 'peers', field: 'nav', splitBy: 'sym', splitLimit: 2},
+                    {id: 'all', field: 'nav', splitBy: 'sym'}
                 ]);
-            expect(series.map(it => it.id)).toEqual(['peers|SPX', 'peers|NDX']);
-            expect(overflow).toEqual({peers: 1});
+            expect(series.map(it => it.id)).toEqual([
+                'fund',
+                'peers|SPX',
+                'peers|NDX',
+                'all|SPX',
+                'all|NDX',
+                'all|RUT'
+            ]);
+            // DJI has no nav, so it is not a value of either split.
+            expect(splitCounts).toEqual({
+                peers: {valueCount: 3, seriesCount: 2},
+                all: {valueCount: 3, seriesCount: 3}
+            });
         });
     });
 

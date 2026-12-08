@@ -60,6 +60,7 @@ import type {
     ChartFormatFn,
     ChartLegendSpec,
     ChartPointEvent,
+    ChartSplitCounts,
     ChartTooltipSpec,
     ValueLineSpec
 } from './Types';
@@ -458,7 +459,7 @@ export class TimeSeriesChartModel extends BaseStoreChartModel<
     protected override get data(): TimeSeriesData {
         const {timeField, templates} = this,
             records = this.store.records,
-            {series, overflow} = splitRows(records, templates),
+            {series, splitCounts} = splitRows(records, templates),
             templatesById = keyBy(templates, 'id'),
             points: Record<string, TimePoint[]> = {},
             recordIds: Record<string, StoreRecordId[]> = {};
@@ -493,9 +494,10 @@ export class TimeSeriesChartModel extends BaseStoreChartModel<
             }
         });
 
-        this.logOverflow(overflow);
+        this.logSplitLimits(splitCounts);
         return {
             series,
+            splitCounts,
             points,
             recordIds,
             extent: min <= max ? {min, max} : null,
@@ -686,6 +688,7 @@ interface StateDefaults {
 
 interface TimeSeriesData {
     series: SplitSeries<StoreRecord>[];
+    splitCounts: Record<string, ChartSplitCounts>;
     points: Record<string, TimePoint[]>;
     recordIds: Record<string, StoreRecordId[]>;
     extent: TimeExtent;

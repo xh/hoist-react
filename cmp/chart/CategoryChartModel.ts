@@ -42,6 +42,7 @@ import type {
     ChartColor,
     ChartLegendSpec,
     ChartPointEvent,
+    ChartSplitCounts,
     ChartTooltipSpec,
     ValueAxisSpec,
     ValueLineSpec
@@ -291,7 +292,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
             // no split value applies to every split series, and makes no series of its own.
             isSharedSum = (rec: StoreRecord, t: CategorySeriesSpec) =>
                 !!t.splitBy && isBlank(rec.data[t.splitBy]) && sumKind(rec, t) != null,
-            {series, overflow} = splitRows(
+            {series, splitCounts} = splitRows(
                 records,
                 templates,
                 (rec, t) =>
@@ -331,9 +332,9 @@ export class CategoryChartModel extends BaseStoreChartModel<
             points[s.id] = type === 'pie' ? pts.filter(it => it.recordId != null) : pts;
         });
 
-        this.logOverflow(overflow);
+        this.logSplitLimits(splitCounts);
         this.logDuplicates(duplicates);
-        return {series, categories, points};
+        return {series, splitCounts, categories, points};
     }
 
     /**
@@ -476,6 +477,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
 //------------------
 interface CategoryData {
     series: SplitSeries<StoreRecord>[];
+    splitCounts: Record<string, ChartSplitCounts>;
     categories: any[];
     points: Record<string, CategoryPoint[]>;
 }

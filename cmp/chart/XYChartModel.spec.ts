@@ -6,7 +6,7 @@
  */
 import {type XYChartConfig, XYChartModel} from '@xh/hoist/cmp/chart';
 import {installHighcharts} from '@xh/hoist/kit/highcharts';
-import {runInAction} from '@xh/hoist/mobx';
+import {autorun, runInAction} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
@@ -94,6 +94,56 @@ describe('XYChartModel', () => {
             expect(model.chartModel.series.map(it => [it.id, it.data.length])).toEqual([
                 ['ret|Tech', 2],
                 ['ret|Energy', 1]
+            ]);
+        });
+
+        it('reports split values past splitLimit in splitCounts, and warns once', () => {
+            const warn = vi.spyOn(XYChartModel.prototype, 'logWarn'),
+                model = create({
+                    series: [{id: 'ret', field: 'ret', splitBy: 'sector', splitLimit: 2}]
+                });
+            onTestFinished(() => warn.mockRestore());
+            model.store.loadData([
+                {sector: 'Tech', vol: 0.3, ret: 0.1},
+                {sector: 'Energy', vol: 0.2, ret: 0.04}
+            ]);
+            expect(model.splitCounts).toEqual({ret: {valueCount: 2, seriesCount: 2}});
+            expect(warn).not.toHaveBeenCalled();
+
+            model.store.loadData([
+                {sector: 'Tech', vol: 0.3, ret: 0.1},
+                {sector: 'Energy', vol: 0.2, ret: 0.04},
+                {sector: 'Cash', vol: 0, ret: 0.01}
+            ]);
+            expect(model.chartModel.series.map(it => it.id)).toEqual(['ret|Tech', 'ret|Energy']);
+            expect(model.splitCounts).toEqual({ret: {valueCount: 3, seriesCount: 2}});
+            expect(warn).toHaveBeenCalledOnce();
+            expect(warn).toHaveBeenCalledWith(
+                expect.stringMatching(
+                    /'ret' has 3 split values, and its splitLimit draws the first 2/
+                )
+            );
+        });
+
+        it('rebuilds splitCounts as rows and series change, with no entry left behind', () => {
+            const model = create({series: [{id: 'ret', field: 'ret', splitBy: 'sector'}]}),
+                seen = [];
+            onTestFinished(autorun(() => seen.push(model.splitCounts)));
+            model.store.loadData([{sector: 'Tech', vol: 0.3, ret: 0.1}]);
+            model.store.loadData([]);
+            model.addSeries({id: 'aum', field: 'aum', splitBy: 'name'});
+            model.removeSeries('ret');
+            model.setSpec({xField: 'vol', series: [{id: 'ret', field: 'ret'}]});
+            expect(seen).toEqual([
+                {ret: {valueCount: 0, seriesCount: 0}},
+                {ret: {valueCount: 1, seriesCount: 1}},
+                {ret: {valueCount: 0, seriesCount: 0}},
+                {
+                    ret: {valueCount: 0, seriesCount: 0},
+                    aum: {valueCount: 0, seriesCount: 0}
+                },
+                {aum: {valueCount: 0, seriesCount: 0}},
+                {}
             ]);
         });
 

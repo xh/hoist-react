@@ -35,6 +35,7 @@ import {
 import type {
     ChartLegendSpec,
     ChartPointEvent,
+    ChartSplitCounts,
     ChartTooltipSpec,
     ValueAxisSpec,
     ValueLineSpec
@@ -264,7 +265,7 @@ export class XYChartModel extends BaseStoreChartModel<
             axes = resolveXYAxes(spec),
             axesById = keyBy(axes, 'id'),
             xLog = xType === 'logarithmic',
-            {series, overflow} = splitRows(this.store.records, templates),
+            {series, splitCounts} = splitRows(this.store.records, templates),
             templatesById = keyBy(templates, 'id'),
             points: Record<string, XYPoint[]> = {},
             skipped: Record<string, number> = {};
@@ -292,9 +293,9 @@ export class XYChartModel extends BaseStoreChartModel<
             points[s.id] = isLineType(type) ? sortBy(pts, 'x') : pts;
         });
 
-        this.logOverflow(overflow);
+        this.logSplitLimits(splitCounts);
         this.logSkipped(skipped);
-        return {series, points, intraday};
+        return {series, splitCounts, points, intraday};
     }
 
     /** What the chart's options depend on, apart from data. Compared structurally. */
@@ -370,6 +371,7 @@ export class XYChartModel extends BaseStoreChartModel<
 //------------------
 interface XYData {
     series: SplitSeries<StoreRecord>[];
+    splitCounts: Record<string, ChartSplitCounts>;
     points: Record<string, XYPoint[]>;
     intraday: boolean;
 }

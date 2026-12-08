@@ -156,6 +156,18 @@ export interface ChartSeriesState {
     hidden?: boolean;
 }
 
+/**
+ * The values of one `splitBy` series and the series a chart made from them, in a chart model's
+ * `splitCounts`. A split makes at most `splitLimit` series, so the chart leaves values out when
+ * `valueCount` is greater than `seriesCount`.
+ */
+export interface ChartSplitCounts {
+    /** Distinct values of the `splitBy` field, in the rows with a value in the series' field. */
+    valueCount: number;
+    /** Series made from those values, including any that are hidden. */
+    seriesCount: number;
+}
+
 /** Passed to a chart model's `onPointClick` handler. */
 export interface ChartPointEvent {
     /** Id of the clicked series. For a split series, `<templateId>|<splitValue>`. */
