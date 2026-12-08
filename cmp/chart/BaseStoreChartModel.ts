@@ -27,6 +27,7 @@ import {
     pruneSeriesState,
     resolveColorSlots,
     type SeriesTemplateLike,
+    seriesSpecColor,
     seriesIdsToClear,
     type SplitSeries,
     splitValueKey,
@@ -177,8 +178,7 @@ export abstract class BaseStoreChartModel<
 
         return data.series.map((s, idx) => {
             const spec = templatesById[s.templateId],
-                isSplit = s.id !== s.templateId,
-                hasColor = !isNil(spec.color) && spec.color !== 'auto';
+                isSplit = s.id !== s.templateId;
             return {
                 id: s.id,
                 templateId: s.templateId,
@@ -188,7 +188,7 @@ export abstract class BaseStoreChartModel<
                     : (spec.name ?? store.getField(spec.field)?.displayName ?? spec.field),
                 spec,
                 ...layoutOf(spec),
-                color: resolveChartColor(hasColor ? spec.color : null, slots.get(slotKeys[idx])),
+                color: resolveChartColor(seriesSpecColor(s, spec), slots.get(slotKeys[idx])),
                 linkedTo: linkTargetId(s, spec, templatesById),
                 hidden: isSeriesHidden(s, spec, templatesById, stateById)
             } as R;
@@ -499,6 +499,20 @@ export abstract class BaseStoreChartModel<
             : this.series.map(it => withSeriesDefaults(it, seriesDefaults));
     }
 
+    /**
+     * Points that take the palette colors in place of the series, such as the slices of a pie,
+     * or null if the series take them. A point keeps its color as data reloads, as a split series
+     * does. Each id must differ from every series' color slot key. Default null.
+     */
+    protected get colorSlotPoints(): {id: string; color?: ChartColor}[] {
+        return null;
+    }
+
+    /** The CSS color of one of the `colorSlotPoints`. */
+    protected pointColor(point: {id: string; color?: ChartColor}): string {
+        return resolveChartColor(point.color, this.colorSlots.slots.get(point.id));
+    }
+
     /** The resolved series without their state. */
     protected get seriesKey() {
         return this.resolvedSeries.map(it => omit(it, 'hidden'));
@@ -510,13 +524,14 @@ export abstract class BaseStoreChartModel<
         return resolveColorSlots(
             this.data.series,
             keyBy(this.templates, 'id'),
-            this.keptColorSlots
+            this.keptColorSlots,
+            this.colorSlotPoints
         );
     }
 
     @action
-    private saveColorSlots({keys, slots}: {keys: string[]; slots: Map<string, number>}) {
-        const kept = keepColorSlots(slots, keys);
+    private saveColorSlots({liveKeys, slots}: {liveKeys: string[]; slots: Map<string, number>}) {
+        const kept = keepColorSlots(slots, liveKeys);
         if (!isEqual(kept, this.keptColorSlots)) this.keptColorSlots = kept;
     }
 

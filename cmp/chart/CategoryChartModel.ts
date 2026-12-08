@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEqual, isFinite, isNil, keyBy, uniqBy} from 'lodash';
+import {isEqual, isFinite, isNil, keyBy, uniq, uniqBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
 import type {FormatRef} from '@xh/hoist/format';
@@ -38,6 +38,7 @@ import {
 } from './impl/ChartModelSupport';
 import {hasFieldValue, type SplitSeries, splitRows} from './impl/ChartSeriesSupport';
 import type {
+    ChartColor,
     ChartLegendSpec,
     ChartPointEvent,
     ChartTooltipSpec,
@@ -76,6 +77,13 @@ export interface CategoryChartConfig {
      * category. Default `fmtDate()` for a `Date` and the ISO date for a `LocalDate`.
      */
     categoryFormat?: FormatRef;
+
+    /**
+     * Colors of the slices of some categories in a pie, by category label, such as
+     * `{Equities: 'series2', Cash: 'neutral'}`. A category not listed takes a palette color, which
+     * it keeps as data reloads. Pie charts only.
+     */
+    categoryColors?: Record<string, ChartColor>;
 
     /**
      * Default type of every series. Default 'column'. 'bar' draws horizontal bars, by turning the
@@ -205,6 +213,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
     @observableRef accessor categoryField: string = null;
     @observableRef accessor categoryTitle: string = null;
     @observableRef accessor categoryFormat: FormatRef = null;
+    @observableRef accessor categoryColors: Record<string, ChartColor> = null;
     @observableRef accessor type: CategoryChartType = null;
     @observableRef accessor axes: ValueAxisSpec[] = null;
     @observableRef accessor stacking: 'normal' | 'percent' = null;
@@ -337,6 +346,22 @@ export class CategoryChartModel extends BaseStoreChartModel<
         };
     }
 
+    /**
+     * In a pie, the slices take the palette colors in place of the series. Each keeps its color
+     * by category label, as a split series keeps its color by split value.
+     */
+    @computed
+    protected override get colorSlotPoints() {
+        if (this.type !== 'pie') return null;
+        const {categoryColors, data} = this,
+            label = categoryLabeler(this.categoryFormat),
+            labels = uniq(
+                Object.values(data.points).flatMap(pts => pts.map(p => label(p.category)))
+            );
+        // A leading '|' keeps a slice's key apart from every series' color slot key.
+        return labels.map(it => ({id: `|${it}`, label: it, color: categoryColors?.[it]}));
+    }
+
     private get defaultCategoryTitle(): string {
         const {categoryField} = this;
         return this.store.getField(categoryField)?.displayName ?? categoryField;
@@ -349,12 +374,19 @@ export class CategoryChartModel extends BaseStoreChartModel<
             series: this.resolvedSeries,
             categories: data.categories,
             points: data.points,
+            sliceColors: this.sliceColors,
             defaultCategoryTitle: this.defaultCategoryTitle,
             handlers: {
                 ...this.handlers,
                 onPointClick: this.onPointClick ? this.handlers.onPointClick : null
             }
         };
+    }
+
+    /** CSS colors of the slices of a pie, by category label. */
+    private get sliceColors(): Record<string, string> {
+        const points = this.colorSlotPoints;
+        return points ? Object.fromEntries(points.map(p => [p.label, this.pointColor(p)])) : null;
     }
 
     protected override buildOptions() {

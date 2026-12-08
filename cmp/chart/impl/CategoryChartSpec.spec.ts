@@ -261,6 +261,30 @@ describe('validateCategoryChartSpec', () => {
         ]);
     });
 
+    it('reports split and category colors that are bad, or set where they do not apply', () => {
+        const problems = validateCategoryChartSpec({
+            categoryField: 'sector',
+            categoryColors: {Tech: 'series2'},
+            series: [
+                {id: 'a', field: 'pnl', splitColors: {Alpha: 'series1'}},
+                {id: 'b', field: 'pnl', splitBy: 'fund', splitColors: {Alpha: 'series11'}}
+            ]
+        });
+        expect(problems).toEqual([
+            "categoryColors: applies only with type 'pie'",
+            'series[0].splitColors: applies only with splitBy',
+            "series[1].splitColors.Alpha: unknown palette color 'series11' - use series1 to series10"
+        ]);
+        expect(
+            validateCategoryChartSpec({
+                categoryField: 'sector',
+                type: 'pie',
+                categoryColors: {Tech: 'red" onload="x', Cash: 'neutral'},
+                series: [{id: 'a', field: 'pnl'}]
+            })
+        ).toEqual([`categoryColors.Tech: invalid color 'red" onload="x'`]);
+    });
+
     it('requires categoryField and series', () => {
         expect(validateCategoryChartSpec({} as any)).toEqual([
             'categoryField: is required',

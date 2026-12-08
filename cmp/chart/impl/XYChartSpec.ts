@@ -89,6 +89,7 @@ export const XY_SERIES_SPEC_KEYS = [
     'sizeField',
     'splitBy',
     'splitLimit',
+    'splitColors',
     'axis',
     'color',
     'marker',
@@ -201,6 +202,10 @@ export function validateXYChartSpec(
         p.checkFieldType(ss.sizeField, VALUE_FIELD_TYPES, `${path}.sizeField`, fields);
         p.checkField(ss.splitBy, `${path}.splitBy`, fields);
         p.checkNumber(ss.splitLimit, `${path}.splitLimit`, {positive: true});
+        p.checkColorMap(ss.splitColors, `${path}.splitColors`, {
+            key: 'splitBy',
+            present: !isNil(ss.splitBy)
+        });
         p.checkRef(ss.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(ss.color, `${path}.color`);
         if (!isNil(ss.marker) && p.checkObject(ss.marker, MARKER_KEYS, `${path}.marker`)) {

@@ -133,6 +133,18 @@ describe('ChartSeriesSupport', () => {
             expect(Object.fromEntries(kept)).toEqual({a: 0});
         });
 
+        it('gives points the palette slots in place of the series, when a model has them', () => {
+            const {keys, liveKeys, slots} = resolveColorSlots(
+                [{id: 'pnl', templateId: 'pnl'}],
+                {pnl: {id: 'pnl'}},
+                new Map(),
+                [{id: '|Tech'}, {id: '|Cash', color: 'neutral'}, {id: '|Energy'}]
+            );
+            expect(keys).toEqual(['pnl']);
+            expect(liveKeys).toEqual(['|Tech', '|Cash', '|Energy']);
+            expect(Object.fromEntries(slots)).toEqual({'|Tech': 0, '|Energy': 1});
+        });
+
         it('keeps every live slot, and only the newest slots of series that have left', () => {
             const slots = new Map([
                 ['old1', 0],

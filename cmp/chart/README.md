@@ -219,6 +219,7 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `type` | `line` (default), `spline`, `step`, `area`, `areaspline` or `column`. |
 | `splitBy` | A field. The series becomes a template for one series per value of the field. |
 | `splitLimit` | Most series a split makes. Default 20. Extra values are dropped, and the model logs a warning. |
+| `splitColors` | Colors of some split values, by value: `{AAPL: 'series2'}`. See [Colors](#colors). |
 | `pane`, `axis` | Where the series draws. See [Panes and axes](#panes-and-axes). |
 | `color` | A `ChartColor`. See [Colors](#colors). |
 | `colorBy` | `'sign'` draws values below zero in the negative color. |
@@ -359,6 +360,17 @@ chart draws, while one is free. A split value keeps its color as data reloads an
 values come and go. The model keeps the colors of up to 100 values that have left the data, and
 drops the oldest beyond that. A split value has one color in every series split by the same field, so a
 symbol's price line and its volume bars match.
+
+`splitColors` sets the color of some split values, by value:
+
+```typescript
+{id: 'price', field: 'price', splitBy: 'symbol', splitColors: {AAPL: '#1c7ed6', MSFT: 'series2'}}
+```
+
+A listed value takes its color, ahead of the series' `color`. Other values take `color`, or a
+palette color if the series sets none. A listed value takes no palette slot. Key a `LocalDate` by
+its ISO date, and a `Date` by its ISO date-time. Each series reads only its own `splitColors`. If
+two series split by one field, give both the same map to keep their colors in step.
 
 ### Rebase
 
@@ -567,6 +579,7 @@ describe the chart:
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
 | `categoryFormat` | Date format reference for `Date` and `LocalDate` categories. See [Categories and rows](#categories-and-rows). |
+| `categoryColors` | Pie only. Colors of some slices, by category label: `{Cash: 'neutral'}`. |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
 | `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
@@ -574,9 +587,9 @@ describe the chart:
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
 | `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
 
-A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
-`colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as a
-time series spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `splitColors`,
+`axis`, `color`, `colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and
+`highchartsConfig`, as a time series spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
 
 ### Categories and rows
 
@@ -614,7 +627,9 @@ series with no value for a category shows a gap there.
 - `bar` draws the chart on its side, with categories down the left. Series that set `line` or
   another type turn with it.
 - `pie` draws one series, with one slice per category. It takes no `splitBy`, and it ignores
-  `axes` and `stacking`. Its legend is off by default, and each slice shows its category.
+  `axes` and `stacking`. Its legend is off by default, and each slice shows its category. Each
+  slice takes a palette color, which it keeps as data reloads, as a split value does.
+  `categoryColors` sets the color of some slices, by category label.
 - `waterfall` draws each value as a rise or a fall from the running total.
 
 `stacking` applies to the series of the chart's `type`. A series that sets another type, such
@@ -678,8 +693,9 @@ same rules. Other config keys are fixed after construction.
 `seriesState` at `<path>.series`.
 
 The model checks its config as a time series chart does. It also logs a pie with more or less
-than one series, a pie series with `splitBy` or `type`, a series type of `bar` or `pie`, and a
-sum field on a series that is not a waterfall, or that names the series' `field` or `splitBy`.
+than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart that is not a
+pie, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
+that names the series' `field` or `splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
@@ -743,8 +759,9 @@ describe the chart:
 | `xLines` | Vertical lines: `{value, label, color, dashStyle}`. `value` is a number, or an ISO date on a date axis. |
 | `highchartsConfig` | Highcharts options, deep-merged last. |
 
-A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
-`format`, `hidden`, `linkedTo` and `highchartsConfig`, as in the other models, and these:
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `splitColors`,
+`axis`, `color`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as in the other models,
+and these:
 
 | Key | Description |
 |-----|-------------|

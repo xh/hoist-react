@@ -232,6 +232,20 @@ export class SpecProblems {
         }
     }
 
+    /**
+     * Check a map of colors by name, such as a series' `splitColors`. `requires` names the key the
+     * map needs, if `present` is false.
+     */
+    checkColorMap(v: unknown, path: string, requires?: {key: string; present: boolean}) {
+        if (isNil(v)) return;
+        if (!isPlainObject(v)) {
+            this.add(path, 'must be an object');
+            return;
+        }
+        Object.entries(v).forEach(([name, color]) => this.checkColor(color, join(path, name)));
+        if (requires && !requires.present) this.add(path, `applies only with ${requires.key}`);
+    }
+
     /** Check a format of chart values, or of times with a `type` of 'date'. */
     checkFormat(v: unknown, path: string, type: 'number' | 'date' = 'number') {
         this.list.push(...validateChartFormat(v, path, type));

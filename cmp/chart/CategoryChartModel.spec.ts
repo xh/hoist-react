@@ -289,6 +289,84 @@ describe('CategoryChartModel', () => {
             expect(colors['pnl|Beta']).not.toBe(colors['pnl|Alpha']);
         });
 
+        it('colors a split value by splitColors, ahead of the template color', () => {
+            const model = create({
+                series: [
+                    {
+                        id: 'pnl',
+                        field: 'pnl',
+                        splitBy: 'fund',
+                        color: 'series5',
+                        splitColors: {Beta: '#123456'}
+                    }
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = Object.fromEntries(model.resolvedSeries.map(it => [it.id, it.color]));
+            expect(colors).toEqual({
+                'pnl|Alpha': 'var(--xh-chart-color-5)',
+                'pnl|Beta': '#123456'
+            });
+        });
+
+        it('takes no palette color for a split value that splitColors colors', () => {
+            const model = create({
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund', splitColors: {Alpha: 'series1'}}
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = model.resolvedSeries.map(it => it.color);
+            expect(colors).toEqual(['var(--xh-chart-color-1)', 'var(--xh-chart-color-2)']);
+        });
+
+        it('keeps the color of each pie slice by category when a load drops a category', () => {
+            const model = create({type: 'pie', series: [{id: 'pnl', field: 'pnl'}]}),
+                colors = () =>
+                    Object.fromEntries(
+                        model.chartModel.series[0].data.map(it => [it.name, it.color])
+                    );
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Health', pnl: 5},
+                {sector: 'Energy', pnl: 4}
+            ]);
+            const before = colors();
+            expect(before).toEqual({
+                Tech: 'var(--xh-chart-color-1)',
+                Health: 'var(--xh-chart-color-2)',
+                Energy: 'var(--xh-chart-color-3)'
+            });
+            model.store.loadData([
+                {sector: 'Health', pnl: 5},
+                {sector: 'Energy', pnl: 4},
+                {sector: 'Retail', pnl: 2}
+            ]);
+            expect(colors()).toEqual({
+                Health: before.Health,
+                Energy: before.Energy,
+                Retail: 'var(--xh-chart-color-4)'
+            });
+        });
+
+        it('colors pie slices by categoryColors, and the others from the palette', () => {
+            const model = create({
+                type: 'pie',
+                series: [{id: 'pnl', field: 'pnl'}],
+                categoryColors: {Tech: 'neutral', Energy: 'series1'}
+            });
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10},
+                {sector: 'Health', pnl: 5},
+                {sector: 'Energy', pnl: 4}
+            ]);
+            expect(model.chartModel.series[0].data.map(it => it.color)).toEqual([
+                'var(--xh-gray)',
+                'var(--xh-chart-color-2)',
+                'var(--xh-chart-color-1)'
+            ]);
+        });
+
         it('shows and hides a linked series with the series it follows', () => {
             const model = create({
                 series: [

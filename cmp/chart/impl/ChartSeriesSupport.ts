@@ -31,6 +31,7 @@ export interface SeriesTemplateLike {
     field?: string;
     splitBy?: string;
     splitLimit?: number;
+    splitColors?: Record<string, ChartColor>;
     hidden?: boolean;
     color?: ChartColor;
     linkedTo?: string;
@@ -93,6 +94,20 @@ export function colorSlotKey(
     return template.splitBy && series.id !== template.id
         ? `${template.splitBy}|${splitValueKey(series.splitValue)}`
         : series.id;
+}
+
+/**
+ * The color that a template gives one of its series: the `splitColors` entry of a split series'
+ * value, else the template's `color`.
+ * @internal
+ */
+export function seriesSpecColor(
+    series: {id: string; splitValue?: unknown},
+    template: SeriesTemplateLike
+): ChartColor {
+    const isSplit = template.splitBy && series.id !== template.id,
+        splitColor = isSplit ? template.splitColors?.[splitValueKey(series.splitValue)] : null;
+    return splitColor ?? template.color;
 }
 
 /**
@@ -207,20 +222,30 @@ export const MAX_KEPT_COLOR_SLOTS = 100;
 /**
  * The color slot key of each series, and the palette slots that give each one its color. Pure:
  * `kept` holds the slots a model keeps, and is copied, never changed. A model then keeps the
- * result with {@link keepColorSlots}.
+ * slots of `liveKeys` with {@link keepColorSlots}.
+ *
+ * `points`, if given, take the palette slots in place of the series, as the slices of a pie do.
+ * Their ids must differ from every series' slot key.
  * @internal
  */
 export function resolveColorSlots(
     series: {id: string; templateId: string; splitValue?: unknown}[],
     templatesById: Record<string, SeriesTemplateLike>,
-    kept: Map<string, number>
-): {keys: string[]; slots: Map<string, number>} {
+    kept: Map<string, number>,
+    points: {id: string; color?: ChartColor}[] = null
+): {keys: string[]; liveKeys: string[]; slots: Map<string, number>} {
     const keys = series.map(s => colorSlotKey(s, templatesById[s.templateId])),
-        entries = series.map((s, idx) => ({
-            id: keys[idx],
-            color: templatesById[s.templateId].color
-        }));
-    return {keys, slots: assignColorSlots(entries, new Map(kept))};
+        entries =
+            points ??
+            series.map((s, idx) => ({
+                id: keys[idx],
+                color: seriesSpecColor(s, templatesById[s.templateId])
+            }));
+    return {
+        keys,
+        liveKeys: entries.map(it => it.id),
+        slots: assignColorSlots(entries, new Map(kept))
+    };
 }
 
 /**

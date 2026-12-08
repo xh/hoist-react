@@ -70,6 +70,12 @@ export interface XYSeriesSpec {
     splitBy?: string;
     /** Cap on the series a split generates. Default 20. Extra values are dropped and logged. */
     splitLimit?: number;
+    /**
+     * Colors of the series of some split values, by value, such as `{AAPL: 'series2'}`. Key a
+     * `LocalDate` by its ISO date, and a `Date` by its ISO date-time. A value not listed takes
+     * `color`. Only with `splitBy`.
+     */
+    splitColors?: Record<string, ChartColor>;
 
     /** Id of the value axis. Default the first axis. */
     axis?: string;
