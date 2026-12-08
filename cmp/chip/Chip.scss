@@ -37,6 +37,8 @@
 
   &__text {
     min-width: 0;
+    // Room for descenders, which `overflow: hidden` would clip at the chip's line height of 1.
+    line-height: var(--xh-line-height);
     overflow: hidden;
     text-overflow: ellipsis;
   }
