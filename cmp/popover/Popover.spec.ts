@@ -342,5 +342,31 @@ describe('Popover', () => {
             rerender(anchored({left: 100, top: 50, width: 20, height: 30}));
             await waitFor(async () => expect(await corner()).toBe('translate(100px, 80px)'));
         });
+
+        it('opens beside its target once anchorPoint is dropped for one', async () => {
+            const getRect = Element.prototype.getBoundingClientRect;
+            vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+                this: Element
+            ) {
+                const isTarget =
+                    this.id === 'target' || this.classList.contains('xh-popover__target-wrapper');
+                return isTarget
+                    ? DOMRect.fromRect({x: 300, y: 200, width: 40, height: 20})
+                    : getRect.call(this);
+            });
+            const {rerender} = render(anchored({left: 100, top: 50}));
+            expect(await corner()).toBe('translate(100px, 50px)');
+
+            rerender(
+                popover({
+                    isOpen: true,
+                    minimal: true,
+                    position: 'bottom-left',
+                    content: createElement('div', null, 'Body'),
+                    children: createElement('button', {id: 'target', type: 'button'}, 'Open')
+                })
+            );
+            await waitFor(async () => expect(await corner()).toBe('translate(300px, 220px)'));
+        });
     });
 });
