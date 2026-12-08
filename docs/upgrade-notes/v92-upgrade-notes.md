@@ -1200,6 +1200,29 @@ switcherModel.onDragEnd({source: {index: 0}, destination: {index: 2}});
 switcherModel.moveTab(0, 2);
 ```
 
+#### GroupingChooser Classes
+
+`GroupingChooser` lists its levels in a `SortableList`, which changes the classes inside it. Find
+app CSS that styles the chooser, nested SCSS included:
+
+```bash
+grep -rn "xh-grouping-chooser" client-app/src
+```
+
+Three classes are gone:
+
+- `xh-grouping-chooser__row--dragging`. Style the lifted row with the `--xh-sortable-list-drag-*`
+  variables.
+- `xh-grouping-chooser__row__grabber`. Each row uses the list's grip, `xh-sortable-list__handle`.
+- `xh-grouping-chooser__add-control__icon`, desktop only. The Add level select shows its icon as a
+  `leftIcon`.
+
+The row background moved from `xh-grouping-chooser__row` to the list item,
+`xh-sortable-list__item`. On desktop the spacing also moved. `xh-grouping-chooser__list` has a top
+margin in place of its bottom margin, and `xh-grouping-chooser__add-control` has its own bottom
+margin and background. Check app overrides of this spacing in the open editor, and remove those
+that the new layout makes redundant.
+
 ### 10. Check the UI
 
 Start the app in development mode. Review it in both light and dark themes, and on mobile if
@@ -1535,6 +1558,8 @@ After completing all steps:
   ```
 
 - [ ] Each reorderable list in the app still reorders by drag and with the keyboard (Step 9).
+- [ ] App CSS names no removed `GroupingChooser` class, and its list and Add level spacing look
+  right in the open editor (Step 9).
 - [ ] App CSS sets no `--xh-font-size-*-mult` variable (Step 10).
 - [ ] App overrides of text sizes, grid density and bar heights have been sorted. Repeats and
   patches are removed or consolidated in a separate commit, and kept overrides are listed for the
