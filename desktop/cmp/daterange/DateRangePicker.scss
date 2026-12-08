@@ -9,13 +9,13 @@
 // `--xh-date-range-picker-*` vars declared in styles/vars.scss, so both themes work without any
 // theme-specific overrides here and apps re-key the picker by overriding those vars.
 
-// Fixed type scale for the picker's secondary text - tuned to the popover's layout, rather than
-// derived from the app font size.
+// Secondary text takes the small app size. The micro and icon sizes are for glyphs, tuned to the
+// popover's layout.
 $drp-font-size-micro: 10px;
-$drp-font-size-secondary: 11px;
+$drp-font-size-secondary: var(--xh-font-size-small);
 $drp-icon-size: 12px;
-// The trigger's icon and range, relative to its font: 12px at 13px.
-$drp-trigger-small-font-size: calc(12em / 13);
+// The trigger's icon and range, a pixel under its font, so they stay whole pixels at every size.
+$drp-trigger-small-font-size: calc(1em - 1px);
 $drp-transition-dur: 120ms;
 
 // Uppercase header for a tab section or an input label.
@@ -469,7 +469,7 @@ $drp-transition-dur: 120ms;
       padding-bottom: 3px;
 
       > span {
-        font-size: $drp-font-size-micro;
+        font-size: $drp-font-size-secondary;
         font-weight: 600;
         color: var(--xh-text-color-muted);
         text-align: center;

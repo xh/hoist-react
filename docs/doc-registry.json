@@ -160,6 +160,14 @@
             "keywords": ["PropertyTable", "PropertyTableEntry", "key value", "label value", "labeled values", "detail panel", "record fields", "description list", "labelSide", "minColumnWidth", "read-only form"]
         },
         {
+            "id": "cmp/sortablelist/README.md",
+            "title": "SortableList Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Container users reorder by dragging or with the keyboard: caller-rendered items, handles, bind or onChange, and the dnd-kit wrapper underneath.",
+            "keywords": ["SortableList", "sortable", "reorder", "drag and drop", "dnd", "dnd-kit", "onChange", "drag handle", "keyboard reorder", "itemRenderer", "useSortable"]
+        },
+        {
             "id": "cmp/button/README.md",
             "title": "Button Package",
             "mcpCategory": "package",
@@ -444,8 +452,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",
@@ -668,8 +676,8 @@
             "title": "v92 Upgrade Notes",
             "mcpCategory": "devops",
             "viewerCategory": "upgrade",
-            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables.",
-            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names"]
+            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables. Also covers replacing the removed kit/react-beautiful-dnd and @hello-pangea/dnd with SortableList or kit/dnd-kit, with DynamicTabSwitcherModel.moveTab replacing onDragEnd.",
+            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
         }
     ]
 }

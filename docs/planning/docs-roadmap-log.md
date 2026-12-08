@@ -624,6 +624,11 @@
   `docs/doc-registry.json`.
 
 ### 2026-11-28
+- Added a package README for `SortableList`, and the v92 upgrade notes for the removal of
+  `kit/react-beautiful-dnd`.
+- Added a short `SortableList` entry to `cmp/README.md`, and a `kit/dnd-kit` row to `kit/README.md`.
+- Indexed in `docs/README.md` (Quick Reference, Components and Upgrade Notes), the roadmap Priority
+  2 table, and `docs/doc-registry.json`.
 - Added a concept doc, `docs/theming.md`, for the color system behind the light and dark themes.
   It covers the neutral ramp, surfaces, intent colors, contrast rules, app recipes and colors
   outside the system.

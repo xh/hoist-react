@@ -11,9 +11,9 @@ v92 also rebuilds Hoist's inputs on one input box, one width model and one size 
 desktop and mobile.
 
 Apply the steps in order. Steps 1 to 3 fix imports and TypeScript errors, with a codemod for the
-imports. Steps 4 and 5 run codemods.
-Steps 6 to 8 update app CSS and props. Step 9 lists what to check in the running app. Step 10 is
-optional, and moves grid column renderers to faster named formats.
+imports. Steps 4 and 5 run codemods. Steps 6 to 8 update app CSS and props. Step 9 replaces the
+removed drag-and-drop kit. Step 10 lists what to check in the running app. Step 11 is optional,
+and moves grid column renderers to faster named formats.
 
 - **Blueprint removed (required if your app imports from `@xh/hoist/kit/blueprint`)** - see Step 2.
   Replace each Blueprint import with Hoist's equivalent component.
@@ -35,6 +35,12 @@ optional, and moves grid column renderers to faster named formats.
   each input on its root or its box.
 - **FormField label class renamed (required if your app CSS targets `xh-form-field--inline`)** -
   see Step 8. `FormField.labelSide` replaces the deprecated `inline` prop.
+- **`kit/react-beautiful-dnd` removed (required if your app imports it)** - see Step 9. Hoist no
+  longer installs `@hello-pangea/dnd`. Use the new `SortableList` for a reorderable list, or
+  `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. `DynamicTabSwitcherModel.moveTab()` replaces
+  `onDragEnd()`.
+- **Font scale variables removed (required if your app CSS sets an `--xh-font-size-*-mult`
+  variable)** - see Step 10. Set the size itself.
 
 The most significant impacts are:
 
@@ -44,12 +50,16 @@ The most significant impacts are:
   buttons by title no longer matches buttons that set `tooltip`.
 - **Inputs fill a parent that stacks them, on desktop as on mobile.** In a row, such as an `hbox`
   or a toolbar, an input takes a natural width, 160px on desktop. An input in a panel body now
-  fills it. See Step 9.
+  fills it. See Step 10.
 - **Compact toolbars and headers size their buttons and inputs.** Compact items are 24px, in a
   28px bar. App CSS that sized buttons or inputs in a compact toolbar should set the compact tokens
   instead. See Step 8.
 - **App CSS that targets `bp6-*` classes or reads `--bp-*` variables no longer applies.** Hoist
   renders neither, and logs a development-mode warning naming any left in a stylesheet.
+- **Desktop grids and toolbars are denser.** Grid rows are 2px to 4px shorter, a standard grid
+  header lines up with a compact bar, and a standard toolbar is 38px, down from 41px. Step 10
+  lists the new sizes. Review app overrides of the old ones, and remove those that repeat or
+  barely change a default.
 
 ## Prerequisites
 
@@ -148,6 +158,15 @@ Mobile apps import `popover` from `@xh/hoist/cmp/popover` in place of the remove
 | `rangeSlider` | `slider` from `@xh/hoist/desktop/cmp/input`, with a two-number array as its value |
 | `tag` | `chip` from `@xh/hoist/cmp/chip`. For tags in a grid cell, `tagsRenderer` from `@xh/hoist/cmp/grid` |
 | `button`, `checkbox`, `inputGroup`, `numericInput`, `slider` and other controls | Hoist's components in `@xh/hoist/cmp/button`, `@xh/hoist/cmp/input` and `@xh/hoist/desktop/cmp/input`. Step 3 maps Blueprint-only button props |
+| `tabs`, `tab` | `tabContainer` with a `TabContainerModel`, from `@xh/hoist/cmp/tab`. For a switch with no tabs, `segmentedControl` or `buttonGroupInput` from `@xh/hoist/desktop/cmp/input` |
+| `bpSegmentedControl` | `segmentedControl` from `@xh/hoist/desktop/cmp/input` |
+| `formGroup`, `label` | `formField` from `@xh/hoist/desktop/cmp/form`, in a `form` from `@xh/hoist/cmp/form`. For a plain label, `label` from `@xh/hoist/cmp/layout` |
+| `buttonGroup`, `controlGroup` | `buttonGroup` from `@xh/hoist/cmp/button`, or an `hbox` from `@xh/hoist/cmp/layout` |
+| `navbar`, `navbarGroup`, `navbarHeading`, `navbarDivider` | `toolbar` from `@xh/hoist/desktop/cmp/toolbar`, with `'-'` in its items for a divider |
+| `tagInput` | `select` from `@xh/hoist/cmp/input`, with `enableMulti: true` |
+| `fileInput` | `fileChooser` from `@xh/hoist/desktop/cmp/filechooser` |
+| `hotkey`, `hotkeys` | `useHotkeys` from `@xh/hoist/desktop/hooks` |
+| `tree`, `overlay`, `editableText`, `overflowList`, `text` | No direct equivalent. Use a `grid` whose `GridModel` sets `treeMode`, a `dialog`, a `textInput`, a toolbar's automatic overflow, or plain markup |
 | `Position.BOTTOM_LEFT` and other `Position` values | The string, e.g. `'bottom-left'`, typed as `PopoverPosition` from `@xh/hoist/cmp/popover` |
 | `PopoverInteractionKind.HOVER` and other kinds | The string, e.g. `'hover'` |
 | `Classes.*` | Your own class name - Hoist styles none of Blueprint's classes, see Step 4 |
@@ -966,7 +985,7 @@ props of an input.
   size to their content, and `width: '100%'` makes them fill.
 - Remove app CSS that forces an input to fill, such as `.xh-text-input { width: 100% !important; }`.
 - Removing `width: '100%'` from an input inside a plain `div` in a row can push its neighbors out
-  of the row. Step 9 gives the fix.
+  of the row. Step 10 gives the fix.
 
 #### SearchInput Values
 
@@ -1016,7 +1035,7 @@ no longer size compact buttons and inputs either:
   inputs.
 
 Move these var overrides and rules to two tokens, `--xh-button-compact-height` and
-`--xh-font-size-compact-mult`, or give one component its own `size`. Find them:
+`--xh-font-size-compact`, or give one component its own `size`. Find them:
 
 ```bash
 grep -rnE "toolbar-compact|title-compact|xh-toolbar--compact" src
@@ -1036,7 +1055,7 @@ body.xh-app {
 // After
 body.xh-app {
   --xh-button-compact-height: 22px;
-  --xh-font-size-compact-mult: 0.85;
+  --xh-font-size-compact: 10px;
 }
 ```
 
@@ -1045,7 +1064,7 @@ toolbar or panel header is 4px taller than its items. A compact panel header tit
 `--xh-title-compact-font-size`, which is the base font, not the compact font.
 
 Set both tokens on `body.xh-app`, because the derived tokens resolve on `body`. On a lower element,
-`--xh-font-size-compact-mult` has no effect, and `--xh-button-compact-height` reaches only the
+`--xh-font-size-compact` has no effect, and `--xh-button-compact-height` reaches only the
 buttons under it. These tokens tune the compact components within a standard app. They do not
 change the app-wide density.
 
@@ -1092,7 +1111,119 @@ a toolbar or panel header, a field changes in these ways:
 
 App CSS that set the gap, width or alignment of a toolbar field's label may no longer be needed.
 
-### 9. Check the UI
+### 9. Replace `@xh/hoist/kit/react-beautiful-dnd`
+
+Find imports of the removed kit:
+
+```bash
+grep -rn "kit/react-beautiful-dnd\|@hello-pangea/dnd" client-app/src
+```
+
+**A single reorderable list** becomes a `SortableList`. You render each row, and the list supplies
+the handle, the drag preview, the placeholder and keyboard reordering. It reports each completed
+move once.
+
+Before:
+
+```typescript
+import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
+
+dragDropContext({
+    onDragEnd: result => {
+        if (!result.destination) return;
+        model.moveWidget(result.draggableId, result.destination.index);
+    },
+    children: droppable({
+        droppableId: 'widgets',
+        children: dndProps =>
+            div({
+                ref: dndProps.innerRef,
+                children: [
+                    ...model.widgets.map((w, idx) =>
+                        draggable({
+                            key: w.id,
+                            draggableId: w.id,
+                            index: idx,
+                            children: dndProps =>
+                                div({
+                                    ref: dndProps.innerRef,
+                                    ...dndProps.draggableProps,
+                                    children: [
+                                        div({...dndProps.dragHandleProps, children: Icon.grip()}),
+                                        widgetRow({w})
+                                    ]
+                                })
+                        })
+                    ),
+                    dndProps.placeholder
+                ]
+            })
+    })
+});
+```
+
+After:
+
+```typescript
+import {sortableList} from '@xh/hoist/cmp/sortablelist';
+
+sortableList({
+    value: model.widgets,
+    getItemLabel: w => w.title,
+    onChange: widgets => model.setWidgets(widgets),
+    itemRenderer: w => widgetRow({w})
+});
+```
+
+Pass the array as `value`, not `items`. Or bind it to a model property with `bind` - the list then
+writes the new order through the property's setter. See the
+[SortableList README](../../cmp/sortablelist/README.md).
+
+**Two lists with drags between them** - such as "on your home" and "available" - use dnd-kit through
+`@xh/hoist/kit/dnd-kit`: one `dragDropProvider`, and `useSortable` on each row with a `group` per
+list. The provider applies Hoist's drag sensors and plugins by default, and the kit exports the
+helpers `SortableList` uses, such as `DND_TRANSITION`, `moveItem` and `stopDragKeys`. Hoist's mobile
+column chooser (`mobile/cmp/grid/impl/ColChooser.ts`) is a worked example.
+Apply the live order in `onDragOver` and call `e.preventDefault()`, so React moves the rows - if
+dnd-kit moves a row's DOM node to another list, React fails when it next updates that list.
+
+#### `DynamicTabSwitcherModel.onDragEnd()`
+
+`onDragEnd(result)` took a react-beautiful-dnd drop result. Call `moveTab(fromIndex, toIndex)`
+instead:
+
+```typescript
+// Before
+switcherModel.onDragEnd({source: {index: 0}, destination: {index: 2}});
+
+// After
+switcherModel.moveTab(0, 2);
+```
+
+#### GroupingChooser Classes
+
+`GroupingChooser` lists its levels in a `SortableList`, which changes the classes inside it. Find
+app CSS that styles the chooser, nested SCSS included:
+
+```bash
+grep -rn "xh-grouping-chooser" client-app/src
+```
+
+Three classes are gone:
+
+- `xh-grouping-chooser__row--dragging`. Style the lifted row with the `--xh-sortable-list-drag-*`
+  variables.
+- `xh-grouping-chooser__row__grabber`. Each row uses the list's grip, `xh-sortable-list__handle`.
+- `xh-grouping-chooser__add-control__icon`, desktop only. The Add level select shows its icon as a
+  `leftIcon`.
+
+The row background moved from `xh-grouping-chooser__row` to the list item,
+`xh-sortable-list__item`. On desktop the spacing also moved. `xh-grouping-chooser__list` has a top
+margin in place of its bottom margin, and `xh-grouping-chooser__add-control` has its own bottom
+margin and background. Check app overrides of this spacing in the open editor, and remove those
+that the new layout makes redundant.
+
+### 10. Check the UI
 
 Start the app in development mode. Review it in both light and dark themes, and on mobile if
 applicable. Check the areas below, then the popovers, menus, dialogs, tooltips and toasts your app
@@ -1170,13 +1301,11 @@ differ:
 Check these cases:
 
 - Compact toolbars grow from 24px to 28px, and their items from 20px to 24px. Their text and
-  icons grow from 10.4px to 11.7px, the compact font `--xh-font-size-compact`, which is 0.9 x the
-  base font.
+  icons grow from 10.4px to 11px, the compact font `--xh-font-size-compact`.
 - Buttons and inputs in a compact panel header are compact and fit the 28px bar. `DashCanvas`
   widgets take the standard compact header, 28px tall, in place of their own 24px header with a
   12px title.
-- Compact and large `Button`s use the fixed `--xh-font-size-compact` and `--xh-font-size-large`
-  fonts.
+- A compact `Button` uses the compact font, 11px. A large desktop `Button` uses 14px text.
 - A `SegmentedControl` is the input height at its size. Its options take the control's font, in
   place of a fixed 14px.
 - A `Picker`, `IconPicker`, `DateRangePicker` or `GroupingChooser` drawn as a button, with
@@ -1235,6 +1364,10 @@ recipes to re-skin a theme. Check these cases:
   `.xh-red-text-color` class. These meet 4.5:1 contrast. Keep the base color for icons and graphics.
 - To re-tint the whole app, set `--xh-neutral-hue` and `--xh-neutral-tint`, in place of overriding
   individual grays. The dark theme sets its own hue, so set the hue for both themes.
+- Re-check app overrides of `--xh-text-color-*`, `--xh-bg*` and the named grays. v92 retunes their
+  defaults, so an override written against a v91 value can now move the color the wrong way. For
+  example, a light-theme muted text color set to darken v91's muted text now lightens it. Remove
+  any override that v92's defaults already cover.
 - Remove any override of `--xh-input-disabled-checkmark-svg`. Hoist no longer reads it.
 - On mobile, `--xh-viewport-bg` fills only the safe-area padding, and the area inside takes
   `--xh-bg`. An app that set `--xh-viewport-bg` to color its whole background should set `--xh-bg`.
@@ -1244,6 +1377,107 @@ recipes to re-skin a theme. Check these cases:
   color. Update any test or app style that relied on that.
 - The `highlights` and `colors` tree styles fill expanded parent rows only.
 - Mobile buttons have a 44px minimum width, or 32px when compact. Check tight mobile toolbars.
+
+#### Type Sizes and Density
+
+v92 sets Hoist's desktop text sizes in whole pixels and puts grids, toolbars and headers on shared
+heights. See [Type Sizes](../theming.md#type-sizes) for the system and the variables behind it.
+
+The `--xh-font-size-large-mult`, `--xh-font-size-small-mult` and `--xh-font-size-compact-mult`
+variables are gone. Remove any override of them. Find them:
+
+```bash
+grep -rn "font-size-.*-mult" src
+```
+
+Each size is now a variable of its own. If the app has a specific need for another size, set the
+size itself:
+
+```scss
+// Before
+body.xh-app {
+  --xh-font-size-large-mult: 1.3;
+}
+
+// After
+body.xh-app {
+  --xh-font-size-large: 17px;
+}
+```
+
+The sizes no longer follow `--xh-font-size`. An app that sets `--xh-font-size` to scale all text
+must also set `--xh-font-size-large`, `--xh-font-size-small` and `--xh-font-size-compact`.
+
+Desktop text changes as follows. Body text stays 13px.
+
+| Text | v91 | v92 |
+|------|-----|-----|
+| `--xh-font-size-large`, for titles | 15.6px | 16px |
+| `--xh-font-size-small`, for captions and caps labels | 10.4px | 11px |
+| `--xh-form-field-label-font-size` | 13px | 12px |
+| `--xh-form-field-message-font-size` | 10.4px | 12px |
+| `--xh-tooltip-font-size` | 11.7px | 12px |
+| Large buttons and inputs | 15.6px | 14px |
+| Line height of body text, `--xh-line-height` | 16.7px | 18px |
+
+Mobile text keeps its sizes, rounded to whole pixels: 19px large, 14px compact and 13px small.
+Mobile grids and bar heights do not change.
+
+A desktop dialog title takes the panel title weight, regular, in place of semi-bold. A standard
+toolbar is 38px tall, in place of 41px, and a standard panel header is 38px, in place of 36px.
+The two match, so they line up across adjacent panels. Toolbar buttons and inputs stay 30px. A
+top or bottom tab strip is 28px tall, in place of 30px, to line up with a compact panel header.
+
+Desktop grids change the most. The four sizing modes are now two pairs. Tiny and compact share one
+text size, as standard and large do, and the modes in a pair differ by row height and padding.
+
+| | Tiny | Compact | Standard | Large |
+|---|---|---|---|---|
+| Text | 11px | 12px to 11px | 13px | 14px to 13px |
+| Row height | 18px to 16px | 24px to 20px | 28px to 26px | 32px to 30px |
+| Group row height | 18px to 16px | 22px to 20px | 24px | 28px to 26px |
+| Header, with its bottom line | 21px to 20px | 23px to 24px | 25px to 28px | 29px to 32px |
+| Cell padding | 2px | 4px to 6px | 11px to 8px | 12px |
+
+Two more grid defaults change:
+
+- Header text is medium weight (500), in place of semi-bold (600).
+- Tiny and compact grids track their text 0.02em tighter.
+
+Check these cases:
+
+- A grid shows more rows in the same space. Check a grid that sizes to a fixed count of rows.
+- A column with a fixed `width` shows its content at the new padding and text size. Standard cells
+  gain 6px of room. Compact cells lose 4px, and the smaller compact text takes less width.
+- A renderer or `rowHeight` that assumes a 28px standard row needs the new height, 26px.
+- A standard grid header lines up with a compact toolbar or compact panel header beside it, at
+  28px.
+- A toolbar that holds an item taller than 33px grows to fit it, with 2px above and below the item.
+
+These sizes are deliberate new defaults. Do not set variables to bring back v91 values. Instead,
+review the app CSS and code that override Hoist's text sizes, grid density or bar heights. Find
+them:
+
+```bash
+grep -rnE -- "--xh-[a-z-]*(font-size|font-weight|line-height|letter-spacing|padding-inline|min-size)" src
+grep -rnE "ROW_HEIGHTS|HEADER_HEIGHTS" src
+```
+
+Sort each override into one of three kinds. Clean up the first two, and leave the third alone.
+
+- **Remove** an override that sets the v91 or v92 default, or a size within 1px of either. Also
+  remove one that only patched a v91 size, such as a line height or padding set to fit text in a
+  compact row. These repeat Hoist or fix sizes that v92 replaces.
+- **Consolidate** the same size set in several places, or a literal size that the scale now names,
+  onto its variable. For example, use `var(--xh-font-size-small)` in place of `11px`.
+- **Keep** an override that a comment explains, or that sets an app-wide choice such as the base
+  font size or family. Also keep one that differs from both defaults by 2px or more. Do not change
+  it. List it for the app's developers, with its file, its value and the default it replaces.
+
+If you are not sure which kind an override is, keep it and list it. Make the cleanup a separate
+commit, so the developers can review it and revert any part of it.
+
+A theme shared by a client's apps belongs in that client's plugin, not in each app.
 
 #### Grid, Cube and Chart Changes
 
@@ -1269,7 +1503,7 @@ recipes to re-skin a theme. Check these cases:
 - The zoom-out gesture on a chart with x-axis zooming sets its extremes with `trigger: 'zoom'`. An
   `afterSetExtremes` handler that treats a `'zoom'` trigger as a user zoom now runs on zoom-out too.
 
-### 10. Optional: Move Grid Column Renderers to `format`
+### 11. Optional: Move Grid Column Renderers to `format`
 
 A grid column can set `format` to a named format in place of a renderer. Unless an option needs
 markup, the column then gets a text renderer, which renders and autosizes much faster. For the
@@ -1317,8 +1551,21 @@ After completing all steps:
   compact items (Step 8).
 - [ ] No `FormField` or `fieldDefaults` sets `inline`, and app CSS names no
   `xh-form-field--inline` class (Step 8).
-- [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 9).
-- [ ] Optional: the app logs no warning that a column can use a `format` (Step 10).
+- [ ] No imports of `@xh/hoist/kit/react-beautiful-dnd` or `@hello-pangea/dnd` remain (Step 9):
+
+  ```bash
+  grep -rn "kit/react-beautiful-dnd\|@hello-pangea/dnd" client-app/src
+  ```
+
+- [ ] Each reorderable list in the app still reorders by drag and with the keyboard (Step 9).
+- [ ] App CSS names no removed `GroupingChooser` class, and its list and Add level spacing look
+  right in the open editor (Step 9).
+- [ ] App CSS sets no `--xh-font-size-*-mult` variable (Step 10).
+- [ ] App overrides of text sizes, grid density and bar heights have been sorted. Repeats and
+  patches are removed or consolidated in a separate commit, and kept overrides are listed for the
+  app's developers (Step 10).
+- [ ] The app has been reviewed in light and dark themes, and on mobile if applicable (Step 10).
+- [ ] Optional: the app logs no warning that a column can use a `format` (Step 11).
 
 ## Reference
 
@@ -1330,3 +1577,7 @@ After completing all steps:
   codemod.
 - [`codemod-css-vars.mjs`](../codemod/v92/codemod-css-vars.mjs) - the input box variable codemod.
 - [`cmp/popover/README.md`](../../cmp/popover/README.md) - Hoist's `Popover` and `Tooltip`.
+- [`cmp/sortablelist/README.md`](../../cmp/sortablelist/README.md) - `SortableList` props, handles,
+  keyboard and styling.
+- [dnd-kit](https://dndkit.com) - the library under `@xh/hoist/kit/dnd-kit`.
+

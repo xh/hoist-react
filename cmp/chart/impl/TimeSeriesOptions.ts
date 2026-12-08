@@ -6,6 +6,7 @@
  */
 import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import type {StoreRecord} from '@xh/hoist/data';
 import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
@@ -15,7 +16,7 @@ import type {
     TimeSeriesRebase,
     TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
-import type {ChartTooltipSpec} from '@xh/hoist/cmp/chart/Types';
+import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
@@ -50,6 +51,8 @@ export interface TimeSeriesChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
     onPointClick?: (seriesId: string, index: number, time: number, value: number) => void;
     onAfterSetExtremes?: (e: {min: number; max: number; trigger: string}) => void;
+    /** The store record behind a point, by series id and point index. */
+    getRecord?: (seriesId: string, index: number) => StoreRecord;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -202,7 +205,8 @@ export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[
  */
 export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject {
     const {spec, series, intraday, range, showNavigator, handlers = {}} = input,
-        layout = resolveTimeSeriesLayout(spec);
+        layout = resolveTimeSeriesLayout(spec),
+        axisFormat = spec.timeAxisFormat ? resolveChartFormat(spec.timeAxisFormat) : null;
 
     const ret: PlainObject = {
         chart: {
@@ -218,7 +222,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
             legendItemCount(series) > 1,
             handlers.onLegendItemClick
         ),
-        tooltip: buildTooltip(spec.tooltip, series, layout, intraday),
+        tooltip: buildTooltip(spec, series, layout, intraday, handlers.getRecord),
         // One-item array, so an app's `highchartsConfig.xAxis` array merges by index.
         xAxis: [
             {
@@ -231,6 +235,16 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
                     spec.crosshair?.enabled === false ? false : {dashStyle: 'Dash', width: 1},
                 plotLines: buildTimeMarkers(spec),
                 plotBands: buildTimeBands(spec),
+                // Without a format, Highcharts picks a label format for each zoom level.
+                ...(axisFormat
+                    ? {
+                          labels: {
+                              formatter() {
+                                  return axisFormat(this.value, {target: 'axis'});
+                              }
+                          }
+                      }
+                    : {}),
                 events: handlers.onAfterSetExtremes
                     ? {
                           afterSetExtremes(e) {
@@ -284,14 +298,19 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
 // Implementation
 //------------------
 function buildTooltip(
-    tooltip: ChartTooltipSpec,
+    spec: Partial<TimeSeriesChartSpec>,
     series: ResolvedTimeSeries[],
     layout: TimeSeriesLayout,
-    intraday: boolean
+    intraday: boolean,
+    getRecord: TimeSeriesChartHandlers['getRecord']
 ): PlainObject {
-    const shared = tooltip?.mode !== 'single',
+    const {tooltip} = spec,
+        shared = tooltip?.mode !== 'single',
         formats = seriesFormats(series, layout.axes),
-        dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
+        dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY',
+        timeFormat: ChartFormatFn = spec.timeFormat
+            ? resolveChartFormat(spec.timeFormat)
+            : v => String(fmtDate(v, dateFmt));
 
     // In a shared tooltip, rows of a later pane follow a line with that pane's title, if any.
     const paneTitles: Record<string, string> = {},
@@ -319,7 +338,8 @@ function buildTooltip(
                         : (formats[id] ?? resolveChartFormat('number'))(p.y, {
                               target: 'tooltip',
                               seriesId: id,
-                              axisId: s.yAxis?.options?.id
+                              axisId: s.yAxis?.options?.id,
+                              record: getRecord?.(id, p.index) ?? null
                           });
                 if (shared && pane !== lastPane && paneTitles[pane]) {
                     rows.push(`<span style="opacity:0.7">${paneTitles[pane]}</span>`);
@@ -327,7 +347,8 @@ function buildTooltip(
                 lastPane = pane;
                 rows.push(tooltipRow(p, value));
             });
-            return [`<span>${String(fmtDate(this.x, dateFmt))}</span>`, ...rows].join('<br/>');
+            const header = timeFormat(this.x, {target: 'tooltip'});
+            return [`<span>${header}</span>`, ...rows].join('<br/>');
         }
     };
 }

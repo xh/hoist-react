@@ -15,6 +15,7 @@ import {
 import type {PartialDeep} from 'type-fest';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
 import type {Store, StoreConfig, StoreRecord, StoreRecordId} from '@xh/hoist/data';
+import type {FormatRef} from '@xh/hoist/format';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
 import {ChartModel} from './ChartModel';
@@ -82,6 +83,7 @@ import type {
 } from './TimeSeriesChartTypes';
 import type {
     ChartExportType,
+    ChartFormatFn,
     ChartLegendSpec,
     ChartPointEvent,
     ChartSeriesState,
@@ -104,6 +106,20 @@ export interface TimeSeriesChartConfig {
 
     /** Field holding each row's time: a `Date`, a `LocalDate` or epoch ms. */
     timeField: string;
+
+    /**
+     * Format of the time that heads the tooltip: a date format reference, such as 'dateTime' or
+     * `{name: 'date', fmt: 'D MMM YYYY'}`, or a function. Default a long date, with the time of
+     * day when any point has one.
+     */
+    timeFormat?: FormatRef | ChartFormatFn;
+
+    /**
+     * Format of the time axis labels: a date format reference or a function. One format applies
+     * at every zoom level. Default labels that change with the zoom level, from years down to
+     * times of day.
+     */
+    timeAxisFormat?: FormatRef | ChartFormatFn;
 
     /**
      * True (default) to close gaps where no data exists - weekends, holidays, overnight - so
@@ -275,6 +291,8 @@ export class TimeSeriesChartModel extends HoistModel {
     @observableRef accessor legend: ChartLegendSpec = null;
     @observableRef accessor tooltip: ChartTooltipSpec = null;
     @observableRef accessor timeField: string = null;
+    @observableRef accessor timeFormat: FormatRef | ChartFormatFn = null;
+    @observableRef accessor timeAxisFormat: FormatRef | ChartFormatFn = null;
     @observableRef accessor collapseGaps: boolean = null;
     @observableRef accessor panes: TimeSeriesPaneSpec[] = null;
     @observableRef accessor axes: TimeSeriesAxisSpec[] = null;
@@ -646,8 +664,7 @@ export class TimeSeriesChartModel extends HoistModel {
         onPointClick: (seriesId, index, time, value) => {
             const series = this.resolvedSeries.find(it => it.id === seriesId);
             if (!series || !this.onPointClick) return;
-            const recordId = this.data.recordIds[seriesId]?.[index],
-                record = isNil(recordId) ? null : this.store.getById(recordId);
+            const record = this.handlers.getRecord(seriesId, index);
             this.onPointClick({
                 seriesId,
                 splitValue: series.splitValue,
@@ -665,6 +682,10 @@ export class TimeSeriesChartModel extends HoistModel {
                 range = rangeFromExtremes(min, max, extent, intraday);
             this.chartRange = {value: range};
             this.setRange(range);
+        },
+        getRecord: (seriesId, index) => {
+            const recordId = this.data.recordIds[seriesId]?.[index];
+            return isNil(recordId) ? null : this.store.getById(recordId);
         }
     };
 

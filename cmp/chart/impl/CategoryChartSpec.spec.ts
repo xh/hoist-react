@@ -150,6 +150,18 @@ describe('validateCategoryChartSpec', () => {
         expect(problems).toEqual([`series[0].type: ${msg}`, `series[1].type: ${msg}`]);
     });
 
+    it('takes a date format as a category format, and reports a number format or a function', () => {
+        const check = (categoryFormat: any) =>
+            validateCategoryChartSpec({categoryField: 'sector', series: [], categoryFormat});
+        expect(check({name: 'date', fmt: 'MMM YYYY'})).toEqual([]);
+        expect(check('millions')).toEqual([
+            expect.stringMatching(/^categoryFormat: 'millions' is not a date format/)
+        ]);
+        expect(check((v: any) => String(v))).toEqual([
+            'categoryFormat: must be a format reference'
+        ]);
+    });
+
     it('reports a date format, at the series and the axis', () => {
         const problems = validateCategoryChartSpec({
             categoryField: 'sector',

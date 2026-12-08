@@ -181,6 +181,8 @@ These keys describe the chart:
 | `title`, `subtitle` | Chart titles. |
 | `legend` | `{enabled, position}`. Shown by default when the chart has more than one series. |
 | `tooltip` | `{enabled, mode}`. `mode` is `'shared'` (default) or `'single'`. |
+| `timeFormat` | Format of the time that heads the tooltip. See [Time formats](#time-formats). |
+| `timeAxisFormat` | Format of the time axis labels. See [Time formats](#time-formats). |
 | `collapseGaps` | True (default) to close gaps where no data exists, such as weekends. False for a true time scale. |
 | `rebase`, `rebaseFrom` | See [Rebase](#rebase). |
 | `range`, `rangePresets` | See [Range](#range). |
@@ -270,7 +272,9 @@ the first axis of the first pane.
 A `format` is a format reference or a function.
 
 A format reference (`FormatRef`) names a Hoist format, with its options. Chart values are
-numbers, so use a number format: the model logs a date format as a config problem. See
+numbers, so use a number format: the model logs a date format as a config problem. Times and
+date categories take a date format instead - see [Time formats](#time-formats) and
+[Categories and rows](#categories-and-rows). See
 [Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript
@@ -296,9 +300,34 @@ format: v => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
 The context says where the value shows: `target` is `'axis'` or `'tooltip'`, with the `axisId`
-and, in a tooltip, the `seriesId`. An axis without a format takes the format of its first series,
-and a series without one takes the format of its axis. With neither, values show as
-`fmtNumber()` shows them.
+and, in a tooltip, the `seriesId` and the `record` behind the point. Use the record to show other
+fields of the row next to the value. The record is null where a point has no row, such as a
+category that a split series has no row for. A rebased value in a time series tooltip does not
+go through the format.
+
+An axis without a format takes the format of its first series, and a series without one takes the
+format of its axis. With neither, values show as `fmtNumber()` shows them.
+
+### Time formats
+
+`timeFormat` and `timeAxisFormat` each take a date format reference or a function:
+
+```typescript
+timeFormat: 'dateTime'
+timeFormat: {name: 'date', fmt: 'D MMM YYYY'}
+timeAxisFormat: {name: 'date', fmt: 'MMM YY'}
+```
+
+`timeFormat` formats the time that heads the tooltip. By default the header is a long date, such
+as `Fri 2 Jan 2026`, with the time of day when any point has one. A `timeFormat` applies as given,
+so pick `'dateTime'` or another format with a time for intraday data.
+
+`timeAxisFormat` formats the labels of the time axis. By default Highcharts changes the label
+format with the zoom level, from years down to times of day. A `timeAxisFormat` applies one format
+at every zoom level, so set it only where one format suits the whole range a user can zoom to.
+
+The model logs a number format as a config problem. A function takes the time in epoch ms, and a
+context whose `target` is `'tooltip'` or `'axis'`.
 
 The string is plain text or simple HTML. The chart draws it as HTML, as given, so the function
 must escape any text it takes from data or from users.
@@ -527,6 +556,7 @@ describe the chart:
 | `categoryField` | Required. The field that names each row's category. |
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
+| `categoryFormat` | Date format reference for `Date` and `LocalDate` categories. See [Categories and rows](#categories-and-rows). |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
 | `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
@@ -542,6 +572,19 @@ time series spec does. A waterfall series also takes `sumField` and `intermediat
 
 Categories show in store order, by first appearance. Sort the store, or filter it, to set the
 order and the top N. The model skips rows with no category: null, undefined or `''`.
+
+A category shows as a string. A `Date` shows as `fmtDate()` shows it, and a `LocalDate` as its
+ISO date. Set `categoryFormat` to a date format reference to format both, on the axis, in tooltips
+and in pie slice names:
+
+```typescript
+categoryFormat: {name: 'date', fmt: 'D MMM'}
+```
+
+The label is also the category. Rows whose dates format to the same label share one category, so
+`{name: 'date', fmt: 'MMM YYYY'}` puts every date of a month in one category. The model does not
+aggregate those rows - see below. Use a format that gives each date its own label, or load one
+row per label.
 
 A store load updates the live chart in place, without a rebuild, even when it re-sorts, adds or
 removes categories. A load that changes the set or order of split values rebuilds the chart.

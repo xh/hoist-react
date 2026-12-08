@@ -54,12 +54,16 @@ export interface ChartFormatContext {
     axisId?: string;
     /** Id of the series, for tooltip values. */
     seriesId?: string;
+    /** The store record behind the point, for tooltip values. Null where the point has none. */
+    record?: StoreRecord;
 }
 
 /**
  * A number format for chart values. Returns a string of plain text or simple HTML, such as the
  * output of a Hoist number formatter called with `asHtml: true`. The chart draws the string as
  * HTML, unescaped, so the function must escape any text it takes from data or from users.
+ *
+ * As a time format of a time series chart, the value is the time in epoch ms.
  */
 export type ChartFormatFn = (v: number, ctx: ChartFormatContext) => string;
 

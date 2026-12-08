@@ -4,7 +4,7 @@ Hoist's light and dark themes come from a small set of color roles, declared as 
 `styles/vars.scss`. This doc is for two readers: an app developer who wants to use or re-skin the
 theme, and a maintainer or agent who changes Hoist's own styles.
 
-It covers color only. The dark theme is the `xh-dark` class on `body`. For how that class,
+It covers color, type sizes and shadows. The dark theme is the `xh-dark` class on `body`. For how that class,
 `--xh-*` variables, override selectors and names work, see [`/styles/`](../styles/README.md).
 
 ## The Color Model
@@ -209,6 +209,131 @@ For maintainers changing Hoist's own styles:
 5. For text in an intent color, read `-text-color`. For an icon or a fill, read the fill.
 6. Check the [Contrast Rules](#contrast-rules) in both themes.
 7. Add a `✨ Styles` changelog entry, as [Changelog Format](./changelog-format.md) describes.
+
+## Type Sizes
+
+Hoist sets text in a few fixed sizes and sets its bars and grid rows on shared heights. Each
+default is a CSS variable, or for grid heights a static property. The defaults are tuned to work
+together, so change one only for a specific need of the app.
+
+### Text Sizes
+
+Each size is a whole number of pixels. A size is a variable of its own: it does not scale from
+`--xh-font-size`.
+
+| Var                      | Desktop | Mobile | Use for                                      |
+|--------------------------|---------|--------|----------------------------------------------|
+| `--xh-font-size`         | 13px    | 16px   | Body text, standard buttons and inputs       |
+| `--xh-font-size-large`   | 16px    | 19px   | Panel and dialog titles                      |
+| `--xh-font-size-compact` | 11px    | 14px   | Compact buttons, inputs and toolbars         |
+| `--xh-font-size-small`   | 11px    | 13px   | Captions and caps labels                     |
+
+Component vars read these sizes, such as `--xh-title-font-size` and `--xh-button-compact-font-size`.
+A few components set a size between two steps: desktop `FormField` labels, field messages and
+tooltips are 12px, and large desktop buttons and inputs are 14px.
+
+`--xh-line-height` sets the line height of desktop body text. It is a ratio, `calc(18 / 13)`, which
+gives 18px lines for 13px text. A ratio follows the text size of each element.
+
+For emphasis, Hoist uses medium weight (500) on regular text: grid headers, `FormField` labels and
+caps labels. Panel and dialog titles are regular weight at the large size.
+
+**Rule for Hoist styles:** read a size var. Do not multiply `--xh-font-size` to make a new size,
+because the result is a fraction of a pixel. If no var fits, write a whole pixel value in a
+component var in `vars.scss`, with a mobile value where the component renders on mobile.
+
+### Heights
+
+Desktop bars, controls and grid headers share a ladder of heights. Elements on the same step line
+up when two panels sit side by side. A standard grid header lines up with a compact toolbar or
+compact panel header, and a standard toolbar lines up with a standard panel header.
+
+| Height | Elements                                                                  |
+|--------|---------------------------------------------------------------------------|
+| 20px   | Tiny grid header                                                          |
+| 24px   | Compact grid header, compact buttons and inputs                           |
+| 28px   | Standard grid header, compact toolbar, compact panel header, tab strip    |
+| 32px   | Large grid header                                                         |
+| 38px   | Standard toolbar, standard panel header                                   |
+
+Standard buttons and inputs are 30px, and large ones are 38px. The grid draws a 1px line under its
+header, so the `AgGrid.HEADER_HEIGHTS` values are 1px less than the heights in the table.
+
+### Grid Sizing Modes
+
+The four sizing modes are two pairs. Tiny and compact share a text size, as standard and large do.
+Within a pair, the modes differ by row height and cell padding. A change of mode within a pair
+keeps the text and changes only its spacing.
+
+| Desktop          | Tiny | Compact | Standard | Large |
+|------------------|------|---------|----------|-------|
+| Text             | 11px | 11px    | 13px     | 13px  |
+| Row height       | 16px | 20px    | 26px     | 30px  |
+| Group row height | 16px | 20px    | 24px     | 26px  |
+| Header height    | 20px | 24px    | 28px     | 32px  |
+| Cell padding     | 2px  | 6px     | 8px      | 12px  |
+
+Text and padding are CSS vars: `--xh-grid-font-size`, `--xh-grid-cell-padding-inline` and their
+`-large`, `-compact` and `-tiny` variants. Heights are the static maps `AgGrid.ROW_HEIGHTS`,
+`AgGrid.GROUP_ROW_HEIGHTS` and `AgGrid.HEADER_HEIGHTS`, each with a `_MOBILE` twin. Mobile grids
+have their own text sizes and taller rows.
+
+Tiny and compact grids track their text tighter, with `--xh-grid-tiny-letter-spacing` and
+`--xh-grid-compact-letter-spacing` at `-0.02em`. This recovers some width at the small size.
+
+### Glyph Forms
+
+`--xh-font-feature-settings` sets the OpenType features of all text. The default is `'tnum'`,
+tabular digits, so that numbers line up in a column.
+
+Grids and their inline cell editors read `--xh-grid-font-feature-settings`, which defaults to
+the app var. Set it to give grids features that other text does not use. For example, Hoist's
+default Inter font has open digits (`ss01`) and an `I`, `l` and `1` that differ (`ss04`):
+
+```scss
+body.xh-app {
+  --xh-grid-font-feature-settings: 'tnum', 'ss01', 'ss04';
+}
+```
+
+Feature codes belong to a font. `ss01` selects other glyphs in another font, or nothing. An app
+that changes its font must review any feature codes it sets.
+
+### Recipes for Type
+
+These recipes are for an app with a specific need. A theme shared by a client's apps belongs in
+that client's plugin. Set each override on `body.xh-app`. A value set there also applies to a
+mobile client that loads the same stylesheet. To change desktop only, use `body.xh-app:not(.xh-mobile)`.
+
+To change the text size of the whole app, set all four sizes. Set `--xh-line-height` only if the
+default ratio does not suit the new size.
+
+```scss
+body.xh-app {
+  --xh-font-size: 14px;
+  --xh-font-size-large: 17px;
+  --xh-font-size-compact: 12px;
+  --xh-font-size-small: 12px;
+}
+```
+
+To give grids roomier rows, set the height maps in `Bootstrap.ts`. The maps are not typed, so the
+code casts `AgGrid`. If you also set `HEADER_HEIGHTS`, keep each value 1px under a bar height, so
+that headers still line up with the bars beside them.
+
+```typescript
+import {AgGrid} from '@xh/hoist/cmp/ag-grid';
+
+Object.assign(AgGrid as any, {
+    ROW_HEIGHTS: {large: 34, standard: 30, compact: 24, tiny: 18}
+});
+```
+
+To give compact grids their own text size, set `--xh-grid-compact-font-size`. Set
+`--xh-grid-large-font-size` the same way for large grids.
+
+To make dialog titles heavier than panel titles, set `--xh-popup-title-font-weight`. To change
+both, set `--xh-title-font-weight`.
 
 ## Shadows
 

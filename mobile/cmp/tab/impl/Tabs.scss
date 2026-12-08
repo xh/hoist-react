@@ -30,7 +30,8 @@
 
     // Active indicator sits on the bottom edge of the tab, adjacent to the content below.
     .xh-tab--active {
-      box-shadow: inset 0 -3px 0 var(--xh-tab-active-indicator-color);
+      box-shadow: inset 0 calc(var(--xh-tab-active-indicator-size) * -1) 0
+        var(--xh-tab-active-indicator-color);
     }
   }
 
@@ -39,7 +40,7 @@
 
     // Flip the indicator to be on top of the tab label
     .xh-tab--active {
-      box-shadow: inset 0 3px 0 var(--xh-tab-active-indicator-color);
+      box-shadow: inset 0 var(--xh-tab-active-indicator-size) 0 var(--xh-tab-active-indicator-color);
     }
   }
 

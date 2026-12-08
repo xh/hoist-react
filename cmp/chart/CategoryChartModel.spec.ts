@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {
+    type ChartFormatFn,
     type CategoryChartConfig,
     CategoryChartModel,
     type CategoryChartPersistOptions
@@ -57,6 +58,43 @@ describe('CategoryChartModel', () => {
                 ['pnl|Alpha', 'Alpha', [10, -4, null]],
                 ['pnl|Beta', 'Beta', [7, null, 3]],
                 ['ret', 'Return', [0.1, 0.02, 0.05]]
+            ]);
+        });
+
+        it('labels date categories with categoryFormat, and merges dates that share a label', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = new CategoryChartModel({
+                    store: {
+                        fields: [
+                            {name: 'day', type: 'date'},
+                            {name: 'pnl', type: 'number'}
+                        ],
+                        data: [
+                            {id: 1, day: new Date(2026, 0, 2), pnl: 1},
+                            {id: 2, day: new Date(2026, 1, 3), pnl: 2},
+                            {id: 3, day: new Date(2026, 0, 30), pnl: 3}
+                        ]
+                    },
+                    categoryField: 'day',
+                    categoryFormat: {name: 'date', fmt: 'MMM YYYY'},
+                    series: [{id: 'pnl', field: 'pnl'}]
+                });
+            onTestFinished(() => {
+                warn.mockRestore();
+                model.destroy();
+            });
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual([
+                'Jan 2026',
+                'Feb 2026'
+            ]);
+            expect(model.chartModel.series[0].data).toEqual([3, 2]);
+            expect(warn).toHaveBeenCalledWith(expect.stringMatching(/'pnl' has 1 row\(s\)/));
+
+            model.setSpec({...model.getSpec(), categoryFormat: null});
+            expect(model.chartModel.highchartsConfig.xAxis[0].categories).toEqual([
+                '2026-01-02',
+                '2026-02-03',
+                '2026-01-30'
             ]);
         });
 
@@ -643,6 +681,22 @@ describe('CategoryChartModel', () => {
                 category: 'Health'
             });
             expect(e.record.data).toMatchObject({sector: 'Health', fund: 'Beta', pnl: 3});
+        });
+
+        it('passes the record behind a point to a tooltip format, or null where it has none', () => {
+            const format = vi.fn<ChartFormatFn>(v => String(v)),
+                model = create({series: [{...SERIES[0], format}, SERIES[1]]});
+            model.store.loadData(ROWS);
+            const {formatter} = model.chartModel.highchartsConfig.tooltip,
+                hover = (index: number) =>
+                    formatter.call({
+                        points: [{y: 3, index, category: 'x', series: {options: {id: 'pnl|Beta'}}}]
+                    });
+            hover(2);
+            hover(1);
+            const [health, energy] = format.mock.calls.map(([, ctx]) => ctx.record);
+            expect(health.data).toMatchObject({sector: 'Health', fund: 'Beta', pnl: 3});
+            expect(energy).toBeNull();
         });
 
         it('passes the chart model to context menu functions and items', () => {
