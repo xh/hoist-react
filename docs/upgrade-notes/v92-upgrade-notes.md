@@ -1,6 +1,6 @@
 # Hoist React v92 Upgrade Notes
 
-> **From:** v91.x → v92.0.0 | **Released:** TBD | **Difficulty:** 🟠 MEDIUM
+> **From:** v91.x → v92.0.0 | **Released:** 2026-12-08 | **Difficulty:** 🟠 MEDIUM
 
 ## Overview
 
@@ -1478,6 +1478,26 @@ If you are not sure which kind an override is, keep it and list it. Make the cle
 commit, so the developers can review it and revert any part of it.
 
 A theme shared by a client's apps belongs in that client's plugin, not in each app.
+
+#### Chip Classes
+
+The grid `tags` column and `tagsRenderer` show each tag as a minimal `Chip`, without the pointed tag
+shape. `xh-tags-renderer__tag` remains on each tag. `FilterChooser` favorites, the version tags in
+the changelog dialog and several Admin Console labels also render as `Chip`s, and their old classes
+are gone:
+
+- `xh-filter-chooser-favorite__tag`
+- `xh-changelog__version__tag--current` and `xh-changelog__version__tag--unreleased`
+- `xh-value-type-badge`, now `xh-value-type-chip`
+
+Find app CSS that styles them:
+
+```bash
+grep -rnE "xh-filter-chooser-favorite__tag|xh-changelog__version__tag|xh-value-type-badge|xh-tags-renderer__tag" client-app/src
+```
+
+Restyle a tag or chip with the `--xh-chip-*` variables. Check that grids with a `tags` column still
+look right.
 
 #### Grid, Cube and Chart Changes
 
