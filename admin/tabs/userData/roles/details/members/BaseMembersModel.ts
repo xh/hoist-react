@@ -72,7 +72,7 @@ export abstract class BaseMembersModel extends HoistModel {
 
     protected sourcesRenderer: ColumnRenderer = (sources: string[]) => {
         return hbox({
-            className: 'roles-renderer',
+            className: 'xh-tags-renderer roles-renderer',
             children: sources.map(role => {
                 const isThisRole = role === this.selectedRole.name;
                 return roleTag({
@@ -147,7 +147,7 @@ export abstract class BaseMembersModel extends HoistModel {
 }
 
 /**
- * A chip naming a role, styled to match a `tagsRenderer` tag.
+ * A chip naming a role. Place it in an `xh-tags-renderer` box to size it as a `tagsRenderer` tag.
  * @internal
  */
 export function roleTag(props: {
@@ -156,5 +156,5 @@ export function roleTag(props: {
     title?: string;
     onDoubleClick?: () => void;
 }) {
-    return chip({...props, minimal: true, size: 'compact'});
+    return chip({...props, minimal: true});
 }

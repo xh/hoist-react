@@ -4,7 +4,7 @@
 
 `Chip` is a compact label for a status, a category or a value. It can stand alone, sit in a row of
 chips, or fill a grid cell. A chip can be clicked, toggled and removed. It takes no model and works
-on desktop and mobile. The props and their defaults are documented in `Chip.ts`.
+on desktop and mobile. Its props are documented in `Chip.ts`.
 
 Use a `Badge` for a count or marker attached to other content, such as a tab title or a button.
 A badge is small, bold and never interactive. A chip can hold one, e.g.

@@ -10,4 +10,6 @@
 * Changed the grid `tags` column and `tagsRenderer` to show each tag as a minimal `Chip`, without
   the pointed tag shape. The `xh-tags-renderer__tag` class remains on each tag.
 * Changed `FilterChooser` favorites, the version tags in the changelog dialog and several Admin
-  Console labels to render as `Chip`s.
+  Console labels to render as `Chip`s. Their old classes are gone: `xh-filter-chooser-favorite__tag`,
+  `xh-changelog__version__tag--current` and `--unreleased`. `xh-value-type-badge` is now
+  `xh-value-type-chip`.

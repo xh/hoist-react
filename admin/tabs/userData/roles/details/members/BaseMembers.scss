@@ -2,9 +2,6 @@
   border-top: var(--xh-border-solid);
 
   .roles-renderer {
-    align-items: center;
-    gap: var(--xh-spacing-half);
-
     &__role--effective {
       cursor: pointer;
     }

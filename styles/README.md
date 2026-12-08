@@ -265,10 +265,10 @@ the `.xh-dark &` selector pattern:
 ```scss
 .xh-control {
     // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
-    --_fill-edge: inset 0 0 0 1px rgb(17 20 24 / 0.2);
+    --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
     .xh-dark & {
-        --_fill-edge: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent);
+        --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-white) r g b / 0.1);
     }
 }
 ```
