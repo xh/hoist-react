@@ -177,6 +177,22 @@ describe('TimeSeriesChartModel', () => {
             expect(colors['vol|NDX']).toBe(colors['peers|NDX']);
             expect(colors['peers|NDX']).not.toBe(colors['peers|SPX']);
         });
+
+        it('draws a split value in its splitColors color, and others from the palette', () => {
+            const model = create({
+                series: [
+                    {id: 'fund', field: 'fund'},
+                    {id: 'peers', field: 'nav', splitBy: 'symbol', splitColors: {SPX: 'positive'}}
+                ]
+            });
+            model.store.loadData(ROWS);
+            const colors = Object.fromEntries(model.chartModel.series.map(it => [it.id, it.color]));
+            expect(colors).toEqual({
+                fund: 'var(--xh-chart-color-1)',
+                'peers|SPX': 'var(--xh-pos-val-color)',
+                'peers|NDX': 'var(--xh-chart-color-2)'
+            });
+        });
     });
 
     describe('data', () => {

@@ -212,6 +212,28 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
+    it('reports splitColors without splitBy, with colorBy sign, or with a bad color', () => {
+        const problems = validateTimeSeriesChartSpec({
+            timeField: 'date',
+            series: [
+                {id: 'a', field: 'nav', splitColors: {SPX: 'series1'}},
+                {
+                    id: 'b',
+                    field: 'nav',
+                    splitBy: 'symbol',
+                    colorBy: 'sign',
+                    splitColors: {SPX: 'red'}
+                },
+                {id: 'c', field: 'nav', splitBy: 'symbol', splitColors: {SPX: 'url(x)"'}}
+            ]
+        });
+        expect(problems).toEqual([
+            'series[0].splitColors: applies only with splitBy',
+            "series[1].splitColors: not used with colorBy 'sign'",
+            `series[2].splitColors.SPX: invalid color 'url(x)"'`
+        ]);
+    });
+
     it('requires timeField and series', () => {
         expect(validateTimeSeriesChartSpec({} as any)).toEqual([
             'timeField: is required',

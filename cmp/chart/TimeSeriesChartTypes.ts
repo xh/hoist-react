@@ -69,7 +69,7 @@ export interface TimeSeriesSpec {
     /**
      * Colors of the series of some split values, by value, such as `{AAPL: 'series2'}`. Key a
      * `LocalDate` by its ISO date, and a `Date` by its ISO date-time. A value not listed takes
-     * `color`. Only with `splitBy`.
+     * `color`. Only with `splitBy`, and not with `colorBy: 'sign'`.
      */
     splitColors?: Record<string, ChartColor>;
 

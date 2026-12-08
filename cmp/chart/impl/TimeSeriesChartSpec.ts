@@ -174,6 +174,9 @@ export function validateTimeSeriesChartSpec(
         p.checkRef(series.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(series.color, `${path}.color`);
         p.checkEnum(series.colorBy, ['sign'], `${path}.colorBy`);
+        if (series.colorBy === 'sign' && !isNil(series.splitColors)) {
+            p.add(`${path}.splitColors`, "not used with colorBy 'sign'");
+        }
         p.checkNumber(series.lineWidth, `${path}.lineWidth`);
         p.checkEnum(series.dashStyle, DASH_STYLES, `${path}.dashStyle`);
         p.checkBoolean(series.excludeFromRebase, `${path}.excludeFromRebase`);

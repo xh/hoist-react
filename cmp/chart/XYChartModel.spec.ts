@@ -97,6 +97,22 @@ describe('XYChartModel', () => {
             ]);
         });
 
+        it('draws a split value in its splitColors color, and others from the palette', () => {
+            const model = create({
+                series: [
+                    {id: 'ret', field: 'ret', splitBy: 'sector', splitColors: {Tech: '#123456'}}
+                ]
+            });
+            model.store.loadData([
+                {sector: 'Tech', vol: 0.3, ret: 0.1},
+                {sector: 'Energy', vol: 0.2, ret: 0.04}
+            ]);
+            expect(model.chartModel.series.map(it => [it.id, it.color])).toEqual([
+                ['ret|Tech', '#123456'],
+                ['ret|Energy', 'var(--xh-chart-color-1)']
+            ]);
+        });
+
         it('skips values a log axis cannot show, with a warning', () => {
             const warn = vi.spyOn(XYChartModel.prototype, 'logWarn'),
                 model = create({xAxis: {type: 'logarithmic'}});

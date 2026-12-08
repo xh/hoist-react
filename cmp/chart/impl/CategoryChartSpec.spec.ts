@@ -267,13 +267,21 @@ describe('validateCategoryChartSpec', () => {
             categoryColors: {Tech: 'series2'},
             series: [
                 {id: 'a', field: 'pnl', splitColors: {Alpha: 'series1'}},
-                {id: 'b', field: 'pnl', splitBy: 'fund', splitColors: {Alpha: 'series11'}}
+                {id: 'b', field: 'pnl', splitBy: 'fund', splitColors: {Alpha: 'series11'}},
+                {
+                    id: 'c',
+                    field: 'pnl',
+                    splitBy: 'fund',
+                    colorBy: 'sign',
+                    splitColors: {Alpha: 'red'}
+                }
             ]
         });
         expect(problems).toEqual([
             "categoryColors: applies only with type 'pie'",
             'series[0].splitColors: applies only with splitBy',
-            "series[1].splitColors.Alpha: unknown palette color 'series11' - use series1 to series10"
+            "series[1].splitColors.Alpha: unknown palette color 'series11' - use series1 to series10",
+            "series[2].splitColors: not used with colorBy 'sign'"
         ]);
         expect(
             validateCategoryChartSpec({

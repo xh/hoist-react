@@ -137,6 +137,17 @@ describe('validateXYChartSpec', () => {
         ]);
     });
 
+    it('takes splitColors with splitBy, and reports it without', () => {
+        expect(
+            check({
+                series: [{id: 'a', field: 'ret', splitBy: 'sector', splitColors: {Tech: 'series3'}}]
+            })
+        ).toEqual([]);
+        expect(check({series: [{id: 'a', field: 'ret', splitColors: {Tech: 'series3'}}]})).toEqual([
+            'series[0].splitColors: applies only with splitBy'
+        ]);
+    });
+
     it('reports unknown keys and a missing xField', () => {
         expect(validateXYChartSpec({series: [], categoryField: 'x'} as any, {fields})).toEqual([
             'categoryField: unknown key',

@@ -370,7 +370,8 @@ symbol's price line and its volume bars match.
 A listed value takes its color, ahead of the series' `color`. Other values take `color`, or a
 palette color if the series sets none. A listed value takes no palette slot. Key a `LocalDate` by
 its ISO date, and a `Date` by its ISO date-time. Each series reads only its own `splitColors`. If
-two series split by one field, give both the same map to keep their colors in step.
+two series split by one field, give both the same map to keep their colors in step. A series with
+`colorBy: 'sign'` takes its colors from the sign, so the model reports `splitColors` on it.
 
 ### Rebase
 
