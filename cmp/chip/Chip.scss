@@ -121,19 +121,12 @@
     cursor: not-allowed;
   }
 
-  // A chip with a `size` takes a fixed font size. A chip with none follows its container.
-  &--standard {
-    --xh-chip-font-size: var(--xh-chip-standard-font-size);
-  }
-
-  &--compact {
-    --xh-chip-font-size: var(--xh-chip-compact-font-size);
-    --xh-chip-height: var(--xh-chip-compact-height);
-  }
-
-  &--large {
-    --xh-chip-font-size: var(--xh-chip-large-font-size);
-    --xh-chip-height: var(--xh-chip-large-height);
+  // A size, from the `size` prop or a compact bar, swaps in its variables.
+  @each $size in (compact, standard, large) {
+    &--#{$size} {
+      --xh-chip-font-size: var(--xh-chip-#{$size}-font-size);
+      --xh-chip-height: var(--xh-chip-#{$size}-height);
+    }
   }
 
   &--round {
@@ -181,6 +174,50 @@
 
     &:disabled {
       cursor: not-allowed;
+    }
+  }
+}
+
+// A chip with no size in a grid cell follows the grid sizing mode. Apps may override per mode, e.g.
+// `.xh-ag-grid--standard {--xh-chip-height: 20px;}`.
+.xh-ag-grid {
+  &--tiny {
+    --xh-chip-font-size: 10px;
+    --xh-chip-height: 14px;
+
+    .xh-mobile & {
+      --xh-chip-font-size: 12px;
+      --xh-chip-height: 20px;
+    }
+  }
+
+  &--compact {
+    --xh-chip-font-size: 10px;
+    --xh-chip-height: 16px;
+
+    .xh-mobile & {
+      --xh-chip-font-size: 12px;
+      --xh-chip-height: 22px;
+    }
+  }
+
+  &--standard {
+    --xh-chip-font-size: 11px;
+    --xh-chip-height: 18px;
+
+    .xh-mobile & {
+      --xh-chip-font-size: 13px;
+      --xh-chip-height: 24px;
+    }
+  }
+
+  &--large {
+    --xh-chip-font-size: 11px;
+    --xh-chip-height: 20px;
+
+    .xh-mobile & {
+      --xh-chip-font-size: 13px;
+      --xh-chip-height: 26px;
     }
   }
 }

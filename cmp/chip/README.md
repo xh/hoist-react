@@ -65,9 +65,10 @@ Minimal or outlined, it is a gray tint or border with the body text color.
 `intent`. Hoist derives its hover, tint and text shades as it does for an intent, so one value
 reads in both light and dark themes. The named colors, such as `var(--xh-purple)`, suit it.
 
-A chip with no `size` follows the font size of its container. A chip in a grid cell scales with
-the grid's sizing mode, and a chip in a compact toolbar is smaller. Set `size` to `'compact'`,
-`'standard'` or `'large'` to give the chip a fixed size wherever it sits. Set `round` for fully
+Chips share the size system of buttons and inputs, one step smaller since a chip is a label. A chip
+with no `size` is `standard`, `compact` in a compact toolbar or panel header, and follows the grid
+sizing mode in a grid cell. Set `size` to `'compact'`, `'standard'` or `'large'` to fix it
+wherever it sits. Set `round` for fully
 rounded ends. For monospace text, add the `xh-font-family-mono` class.
 
 ### Interaction
@@ -111,7 +112,8 @@ re-colors its chips. See [Theming](../../docs/theming.md).
   label. Make those chips `minimal` or `outlined`, where the text takes a shade that reads in each
   theme.
 - **A chip with a `size` does not follow its container.** In a grid cell it stays the same size in
-  every sizing mode. Leave `size` unset for a chip that scales with the grid.
+  every sizing mode, and in a compact toolbar it keeps its own size. Leave `size` unset for a chip
+  that fits where it sits.
 - **`stopPropagation` reaches React handlers and `document` listeners only.** A native listener
   added directly to an element between the chip and the React root still sees the event.
 

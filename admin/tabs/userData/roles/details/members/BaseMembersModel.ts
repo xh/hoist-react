@@ -147,7 +147,7 @@ export abstract class BaseMembersModel extends HoistModel {
 }
 
 /**
- * A chip naming a role. Place it in an `xh-tags-renderer` box to size it as a `tagsRenderer` tag.
+ * A chip naming a role, styled as a `tagsRenderer` tag.
  * @internal
  */
 export function roleTag(props: {

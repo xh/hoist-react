@@ -2,7 +2,8 @@
 
 * Added `Chip`, a compact label for a status, category or value. It supports intents and custom
   colors, filled, `minimal` and `outlined` styles, three sizes, and clickable, toggle (`active`)
-  and removable (`onRemove`) variants. See [`cmp/chip/README.md`](cmp/chip/README.md).
+  and removable (`onRemove`) variants. It takes `compact` in a compact toolbar or panel header and
+  follows the grid sizing mode in a grid cell. See [`cmp/chip/README.md`](cmp/chip/README.md).
 
 ### ✨ Styles
 

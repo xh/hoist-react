@@ -11,6 +11,7 @@ import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {BoxProps, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
@@ -43,8 +44,9 @@ export interface ChipProps extends HoistProps, BoxProps {
     outlined?: boolean;
 
     /**
-     * Unset for a chip that follows the font size of its container, such as a grid cell or a
-     * compact toolbar. Set to give the chip a fixed size wherever it sits.
+     * Size of the chip - its height and font size. Defaults to the size of a compact toolbar or
+     * panel header that holds it, else the grid sizing mode in a grid cell, else `standard`. Set the
+     * `--xh-chip-*-height` and `--xh-chip-*-font-size` CSS variables to tune each size.
      */
     size?: ComponentSize;
 
@@ -99,7 +101,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     color,
                     minimal,
                     outlined,
-                    size,
+                    size: ownSize,
                     round,
                     icon,
                     rightIcon,
@@ -114,6 +116,8 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     ...restProps
                 }
             ] = splitLayoutProps(props),
+            layoutSize = useLayoutContext().size,
+            size = ownSize ?? layoutSize,
             clickable = !!onClick && !disabled;
 
         const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
