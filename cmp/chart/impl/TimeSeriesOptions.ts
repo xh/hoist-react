@@ -7,7 +7,6 @@
 import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
-import {fmtDate} from '@xh/hoist/format';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
     ResolvedTimeSeries,
@@ -17,7 +16,7 @@ import type {
     TimeSeriesSpec
 } from '@xh/hoist/cmp/chart/TimeSeriesChartTypes';
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
-import {fmtRebasedValue, resolveChartFormat} from './ChartFormats';
+import {defaultTimeFormat, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
     buildExporting,
@@ -240,7 +239,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
                     ? {
                           labels: {
                               formatter() {
-                                  return axisFormat(this.value, {target: 'axis'});
+                                  return axisFormat(this.value, {target: 'axis', dimension: 'x'});
                               }
                           }
                       }
@@ -307,10 +306,9 @@ function buildTooltip(
     const {tooltip} = spec,
         shared = tooltip?.mode !== 'single',
         formats = seriesFormats(series, layout.axes),
-        dateFmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY',
         timeFormat: ChartFormatFn = spec.timeFormat
             ? resolveChartFormat(spec.timeFormat)
-            : v => String(fmtDate(v, dateFmt));
+            : defaultTimeFormat(intraday);
 
     // In a shared tooltip, rows of a later pane follow a line with that pane's title, if any.
     const paneTitles: Record<string, string> = {},
@@ -337,6 +335,7 @@ function buildTooltip(
                         ? fmtRebasedValue(p.change ?? p.y, mode)
                         : (formats[id] ?? resolveChartFormat('number'))(p.y, {
                               target: 'tooltip',
+                              dimension: 'y',
                               seriesId: id,
                               axisId: s.yAxis?.options?.id,
                               record: getRecord?.(id, p.index) ?? null
@@ -347,7 +346,7 @@ function buildTooltip(
                 lastPane = pane;
                 rows.push(tooltipRow(p, value));
             });
-            const header = timeFormat(this.x, {target: 'tooltip'});
+            const header = timeFormat(this.x, {target: 'tooltip', dimension: 'x'});
             return [`<span>${header}</span>`, ...rows].join('<br/>');
         }
     };
@@ -403,7 +402,7 @@ function buildValueAxes(
                     const mode = axisRebaseMode(this.axis);
                     return mode
                         ? fmtRebasedValue(this.value, mode, 1)
-                        : format(this.value, {target: 'axis', axisId: axis.id});
+                        : format(this.value, {target: 'axis', dimension: 'y', axisId: axis.id});
                 }
             },
             plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)

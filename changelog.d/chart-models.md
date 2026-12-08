@@ -15,9 +15,12 @@
 * Added `CategoryChartModel` and `categoryChart`, a declarative chart over named categories, drawn
   as columns, bars, lines, areas, a pie or a waterfall. A waterfall needs the Highcharts
   `highcharts-more` module.
-* Both new chart models take a `FormatRef` for series and axis formats, and persist user state with
-  `persistWith`.
-* Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel` and both new models, so an
+* Added `XYChartModel` and `xyChart`, a declarative scatter, bubble or line chart of one value
+  against another, over a numeric or date x axis. Each store row is one point. A bubble needs the
+  Highcharts `highcharts-more` module.
+* The new chart models extend `BaseStoreChartModel`. They take a `FormatRef` for series and axis
+  formats, and persist user state with `persistWith`.
+* Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel` and the new models, so an
   app can copy or export a chart from its own controls.
 
 ### 🐞 Bug Fixes

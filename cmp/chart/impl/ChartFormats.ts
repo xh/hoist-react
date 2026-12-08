@@ -5,7 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {isFunction} from 'lodash';
-import {type FormatRef, Formats, fmtNumber, fmtPercent, type Precision} from '@xh/hoist/format';
+import {
+    type FormatRef,
+    Formats,
+    fmtDate,
+    fmtNumber,
+    fmtPercent,
+    type Precision
+} from '@xh/hoist/format';
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 
 /** Rebase modes shared by the chart models. @internal */
@@ -19,6 +26,16 @@ export type ChartRebaseMode = 'percent' | 'index100';
  */
 export function resolveChartFormat(format: FormatRef | ChartFormatFn): ChartFormatFn {
     return isFunction(format) ? format : Formats.getFormatter(format, {output: 'html'});
+}
+
+/**
+ * The default format of a time in a tooltip: a long date, such as 'Fri 2 Jan 2026', with the time
+ * of day when the data has times other than midnight.
+ * @internal
+ */
+export function defaultTimeFormat(intraday: boolean): ChartFormatFn {
+    const fmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
+    return v => String(fmtDate(v, fmt));
 }
 
 /**

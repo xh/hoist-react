@@ -4,14 +4,17 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isFunction, isNil} from 'lodash';
+import {isEmpty, isFunction, isNil, isPlainObject, omit} from 'lodash';
 import type {CategoryChartConfig} from '@xh/hoist/cmp/chart/CategoryChartModel';
+import type {CategorySeriesSpec} from '@xh/hoist/cmp/chart/CategoryChartTypes';
 import {
     CATEGORY_CHART_TYPES,
     CATEGORY_SERIES_SPEC_KEYS,
     CATEGORY_SERIES_TYPES,
     DEFAULT_CATEGORY_AXIS_ID
 } from './CategorySpecSupport';
+import {categoryColorsTarget} from './CategoryOptions';
+import {withSeriesDefaults} from './ChartSeriesSupport';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 
 /**
@@ -39,6 +42,7 @@ export const CATEGORY_CHART_SPEC_KEYS = [
     'categoryField',
     'categoryTitle',
     'categoryFormat',
+    'categoryColors',
     'type',
     'axes',
     'series',
@@ -67,6 +71,12 @@ export interface ValidateCategoryChartSpecOptions {
      * with false.
      */
     allowHighchartsConfig?: boolean;
+
+    /**
+     * Defaults the model applies to every series, from its `seriesDefaults`. Used to decide
+     * whether `categoryColors` applies, since a default can set a series' type or split.
+     */
+    seriesDefaults?: Partial<CategorySeriesSpec>;
 }
 
 /**
@@ -100,6 +110,29 @@ export function validateCategoryChartSpec(
         p.checkFormat(s.categoryFormat, 'categoryFormat', 'date');
     }
     p.checkEnum(s.type, CATEGORY_CHART_TYPES, 'type');
+    p.checkColorMap(s.categoryColors, 'categoryColors');
+    const colorSeries =
+        Array.isArray(s.series) && !isEmpty(opts.seriesDefaults)
+            ? s.series.map(it =>
+                  isPlainObject(it) ? withSeriesDefaults(it, opts.seriesDefaults) : it
+              )
+            : s.series;
+    if (!isNil(s.categoryColors) && !categoryColorsTarget(s.type, colorSeries)) {
+        const only =
+                Array.isArray(colorSeries) &&
+                colorSeries.length === 1 &&
+                isPlainObject(colorSeries[0])
+                    ? colorSeries[0]
+                    : null,
+            isSign =
+                only?.colorBy === 'sign' && categoryColorsTarget(s.type, [omit(only, 'colorBy')]);
+        p.add(
+            'categoryColors',
+            isSign
+                ? "not used with colorBy 'sign'"
+                : 'applies only to a pie, or to a chart with one column series and no splitBy'
+        );
+    }
 
     // Axes
     const axisIds = p.checkIdList(s.axes, 'axes', (axis, path) => p.checkValueAxis(axis, path));
@@ -118,9 +151,16 @@ export function validateCategoryChartSpec(
         p.checkFieldType(series.field, VALUE_FIELD_TYPES, `${path}.field`, fields);
         p.checkField(series.splitBy, `${path}.splitBy`, fields);
         p.checkNumber(series.splitLimit, `${path}.splitLimit`, {positive: true});
+        p.checkColorMap(series.splitColors, `${path}.splitColors`, {
+            key: 'splitBy',
+            present: !isNil(series.splitBy)
+        });
         p.checkRef(series.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(series.color, `${path}.color`);
         p.checkEnum(series.colorBy, ['sign'], `${path}.colorBy`);
+        if (series.colorBy === 'sign' && !isNil(series.splitColors)) {
+            p.add(`${path}.splitColors`, "not used with colorBy 'sign'");
+        }
         p.checkNumber(series.lineWidth, `${path}.lineWidth`);
         p.checkEnum(series.dashStyle, DASH_STYLES, `${path}.dashStyle`);
         p.checkFormat(series.format, `${path}.format`);
