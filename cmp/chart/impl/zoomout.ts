@@ -6,8 +6,7 @@
  */
 
 /**
- * Transform the "select right-to-left" gesture into "zoom out" for charts with x-axis or xy
- * zooming. On an xy chart, it zooms out both axes.
+ * Transform the "select right-to-left" gesture into "zoom out" for charts with x-axis zooming.
  * Gesture can be used in place of the default "reset zoom" button.
  */
 export function installZoomoutGesture(Highcharts) {
@@ -19,7 +18,7 @@ export function installZoomoutGesture(Highcharts) {
             {chart} = this.options,
             zoomType = chart.zooming?.type ?? chart.zoomType;
 
-        if (zoomType != 'x' && zoomType != 'xy') return;
+        if (zoomType != 'x') return;
 
         let selectFrom, selectTo, pixelDiff;
         Highcharts.addEvent(container, 'mousedown', e => {
@@ -35,8 +34,7 @@ export function installZoomoutGesture(Highcharts) {
             if (pixelDiff < 0) {
                 // `undefined`'s preserve defaults, `false` disables animation. The 'zoom' trigger
                 // matches the one Highcharts gives its own reset zoom button.
-                const axes = zoomType == 'xy' ? [...this.xAxis, ...this.yAxis] : this.xAxis;
-                axes?.forEach(it =>
+                this.xAxis?.forEach(it =>
                     it.setExtremes(undefined, undefined, undefined, false, {trigger: 'zoom'})
                 );
                 e.preventDefault();

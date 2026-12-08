@@ -800,9 +800,10 @@ format. A format function gets a `dimension` of `'x'`, `'y'` or `'size'` in its 
 
 ### Zoom, state and persistence
 
-A user drags to zoom on both axes. Dragging right to left zooms out, as does `resetZoom()` and the
-`resetZoom` menu item. A zoom is not state: it is not persisted, and it lasts until the chart is
-rebuilt.
+A user drags to zoom on both axes. The reset zoom button of Highcharts, `resetZoom()` and the
+`resetZoom` menu item zoom out. Unlike a time series chart, a drag from right to left does not zoom
+out: it zooms in, as a drag in the other direction does. A zoom is not state: it is not persisted,
+and it lasts until the chart is rebuilt.
 
 The state of an XY chart is `seriesState` alone, as for a category chart. `persistWith` takes
 `path` (default `'chart'`) and `persistSeries` (default true).
