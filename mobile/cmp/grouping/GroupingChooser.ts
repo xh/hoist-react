@@ -70,8 +70,8 @@ const dialogCmp = hoistCmp.factory<GroupingChooserLocalModel>({
             title: dialogTitle,
             icon: Icon.treeList(),
             children: [
-                editor({model, emptyText}),
-                favoritesChooser({model, omit: !parentModel.persistFavorites})
+                editor({emptyText}),
+                favoritesChooser({omit: !parentModel.persistFavorites})
             ],
             bbar: [
                 filler(),
@@ -96,12 +96,13 @@ const dialogCmp = hoistCmp.factory<GroupingChooserLocalModel>({
 //------------------
 // Editor
 //------------------
-const editor = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, emptyText}) {
+const editor = hoistCmp.factory({
+    model: false,
+    render({emptyText}) {
         return panel({
             className: 'xh-grouping-chooser__editor',
             scrollable: true,
-            children: [dimensionList({model, emptyText}), addLevelSelect({model})]
+            children: [dimensionList({emptyText}), addLevelSelect()]
         });
     }
 });
@@ -121,7 +122,7 @@ const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
             itemKey: dim => dim,
             getItemLabel: dim => parentModel.getDimDisplayName(dim),
             onChange: value => model.setPendingValue(value),
-            itemRenderer: (dimension, {index}) => dimensionRow({model, dimension, idx: index})
+            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index})
         });
     }
 });
@@ -184,7 +185,7 @@ const favoritesChooser = hoistCmp.factory<GroupingChooserLocalModel>({
             {isAddFavoriteEnabled} = model,
             items = isEmpty(options)
                 ? [placeholder('No favorites saved.')]
-                : options.map(it => favoriteItem({model, ...it}));
+                : options.map(it => favoriteItem(it));
 
         return panel({
             title: 'Favorites',
