@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {compact, isEmpty, isFunction, isNil, isString, sortBy, uniq} from 'lodash';
-import {copyToClipboard, TEST_ID} from '@xh/hoist/utils/js';
+import {copyToClipboard, getTestId, TEST_ID} from '@xh/hoist/utils/js';
 import {hoistCmp, type HoistProps, type HSide, isMenuHeading, type Some, XH} from '@xh/hoist/core';
 import type {Column, GridModel} from '@xh/hoist/cmp/grid';
 import type {StoreRecord} from '@xh/hoist/data';
@@ -26,7 +26,8 @@ import {
     type GetContextMenuItemsParams,
     type GetMainMenuItemsParams,
     type MenuItemDef,
-    type CustomMenuItemProps
+    type CustomMenuItemProps,
+    type PostProcessPopupParams
 } from '@xh/hoist/kit/ag-grid';
 import type {
     GridContextMenuItemLike,
@@ -54,6 +55,22 @@ export function getAgGridMenuItems(
         column = !isNil(colId) ? model.getColumn(colId) : null;
 
     return buildMenuItems(menuItems, record, model, column, params);
+}
+
+/** Suffixes for the testIds of the ag-Grid menus that Hoist fills, by ag-Grid popup type. */
+const MENU_TEST_ID_SUFFIXES: Record<string, string> = {
+    contextMenu: 'context-menu',
+    columnMenu: 'header-context-menu'
+};
+
+/**
+ * Mark an open ag-Grid menu with a testId derived from its grid's. ag-Grid renders the menu outside
+ * the grid, so tests cannot find it within the grid's element.
+ * @internal
+ */
+export function setMenuTestId({type, ePopup}: PostProcessPopupParams, gridTestId: string) {
+    const suffix = MENU_TEST_ID_SUFFIXES[type];
+    if (suffix && gridTestId) ePopup.setAttribute(TEST_ID, getTestId(gridTestId, suffix));
 }
 
 function buildMenuItems(
@@ -470,18 +487,21 @@ const MenuHeadingItem = hoistCmp<MenuHeadingItemProps>({
             })
         });
 
-        return div(
-            span({className: 'ag-menu-option-part ag-menu-option-icon'}),
-            span({
-                className: 'ag-menu-option-part ag-menu-option-text',
-                children: span({
-                    className: 'xh-grid-menu-heading__label',
-                    children: heading.heading
-                })
-            }),
-            span({className: 'ag-menu-option-part ag-menu-option-shortcut'}),
-            span({className: 'ag-menu-option-part ag-menu-option-popup-pointer'})
-        );
+        return div({
+            [TEST_ID]: heading.testId,
+            children: [
+                span({className: 'ag-menu-option-part ag-menu-option-icon'}),
+                span({
+                    className: 'ag-menu-option-part ag-menu-option-text',
+                    children: span({
+                        className: 'xh-grid-menu-heading__label',
+                        children: heading.heading
+                    })
+                }),
+                span({className: 'ag-menu-option-part ag-menu-option-shortcut'}),
+                span({className: 'ag-menu-option-part ag-menu-option-popup-pointer'})
+            ]
+        });
     }
 });
 

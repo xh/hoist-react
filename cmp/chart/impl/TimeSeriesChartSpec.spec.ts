@@ -121,6 +121,19 @@ describe('validateTimeSeriesChartSpec', () => {
         ]);
     });
 
+    it('takes a date format or a function as a time format, and reports a number format', () => {
+        const check = (spec: Partial<TimeSeriesChartSpec>) =>
+            validateTimeSeriesChartSpec({timeField: 'date', series: [], ...spec});
+        expect(
+            check({timeFormat: 'dateTime', timeAxisFormat: {name: 'date', fmt: 'MMM YY'}})
+        ).toEqual([]);
+        expect(check({timeFormat: v => String(v), timeAxisFormat: v => String(v)})).toEqual([]);
+        expect(check({timeFormat: 'millions', timeAxisFormat: {name: 'percent'}})).toEqual([
+            expect.stringMatching(/^timeFormat: 'millions' is not a date format/),
+            expect.stringMatching(/^timeAxisFormat\.name: 'percent' is not a date format/)
+        ]);
+    });
+
     it('reports a date format, at the series and the axis', () => {
         const problems = validateTimeSeriesChartSpec({
             timeField: 'date',
@@ -196,6 +209,28 @@ describe('validateTimeSeriesChartSpec', () => {
         expect(validateTimeSeriesChartSpec(spec, {allowHighchartsConfig: false})).toEqual([
             'series[0].highchartsConfig: not allowed - it can set any Highcharts option',
             'highchartsConfig: not allowed - it can set any Highcharts option'
+        ]);
+    });
+
+    it('reports splitColors without splitBy, with colorBy sign, or with a bad color', () => {
+        const problems = validateTimeSeriesChartSpec({
+            timeField: 'date',
+            series: [
+                {id: 'a', field: 'nav', splitColors: {SPX: 'series1'}},
+                {
+                    id: 'b',
+                    field: 'nav',
+                    splitBy: 'symbol',
+                    colorBy: 'sign',
+                    splitColors: {SPX: 'red'}
+                },
+                {id: 'c', field: 'nav', splitBy: 'symbol', splitColors: {SPX: 'url(x)"'}}
+            ]
+        });
+        expect(problems).toEqual([
+            'series[0].splitColors: applies only with splitBy',
+            "series[1].splitColors: not used with colorBy 'sign'",
+            `series[2].splitColors.SPX: invalid color 'url(x)"'`
         ]);
     });
 

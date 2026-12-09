@@ -56,17 +56,26 @@ export function useOnResize(
  * @see observeVisibleChange() for more details.
  *
  * @param fn - receives a boolean signifying if visible.
+ * @param opts - extra options, currently supporting a `debounce` specified in ms. Pass a
+ *      `debounce` of 0 to run `fn` just after the browser shows the element, so its work does not
+ *      delay a tab switch.
  * @returns callback ref to be placed on target component
  */
-export function useOnVisibleChange(fn: (visible: boolean) => any): (node: any) => void {
+export function useOnVisibleChange(
+    fn: (visible: boolean) => any,
+    opts: {debounce?: number} = {}
+): (node: any) => void {
     const latestFn = useLatestFn(fn),
         observer = useRef(null);
     useOnUnmount(() => observer.current?.disconnect());
 
-    return useCallback(node => {
-        observer.current?.disconnect();
-        if (node) observer.current = observeVisibleChange(latestFn, node);
-    }, []);
+    return useCallback(
+        node => {
+            observer.current?.disconnect();
+            if (node) observer.current = observeVisibleChange(latestFn, node, opts);
+        },
+        [opts.debounce]
+    );
 }
 
 /**

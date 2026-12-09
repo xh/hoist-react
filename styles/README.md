@@ -150,7 +150,7 @@ Conventions within that grammar:
   (`--xh-grid-compact-font-size`, `--xh-title-compact-height`). Variants of a global token follow
   its property (`--xh-bg-alt`, `--xh-text-color-muted`, `--xh-font-family-mono`).
 * **Scales** - global tokens use `-small` / `-large` and `-half` / `-double`. A `-mult` variable
-  holds the ratio behind a scale (`--xh-font-size-large-mult`).
+  holds a ratio that scales other values (`--xh-shadow-alpha-mult`).
 * **No platform or theme in names** - dark and mobile values use the same variable, redefined
   under `.xh-dark` / `.xh-mobile`. A variable that only one platform uses still carries no
   platform prefix, for example `--xh-input-height`, which is mobile only.
@@ -176,7 +176,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Chip, Form Field, Input,
   Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
   Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
@@ -263,13 +263,12 @@ needs dark-specific styling that a variable swap cannot express. In that case, i
 the `.xh-dark &` selector pattern:
 
 ```scss
-.xh-tags-renderer {
-    &__tag {
-        --tag-bg: var(--xh-intent-neutral);
+.xh-control {
+    // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
+    --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
-        .xh-dark & {
-            --tag-bg: var(--xh-intent-neutral-darkest);
-        }
+    .xh-dark & {
+        --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-white) r g b / 0.1);
     }
 }
 ```
@@ -608,7 +607,7 @@ body.xh-app { --xh-font-size: 14px; }
 ```
 
 A bare number is not a valid length. It silently breaks every property and derived variable that
-uses it, for example `calc(var(--xh-font-size) * 1.2)` for `--xh-font-size-large`. Hoist versions
+uses it, for example `--xh-grid-font-size`, which reads `--xh-font-size`. Hoist versions
 before v91 used unitless size variables. See the
 [v91 upgrade notes](../docs/upgrade-notes/v91-upgrade-notes.md) for the migration.
 

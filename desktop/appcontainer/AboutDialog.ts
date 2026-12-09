@@ -35,7 +35,6 @@ export const aboutDialog = hoistCmp.factory({
             title: `About ${XH.appName}`,
             icon: Icon.info({size: 'lg'}),
             className: 'xh-about-dialog',
-            width: 450,
             children: panel({
                 scrollable: true,
                 contentBoxProps: {padding: true},
