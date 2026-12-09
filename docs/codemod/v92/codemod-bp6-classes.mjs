@@ -11,11 +11,14 @@
  *
  *   2. Blueprint's generic modifiers - `bp6-minimal`, `bp6-active`, `bp6-disabled`,
  *      `bp6-intent-*` and the like - become a modifier of the component they sit on. In a
- *      stylesheet they are renamed when the same compound selector names that component, as in
- *      `.bp6-button.bp6-minimal`  →  `.xh-button.xh-button--minimal`.
+ *      stylesheet they are renamed when the same compound selector names that component, by its
+ *      Blueprint or its Hoist class, as in
+ *      `.bp6-button.bp6-minimal`  →  `.xh-button.xh-button--minimal`, and
+ *      `.xh-button.bp6-minimal`   →  `.xh-button.xh-button--minimal`.
  *
- *   3. A `bp6-button` after `bp6-segmented-control` in the same selector is a SegmentedControl
- *      option, and becomes `xh-segmented-control__option`, with its modifiers.
+ *   3. A `bp6-button` after `bp6-segmented-control` or Hoist's `xh-segmented-control` in the same
+ *      selector is a SegmentedControl option, and becomes `xh-segmented-control__option`, with its
+ *      modifiers.
  *
  *   4. Hoist's own classes renamed in v92 are renamed everywhere they appear, in stylesheets and
  *      class strings: `xh-segmented-control-option`  →  `xh-segmented-control__option`, and its
@@ -26,8 +29,10 @@
  *     under a component rule or `bp6-active` alone in a class string;
  *   - a class with more than one Hoist equivalent, such as `bp6-input` (an InputGroup input or a
  *     TextArea) or `bp6-overlay-backdrop` (a Dialog, Overlay or popover backdrop);
- *   - a `bp6-button` nested inside a `bp6-segmented-control` block in a stylesheet, a
- *     SegmentedControl option that a rule written on one line would have named;
+ *   - a `bp6-button` nested inside a segmented control block in a stylesheet, a SegmentedControl
+ *     option that a rule written on one line would have named;
+ *   - a `bp6-button` renamed to `xh-button` under a class the app named for a segmented control,
+ *     such as `.my-segmented .bp6-button`. If it styled an option, `xh-button` no longer matches;
  *   - a class Hoist never renders, such as `bp6-icon` or Blueprint's typography classes;
  *   - a `bp6-` class the rewrite did not reach, such as one in a string nested inside a template
  *     literal;
@@ -104,10 +109,10 @@ const COMPONENTS = {
     'dialog': ['xh-dialog'],
     'dialog-header': ['xh-dialog__header'],
     'dialog-close-button': ['xh-dialog__close-button'],
-    'dialog-body': ['xh-dialog__body'],
-    'dialog-footer': ['xh-dialog__footer'],
-    'dialog-footer-actions': ['xh-dialog__footer-actions'],
+    'overlay-scroll-container': ['xh-dialog__overlay'],
     'dialog-container': ['xh-dialog__container'],
+    'drawer': ['xh-drawer'],
+    'drawer-header': ['xh-drawer__header'],
     'toast': ['xh-toast', intents('xh-toast')],
     'toast-message': ['xh-toast__message'],
     'toast-container': ['xh-toast-container'],
@@ -164,11 +169,10 @@ const COMPONENTS = {
 // Classes with more than one Hoist equivalent, reported with a hint.
 const AMBIGUOUS = {
     'input': '`xh-input-group__input` on an InputGroup input, `xh-text-area__input` on a TextArea',
-    'overlay': '`xh-dialog__overlay` on a Dialog, `xh-overlay` on an Overlay',
-    'overlay-content': '`xh-dialog__container` on a Dialog, `xh-overlay__content` on an Overlay',
-    'overlay-backdrop': '`xh-dialog__backdrop`, `xh-overlay__backdrop` or `xh-popover__content-overlay`',
+    'overlay': '`xh-dialog__overlay` on a Dialog, `xh-drawer__overlay` on a Drawer',
+    'overlay-content': '`xh-dialog__container` on a Dialog, `xh-drawer__container` on a Drawer',
+    'overlay-backdrop': '`xh-dialog__backdrop` on a Dialog, `xh-drawer__backdrop` on a Drawer, `xh-popover__content-overlay` on a Popover',
     'overlay-open': 'nothing on the overlay itself, `xh-overlay-open` on the body',
-    'overlay-scroll-container': '`xh-dialog__overlay` on a Dialog, `xh-overlay--scroll-container` on an Overlay',
     'heading': '`xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading'
 };
 
@@ -187,6 +191,10 @@ const HOIST_REMOVED = {
     'xh-toolbar__separator': 'Toolbar separators are now a shared `xh-separator` - target `.xh-toolbar .xh-separator`'
 };
 const HOIST_REMOVED_RE = new RegExp(`(?<![\\w-])(${Object.keys(HOIST_REMOVED).join('|')})(?![\\w-])`, 'g');
+
+// The modifiers of each Hoist class that takes them, so a compound that already names the Hoist
+// class, such as `.xh-button.bp6-minimal`, resolves its modifiers as `.bp6-button.bp6-minimal` does.
+const HOIST_BLOCK_MODS = Object.fromEntries(Object.values(COMPONENTS).filter(([, mods]) => mods));
 
 // Generic modifiers - renamed only beside a component class in the same compound selector.
 const MODIFIERS = new Set([
@@ -261,7 +269,8 @@ const COMPOUND = /(?:&|[\w-]*)(?:[.#][\w-]+|\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?)+
 function rewriteCompound(compound) {
     const classes = [...compound.matchAll(/\.bp6-([\w-]+)/g)].map(m => m[1]);
     const anchor = classes.find(c => COMPONENTS[c]);
-    const mods = anchor ? COMPONENTS[anchor][1] ?? {} : {};
+    const hoistBlock = [...compound.matchAll(/\.(xh-[\w-]+)/g)].map(m => m[1]).find(c => HOIST_BLOCK_MODS[c]);
+    const mods = (anchor && COMPONENTS[anchor][1]) ?? HOIST_BLOCK_MODS[hoistBlock] ?? {};
     const unresolved = [];
     const out = compound.replace(/\.bp6-([\w-]+)/g, (whole, name) => {
         if (COMPONENTS[name]) return '.' + COMPONENTS[name][0];
@@ -273,10 +282,18 @@ function rewriteCompound(compound) {
 }
 
 // A SegmentedControl option was a bp6-button inside bp6-segmented-control, as a child or any
-// descendant within the same selector. Its bp6-minimal marked an unselected option - Hoist marks
-// the selected one instead.
-const SEGMENT_OPTION = /(\.bp6-segmented-control(?![\w-])[^,{}]*?)\.bp6-button(?![\w-])((?:\.bp6-[\w-]+|:not\(\.bp6-[\w-]+\)|::?[\w-]+(?:\([^)]*\))?)*)/g;
-const SEGMENTED = /\.bp6-segmented-control(?![\w-])/;
+// descendant within the same selector. Hoist's own root class, with or without a modifier, names
+// the control too. An option's bp6-minimal marked an unselected option - Hoist marks the selected
+// one instead.
+const SEGMENTED_CLASS = '\\.(?:bp6-segmented-control|xh-segmented-control(?:--[\\w-]+)?)(?![\\w-])';
+const SEGMENT_OPTION = new RegExp(
+    `(${SEGMENTED_CLASS}[^,{}]*?)\\.bp6-button(?![\\w-])((?:\\.bp6-[\\w-]+|:not\\(\\.bp6-[\\w-]+\\)|::?[\\w-]+(?:\\([^)]*\\))?)*)`,
+    'g'
+);
+const SEGMENTED = new RegExp(SEGMENTED_CLASS);
+// A class the app named for a segmented control, such as `.my-segmented`. A bp6-button under it
+// is likely an option, but the name alone does not prove it, so the rename is reported.
+const SEGMENTED_NAME = /segmented/i;
 const BUTTON = /^\.bp6-button(?![\w-])/;
 const OPTION = '.xh-segmented-control__option';
 function rewriteSegmentOption(line) {
@@ -293,9 +310,10 @@ function rewriteSegmentOption(line) {
  * Track a stylesheet's open blocks across lines, and return true if this line has a `.bp6-button`
  * inside a `.bp6-segmented-control` block, as in nested SCSS - an option, which SEGMENT_OPTION
  * cannot see from one line. `state` holds the stack of open blocks, each true if its selector
- * names the segmented control, and the text of the selector being read.
+ * names the segmented control, and the text of the selector being read. `segmented` is the test
+ * for a selector that names the control.
  */
-function scanSegmentBlock(line, state) {
+function scanSegmentBlock(line, state, segmented = SEGMENTED) {
     let found = false;
     // Ignore comments, so their braces and class names do not count.
     line = line.replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, '');
@@ -303,18 +321,18 @@ function scanSegmentBlock(line, state) {
         const ch = line[i];
         if (ch === '{') {
             // A block is a segmented control block if any selector in its list names one.
-            state.stack.push(state.listSeg || SEGMENTED.test(state.sel));
+            state.stack.push(state.listSeg || segmented.test(state.sel));
             state.sel = '';
             state.listSeg = false;
         } else if (ch === ',') {
-            state.listSeg ||= SEGMENTED.test(state.sel);
+            state.listSeg ||= segmented.test(state.sel);
             state.sel = '';
         } else if (ch === '}' || ch === ';') {
             if (ch === '}') state.stack.pop();
             state.sel = '';
             state.listSeg = false;
         } else {
-            if (BUTTON.test(line.slice(i)) && (state.stack.includes(true) || SEGMENTED.test(state.sel))) {
+            if (BUTTON.test(line.slice(i)) && (state.stack.includes(true) || segmented.test(state.sel))) {
                 found = true;
             }
             state.sel += ch;
@@ -369,6 +387,7 @@ async function processFile(file) {
     if (!/bp6-|--bp-|xh-segmented-control-option|xh-toolbar__separator/.test(text)) return 0;
     const lines = text.split('\n');
     const segState = {stack: [], sel: '', listSeg: false};
+    const namedSegState = {stack: [], sel: '', listSeg: false};
     let changed = 0;
     lines.forEach((original, i) => {
         if (isDoc) {
@@ -377,14 +396,18 @@ async function processFile(file) {
         }
         const line = renameHoistClasses(original);
         // Scan every style line, so the block stack stays in step with the file's braces.
-        const nestedOption = isStyle && scanSegmentBlock(rewriteSegmentOption(line), segState);
+        const optionsDone = rewriteSegmentOption(line);
+        const nestedOption = isStyle && scanSegmentBlock(optionsDone, segState);
+        const namedOption = isStyle
+            ? scanSegmentBlock(optionsDone, namedSegState, SEGMENTED_NAME)
+            : /segmented.*bp6-button(?![\w-])/i.test(optionsDone);
         for (const [, name] of line.matchAll(HOIST_REMOVED_RE)) note(file, i + 1, line, `\`${name}\` is gone. ${HOIST_REMOVED[name]}`);
         if (isStyle && POPOVER_TARGET_RE.test(line)) note(file, i + 1, line, '`bp6-popover-target` becomes `xh-popover__target-wrapper`, which Hoist lays out itself. Delete layout rules here that worked around Blueprint, such as `display: block` - see the upgrade notes');
         if (/var\(--bp6?-/.test(line)) note(file, i + 1, line, 'reads a Blueprint custom property, which Hoist no longer defines');
         let out = line;
         if (line.includes('bp6-')) {
             if (nestedOption) {
-                note(file, i + 1, line, '`bp6-button` inside a `bp6-segmented-control` block is a SegmentedControl option - use `xh-segmented-control__option`, and see the upgrade notes for its modifiers');
+                note(file, i + 1, line, '`bp6-button` inside a segmented control block is a SegmentedControl option - use `xh-segmented-control__option`, and see the upgrade notes for its modifiers');
             } else {
                 const r = isStyle ? rewriteStyleLine(line) : rewriteCodeLine(line);
                 out = r.out;
@@ -392,6 +415,9 @@ async function processFile(file) {
                 // in a string nested inside a template literal.
                 const left = [...out.matchAll(/(?<![\w-])bp6-([\w-]+)/g)].map(m => m[1]);
                 for (const name of new Set([...r.unresolved, ...left])) note(file, i + 1, out, explain(name));
+                if (namedOption && out !== optionsDone) {
+                    note(file, i + 1, out, '`bp6-button` became `xh-button` under a class named for a segmented control. A SegmentedControl option no longer renders `xh-button` - if this styles one, use `xh-segmented-control__option`');
+                }
             }
         }
         if (out !== original) {

@@ -6,7 +6,7 @@
  */
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {ModalColChooserModel} from './ModalColChooserModel';
 import {colChooser} from './ColChooser';
 
@@ -28,7 +28,8 @@ export const colChooserDialog = hoistCmp.factory({
             children: colChooser({model}),
             className,
             // Hug the chooser's content - it sizes itself to the buckets plus the library when shown.
-            style: {width: 'fit-content', maxWidth: '90vw'}
+            width: 'fit-content',
+            maxWidth: '90vw'
         });
     }
 });

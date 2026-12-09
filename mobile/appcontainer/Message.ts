@@ -10,8 +10,9 @@ import {form} from '@xh/hoist/cmp/form';
 import {div, filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {formField} from '@xh/hoist/mobile/cmp/form';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {withDefault} from '@xh/hoist/utils/js';
 import './Message.scss';
 
@@ -59,14 +60,20 @@ export const message = hoistCmp.factory({
             isOpen,
             icon,
             title,
-            buttons,
             className: 'xh-message',
-            content: div(
-                div({omit: !message, className: 'xh-message-content', children: message}),
-                inputCmp()
-            ),
-            isCancelable: model.dismissable,
-            onCancel: () => model.doEscape()
+            testId: 'xh-message',
+            isCloseButtonShown: false,
+            onClose: model.dismissable ? () => model.doEscape() : null,
+            children: panel({
+                scrollable: true,
+                // Extra space above and below a short message. The sides stay aligned with the title.
+                contentBoxProps: {padding: 'var(--xh-spacing-double) var(--xh-spacing)'},
+                children: [
+                    div({omit: !message, className: 'xh-message-content', children: message}),
+                    inputCmp()
+                ],
+                bbar: buttons.length ? buttons : null
+            })
         });
     }
 });

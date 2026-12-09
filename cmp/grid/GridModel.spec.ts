@@ -207,7 +207,7 @@ describe('GridModel', () => {
 
             expect(gridModel.getColumn('pnl').cellClassRules).toEqual({});
             expect(gridModel.getColumn('qty').cellClassRules).toHaveProperty('xh-pos-val');
-            expect(number.textRenderer.cellClassRules).toBeUndefined();
+            expect(number).toEqual({align: 'right', format: 'number'});
         });
 
         it("keeps an app-wide default text renderer's cell classes off a grid's own", () => {

@@ -6,14 +6,17 @@
  */
 import {span} from '@xh/hoist/cmp/layout';
 import {statCard, statCardStrip} from '@xh/hoist/cmp/statcard';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 
 /**
  * StatCard truncates its secondary lines, so a tooltip on a truncated line is how users read its
- * full text. A clickable card must work from the keyboard as well as the mouse. StatCardStrip
- * takes cards that apps leave out with `omit`.
+ * full text. A clickable card must work from the keyboard as well as the mouse. In a toolbar or
+ * panel header, a card fits the bar unless the app sizes it. StatCardStrip takes cards that apps
+ * leave out with `omit`.
  */
 describe('StatCard', () => {
     beforeAll(() => initTestAppAsync());
@@ -69,17 +72,93 @@ describe('StatCard', () => {
         expect(card.style.width).toBe('200px');
     });
 
-    it('marks a large card with a modifier class, and a standard one with none', () => {
+    it('marks a large or compact card with a modifier class, and a standard one with none', () => {
         const {container} = render(
             statCardStrip(
                 statCard({title: 'Large', value: 1, size: 'large'}),
-                statCard({title: 'Standard', value: 2, size: 'standard'})
+                statCard({title: 'Compact', value: 2, size: 'compact'}),
+                statCard({title: 'Standard', value: 3, size: 'standard'})
             )
         );
-        const [large, standard] = Array.from(container.querySelectorAll('.xh-stat-card'));
+        const [large, compact, standard] = cards(container);
 
         expect(large.classList).toContain('xh-stat-card--large');
-        expect(standard.className).not.toMatch(/--large|--standard/);
+        expect(compact.classList).toContain('xh-stat-card--compact');
+        expect(standard.className).not.toMatch(/--large|--compact|--standard|--in-row/);
+    });
+
+    it('defaults to compact with its title on top in a standard toolbar or panel header', () => {
+        const {container} = render(
+            panel({
+                headerItems: [statCard({title: 'Header', value: 1})],
+                tbar: toolbar(statCard({title: 'Toolbar', value: 2}))
+            })
+        );
+
+        expect(cards(container)).toHaveLength(2);
+        for (const card of cards(container)) {
+            expect(card.classList).toContain('xh-stat-card--in-row');
+            expect(card.classList).toContain('xh-stat-card--compact');
+            expect(card.classList).not.toContain('xh-stat-card--title-left');
+        }
+    });
+
+    it('puts its title on the left in a compact toolbar or panel header', () => {
+        const {container} = render(
+            panel({
+                compactHeader: true,
+                headerItems: [statCard({title: 'Header', value: 1})],
+                tbar: toolbar({compact: true, children: statCard({title: 'Toolbar', value: 2})})
+            })
+        );
+
+        expect(cards(container)).toHaveLength(2);
+        for (const card of cards(container)) {
+            expect(card.classList).toContain('xh-stat-card--compact');
+            expect(card.classList).toContain('xh-stat-card--title-left');
+        }
+    });
+
+    it('puts the info icon after the title, or after the value when the title is on the left', () => {
+        const {container} = render(
+            statCardStrip(
+                statCard({title: 'Top', value: 1, infoTooltip: 'Tip'}),
+                statCard({title: 'Left', value: 2, infoTooltip: 'Tip', titleSide: 'left'})
+            )
+        );
+        const [top, left] = cards(container),
+            order = (card: HTMLElement) =>
+                Array.from(card.children).map(it => it.className.match(/xh-stat-card__\w+/)?.[0]);
+
+        expect(top.querySelector('.xh-stat-card__header .xh-stat-card__info')).not.toBeNull();
+        expect(order(left)).toEqual([
+            'xh-stat-card__header',
+            'xh-stat-card__value',
+            'xh-stat-card__info'
+        ]);
+    });
+
+    it('takes its own size and title side over the defaults of a toolbar', () => {
+        const {container} = render(
+            toolbar({
+                compact: true,
+                children: statCard({title: 'Orders', value: 1, size: 'standard', titleSide: 'top'})
+            })
+        );
+        const [card] = cards(container);
+
+        expect(card.className).not.toMatch(/--compact|--title-left/);
+        expect(card.classList).toContain('xh-stat-card--in-row');
+    });
+
+    it('drops intent and accent in a toolbar, where the card has no border', () => {
+        const {container} = render(
+            toolbar(statCard({title: 'Europe', value: 1, intent: 'danger', accent: 'red'}))
+        );
+        const [card] = cards(container);
+
+        expect(card.className).not.toMatch(/--intent|--accented/);
+        expect(card.style.getPropertyValue('--xh-stat-card-accent-color')).toBe('');
     });
 
     it('is a group labelled by its title when not clickable', () => {
@@ -143,4 +222,8 @@ function line(container: HTMLElement, name: string): HTMLElement {
 function setOverflow(el: HTMLElement, overflows: boolean) {
     Object.defineProperty(el, 'clientWidth', {configurable: true, value: 100});
     Object.defineProperty(el, 'scrollWidth', {configurable: true, value: overflows ? 150 : 100});
+}
+
+function cards(container: HTMLElement): HTMLElement[] {
+    return Array.from(container.querySelectorAll<HTMLElement>('.xh-stat-card'));
 }

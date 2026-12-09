@@ -77,6 +77,22 @@ describe('codemod-bp6-classes', () => {
         expect(read('src/app.scss')).toBe('.xh-button.xh-button { color: red; }\n');
     });
 
+    it('renames a generic modifier beside the Hoist class of its component', () => {
+        const {read, output} = run({
+            'src/app.scss':
+                '.xh-button.bp6-minimal:hover { color: red; }\n' +
+                '.xh-menu-item.bp6-intent-danger { color: red; }\n' +
+                '.xh-toolbar.bp6-minimal { color: red; }\n'
+        });
+        expect(read('src/app.scss')).toBe(
+            '.xh-button.xh-button--minimal:hover { color: red; }\n' +
+                '.xh-menu-item.xh-menu-item--intent-danger { color: red; }\n' +
+                '.xh-toolbar.bp6-minimal { color: red; }\n'
+        );
+        expect(output).toContain('app.scss:3  `bp6-minimal` is a generic modifier');
+        expect(output).not.toContain('app.scss:1');
+    });
+
     it('turns a segmented control option into xh-segmented-control__option', () => {
         const {read} = run({
             'src/app.scss':
@@ -105,6 +121,49 @@ describe('codemod-bp6-classes', () => {
         );
     });
 
+    it("takes Hoist's own segmented control class as the control", () => {
+        const {read, output} = run({
+            'src/app.scss':
+                '.xh-segmented-control .bp6-button.bp6-minimal { color: red; }\n' +
+                '.xh-segmented-control--fill .bp6-button { color: red; }\n' +
+                '.xh-segmented-control {\n' +
+                '    .bp6-button { color: red; }\n' +
+                '}\n'
+        });
+        expect(read('src/app.scss')).toBe(
+            '.xh-segmented-control .xh-segmented-control__option:not(.xh-segmented-control__option--selected) { color: red; }\n' +
+                '.xh-segmented-control--fill .xh-segmented-control__option { color: red; }\n' +
+                '.xh-segmented-control {\n' +
+                '    .bp6-button { color: red; }\n' +
+                '}\n'
+        );
+        expect(output).toContain('app.scss:4  `bp6-button` inside a segmented control block');
+    });
+
+    it('reports a button renamed under a class the app named for a segmented control', () => {
+        const {read, output} = run({
+            'src/app.scss':
+                '.my-segmented .bp6-button { color: red; }\n' +
+                '.MySegmentedToggle {\n' +
+                '    .bp6-button.bp6-minimal { color: red; }\n' +
+                '}\n' +
+                '.my-toolbar .bp6-button { color: red; }\n',
+            'src/Panel.ts': "el.querySelector('.my-segmented .bp6-button');\n"
+        });
+        expect(read('src/app.scss')).toBe(
+            '.my-segmented .xh-button { color: red; }\n' +
+                '.MySegmentedToggle {\n' +
+                '    .xh-button.xh-button--minimal { color: red; }\n' +
+                '}\n' +
+                '.my-toolbar .xh-button { color: red; }\n'
+        );
+        expect(read('src/Panel.ts')).toBe("el.querySelector('.my-segmented .xh-button');\n");
+        expect(output).toContain('app.scss:1  `bp6-button` became `xh-button` under a class named');
+        expect(output).toContain('app.scss:3  `bp6-button` became `xh-button` under a class named');
+        expect(output).toContain('Panel.ts:1  `bp6-button` became `xh-button` under a class named');
+        expect(output).not.toContain('app.scss:5');
+    });
+
     it('reports a button nested in a segmented control block, and leaves it as written', () => {
         const files = {
             'src/app.scss':
@@ -122,8 +181,8 @@ describe('codemod-bp6-classes', () => {
                 '.xh-button { color: red; }\n' +
                 '.bp6-segmented-control { .bp6-button { color: red; } }\n'
         );
-        expect(output).toContain('app.scss:2  `bp6-button` inside a `bp6-segmented-control` block');
-        expect(output).toContain('app.scss:5  `bp6-button` inside a `bp6-segmented-control` block');
+        expect(output).toContain('app.scss:2  `bp6-button` inside a segmented control block');
+        expect(output).toContain('app.scss:5  `bp6-button` inside a segmented control block');
         expect(output).not.toContain('app.scss:4');
     });
 
@@ -138,7 +197,7 @@ describe('codemod-bp6-classes', () => {
         });
         expect(read('src/app.scss')).toContain('    .bp6-button.bp6-minimal { color: red; }\n');
         expect(read('src/app.scss')).toContain('\n.xh-button { color: red; }\n');
-        expect(output).toContain('app.scss:2  `bp6-button` inside a `bp6-segmented-control` block');
+        expect(output).toContain('app.scss:2  `bp6-button` inside a segmented control block');
         expect(output).not.toContain('app.scss:5');
     });
 
@@ -149,10 +208,25 @@ describe('codemod-bp6-classes', () => {
         expect(output).toContain('`bp6-button` was not rewritten here - its Hoist name is `xh-button`');
     });
 
-    it('reports bp6-overlay-scroll-container with its Hoist names', () => {
-        const {output} = run({'src/app.scss': '.bp6-overlay-scroll-container { color: red; }\n'});
+    it('renames bp6-overlay-scroll-container to the dialog overlay', () => {
+        const {read} = run({'src/app.scss': '.bp6-overlay-scroll-container { color: red; }\n'});
+        expect(read('src/app.scss')).toBe('.xh-dialog__overlay { color: red; }\n');
+    });
+
+    it('renames the Blueprint drawer and its header, and reports its body', () => {
+        const {read, output} = run({
+            'src/app.scss': '.bp6-drawer .bp6-drawer-header { color: red; }\n.bp6-drawer-body { padding: 0; }\n'
+        });
+        expect(read('src/app.scss')).toBe(
+            '.xh-drawer .xh-drawer__header { color: red; }\n.bp6-drawer-body { padding: 0; }\n'
+        );
+        expect(output).toContain('`bp6-drawer-body` has no Hoist equivalent');
+    });
+
+    it('reports bp6-overlay with its Hoist names', () => {
+        const {output} = run({'src/app.scss': '.bp6-overlay { color: red; }\n'});
         expect(output).toContain(
-            '`bp6-overlay-scroll-container` has more than one Hoist name: `xh-dialog__overlay` on a Dialog, `xh-overlay--scroll-container` on an Overlay'
+            '`bp6-overlay` has more than one Hoist name: `xh-dialog__overlay` on a Dialog, `xh-drawer__overlay` on a Drawer'
         );
     });
 

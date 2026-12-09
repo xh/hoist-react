@@ -174,6 +174,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                         div({
                             omit: !info,
                             className: 'xh-form-field__info-msg',
+                            [TEST_ID]: getTestId(testId, 'info-msg'),
                             children: info
                         }),
                         div({
@@ -184,6 +185,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                         div({
                             omit: minimal || !severityToDisplay,
                             className: `xh-form-field__validation-msg xh-form-field__validation-msg--${severityToDisplay}`,
+                            [TEST_ID]: getTestId(testId, 'validation-msg'),
                             children: first(validationResultsToDisplay)?.message
                         })
                     ]
