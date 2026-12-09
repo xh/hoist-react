@@ -3,9 +3,6 @@
 * Added `externalAggregates` and `externalInfo` options to `Cube.loadDataAsync()`. Views apply the
   data and the external values together, so they never show one load's rows with another load's
   external values.
-* Added the `EXTERNAL_IGNORE_FILTER` Cube aggregator, and an `ignoreFilter` option on
-  `ExternalAggregator`. Each group row reads its value by its own dimension values, under any
-  filter.
 
 ### 🐞 Bug Fixes
 

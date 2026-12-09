@@ -83,7 +83,6 @@ export type AggregatorToken =
     | 'SUM'
     | 'SUM_STRICT'
     | 'EXTERNAL'
-    | 'EXTERNAL_IGNORE_FILTER'
     | 'UNIQUE';
 
 /**
@@ -123,7 +122,6 @@ export class CubeField extends Field {
     static sumAggregator = new SumAggregator();
     static sumStrictAggregator = new SumStrictAggregator();
     static externalAggregator = new ExternalAggregator();
-    static externalIgnoreFilterAggregator = new ExternalAggregator({ignoreFilter: true});
     static uniqueAggregator = new UniqueAggregator();
 
     constructor({
@@ -174,8 +172,6 @@ export class CubeField extends Field {
                     return CubeField.sumStrictAggregator;
                 case 'EXTERNAL':
                     return CubeField.externalAggregator;
-                case 'EXTERNAL_IGNORE_FILTER':
-                    return CubeField.externalIgnoreFilterAggregator;
                 case 'UNIQUE':
                     return CubeField.uniqueAggregator;
                 default:

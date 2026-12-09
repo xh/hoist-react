@@ -426,23 +426,6 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view, 'US').var95).toBeNull();
     });
 
-    it('reads values for a field that ignores the filter by its own dimensions alone', async () => {
-        const cube = createCube(),
-            view = connectView(cube, {
-                dimensions: ['region'],
-                includeRoot: true,
-                filter: {field: 'sector', op: '=', value: 'Tech'}
-            });
-        await loadAsync(cube, [
-            {dims: {region: 'US'}, values: {var95: 60, varAll: 61}},
-            {dims: {region: 'US', sector: 'Tech'}, values: {var95: 45, varAll: 46}}
-        ]);
-        expect(pick(rowAt(view, 'US'), 'var95', 'varAll')).toEqual({var95: 45, varAll: 61});
-
-        view.setFilter({field: 'sector', op: '!=', value: 'Energy'});
-        expect(pick(rowAt(view, 'US'), 'var95', 'varAll')).toEqual({var95: null, varAll: 61});
-    });
-
     it('shows values updated while the View was disconnected once it reconnects', async () => {
         const cube = createCube(),
             view = connectView(cube, {dimensions: ['region'], includeRoot: true});
@@ -630,8 +613,7 @@ function createCube(): Cube {
                 {name: 'sector', isDimension: true},
                 {name: 'mktVal', type: 'number', aggregator: 'SUM'},
                 {name: 'var95', type: 'number', aggregator: 'EXTERNAL'},
-                {name: 'retYtd', type: 'number', aggregator: 'EXTERNAL'},
-                {name: 'varAll', type: 'number', aggregator: 'EXTERNAL_IGNORE_FILTER'}
+                {name: 'retYtd', type: 'number', aggregator: 'EXTERNAL'}
             ]
         })
     );

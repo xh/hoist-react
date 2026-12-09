@@ -157,9 +157,7 @@ export interface GroupShape {
     /**
      * The dimension values the query's filter fixes for every group row - from its single-value
      * `=` clauses on dimensions, alone or joined by AND. Empty with no filter, and null if the
-     * filter holds anything else. Fields with `'EXTERNAL_IGNORE_FILTER'` key by `groupings` alone,
-     * so fetch their values without these, even when they are null - see `ignoreFilter` on
-     * {@link ExternalAggregator}.
+     * filter holds anything else.
      */
     filterDims: PlainObject;
 }
@@ -520,33 +518,33 @@ export class View
      * The external value of a field for a group row - see {@link ExternalAggregator}.
      * @internal
      */
-    _getExternalValue(row: ParentRow, fieldName: string, ignoreFilter: boolean): any {
-        const filterDims = ignoreFilter ? NO_FILTER_DIMS : this._filterDims;
-        return this.getExternalValues(row, filterDims)?.[fieldName] ?? null;
+    _getExternalValue(row: ParentRow, fieldName: string): any {
+        return this.getExternalValues(row)?.[fieldName] ?? null;
     }
 
     /**
      * The dimension values that pin a group row's or pivot cell's leaves: those applied at it, plus
-     * the given filter dims. Null for a bucket row, and for a pivot cell of one.
+     * those the query's filter fixes, if it can be read that way. Null for a bucket row, and for a
+     * pivot cell of one.
      * @internal
      */
-    _pinnedDims(row: ParentRow, filterDims: PlainObject): PlainObject {
+    _pinnedDims(row: ParentRow): PlainObject {
         const groupRow = row instanceof PivotCellRow ? row.ownerRow : row;
         if (!groupRow?.isAggregate) return null;
-        return {...filterDims, ...row.appliedDims};
+        return {...this._filterDims, ...row.appliedDims};
     }
 
     //------------------------
     // Implementation
     //------------------------
-    private getExternalValues(row: ParentRow, filterDims: PlainObject): PlainObject {
-        const {_lastExternal: last, cube} = this,
+    private getExternalValues(row: ParentRow): PlainObject {
+        const {_filterDims: filterDims, _lastExternal: last, cube} = this,
             version = cube._externalVersion;
         if (last?.row === row && last.filterDims === filterDims && last.version === version) {
             return last.values;
         }
 
-        const dims = filterDims ? this._pinnedDims(row, filterDims) : null,
+        const dims = filterDims ? this._pinnedDims(row) : null,
             values = dims ? cube._getExternalValues(dims) : null;
         this._lastExternal = {row, filterDims, version, values};
         return values;
@@ -1085,7 +1083,3 @@ export class View
 
 const EMPTY_PATHS: PivotPath[] = [],
     EMPTY_CELL_FIELDS: PivotCellField[] = [];
-
-// Filter dims for an external field that ignores the filter - shared, so the lookup cache can
-// tell it apart from the View's own.
-const NO_FILTER_DIMS: PlainObject = Object.freeze({});
