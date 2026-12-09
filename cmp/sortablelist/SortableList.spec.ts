@@ -38,7 +38,19 @@ describe('SortableList', () => {
             fireEvent.keyDown(handles(el)[0], {key: 'ArrowDown', altKey: true});
 
             expect(onChange).toHaveBeenCalledTimes(1);
-            expect(onChange).toHaveBeenCalledWith([DIMS[1], DIMS[0], DIMS[2]], DIMS);
+            expect(onChange).toHaveBeenCalledWith([DIMS[1], DIMS[0], DIMS[2]], DIMS, {
+                item: DIMS[0],
+                fromIndex: 0,
+                toIndex: 1
+            });
+        });
+
+        it('reports the moved item with its old and new index', () => {
+            const onChange = vi.fn(),
+                el = renderList({value: DIMS, onChange});
+
+            fireEvent.keyDown(handles(el)[2], {key: 'ArrowUp', altKey: true});
+            expect(onChange.mock.calls[0][2]).toEqual({item: DIMS[2], fromIndex: 2, toIndex: 1});
         });
 
         it('reports nothing for a move past either end', () => {
