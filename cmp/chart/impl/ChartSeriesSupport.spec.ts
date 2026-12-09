@@ -84,18 +84,32 @@ describe('ChartSeriesSupport', () => {
             expect(series.map(it => [it.id, it.rows.map(r => r.id)])).toEqual([['pnl|A', [1, 2]]]);
         });
 
-        it('drops values over splitLimit and counts them', () => {
+        it('keeps the first values up to splitLimit, and counts values and series per split', () => {
             const rows = [
                     {id: 1, data: {sym: 'SPX', nav: 1}},
                     {id: 2, data: {sym: 'NDX', nav: 2}},
                     {id: 3, data: {sym: 'SPX', nav: 3}},
-                    {id: 4, data: {sym: 'RUT', nav: 4}}
+                    {id: 4, data: {sym: 'RUT', nav: 4}},
+                    {id: 5, data: {sym: 'DJI', nav: null}}
                 ],
-                {series, overflow} = splitRows(rows, [
-                    {id: 'peers', splitBy: 'sym', splitLimit: 2}
+                {series, splitCounts} = splitRows(rows, [
+                    {id: 'fund', field: 'nav'},
+                    {id: 'peers', field: 'nav', splitBy: 'sym', splitLimit: 2},
+                    {id: 'all', field: 'nav', splitBy: 'sym'}
                 ]);
-            expect(series.map(it => it.id)).toEqual(['peers|SPX', 'peers|NDX']);
-            expect(overflow).toEqual({peers: 1});
+            expect(series.map(it => it.id)).toEqual([
+                'fund',
+                'peers|SPX',
+                'peers|NDX',
+                'all|SPX',
+                'all|NDX',
+                'all|RUT'
+            ]);
+            // DJI has no nav, so it is not a value of either split.
+            expect(splitCounts).toEqual({
+                peers: {valueCount: 3, seriesCount: 2},
+                all: {valueCount: 3, seriesCount: 3}
+            });
         });
     });
 
@@ -106,6 +120,15 @@ describe('ChartSeriesSupport', () => {
                 new Map()
             );
             expect(Object.fromEntries(slots)).toEqual({b: 1, d: 2});
+        });
+
+        it('frees the palette color a kept slot held, once the series has an explicit color', () => {
+            // Slots 0 to 9 were kept. v0 now has an explicit color, and v9 has left the data.
+            const slots = new Map([...Array(10).keys()].map(i => [`v${i}`, i])),
+                live = [...Array(8).keys()].map(i => ({id: `v${i + 1}`}));
+            assignColorSlots([{id: 'v0', color: 'neutral'}, ...live, {id: 'new'}], slots);
+            // Colors 0 and 9 are free, and the next slot in order wraps to color 0.
+            expect(slots.get('new') % 10).toBe(0);
         });
 
         it('gives a new series a color that no other series on the chart draws', () => {
@@ -131,6 +154,18 @@ describe('ChartSeriesSupport', () => {
             expect(keys).toEqual(['a', 'b']);
             expect(Object.fromEntries(slots)).toEqual({a: 0, b: 1});
             expect(Object.fromEntries(kept)).toEqual({a: 0});
+        });
+
+        it('gives points the palette slots in place of the series, when a model has them', () => {
+            const {keys, liveKeys, slots} = resolveColorSlots(
+                [{id: 'pnl', templateId: 'pnl'}],
+                {pnl: {id: 'pnl'}},
+                new Map(),
+                [{id: '|Tech'}, {id: '|Cash', color: 'neutral'}, {id: '|Energy'}]
+            );
+            expect(keys).toEqual(['pnl']);
+            expect(liveKeys).toEqual(['|Tech', '|Cash', '|Energy']);
+            expect(Object.fromEntries(slots)).toEqual({'|Tech': 0, '|Energy': 1});
         });
 
         it('keeps every live slot, and only the newest slots of series that have left', () => {

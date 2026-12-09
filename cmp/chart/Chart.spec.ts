@@ -81,7 +81,26 @@ describe('Chart', () => {
         await settle();
 
         expect(build).toHaveBeenCalledTimes(1);
-        expect(built.series[0].setData).toHaveBeenCalledWith([2], false);
+        expect(built.series[0].setData).toHaveBeenCalledWith([2], false, undefined, true);
+    });
+
+    it('replaces the points of new data when the model asks', async () => {
+        const {build} = installLeakyHighcharts(),
+            model = new ChartModel({
+                highchartsConfig: {},
+                series: [{name: 'A', data: [1]}],
+                matchPointsOnUpdate: false
+            });
+        onTestFinished(() => model.destroy());
+        mockParentSize();
+
+        render(chart({model}));
+        await settle();
+        const built = build.mock.results[0].value;
+        act(() => model.setSeries([{name: 'A', data: [2]}]));
+        await settle();
+
+        expect(built.series[0].setData).toHaveBeenCalledWith([2], false, undefined, false);
     });
 
     it('updates each series in place when their options change at the same count', async () => {

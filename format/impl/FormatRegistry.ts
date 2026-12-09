@@ -117,6 +117,11 @@ class FormatRegistry {
         return [...this.entries.keys()];
     }
 
+    /** Implementation for {@link Formats.getBase}. */
+    getBase(ref: FormatRef): BuiltInFormatName {
+        return this.entries.get(nameOf(ref))?.base ?? null;
+    }
+
     /** Implementation for {@link Formats.getFormatter}. */
     getFormatter(ref: FormatRef, output: FormatOutput = 'node'): (v: any) => any {
         const resolved = this.resolve(ref);
@@ -223,7 +228,7 @@ class FormatRegistry {
      * name. Drops options that the formatter does not take or that hold bad values, with a warning.
      */
     private resolve(ref: FormatRef): {builtIn: BuiltInFormat; opts: PlainObject} {
-        const name = isString(ref) ? ref : isPlainObject(ref) ? (ref as PlainObject).name : null,
+        const name = nameOf(ref),
             entry = isString(name) ? this.entries.get(name) : null;
         if (!entry) {
             this.warnOnce(
@@ -409,6 +414,11 @@ function textOptions(opts: PlainObject): PlainObject {
  * Number options with their text made safe for an HTML string, which the `fmt*` functions build
  * from these values as given. A `colorSpec` object holds class names one level down.
  */
+/** The name of a format reference, or null if it is not a name or an object. */
+function nameOf(ref: FormatRef): any {
+    return isString(ref) ? ref : isPlainObject(ref) ? (ref as PlainObject).name : null;
+}
+
 function escapeOptions(opts: PlainObject): PlainObject {
     return mapValues(opts, v => (isPlainObject(v) ? mapValues(v, escapeString) : escapeString(v)));
 }

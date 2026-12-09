@@ -5,9 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {RowDoubleClickedEvent} from '@xh/hoist/kit/ag-grid';
+import {chip} from '@xh/hoist/cmp/chip';
 import type {ColumnRenderer, ColumnTooltipFn} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
-import {div, hbox} from '@xh/hoist/cmp/layout';
+import {hbox} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, lookup, managed} from '@xh/hoist/core';
 import classNames from 'classnames';
@@ -71,7 +72,7 @@ export abstract class BaseMembersModel extends HoistModel {
 
     protected sourcesRenderer: ColumnRenderer = (sources: string[]) => {
         return hbox({
-            className: 'roles-renderer',
+            className: 'xh-tags-renderer roles-renderer',
             children: sources.map(role => {
                 const isThisRole = role === this.selectedRole.name;
                 return roleTag({
@@ -146,22 +147,14 @@ export abstract class BaseMembersModel extends HoistModel {
 }
 
 /**
- * A tag naming a role, styled as a `tagsRenderer` tag.
+ * A chip naming a role, styled as a `tagsRenderer` tag.
  * @internal
  */
-export function roleTag({
-    className,
-    children,
-    ...rest
-}: {
+export function roleTag(props: {
     className?: string;
     children: string;
     title?: string;
     onDoubleClick?: () => void;
 }) {
-    return div({
-        ...rest,
-        className: classNames('xh-tags-renderer__tag', className),
-        children
-    });
+    return chip({...props, minimal: true});
 }

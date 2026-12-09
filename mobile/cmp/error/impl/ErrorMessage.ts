@@ -48,18 +48,22 @@ const messageCmp = hoistCmp.factory(({message}) => {
     return null;
 });
 
-const actionButton = hoistCmp.factory<ButtonProps>(props => {
-    return button({
-        text: 'Retry',
-        icon: Icon.refresh(),
-        ...props
-    });
+const actionButton = hoistCmp.factory<ButtonProps>({
+    model: false,
+    render: props =>
+        button({
+            text: 'Retry',
+            icon: Icon.refresh(),
+            ...props
+        })
 });
 
-const detailsButton = hoistCmp.factory<ButtonProps>(props => {
-    return button({
-        text: 'Show Details',
-        icon: Icon.detail(),
-        ...props
-    });
+const detailsButton = hoistCmp.factory<ButtonProps>({
+    model: false,
+    render: props =>
+        button({
+            text: 'Show Details',
+            icon: Icon.detail(),
+            ...props
+        })
 });

@@ -21,6 +21,7 @@ import {getLayoutProps, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isEmpty, sortBy} from 'lodash';
 import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import type {ReactElement} from 'react';
 import {cloneElement} from 'react';
 import './FilterChooser.scss';
@@ -369,7 +370,12 @@ const favoritesMenu = hoistCmp.factory<FilterChooserModel>({
         const items: MenuItemLike[] = isEmpty(options)
             ? [{text: 'No favorites saved...', disabled: true}]
             : options.map(({value, labels}) => ({
-                  text: hbox(labels.map(label => favoriteTag({label}))),
+                  text: hbox({
+                      className: 'xh-filter-chooser-favorite__tags',
+                      children: labels.map(label =>
+                          chip({minimal: true, size: 'compact', children: label})
+                      )
+                  }),
                   className: 'xh-filter-chooser-favorite',
                   actionFn: () => model.setValue(value),
                   rightElement: button({
@@ -390,16 +396,6 @@ const favoritesMenu = hoistCmp.factory<FilterChooserModel>({
             div({className: 'xh-popup__title', children: 'Favorites'}),
             menu({menuItems: items})
         );
-    }
-});
-
-const favoriteTag = hoistCmp.factory({
-    model: false,
-    render({label}) {
-        return div({
-            className: 'xh-filter-chooser-favorite__tag',
-            children: label
-        });
     }
 });
 
