@@ -9,6 +9,7 @@ import {div, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
+import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {useEffect, useState} from 'react';
 import './Toast.scss';
@@ -40,6 +41,7 @@ export const toast = hoistCmp.factory({
                 'xh-toast',
                 intent && [`xh-toast--intent-${intent}`, `xh-bg-intent-${intent}`]
             ),
+            [TEST_ID]: 'xh-toast',
             tabIndex: 0,
             onMouseEnter: pause,
             onMouseLeave: resume,
@@ -67,6 +69,7 @@ export const toast = hoistCmp.factory({
                             : null,
                         button({
                             icon: Icon.close(),
+                            testId: 'xh-toast-dismiss-btn',
                             'aria-label': 'Close',
                             onClick: () => model.dismiss()
                         })

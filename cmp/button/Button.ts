@@ -173,6 +173,9 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             style: {...style, ...layoutProps},
             title,
             'aria-busy': isLoading || undefined,
+            // `active` reads as a pressed toggle to assistive tech and tests. A popover trigger
+            // reports its open state with `aria-expanded` instead.
+            'aria-pressed': isBoolean(active) && rest['aria-expanded'] == null ? active : undefined,
             ...rest
         };
 

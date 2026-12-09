@@ -25,7 +25,7 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {KeyboardEvent, MouseEvent} from 'react';
-import {useId, useInsertionEffect, useRef} from 'react';
+import {useId, useInsertionEffect, useLayoutEffect, useRef} from 'react';
 import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
@@ -62,12 +62,17 @@ function setClosing(layerEl: HTMLElement, returnTarget: HTMLElement) {
     queueMicrotask(() => (closing = null));
 }
 
-function getReturnTarget(): HTMLElement {
-    const active = document.activeElement as HTMLElement;
-    if (closing && (active === document.body || closing.layerEl?.contains(active))) {
+/**
+ * Where an opening layer returns focus, given the element focused as it opened. Called again once
+ * the commit's DOM changes are done, as a layer earlier in the tree opens before a later one has
+ * marked itself as closing.
+ */
+function resolveReturnTarget(focused: HTMLElement): HTMLElement {
+    if (focused === document.body) focused = null;
+    if (closing && (!focused || !focused.isConnected || closing.layerEl?.contains(focused))) {
         return closing.returnTarget;
     }
-    return active === document.body ? null : active;
+    return focused;
 }
 
 /**
@@ -135,10 +140,13 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         const returnFocusRef = useRef<HTMLElement>(null);
         useInsertionEffect(() => {
             if (isOpen) {
-                returnFocusRef.current = getReturnTarget();
+                returnFocusRef.current = resolveReturnTarget(document.activeElement as HTMLElement);
             } else if (returnFocusRef.current && shouldReturnFocusOnClose) {
                 setClosing(refs.floating.current, returnFocusRef.current);
             }
+        }, [isOpen]);
+        useLayoutEffect(() => {
+            if (isOpen) returnFocusRef.current = resolveReturnTarget(returnFocusRef.current);
         }, [isOpen]);
 
         // The layer is the innermost one receiving the key, as any popover within it stops Escape
