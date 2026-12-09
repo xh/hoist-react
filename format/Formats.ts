@@ -173,6 +173,20 @@ export const Formats = {
     },
 
     /**
+     * The built-in format that a reference applies: the name itself for a built-in, or the `base`
+     * of a preset. Use it to branch on how values are read, such as fractions for `'percent'`.
+     *
+     * A built-in name that an app replaced via `register()` with `{replace: true}` returns the
+     * `base` of the replacement. The options of a reference do not change the result.
+     *
+     * @param ref - a format name or reference.
+     * @returns the built-in name, or null for an unknown name. Does not log a warning.
+     */
+    getBase(ref: FormatRef): BuiltInFormatName {
+        return formatRegistry.getBase(ref);
+    },
+
+    /**
      * Format a value with a format reference.
      *
      * An unknown name does not throw. It renders the value as plain text and logs a warning once

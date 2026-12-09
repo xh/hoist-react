@@ -5,14 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import classNames from 'classnames';
-import {isEmpty, lowerCase} from 'lodash';
+import {isEmpty} from 'lodash';
 import type {ReactElement} from 'react';
 
 import {ChangelogDialogModel} from '@xh/hoist/appcontainer/ChangelogDialogModel';
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import {a, div, filler, h2, h3, li, span, ul} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
-import type {HoistProps} from '@xh/hoist/core';
+import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {dialog} from '@xh/hoist/cmp/dialog';
@@ -73,8 +73,8 @@ const version = hoistCmp.factory<HoistProps & {version: ChangelogVersion}>(({ver
                 className: 'xh-changelog__version__header',
                 children: [
                     h2(version.version),
-                    versionTag({omit: !isUnreleased, text: 'Unreleased'}),
-                    versionTag({omit: !isCurrentVersion, text: 'Current'}),
+                    versionTag({omit: !isUnreleased, text: 'Unreleased', intent: 'warning'}),
+                    versionTag({omit: !isCurrentVersion, text: 'Current', intent: 'primary'}),
                     filler(),
                     span({
                         omit: !date,
@@ -95,9 +95,12 @@ const version = hoistCmp.factory<HoistProps & {version: ChangelogVersion}>(({ver
     });
 });
 
-const versionTag = hoistCmp.factory<HoistProps & {text: string}>(({text}) =>
-    badge({
-        className: `xh-changelog__version__tag xh-changelog__version__tag--${lowerCase(text)}`,
+const versionTag = hoistCmp.factory<HoistProps & {text: string; intent: Intent}>(({text, intent}) =>
+    chip({
+        className: 'xh-changelog__version__tag',
+        minimal: true,
+        size: 'compact',
+        intent,
         children: text
     })
 );

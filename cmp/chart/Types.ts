@@ -50,16 +50,25 @@ export type ChartContextMenuSpec = ContextMenuSpec<ChartMenuToken, ChartMenuCont
 export interface ChartFormatContext {
     /** Where the value is shown. */
     target: 'axis' | 'tooltip';
-    /** Id of the value axis, if known. */
+    /**
+     * Which value of a point it is: 'y' for a series value, 'x' for the x of an XY chart or the
+     * time of a time series chart, or 'size' for the size of a bubble.
+     */
+    dimension: 'x' | 'y' | 'size';
+    /** Id of the value axis, if known. Null for an x value. */
     axisId?: string;
     /** Id of the series, for tooltip values. */
     seriesId?: string;
+    /** The store record behind the point, for tooltip values. Null where the point has none. */
+    record?: StoreRecord;
 }
 
 /**
  * A number format for chart values. Returns a string of plain text or simple HTML, such as the
  * output of a Hoist number formatter called with `asHtml: true`. The chart draws the string as
  * HTML, unescaped, so the function must escape any text it takes from data or from users.
+ *
+ * As a time format of a time series chart, the value is the time in epoch ms.
  */
 export type ChartFormatFn = (v: number, ctx: ChartFormatContext) => string;
 
@@ -100,22 +109,29 @@ export interface ChartLegendSpec {
 export interface ChartTooltipSpec {
     /** Default true. */
     enabled?: boolean;
-    /** 'shared' (default) shows every series at the hovered point. 'single' shows one point. */
+    /**
+     * 'shared' shows every series at the hovered point. 'single' shows one point. Default
+     * 'shared', except in an XY chart, which takes 'single' only.
+     */
     mode?: 'shared' | 'single';
 }
 
-/** A value (y) axis. */
-export interface ValueAxisSpec {
-    id: string;
-    /** Default 'right' in a time series chart, 'left' in a category chart. */
-    side?: 'left' | 'right';
+/** The keys every chart axis takes. */
+export interface AxisSpec {
     title?: string;
     /**
-     * Format of the axis labels, and of tooltip values for series without their own format. A
+     * Format of the axis labels, and of tooltip values that have no format of their own. A
      * format reference, such as `{name: 'millions', label: true}` or
      * `{name: 'percent', precision: 1}`, or a function.
      */
     format?: FormatRef | ChartFormatFn;
+}
+
+/** A value axis: the y axis of a chart. */
+export interface ValueAxisSpec extends AxisSpec {
+    id: string;
+    /** Default 'right' in a time series chart, 'left' in a category or XY chart. */
+    side?: 'left' | 'right';
     min?: number;
     max?: number;
     /** Default 'linear'. */
@@ -140,6 +156,18 @@ export interface ChartSeriesState {
     hidden?: boolean;
 }
 
+/**
+ * The values of one `splitBy` series and the series a chart made from them, in a chart model's
+ * `splitCounts`. A split makes at most `splitLimit` series, so the chart leaves values out when
+ * `valueCount` is greater than `seriesCount`.
+ */
+export interface ChartSplitCounts {
+    /** Distinct values of the `splitBy` field, in the rows with a value in the series' field. */
+    valueCount: number;
+    /** Series made from those values, including any that are hidden. */
+    seriesCount: number;
+}
+
 /** Passed to a chart model's `onPointClick` handler. */
 export interface ChartPointEvent {
     /** Id of the clicked series. For a split series, `<templateId>|<splitValue>`. */
@@ -154,4 +182,8 @@ export interface ChartPointEvent {
     time?: number;
     /** The point's raw category value. Category charts only. */
     category?: any;
+    /** The point's x, as epoch ms on a date axis. XY charts only. */
+    x?: number;
+    /** The point's size. XY bubble series only. */
+    size?: number;
 }

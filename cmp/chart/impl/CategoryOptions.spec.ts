@@ -6,6 +6,7 @@
  */
 import type {CategorySeriesSpec, ResolvedCategorySeries} from '@xh/hoist/cmp/chart';
 import type {CategoryChartSpec} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
+import {LocalDate} from '@xh/hoist/utils/datetime';
 import {describe, expect, it} from 'vitest';
 import {
     buildCategoryOptions,
@@ -144,6 +145,41 @@ describe('CategoryOptions', () => {
             expect(build({spec: {categoryTitle: 'By <i>'}}).xAxis[0].title.text).toBe(
                 'By &lt;i&gt;'
             );
+        });
+
+        it('formats Date and LocalDate categories with categoryFormat, and leaves others', () => {
+            const spec: Partial<CategoryChartSpec> = {
+                    categoryFormat: {name: 'date', fmt: 'MMM [<b>]YYYY'}
+                },
+                categories = [new Date(2026, 0, 2), LocalDate.get('2026-02-03'), 'Tech', 2026];
+            expect(build({spec, categories}).xAxis[0].categories).toEqual([
+                'Jan &lt;b&gt;2026',
+                'Feb &lt;b&gt;2026',
+                'Tech',
+                '2026'
+            ]);
+            // Without a format, a LocalDate shows as its ISO date.
+            expect(build({categories}).xAxis[0].categories).toEqual([
+                '2026-01-02',
+                '2026-02-03',
+                'Tech',
+                '2026'
+            ]);
+        });
+
+        it('names pie slices with categoryFormat', () => {
+            const spec: Partial<CategoryChartSpec> = {
+                    type: 'pie',
+                    categoryFormat: {name: 'date', fmt: 'MMM YYYY'}
+                },
+                [s] = buildCategorySeries(
+                    input({
+                        spec,
+                        series: [resolved({id: 'a'}, spec)],
+                        points: {a: [pt(new Date(2026, 0, 2), 10)]}
+                    })
+                );
+            expect(s.data).toEqual([{name: 'Jan 2026', y: 10}]);
         });
 
         it('passes values aligned with the categories, with null where a series has no row', () => {

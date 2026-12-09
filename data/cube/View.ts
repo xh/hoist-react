@@ -29,8 +29,9 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isNil, map} from 'lodash';
+import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
+import {ExternalAggregator} from './aggregate/ExternalAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
 import {RowCache} from './impl/RowCache';
 import {RowDataGenerator} from './impl/RowDataGenerator';
@@ -38,6 +39,7 @@ import type {PivotCellField, PivotPath} from './pivot/PivotPath';
 import {BaseRow} from './row/BaseRow';
 import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
+import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
@@ -137,6 +139,22 @@ export interface DimensionValue {
     values: Set<any>;
 }
 
+/** The shape of a View's group rows - see {@link View.groupShape}. */
+export interface GroupShape {
+    /**
+     * The dimensions that define a group row at each level, in query order - starting with the
+     * grand total (`[]`) if the query includes the root.
+     */
+    groupings: string[][];
+
+    /**
+     * The dimension values the query's filter fixes for every group row - from its single-value
+     * `=` clauses on dimensions, alone or joined by AND. Empty with no filter, and null if the
+     * filter holds anything else.
+     */
+    filterDims: PlainObject;
+}
+
 /**
  * Primary interface for consuming grouped and aggregated data from a {@link Cube}.
  * Created via {@link Cube.createView} with a {@link QueryConfig} and optional connected
@@ -215,11 +233,27 @@ export class View
     _aggFieldsByDepth: CubeField[][] = null;
     _aggFieldNamesByDepth: Set<string>[] = null;
     _appliedDimNamesByDepth: Set<string>[] = null;
-    _filterPinnedNames: Set<string> = null;
+    // The values the query filter pins, and whether it holds nothing else - see `readFilterPins()`.
+    _filterPins: {values: PlainObject; pinsOnly: boolean} = null;
     _canAggregateFnFieldsByDepth: CubeField[][] = null;
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
+
+    // Fields with a ExternalAggregator.
+    private _externalFields: CubeField[] = null;
+
+    // Dimension values the query filter fixes for every group - null if it cannot be read that way.
+    private _filterDims: PlainObject = null;
+
+    // The external values last read, and what they were read for - a row computing several
+    // external fields finds its entry once.
+    private _lastExternal: {
+        row: ParentRow;
+        filterDims: PlainObject;
+        version: number;
+        values: PlainObject;
+    } = null;
 
     /** @internal - applications should use {@link Cube.createView} */
     constructor(config: ViewConfig) {
@@ -267,6 +301,19 @@ export class View
         return this.cube.viewIsConnected(this);
     }
 
+    /**
+     * The shape of this View's group rows: the dimensions that define each level, and the
+     * dimension values the filter fixes for all of them. A group row is defined by `filterDims`
+     * plus the values of its level's dimensions - the key an {@link ExternalAggregate} gives for
+     * it, so an app can ask its data source for the values this View reads.
+     */
+    get groupShape(): GroupShape {
+        const dimNames = map(this.query.dimensions, 'name'),
+            groupings = dimNames.map((it, idx) => dimNames.slice(0, idx + 1));
+        if (this.query.includeRoot) groupings.unshift([]);
+        return {groupings, filterDims: this._filterDims};
+    }
+
     get isFiltered(): boolean {
         return !isEmpty(this.query.filter);
     }
@@ -299,14 +346,6 @@ export class View
         this.query = newQuery;
         this._rowDataGenerator.onQueryChange();
         this.buildIndices();
-
-        // Rows reused across a filter change hold values aggregated against the old filter.
-        const {filter: oldFilter} = oldQuery,
-            {filter: newFilter} = newQuery,
-            filterChanged = oldFilter ? !oldFilter.equals(newFilter) : newFilter != null;
-        if (filterChanged && this._aggFieldsByDepth[0].some(it => it.aggregator.dependsOnFilter)) {
-            this._rowCache.markParentsStale();
-        }
 
         // If the cube is changing potentially disconnect from the old cube and connect to the new
         const {cube: oldCube} = oldQuery,
@@ -426,9 +465,73 @@ export class View
         return this.cube.store.getValuesForFieldFilter(fieldName, filter);
     }
 
+    /**
+     * Re-read external aggregates on all group rows, pushing rows whose values changed to
+     * connected stores.
+     * @internal - called by Cube when its external aggregates change.
+     */
+    @action
+    noteExternalAggregatesChanged() {
+        this.info = this.cube.info;
+        const {_externalFields, _rootRows} = this;
+        if (isEmpty(_externalFields) || this.result?.exception) return;
+
+        const changed = new Set<BaseRow>(),
+            visited = new Set<BaseRow>(),
+            refresh = (rows: BaseRow[]) =>
+                rows?.forEach(row => {
+                    if (row.isLeaf) return;
+                    visited.add(row);
+                    if ((row as ParentRow).refreshAggregates(_externalFields)) changed.add(row);
+                    refresh(row.children);
+                });
+        refresh(_rootRows);
+        // Cached rows outside the tree take the new values when a later query reuses them.
+        this._rowCache?.markParentsStale(visited);
+        if (!changed.size) return;
+
+        changed.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
+        const fieldNames = new Set(map(_externalFields, 'name')),
+            rows = this._pivot ? this._pivot.projectUpdatedRows(changed, fieldNames) : changed;
+        this.loadUpdatedRows(rows, fieldNames);
+        this.updateResults();
+    }
+
+    /**
+     * The external value of a field for a group row - see {@link ExternalAggregator}.
+     * @internal
+     */
+    _getExternalValue(row: ParentRow, fieldName: string): any {
+        return this.getExternalValues(row)?.[fieldName] ?? null;
+    }
+
+    /**
+     * The dimension values that pin a group row's leaves: those applied at the row, plus those the
+     * query's filter fixes, if it can be read that way. Null for a row that is not an aggregate row,
+     * such as a bucket or a pivot cell.
+     * @internal
+     */
+    _pinnedDims(row: ParentRow): PlainObject {
+        if (!row?.isAggregate) return null;
+        return {...this._filterDims, ...(row as AggregateRow).appliedDims};
+    }
+
     //------------------------
     // Implementation
     //------------------------
+    private getExternalValues(row: ParentRow): PlainObject {
+        const {_filterDims: filterDims, _lastExternal: last, cube} = this,
+            version = cube._externalVersion;
+        if (last?.row === row && last.filterDims === filterDims && last.version === version) {
+            return last.values;
+        }
+
+        const dims = filterDims ? this._pinnedDims(row) : null,
+            values = dims ? cube._getExternalValues(dims) : null;
+        this._lastExternal = {row, filterDims, version, values};
+        return values;
+    }
+
     /**
      * True if leaf rows are exposed on results - i.e. Query sets includeLeaves or provideLeaves.
      * @internal
@@ -480,7 +583,8 @@ export class View
         appliedDimNames.unshift(new Set());
         this._appliedDimNamesByDepth = appliedDimNames;
 
-        this._filterPinnedNames = this.filterPinnedNames(query.filter);
+        const prevPins = this._filterPins;
+        this._filterPins = this.readFilterPins(query.filter);
 
         this._aggFieldsByDepth = appliedDimNames.map(names =>
             aggFields.filter(it => !names.has(it.name))
@@ -495,17 +599,47 @@ export class View
             fields.filter(it => !it.aggregator.dependsOnChildrenOnly)
         );
 
+        // Rows reused across a change to the filter's pins hold values aggregated against the old.
+        if (
+            prevPins &&
+            !isEqual(prevPins, this._filterPins) &&
+            aggFields.some(it => it.aggregator.dependsOnFilter)
+        ) {
+            this._rowCache.markParentsStale();
+        }
+
+        this._externalFields = this.fields.filter(
+            it => it.aggregator instanceof ExternalAggregator
+        );
+        const {values, pinsOnly} = this._filterPins;
+        this._filterDims =
+            pinsOnly && Object.keys(values).every(it => this.cube.getField(it)?.isDimension)
+                ? values
+                : null;
+
         if (query.pivot) this._pivot ??= new PivotCells(this);
         this._pivot?.buildIndices();
     }
 
-    // Names of the fields a filter pins to one value - those of its single-value `=` clauses, alone
-    // or joined by AND. Clauses of any other kind pin nothing.
-    private filterPinnedNames(filter: Filter, ret = new Set<string>()): Set<string> {
+    // The values a filter pins - those of its single-value `=` clauses, alone or joined by AND -
+    // and whether it holds no other clauses.
+    private readFilterPins(
+        filter: Filter,
+        ret = {values: {} as PlainObject, pinsOnly: true}
+    ): {values: PlainObject; pinsOnly: boolean} {
+        if (!filter) return ret;
         if (FieldFilter.isFieldFilter(filter)) {
-            if (filter.op === '=' && castArray(filter.value).length === 1) ret.add(filter.field);
+            const field = this.cube.getField(filter.field),
+                values = castArray(filter.value);
+            if (filter.op === '=' && values.length === 1) {
+                ret.values[filter.field] = field ? field.parseVal(values[0]) : values[0];
+            } else {
+                ret.pinsOnly = false;
+            }
         } else if (CompoundFilter.isCompoundFilter(filter) && filter.op === 'AND') {
-            filter.filters.forEach(it => this.filterPinnedNames(it, ret));
+            filter.filters.forEach(it => this.readFilterPins(it, ret));
+        } else {
+            ret.pinsOnly = false;
         }
         return ret;
     }

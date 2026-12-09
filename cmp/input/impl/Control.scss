@@ -59,12 +59,24 @@
   }
 }
 
+// The invisible native input covers the indicator's column, and the indicator lets presses
+// through. A press there lands on the input itself, so a test tool can click the input. The input
+// takes the label's font size, so an em-based indicator width resolves as it does on the label.
 .xh-control__input {
   position: absolute;
   top: 0;
-  left: 0;
-  z-index: -1;
+  inset-inline-start: 0;
+  width: var(--_indicator-width);
+  height: 100%;
+  margin: 0;
+  font-size: inherit;
   opacity: 0;
+  appearance: none;
+  cursor: inherit;
+
+  .xh-control--align-right > & {
+    inset-inline: auto 0;
+  }
 }
 
 // The indicator is 1em square at `--xh-control-indicator-size`. Set that var to resize a checkbox
@@ -86,6 +98,7 @@
   background-color: var(--_off-bg);
   // A validation state on the input root replaces the edge. See HoistInput.scss.
   box-shadow: var(--_input-edge, var(--_edge));
+  pointer-events: none;
   user-select: none;
 
   &::before {
