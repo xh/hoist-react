@@ -102,15 +102,17 @@ export const [AppBar, appBar] = hoistCmp.withFactory<AppBarProps>({
                 }),
                 div({
                     className: 'xh-appbar__group xh-appbar__group--right',
-                    children: [
-                        ...items(rightItems),
+                    // Filtered with the standard buttons, so a separator after the app's items
+                    // stays when buttons follow it.
+                    children: items([
+                        ...(rightItems ?? []),
                         whatsNewButton({omit: hideWhatsNewButton}),
                         refreshButton({omit: hideRefreshButton}),
                         appMenuButton({
                             omit: hideAppMenuButton || appMenuButtonPosition != 'right',
                             ...appMenuButtonProps
                         })
-                    ]
+                    ])
                 })
             ],
             [TEST_ID]: testId
@@ -123,6 +125,7 @@ export const [AppBar, appBar] = hoistCmp.withFactory<AppBarProps>({
 //------------------------
 function items(items: ReactNode[]): ReactNode[] {
     return (items ?? [])
+        .filter(it => it != null)
         .filter(filterConsecutiveToolbarSeparators())
         .map(it => (it === '-' ? toolbarSeparator() : it));
 }

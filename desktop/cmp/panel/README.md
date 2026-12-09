@@ -158,6 +158,9 @@ panel({
 
 Use `compact: true` for reduced-height toolbars. This can be used to keep them more visually lightweight, especially in space constrained layouts such as dashboard views.
 
+A compact toolbar is 28px tall, as a compact panel header is. Both make the buttons and inputs in
+them compact: 24px tall, with the 11px compact font. A component's own `size` wins.
+
 ```typescript
 panel({
     bbar: toolbar({

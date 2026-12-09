@@ -28,6 +28,19 @@
     > .xh-stat-card__detail {
       contain: inline-size;
     }
+
+    // A title on the left keeps its full width, as the value does, so it sets the card's minimum
+    // width and needs no floor. The detail takes the space left over and truncates.
+    &.xh-stat-card--title-left {
+      > .xh-stat-card__header {
+        contain: none;
+        min-width: 0;
+      }
+
+      > .xh-stat-card__detail {
+        flex: 1 1 0;
+      }
+    }
   }
 
   // Set when the cards no longer fit on one row. The component measures the column count, so later
@@ -63,6 +76,57 @@
     --xh-stat-card-title-font-size: var(--xh-stat-card-large-title-font-size);
     --xh-stat-card-value-font-size: var(--xh-stat-card-large-value-font-size);
     --xh-stat-card-value-gap: var(--xh-stat-card-large-value-gap);
+  }
+
+  // Swaps in the compact-size variables, and tightens the lines so a title over a value fits a
+  // standard toolbar.
+  &--compact {
+    --xh-stat-card-min-content-width: var(--xh-stat-card-compact-min-content-width);
+    --xh-stat-card-padding: var(--xh-stat-card-compact-padding);
+    --xh-stat-card-sub-value-font-size: var(--xh-stat-card-compact-sub-value-font-size);
+    --xh-stat-card-value-font-size: var(--xh-stat-card-compact-value-font-size);
+    --xh-stat-card-value-font-weight: var(--xh-stat-card-compact-value-font-weight);
+    --xh-stat-card-value-gap: var(--xh-stat-card-compact-value-gap);
+    --xh-stat-card-value-line-height: var(--xh-stat-card-compact-line-height);
+    line-height: var(--xh-stat-card-compact-line-height);
+  }
+
+  // Title, value and detail on one line, sharing a baseline.
+  &--title-left {
+    flex-direction: row;
+    align-items: baseline;
+    column-gap: var(--xh-stat-card-title-gap);
+
+    // The info icon follows the value, in the title's size and color.
+    > .xh-stat-card__info {
+      align-self: center;
+      font-size: var(--xh-stat-card-title-font-size);
+      color: var(--xh-stat-card-title-text-color);
+    }
+  }
+
+  // In a toolbar or panel header: the title and value sit on the bar, in its colors, with no card
+  // around them. The padding gives a clickable card room for its hover fill.
+  &--in-row {
+    --xh-stat-card-detail-text-color: var(--xh-stat-card-row-detail-text-color);
+    --xh-stat-card-title-text-color: var(--xh-stat-card-row-title-text-color);
+    padding: var(--xh-stat-card-row-padding);
+    background-color: transparent;
+    border: none;
+    color: inherit;
+
+    .xh-stat-card__sub-value {
+      color: inherit;
+    }
+
+    &.xh-stat-card--clickable:hover {
+      background-color: var(--xh-stat-card-row-hover-bg);
+    }
+
+    // The card has no padding above or below its text, so draw the focus ring outside it.
+    &.xh-stat-card--clickable:focus-visible {
+      outline-offset: 0;
+    }
   }
 
   &--intent-primary {
@@ -121,6 +185,7 @@
   &__header {
     display: flex;
     align-items: center;
+    justify-content: var(--xh-stat-card-text-align);
     gap: var(--xh-spacing-half);
     font-size: var(--xh-stat-card-title-font-size);
     color: var(--xh-stat-card-title-text-color);
@@ -141,12 +206,13 @@
   &__value {
     display: flex;
     align-items: baseline;
+    justify-content: var(--xh-stat-card-text-align);
     gap: var(--xh-stat-card-value-gap);
     font-size: var(--xh-stat-card-value-font-size);
     font-weight: var(--xh-stat-card-value-font-weight);
-    line-height: 1.25;
+    line-height: var(--xh-stat-card-value-line-height);
     // Hold the line's height when there is no value, so cards in a strip stay aligned.
-    min-height: 1.25em;
+    min-height: calc(var(--xh-stat-card-value-line-height) * 1em);
 
     // A card shows one figure, not a column of them, so drop the space that `fmtNumber` reserves
     // after a positive ledger value to line it up with the ")" of negatives.
@@ -175,6 +241,7 @@
   }
 
   &__detail {
+    text-align: var(--xh-stat-card-text-align);
     font-size: var(--xh-stat-card-detail-font-size);
     color: var(--xh-stat-card-detail-text-color);
   }

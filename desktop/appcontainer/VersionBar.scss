@@ -8,7 +8,7 @@
 .xh-version-bar {
   align-items: center;
   background-color: var(--xh-gray-dark);
-  color: white;
+  color: var(--xh-white);
   flex: none;
   justify-content: center;
   padding: var(--xh-spacing-half);
@@ -35,7 +35,7 @@
   }
 
   &--test {
-    background-color: hsl(180, 100%, 25%);
+    background-color: var(--xh-version-bar-test-bg);
   }
 
   &__spacer {

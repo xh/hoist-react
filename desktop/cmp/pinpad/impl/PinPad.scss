@@ -51,7 +51,7 @@
   &__error {
     flex: 1;
     margin: 0 var(--xh-spacing);
-    color: var(--xh-intent-danger);
+    color: var(--xh-intent-danger-text-color);
     text-align: center;
     font-size: var(--xh-font-size);
   }
@@ -67,7 +67,7 @@
       flex: 1;
 
       &.xh-button {
-        font-size: var(--xh-font-size-large-relative);
+        font-size: var(--xh-font-size-large);
         height: 100%;
         margin: 0;
         padding: 0;

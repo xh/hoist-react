@@ -11,7 +11,8 @@ import type {HoistProps, LayoutProps, MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, lookup, useLocalModel, uses} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {select} from '@xh/hoist/cmp/input';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
@@ -20,6 +21,7 @@ import {getLayoutProps, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isEmpty, sortBy} from 'lodash';
 import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import type {ReactElement} from 'react';
 import {cloneElement} from 'react';
 import './FilterChooser.scss';
@@ -185,6 +187,8 @@ const popoverFilterChooser = hoistCmp.factory<FilterChooserProps>({
     model: uses(FilterChooserModel),
     render({model, className, ...props}, ref) {
         const impl = useLocalModel(FilterChooserLocalModel),
+            // The expanded popover takes the row's size, as the trigger does, so it covers it.
+            sizeClass = useInputSize(null).className,
             {popoverIsOpen} = impl,
             {popover: _popover, ...rest} = props,
             layoutProps = getLayoutProps(rest);
@@ -195,7 +199,7 @@ const popoverFilterChooser = hoistCmp.factory<FilterChooserProps>({
             ...layoutProps,
             children: popover({
                 isOpen: popoverIsOpen,
-                popoverClassName: 'xh-filter-chooser__popover',
+                popoverClassName: classNames('xh-filter-chooser__popover', sizeClass),
                 matchTargetWidth: true,
                 minimal: true,
                 position: 'bottom',
@@ -366,7 +370,12 @@ const favoritesMenu = hoistCmp.factory<FilterChooserModel>({
         const items: MenuItemLike[] = isEmpty(options)
             ? [{text: 'No favorites saved...', disabled: true}]
             : options.map(({value, labels}) => ({
-                  text: hbox(labels.map(label => favoriteTag({label}))),
+                  text: hbox({
+                      className: 'xh-filter-chooser-favorite__tags',
+                      children: labels.map(label =>
+                          chip({minimal: true, size: 'compact', children: label})
+                      )
+                  }),
                   className: 'xh-filter-chooser-favorite',
                   actionFn: () => model.setValue(value),
                   rightElement: button({
@@ -387,16 +396,6 @@ const favoritesMenu = hoistCmp.factory<FilterChooserModel>({
             div({className: 'xh-popup__title', children: 'Favorites'}),
             menu({menuItems: items})
         );
-    }
-});
-
-const favoriteTag = hoistCmp.factory({
-    model: false,
-    render({label}) {
-        return div({
-            className: 'xh-filter-chooser-favorite__tag',
-            children: label
-        });
     }
 });
 

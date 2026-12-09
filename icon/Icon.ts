@@ -560,6 +560,9 @@ export const iconFactories = {
     grip(p?: IconProps) {
         return Icon.icon({...p, faName: 'grip-horizontal'});
     },
+    gripVertical(p?: IconProps) {
+        return Icon.icon({...p, faName: 'grip-dots-vertical'});
+    },
     hand(p?: IconProps) {
         return Icon.icon({...p, faName: 'hand-paper'});
     },
@@ -790,6 +793,9 @@ export const iconFactories = {
     },
     squareMinus(p?: IconProps) {
         return Icon.icon({...p, faName: 'square-minus'});
+    },
+    stack(p?: IconProps) {
+        return Icon.icon({...p, faName: 'layer-group'});
     },
     star(p?: IconProps) {
         return Icon.icon({...p, faName: 'star'});

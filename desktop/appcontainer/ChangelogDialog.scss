@@ -43,21 +43,9 @@
   }
 
   &__tag {
-    --xh-badge-font-size: 0.85em;
-    --xh-badge-font-weight: 600;
-    --xh-badge-padding: 0 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-
-    &--current {
-      --xh-badge-bg: var(--xh-intent-primary-trans1);
-      --xh-badge-text-color: var(--xh-intent-primary-text-color);
-    }
-
-    &--unreleased {
-      --xh-badge-bg: var(--xh-intent-warning-trans1);
-      --xh-badge-text-color: var(--xh-intent-warning-text-color);
-    }
+    --xh-chip-font-weight: var(--xh-caps-font-weight);
+    text-transform: var(--xh-caps-text-transform);
+    letter-spacing: var(--xh-caps-letter-spacing);
   }
 
   &__date {
@@ -75,9 +63,9 @@
       margin: 0 0 var(--xh-spacing-half);
       color: var(--xh-text-color-muted);
       font-size: var(--xh-font-size-small-relative);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
     }
 
     &--breaking-changes h3 {
@@ -134,7 +122,7 @@
 
       code {
         font-family: var(--xh-font-family-mono);
-        font-size: 0.9em;
+        font-size: var(--xh-font-size-small-relative);
         padding: 1px 4px;
         border-radius: 3px;
         background-color: var(--xh-bg-alt);

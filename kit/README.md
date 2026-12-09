@@ -22,12 +22,14 @@ used by Hoist. It serves two purposes:
 ```
 kit/
 ├── ag-grid/              # ag-Grid install function + type re-exports
+├── dnd-kit/              # dnd-kit provider and hooks, with Hoist's drag defaults
+├── floating-ui/          # Element factories for Floating UI components
 ├── golden-layout/        # GoldenLayout v1.5.9 with React 18 patches
 ├── highcharts/           # Highcharts install function with default config
 ├── pdfjs/                # Lazy loader for pdf.js (optional peer dependency)
-├── react-beautiful-dnd/  # Drag-and-drop re-exports with element factories
 ├── react-day-picker/     # Calendar for desktop and mobile DateInput, with shared theme
 ├── react-dropzone/       # File drop zone re-export
+├── react-grid-layout/    # Grid layout re-exports with element factories and its stylesheet
 ├── react-markdown/       # Markdown renderer re-export
 ├── react-select/         # Select variants (async, creatable, windowed)
 └── swiper/               # Touch slider re-export for mobile
@@ -117,9 +119,10 @@ with several patches applied directly to GoldenLayout's internal classes:
 | Library | Kit Sub-package | Used By | Purpose |
 |---------|-----------------|---------|---------|
 | pdf.js (`pdfjs-dist`) | `pdfjs/` | PdfViewer | Loaded on first use. Optional peer - apps add it to opt in. See [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) |
-| react-beautiful-dnd | `react-beautiful-dnd/` | DashCanvas widget reordering | Drag-and-drop with `DragDropContext`, `Droppable`, `Draggable` |
+| dnd-kit (`@dnd-kit/react`, `@dnd-kit/dom`) | `dnd-kit/` | SortableList, DynamicTabSwitcher, GroupingChooser, mobile ColChooser | `dragDropProvider`, with Hoist's sensors and plugins by default, `useSortable`, and helpers such as `DND_TRANSITION`, `moveItem` and `stopDragKeys`. Prefer `SortableList` - see [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | react-day-picker | `react-day-picker/` | Desktop and mobile DateInput | `DayPicker` calendar (v10) and the stylesheet that themes it for both platforms |
 | react-dropzone | `react-dropzone/` | FileChooser | File drop zone via `Dropzone` component |
+| react-grid-layout | `react-grid-layout/` | DashCanvas | Draggable, resizable grid via `ReactGridLayout`, with `GridBackground` and the compactors |
 | react-markdown | `react-markdown/` | Markdown display | `ReactMarkdown` component for rendering markdown content |
 | Swiper | `swiper/` | Mobile TabContainer | Touch slider with creative effect for swipeable tabs |
 
@@ -145,7 +148,7 @@ Hoist's own component packages import from Kit. Application code should almost n
 
 ```typescript
 // ✅ Do: Import Hoist's component wrappers
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 
 // ❌ Don't: Import from Kit directly in application code
 import {reactSelect} from '@xh/hoist/kit/react-select';

@@ -17,29 +17,36 @@
 }
 .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab {
   align-items: center;
-  border-radius: 4px;
   display: flex;
-  padding: 0 8px;
   width: 100%;
 }
 .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab[aria-selected='true'] {
-  background-color: rgba(45, 114, 210, 0.2);
+  background-color: var(--xh-tab-switcher-vertical-item-active-bg);
   box-shadow: none;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+// Forced colors replace the fill that marks the selected tab, so mark it with the system highlight.
+@media (forced-colors: active) {
   .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab[aria-selected='true'] {
-    background-color: highlight;
-    color: #111418;
+    background-color: Highlight;
+    color: HighlightText;
   }
 }
 .xh-tab-list.xh-tab-list--vertical
   > .xh-tab-list__tabs
   .xh-tab-list__indicator-wrapper
   .xh-tab-list__indicator {
-  background-color: rgba(45, 114, 210, 0.2);
-  border-radius: 4px;
+  background-color: var(--xh-tab-switcher-vertical-item-active-bg);
+  border-radius: var(--xh-tab-switcher-vertical-item-border-radius);
   height: auto;
   inset: 0;
+}
+@media (forced-colors: active) {
+  .xh-tab-list.xh-tab-list--vertical
+    > .xh-tab-list__tabs
+    .xh-tab-list__indicator-wrapper
+    .xh-tab-list__indicator {
+    background-color: Highlight;
+  }
 }
 .xh-tab-list__tabs {
   align-items: flex-end;
@@ -60,12 +67,10 @@
   overflow-wrap: normal;
   align-items: center;
   align-self: stretch;
-  color: #1c2127;
   cursor: pointer;
   display: flex;
   flex: 0 0 auto;
-  font-size: 14px;
-  line-height: 30px;
+  line-height: var(--xh-tab-height);
   max-width: 100%;
   position: relative;
   vertical-align: top;
@@ -80,27 +85,10 @@
   box-shadow: none !important;
 }
 .xh-tab-list__tab[aria-disabled='true'] {
-  color: rgba(95, 107, 124, 0.6);
   cursor: not-allowed;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tab-list__tab[aria-disabled='true'] {
-    color: graytext;
-  }
 }
 .xh-tab-list__tab[aria-selected='true'] {
   border-radius: 0;
-  box-shadow: inset 0 -3px 0 #215db0;
-}
-.xh-tab-list__tab[aria-selected='true'],
-.xh-tab-list__tab:not([aria-disabled='true']):hover {
-  color: #215db0;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-tab-list__tab[aria-selected='true'],
-  .xh-tab-list__tab:not([aria-disabled='true']):hover {
-    color: highlight;
-  }
 }
 .xh-tab-list__tab:focus {
   -moz-outline-radius: 0;
@@ -116,52 +104,25 @@
   transition-timing-function: cubic-bezier(0.4, 1, 0.75, 0.9);
 }
 .xh-tab-list__indicator-wrapper .xh-tab-list__indicator {
-  background-color: #215db0;
+  background-color: var(--xh-tab-active-indicator-color);
   bottom: 0;
-  height: 3px;
+  height: var(--xh-tab-active-indicator-size);
   left: 0;
   position: absolute;
   right: 0;
 }
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
+@media (forced-colors: active) {
   .xh-tab-list__indicator-wrapper .xh-tab-list__indicator {
-    background-color: highlight;
+    background-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xh-tab-list__indicator-wrapper {
+    transition: none;
   }
 }
 .xh-tab-list:not(.xh-tab-list--vertical) .xh-tab-list__indicator-wrapper {
   height: 100%;
-}
-.xh-dark .xh-tab-list__tab {
-  color: #f6f7f9;
-}
-.xh-dark .xh-tab-list__tab[aria-disabled='true'] {
-  color: rgba(171, 179, 191, 0.6);
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tab-list__tab[aria-disabled='true'] {
-    color: graytext;
-  }
-}
-.xh-dark .xh-tab-list__tab[aria-selected='true'] {
-  box-shadow: inset 0 -3px 0 #8abbff;
-}
-.xh-dark .xh-tab-list__tab[aria-selected='true'],
-.xh-dark .xh-tab-list__tab:not([aria-disabled='true']):hover {
-  color: #8abbff;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tab-list__tab[aria-selected='true'],
-  .xh-dark .xh-tab-list__tab:not([aria-disabled='true']):hover {
-    color: highlight;
-  }
-}
-.xh-dark .xh-tab-list__indicator {
-  background-color: #8abbff;
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .xh-dark .xh-tab-list__indicator {
-    background-color: highlight;
-  }
 }
 
 //-----------------------------------------------

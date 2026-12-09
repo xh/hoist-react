@@ -2,7 +2,11 @@
 // roots because the meta tooltip is portaled to body, outside the chooser.
 .xh-col-chooser,
 .xh-col-chooser__meta-tip {
-  --column-chooser-text-color-alt: color-mix(in srgb, var(--xh-gray) 60%, black);
+  --column-chooser-text-color-alt: color-mix(
+    in oklch,
+    var(--xh-text-color-muted),
+    var(--xh-text-color)
+  );
 
   --column-chooser-match-bg: var(--xh-bg-highlight-alt);
   --column-chooser-match-color: var(--xh-black);
@@ -16,7 +20,6 @@
   .xh-col-chooser,
   .xh-col-chooser__meta-tip {
     --column-chooser-text-color-alt: var(--xh-gray);
-    --column-chooser-match-color: black;
     --column-chooser-match-row-bg: #{color-mix(
         in srgb,
         var(--xh-bg-highlight-alt) 12%,
@@ -74,10 +77,10 @@
       align-items: center;
       gap: var(--xh-spacing-half);
       white-space: nowrap;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-size: var(--xh-caps-font-size);
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
       color: var(--xh-blue-gray);
     }
 
@@ -93,10 +96,10 @@
       padding: 0;
       font-size: var(--xh-grid-font-size);
 
-      // Match the per-row action checkbox, which uses the lighter primary tone - not the base tone the
-      // Icon `intent` prop applies.
+      // Match the per-row action checkboxes, which are minimal intent buttons and so take the intent
+      // text color. The Icon `intent` prop applies the fill color.
       .xh-intent-primary {
-        color: var(--xh-intent-primary-lighter);
+        color: var(--xh-intent-primary-text-color);
       }
     }
 
@@ -115,7 +118,9 @@
 
     // `alwaysShowVerticalScroll` (see ColChooser.ts) also forces the fake scrollbar's track visible;
     // reset the viewport to `auto` so the bar paints only on real overflow, gutter width intact.
-    .ag-body-vertical-scroll-viewport {
+    // Skip ag-grid's scrollbar probe, which shares the viewport class: under `auto` it measures 0,
+    // and ag-grid then treats scrollbars as overlays and drops the gutter.
+    .ag-body-vertical-scroll-viewport:not(.ag-scrollbar-probe) {
       overflow-y: auto !important;
     }
   }
@@ -278,7 +283,7 @@
 
     &__meta {
       margin-left: var(--xh-spacing-half);
-      font-size: 10px;
+      font-size: var(--xh-font-size-small);
       cursor: default;
       color: var(--column-chooser-text-color-alt);
 
@@ -327,7 +332,7 @@
 
   &__group {
     flex: none;
-    font-size: 10px;
+    font-size: var(--xh-font-size-small);
     font-weight: 600;
     color: var(--xh-text-color-muted);
     background: var(--xh-intent-neutral-trans2);

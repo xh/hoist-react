@@ -147,6 +147,11 @@ tabContainer({
 });
 ```
 
+`TabContainer` registers its `TabContainerModel` under its own testId, and each `TabModel` under
+its tab's testId, for `XH.getModelByTestId()`. In the example above, `'settings'` returns the
+`TabContainerModel` and `'settings-general'` returns the "general" `TabModel`. The switcher also
+registers the `TabContainerModel`, under `${testId}-switcher`.
+
 ### Form and FormField
 
 The `Form` component accepts a `testId` and propagates it to all child `FormField` components by
@@ -160,6 +165,14 @@ then further generates sub-testIds for its child input and readonly display:
 - The FormField wrapper: `${formTestId}-${fieldName}`
 - The input within the field: `${formTestId}-${fieldName}-input`
 - The readonly display (if in readonly mode): `${formTestId}-${fieldName}-readonly-display`
+- The info message (if the field has `info`): `${formTestId}-${fieldName}-info-msg`
+- The validation message (while one shows): `${formTestId}-${fieldName}-validation-msg`
+- The validation tooltip (while open): `${formTestId}-${fieldName}-validation-tooltip`
+
+The validation message shows the first message, and adds "(...)" when there are more. A tooltip on
+it lists them all. A `minimal` field shows no message below the input. Its messages show only in a
+tooltip, which opens while the pointer rests on the input or the input has focus. Mobile has no
+validation tooltip, and a mobile `minimal` field shows no messages.
 
 ```typescript
 form({
@@ -191,6 +204,13 @@ consumed by child `FormField` components.
 Individual `FormField` components can also specify their own `testId` prop directly, which
 overrides any auto-generated value from the parent `Form`.
 
+### Checkbox, SwitchInput and RadioInput (Native Input)
+
+These inputs put their testId on the native `<input>`, which is invisible. It covers the drawn
+indicator, so a pointer press there lands on the input itself. Playwright's `check()`, `uncheck()`
+and `click()` work on the testId element, and `toBeChecked()` reads its state. `RadioInput` gives
+each option's native input its own testId, as described below.
+
 ### TextInput (Clear Button)
 
 When `TextInput` has `enableClear` and a `testId`, the clear button receives
@@ -211,11 +231,10 @@ When `TextInput` has `enableClear` and a `testId`, the clear button receives
 
 ### RadioInput (Options)
 
-`RadioInput` generates testIds for each radio option: `${testId}-${optionLabel}`, where
-`optionLabel` is derived from the option's `label` property (not `value`). Note that labels
-with spaces or special characters are included as-is — for example, an option with
-`label: 'High Risk'` would generate `data-testid="my-radio-High Risk"`. This can be surprising
-for test authors expecting normalized or slugified identifiers.
+`RadioInput` puts a testId on the native input of each option: `${testId}-${value}`, using the
+option's stringified `value`, not its label. An option with `value: 'highRisk'` gets
+`data-testid="my-radio-highRisk"`. The value is used as-is, so a value with spaces or special
+characters keeps them.
 
 ### RadioCardInput (Cards)
 
@@ -227,10 +246,44 @@ stringified `value` (not its label). A "None" option with `value: null` gets `${
 `GroupingChooser` generates testIds for its editor panel (`${testId}-editor`), favorites panel
 (`${testId}-favorites`), and add-favorite button (`${testId}-favorites-add-btn`).
 
+Within the editor, each level row derives its testIds from the dimension it shows:
+
+- The level's select: `${testId}-editor-level-${dimension}-select`
+- The level's remove button: `${testId}-editor-level-${dimension}-remove-btn`
+- The select that adds a level: `${testId}-editor-add-select`
+
+For example, a chooser with `testId: 'group-by'` that groups by `region` renders
+`group-by-editor-level-region-select`. Each select also derives its own `-menu` testId.
+
 ### RecordAction (Per-Record Buttons)
 
 When a `RecordAction` has a `testId` and is rendered as an action column button, each row's button
 gets `${testId}-${recordId}`. In a grid context menu, the item gets the `testId` as given.
+
+### Grid Context Menus
+
+ag-Grid renders a grid's context menus outside the grid, in a popup. A desktop `Grid` with a
+`testId` marks the open menu with:
+
+- The cell context menu: `${testId}-context-menu`
+- The column header context menu: `${testId}-header-context-menu`
+
+A heading in a grid context menu takes a `testId`, as an action does, and renders it on the
+heading's element.
+
+```typescript
+gridModel = new GridModel({
+    contextMenu: [
+        {heading: 'Trade', testId: 'trade-heading'},
+        {text: 'Approve', testId: 'approve-action', actionFn: approve}
+    ],
+    // ...
+});
+// With grid({testId: 'trades'}), a right-click on a row opens:
+//   data-testid="trades-context-menu"    on the menu
+//   data-testid="trade-heading"          on the heading
+//   data-testid="approve-action"         on the item
+```
 
 ### Menu and MenuButton
 
@@ -247,6 +300,49 @@ menuButton({
     ]
 });
 ```
+
+### Panel (Title and Error)
+
+A `Panel` with a `testId` generates `${testId}-title` for its header title. A desktop panel with an
+error boundary shows any error in its content as an `ErrorMessage` with `${testId}-error`.
+
+### ErrorBoundary and ErrorMessage
+
+`ErrorMessage` renders its `testId` on its outer element. It generates `${testId}-action-btn` for
+its action button, labeled "Retry" by default, and `${testId}-details-btn` for its details button.
+
+An `ErrorBoundary` passes its `testId` to the `ErrorMessage` it shows in place of failed content.
+Hoist's own boundaries derive that testId from their container:
+
+- A tab: `${tabTestId}-error`, from the tab's content testId. For a `TabContainer` with
+  `testId: 'main-tabs'`, a failed "summary" tab shows `main-tabs-summary-error`, with
+  `main-tabs-summary-error-action-btn` to retry.
+- A desktop panel with an error boundary: `${panelTestId}-error`.
+
+A test can fail fast when one of these appears.
+
+### Toasts and Message Dialogs (Fixed testIds)
+
+Toasts and message dialogs are app-wide, so their testIds are fixed rather than derived:
+
+| Element | testId |
+|---|---|
+| Each toast, from `XH.toast()` and its variants | `xh-toast` |
+| A toast's dismiss button | `xh-toast-dismiss-btn` |
+| The dialog from `XH.message()`, `alert()`, `confirm()` or `prompt()` | `xh-message` |
+| Its confirm and cancel buttons | `xh-message-confirm-btn`, `xh-message-cancel-btn` |
+| The input of a `prompt()` | `xh-message-value-input` |
+| The confirmation input, with `extraConfirmText` | `xh-message-extra-confirm-input` |
+| The "don't show again" checkbox, with `suppress` | `xh-message-suppress-input` |
+
+More than one toast can be open, so narrow a toast by its text:
+
+```typescript
+const toast = page.getByTestId('xh-toast').filter({hasText: 'Saved'});
+await toast.getByTestId('xh-toast-dismiss-btn').click();
+```
+
+A prompt with a custom `input.item` keeps the testId that item sets, if any.
 
 ### RestGrid (Built-in Actions)
 
@@ -309,6 +405,7 @@ of supported model types when their component receives a `testId`:
 | `DataViewModel` |
 | `FormModel` |
 | `TabModel` |
+| `TabContainerModel` |
 | `ViewManagerModel` |
 
 Registration happens when the component mounts and is cleaned up on unmount.
@@ -352,7 +449,7 @@ panel({
 
 ```typescript
 import {form, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, select, textArea} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, textArea} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -488,6 +585,14 @@ cy.get('[data-testid="trade-form-counterparty-input"]').type('Acme Corp');
 These selectors are stable across UI refactors (CSS class changes, layout restructuring, text
 changes) as long as the `testId` values remain the same.
 
+A `Button` with `active` set renders `aria-pressed`, so a test can read a toggle's state without
+its CSS class. A popover trigger is the exception: it reports whether its popover is open with
+`aria-expanded`.
+
+```typescript
+await expect(page.getByTestId('show-inactive-btn')).toHaveAttribute('aria-pressed', 'true');
+```
+
 ## Common Pitfalls
 
 ### Not Setting testId on the Form
@@ -522,7 +627,8 @@ ambiguous selectors and unreliable test results.
 ### getModelByTestId Only Works for Certain Model Types
 
 `XH.getModelByTestId()` only finds models of types registered with `InstanceManager`:
-`GridModel`, `DataViewModel`, `FormModel`, `TabModel`, and `ViewManagerModel`. Calling it with a
+`GridModel`, `DataViewModel`, `FormModel`, `TabModel`, `TabContainerModel`, and
+`ViewManagerModel`. Calling it with a
 `testId` assigned to a `Button` or `Panel` will return `null`, because those components do not
 register their models (or have no models at all).
 
@@ -536,14 +642,18 @@ register their models (or have no models at all).
 | [`cmp/form/Form.ts`](../cmp/form/Form.ts) | `Form` component storing `testId` in context for child `FormField` components |
 | [`desktop/cmp/form/FormField.ts`](../desktop/cmp/form/FormField.ts) | Desktop `FormField` with automatic testId generation from field names |
 | [`cmp/button/Button.ts`](../cmp/button/Button.ts) | Example of `[TEST_ID]` applied directly to a native element |
-| [`desktop/cmp/input/TextInput.ts`](../desktop/cmp/input/TextInput.ts) | Input with sub-testId on clear button |
-| [`desktop/cmp/input/Select.ts`](../desktop/cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
-| [`desktop/cmp/input/RadioInput.ts`](../desktop/cmp/input/RadioInput.ts) | Input with sub-testIds derived from option labels |
+| [`cmp/input/TextInput.ts`](../cmp/input/TextInput.ts) | Input with sub-testId on clear button |
+| [`cmp/input/Select.ts`](../cmp/input/Select.ts) | Input with sub-testId on dropdown menu and clear button |
+| [`cmp/input/RadioInput.ts`](../cmp/input/RadioInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/input/RadioCardInput.ts`](../desktop/cmp/input/RadioCardInput.ts) | Input with sub-testIds derived from option values |
 | [`desktop/cmp/tab/impl/TabContainer.ts`](../desktop/cmp/tab/impl/TabContainer.ts) | TabContainer with sub-testIds for tabs and switcher |
 | [`desktop/cmp/rest/RestGrid.ts`](../desktop/cmp/rest/RestGrid.ts) | RestGrid with sub-testIds for inner grid and form |
 | [`desktop/cmp/grouping/GroupingChooser.ts`](../desktop/cmp/grouping/GroupingChooser.ts) | GroupingChooser with sub-testIds for editor and favorites |
 | [`desktop/cmp/viewmanager/ViewManager.ts`](../desktop/cmp/viewmanager/ViewManager.ts) | ViewManager with sub-testIds for its buttons, menu, views, and dialogs |
+| [`cmp/grid/impl/MenuSupport.ts`](../cmp/grid/impl/MenuSupport.ts) | Grid context menu items, headings, and the testIds of the menus themselves |
+| [`cmp/error/ErrorMessage.ts`](../cmp/error/ErrorMessage.ts) | ErrorMessage with sub-testIds for its buttons |
+| [`desktop/appcontainer/Toast.ts`](../desktop/appcontainer/Toast.ts) | Toast with fixed testIds |
+| [`desktop/appcontainer/Message.ts`](../desktop/appcontainer/Message.ts) | Message dialog with fixed testIds |
 | [`core/impl/InstanceManager.ts`](../core/impl/InstanceManager.ts) | Registers models by testId for `XH.getModelByTestId()` |
 | [`core/XH.ts`](../core/XH.ts) | `getModelByTestId()` API on the `XH` singleton |
 | [`desktop/cmp/rest/Actions.ts`](../desktop/cmp/rest/Actions.ts) | RestGrid built-in actions with pre-defined testIds |

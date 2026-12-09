@@ -36,13 +36,14 @@
     --xh-popover-border-width: 0px;
     --xh-popover-box-shadow: 0 0 transparent;
 
-    // Overlay the expanded input onto the collapsed 30px trigger. Offset follows the popover's
-    // resolved placement, which flips (bottom-anchored) near the viewport's bottom edge.
+    // Overlay the expanded input onto the collapsed trigger, which is the input height. The
+    // popover takes the trigger's size class. Offset follows the popover's resolved placement,
+    // which flips (bottom-anchored) near the viewport's bottom edge.
     &.xh-popover__content-wrapper--bottom {
-      margin-top: -30px !important;
+      margin-top: calc(-1 * var(--xh-input-height)) !important;
     }
     &.xh-popover__content-wrapper--top {
-      margin-bottom: -30px !important;
+      margin-bottom: calc(-1 * var(--xh-input-height)) !important;
     }
 
     // Content is portaled out of .xh-filter-chooser - restate the flex rule so it fills the width.
@@ -63,7 +64,7 @@
 
   .name {
     margin-right: var(--xh-spacing-half);
-    color: var(--xh-intent-primary);
+    color: var(--xh-intent-primary-text-color);
   }
 
   .operator {
@@ -83,16 +84,6 @@
     padding: var(--xh-spacing-half) !important;
   }
 
-  &__history-tag {
-    margin-right: var(--xh-spacing-half);
-    padding: 3px 5px;
-    color: var(--xh-text-color);
-    font-size: var(--xh-font-size-small);
-    background-color: var(--xh-bg-alt);
-    border: var(--xh-border-solid);
-    border-radius: 2px;
-  }
-
   &__message {
     color: var(--xh-text-color-muted);
     background: var(--xh-bg);
@@ -109,7 +100,7 @@
 
     .name {
       margin-left: var(--xh-spacing-half);
-      color: var(--xh-intent-primary);
+      color: var(--xh-intent-primary-text-color);
     }
 
     .operators {
@@ -128,7 +119,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--xh-intent-primary);
+    color: var(--xh-intent-primary-text-color);
   }
 }
 
@@ -150,14 +141,9 @@
     min-height: 20px !important;
   }
 
-  &__tag {
-    margin: 1px 3px 0 1px;
-    padding: 0 5px;
-    color: var(--xh-text-color);
-    font-size: var(--xh-font-size-small);
-    background-color: var(--xh-bg-alt);
-    border: var(--xh-border-solid);
-    border-radius: 2px;
+  &__tags {
+    align-items: center;
+    gap: var(--xh-spacing-half);
   }
 
   &:hover {

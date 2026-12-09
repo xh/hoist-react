@@ -39,19 +39,19 @@ import {
 } from '@codemirror/view';
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {box, div, filler, fragment, frame, hbox, label, span, vbox} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, PlainObject} from '@xh/hoist/core';
+import {box, div, filler, fragment, hbox, label, span, vbox} from '@xh/hoist/cmp/layout';
+import type {HoistProps, LayoutProps, PlainObject, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {textInput} from '@xh/hoist/desktop/cmp/input/TextInput';
+import {textInput} from '@xh/hoist/cmp/input';
 import {modalSupport} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupport';
 import {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport/ModalSupportModel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observable, observableRef} from '@xh/hoist/mobx';
 import {logError, logWarn, withDefault} from '@xh/hoist/utils/js';
-import {getLayoutProps} from '@xh/hoist/utils/react';
+import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, find, includes, isFunction, isNil, isObject} from 'lodash';
 import type {ReactElement} from 'react';
@@ -68,7 +68,7 @@ export interface CodeInputLineStyles {
     className: string;
 }
 
-export interface CodeInputProps extends HoistProps, HoistInputProps, LayoutProps {
+export interface CodeInputProps extends HoistProps, HoistInputProps, LayoutProps, StyleProps {
     /** True to focus the control on render. */
     autoFocus?: boolean;
 
@@ -677,9 +677,8 @@ class CodeInputModel extends HoistInputModel {
 const cmp = hoistCmp.factory<CodeInputModel>(({model, className, ...props}, ref) => {
     return box({
         className: 'xh-code-input__outer-wrapper',
-        width: 300,
-        height: 100,
-        ...getLayoutProps(props),
+        // The default width comes from CSS, and the default height gives way to `style`.
+        style: {height: 100, ...getLayoutStyle(props)},
         children: modalSupport({
             model: model.modalSupportModel,
             children: inputCmp({
@@ -725,29 +724,25 @@ const searchInputCmp = hoistCmp.factory<CodeInputModel>(({model}) => {
         matchCount = matches.length;
 
     return fragment(
-        // Frame wrapper added due to issues with textInput not supporting all layout props as it should.
-        frame({
-            flex: 1,
-            maxWidth: !fullScreen ? 225 : 400,
-            children: textInput({
-                width: null,
-                flex: 1,
-                model,
-                bind: 'query',
-                leftIcon: Icon.search(),
-                enableClear: true,
-                commitOnChange: true,
-                onKeyDown: e => {
-                    if (e.key !== 'Enter') return;
-                    if (!matchCount) {
-                        model.findAll();
-                    } else if (e.shiftKey) {
-                        model.findPrevious();
-                    } else {
-                        model.findNext();
-                    }
+        // A 225px basis, 400px in full screen, that does not grow into the toolbar's filler but
+        // shrinks in a narrow toolbar, so the action buttons stay in view.
+        textInput({
+            flex: !fullScreen ? '0 1 225px' : '0 1 400px',
+            model,
+            bind: 'query',
+            leftIcon: Icon.search(),
+            enableClear: true,
+            commitOnChange: true,
+            onKeyDown: e => {
+                if (e.key !== 'Enter') return;
+                if (!matchCount) {
+                    model.findAll();
+                } else if (e.shiftKey) {
+                    model.findPrevious();
+                } else {
+                    model.findNext();
                 }
-            })
+            }
         }),
         label({
             className: classNames('xh-code-input__label', !fullScreen ? 'xh-no-pad' : null),

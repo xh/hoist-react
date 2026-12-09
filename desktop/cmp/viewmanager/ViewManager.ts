@@ -123,7 +123,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
             }),
             menu = popover({
                 disabled: !locModel.isVisible, // Prevent orphaned popover menu
-                children: menuButton({
+                children: viewMenuButton({
                     model: locModel,
                     textMode: buttonTextMode,
                     icon: buttonIcon({
@@ -174,7 +174,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
     }
 });
 
-const menuButton = hoistCmp.factory<ViewManagerLocalModel>({
+const viewMenuButton = hoistCmp.factory<ViewManagerLocalModel>({
     // Merge className - the popover clones this target with a className of its own.
     render({model, icon, textMode, className, ...rest}) {
         const {isLoading} = model.parent;

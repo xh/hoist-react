@@ -63,6 +63,21 @@ describe('SegmentedControl (desktop)', () => {
         expect(radio.querySelector('svg')).not.toBeNull();
         expect(radio.querySelector('.xh-segmented-control__option-text')).toBeNull();
     });
+
+    it('applies layout props as styles, not HTML attributes', () => {
+        renderBound('week', {options, width: 150, flexGrow: 2});
+        const el = screen.getByRole('radiogroup').parentElement;
+        expect(el.style.width).toBe('150px');
+        expect(el.style.flexGrow).toBe('2');
+        expect(el.hasAttribute('width')).toBe(false);
+    });
+
+    it('treats the deprecated compact flag as size compact', () => {
+        renderBound('week', {options, compact: true});
+        expect(screen.getByRole('radiogroup').parentElement.classList).toContain(
+            'xh-input--compact'
+        );
+    });
 });
 
 //------------------

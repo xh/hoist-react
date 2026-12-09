@@ -26,7 +26,6 @@ the cross-platform package.
     ├── Navigator (page-based navigation with pull-to-refresh)
     ├── Panel, DialogPanel, Header/AppBar, Toolbar
     ├── Buttons (mobile-only: NavigatorBack, ColChooser, ExpandCollapse, ExpandToLevel, ZoneMapper)
-    ├── Dialog
     ├── Grid/Tab implementations, PinPad
     ├── Mask, Error display
     └── Form, Grouping, Store filter, ZoneGrid mapper
@@ -138,24 +137,28 @@ The Navigator supports swipe-back gestures for backward navigation.
 
 ### Input Components (`/cmp/input/`)
 
-Mobile form inputs with touch-optimized styling:
+Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput`,
+`SearchInput`, `Select`, `Checkbox`, `SwitchInput` and `RadioInput` are shared with desktop. Import them from
+[`/cmp/input/`](../cmp/input/README.md). This package does not export them. In a mobile app the
+text inputs fill their parent's width by default, and the controls draw larger.
 
 | Component | Description |
 |-----------|-------------|
 | `TextInput` | Single-line text entry |
 | `TextArea` | Multi-line text entry |
-| `NumberInput` | Numeric input optimized for touch |
+| `NumberInput` | Numeric input with a decimal keyboard |
 | `DateInput` | Date picker with native mobile controls |
-| `Select` | Selection with mobile-friendly picker. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
+| `Select` | Selection from a dropdown list. Type-to-search is off by default, so a tap does not open the keyboard. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
 | `Checkbox` | Checkbox control |
 | `CheckboxButton` | Button-style checkbox |
 | `SwitchInput` | Toggle switch |
+| `RadioInput` | Radio button group |
 | `ButtonGroupInput` | Segmented button selection |
-| `SearchInput` | Search field with clear button |
+| `SearchInput` | `TextInput` preset with a search icon and clear button |
 | `Label` | Form label |
 
 ```typescript
-import {textInput, select, searchInput} from '@xh/hoist/mobile/cmp/input';
+import {searchInput, select, textInput} from '@xh/hoist/cmp/input';
 
 formField({
     field: 'name',
@@ -261,21 +264,32 @@ const tabModel = new TabContainerModel({
 tabContainer({model: tabModel})
 ```
 
-### Dialog (`/cmp/dialog/`)
+### Dialog
 
-Mobile dialog/action sheet:
+Mobile uses the cross-platform `Dialog` from `@xh/hoist/cmp/dialog`. See the
+[Dialog README](../cmp/dialog/README.md). A common pattern is to render a single mobile `panel` as
+its content, with buttons in the panel's `bbar`. Set `contentBoxProps: {padding: true}` to pad the
+content, and `scrollable: true` when it can be tall. For alerts and confirmations, use
+`XH.message()` and `XH.confirm()` instead. For a full-screen form, use `DialogPanel` from
+`@xh/hoist/mobile/cmp/panel`.
 
 ```typescript
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 
 dialog({
-    title: 'Confirm',
-    isOpen: model.showConfirm,
-    content: 'Are you sure?',
-    buttons: [
-        button({text: 'Cancel', onClick: () => model.setShowConfirm(false)}),
-        button({text: 'OK', intent: 'primary', onClick: confirm})
-    ]
+    title: 'Rename',
+    isOpen: model.isRenaming,
+    onClose: () => model.cancelRename(),
+    children: panel({
+        contentBoxProps: {padding: true},
+        children: textInput({bind: 'name'}),
+        bbar: [
+            filler(),
+            button({text: 'Cancel', onClick: () => model.cancelRename()}),
+            button({text: 'Save', intent: 'primary', onClick: () => model.saveRename()})
+        ]
+    })
 })
 ```
 
@@ -379,7 +393,7 @@ const appModel = new TabContainerModel({
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import {button} from '@xh/hoist/mobile/cmp/button';
-import {searchInput} from '@xh/hoist/mobile/cmp/input';
+import {searchInput} from '@xh/hoist/cmp/input';
 import {grid} from '@xh/hoist/mobile/cmp/grid';
 
 const userListPage = hoistCmp.factory({
@@ -426,7 +440,7 @@ class AppModel extends HoistModel {
 ```typescript
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {textInput, select, switchInput, numberInput} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 
 form({
     model: formModel,
@@ -472,12 +486,12 @@ dependencies, and components that won't render correctly in a mobile context.
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {TabContainerModel} from '@xh/hoist/cmp/tab';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {dateInput} from '@xh/hoist/mobile/cmp/input';
 import {formField} from '@xh/hoist/mobile/cmp/form';
 
 // ❌ Don't: Import desktop components in a mobile app
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 ```
 

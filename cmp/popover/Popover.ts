@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {createElement} from 'react';
 import {popoverImpl, type PopoverImplProps} from './impl/PopoverImpl';
 import type {PopoverProps} from './Types';
 import './Popover.scss';
@@ -49,6 +49,6 @@ export const [Popover, popover] = hoistCmp.withFactory<PopoverProps>({
         // On mobile, an outer element around the target wrapper carries the class names, for app
         // CSS keyed to that structure.
         const {className, ...rest} = props;
-        return createElement('div', {className}, popoverImpl({...MOBILE_DEFAULTS, ...rest}));
+        return div({className, children: popoverImpl({...MOBILE_DEFAULTS, ...rest})});
     }
 });

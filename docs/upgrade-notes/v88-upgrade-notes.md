@@ -227,7 +227,7 @@ Code, reconnect with `/mcp` or restart the session. The server reads the install
 version only when it starts, so until then it answers with v87 docs and types. The `hoist-docs`
 and `hoist-ts` CLI tools read the installed version on each call and need no restart.
 
-See the [dev-utils migration guide](https://github.com/xh/hoist-dev-utils/blob/develop/README.md#migrating-from-v15-webpack)
+See the [dev-utils migration guide](https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v16-upgrade-notes.md)
 for the full option reference, and Toolbox's
 [`rsbuild.config.mjs`](https://github.com/xh/toolbox/blob/develop/client-app/rsbuild.config.mjs)
 for a worked example. Toolbox tracks `next`, so its version numbers will not match the block
@@ -672,7 +672,7 @@ After completing all steps:
 
 ## Reference
 
-- [hoist-dev-utils 16 migration guide](https://github.com/xh/hoist-dev-utils/blob/develop/README.md#migrating-from-v15-webpack)
+- [hoist-dev-utils 16 migration guide](https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v16-upgrade-notes.md)
 - [AG Grid 36 upgrade guide](https://www.ag-grid.com/react-data-grid/upgrading-to-ag-grid-36/)
 - [MobX 7 changelog](https://github.com/mobxjs/mobx/blob/main/packages/mobx/CHANGELOG.md)
 - [Version Compatibility](../version-compatibility.md) - hoist-core and dev-utils pairings

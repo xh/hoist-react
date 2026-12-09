@@ -5,7 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {HoistModel} from '@xh/hoist/core';
-import type {Property} from 'csstype';
 import type {CSSProperties, HTMLAttributes, LegacyRef, ReactNode, Ref} from 'react';
 
 /**
@@ -126,6 +125,14 @@ export interface DomAttrsProps {
     };
 }
 
+/**
+ * CSS layout styles accepted as top-level props, e.g. `width`, `flex`, and `margin`.
+ *
+ * A component that extends this interface must also apply the props - as the `style` of a DOM
+ * element, or by spreading them onto a component that supports layout props. Extending it alone
+ * lets callers pass these props without effect. See the layout README
+ * (`cmp/layout/README.md#supporting-layout-props-in-a-custom-component`).
+ */
 export interface LayoutProps {
     margin?: string | number | boolean;
     marginTop?: string | number | boolean;
@@ -148,11 +155,11 @@ export interface LayoutProps {
 
     flex?: string | number;
     flexBasis?: string | number;
-    flexDirection?: Property.FlexDirection;
-    flexFlow?: Property.FlexFlow;
+    flexDirection?: CSSProperties['flexDirection'];
+    flexFlow?: CSSProperties['flexFlow'];
     flexGrow?: string | number;
     flexShrink?: string | number;
-    flexWrap?: Property.FlexWrap;
+    flexWrap?: CSSProperties['flexWrap'];
     gap?: string | number | boolean;
 
     alignItems?: string;
@@ -161,13 +168,13 @@ export interface LayoutProps {
     justifyContent?: string;
 
     overflow?: string;
-    overflowX?: Property.OverflowX;
-    overflowY?: Property.OverflowY;
+    overflowX?: CSSProperties['overflowX'];
+    overflowY?: CSSProperties['overflowY'];
     textOverflow?: string;
 
     top?: string | number;
     left?: string | number;
-    position?: Property.Position;
+    position?: CSSProperties['position'];
     display?: string;
 }
 

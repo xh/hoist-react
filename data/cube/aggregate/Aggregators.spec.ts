@@ -10,8 +10,10 @@ import {
     Aggregator,
     type AggregatorToken,
     BucketSpec,
+    CompoundFilter,
     Cube,
     type CubeFieldSpec,
+    FieldFilter,
     type QueryConfig,
     SumIfSameAggregator,
     type View,
@@ -96,6 +98,19 @@ describe('Aggregator', () => {
         it('LEAF_COUNT counts the leaves beneath a row, CHILD_COUNT its direct children', () => {
             expect(aggregateValues('LEAF_COUNT')).toMatchObject({US: 3, EU: 2, Total: 8});
             expect(aggregateValues('CHILD_COUNT')).toMatchObject({US: 2, EU: 1, Total: 3});
+        });
+
+        it('NULL leaves a field unaggregated, the same as no aggregator', () => {
+            // Fixed in 92.0.0 (#5048) - NULL ran an aggregator and offered the field as a measure.
+            const {cube, view} = createValuesView('NULL');
+            expect(cube.measures).toEqual([]);
+            expect(valuesByPath(view, 'value')).toMatchObject({US: null, EU: null, Total: null});
+        });
+
+        it('rejects an unknown token', () => {
+            expect(() => createValuesView('sum' as AggregatorToken)).toThrow(
+                "Unknown aggregator 'sum' for CubeField 'value'."
+            );
         });
 
         it('UNIQUE publishes the value shared by all rows beneath, or null', () => {
@@ -399,6 +414,36 @@ describe('Aggregator', () => {
         });
     });
 
+    describe('dependsOnFilter', () => {
+        it('re-aggregates reused rows when the filter pins a new value', () => {
+            const cube = createPositionsCube(new PinnedRegionAggregator()),
+                view = autoDestroy(cube.createView({query: QUERY}));
+            expect(valuesByPath(view, 'price')).toMatchObject({US: 'all', 'US/Tech': 'all'});
+
+            // US rows keep the same leaves, so are reused.
+            view.setFilter({field: 'region', op: '=', value: 'US'});
+            expect(valuesByPath(view, 'price')).toMatchObject({US: 'US', 'US/Tech': 'US'});
+        });
+
+        it('leaves reused rows alone when a clause that pins nothing changes', () => {
+            const aggregator = new PinnedRegionAggregator(),
+                cube = createPositionsCube(aggregator),
+                view = autoDestroy(cube.createView({query: QUERY}));
+            view.setFilter([
+                {field: 'region', op: '=', value: 'US'},
+                {field: 'qty', op: '>', value: 0}
+            ]);
+
+            aggregator.calls = 0;
+            view.setFilter([
+                {field: 'region', op: '=', value: 'US'},
+                {field: 'qty', op: '>', value: 50}
+            ]);
+            expect(aggregator.calls).toBe(0);
+            expect(valuesByPath(view, 'price')).toMatchObject({US: 'US', 'US/Tech': 'US'});
+        });
+    });
+
     describe('incremental update', () => {
         // A connected View applies a value-only tick through each aggregator's replace() rather
         // than re-aggregating. These pin that replace() lands exactly where a rebuild would.
@@ -698,6 +743,23 @@ class GrossAggregator extends Aggregator {
             ret += Math.abs(leaf.data[fieldName] ?? 0);
         });
         return ret;
+    }
+}
+
+/** The region the View's filter pins, else 'all' - counting its calls. */
+class PinnedRegionAggregator extends Aggregator {
+    calls = 0;
+
+    override get dependsOnFilter() {
+        return true;
+    }
+
+    override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
+        this.calls++;
+        const {filter} = context.view.query,
+            clauses = CompoundFilter.isCompoundFilter(filter) ? filter.filters : [filter],
+            pin = clauses.find(it => FieldFilter.isFieldFilter(it) && it.field === 'region');
+        return (pin as FieldFilter)?.value ?? 'all';
     }
 }
 

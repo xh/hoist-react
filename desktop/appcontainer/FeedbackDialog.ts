@@ -4,13 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textArea} from '@xh/hoist/cmp/input';
 import {FeedbackDialogModel} from '@xh/hoist/appcontainer/FeedbackDialogModel';
 import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {textArea} from '@xh/hoist/desktop/cmp/input';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {dialog} from '@xh/hoist/cmp/dialog';
 
 /**
  * A simple dialog component to collect user feedback from directly within the application.
@@ -25,22 +25,20 @@ export const feedbackDialog = hoistCmp.factory({
 
         return dialog({
             title: `${XH.clientAppName} Feedback`,
-            style: {width: 450},
+            width: 450,
             isOpen: true,
             onClose: () => model.hide(),
             canOutsideClickClose: false,
-            children: [
-                textArea({
+            children: panel({
+                children: textArea({
                     placeholder: 'Please enter your comments...',
-                    width: null,
                     autoFocus: true,
                     height: 250,
-                    style: {marginBottom: 2},
                     commitOnChange: true,
                     bind: 'message',
                     testId: 'xh-feedback-message'
                 }),
-                toolbar(
+                bbar: [
                     filler(),
                     button({
                         text: 'Cancel',
@@ -50,13 +48,13 @@ export const feedbackDialog = hoistCmp.factory({
                     button({
                         text: 'Send Feedback',
                         intent: 'success',
-                        minimal: false,
+                        outlined: true,
                         disabled: !model.message,
                         testId: 'xh-feedback-send-btn',
                         onClick: () => model.submitAsync()
                     })
-                )
-            ]
+                ]
+            })
         });
     }
 });

@@ -11,7 +11,7 @@
   .swiper-slide {
     box-shadow:
       0 0 0 1px var(--xh-border-color),
-      0 0 20px rgba(0, 0, 0, 0.3);
+      var(--xh-box-shadow-large);
   }
 
   .div.swiper-container {

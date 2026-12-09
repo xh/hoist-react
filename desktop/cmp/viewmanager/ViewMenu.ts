@@ -5,11 +5,11 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import {switchInput} from '@xh/hoist/cmp/input';
 import {span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, type MenuItem, type MenuItemLike} from '@xh/hoist/core';
 import type {ViewGroupNode, ViewManagerModel, ViewInfo} from '@xh/hoist/cmp/viewmanager';
 import {buildViewGroupTree} from '@xh/hoist/cmp/viewmanager';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {menu} from '@xh/hoist/desktop/cmp/menu';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, pluralize} from '@xh/hoist/utils/js';

@@ -13,7 +13,7 @@ import {castArray, forOwn, isFunction} from 'lodash';
 
 /**
  * Wrap a renderer so that a throw shows '#ERROR' in its one cell. The wrapper keeps
- * the function's `cellClassRules`.
+ * the function's own properties, such as `cellClassRules`.
  * @internal
  */
 export function withErrorCell<T extends ColumnRenderer | GroupRowRenderer>(
@@ -29,7 +29,7 @@ export function withErrorCell<T extends ColumnRenderer | GroupRowRenderer>(
             return '#ERROR';
         }
     };
-    if ('cellClassRules' in fn) ret.cellClassRules = fn.cellClassRules;
+    Object.assign(ret, fn);
     return ret as unknown as T;
 }
 
@@ -78,6 +78,10 @@ export function getAgHeaderClassFn(column: ColumnOrGroup): (params: HeaderClassP
             r.push('xh-column-header--hoverable');
         }
 
+        if (column instanceof Column && gridModel._findActiveHeader === column.colId) {
+            r.push('xh-column-header--find-active');
+        }
+
         return r;
     };
 }
@@ -93,4 +97,21 @@ export function nextExpandStepTitle(gridModel: GridModel): string {
 
     const label = resolvedLevelLabels?.[level];
     return label ? `Expand to ${label}` : 'Expand one level';
+}
+
+/**
+ * Wrap an icon's HTML for ag-Grid's `icons` option. The HTML is parsed once, and each call returns
+ * a clone - the efficient way to supply icons that ag-Grid renders on every row.
+ * @internal
+ */
+export function agIcon(html: string): () => Node {
+    let el: Node = null;
+    return () => {
+        if (!el) {
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            el = template.content.firstChild;
+        }
+        return el.cloneNode(true);
+    };
 }

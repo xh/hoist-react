@@ -73,7 +73,7 @@ class UserMembersModel extends BaseMembersModel {
         });
 
         return hbox({
-            className: 'roles-renderer',
+            className: 'xh-tags-renderer roles-renderer',
             children: uniqBy(tagSpecs, 'children').map(it => roleTag(it))
         });
     };

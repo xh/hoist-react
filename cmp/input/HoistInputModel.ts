@@ -7,6 +7,7 @@
 import {FieldModel} from '@xh/hoist/cmp/form';
 import type {DefaultHoistProps, HoistModelClass} from '@xh/hoist/core';
 import {HoistModel, useLocalModel} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {maxSeverity} from '@xh/hoist/data';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {createObservableRef} from '@xh/hoist/utils/react';
@@ -15,6 +16,7 @@ import {isEqual, isString} from 'lodash';
 import type {FocusEvent, ForwardedRef, ReactElement} from 'react';
 import {useImperativeHandle} from 'react';
 import './HoistInput.scss';
+import type {InputSize} from './impl/InputSize';
 
 /**
  * A Local Model supporting Input components in Hoist.  This class provides common functionality
@@ -331,12 +333,16 @@ export class HoistInputModel extends HoistModel {
  * @param props - props passed to containing component
  * @param ref - forwardRef passed to containing component
  * @param modelSpec - specify to use particular subclass of HoistInputModel
+ * @param size - the input's resolved size, from `useInputSize()`, for an input that takes `size`.
+ *      The component gets it as its `size` prop, the root takes its class, and the buttons inside
+ *      the input, such as a clear button, take it as their row size.
  */
 export function useHoistInputModel(
     component: any,
     props: DefaultHoistProps,
     ref: ForwardedRef<any>,
-    modelSpec?: HoistModelClass<HoistInputModel>
+    modelSpec?: HoistModelClass<HoistInputModel>,
+    size?: InputSize
 ): ReactElement {
     const inputModel = useLocalModel<HoistInputModel>(modelSpec ?? HoistInputModel);
 
@@ -347,16 +353,19 @@ export function useHoistInputModel(
         displayInvalid = severityToDisplay === 'error',
         disabledClass = props.disabled ? 'xh-input-disabled' : null;
 
-    return component({
+    const ret = component({
         ...props,
+        ...(size ? {size: size.size} : null),
         model: inputModel,
         ref: inputModel.domRef,
         className: classNames(
             'xh-input',
+            size?.className,
             severityToDisplay && `xh-input--${severityToDisplay}`,
             displayInvalid && 'xh-input--invalid',
             disabledClass,
             props.className
         )
     });
+    return size ? layoutProvider({size: size.size, children: ret}) : ret;
 }

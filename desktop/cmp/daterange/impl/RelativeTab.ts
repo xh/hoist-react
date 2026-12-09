@@ -4,12 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {numberInput} from '@xh/hoist/cmp/input';
 import {DATE_RANGE_UNITS, getDateRangeUnitLabel} from '@xh/hoist/cmp/daterange';
 import type {DateRangePickerLocalModel} from './DateRangePickerLocalModel';
 import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {numberInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
 import {sectionHeader} from './TabUtils';
 

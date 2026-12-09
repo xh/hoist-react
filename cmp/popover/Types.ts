@@ -94,8 +94,11 @@ export interface PopoverProps extends HoistProps, TestSupportProps {
      */
     offset?: {mainAxis?: number; crossAxis?: number};
 
-    /** True to size the popover to the width of its target. */
-    matchTargetWidth?: boolean;
+    /**
+     * True to size the popover to the width of its target, or 'min' to make it at least that wide
+     * and let its content widen it.
+     */
+    matchTargetWidth?: boolean | 'min';
 
     /**
      * True to cover the page with a transparent backdrop while open, blocking clicks behind it.

@@ -1,0 +1,226 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+@use 'impl/InputBox';
+@use 'impl/InputRoot';
+@use 'impl/SelectBox';
+
+// Host div for the option menu portal. Its z-index puts the menu over dialogs, popovers and the
+// full-screen view.
+#xh-select-input-portal {
+  z-index: 999;
+  position: absolute;
+}
+
+.xh-select {
+  @include InputRoot.input-root;
+
+  // Outer div of the actual react-select control, causing it to fill its box.
+  > div {
+    width: 100%;
+  }
+
+  color: var(--xh-input-text-color);
+
+  // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
+  .xh-select {
+    &__control {
+      @include InputBox.input-box(
+        '.xh-select__control--is-focused',
+        '.xh-select__control--is-disabled'
+      );
+
+      // Set its own text layout, so a parent's line height or alignment does not reach the value.
+      line-height: normal;
+      text-align: start;
+    }
+
+    @include SelectBox.select-edges;
+
+    &__placeholder {
+      color: var(--xh-input-placeholder-text-color);
+    }
+
+    &__single-value,
+    &__input {
+      color: var(--xh-input-text-color);
+    }
+
+    &__value-container input {
+      opacity: 1 !important;
+      // Avoid unexpected scrollbar within input when using a custom font-face.
+      line-height: 15px;
+    }
+
+    &__input-container {
+      color: var(--xh-input-text-color);
+    }
+
+    &__indicator {
+      &:hover {
+        cursor: pointer;
+        color: var(--xh-text-color);
+      }
+    }
+
+    &__indicator-separator {
+      background-color: var(--xh-border-color);
+    }
+
+    &__multi-value {
+      background-color: var(--xh-bg-alt);
+
+      // Two pixels under the input font, in place of react-select's 85%, so the size stays a
+      // whole pixel and a chip still fits a compact input.
+      &__label {
+        color: var(--xh-text-color);
+        font-size: calc(1em - 2px);
+      }
+
+      &__remove {
+        color: var(--xh-text-color-muted);
+      }
+    }
+
+    &__tooltip {
+      &__target {
+        // Required to override the inline-block display the base popover styles give a tooltip
+        // target, which was breaking the react-select styles that elide overly-long values.
+        display: inherit;
+      }
+    }
+  }
+}
+
+.xh-select--has-height {
+  > div {
+    height: 100%;
+  }
+
+  // This ".xh-select" is the prefix for nested BEM values below, not itself a level of nesting.
+  .xh-select {
+    &__control {
+      height: 100%;
+
+      &__left-icon {
+        height: 100%;
+        padding-top: 7px;
+      }
+    }
+
+    &__placeholder {
+      height: 100%;
+      padding-top: var(--xh-spacing-half);
+    }
+
+    &__value-container {
+      align-content: flex-start;
+      margin: 1px;
+      height: calc(100% - 2px);
+      overflow-y: auto !important;
+    }
+
+    &__indicators {
+      position: absolute;
+      top: var(--xh-spacing-half);
+      right: var(--xh-spacing-half);
+      flex-direction: column;
+    }
+  }
+}
+
+// The menu is rendered under the xh-app body, not within the control DOM.
+.xh-app {
+  .xh-select {
+    // The menu floats over other content, so it takes the popover frame.
+    &__menu {
+      background-color: var(--xh-popover-bg);
+      border-radius: var(--xh-popover-border-radius);
+      overflow: hidden;
+      box-shadow:
+        0 0 0 var(--xh-popover-border-width) var(--xh-popover-border-color),
+        var(--xh-popover-box-shadow);
+    }
+
+    &__option {
+      // Suppress the padding added by react-select on the option wrapper
+      padding: 0;
+
+      > * {
+        // Default padding for the inner option element
+        padding: var(--xh-spacing);
+      }
+
+      &--is-disabled {
+        color: var(--xh-input-disabled-text-color);
+      }
+
+      &--is-selected {
+        // Suppress default highlighting - checkmark indicate selection.
+        color: var(--xh-text-color);
+        background: none;
+      }
+
+      &--is-focused {
+        color: var(--xh-text-color-highlight);
+        background: var(--xh-bg-alt);
+      }
+    }
+  }
+
+  // A touch has no hover, so mobile leaves the option under the finger unfilled.
+  &.xh-mobile .xh-select__option--is-focused {
+    color: inherit;
+    background: none;
+  }
+}
+
+// In a toolbar or panel header, a multi-value select scrolls its chips within the input height,
+// so it does not grow the row. Elsewhere, as in a form, its chips wrap.
+:is(.xh-toolbar, .xh-panel-header) .xh-select__value-container--is-multi {
+  max-height: var(--xh-input-height);
+  overflow-y: auto !important;
+}
+
+//---------------
+// Full-screen view
+//---------------
+#xh-select-input-fullscreen-portal {
+  z-index: 22;
+
+  .xh-select {
+    margin: var(--xh-spacing);
+
+    &__fullscreen-wrapper {
+      position: absolute;
+      z-index: inherit;
+      inset: 0;
+      background: var(--xh-bg);
+    }
+
+    &__fullscreen-header {
+      align-items: center;
+      gap: var(--xh-spacing-half);
+      min-height: var(--xh-appbar-height);
+      padding: var(--xh-spacing-half) var(--xh-spacing) var(--xh-spacing-half) 0;
+      background-color: var(--xh-appbar-bg);
+      color: var(--xh-appbar-title-text-color);
+
+      > span {
+        flex: 1;
+        font-size: var(--xh-appbar-title-font-size);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .xh-button {
+        color: inherit;
+      }
+    }
+  }
+}

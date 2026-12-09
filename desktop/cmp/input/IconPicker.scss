@@ -5,13 +5,21 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-.xh-icon-picker {
-  display: inline-flex;
+@use '../../../cmp/input/impl/InputRoot';
 
-  // Ensure popover target stretches to fill layout width.
-  > .xh-popover__target-wrapper {
-    display: flex;
-    flex: 1;
+// The picker keeps its natural width in a parent that stacks it, as DateInput does, and its
+// content width in a toolbar or panel header, as a button does. A `width` or `flex` prop fills.
+.xh-icon-picker {
+  @include InputRoot.trigger-root;
+
+  --xh-input-width: fit-content;
+
+  max-width: 100%;
+
+  // Without a name, the picker sizes to its icon, as an icon button does.
+  &.xh-icon-picker--icon-only {
+    width: fit-content;
+    contain: none;
   }
 
   &__trigger {
@@ -25,44 +33,14 @@
       text-align: left;
     }
 
-    &--empty .xh-button__text {
+    &--empty:not(.xh-button--disabled) .xh-button__text {
       color: var(--xh-input-placeholder-text-color);
     }
   }
 
-  // Selector needs parent .xh-icon-picker class for specificity (0,3,0) to beat the base
-  // `.xh-dark .xh-button.xh-button--minimal { box-shadow: none }` - see Picker.scss for the same
-  // treatment on its trigger.
-  .xh-icon-picker__trigger--as-input.xh-button {
-    background-color: var(--xh-input-bg) !important;
-    border: none;
-    box-shadow: var(--xh-form-field-box-shadow);
-    padding-left: var(--xh-spacing) !important;
-    padding-right: var(--xh-spacing) !important;
-
-    &:hover {
-      background-color: color-mix(in srgb, var(--xh-input-bg) 94%, gray) !important;
-      box-shadow: var(--xh-form-field-box-shadow) !important;
-    }
-
-    &:active,
-    &.xh-popover__target--active {
-      background-color: color-mix(in srgb, var(--xh-input-bg) 88%, gray) !important;
-      box-shadow: var(--xh-form-field-box-shadow) !important;
-    }
-  }
-
-  // Compact mode - trigger button matches compact toolbar button sizing.
-  // .xh-button qualifier needed to beat `.xh-app .xh-button.xh-button` font-size (0,3,0).
-  &--compact &__trigger.xh-button {
-    min-height: var(--xh-toolbar-compact-item-height);
-    max-height: var(--xh-toolbar-compact-item-height);
-    font-size: var(--xh-toolbar-compact-font-size);
-    padding: 3px var(--xh-spacing-half);
-  }
-
-  &--compact .xh-icon-picker__trigger--as-input.xh-button {
-    padding: 3px var(--xh-spacing-half) !important;
+  // The selected icon is the value, not an edge icon, so it keeps the text color.
+  .xh-button.xh-icon-picker__trigger--as-input > .xh-icon:first-child {
+    color: inherit;
   }
 }
 
@@ -73,9 +51,8 @@
     padding: 0;
   }
 
+  // Compact keeps the standard font, so the icons stay legible, and only tightens the spacing.
   &.xh-icon-picker__popover--compact {
-    font-size: var(--xh-toolbar-compact-font-size);
-
     .xh-icon-picker__filter,
     .xh-icon-picker__footer {
       padding: 3px var(--xh-spacing-half);
@@ -117,6 +94,8 @@
     border: none;
     border-radius: var(--xh-border-radius);
     background: none;
+    // A native button takes the browser's font, which sizes the icons differently by browser.
+    font: inherit;
     color: var(--xh-text-color);
     cursor: pointer;
 
@@ -163,7 +142,7 @@
 
   .xh-icon-picker__footer-action {
     cursor: pointer;
-    color: var(--xh-intent-primary);
+    color: var(--xh-intent-primary-text-color);
     padding-left: var(--xh-spacing);
 
     &:hover {
