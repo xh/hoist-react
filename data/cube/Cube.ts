@@ -416,16 +416,14 @@ export class Cube extends HoistBase {
         const {store} = this,
             {externalAggregates, externalInfo = {}} = opts,
             withExternal = externalAggregates != null,
+            externalEntries = withExternal ? this.parseExternal(externalAggregates) : null,
             prevRecords = store._filtered;
         if (isArray(rawData)) {
             store.loadData(rawData);
         } else {
             await store.loadDataAsync(rawData);
         }
-        if (withExternal) {
-            this._externalAggregates.clear();
-            this.mergeExternal(externalAggregates);
-        }
+        if (withExternal) this.applyExternal(externalEntries, true);
         this.setInfo(info, withExternal ? externalInfo : this._externalInfo);
 
         // Sync views incrementally on no-change loads and cheaply derivable deltas - see deltaFrom.
@@ -483,8 +481,7 @@ export class Cube extends HoistBase {
         aggregates: ExternalAggregate[],
         info: PlainObject = {}
     ): Promise<void> {
-        this._externalAggregates.clear();
-        this.mergeExternal(aggregates);
+        this.applyExternal(this.parseExternal(aggregates), true);
         this.setInfo(this._dataInfo, info);
         await forEachAsync(this._connectedViews, v => v.noteExternalAggregatesChanged());
     }
@@ -505,7 +502,7 @@ export class Cube extends HoistBase {
         const hasInfoUpdates = !isEmpty(infoUpdates);
         if (isEmpty(aggregates) && !hasInfoUpdates) return;
 
-        this.mergeExternal(aggregates);
+        this.applyExternal(this.parseExternal(aggregates), false);
         if (hasInfoUpdates) this.setInfo(this._dataInfo, {...this._externalInfo, ...infoUpdates});
         await forEachAsync(this._connectedViews, v => v.noteExternalAggregatesChanged());
     }
@@ -541,16 +538,26 @@ export class Cube extends HoistBase {
         }
     }
 
-    private mergeExternal(aggregates: ExternalAggregate[]) {
+    // Key each aggregate by its parsed dimension values. Run before changing any state, so an
+    // aggregate that fails to parse leaves the Cube as it was.
+    private parseExternal(aggregates: ExternalAggregate[]): Array<[string, PlainObject]> {
+        return aggregates.map(({dims, values}) => [
+            externalKey(mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v)),
+            values
+        ]);
+    }
+
+    // Merge parsed aggregates into the existing ones - or in place of them, if `replace`.
+    private applyExternal(entries: Array<[string, PlainObject]>, replace: boolean) {
+        const {_externalAggregates} = this;
+        if (replace) _externalAggregates.clear();
         this._externalVersion++;
-        aggregates.forEach(({dims, values}) => {
-            const parsed = mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v),
-                key = externalKey(parsed),
-                merged = omitBy({...this._externalAggregates.get(key), ...values}, isNil);
+        entries.forEach(([key, values]) => {
+            const merged = omitBy({..._externalAggregates.get(key), ...values}, isNil);
             if (isEmpty(merged)) {
-                this._externalAggregates.delete(key);
+                _externalAggregates.delete(key);
             } else {
-                this._externalAggregates.set(key, merged);
+                _externalAggregates.set(key, merged);
             }
         });
     }

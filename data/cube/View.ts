@@ -1028,6 +1028,8 @@ export class View
 
     private createAggregationContext() {
         this._aggContext = new AggregationContext(this);
+        // A reused pivot cell keeps its identity, but may be rebound to a path on other dimensions.
+        this._lastExternal = null;
     }
 
     /**

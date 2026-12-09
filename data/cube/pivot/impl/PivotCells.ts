@@ -9,7 +9,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import type {Store, StoreRecord} from '@xh/hoist/data';
 import {Field} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty} from 'lodash';
+import {isEmpty, map} from 'lodash';
 import type {CubeField} from '../../CubeField';
 import type {PivotCellField} from '../PivotPath';
 import {PivotPath} from '../PivotPath';
@@ -67,6 +67,7 @@ export class PivotCells {
     private allPaths: PivotPath[] = [];
     private pathKeys: string[] = null;
     private measureNames: string[] = [];
+    private dimNames: string[] = [];
     /** Keyed on path identity. */
     private cellFieldNamesByPath: Map<PivotPath, string[]> = new Map();
     /** This generation's path discovery - see `discoverPaths`. */
@@ -239,6 +240,7 @@ export class PivotCells {
         this.allPaths = [];
         this.pathKeys = [];
         this.measureNames = [];
+        this.dimNames = [];
         this.paths = [];
         this.cellFields = [];
         this.cellFieldNamesByPath = new Map();
@@ -332,20 +334,22 @@ export class PivotCells {
      * identity is the structural-change signal consumers key off.
      */
     private syncPaths(specs: PivotPathSpec[]) {
-        // Measures can change while the keys do not.
-        const keys = specs.map(s => s.key),
-            measureNames = this.measures.map(f => f.name);
+        // Measures and dimensions can change while the keys, built from values alone, do not.
+        const {dimensions, measures} = this.view.query.pivot,
+            keys = specs.map(s => s.key),
+            measureNames = this.measures.map(f => f.name),
+            dimNames = map(dimensions, 'name');
         if (
             this.pathKeys &&
             arraysEqual(this.pathKeys, keys) &&
-            arraysEqual(this.measureNames, measureNames)
+            arraysEqual(this.measureNames, measureNames) &&
+            arraysEqual(this.dimNames, dimNames)
         ) {
             return;
         }
 
         // Specs are in index order, with each parent ahead of its children.
-        const {dimensions, measures} = this.view.query.pivot,
-            all: PivotPath[] = [];
+        const all: PivotPath[] = [];
         specs.forEach(s => {
             const parent = s.parentIdx >= 0 ? all[s.parentIdx] : null,
                 path = new PivotPath({
@@ -376,6 +380,7 @@ export class PivotCells {
 
         this.pathKeys = keys;
         this.measureNames = measureNames;
+        this.dimNames = dimNames;
         this.allPaths = all;
         this.paths = all[0].children;
         this.cellFields = cellFields;
@@ -420,16 +425,20 @@ export class PivotCells {
                 children.push(isLeafKind ? leafRows[childIdx[i]] : cellRows[childIdx[i]]);
             }
 
+            // A cache hit matches id and children only - rebind it to this generation's instances
+            // before its reuse re-aggregates, as its dimensions come from the owner and path.
             const id = `${ownerRow.id}#${path.key}`,
-                row = (cellRows[c] = view._rowCache.getOrCreate(
-                    id,
-                    children,
-                    () => new PivotCellRow(view, id, children, ownerRow, path)
-                ));
+                cached = view._rowCache.get(id) as PivotCellRow;
+            if (cached) {
+                cached.ownerRow = ownerRow;
+                cached.path = path;
+            }
 
-            // A cache hit matches id and children only - rebind to this generation's instances.
-            row.ownerRow = ownerRow;
-            row.path = path;
+            cellRows[c] = view._rowCache.getOrCreate(
+                id,
+                children,
+                () => new PivotCellRow(view, id, children, ownerRow, path)
+            );
         }
 
         for (let c = 0; c < cellCount; c++) {
