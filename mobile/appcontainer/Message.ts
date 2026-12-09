@@ -61,6 +61,7 @@ export const message = hoistCmp.factory({
             icon,
             title,
             className: 'xh-message',
+            testId: 'xh-message',
             isCloseButtonShown: false,
             onClose: model.dismissable ? () => model.doEscape() : null,
             children: panel({

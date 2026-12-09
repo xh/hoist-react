@@ -160,12 +160,28 @@
             "keywords": ["PropertyTable", "PropertyTableEntry", "key value", "label value", "labeled values", "detail panel", "record fields", "description list", "labelSide", "minColumnWidth", "read-only form"]
         },
         {
+            "id": "cmp/sortablelist/README.md",
+            "title": "SortableList Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Container users reorder by dragging or with the keyboard: caller-rendered items, handles, bind or onChange, and the dnd-kit wrapper underneath.",
+            "keywords": ["SortableList", "sortable", "reorder", "drag and drop", "dnd", "dnd-kit", "onChange", "drag handle", "keyboard reorder", "itemRenderer", "useSortable"]
+        },
+        {
             "id": "cmp/button/README.md",
             "title": "Button Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Button, ButtonGroup, MenuButton, SplitButton and the preconfigured buttons such as RefreshButton, shared by desktop and mobile - styles, sizes, the loading state, menu and split buttons, and platform differences.",
             "keywords": ["Button", "ButtonGroup", "SplitButton", "button", "size", "compact", "large", "loading", "spinner", "minimal", "outlined", "intent", "menu", "TaskObserver"]
+        },
+        {
+            "id": "cmp/chip/README.md",
+            "title": "Chip Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Compact label for a status, category or value - filled, minimal or outlined, clickable, toggleable and removable - and when to use it rather than a Badge.",
+            "keywords": ["Chip", "chip", "tag", "pill", "label", "status", "category", "removable", "toggle", "filter chip", "intent", "color", "Badge"]
         },
         {
             "id": "cmp/callout/README.md",
@@ -220,8 +236,8 @@
             "title": "Chart Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
-            "description": "Highcharts charts: ChartModel for raw Highcharts options, TimeSeriesChartModel, a declarative time series chart over a Store, built from a config, with panes, split series, rebase, range presets and a navigator, and CategoryChartModel, a declarative chart over named categories as columns, bars, lines, areas, a pie or a waterfall, with stacking. Both keep the user's state apart from the config, with persistence, copy and export.",
-            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "ChartFormatFn", "FormatRef", "persistWith", "onPointClick"]
+            "description": "Highcharts charts: ChartModel for raw Highcharts options, TimeSeriesChartModel, a declarative time series chart over a Store, built from a config, with panes, split series, rebase, range presets and a navigator, CategoryChartModel, a declarative chart over named categories as columns, bars, lines, areas, a pie or a waterfall, with stacking, and XYChartModel, a declarative scatter, bubble or line chart of one value against another over a numeric or date x axis. All three keep the user's state apart from the config, with persistence, copy and export.",
+            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "XYChart", "XYChartModel", "XYChartConfig", "BaseStoreChartModel", "scatter", "bubble", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "ChartFormatFn", "FormatRef", "persistWith", "onPointClick"]
         },
         {
             "id": "cmp/sparkline/README.md",
@@ -436,8 +452,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",
@@ -660,8 +676,8 @@
             "title": "v92 Upgrade Notes",
             "mcpCategory": "devops",
             "viewerCategory": "upgrade",
-            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables.",
-            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names"]
+            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables. Also covers replacing the removed kit/react-beautiful-dnd and @hello-pangea/dnd with SortableList or kit/dnd-kit, with DynamicTabSwitcherModel.moveTab replacing onDragEnd.",
+            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
         }
     ]
 }

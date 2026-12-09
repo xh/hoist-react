@@ -156,6 +156,35 @@ jobs:
           env:
               GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+        # The publish step returns as soon as npm accepts the tarball, but the new version may not
+        # resolve from the registry for some minutes. Poll until it does, so the run is not done
+        # until an app can install the release. `npm view` can list a new version while its tarball
+        # still returns 404, so the check also downloads the tarball's headers.
+        #
+        # After 30 minutes the step warns rather than fails: the release is already published,
+        # tagged and on GitHub. The step timeout and `continue-on-error` are a backstop for a hung
+        # `npm view`.
+        - name: Wait for release to be resolvable on npm
+          timeout-minutes: 35
+          continue-on-error: true
+          env:
+              VERSION: ${{ inputs.version }}
+          run: |
+              echo "Waiting for @xh/hoist@$VERSION to resolve..."
+              until TARBALL=$(npm view "@xh/hoist@$VERSION" dist.tarball 2>/dev/null) &&
+                    [ -n "$TARBALL" ] &&
+                    curl -sfI --max-time 30 "$TARBALL" >/dev/null; do
+                  if [ "$SECONDS" -ge 1800 ]; then
+                      MSG="@xh/hoist@$VERSION did not resolve on npm within 30 minutes."
+                      echo "::warning::$MSG"
+                      printf '\n⚠️ %s\n' "$MSG" >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  echo "Not yet available - retrying in 10s"
+                  sleep 10
+              done
+              echo "Confirmed: @xh/hoist@$VERSION resolves on npm"
+
         - name: Write job summary
           # Best-effort only - a summary glitch must never fail an otherwise-good release.
           continue-on-error: true

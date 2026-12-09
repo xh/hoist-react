@@ -113,10 +113,10 @@ export class RowCache {
         this.usedParents = null;
     }
 
-    /** Have cached parent rows re-aggregate in full when next reused. */
-    markParentsStale() {
+    /** Have cached parent rows, except those in `skip`, re-aggregate in full when next reused. */
+    markParentsStale(skip?: Set<BaseRow>) {
         this.rows.forEach(row => {
-            if (!row.isLeaf) (row as ParentRow).staleAggs = true;
+            if (!row.isLeaf && !skip?.has(row)) (row as ParentRow).staleAggs = true;
         });
     }
 

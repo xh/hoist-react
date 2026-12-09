@@ -109,8 +109,8 @@ export class KeyedUniqueAggregator extends Aggregator {
     private showsSingleKey({activeRow, view}: AggregationContext): boolean {
         if (this.useNonStructuralKey) return true;
         const {appliedDimNames} = activeRow,
-            pinnedNames = view._filterPinnedNames;
-        return this.keyFields.every(it => appliedDimNames.has(it) || pinnedNames.has(it));
+            pinned = view._filterPins.values;
+        return this.keyFields.every(it => appliedDimNames.has(it) || Object.hasOwn(pinned, it));
     }
 }
 
