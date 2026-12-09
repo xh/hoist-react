@@ -521,6 +521,7 @@ body {
   // Charts
   //------------------------
   --xh-chart-font-family: var(--xh-font-family);
+  --xh-chart-empty-text-color: var(--xh-text-color-muted);
 
   // Series colors, assigned to chart series in order. A fixed categorical palette for each theme.
   // Colors 9 and 10 repeat 1 and 2.
