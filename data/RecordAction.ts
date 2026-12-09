@@ -62,9 +62,10 @@ export interface RecordActionSpec extends TestSupportProps {
 
 /**
  * A non-interactive heading within a menu of RecordActions, with its `displayFn` receiving the
- * same {@link ActionFnData} passed to the actions alongside it.
+ * same {@link ActionFnData} passed to the actions alongside it. A `testId` renders as a
+ * `data-testid` attribute on the heading's element.
  */
-export type RecordActionHeading = MenuHeading<ActionFnData>;
+export type RecordActionHeading = MenuHeading<ActionFnData> & TestSupportProps;
 
 /**
  * A RecordAction, or a spec to create one. For a menu entry that may also be a heading, separator,

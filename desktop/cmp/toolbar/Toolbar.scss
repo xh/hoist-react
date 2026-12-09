@@ -1,5 +1,6 @@
 .xh-toolbar {
-  padding: var(--xh-spacing-half) var(--xh-spacing) var(--xh-spacing-half) var(--xh-spacing-half);
+  padding: var(--xh-toolbar-padding-block) var(--xh-spacing) var(--xh-toolbar-padding-block)
+    var(--xh-spacing-half);
   font-size: var(--xh-toolbar-font-size);
   color: var(--xh-toolbar-text-color);
   background-color: var(--xh-toolbar-bg);
@@ -108,6 +109,36 @@
       .xh-separator {
         width: 12px;
       }
+    }
+  }
+
+  // A ribbon: a horizontal toolbar that holds a field with its label on top. It grows to fit the
+  // field and sets every item on the input line. A checkbox or switch centers on that line, and a
+  // separator spans the bar.
+  &:not(&--vertical):has(.xh-form-field--in-row.xh-form-field--label-top) {
+    --_line: var(--xh-input-height);
+
+    height: auto;
+    align-items: flex-end;
+
+    &.xh-toolbar--compact {
+      --_line: var(--xh-input-compact-height);
+    }
+
+    .xh-overflow-list {
+      align-items: flex-end;
+    }
+
+    .xh-separator {
+      align-self: stretch;
+      height: auto;
+    }
+
+    > .xh-control,
+    .xh-overflow-list > .xh-control {
+      display: flex;
+      align-items: center;
+      min-height: var(--_line);
     }
   }
 

@@ -12,6 +12,7 @@ import {required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
 import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
 import {dateInput, picker} from '@xh/hoist/desktop/cmp/input';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
 import type {ReactElement} from 'react';
@@ -94,15 +95,15 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
     const reset = htmlButton({className: 'reset', children: 'Reset'});
 
     describe('rightItems', () => {
-        it('follows the input in its row when inline', () => {
-            const el = renderItemsField({inline: true, rightItems: [reset]}),
+        it('follows the input in its row with the label on the left', () => {
+            const el = renderItemsField({labelSide: 'left', rightItems: [reset]}),
                 row = el.querySelector('.xh-form-field__inner > .xh-form-field__input-row');
 
             expect(row.children[0].matches('input, .xh-input')).toBe(true);
             expect(row.querySelector('.xh-form-field__right-items .reset')).not.toBeNull();
         });
 
-        it('sits after the input, for the label row, when stacked', () => {
+        it('sits after the input, for the label row, with the label on top', () => {
             const el = renderItemsField({rightItems: [reset]});
 
             expect(el.classList).toContain('xh-form-field--right-items');
@@ -117,7 +118,7 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
                     span({className: 'a', children: f.name}),
                     span({className: 'b', children: f.name})
                 ]),
-                el = renderItemsField({inline: true, rightItems});
+                el = renderItemsField({labelSide: 'left', rightItems});
 
             expect(rightItems).toHaveBeenCalledWith(expect.objectContaining({name: 'title'}));
             expect(el.querySelectorAll('.xh-form-field__right-items span')).toHaveLength(2);
@@ -146,8 +147,8 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
     });
 
     describe('rightItemsWidth', () => {
-        it('reserves its width on an inline field, with or without items', () => {
-            const without = renderItemsField({inline: true, rightItemsWidth: 48}),
+        it('reserves its width with the label on the left, with or without items', () => {
+            const without = renderItemsField({labelSide: 'left', rightItemsWidth: 48}),
                 items = without.querySelector<HTMLElement>(
                     '.xh-form-field__input-row > .xh-form-field__right-items'
                 );
@@ -158,7 +159,7 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
 
         it('keeps the width reserved while readonly', () => {
             const {el, formModel} = renderItemsForm({
-                inline: true,
+                labelSide: 'left',
                 rightItems: [reset],
                 rightItemsWidth: 48
             });
@@ -169,7 +170,7 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
             );
         });
 
-        it('is ignored when stacked', () => {
+        it('is ignored with the label on top', () => {
             const el = renderItemsField({rightItemsWidth: 48});
 
             expect(el.querySelector('.xh-form-field__right-items')).toBeNull();
@@ -230,3 +231,123 @@ function renderItemsForms(fieldDefaults: Partial<FormFieldProps>, ...children: R
     const {container} = render(form({model: formModel, fieldDefaults, children}));
     return {container, formModel};
 }
+
+/**
+ * A FormField takes its size, label side and minimal mode from its own props, then its Form's
+ * `fieldDefaults`, then the container it sits in. A row, such as a toolbar, puts labels on the
+ * left and shows validation in a tooltip. A compact row makes the field and its input compact.
+ */
+describe('FormField layout from its container (desktop)', () => {
+    beforeAll(() => initTestAppAsync());
+
+    type Wrap = (field: ReactElement) => ReactElement;
+    const inBody: Wrap = f => f,
+        inToolbar: Wrap = f => toolbar(f),
+        inCompactToolbar: Wrap = f => toolbar({compact: true, children: f});
+
+    function renderField(
+        wrap: Wrap,
+        props: Partial<FormFieldProps> = {},
+        fieldDefaults: Partial<FormFieldProps> = {},
+        child: ReactElement = textInput()
+    ) {
+        const model = new FormModel({fields: [{name: 'value', initialValue: 'Red'}]});
+        onTestFinished(() => model.destroy());
+        const {container} = render(
+            form({
+                model,
+                fieldDefaults,
+                children: wrap(
+                    formField({field: 'value', label: 'Value', ...props, children: child})
+                )
+            })
+        );
+        return {
+            field: container.querySelector<HTMLElement>('.xh-form-field'),
+            input: container.querySelector<HTMLElement>('.xh-text-input')
+        };
+    }
+
+    const classesOf = (el: HTMLElement, pattern: RegExp) =>
+        [...el.classList].filter(it => pattern.test(it));
+    const labelSideOf = (field: HTMLElement) => classesOf(field, /--label-/);
+    const sizeOf = (el: HTMLElement) => classesOf(el, /--(compact|standard|large)$/);
+    // A minimal field wraps its input in a tooltip target. Otherwise the input sits in the slot.
+    const isMinimal = (input: HTMLElement) =>
+        !input.parentElement.classList.contains('xh-form-field__inner');
+
+    it('puts its label on top, at standard size and not minimal, in ordinary content', () => {
+        const {field, input} = renderField(inBody);
+        expect(labelSideOf(field)).toEqual(['xh-form-field--label-top']);
+        expect(field.classList).not.toContain('xh-form-field--in-row');
+        expect(sizeOf(field)).toEqual([]);
+        expect(isMinimal(input)).toBe(false);
+    });
+
+    it('puts its label on the left and is minimal in a toolbar', () => {
+        const {field, input} = renderField(inToolbar);
+        expect(labelSideOf(field)).toEqual(['xh-form-field--label-left']);
+        expect(field.classList).toContain('xh-form-field--in-row');
+        expect(isMinimal(input)).toBe(true);
+    });
+
+    it('makes itself and its input compact in a compact toolbar', () => {
+        const {field, input} = renderField(inCompactToolbar);
+        expect(sizeOf(field)).toEqual(['xh-form-field--compact']);
+        expect(sizeOf(input)).toEqual(['xh-input--compact']);
+    });
+
+    it('gives its own size to its input, unless the input sets one', () => {
+        expect(sizeOf(renderField(inBody, {size: 'large'}).input)).toEqual(['xh-input--large']);
+        const {field, input} = renderField(
+            inCompactToolbar,
+            {size: 'standard'},
+            {},
+            textInput({size: 'large'})
+        );
+        expect(sizeOf(field)).toEqual([]);
+        expect(sizeOf(input)).toEqual(['xh-input--large']);
+    });
+
+    it("takes the Form's fieldDefaults over its container, and its own props over both", () => {
+        const defaults: Partial<FormFieldProps> = {
+            size: 'large',
+            labelSide: 'top',
+            minimal: false
+        };
+        const fromDefaults = renderField(inCompactToolbar, {}, defaults);
+        expect(sizeOf(fromDefaults.field)).toEqual(['xh-form-field--large']);
+        expect(labelSideOf(fromDefaults.field)).toEqual(['xh-form-field--label-top']);
+        expect(isMinimal(fromDefaults.input)).toBe(false);
+
+        const own = renderField(
+            inCompactToolbar,
+            {size: 'standard', labelSide: 'left', minimal: true},
+            defaults
+        );
+        expect(sizeOf(own.field)).toEqual([]);
+        expect(labelSideOf(own.field)).toEqual(['xh-form-field--label-left']);
+        expect(isMinimal(own.input)).toBe(true);
+    });
+
+    it("maps deprecated labelSide: 'left' to labelSide 'left', and inline: false to unset", () => {
+        expect(labelSideOf(renderField(inBody, {labelSide: 'left'}).field)).toEqual([
+            'xh-form-field--label-left'
+        ]);
+        expect(labelSideOf(renderField(inToolbar, {inline: false}).field)).toEqual([
+            'xh-form-field--label-left'
+        ]);
+        expect(labelSideOf(renderField(inBody, {inline: false}).field)).toEqual([
+            'xh-form-field--label-top'
+        ]);
+    });
+
+    it('does not set a label min width in a toolbar, and keeps an explicit labelWidth', () => {
+        const label = (field: HTMLElement) =>
+            field.querySelector<HTMLElement>('.xh-form-field__label');
+        expect(label(renderField(inToolbar).field).style.minWidth).toBe('');
+        const {field} = renderField(inToolbar, {labelWidth: 60});
+        expect(label(field).style.width).toBe('60px');
+        expect(label(field).style.minWidth).toBe('0px');
+    });
+});

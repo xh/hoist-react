@@ -9,6 +9,13 @@ import type {ColumnCellClassRuleFn} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 
 /**
+ * Key under which `createRenderer` stores each renderer's formatter and options, read by the grid
+ * to suggest a `format`. TODO - consider removing in v95.
+ * @internal
+ */
+export const RENDERER_SOURCE = Symbol('rendererSource');
+
+/**
  * Generate a renderer for a given formatter function.
  *
  * The returned renderer takes an optional config for its assigned formatter and itself returns
@@ -21,7 +28,9 @@ export function createRenderer<V = any, C = PlainObject, R = any>(
     formatter: (v: V, obj?: C) => R
 ): (obj?: C) => (v: V) => R {
     return function (config) {
-        return (v: V) => formatter(v, config);
+        const ret = (v: V) => formatter(v, config);
+        ret[RENDERER_SOURCE] = {formatter, opts: config};
+        return ret;
     };
 }
 

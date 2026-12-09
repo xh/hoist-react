@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {HoistModel} from '@xh/hoist/core';
-import {select} from '@xh/hoist/cmp/input';
+import {select, type SelectProps} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -55,6 +55,33 @@ describe('Select', () => {
         });
     });
 
+    describe('default filter', () => {
+        it('shows the options with a word that starts with the typed text, in any case', async () => {
+            const model = new FormModel(null);
+            onTestFinished(() => model.destroy());
+            const {container} = render(
+                select({
+                    model,
+                    bind: 'value',
+                    options: ['US', 'Emerging Markets', 'EU', 'Asia (ex-Japan)']
+                })
+            );
+            const input = container.querySelector('input');
+            openMenu(container);
+
+            fireEvent.change(input, {target: {value: 'e'}});
+            await waitFor(() =>
+                expect(optionLabels()).toEqual(['Emerging Markets', 'EU', 'Asia (ex-Japan)'])
+            );
+            fireEvent.change(input, {target: {value: 'eu'}});
+            await waitFor(() => expect(optionLabels()).toEqual(['EU']));
+            fireEvent.change(input, {target: {value: 'MAR'}});
+            await waitFor(() => expect(optionLabels()).toEqual(['Emerging Markets']));
+            fireEvent.change(input, {target: {value: '(ex'}});
+            await waitFor(() => expect(optionLabels()).toEqual(['Asia (ex-Japan)']));
+        });
+    });
+
     describe('windowed menu', () => {
         it('renders only the options in view once the list has 100 or more options', async () => {
             const {container} = renderWindowedSelect(optionsNamed('Option', 300));
@@ -63,6 +90,12 @@ describe('Select', () => {
             await waitFor(() => expect(renderedOptions().length).toBeGreaterThan(0));
             expect(renderedOptions().length).toBeLessThan(300);
             expect(document.querySelector('.xh-select__menu-list')).not.toBeNull();
+        });
+
+        it('skips measuring its options when given a menuWidth', () => {
+            const optionRenderer = vi.fn(opt => opt.label);
+            renderWindowedSelect(optionsNamed('Option', 50), {menuWidth: 300, optionRenderer});
+            expect(optionRenderer).not.toHaveBeenCalled();
         });
 
         it('renders every option of a shorter list', async () => {
@@ -95,10 +128,10 @@ function renderSelect(value: string) {
     return render(select({model, bind: 'value', options: ['US', 'Emerging Markets', 'EU']}));
 }
 
-function renderWindowedSelect(options: any[]) {
+function renderWindowedSelect(options: any[], props: Partial<SelectProps> = {}) {
     const model = new FormModel(null);
     onTestFinished(() => model.destroy());
-    return render(select({model, bind: 'value', options, enableWindowed: true}));
+    return render(select({model, bind: 'value', options, enableWindowed: true, ...props}));
 }
 
 function optionsNamed(prefix: string, count: number): string[] {
@@ -107,6 +140,10 @@ function optionsNamed(prefix: string, count: number): string[] {
 
 function renderedOptions() {
     return document.querySelectorAll('.xh-select__option');
+}
+
+function optionLabels(): string[] {
+    return Array.from(renderedOptions(), el => el.textContent);
 }
 
 class FormModel extends HoistModel {

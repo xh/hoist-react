@@ -374,7 +374,7 @@ import {numberInput, textInput} from '@xh/hoist/cmp/input';
 form({
     model: formModel,
     fieldDefaults: {
-        inline: true,
+        labelSide: 'left',
         labelWidth: 120
     },
     children: [
@@ -586,11 +586,11 @@ formField({
 
 ### Per-Field Buttons and Custom Inputs
 
-`rightItems` puts buttons or menus beside a field, such as a reset. Inline, they follow the input in
-its row. Stacked, they sit at the right end of the label's row, so the input keeps its full width.
-They show only while the field isn't readonly, and FormField keys them. On desktop,
-`rightItemsWidth` reserves their width on every inline field, with or without items, so a form's
-inputs end at one edge.
+`rightItems` puts buttons or menus beside a field, such as a reset. With the label on the left, they
+follow the input in its row. With the label on top, they sit at the right end of the label's row, so
+the input keeps its full width. They show only while the field isn't readonly, and FormField keys
+them. On desktop, `rightItemsWidth` reserves their width on every field with its label on the left,
+with or without items, so a form's inputs end at one edge.
 
 `inputRenderer` gets the input FormField has bound, sized and given the label's id, and returns what
 to show: the input, a wrapper around it, or a replacement such as a chip. It isn't called while the
@@ -601,7 +601,7 @@ field is readonly - pair it with `readonlyRenderer`. Both props can be set form-
 form({
     model: configForm,
     fieldDefaults: {
-        inline: true,
+        labelSide: 'left',
         rightItemsWidth: 28,
         rightItems: resetItems // module-level, so fieldDefaults stays stable
     },
@@ -642,7 +642,7 @@ panel({
     scrollable: true,
     contentBoxProps: {padding: true},
     children: form({
-        fieldDefaults: {inline: true},
+        fieldDefaults: {labelSide: 'left'},
         children: [
             formField({field: 'firstName', children: textInput()}),
             formField({field: 'lastName', children: textInput()}),

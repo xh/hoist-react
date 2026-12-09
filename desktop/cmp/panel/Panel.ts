@@ -21,7 +21,7 @@ import {banner} from '@xh/hoist/desktop/cmp/banner';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {type HotkeyConfig, useContextMenu, useHotkeys} from '@xh/hoist/desktop/hooks';
 import '@xh/hoist/desktop/register';
-import {logWarn} from '@xh/hoist/utils/js';
+import {getTestId, logWarn} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {castArray, isString, omitBy} from 'lodash';
@@ -248,7 +248,11 @@ export const [Panel, panel] = hoistCmp.withFactory<PanelProps, PanelDefaults>({
 
         // Apply error boundary to content *excluding* header and affordances.
         if (errorBoundaryModel) {
-            coreContents = errorBoundary({model: errorBoundaryModel, children: coreContents});
+            coreContents = errorBoundary({
+                model: errorBoundaryModel,
+                testId: getTestId(testId, 'error'),
+                children: coreContents
+            });
         }
 
         // 3) Prepare core layout with header above core.  This is what layout props are trampolined to
@@ -263,7 +267,8 @@ export const [Panel, panel] = hoistCmp.withFactory<PanelProps, PanelDefaults>({
                     collapsedIcon,
                     className: headerClassName,
                     intent: headerIntent,
-                    headerItems
+                    headerItems,
+                    titleTestId: getTestId(testId, 'title')
                 }),
                 coreContents,
                 parseLoadDecorator(maskProp, 'mask', contextModel),

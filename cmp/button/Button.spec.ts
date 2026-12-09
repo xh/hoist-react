@@ -7,7 +7,7 @@
 import {Button, button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, TaskObserver} from '@xh/hoist/core';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {menuButton} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -203,6 +203,33 @@ describe('Button (shared)', () => {
         });
     });
 
+    describe('active', () => {
+        it('marks a button with active set as a toggle, pressed or not', () => {
+            render(button({text: 'On', active: true, testId: 'on'}));
+            render(button({text: 'Off', active: false, testId: 'off'}));
+            expect(screen.getByTestId('on').getAttribute('aria-pressed')).toBe('true');
+            expect(screen.getByTestId('on').classList).toContain('xh-button--active');
+            expect(screen.getByTestId('off').getAttribute('aria-pressed')).toBe('false');
+        });
+
+        it('leaves aria-pressed off a button that does not use active', () => {
+            render(button({text: 'Plain', testId: 'plain'}));
+            expect(screen.getByTestId('plain').hasAttribute('aria-pressed')).toBe(false);
+        });
+
+        it('leaves aria-pressed off a popover trigger, which reports aria-expanded instead', () => {
+            render(
+                popover({
+                    content: 'Panel',
+                    children: button({text: 'Open', active: false, testId: 'trigger'})
+                })
+            );
+            const trigger = screen.getByTestId('trigger');
+            expect(trigger.getAttribute('aria-expanded')).toBe('false');
+            expect(trigger.hasAttribute('aria-pressed')).toBe(false);
+        });
+    });
+
     it('joins a MenuButton in a group like a plain button', () => {
         render(
             buttonGroup({
@@ -223,7 +250,7 @@ describe('Button size from its row', () => {
     beforeAll(() => initTestAppAsync());
 
     const inCompactRow = (children: ReactNode) =>
-        componentSizeProvider({value: 'compact', children});
+        layoutProvider({kind: 'row', size: 'compact', children});
 
     const sizeClasses = (testId: string) =>
         [...screen.getByTestId(testId).classList].filter(it => /--(compact|large)$/.test(it));

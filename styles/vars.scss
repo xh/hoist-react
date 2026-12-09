@@ -54,7 +54,7 @@ body {
   --xh-gray-dark: var(--xh-neutral-10);
   --xh-gray-light: var(--xh-neutral-2);
   // A label on a fill is white in both themes - see Contrast Rules in theming.md.
-  --xh-white: hsl(0, 0%, 100%);
+  --xh-white: oklch(1 0 0);
 
   &:where(.xh-dark) {
     --xh-blue-text-color: oklch(from var(--xh-blue) 0.76 c h);
@@ -230,12 +230,14 @@ body {
   //---------
   --xh-appbar-bg: var(--xh-bg-alt);
   --xh-appbar-border-color: transparent;
-  // Shadow: dark alpha reads on any surface.
-  --xh-appbar-box-shadow: #{0 0 0 1px rgb(17 20 24 / 0.1), 0 1px 1px rgb(17 20 24 / 0.2)};
+  // A hairline edge, and the small elevation level for a bar that sits on the page.
+  --xh-appbar-box-shadow:
+    0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.1),
+    var(--xh-box-shadow-small);
   --xh-appbar-text-color: var(--xh-text-color);
   --xh-appbar-height: 42px;
   --xh-appbar-title-text-color: var(--xh-neutral-9);
-  --xh-appbar-title-font-size: calc(var(--xh-font-size) * 1.9);
+  --xh-appbar-title-font-size: 24px;
   --xh-appbar-user-profile-hover-color: var(--xh-orange-text-color);
 
   &:where(.xh-dark) {
@@ -282,6 +284,12 @@ body {
     --xh-bg-highlight-alt: oklch(from var(--xh-yellow) 0.48 0.1 h);
   }
 
+  //------------------------
+  // About Dialog
+  //------------------------
+  // Desktop only. The mobile About dialog takes the default dialog width.
+  --xh-about-dialog-width: 450px;
+
   //-----------------------------------------
   // Badges
   //-----------------------------------------
@@ -310,6 +318,32 @@ body {
 
   // Border Radius (buttons, panels)
   --xh-border-radius: 4px;
+
+  //------------------------
+  // Shadows
+  //------------------------
+  // One dark tone for every shadow and dark edge. It follows the neutral seeds, but keeps the same
+  // lightness in both themes, so a shadow reads on any surface.
+  --xh-shadow-color: oklch(0.19 calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+  // Multiplies the alpha of every elevation shadow. A dark surface absorbs shadow, so the dark
+  // theme raises it. The shape of each level does not change between themes.
+  --xh-shadow-alpha-mult: 1;
+  // Elevation scale. An element takes the level for how high it sits, not a shadow of its own.
+  // Small: a control or badge that sits on its surface. One tight layer.
+  // Default: content raised off its surface - a card, a page, a dragged chip, a tooltip.
+  // Large: anything that floats over the app - a popover, menu, toast, dialog, drawer or dock.
+  // The default and large levels have a close key layer and a wider ambient layer.
+  --xh-box-shadow-small: 0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.15 * var(--xh-shadow-alpha-mult)));
+  --xh-box-shadow:
+    0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult))),
+    0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult)));
+  --xh-box-shadow-large:
+    0 2px 4px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult))),
+    0 8px 24px rgb(from var(--xh-shadow-color) r g b / calc(0.16 * var(--xh-shadow-alpha-mult)));
+
+  &:where(.xh-dark) {
+    --xh-shadow-alpha-mult: 2.5;
+  }
 
   // Space between an icon and the text or icon beside it, in buttons and inputs. Icons there are
   // sized to their text (1em), so this is the visible space.
@@ -345,13 +379,14 @@ body {
   --xh-button-large-height: 38px;
   --xh-button-large-padding: 8px 16px;
   --xh-button-large-minimal-padding: 8px 10px;
-  --xh-button-large-font-size: var(--xh-font-size-large);
+  --xh-button-large-font-size: 14px;
 
   // Buttons - override available to color active button in buttonGroups w/standard (null/neutral) intent styling.
   --xh-button-active-bg: var(--xh-button-bg-darkest);
   --xh-button-active-text-color: var(--xh-button-text-color);
-  // Shadow: dark alpha reads on any surface.
-  --xh-button-active-box-shadow: #{inset 0 0 0 1px rgb(17 20 24 / 0.2), inset 0 1px 2px rgb(17 20 24 / 0.2)};
+  --xh-button-active-box-shadow:
+    inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2),
+    inset 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
   &:where(.xh-dark) {
     --xh-button-bg: oklch(0.342 calc(0.017 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -360,11 +395,12 @@ body {
     --xh-button-bg-lighter: oklch(0.42 calc(0.019 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-button-bg-lightest: oklch(0.494 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
 
-    // This breaks the standard of having the active button bg default to the pressed bg, but in
-    // dark mode having the active button take the darkest color simply does not read as "active" -
-    // especially for buttonGroupInputs with only two buttons. So we flip it on its head and make
-    // the active button the lightest in dark mode so it stands out as much as possible.
-    --xh-button-active-bg: var(--xh-button-bg-lightest);
+    // The darkest fill does not read as active in the dark theme, above all in a ButtonGroupInput
+    // with two buttons. So an active button takes a fill lighter than any other button state, with
+    // the strongest text and a light edge.
+    --xh-button-active-bg: oklch(0.54 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+    --xh-button-active-text-color: var(--xh-neutral-11);
+    --xh-button-active-box-shadow: #{inset 0 0 0 1px var(--xh-neutral-8)};
     --xh-button-disabled-opacity: 0.3;
   }
 
@@ -382,6 +418,7 @@ body {
     --xh-button-compact-minimal-padding: 2px 8px;
     --xh-button-compact-icon-gap: var(--xh-icon-gap);
     --xh-button-large-height: 48px;
+    --xh-button-large-font-size: var(--xh-font-size-large);
     --xh-button-large-padding: 6px 16px;
     --xh-button-large-minimal-padding: 6px 16px;
     // Slightly rounder corners to suit the taller mobile button (the desktop default is tighter).
@@ -513,6 +550,46 @@ body {
 
 
   //------------------------
+  // Chips
+  //------------------------
+  // Fill and label of a filled chip with no intent, as on a badge.
+  --xh-chip-bg: var(--xh-blue-gray);
+  --xh-chip-border-radius: var(--xh-border-radius);
+  --xh-chip-compact-font-size: 11px;
+  --xh-chip-compact-height: 18px;
+  --xh-chip-disabled-opacity: var(--xh-button-disabled-opacity);
+  // Font size and height of a chip with no size of its own. Each size, and each grid sizing mode,
+  // swaps them in.
+  --xh-chip-font-size: var(--xh-chip-standard-font-size);
+  --xh-chip-font-weight: 500;
+  // Gap between icons and text.
+  --xh-chip-gap: 0.4em;
+  --xh-chip-height: var(--xh-chip-standard-height);
+  --xh-chip-hover-bg: oklch(from var(--xh-chip-bg) calc(l - 0.05) c h);
+  --xh-chip-large-font-size: 13px;
+  --xh-chip-large-height: 26px;
+  // Background of a minimal chip with no intent - a tint of the muted text color, at the alphas of
+  // the intent tints, so it shows on any surface.
+  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a1));
+  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a2));
+  --xh-chip-outlined-border-color: var(--xh-border-color);
+  --xh-chip-padding: #{0 0.6em};
+  --xh-chip-round-border-radius: 999px;
+  --xh-chip-standard-font-size: 12px;
+  --xh-chip-standard-height: 22px;
+  --xh-chip-text-color: var(--xh-white);
+
+  &:where(.xh-mobile) {
+    --xh-chip-compact-font-size: 13px;
+    --xh-chip-compact-height: 22px;
+    --xh-chip-large-font-size: 16px;
+    --xh-chip-large-height: 32px;
+    --xh-chip-standard-font-size: 14px;
+    --xh-chip-standard-height: 26px;
+  }
+
+
+  //------------------------
   // Focus
   //------------------------
   // Focus indicator outline for interactive components - apps can set `--xh-focus-outline: 0;` to
@@ -533,21 +610,25 @@ body {
   // Monospace font family for code and data display.
   --xh-font-family-mono: #{(Monaco, Consolas, monospace)};
 
-  // OpenType font feature settings. For Hoist's default Inter font, see https://rsms.me/inter/#features.
+  // OpenType font feature settings for all text. For Hoist's default Inter font, see
+  // https://rsms.me/inter/#features. Grids read `--xh-grid-font-feature-settings`, which
+  // defaults to this.
   --xh-font-feature-settings: 'tnum';
 
-  // Base font size. The `-large`, `-compact` and `-small` variants scale it by their `-mult`
-  // ratios. Compact buttons, inputs and toolbars use the `-compact` size.
+  // Text sizes, in whole pixels. `--xh-font-size` is body text. `-small` is for captions and caps
+  // labels. `-compact` is for compact buttons, inputs and toolbars. `-large` is for titles. Each
+  // size is set on its own, so a change to `--xh-font-size` does not move the others.
   --xh-font-size: 13px;
-  --xh-font-size-large-mult: 1.2;
-  --xh-font-size-compact-mult: 0.9;
-  --xh-font-size-small-mult: 0.8;
-  --xh-font-size-large: calc(var(--xh-font-size) * var(--xh-font-size-large-mult));
-  --xh-font-size-compact: calc(var(--xh-font-size) * var(--xh-font-size-compact-mult));
-  --xh-font-size-small: calc(var(--xh-font-size) * var(--xh-font-size-small-mult));
+  --xh-font-size-large: 16px;
+  --xh-font-size-compact: 11px;
+  --xh-font-size-small: 11px;
   // Relative sizes (in em) for text scaled to its container - see the `.xh-font-size-*` classes.
   --xh-font-size-large-relative: 1.2em;
   --xh-font-size-small-relative: 0.9em;
+
+  // Line height of body text on desktop. A ratio, so that it follows the text size: 18px for 13px
+  // text.
+  --xh-line-height: calc(18 / 13);
 
   // Caps labels - one recipe for small uppercase labels, such as menu headings and tab group
   // headers. Read these vars or apply the `.xh-caps` class rather than writing the look by hand.
@@ -561,6 +642,9 @@ body {
 
   &:where(.xh-mobile) {
     --xh-font-size: 16px;
+    --xh-font-size-large: 19px;
+    --xh-font-size-compact: 14px;
+    --xh-font-size-small: 13px;
     // Mobile inputs only. Important: keep at 16px or larger - smaller sizes make Safari auto-zoom
     // on focus.
     --xh-input-font-size: var(--xh-font-size);
@@ -577,7 +661,7 @@ body {
 
   // Label styling - common to all variants
   --xh-form-field-label-text-color: var(--xh-neutral-9);
-  --xh-form-field-label-font-size: calc(var(--xh-font-size) * 0.92);
+  --xh-form-field-label-font-size: 12px;
   --xh-form-field-label-font-style: normal;
   --xh-form-field-label-font-weight: 500;
   --xh-form-field-label-text-transform: none;
@@ -593,16 +677,38 @@ body {
   --xh-form-field-readonly-label-margin: var(--xh-form-field-label-margin);
   --xh-form-field-readonly-label-padding: var(--xh-form-field-label-padding);
 
-  // Label borders + padding - inline, both editable and readonly
+  // Label borders + padding - label on the left, both editable and readonly
   --xh-form-field-inline-label-border-bottom: var(--xh-form-field-label-border-bottom);
   --xh-form-field-inline-label-margin: 0; // Defaulted to zero for inline
   --xh-form-field-inline-label-padding: var(--xh-form-field-label-padding);
+  // Space between a label on the left and its input. A label in a form is at least the min width,
+  // so a column of labels lines up. A label in a row, such as a toolbar, fits its text.
+  --xh-form-field-inline-label-gap: 6px;
+  --xh-form-field-inline-label-min-width: 80px;
 
   // Messages (general info text + validation results)
-  --xh-form-field-message-font-size: calc(var(--xh-font-size) * 0.885);
+  --xh-form-field-message-font-size: 12px;
   --xh-form-field-message-line-height: 1.5em;
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
+
+  // Field sizes, for a FormField with `size`, or in a compact toolbar or header. The size class on
+  // the field sets the tokens above from these. Standard takes the tokens above.
+  --xh-form-field-compact-margin: 0 0 var(--xh-spacing-half) 0;
+  --xh-form-field-compact-label-font-size: var(--xh-font-size-compact);
+  --xh-form-field-compact-label-margin: 0 0 2px 0;
+  --xh-form-field-compact-inline-label-gap: 4px;
+  --xh-form-field-compact-message-font-size: var(--xh-font-size-compact);
+  --xh-form-field-large-margin: 0 0 calc(var(--xh-spacing) * 1.2) 0;
+  --xh-form-field-large-label-font-size: var(--xh-font-size);
+  --xh-form-field-large-label-margin: 0 0 4px 0;
+  --xh-form-field-large-inline-label-gap: 8px;
+  --xh-form-field-large-message-font-size: var(--xh-font-size);
+
+  &:where(.xh-mobile) {
+    --xh-form-field-label-font-size: var(--xh-input-label-font-size);
+    --xh-form-field-message-font-size: 14px;
+  }
 
   // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
   // the other input vars below.
@@ -655,8 +761,7 @@ body {
   --xh-switch-track-box-shadow: none;
   --xh-switch-track-height: 16px;
   --xh-switch-track-width: 28px;
-  // Shadow: dark alpha reads on any track.
-  --xh-switch-knob-box-shadow: 0 0 0 1px rgb(17 20 24 / 0.5);
+  --xh-switch-knob-box-shadow: 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.5);
   --xh-switch-knob-size: 12px;
 
   &:where(.xh-dark) {
@@ -688,9 +793,12 @@ body {
   --xh-grid-border-color: var(--xh-neutral-4);
   --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
   --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
-  --xh-grid-cell-padding-inline: 11px;
+  --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
+  // Font features for grid text and inline cell editors. Set this to give grids features that
+  // other text does not use.
+  --xh-grid-font-feature-settings: var(--xh-font-feature-settings);
   --xh-grid-font-size: var(--xh-font-size);
   --xh-grid-group-bg: oklch(0.91 calc(0.01 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-group-border-color: var(--xh-neutral-5);
@@ -714,12 +822,14 @@ body {
   --xh-grid-header-border-color: var(--xh-grid-border-color);
   --xh-grid-header-icon-color: var(--xh-text-color-muted);
   --xh-grid-header-icon-width: 1.4em;
-  --xh-grid-header-padding-inline: 11px;
+  --xh-grid-header-padding-inline: 8px;
   --xh-grid-header-font-family: var(--xh-grid-font-family);
   --xh-grid-header-font-size: var(--xh-grid-font-size);
-  --xh-grid-header-font-weight: 600;
+  --xh-grid-header-font-weight: 500;
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
+  --xh-grid-range-bg: var(--xh-intent-primary-trans1);
+  --xh-grid-range-border-color: var(--xh-intent-primary);
   --xh-grid-row-selected-bg: var(--xh-bg-highlight);
   --xh-grid-row-selected-text-color: var(--xh-grid-text-color);
   --xh-grid-summary-row-border-color: var(--xh-grid-border-color);
@@ -734,21 +844,27 @@ body {
   --xh-grid-tree-indent: 1.2em;
   --xh-grid-tree-icon-size: 10px;
 
+  // Sizing modes come in two pairs. Tiny and compact share a text size, as do standard and large.
+  // Within a pair, the modes differ by row height (see `AgGrid.ROW_HEIGHTS`) and padding.
+
   // Large Grid
   --xh-grid-large-cell-padding-inline: 12px;
-  --xh-grid-large-font-size: 14px;
+  --xh-grid-large-font-size: var(--xh-grid-font-size);
   --xh-grid-large-header-font-size: var(--xh-grid-large-font-size);
   --xh-grid-large-header-padding-inline: 12px;
 
   // Compact Grid
-  --xh-grid-compact-cell-padding-inline: 4px;
-  --xh-grid-compact-font-size: 12px;
+  --xh-grid-compact-cell-padding-inline: 6px;
+  --xh-grid-compact-font-size: var(--xh-grid-tiny-font-size);
+  // Tighter tracking recovers some width at the small size.
+  --xh-grid-compact-letter-spacing: -0.02em;
   --xh-grid-compact-header-font-size: var(--xh-grid-compact-font-size);
   --xh-grid-compact-header-padding-inline: 6px;
 
   // Tiny Grid
   --xh-grid-tiny-cell-padding-inline: 2px;
   --xh-grid-tiny-font-size: 11px;
+  --xh-grid-tiny-letter-spacing: -0.02em;
   --xh-grid-tiny-header-font-size: var(--xh-grid-tiny-font-size);
   --xh-grid-tiny-header-padding-inline: 4px;
 
@@ -787,8 +903,14 @@ body {
 
   // Mobile Grid
   &:where(.xh-mobile) {
+    --xh-grid-cell-padding-inline: 11px;
     --xh-grid-font-size: 14px;
+    --xh-grid-header-font-weight: 600;
+    --xh-grid-header-padding-inline: 11px;
+    --xh-grid-compact-cell-padding-inline: 4px;
     --xh-grid-compact-font-size: 13px;
+    --xh-grid-compact-letter-spacing: normal;
+    --xh-grid-tiny-letter-spacing: normal;
   }
 
 
@@ -866,7 +988,7 @@ body {
   // Input sizes, for desktop inputs that take `size`. The size class on an input's root sets the
   // tokens above from these. Standard takes the tokens above, and inherits its font. A compact
   // input matches a compact button's height, font and icon gap. An edge icon's inset equals the
-  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11.7px icon
+  // space above and below it: about 8px for a 13px icon in a 30px box, and 6px for an 11px icon
   // in a 24px box.
   --xh-input-compact-height: var(--xh-button-compact-height);
   --xh-input-compact-font-size: var(--xh-font-size-compact);
@@ -875,7 +997,7 @@ body {
   --xh-input-compact-icon-gap: var(--xh-button-compact-icon-gap);
   --xh-input-compact-natural-width: 140px;
   --xh-input-large-height: 38px;
-  --xh-input-large-font-size: var(--xh-font-size-large);
+  --xh-input-large-font-size: 14px;
   --xh-input-large-padding-x: 10px;
   --xh-input-large-icon-inset: 10px;
   --xh-input-large-icon-gap: 8px;
@@ -886,6 +1008,7 @@ body {
     --xh-input-icon-inset: var(--xh-spacing);
     // Scaled to the larger mobile font.
     --xh-input-natural-width: 200px;
+    --xh-input-large-font-size: var(--xh-font-size-large);
   }
 
   &:where(.xh-dark) {
@@ -908,7 +1031,7 @@ body {
 
   &:where(.xh-dark) {
     // Tray bg follows --xh-bg-alt in both themes - no dark-mode override needed.
-    --xh-segmented-control-selected-bg: var(--xh-button-active-bg);
+    --xh-segmented-control-selected-bg: var(--xh-button-bg-lightest);
     --xh-input-placeholder-text-color: oklch(0.64 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   }
 
@@ -1008,15 +1131,10 @@ body {
   // PDF Viewer
   //------------------------
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
-  // Shadow: dark alpha reads on any surface.
-  --xh-pdf-viewer-page-shadow: 0 1px 4px rgb(17 20 24 / 0.25);
+  --xh-pdf-viewer-page-shadow: var(--xh-box-shadow);
   --xh-pdf-viewer-page-gap: 10px;
   --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
   --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
-
-  &:where(.xh-dark) {
-    --xh-pdf-viewer-page-shadow: 0 1px 6px rgb(17 20 24 / 0.6);
-  }
 
 
   //------------------------
@@ -1050,39 +1168,52 @@ body {
   // Intent headers (`Panel.headerIntent`) - text color, and minimal and outlined button fills.
   --xh-panel-title-intent-text-color: var(--xh-white);
   // White washes, which read on any intent fill.
-  --xh-panel-title-intent-button-hover-bg: rgba(255, 255, 255, 0.15);
-  --xh-panel-title-intent-button-active-bg: rgba(255, 255, 255, 0.25);
+  --xh-panel-title-intent-button-hover-bg: rgb(from var(--xh-white) r g b / 0.15);
+  --xh-panel-title-intent-button-active-bg: rgb(from var(--xh-white) r g b / 0.25);
 
   &:where(.xh-dark) {
     --xh-panel-title-border-color: var(--xh-bg);
   }
 
   //------------------------
-  // Popups - dialogs and popovers
+  // Popups - dialogs, drawers and popovers
   //------------------------
-  // Shared by dialogs and popovers. Dialogs read these directly. Popovers read the
-  // `--xh-popover-*` variables below, which default to these.
+  // Shared by dialogs, drawers and popovers. Dialogs and drawers read these directly. Popovers read
+  // the `--xh-popover-*` variables below, which default to these.
   --xh-popup-bg: var(--xh-bg);
   --xh-popup-border-color: var(--xh-border-color);
   --xh-popup-border-radius: var(--xh-border-radius);
   --xh-popup-border-width: var(--xh-border-width);
+  --xh-popup-box-shadow: var(--xh-box-shadow-large);
   --xh-popup-title-bg: var(--xh-title-bg);
+  // The line under the title bar.
+  --xh-popup-title-border-color: var(--xh-popup-border-color);
   --xh-popup-title-font-family: var(--xh-title-font-family);
   --xh-popup-title-font-size: var(--xh-title-font-size);
-  // Desktop dialog titles use a semi-bold heading weight.
-  --xh-popup-title-font-weight: 600;
+  --xh-popup-title-font-weight: var(--xh-title-font-weight);
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
+  // On mobile a popup is a borderless card with large corners, and its title is a headline on the
+  // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
-    --xh-popup-border-width: 2px;
-    --xh-popup-title-font-weight: normal;
+    --xh-popup-border-radius: 14px;
+    --xh-popup-border-width: 0;
+    --xh-popup-title-bg: var(--xh-popup-bg);
+    --xh-popup-title-border-color: transparent;
+    --xh-popup-title-font-weight: 600;
+    --xh-popup-title-text-color: var(--xh-text-color);
+
+    // With no border, a dark card stands on a raised surface, a step above the page.
+    &:where(.xh-dark) {
+      --xh-popup-bg: var(--xh-neutral-4);
+    }
   }
 
   //------------------------
   // Popovers
   //------------------------
   // A dialog sits on a mask that dims the app behind it. A popover has no mask and often opens
-  // over busy content such as a grid, so it takes a stronger border and shadow to stand apart.
+  // over busy content such as a grid, so it takes a stronger border to stand apart.
   // The border color mixes the popup border toward the text color - a little darker in light
   // theme, where the drop shadow does most of the work, and lighter in dark theme, where a drop
   // shadow alone does not read.
@@ -1093,24 +1224,25 @@ body {
   --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 20%);
   --xh-popover-border-radius: var(--xh-popup-border-radius);
   --xh-popover-border-width: var(--xh-popup-border-width);
-  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it. Dark alpha
-  // reads on any surface.
-  --xh-popover-box-shadow: #{0 2px 4px rgb(17 20 24 / 0.08), 0 8px 24px rgb(17 20 24 / 0.16)};
+  // A box-shadow list, drawn outside the border. Set `0 0 transparent` to remove it. Only a
+  // popover frame reads it - other floating elements read `--xh-box-shadow-large`. It defaults to
+  // the popup shadow, and adds a halo in dark theme.
+  --xh-popover-box-shadow: var(--xh-popup-box-shadow);
 
   &:where(.xh-dark) {
     // Black scrim: dims content without a tint.
     --xh-popover-backdrop-bg: rgb(0, 0, 0, 0.2);
     --xh-popover-border-color: color-mix(in srgb, var(--xh-popup-border-color), var(--xh-text-color) 45%);
-    // A dark halo around the lighter border keeps it legible over light content beneath.
-    --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 12px 32px rgb(17 20 24 / 0.8)};
+    // A dark halo around the lighter border keeps it legible over light content beneath. The halo
+    // belongs to the popover frame, so other floating elements do not inherit it.
+    --xh-popover-box-shadow:
+      0 0 0 3px rgb(from var(--xh-shadow-color) r g b / 0.5),
+      var(--xh-popup-box-shadow);
   }
 
+  // Popovers have no dimming backdrop, so they keep a border on mobile.
   &:where(.xh-mobile) {
-    --xh-popover-box-shadow: #{0 0 20px rgb(17 20 24 / 0.4)};
-
-    &:where(.xh-dark) {
-      --xh-popover-box-shadow: #{0 0 0 3px rgb(17 20 24 / 0.5), 0 0 20px rgb(17 20 24 / 0.7)};
-    }
+    --xh-popover-border-width: 2px;
   }
 
   //------------------------
@@ -1216,6 +1348,38 @@ body {
   }
 
   //------------------------
+  // Sortable Lists
+  //------------------------
+  // Item background in an outlined list.
+  --xh-sortable-list-bg: var(--xh-bg);
+  // Outline of an outlined list, or of each of its items when it has a gap or wraps.
+  --xh-sortable-list-border-color: var(--xh-border-color);
+  // Corners of an outlined list, or of each of its items when it has a gap or wraps.
+  --xh-sortable-list-border-radius: var(--xh-border-radius);
+  --xh-sortable-list-compact-item-min-height: 24px;
+  // Background, border and corners of the item lifted by a drag.
+  --xh-sortable-list-drag-bg: var(--xh-bg);
+  --xh-sortable-list-drag-border-color: var(--xh-border-color);
+  --xh-sortable-list-drag-border-radius: var(--xh-border-radius);
+  --xh-sortable-list-drag-shadow: 0 4px 14px rgba(38, 50, 56, 0.2), 0 1px 3px rgba(38, 50, 56, 0.15);
+  // Opacity of a grip handle until its item is hovered or the handle is focused.
+  --xh-sortable-list-handle-opacity: 0.55;
+  --xh-sortable-list-item-min-height: 30px;
+  // Padding of each item, around its handle and content. Set 0 for content that draws its own.
+  --xh-sortable-list-item-padding: #{0 var(--xh-spacing-half)};
+  // The dragged item's slot, outlined where it will drop.
+  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-trans1);
+  --xh-sortable-list-placeholder-border-color: var(--xh-intent-primary-text-color);
+  // Gap between the handle and the content.
+  --xh-sortable-list-row-gap: var(--xh-spacing-half);
+
+  &:where(.xh-dark) {
+    // The standard border barely shows against a dark page behind the lifted item.
+    --xh-sortable-list-drag-border-color: var(--xh-blue-gray);
+    --xh-sortable-list-drag-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  //------------------------
   // Sparklines
   //------------------------
   // The line's color by default. Resolves on the area, so it follows `intent` and `colorBy`.
@@ -1257,8 +1421,16 @@ body {
   --xh-stat-card-bg: var(--xh-bg);
   --xh-stat-card-border: var(--xh-border-solid);
   --xh-stat-card-border-radius: var(--xh-border-radius);
+  // Tighter than the body, so a compact title over its value fits a standard toolbar.
+  --xh-stat-card-compact-line-height: 1.2;
+  --xh-stat-card-compact-min-content-width: 100px;
+  --xh-stat-card-compact-padding: var(--xh-spacing-half);
+  --xh-stat-card-compact-sub-value-font-size: var(--xh-font-size-compact);
+  --xh-stat-card-compact-value-font-size: var(--xh-font-size-large);
+  --xh-stat-card-compact-value-font-weight: 500;
+  --xh-stat-card-compact-value-gap: 4px;
   --xh-stat-card-danger-color: var(--xh-intent-danger-text-color);
-  --xh-stat-card-detail-font-size: var(--xh-font-size-small-relative);
+  --xh-stat-card-detail-font-size: var(--xh-font-size-small);
   --xh-stat-card-detail-text-color: var(--xh-blue-gray);
   --xh-stat-card-hover-bg: var(--xh-bg-alt);
   --xh-stat-card-justify-content: flex-start;
@@ -1266,25 +1438,42 @@ body {
   --xh-stat-card-large-detail-font-size: 1em;
   --xh-stat-card-large-min-content-width: 200px;
   --xh-stat-card-large-padding: var(--xh-spacing) calc(var(--xh-spacing) * 1.5);
-  --xh-stat-card-large-sub-value-font-size: calc(var(--xh-font-size) * 1.5);
+  --xh-stat-card-large-sub-value-font-size: 20px;
   --xh-stat-card-large-title-font-size: 1em;
-  --xh-stat-card-large-value-font-size: calc(var(--xh-font-size) * 3);
+  --xh-stat-card-large-value-font-size: 40px;
   --xh-stat-card-large-value-gap: var(--xh-spacing);
   --xh-stat-card-min-content-width: 150px;
   --xh-stat-card-padding: var(--xh-spacing-half) var(--xh-spacing);
   --xh-stat-card-primary-color: var(--xh-intent-primary-text-color);
+  // A card in a toolbar or panel header takes the bar's text color, and mutes it for captions.
+  --xh-stat-card-row-detail-text-color: color-mix(in srgb, currentColor 70%, transparent);
+  --xh-stat-card-row-hover-bg: color-mix(in srgb, currentColor 10%, transparent);
+  --xh-stat-card-row-padding: 0 var(--xh-spacing-half);
+  --xh-stat-card-row-title-text-color: color-mix(in srgb, currentColor 70%, transparent);
   --xh-stat-card-strip-gap: var(--xh-spacing);
   --xh-stat-card-strip-padding: 0;
-  --xh-stat-card-sub-value-font-size: calc(var(--xh-font-size) * 1.15);
+  --xh-stat-card-sub-value-font-size: 14px;
   --xh-stat-card-success-color: var(--xh-intent-success-text-color);
-  --xh-stat-card-title-font-size: var(--xh-font-size-small-relative);
+  // Horizontal alignment of each line: start, center or end.
+  --xh-stat-card-text-align: start;
+  --xh-stat-card-title-font-size: var(--xh-font-size-small);
+  // Space between a title on the left and its value.
+  --xh-stat-card-title-gap: var(--xh-spacing-half);
   --xh-stat-card-title-letter-spacing: normal;
   --xh-stat-card-title-text-color: var(--xh-blue-gray);
   --xh-stat-card-title-text-transform: none;
-  --xh-stat-card-value-font-size: calc(var(--xh-font-size) * 1.85);
+  --xh-stat-card-value-font-size: 24px;
   --xh-stat-card-value-font-weight: 400;
   --xh-stat-card-value-gap: var(--xh-spacing-half);
+  --xh-stat-card-value-line-height: 1.25;
   --xh-stat-card-warning-color: var(--xh-intent-warning-text-color);
+
+  &:where(.xh-mobile) {
+    --xh-stat-card-large-sub-value-font-size: 24px;
+    --xh-stat-card-large-value-font-size: 48px;
+    --xh-stat-card-sub-value-font-size: 18px;
+    --xh-stat-card-value-font-size: 30px;
+  }
 
   // The muted text color is too faint for captions on a light background, but reads well on a dark one.
   &:where(.xh-dark) {
@@ -1301,8 +1490,12 @@ body {
   --xh-tab-font-family: var(--xh-font-family);
   --xh-tab-font-size: var(--xh-font-size);
   --xh-tab-font-weight: normal;
+  // Height of a desktop tab, set as its line height. The default matches a compact panel header or
+  // toolbar, so a tab strip lines up with the bars beside it.
+  --xh-tab-height: 28px;
   // Bar marking the active tab in a top or bottom TabSwitcher.
   --xh-tab-active-indicator-color: var(--xh-tab-active-text-color);
+  --xh-tab-active-indicator-size: 2px;
 
   // Vertical (left/right) TabSwitcher - the styled "rail" of rounded, hoverable items with a
   // filled active "pill".
@@ -1310,7 +1503,7 @@ body {
   --xh-tab-switcher-vertical-padding: var(--xh-spacing-half);
   --xh-tab-switcher-vertical-border: var(--xh-border-solid);
   --xh-tab-switcher-vertical-item-gap: 2px;
-  --xh-tab-switcher-vertical-item-padding: var(--xh-spacing-half) var(--xh-spacing);
+  --xh-tab-switcher-vertical-item-padding: 0 var(--xh-spacing);
   --xh-tab-switcher-vertical-item-border-radius: var(--xh-border-radius);
   --xh-tab-switcher-vertical-item-text-color: var(--xh-text-color-muted);
   --xh-tab-switcher-vertical-item-active-text-color: var(--xh-tab-active-text-color);
@@ -1358,7 +1551,7 @@ body {
   --xh-title-font-family: var(--xh-font-family-headings);
   --xh-title-font-size: var(--xh-font-size-large);
   --xh-title-font-weight: normal;
-  --xh-title-height: 36px;
+  --xh-title-height: 38px;
   --xh-title-icon-size: var(--xh-title-font-size);
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
@@ -1381,7 +1574,10 @@ body {
   --xh-toolbar-border-color: var(--xh-neutral-5);
   --xh-toolbar-item-spacing: var(--xh-spacing-half);
   --xh-toolbar-font-size: var(--xh-font-size);
-  --xh-toolbar-min-size: 41px;
+  // A standard toolbar is as tall as a panel header, so the two line up across adjacent panels.
+  --xh-toolbar-min-size: var(--xh-title-height);
+  // Space above and below the items. Applies when an item is taller than the bar allows for.
+  --xh-toolbar-padding-block: 2px;
   --xh-toolbar-separator-color: var(--xh-neutral-6);
   --xh-toolbar-text-color: var(--xh-text-color);
   --xh-toolbar-compact-font-size: var(--xh-font-size-compact);
@@ -1400,18 +1596,29 @@ body {
   --xh-tooltip-bg: var(--xh-bg);
   --xh-tooltip-border-color: var(--xh-border-color);
   --xh-tooltip-border-radius: var(--xh-border-radius);
-  // Shadow: dark alpha reads on any surface.
-  --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.15))};
-  --xh-tooltip-font-size: calc(var(--xh-font-size) * 0.9);
+  // A filter, so it follows the arrow. It chains the two layers of the default elevation level.
+  --xh-tooltip-shadow: drop-shadow(0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult)))) drop-shadow(0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult))));
+  --xh-tooltip-font-size: 12px;
   --xh-tooltip-max-width: 400px;
   --xh-tooltip-padding: 6px 10px;
   --xh-tooltip-text-color: var(--xh-text-color);
 
+  &:where(.xh-mobile) {
+    --xh-tooltip-font-size: 14px;
+  }
+
   // Dark theme sets tooltips on the alt background, a step lighter than the page.
   &:where(.xh-dark) {
     --xh-tooltip-bg: var(--xh-bg-alt);
-    --xh-tooltip-shadow: #{drop-shadow(0 2px 6px rgb(17 20 24 / 0.5))};
   }
+
+  //------------------------
+  // Version Bar
+  //------------------------
+  // The test environment bar is a fixed teal, outside the named palette, so it reads the same in
+  // every app. It takes the lightness of the named colors, so a white label holds its contrast.
+  // The other environments use named colors.
+  --xh-version-bar-test-bg: oklch(0.54 0.093 195);
 
   //------------------------
   // Viewport

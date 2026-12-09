@@ -20,7 +20,7 @@ import type {
     TestSupportProps
 } from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {ComponentSizeContext} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -116,7 +116,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             {defaults} = Button,
             isMobile = XH.isMobileApp,
             group = useContext(ButtonGroupContext),
-            rowSize = useContext(ComponentSizeContext);
+            layoutSize = useLayoutContext().size;
 
         const {
             active,
@@ -142,11 +142,11 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
         } = nonLayoutProps;
 
         // An enclosing ButtonGroup's props apply in place of this Button's own. A Button with no
-        // size of its own takes the size of the row it sits in, such as a compact toolbar.
+        // size of its own takes the size its container gives it, such as a compact toolbar.
         const intent = group?.intent ?? ownIntent,
             minimal = group?.minimal ?? ownMinimal,
             outlined = group?.outlined ?? ownOutlined,
-            size = group?.size ?? ownSize ?? rowSize ?? defaults.size;
+            size = group?.size ?? ownSize ?? layoutSize ?? defaults.size;
 
         const isLoading = isBoolean(loading) ? loading : !!loading?.isPending,
             hasText = !isBlankNode(text) || !isBlankNode(children),
@@ -173,6 +173,9 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
             style: {...style, ...layoutProps},
             title,
             'aria-busy': isLoading || undefined,
+            // `active` reads as a pressed toggle to assistive tech and tests. A popover trigger
+            // reports its open state with `aria-expanded` instead.
+            'aria-pressed': isBoolean(active) && rest['aria-expanded'] == null ? active : undefined,
             ...rest
         };
 

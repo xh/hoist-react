@@ -61,12 +61,12 @@ export interface BaseFormFieldProps extends HoistProps<FieldModel>, BoxProps {
     requiredIndicator?: string;
 
     /**
-     * Per-field buttons or menus, such as a reset. Inline, they follow the input in its row.
-     * Stacked, they sit at the right end of the label's row. Shown only while the field isn't
-     * readonly. A function is called with the field's model on each render, so `fieldDefaults` can
-     * give every field its own. FormField keys the elements and does not disable them with the
-     * field - read `model.disabled`. Defaulted from containing Form - set null on a field to turn
-     * off a form-wide default.
+     * Per-field buttons or menus, such as a reset. With the label on the left, they follow the
+     * input in its row. With the label on top, they sit at the right end of the label's row. Shown
+     * only while the field isn't readonly. A function is called with the field's model on each
+     * render, so `fieldDefaults` can give every field its own. FormField keys the elements and does
+     * not disable them with the field - read `model.disabled`. Defaulted from containing Form - set
+     * null on a field to turn off a form-wide default.
      */
     rightItems?: ReactNode[] | ((model: FieldModel) => ReactNode[]);
 }
