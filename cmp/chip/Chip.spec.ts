@@ -143,12 +143,33 @@ describe('Chip', () => {
         expect(part(el, 'remove').hasAttribute('disabled')).toBe(true);
     });
 
-    it('lets a custom color take precedence over an intent', () => {
-        const el = renderChip({intent: 'primary', color: 'var(--xh-purple)', children: 'Preset'});
+    it('lets a color take precedence over an intent', () => {
+        const el = renderChip({intent: 'primary', color: 'purple', children: 'Preset'});
 
-        expect(el.style.getPropertyValue('--xh-chip-color')).toBe('var(--xh-purple)');
-        expect(el.classList).toContain('xh-chip--custom');
+        expect(el.style.getPropertyValue('--_color')).toBe('var(--xh-purple)');
+        expect(el.style.getPropertyValue('--_color-text-color')).toBe(
+            'var(--xh-purple-text-color)'
+        );
+        expect(el.classList).toContain('xh-chip--colored');
         expect(el.className).not.toMatch(/--intent-/);
+    });
+
+    it('takes its intent family as its color', () => {
+        const el = renderChip({intent: 'warning', children: 'Stale'});
+
+        expect(el.style.getPropertyValue('--_color-label-color')).toBe(
+            'var(--xh-intent-warning-label-color)'
+        );
+        expect(el.classList).toContain('xh-chip--intent-warning');
+    });
+
+    it('derives a family from a CSS color', () => {
+        const el = renderChip({color: 'var(--app-brand)', children: 'Acme'});
+
+        expect(el.style.getPropertyValue('--_color')).toBe('var(--app-brand)');
+        expect(el.style.getPropertyValue('--_color-text-color')).toBe(
+            'oklch(from var(--app-brand) var(--xh-text-lightness) c h)'
+        );
     });
 
     it('takes a size class for each size set, and none when size is unset', () => {

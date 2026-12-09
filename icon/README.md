@@ -21,6 +21,8 @@ curated set of FA Pro icons and provides:
   prop
 - **Intent coloring**: apply `primary`, `success`, `warning`, or `danger` intent for consistent
   semantic styling
+- **Named colors**: draw an icon in a named color or any CSS color with `color`, and in its muted
+  shade with `muted`
 - **Size control**: FA size values from `2xs` through `10x`
 - **FA animation props**: Hoist passes `spin`, `pulse`, `beat`, `bounce`, `rotation`, `flip`, and
   other FontAwesome props to the underlying `FontAwesomeIcon` component
@@ -94,6 +96,11 @@ Icon.upload()    // → Icon.arrowUpFromBracket()
 Icon.check({intent: 'success'})
 Icon.warning({intent: 'danger'})
 Icon.infoCircle({intent: 'primary'})
+
+// Color takes a color name or any CSS color, and wins over intent. Muted draws the muted shade.
+Icon.circle({color: 'teal'})
+Icon.circle({color: 'rates', muted: true})
+Icon.warning({intent: 'warning', muted: true})
 
 // The standard icon for an intent - info, success, warning or danger. Null for no intent.
 Icon.forIntent('warning')
@@ -449,6 +456,8 @@ code. A picker still offers it when it is listed in `icons`.
 | `iconName`  | `IconName`           | Deprecated - use `faName`. Will be removed in v91                                                              |
 | `prefix`    | `HoistIconPrefix`    | Weight variant: `'far'` (regular, default), `'fas'` (solid), `'fal'` (light), `'fat'` (thin), `'fab'` (brands) |
 | `intent`    | `Intent`             | Applies `xh-intent-{intent}` CSS class for semantic coloring                                                   |
+| `color`     | `ColorName`            | Color name or CSS color, drawn as the color's base. Takes precedence over `intent`. See `Colors` in `@xh/hoist/core` |
+| `muted`     | `boolean`            | Draws the muted shade of the color or intent, or the muted text color with neither                               |
 | `title`     | `string`             | Tooltip text rendered as SVG `<title>`                                                                         |
 | `size`      | `string`             | FA size: `'2xs'` through `'10x'`                                                                               |
 | `asHtml`    | `boolean`            | Return raw SVG string instead of React element                                                                 |

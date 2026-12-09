@@ -57,3 +57,39 @@
 
   @return $string;
 }
+
+// A color family: CSS vars derived from one base color, `--{name}` and `--{name}-*`. Include it on
+// `body`, where the shared `--xh-text-lightness`, `--xh-text-muted-lightness` and
+// `--xh-muted-chroma` vars are set, so every
+// member follows the theme. Override the base, or any one member, to fix it in a theme.
+//   -muted            - half the chroma, at lightness 0.54. Takes a white label.
+//   -light, -dark     - lightness plus 0.12 and minus 0.1. For hover and pressed fills.
+//   -text-color       - text in the color, at `--xh-text-lightness`.
+//   -muted-text-color - muted text in the color at `--xh-text-muted-lightness` and half the chroma.
+//   -label-color      - text on the base: white below lightness 0.62, else black. Pass `$label`
+//                       to set it instead.
+//   -trans1, -trans2  - tints of the base, at the alphas `--xh-intent-a1` and `--xh-intent-a2`.
+// stylelint-disable-next-line scss/no-global-function-names -- a mixin, not the sass:color function
+@mixin color-family($name, $base, $label: null) {
+  --#{$name}: #{$base};
+  --#{$name}-muted: oklch(from var(--#{$name}) 0.54 calc(c * var(--xh-muted-chroma)) h);
+  --#{$name}-light: oklch(from var(--#{$name}) calc(l + 0.12) c h);
+  --#{$name}-dark: oklch(from var(--#{$name}) calc(l - 0.1) c h);
+  --#{$name}-text-color: oklch(from var(--#{$name}) var(--xh-text-lightness) c h);
+  --#{$name}-muted-text-color: oklch(from var(--#{$name}) var(--xh-text-muted-lightness) calc(c * var(--xh-muted-chroma)) h);
+  @if $label {
+    --#{$name}-label-color: #{$label};
+  } @else {
+    --#{$name}-label-color: oklch(from var(--#{$name}) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  }
+  --#{$name}-trans1: rgb(from var(--#{$name}) r g b / var(--xh-intent-a1));
+  --#{$name}-trans2: rgb(from var(--#{$name}) r g b / var(--xh-intent-a2));
+}
+
+// Utility classes that set `color` to a member of a color family: `.{name}` for the base, then
+// `-muted`, `-light`, `-dark`, `-text-color` and `-muted-text-color`.
+@mixin color-classes($name) {
+  @each $member in ('', '-muted', '-light', '-dark', '-text-color', '-muted-text-color') {
+    .#{$name}#{$member} { color: var(--#{$name}#{$member}); }
+  }
+}

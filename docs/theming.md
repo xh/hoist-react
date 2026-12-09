@@ -17,6 +17,11 @@ Theme colors come in three families:
   and items, in `--xh-bg-highlight` and `--xh-grid-row-hover-bg`. The seeds do not change it.
 - **Intents** - one fill color each for `primary`, `success`, `warning` and `danger`, in
   `--xh-intent-<name>`. Hoist derives the other shades of an intent from its fill.
+- **Named colors** - eight colors for decoration and identity: `blue`, `green`, `teal`, `purple`,
+  `pink`, `red`, `orange` and `yellow`, in `--xh-<color>`.
+
+Intents and named colors are both [color families](#color-families): a base color and the members
+Hoist derives from it.
 
 Hoist writes these colors in OKLCH. Its lightness number tracks perceived lightness, so a re-tint
 that keeps each lightness also keeps the contrast between colors.
@@ -46,7 +51,7 @@ one step higher. L is the OKLCH lightness of the step.
 | 5    | Quiet border                        | 0.87    | Hairlines                           | 0.31   |
 | 6    | Defined border, tracks              | 0.8     | Border, tracks                      | 0.37   |
 | 7    | Control outline                     | 0.63    | Control outline                     | 0.53   |
-| 8    | Muted text                          | 0.53    | Muted text                          | 0.72   |
+| 8    | Muted text                          | 0.51    | Muted text                          | 0.72   |
 | 9    | Secondary text                      | 0.45    | Secondary text                      | 0.8    |
 | 10   | Body text                           | 0.31    | Body text                           | 0.94   |
 | 11   | Strong text                         | 0.24    | Strong text                         | 0.98   |
@@ -63,7 +68,8 @@ The dark theme sets its own hue, to match the selection blue. `--xh-neutral-dept
 dark fills that sit on a surface, such as `--xh-bg-highlight`.
 
 The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8,
-`--xh-text-color-highlight` step 11 and `--xh-border-color` step 5.
+`--xh-text-color-highlight` step 11 and `--xh-border-color` step 5. Step 8 takes its lightness from
+`--xh-text-muted-lightness`, which muted text in a color also reads.
 
 **Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with
 the standard button grays, write an `oklch()` that reads `--xh-neutral-hue` and
@@ -93,18 +99,90 @@ Component background vars read one of the two: `--xh-grid-bg` reads `--xh-bg`, a
 `--xh-toolbar-bg` reads `--xh-bg-alt`. A new background should do the same, so that it follows an
 app's change to either surface. Selected items read `--xh-bg-highlight`, from the selection blue.
 
+## Color Families
+
+A color family is a set of CSS vars derived from one base color. The `color-family` mixin in
+`styles/helpers.scss` writes the family, and `vars.scss` uses it for each named color and intent.
+
+| Member               | Derived as                                          | Use                                |
+|----------------------|-----------------------------------------------------|------------------------------------|
+| `--<color>`          | The base                                            | Fills, icons on their own          |
+| `-muted`             | Lightness 0.54, chroma times `--xh-muted-chroma`    | Quieter fills, muted icons         |
+| `-light`, `-dark`    | Base lightness plus 0.12 and minus 0.1              | Hover and pressed fills            |
+| `-text-color`        | Lightness `--xh-text-lightness`                     | Text in the color, icons beside it |
+| `-muted-text-color`  | Lightness `--xh-text-muted-lightness`, muted chroma | Muted text in the color            |
+| `-label-color`       | White below base lightness 0.62, else black         | Text on the base fill              |
+| `-trans1`, `-trans2` | Base at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content               |
+
+Three vars hold the rules every family shares. The dark theme changes two of them, so no color
+writes a dark value of its own.
+
+| Var                         | Light | Dark | Effect                                         |
+|-----------------------------|-------|------|------------------------------------------------|
+| `--xh-text-lightness`       | 0.48  | 0.76 | Lightness of every `-text-color`               |
+| `--xh-text-muted-lightness` | 0.51  | 0.72 | Lightness of muted text, neutral or in a color |
+| `--xh-muted-chroma`         | 0.5   | 0.5  | Chroma multiplier for `-muted` members         |
+
+The named colors have one base for both themes. Each base has lightness 0.54 and chroma 0.16, except
+teal at chroma 0.09, the most that sRGB holds for teal at that lightness. Orange (0.68) and yellow
+(0.8) are lighter, so they read as orange and yellow and take a black label. As icons on the light
+page they fall under 3:1, so use them as fills.
+
+The utility classes match the var names. `.xh-<color>`, `-muted`, `-light` and `-dark` set `color`
+to a fill shade, for an icon or graphic. `.xh-<color>-text-color` and `-muted-text-color` set text.
+The same classes exist for each intent, such as `.xh-intent-warning-text-color`.
+
+### An App's Own Color
+
+Include the mixins on `body` in the app's theme file. Use the app's own prefix, not `--xh-`.
+
+```scss
+@use '@xh/hoist/styles/helpers' as xh;
+
+body.xh-app {
+  @include xh.color-family(app-rates, oklch(0.54 0.09 185));
+  @include xh.color-classes(app-rates);
+
+  &.xh-dark {
+    --app-rates: oklch(0.62 0.1 185);
+  }
+}
+```
+
+To change one member in one theme, set that member and leave the others to derive. Set the family
+on `body`: a member computed there does not follow a base that a descendant element overrides.
+
+### Colors by Name
+
+`Colors`, in `@xh/hoist/core`, maps a name to a family, so code and data can name a color. The
+built-in names are the eight named colors and the four intents. Register an app's color at startup:
+
+```typescript
+Colors.register({name: 'rates', cssVar: '--app-rates'}); // a family written in app SCSS
+Colors.register({name: 'client', color: brandColor, darkColor: brandDarkColor}); // set at runtime
+```
+
+A color set at runtime has no SCSS. Hoist writes its family in a style element on `body`, as
+`--xh-app-color-<name>` and its members.
+
+The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A name gives the
+family's vars. Any other color gets a family derived from it, so its text is still lit for each
+theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
+
+`Colors.resolve(name, member)` returns CSS for one member, such as
+`Colors.resolve('rates', 'trans1')`. `Colors.validate()` and `Colors.getSchema()` check a color
+stored as data, which takes a registered name or a hex color.
+
 ## Intent Colors
 
-Each intent has one fill per theme in `--xh-intent-<name>`, for `primary`, `success`, `warning`
-and `danger`. Hoist derives the other shades from the fill with CSS relative colors:
+Each intent has one fill per theme in `--xh-intent-<name>`, for `primary`, `success`, `warning` and
+`danger`. An intent is a [color family](#color-families), so it has every member of a family, with a
+white `-label-color`. Hoist also derives these shades from the fill:
 
 | Shade                   | Derived as                                         | Use                                  |
 |-------------------------|----------------------------------------------------|--------------------------------------|
-| `--xh-intent-<name>`    | The fill                                           | Button fills, icons, graphics        |
 | `-darker`, `-darkest`   | Fill lightness minus 0.05 and 0.1                  | Hover and pressed fills              |
 | `-lighter`, `-lightest` | Lightness 0.86 and 0.95 light, 0.76 and 0.84 dark  | Pale fills in light, bright shades in dark |
-| `-trans1`, `-trans2`    | Fill at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content, such as callouts and minimal chips |
-| `-text-color`           | Fill at lightness 0.48 light, 0.76 dark            | Text in the intent color             |
 
 Two rules decide which shade to read:
 
@@ -113,7 +191,8 @@ Two rules decide which shade to read:
   exception listed in [Contrast Rules](#contrast-rules).
 
 The `.xh-intent-<name>` utility classes and the `intent` prop of an `Icon` set `color` to the fill.
-Use them for icons. For intent-colored text in your own CSS, read `--xh-intent-<name>-text-color`.
+Use them for icons. For intent-colored text, use `.xh-intent-<name>-text-color`, or read
+`--xh-intent-<name>-text-color` in your own CSS.
 
 The `neutral` intent is different. Its five shades, `--xh-intent-neutral` and its `-darker`,
 `-darkest`, `-lighter` and `-lightest`, are each set on their own with the ramp seeds. It has no
@@ -124,16 +203,17 @@ The `neutral` intent is different. Its five shades, `--xh-intent-neutral` and it
 Hoist's default themes meet these WCAG contrast ratios in both themes. Check them after a change to
 a fill, a ramp step or a text var.
 
-- Body text (`--xh-text-color`) and muted text (`--xh-text-color-muted`): 4.5:1 on `--xh-bg` and
-  `--xh-bg-alt`.
-- Intent text (`--xh-intent-<name>-text-color`): 4.5:1 on `--xh-bg`.
+- Body text (`--xh-text-color`) and muted text (`--xh-text-color-muted`): 4.5:1 on `--xh-bg`,
+  `--xh-bg-alt` and the hover fill.
+- Text in a color (`-text-color` and `-muted-text-color`): 4.5:1 on `--xh-bg`.
 - A white label on an intent fill: 4.5:1. The one exception is the light `warning` fill, at 4.2:1.
-- A white label on a named base or `-muted` color, such as a version bar: 4.5:1.
+- A named color's `-label-color` on its base, and a white label on its `-muted`, such as a version
+  bar: 4.5:1.
 - The focus ring (`--xh-focus-outline-color`): 3:1 on `--xh-bg` and `--xh-bg-alt`.
 
-Intent text and the focus ring take a fixed lightness from their source: `-text-color` from its
-fill, and the focus ring from `--xh-intent-primary` at lightness 0.6. A new fill changes their hue
-but not their lightness.
+Text in a color family and the focus ring take a fixed lightness from their source: `-text-color`
+from its base, and the focus ring from `--xh-intent-primary` at lightness 0.6. A new fill changes
+their hue but not their lightness.
 
 ## Recipes for Apps
 
@@ -301,9 +381,9 @@ that changes its font must review any feature codes it sets.
 
 ### Recipes for Type
 
-These recipes are for an app with a specific need. A theme shared by a client's apps belongs in
-that client's plugin. Set each override on `body.xh-app`. A value set there also applies to a
-mobile client that loads the same stylesheet. To change desktop only, use `body.xh-app:not(.xh-mobile)`.
+These recipes are for an app with a specific need. A theme shared by a client's apps belongs in that
+client's plugin. Set each override on `body.xh-app`. A value set there also applies to a mobile
+client that loads the same stylesheet. To change desktop only, use `body.xh-app:not(.xh-mobile)`.
 
 To change the text size of the whole app, set all four sizes. Set `--xh-line-height` only if the
 default ratio does not suit the new size.
@@ -389,24 +469,15 @@ set them itself if they should match.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
   Colors 9 and 10 repeat 1 and 2.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
-- **Named colors** - `--xh-blue`, `--xh-red` and the other named colors are one fixed palette.
-  Each base color has lightness 0.54 in both themes, at chroma 0.16, like the intent fills. The two
-  bright hues are lighter: orange sits at 0.68 and yellow at 0.8. The `-muted`, `-light` and
-  `-dark` variants derive from the base, and so do `--xh-text-color-accent`,
-  `--xh-bg-highlight-alt`, `--xh-grid-cell-changed-bg` and the PDF viewer highlights. A label on a
-  base, `-muted` or `-dark` color is white. A label on orange, yellow or a `-light` color is dark.
-  Text in a named color reads its `-text-color`, such as `--xh-red-text-color`, which takes the
-  lightness of the intent text colors. Icons and graphics read the base. The utility classes match
-  the var names: `.xh-red` sets the base color, for an icon or graphic, and `.xh-red-text-color`
-  sets the text color, for text. The named grays, such as `--xh-gray`, are not in this list: they
-  read ramp steps.
+-  **Named colors** - `--xh-blue`, `--xh-red` and the other named colors have fixed bases. Their
+  families derive from the base, and so do `--xh-text-color-accent`, `--xh-bg-highlight-alt`,
+  `--xh-grid-cell-changed-bg`, the PDF viewer highlights and the version bars. See [Color
+  Families](#color-families). The named grays, such as `--xh-gray`, are not in this list: they read
+  ramp steps.
 - **TreeMap heat scale** - the red to green color axis of a `TreeMap` is fixed, one scale per
   theme. Highcharts blends between its stops, so they are literal colors.
 - **File-type icons** - the `.xh-file-icon-*` classes take the brand color of each file type, so
   a user can recognize the type.
-- **Test version bar** - `--xh-version-bar-test-bg` is a fixed teal, so a test environment reads
-  the same in every app. It has the lightness of the named colors. The other environments use
-  named colors.
 - **Mobile safe areas** - `--xh-viewport-bg` is black in both themes, so the areas of a phone
   screen that an app cannot reach read as off.
 

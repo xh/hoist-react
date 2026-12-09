@@ -8,6 +8,7 @@ import type {IconDefinition, IconName} from '@fortawesome/fontawesome-svg-core';
 import type {FontAwesomeIconProps} from '@fortawesome/react-fontawesome';
 import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent, Thunkable} from '@xh/hoist/core';
+import {type ColorName, Colors} from '@xh/hoist/core/color/Colors';
 import {apiDeprecated, logWarn, throwIf} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {last, split, toLower} from 'lodash';
@@ -29,6 +30,15 @@ export interface IconProps extends HoistProps, Partial<Omit<FontAwesomeIconProps
     prefix?: HoistIconPrefix;
 
     intent?: Intent;
+
+    /**
+     * A registered color name or any CSS color, drawn as the color's base. Takes precedence over
+     * `intent`. See {@link Colors}.
+     */
+    color?: ColorName;
+
+    /** True for the color's muted shade, at half the chroma. With no color, the muted text color. */
+    muted?: boolean;
 
     /** Optional tooltip string. */
     title?: string;
@@ -1099,9 +1109,12 @@ export const Icon = {
             prefix = 'far',
             className,
             intent,
+            color,
+            muted,
             title,
             size,
             asHtml = false,
+            style,
             ...rest
         } = opts ?? {};
         if (iconName && !faName) {
@@ -1112,12 +1125,16 @@ export const Icon = {
             });
             faName = iconName;
         }
-        if (intent) {
-            className = classNames(className, `xh-intent-${intent}`);
+        if (color) {
+            style = {...style, color: Colors.resolve(color, muted ? 'muted' : 'base')};
+        } else if (intent) {
+            className = classNames(className, `xh-intent-${intent}${muted ? '-muted' : ''}`);
+        } else if (muted) {
+            className = classNames(className, 'xh-text-color-muted');
         }
         return asHtml
-            ? iconHtml({faName, prefix, className, title, size})
-            : iconCmp({faName, prefix, className, title, size, ...rest});
+            ? iconHtml({faName, prefix, className, title, size, style})
+            : iconCmp({faName, prefix, className, title, size, style, ...rest});
     },
 
     /**

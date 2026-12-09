@@ -9,8 +9,9 @@ import {castArray} from 'lodash';
 import type {ReactElement} from 'react';
 
 import {div} from '@xh/hoist/cmp/layout';
-import type {BoxProps, HoistProps, Intent} from '@xh/hoist/core';
+import type {BoxProps, HoistProps, ColorName, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 
@@ -24,6 +25,12 @@ export interface BadgeProps extends HoistProps, BoxProps {
     icon?: ReactElement;
 
     intent?: Intent;
+
+    /**
+     * A registered color name or any CSS color, as the fill. Takes precedence over `intent`. See
+     * {@link Colors}.
+     */
+    color?: ColorName;
 }
 
 /**
@@ -41,23 +48,21 @@ export const [Badge, badge] = hoistCmp.withFactory<BadgeProps>({
     className: 'xh-badge',
 
     render(props, ref) {
-        const classes = [],
-            [
+        const [
                 layoutProps,
-                {className, intent, compact, icon, children, testId, domAttrs, ...restProps}
-            ] = splitLayoutProps(props);
-
-        if (intent) {
-            classes.push(`xh-bg-intent-${intent}`);
-        }
-
-        if (compact) {
-            classes.push('xh-badge--compact');
-        }
+                {className, intent, color, compact, icon, children, testId, domAttrs, ...restProps}
+            ] = splitLayoutProps(props),
+            colorVars = colorRegistry.getStyleVars(color ?? intent);
 
         const divProps = mergeDeep(
-            {className: classNames(className, classes)},
-            {style: layoutProps},
+            {
+                className: classNames(
+                    className,
+                    colorVars && 'xh-badge--colored',
+                    compact && 'xh-badge--compact'
+                )
+            },
+            {style: {...layoutProps, ...colorVars}},
             {[TEST_ID]: testId, ...domAttrs},
             restProps
         );
