@@ -81,6 +81,7 @@ const cube = new Cube({
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
+| `'EXTERNAL_IGNORE_FILTER'` | As `'EXTERNAL'`, keyed by the group alone, under any filter |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
@@ -165,6 +166,9 @@ await cube.loadExternalAggregatesAsync(
   replaces them all, and `updateExternalAggregatesAsync()` merges into existing entries field by
   field. An update with a null value removes it. Loading or updating the data leaves them as they
   are.
+* When both arrive together, pass the external values to the data load:
+  `cube.loadDataAsync(data, info, {externalAggregates, externalInfo})`. Views apply both at once,
+  so they never show the new rows with the old values, or the reverse.
 * Each source keeps its own keys in `Cube.info`. A load of the data replaces only the info given
   with the data, and a load of external aggregates only theirs. Give the two distinct keys, such
   as `asOf` and `riskAsOf`.
@@ -173,6 +177,9 @@ await cube.loadExternalAggregatesAsync(
   plus the row's own dimension values - use it to ask the data source for what the View needs.
   A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
   leaves the group rows null.
+* A source that cannot apply the View's filter can key by the row's own dimension values alone.
+  Give the field `'EXTERNAL_IGNORE_FILTER'` in place of `'EXTERNAL'`. Its rows
+  then read a value under any filter, for the whole group rather than the filtered leaves.
 * In a pivoted View, a pivot cell reads the entry for its group row's dimensions plus the pivot
   dimensions down to the cell, e.g. `{fund: 'Alpha', region: 'US'}` for the US cell of the Alpha
   row. `View.groupShape.cellGroupings` lists these. A cell for an empty pivot value reads the

@@ -49,6 +49,12 @@ export interface CubeFieldSpec extends FieldSpec {
      *
      * A row for which this returns false publishes a null value and contributes nothing to the
      * aggregations of its ancestors.
+     *
+     * A pivot cell calls this twice: once with its group row's dimension and value, and once with
+     * its own pivot dimension and value. Both calls get the cell's applied dimensions on both axes,
+     * and the cell aggregates only if both return true. A field excluded at a group row is
+     * therefore also excluded from that row's pivot cells, unless the function allows it for the
+     * cell's pivot values.
      */
     canAggregateFn?: CanAggregateFn;
 
@@ -77,6 +83,7 @@ export type AggregatorToken =
     | 'SUM'
     | 'SUM_STRICT'
     | 'EXTERNAL'
+    | 'EXTERNAL_IGNORE_FILTER'
     | 'UNIQUE';
 
 /**
@@ -116,6 +123,7 @@ export class CubeField extends Field {
     static sumAggregator = new SumAggregator();
     static sumStrictAggregator = new SumStrictAggregator();
     static externalAggregator = new ExternalAggregator();
+    static externalIgnoreFilterAggregator = new ExternalAggregator({ignoreFilter: true});
     static uniqueAggregator = new UniqueAggregator();
 
     constructor({
@@ -166,6 +174,8 @@ export class CubeField extends Field {
                     return CubeField.sumStrictAggregator;
                 case 'EXTERNAL':
                     return CubeField.externalAggregator;
+                case 'EXTERNAL_IGNORE_FILTER':
+                    return CubeField.externalIgnoreFilterAggregator;
                 case 'UNIQUE':
                     return CubeField.uniqueAggregator;
                 default:
