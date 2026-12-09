@@ -34,7 +34,6 @@ import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {Property} from 'csstype';
 import {castArray, clone, isEmpty, trim} from 'lodash';
 import moment from 'moment';
 import type {CSSProperties, ReactElement, ReactNode} from 'react';
@@ -163,7 +162,7 @@ export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, Hoi
     strictInputParsing?: boolean;
 
     /** Alignment of entry text within control, default 'left'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /**
      * The precision of time selection that accompanies the calendar.

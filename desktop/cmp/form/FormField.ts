@@ -268,7 +268,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 position: tooltipPosition,
                 boundary: tooltipBoundary,
                 disabled: !severityToDisplay,
-                content: getValidationTooltipContent(validationResultsToDisplay)
+                content: getValidationTooltipContent(validationResultsToDisplay, testId)
             });
         }
 
@@ -283,13 +283,16 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                     ? tooltip({
                           openOnTargetFocus: false,
                           className: validationMsgCls,
+                          testId: getTestId(testId, 'validation-msg'),
                           children: firstMsg + ' (...)',
                           content: getValidationTooltipContent(
-                              validationResultsToDisplay
+                              validationResultsToDisplay,
+                              testId
                           ) as ReactElement
                       })
                     : div({
                           className: validationMsgCls,
+                          [TEST_ID]: getTestId(testId, 'validation-msg'),
                           children: firstMsg
                       });
         }
@@ -331,6 +334,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                         layoutProvider({size, children: childEl}),
                         div({
                             className: 'xh-form-field__inner__info-msg',
+                            [TEST_ID]: getTestId(testId, 'info-msg'),
                             omit: !info,
                             children: info
                         }),
@@ -440,15 +444,20 @@ function getValidChild(children) {
     return child;
 }
 
-function getValidationTooltipContent(validationResults: ValidationResult[]): ReactElement | string {
+function getValidationTooltipContent(
+    validationResults: ValidationResult[],
+    fieldTestId: string
+): ReactElement {
+    const testId = getTestId(fieldTestId, 'validation-tooltip');
     if (isEmpty(validationResults)) {
         return null;
     } else if (validationResults.length === 1) {
-        return first(validationResults).message;
+        return span({[TEST_ID]: testId, children: first(validationResults).message});
     } else {
         const severity = first(validationResults).severity;
         return ul({
             className: `xh-form-field__validation-tooltip xh-form-field__validation-tooltip--${severity}`,
+            [TEST_ID]: testId,
             children: validationResults.map((it, idx) => li({key: idx, children: it.message}))
         });
     }
