@@ -12,11 +12,21 @@ The chart package draws charts with [Highcharts][highcharts]. It offers two kind
 | `ChartModel` | `chart` | Any Highcharts chart. You write the Highcharts options and series. |
 | `TimeSeriesChartModel` | `timeSeriesChart` | Values over time from a `Store`, with panes, rebase, range buttons and a navigator. You write a short config. |
 | `CategoryChartModel` | `categoryChart` | Values over named categories from a `Store`, as columns, bars, lines, areas, a pie or a waterfall. You write a short config. |
+| `XYChartModel` | `xyChart` | Scatter, bubble and line charts of one value against another from a `Store`, over a numeric or date x axis. You write a short config. |
 
-`TimeSeriesChartModel` and `CategoryChartModel` are declarative models. An app builds each one
+To pick a declarative model, look at how the rows map to points:
+
+| Model | One point per | Use it for |
+|-------|---------------|------------|
+| Time series | Time and series. Two rows at one time are an error. | Values over time: prices, balances, metrics. |
+| Category | Category and series. Rows with the same category merge. | Values by name: P&L by sector, a breakdown. |
+| XY (scatter) | Row. Rows never merge. | The relationship between two measures: risk against return, a yield curve. |
+
+`TimeSeriesChartModel`, `CategoryChartModel` and `XYChartModel` are declarative models. An app builds each one
 from a config that names fields, series and axes, and the model writes the Highcharts options.
 They render through `ChartModel` and `chart`, so they share their sizing, theme, context menu,
-export and clipboard support.
+export and clipboard support. All three extend `BaseStoreChartModel`, which holds what they share: the
+store, series edits, series state and colors, and copy and export.
 
 All components in this package are cross-platform. The context menu shows on desktop only.
 
@@ -181,6 +191,8 @@ These keys describe the chart:
 | `title`, `subtitle` | Chart titles. |
 | `legend` | `{enabled, position}`. Shown by default when the chart has more than one series. |
 | `tooltip` | `{enabled, mode}`. `mode` is `'shared'` (default) or `'single'`. |
+| `timeFormat` | Format of the time that heads the tooltip. See [Time formats](#time-formats). |
+| `timeAxisFormat` | Format of the time axis labels. See [Time formats](#time-formats). |
 | `collapseGaps` | True (default) to close gaps where no data exists, such as weekends. False for a true time scale. |
 | `rebase`, `rebaseFrom` | See [Rebase](#rebase). |
 | `range`, `rangePresets` | See [Range](#range). |
@@ -206,7 +218,8 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `name` | Default the field's `displayName`. |
 | `type` | `line` (default), `spline`, `step`, `area`, `areaspline` or `column`. |
 | `splitBy` | A field. The series becomes a template for one series per value of the field. |
-| `splitLimit` | Most series a split makes. Default 20. Extra values are dropped, and the model logs a warning. |
+| `splitLimit` | Most series a split makes. Default 20. Values past it are not drawn. See `splitCounts` below. |
+| `splitColors` | Colors of some split values, by value: `{AAPL: 'series2'}`. See [Colors](#colors). |
 | `pane`, `axis` | Where the series draws. See [Panes and axes](#panes-and-axes). |
 | `color` | A `ChartColor`. See [Colors](#colors). |
 | `colorBy` | `'sign'` draws values below zero in the negative color. |
@@ -224,6 +237,18 @@ series with more.
 `splitBy` partitions rows and never aggregates them. Aggregate in a `Cube` or on the server
 first. Split values appear in order of first appearance in the store, so sort the store to set
 the order.
+
+A split makes at most `splitLimit` series, from the first values in store order. The chart does
+not draw the later values, and the model logs a warning once. Read the model's observable
+`splitCounts` to tell users. It holds `{valueCount, seriesCount}` for each series with `splitBy`,
+by its id:
+
+```ts
+const {valueCount, seriesCount} = chartModel.splitCounts.peers;
+if (valueCount > seriesCount) note = `Showing the first ${seriesCount} of ${valueCount} symbols`;
+```
+
+To choose which values a chart draws, sort or filter the store.
 
 Each split series gets the id `<seriesId>|<value>`. Apps persist these ids and get them in
 `onPointClick`, so the value is written the same way everywhere, never by locale:
@@ -270,7 +295,9 @@ the first axis of the first pane.
 A `format` is a format reference or a function.
 
 A format reference (`FormatRef`) names a Hoist format, with its options. Chart values are
-numbers, so use a number format: the model logs a date format as a config problem. See
+numbers, so use a number format: the model logs a date format as a config problem. Times and
+date categories take a date format instead - see [Time formats](#time-formats) and
+[Categories and rows](#categories-and-rows). See
 [Named Formats](../../format/README.md#named-formats) for the names and options:
 
 ```typescript
@@ -296,9 +323,34 @@ format: v => `${fmtNumber(v * 10000, {precision: 0, asHtml: true})} bps`
 ```
 
 The context says where the value shows: `target` is `'axis'` or `'tooltip'`, with the `axisId`
-and, in a tooltip, the `seriesId`. An axis without a format takes the format of its first series,
-and a series without one takes the format of its axis. With neither, values show as
-`fmtNumber()` shows them.
+and, in a tooltip, the `seriesId` and the `record` behind the point. Use the record to show other
+fields of the row next to the value. The record is null where a point has no row, such as a
+category that a split series has no row for. A rebased value in a time series tooltip does not
+go through the format.
+
+An axis without a format takes the format of its first series, and a series without one takes the
+format of its axis. With neither, values show as `fmtNumber()` shows them.
+
+### Time formats
+
+`timeFormat` and `timeAxisFormat` each take a date format reference or a function:
+
+```typescript
+timeFormat: 'dateTime'
+timeFormat: {name: 'date', fmt: 'D MMM YYYY'}
+timeAxisFormat: {name: 'date', fmt: 'MMM YY'}
+```
+
+`timeFormat` formats the time that heads the tooltip. By default the header is a long date, such
+as `Fri 2 Jan 2026`, with the time of day when any point has one. A `timeFormat` applies as given,
+so pick `'dateTime'` or another format with a time for intraday data.
+
+`timeAxisFormat` formats the labels of the time axis. By default Highcharts changes the label
+format with the zoom level, from years down to times of day. A `timeAxisFormat` applies one format
+at every zoom level, so set it only where one format suits the whole range a user can zoom to.
+
+The model logs a number format as a config problem. A function takes the time in epoch ms, and a
+context whose `target` is `'tooltip'` or `'axis'`.
 
 The string is plain text or simple HTML. The chart draws it as HTML, as given, so the function
 must escape any text it takes from data or from users.
@@ -320,6 +372,28 @@ chart draws, while one is free. A split value keeps its color as data reloads an
 values come and go. The model keeps the colors of up to 100 values that have left the data, and
 drops the oldest beyond that. A split value has one color in every series split by the same field, so a
 symbol's price line and its volume bars match.
+
+`splitColors` sets the color of some split values, by value:
+
+```typescript
+{id: 'price', field: 'price', splitBy: 'symbol', splitColors: {AAPL: '#1c7ed6', MSFT: 'series2'}}
+```
+
+A listed value takes its color, ahead of the series' `color`, and takes no palette slot. Other
+values take `color`, or a palette color if the series sets none. An `auto` entry gives a value a
+palette color even when the series sets `color`.
+
+Key each value by its text: a `LocalDate` by its ISO date, a `Date` by its ISO date-time, and a
+blank value by `''`. The legend shows a blank value as `[blank]`, but that is not its key.
+
+Each series reads only its own `splitColors`. For two series split by one field, such as a
+symbol's price line and its volume bars, set the map once in `seriesDefaults` to keep their colors
+in step. A series' own map merges over the default, key by key. A series without `splitBy` ignores
+the default. A series with `colorBy: 'sign'` takes its colors from the sign, so the model reports
+`splitColors` on it.
+
+Series and pie slices take their colors from these keys and the theme palette. A Highcharts
+`colors` option in `highchartsConfig` does not apply to them.
 
 ### Rebase
 
@@ -399,6 +473,7 @@ Derived, read-only members:
 - `resolvedSeries` - every series, fixed and split, with defaults, state, layout and color, as
   `ResolvedTimeSeries` objects. An app can read them to build its own legend or controls.
 - `visibleSeries` - the series that are not hidden.
+- `splitCounts` - the values of each split and the series made from them. See [Series](#series).
 - `visibleRange` - the window on screen as `{min, max}` in epoch ms.
 - `highchart` - the live Highcharts chart, for reading only.
 
@@ -527,6 +602,8 @@ describe the chart:
 | `categoryField` | Required. The field that names each row's category. |
 | `series` | Required. Series in draw and legend order. |
 | `categoryTitle` | Title of the category axis. Default the field's `displayName`. |
+| `categoryFormat` | Date format reference for `Date` and `LocalDate` categories. See [Categories and rows](#categories-and-rows). |
+| `categoryColors` | Colors of some categories, by category label as shown: `{Cash: 'neutral'}`, or `{'Jan 2026': 'series1'}` with a `categoryFormat`. For a pie, or a chart with one column series. See [Chart types](#chart-types). |
 | `type` | Default type of every series: `column` (default), `bar`, `line`, `spline`, `area`, `areaspline`, `pie` or `waterfall`. |
 | `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`. An axis without a `side` sits on the left. |
 | `stacking` | `'normal'` or `'percent'`. Stacks the series of the chart's `type`. |
@@ -534,14 +611,28 @@ describe the chart:
 | `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. `axis` defaults to the first axis. |
 | `highchartsConfig` | Highcharts options, deep-merged last. An `xAxis` or `yAxis` object applies to every axis. An array merges by index. |
 
-A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `axis`, `color`,
-`colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as a
-time series spec does. A waterfall series also takes `sumField` and `intermediateSumField`.
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `splitColors`,
+`axis`, `color`, `colorBy`, `lineWidth`, `dashStyle`, `format`, `hidden`, `linkedTo` and
+`highchartsConfig`, as a time series spec does. A waterfall series also takes `sumField` and
+`intermediateSumField`.
 
 ### Categories and rows
 
 Categories show in store order, by first appearance. Sort the store, or filter it, to set the
 order and the top N. The model skips rows with no category: null, undefined or `''`.
+
+A category shows as a string. A `Date` shows as `fmtDate()` shows it, and a `LocalDate` as its
+ISO date. Set `categoryFormat` to a date format reference to format both, on the axis, in tooltips
+and in pie slice names:
+
+```typescript
+categoryFormat: {name: 'date', fmt: 'D MMM'}
+```
+
+The label is also the category. Rows whose dates format to the same label share one category, so
+`{name: 'date', fmt: 'MMM YYYY'}` puts every date of a month in one category. The model does not
+aggregate those rows - see below. Use a format that gives each date its own label, or load one
+row per label.
 
 A store load updates the live chart in place, without a rebuild, even when it re-sorts, adds or
 removes categories. A load that changes the set or order of split values rebuilds the chart.
@@ -561,8 +652,20 @@ series with no value for a category shows a gap there.
 - `bar` draws the chart on its side, with categories down the left. Series that set `line` or
   another type turn with it.
 - `pie` draws one series, with one slice per category. It takes no `splitBy`, and it ignores
-  `axes` and `stacking`. Its legend is off by default, and each slice shows its category.
+  `axes` and `stacking`. Its legend is off by default, and each slice shows its category. Each
+  slice takes a palette color, which it keeps as data reloads, as a split value does.
 - `waterfall` draws each value as a rise or a fall from the running total.
+
+`categoryColors` sets the color of some categories, by category label. It applies to two kinds of
+chart:
+
+- A pie. A slice not listed takes a palette color, as above.
+- A chart with one series that draws columns or bars, with no `splitBy` and no `colorBy`. A
+  column not listed takes the series' color, so one entry highlights one column. An `auto` entry
+  also leaves a column in the series' color.
+
+With more than one series, or a split, color tells the series apart, so `categoryColors` does
+not apply. A waterfall, a line and a sign-colored series have colors of their own.
 
 `stacking` applies to the series of the chart's `type`. A series that sets another type, such
 as a line over stacked columns, does not stack. With `'percent'`, the axis of the stacked series
@@ -625,8 +728,9 @@ same rules. Other config keys are fixed after construction.
 `seriesState` at `<path>.series`.
 
 The model checks its config as a time series chart does. It also logs a pie with more or less
-than one series, a pie series with `splitBy` or `type`, a series type of `bar` or `pie`, and a
-sum field on a series that is not a waterfall, or that names the series' `field` or `splitBy`.
+than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart it does not
+apply to, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
+that names the series' `field` or `splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
@@ -634,5 +738,132 @@ percent share or a computed waterfall sum. The default context menu holds the `C
 defaults plus `restoreDefaults`. Change it for the app with `CategoryChartModel.defaults.contextMenu`.
 A `contextMenu` function and each custom item get a `CategoryChartMenuContext`, whose `model` is
 the `CategoryChartModel`.
+
+## XY Charts
+
+`XYChartModel` draws scatter, bubble and line charts of one value against another. Each store
+row is one point, and rows never merge, so a chart can hold any number of points at any x. The x
+axis holds numbers or dates.
+
+### A first XY chart
+
+```typescript
+import {xyChart, XYChartModel} from '@xh/hoist/cmp/chart';
+
+const model = new XYChartModel({
+    store: {
+        fields: [
+            'fund',
+            'sector',
+            {name: 'vol', type: 'number', displayName: 'Volatility'},
+            {name: 'ret', type: 'number', displayName: 'Return'},
+            {name: 'aum', type: 'number', displayName: 'AUM'}
+        ]
+    },
+    xField: 'vol',
+    xAxis: {format: {name: 'percent', precision: 0}},
+    labelField: 'fund',
+    axes: [{id: 'ret', format: {name: 'percent', precision: 1}}],
+    series: [{id: 'funds', field: 'ret', splitBy: 'sector'}],
+    valueLines: [{value: 0, label: 'Zero'}],
+    xLines: [{value: 0.25, label: 'Risk limit'}]
+});
+
+model.store.loadData(rows);
+panel({children: xyChart({model, flex: 1})});
+```
+
+This draws one scatter series per sector. Each point is a fund, named by `fund` in its tooltip.
+
+### Config
+
+`XYChartConfig` takes the same keys as the other models to set up the model: `store`,
+`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+describe the chart:
+
+| Key | Description |
+|-----|-------------|
+| `xField` | Required. The field that holds each point's x: a number, a `Date`, a `LocalDate` or epoch ms. |
+| `series` | Required. Series in draw and legend order. |
+| `xAxis` | The x axis: `{type, title, format, min, max}`. See [The x axis](#the-x-axis). |
+| `labelField` | The field that names each point, in its tooltip and in point labels. |
+| `axes` | Value axes: `{id, side, title, format, min, max, type}`. Default one axis, `main`, on the left. |
+| `title`, `subtitle`, `legend` | As for a time series chart. |
+| `tooltip` | `{enabled}`. A tooltip shows one point, so `mode` must be `'single'`, the default. |
+| `valueLines` | Horizontal lines: `{axis, value, label, color, dashStyle}`. |
+| `xLines` | Vertical lines: `{value, label, color, dashStyle}`. `value` is a number, or an ISO date on a date axis. |
+| `highchartsConfig` | Highcharts options, deep-merged last. |
+
+A series spec takes `id`, `field`, `name`, `type`, `splitBy`, `splitLimit`, `splitColors`,
+`axis`, `color`, `format`, `hidden`, `linkedTo` and `highchartsConfig`, as in the other models,
+and these:
+
+| Key | Description |
+|-----|-------------|
+| `type` | `scatter` (default), `bubble`, `line` or `spline`. |
+| `sizeField` | Bubble only, and required for a bubble. The field that sizes each point. |
+| `sizeFormat` | Bubble only. Format of the size in tooltips. |
+| `marker` | `{symbol, radius}`. Every series draws circles by default. A bubble ignores `radius`. |
+| `lineWidth`, `dashStyle` | Line and spline only. |
+| `showLabels` | True to draw each point's label beside it. Needs the chart's `labelField`. Highcharts hides labels that overlap. |
+
+An axis without a title takes the `displayName` of its field. A value axis takes it only when all
+its series read the same field.
+
+### Points
+
+A series skips rows with no number for x or y, and a bubble skips rows with no size. On a log
+axis, a series skips values at or below zero, and the model logs a warning.
+
+Scatter and bubble series keep their points in store order. Line and spline series draw their
+points in order of x. In each case, `onPointClick` and the tooltip find the record behind the
+point.
+
+Highcharts sizes bubbles from the smallest size in the data to the largest, so a negative size
+draws as one of the smallest bubbles. Size by a field that holds a magnitude, such as gross
+exposure. Scatter markers draw at partial opacity, so points that overlap stay visible.
+
+The Toolbox demo draws 1,500 points across three series. Points go to Highcharts as plain arrays,
+so a series is not held to the point limit Highcharts sets on point objects.
+
+A store load replaces the points of the live chart. The model finds a point's record by its
+position, and Highcharts would keep a point it matched to new data at its old position. Points do
+not animate from old values to new ones.
+
+### The x axis
+
+`xAxis.type` is `'linear'`, `'logarithmic'` or `'datetime'`. Without it, an `xField` of type
+`date` or `localDate` gets a `'datetime'` axis, and any other field a `'linear'` one. An `xField`
+that holds epoch ms is a number field, so set `type: 'datetime'` for it.
+
+The x `format` takes a date format reference on a `'datetime'` axis and a number format
+otherwise. Without a format, Highcharts formats the axis labels. On a date axis they change with
+the zoom level. The tooltip shows a date as a time series chart does: a long date, with the time
+of day when any point has one.
+
+On a date axis, `xAxis.min`, `xAxis.max` and `xLines[].value` take ISO dates or date-times.
+
+### Tooltips
+
+A tooltip shows one point. Its header is the point's label, from `labelField`, followed by its
+series name. A point with no label shows its series name alone. Then one row each shows x, y and,
+for a bubble, size. Each row is named by its field's `displayName` and formatted by its own
+format. A format function gets a `dimension` of `'x'`, `'y'` or `'size'` in its context.
+
+### Zoom, state and persistence
+
+A user drags to zoom on both axes. The reset zoom button of Highcharts, `resetZoom()` and the
+`resetZoom` menu item zoom out. Unlike a time series chart, a drag from right to left does not zoom
+out: it zooms in, as a drag in the other direction does. A zoom is not state: it is not persisted,
+and it lasts until the chart is rebuilt.
+
+The state of an XY chart is `seriesState` alone, as for a category chart. `persistWith` takes
+`path` (default `'chart'`) and `persistSeries` (default true).
+
+The bubble series type needs the Highcharts `highcharts-more` module. Without it, a bubble chart
+shows an error placeholder and logs an error once.
+
+`onPointClick` gets a `ChartPointEvent` with the point's `x`, its y as `value`, its `size` for a
+bubble, its `record`, and its `seriesId` and `splitValue`.
 
 [highcharts]: https://www.highcharts.com/

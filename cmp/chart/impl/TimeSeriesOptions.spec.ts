@@ -233,6 +233,50 @@ describe('TimeSeriesOptions', () => {
             expect(html).toContain('B: <b>1.5</b>');
         });
 
+        it('heads the tooltip with a long date, and the time of day for intraday data', () => {
+            const series = [resolved({id: 'a'})];
+            expect(tooltip(build({series}), [point('a', 1)])).toMatch(
+                /^<span>Fri 2 Jan 2026<\/span>/
+            );
+            expect(tooltip(build({series, intraday: true}), [point('a', 1)])).toMatch(
+                /^<span>Fri 2 Jan 2026 00:00<\/span>/
+            );
+        });
+
+        it('heads the tooltip with timeFormat, whether the data is intraday or not', () => {
+            const series = [resolved({id: 'a'})],
+                head = (timeFormat: TimeSeriesChartSpec['timeFormat'], intraday = false) =>
+                    tooltip(build({spec: {timeFormat}, series, intraday}), [point('a', 1)]).split(
+                        '<br/>'
+                    )[0];
+            expect(head('date')).toBe('<span>2026-01-02</span>');
+            expect(head('date', true)).toBe('<span>2026-01-02</span>');
+            expect(head({name: 'date', fmt: 'D MMM [<b>]YYYY'})).toBe(
+                '<span>2 Jan &lt;b&gt;2026</span>'
+            );
+            expect(
+                head((v, ctx) => `${ctx.target} ${ctx.dimension} ${new Date(v).getFullYear()}`)
+            ).toBe('<span>tooltip x 2026</span>');
+        });
+
+        it('leaves time axis labels to Highcharts unless timeAxisFormat is set', () => {
+            const time = new Date(2026, 0, 2).getTime();
+            expect(build({}).xAxis[0].labels).toBeUndefined();
+            expect(
+                axisLabel(
+                    build({spec: {timeAxisFormat: {name: 'date', fmt: 'MMM YY'}}}).xAxis[0],
+                    time
+                )
+            ).toBe('Jan 26');
+            expect(
+                axisLabel(
+                    build({spec: {timeAxisFormat: (v, ctx) => `${ctx.target} ${ctx.dimension}`}})
+                        .xAxis[0],
+                    time
+                )
+            ).toBe('axis x');
+        });
+
         it('puts the first axis on each side of a pane on the plot edge', () => {
             const opts = build({
                 spec: {
