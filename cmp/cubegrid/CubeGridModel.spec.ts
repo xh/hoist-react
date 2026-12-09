@@ -607,6 +607,152 @@ describe('CubeGridModel', () => {
             ]);
         });
 
+        it('places columns locked right after the pivot columns, keeping them there on a rebuild', async () => {
+            const cube = createCube(TRADES),
+                model = autoDestroy(
+                    new CubeGridModel({
+                        cube,
+                        query: PIVOT_QUERY,
+                        columns: [
+                            {field: 'avg', agOptions: {lockPosition: 'right'}},
+                            {field: 'qty'}
+                        ]
+                    })
+                ),
+                {gridModel} = model;
+
+            expect(colIds(gridModel.columns)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+
+            await cube.loadDataAsync([...TRADES, trade(99, 'US', 'Health', 'A', 1)]);
+
+            expect(gridModel.columnState.map(it => it.colId)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Health>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it('places a group locked right after the pivot columns, when all its columns are', () => {
+            const model = createModel({
+                query: PIVOT_QUERY,
+                columns: [
+                    {
+                        groupId: 'extra',
+                        children: [
+                            {field: 'avg', agOptions: {lockPosition: 'right'}},
+                            {field: 'qty', agOptions: {lockPosition: 'right'}}
+                        ]
+                    }
+                ]
+            });
+
+            expect(colIds(model.gridModel.columns)).toEqual([
+                'cubeLabel',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg',
+                'qty'
+            ]);
+        });
+
+        it('keeps a group locked right only in part before the pivot columns, with a warning', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}),
+                model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [
+                        {
+                            groupId: 'extra',
+                            children: [
+                                {field: 'avg', agOptions: {lockPosition: 'right'}},
+                                {field: 'qty'}
+                            ]
+                        }
+                    ]
+                });
+
+            expect(colIds(model.gridModel.columns).slice(0, 3)).toEqual([
+                'cubeLabel',
+                'avg',
+                'qty'
+            ]);
+            expect(warn.mock.calls.flat().join(' ')).toContain("Column group 'extra'");
+        });
+
+        it('puts a column locked right back after the pivot columns when dragged before them', () => {
+            const model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [{field: 'avg', agOptions: {lockPosition: 'right'}}, {field: 'qty'}]
+                }),
+                {gridModel} = model,
+                stateFor = (colId: string) => find(gridModel.columnState, {colId});
+
+            // Simulate a chooser drag of `avg` to the front, and of `qty` after it.
+            gridModel.setColumnState([
+                stateFor('avg'),
+                stateFor('cubeLabel'),
+                stateFor('Energy>>sum'),
+                stateFor('Tech>>sum'),
+                stateFor('measureSummary>>sum'),
+                stateFor('qty')
+            ]);
+
+            expect(gridModel.columnState.map(it => it.colId)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it('restores persisted state for a column locked right after the pivot columns', async () => {
+            const persistWith = {localStorageKey: 'cubeGridTrailing', debounce: 0},
+                columns = [{field: 'avg', agOptions: {lockPosition: 'right' as const}}],
+                first = autoDestroy(
+                    new CubeGridModel({
+                        cube: createCube(TRADES),
+                        query: PIVOT_QUERY,
+                        columns,
+                        gridConfig: {persistWith}
+                    })
+                );
+            first.gridModel.updateColumnState([{colId: 'avg', width: 222}]);
+
+            const emptyCube = createCube([]),
+                second = autoDestroy(
+                    new CubeGridModel({
+                        cube: emptyCube,
+                        query: PIVOT_QUERY,
+                        columns,
+                        gridConfig: {persistWith}
+                    })
+                );
+            await emptyCube.loadDataAsync(TRADES);
+
+            const {columnState} = second.gridModel;
+            expect(columnState.map(it => it.colId)).toEqual([
+                'cubeLabel',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+            expect(find(columnState, {colId: 'avg'}).width).toBe(222);
+        });
+
         it('rebuilds when the fixed columns change', () => {
             const model = createModel({query: PIVOT_QUERY});
 
