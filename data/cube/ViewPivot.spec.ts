@@ -295,11 +295,51 @@ describe('View', () => {
                     }
                 })
             ).toThrow('must not be a dimension');
-            expect(() =>
-                cube.createView({
-                    query: {...QUERY, pivot: {dimensions: ['region'], measures: ['sum']}}
-                })
-            ).toThrow('cannot be both a grouping and a pivot dimension');
+        });
+    });
+
+    describe('pivot on a row dimension', () => {
+        it('fills only the cell for the row value of a dimension on both axes', () => {
+            const view = pivotView(createCube(TRADES), {
+                pivot: {dimensions: ['region'], measures: ['sum']}
+            });
+
+            expect(pick(rowAt(view), 'US>>sum', 'EU>>sum')).toEqual({'US>>sum': 6, 'EU>>sum': 4});
+            expect(pick(rowAt(view, 'US'), 'US>>sum', 'EU>>sum')).toEqual({
+                'US>>sum': 6,
+                'EU>>sum': null
+            });
+        });
+
+        it('breaks down a parent row by the dimension of its child rows', () => {
+            const view = pivotView(createCube(TRADES), {dimensions: ['region', 'sector']});
+
+            expect(pick(rowAt(view, 'US'), 'Tech>>sum', 'Energy>>sum')).toEqual({
+                'Tech>>sum': 1 + 2,
+                'Energy>>sum': 3
+            });
+            expect(pick(rowAt(view, 'US', 'Tech'), 'Tech>>sum', 'Energy>>sum')).toEqual({
+                'Tech>>sum': 1 + 2,
+                'Energy>>sum': null
+            });
+        });
+
+        it('keeps cells current as records tick and move between values', async () => {
+            const query = {...QUERY, dimensions: ['region', 'sector']},
+                cube = createCube(TRADES),
+                view = pivotView(cube, query);
+
+            await cube.updateDataAsync({update: [{...TRADES[0], qty: 10, sum: 10, avg: 10}]});
+            expectMatchesFresh(view, query);
+
+            await cube.updateDataAsync({
+                update: [
+                    {...TRADES[2], sector: 'Tech'},
+                    {...TRADES[3], region: 'US'}
+                ]
+            });
+            expectMatchesFresh(view, query);
+            expect(rowAt(view, 'US', 'Tech')['Tech>>sum']).toBe(10 + 2 + 3 + 4);
         });
     });
 

@@ -395,20 +395,12 @@ export class Query {
         const {pivot} = this;
         if (!pivot) return;
 
-        const dimNames = (this.dimensions ?? []).map(it => it.name);
-
         // A measure is never a dimension, so its bare name - the root path's cell field - is never
         // also written by a grouping dimension.
         pivot.measures.forEach(({name, aggregator, isDimension}) => {
             throwIf(!aggregator, `Pivot measure '${name}' must specify an aggregator.`);
             throwIf(isDimension, `Pivot measure '${name}' must not be a dimension.`);
         });
-
-        const overlap = pivot.dimensionNames.filter(it => dimNames.includes(it));
-        throwIf(
-            !isEmpty(overlap),
-            `Field(s) '${overlap}' cannot be both a grouping and a pivot dimension.`
-        );
 
         // A group node must decompose on one axis - bucketing leaves would double count on the
         // pivot axis. See `PivotStructure`.
