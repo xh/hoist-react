@@ -13,6 +13,8 @@
   3. Plain ASCII punctuation only. Use " - " for in-sentence breaks, never an em dash.
 -->
 
+## 93.0.0-SNAPSHOT - unreleased
+
 ## 92.0.1 - 2026-12-09
 
 ### 💥 Breaking Changes (upgrade difficulty: 🟠 MEDIUM - Blueprint removed)
