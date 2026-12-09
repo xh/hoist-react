@@ -26,7 +26,7 @@ import type {Awaitable, ReactionSpec, Some, VSide} from '@xh/hoist/core';
 import {HoistModel, managed} from '@xh/hoist/core';
 import type {Cube, QueryConfig, Store, StoreRecordOrId, View} from '@xh/hoist/data';
 import {action, bindableRef} from '@xh/hoist/mobx';
-import {throwIf} from '@xh/hoist/utils/js';
+import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import {isEmpty, isEqual, isFunction, keyBy, map, partition, pick, sortBy} from 'lodash';
 import type {CubeGridPivotConfig} from './CubeGridPivotModel';
 import {CubeGridPivotModel} from './CubeGridPivotModel';
@@ -370,8 +370,20 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     }
 
     // The app's columns locked to the right with `agOptions.lockPosition` follow the pivot region.
+    // A group locked only in part stays leading, while ag-Grid moves its locked columns within it.
     private buildColumns(): Array<ColumnSpec | ColumnGroupSpec> {
-        const [trailing, leading] = partition(this.buildFixedColumns(), isLockedRight);
+        const [trailing, leading] = partition<ColumnOrGroupSpec>(
+            this.buildFixedColumns(),
+            isLockedRight
+        );
+        leading.forEach(it => {
+            if ('children' in it && hasLockedRight(it)) {
+                logWarn(
+                    `Column group '${it.groupId}' locks only some of its columns to the right, so it stays before the pivot columns. Lock all of its columns to place it after them.`,
+                    this
+                );
+            }
+        });
         return [...leading, ...this.pivotModel.buildRegion(), ...trailing];
     }
 
@@ -411,6 +423,12 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
 function isLockedRight(col: ColumnOrGroupSpec | ColumnOrGroup): boolean {
     return 'children' in col
         ? col.children.every(isLockedRight)
+        : col.agOptions?.lockPosition === 'right';
+}
+
+function hasLockedRight(col: ColumnOrGroupSpec): boolean {
+    return 'children' in col
+        ? col.children.some(hasLockedRight)
         : col.agOptions?.lockPosition === 'right';
 }
 

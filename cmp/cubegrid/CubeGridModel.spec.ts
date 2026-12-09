@@ -667,6 +667,29 @@ describe('CubeGridModel', () => {
             ]);
         });
 
+        it('keeps a group locked right only in part before the pivot columns, with a warning', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}),
+                model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [
+                        {
+                            groupId: 'extra',
+                            children: [
+                                {field: 'avg', agOptions: {lockPosition: 'right'}},
+                                {field: 'qty'}
+                            ]
+                        }
+                    ]
+                });
+
+            expect(colIds(model.gridModel.columns).slice(0, 3)).toEqual([
+                'cubeLabel',
+                'avg',
+                'qty'
+            ]);
+            expect(warn.mock.calls.flat().join(' ')).toContain("Column group 'extra'");
+        });
+
         it('puts a column locked right back after the pivot columns when dragged before them', () => {
             const model = createModel({
                     query: PIVOT_QUERY,
