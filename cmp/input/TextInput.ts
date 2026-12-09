@@ -11,9 +11,9 @@ import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle, useComposedRefs} from '@xh/hoist/utils/react';
-import type {Property} from 'csstype';
 import {isEmpty} from 'lodash';
 import type {
+    CSSProperties,
     FocusEvent,
     HTMLAttributes,
     KeyboardEventHandler,
@@ -101,7 +101,7 @@ export interface TextInputProps
     selectOnFocus?: boolean;
 
     /** Alignment of entry text within control, default 'left'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /** True to allow browser spell check, default false. */
     spellCheck?: boolean;

@@ -1,3 +1,4 @@
-.xh-input.xh-input-label {
+// No weight, so a FormField label takes its own --xh-form-field-label-font-size.
+:where(.xh-input.xh-input-label) {
   font-size: var(--xh-input-label-font-size);
 }

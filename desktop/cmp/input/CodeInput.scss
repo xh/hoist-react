@@ -19,7 +19,7 @@
     background-color: var(--_code-bg, var(--xh-input-bg)) !important;
     font-family: var(--xh-font-family-mono);
     font-size: var(--xh-font-size);
-    line-height: calc(var(--xh-font-size) * 1.4);
+    line-height: var(--xh-line-height);
 
     .xh-code-input--highlight {
       background-color: var(--xh-bg-highlight);
