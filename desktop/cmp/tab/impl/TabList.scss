@@ -17,9 +17,7 @@
 }
 .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab {
   align-items: center;
-  border-radius: 4px;
   display: flex;
-  padding: 0 8px;
   width: 100%;
 }
 .xh-tab-list.xh-tab-list--vertical > .xh-tab-list__tabs .xh-tab-list__tab[aria-selected='true'] {
@@ -72,8 +70,7 @@
   cursor: pointer;
   display: flex;
   flex: 0 0 auto;
-  font-size: 14px;
-  line-height: 30px;
+  line-height: var(--xh-tab-height);
   max-width: 100%;
   position: relative;
   vertical-align: top;
@@ -109,7 +106,7 @@
 .xh-tab-list__indicator-wrapper .xh-tab-list__indicator {
   background-color: var(--xh-tab-active-indicator-color);
   bottom: 0;
-  height: 3px;
+  height: var(--xh-tab-active-indicator-size);
   left: 0;
   position: absolute;
   right: 0;
@@ -117,6 +114,11 @@
 @media (forced-colors: active) {
   .xh-tab-list__indicator-wrapper .xh-tab-list__indicator {
     background-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xh-tab-list__indicator-wrapper {
+    transition: none;
   }
 }
 .xh-tab-list:not(.xh-tab-list--vertical) .xh-tab-list__indicator-wrapper {

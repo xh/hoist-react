@@ -17,9 +17,8 @@ import {fmtNumber, parseNumber} from '@xh/hoist/format';
 import {wait} from '@xh/hoist/promise';
 import {TEST_ID, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle, useComposedRefs, useOnMount} from '@xh/hoist/utils/react';
-import type {Property} from 'csstype';
 import {clamp, debounce, isNaN, isNil, isNumber, round} from 'lodash';
-import type {KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
+import type {CSSProperties, KeyboardEventHandler, ReactElement, ReactNode, Ref} from 'react';
 import {useLayoutEffect} from 'react';
 import {HoistInputModel, useHoistInputModel} from './HoistInputModel';
 import type {HoistInputProps, PasswordManagerSupportProps} from './HoistInputProps';
@@ -103,7 +102,7 @@ export interface NumberInputProps
     stepSize?: number;
 
     /** Alignment of entry text within control, default 'right'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /**
      * Text appended to the rendered value within control when not editing.

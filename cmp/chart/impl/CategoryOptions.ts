@@ -4,12 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isDate, isEmpty, isNil} from 'lodash';
+import {isDate, isEmpty, isNil, isPlainObject} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
-import type {StoreRecordId} from '@xh/hoist/data';
-import {fmtDate, fmtPercent} from '@xh/hoist/format';
-import {mergeDeep} from '@xh/hoist/utils/js';
+import type {StoreRecord, StoreRecordId} from '@xh/hoist/data';
+import {type FormatRef, Formats, fmtDate, fmtPercent} from '@xh/hoist/format';
+import {isLocalDate} from '@xh/hoist/utils/datetime';
+import {getOwn, mergeDeep} from '@xh/hoist/utils/js';
 import type {
+    CategoryChartType,
     CategorySeriesSpec,
     CategorySeriesType,
     ResolvedCategorySeries
@@ -49,6 +51,8 @@ export interface CategoryPoint {
 export interface CategoryChartHandlers {
     onLegendItemClick?: (seriesId: string) => void;
     onPointClick?: (seriesId: string, index: number) => void;
+    /** The store record behind a point, by series id and point index. */
+    getRecord?: (seriesId: string, index: number) => StoreRecord;
 }
 
 /** Everything the Highcharts options depend on. @internal */
@@ -62,6 +66,11 @@ export interface CategoryBuildInput {
      * categories that have a value.
      */
     points: Record<string, CategoryPoint[]>;
+    /**
+     * CSS colors of the points of some categories, by category label, from `categoryColors`:
+     * the slices of a pie, or the columns of a chart with one column series.
+     */
+    pointColors?: Record<string, string>;
     /** Title of the category axis when the spec sets none, e.g. the field's displayName. */
     defaultCategoryTitle?: string;
     handlers?: CategoryChartHandlers;
@@ -87,10 +96,7 @@ export function resolveCategorySeriesLayout(
 ): {type: CategorySeriesType | 'pie'; axis: string; stacked: boolean} {
     const chartType = spec.type ?? 'column',
         defaultType = chartType === 'bar' ? 'column' : chartType,
-        type =
-            chartType !== 'pie' && CATEGORY_SERIES_TYPES.includes(series.type)
-                ? series.type
-                : defaultType,
+        type = resolveCategorySeriesType(series, chartType),
         axis = axes.find(it => it.id === series.axis) ?? axes[0],
         stacked =
             !!spec.stacking &&
@@ -100,19 +106,58 @@ export function resolveCategorySeriesLayout(
 }
 
 /**
- * Text label of a category value, as shown on the axis, before escaping.
+ * The Highcharts type of a series: its own `type`, else the chart's, with 'bar' drawn as an
+ * inverted 'column'. Every series of a pie is a pie.
  * @internal
  */
-export function categoryLabel(value: any): string {
-    return isDate(value) ? String(fmtDate(value)) : String(value);
+export function resolveCategorySeriesType(
+    series: Pick<CategorySeriesSpec, 'type'>,
+    chartType: CategoryChartType
+): CategorySeriesType | 'pie' {
+    if (chartType !== 'pie' && CATEGORY_SERIES_TYPES.includes(series.type)) return series.type;
+    return chartType === 'bar' ? 'column' : (chartType ?? 'column');
+}
+
+/**
+ * What `categoryColors` colors: the slices of a pie, the columns of a chart with one column
+ * series and no split, or null where it does not apply. With more series or a split, color tells
+ * the series apart. A waterfall, a line and a sign-colored series have colors of their own.
+ * Pass series with `seriesDefaults` applied. Safe on an unchecked spec.
+ * @internal
+ */
+export function categoryColorsTarget(
+    chartType: CategoryChartType,
+    series: Pick<CategorySeriesSpec, 'type' | 'splitBy' | 'colorBy'>[]
+): 'pie' | 'column' {
+    if (chartType === 'pie') return 'pie';
+    if (!Array.isArray(series) || series.length !== 1 || !isPlainObject(series[0])) return null;
+    const [s] = series;
+    return isNil(s.splitBy) &&
+        s.colorBy !== 'sign' &&
+        resolveCategorySeriesType(s, chartType) === 'column'
+        ? 'column'
+        : null;
+}
+
+/**
+ * A function that returns the text label of a category value, as shown on the axis, before
+ * escaping. A `format` applies to `Date` and `LocalDate` values. The label also keys a category,
+ * so values with the same label are one category.
+ * @internal
+ */
+export function categoryLabeler(format?: FormatRef): (value: any) => string {
+    if (!format) return value => (isDate(value) ? String(fmtDate(value)) : String(value));
+    const fmt = Formats.getFormatter(format, {output: 'text'});
+    return value => (isDate(value) || isLocalDate(value) ? fmt(value) : String(value));
 }
 
 /**
  * Categories as drawn on the axis: labels, escaped for Highcharts.
  * @internal
  */
-export function categoryAxisLabels(categories: any[]): string[] {
-    return categories.map(it => escapeChartText(categoryLabel(it)));
+export function categoryAxisLabels(categories: any[], format?: FormatRef): string[] {
+    const label = categoryLabeler(format);
+    return categories.map(it => escapeChartText(label(it)));
 }
 
 /**
@@ -120,7 +165,7 @@ export function categoryAxisLabels(categories: any[]): string[] {
  * @internal
  */
 export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
-    const {series, points, spec} = input;
+    const {series, points, spec, pointColors} = input;
     return series.map(s => {
         const {spec: seriesSpec, type} = s,
             pts = points[s.id] ?? [],
@@ -129,7 +174,7 @@ export function buildCategorySeries(input: CategoryBuildInput): PlainObject[] {
                 name: escapeChartText(s.name),
                 type,
                 visible: !s.hidden,
-                data: buildData(s, pts)
+                data: buildData(s, pts, spec.categoryFormat, pointColors)
             };
 
         if (type === 'pie') {
@@ -168,7 +213,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
             !isPie && legendItemCount(series) > 1,
             isPie ? null : handlers.onLegendItemClick
         ),
-        tooltip: buildTooltip(spec, series, axes),
+        tooltip: buildTooltip(spec, series, axes, handlers.getRecord),
         plotOptions: {
             series: {
                 ...(handlers.onPointClick
@@ -192,7 +237,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
         // An array, so an app's `highchartsConfig.xAxis` array merges by index.
         ret.xAxis = [
             {
-                categories: categoryAxisLabels(categories),
+                categories: categoryAxisLabels(categories, spec.categoryFormat),
                 title: {text: escapeChartText(spec.categoryTitle ?? defaultCategoryTitle)}
             }
         ];
@@ -207,9 +252,29 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
 //------------------
 const STACKABLE_TYPES: CategorySeriesType[] = ['column', 'line', 'spline', 'area', 'areaspline'];
 
-function buildData(s: ResolvedCategorySeries, points: CategoryPoint[]): any[] {
+function buildData(
+    s: ResolvedCategorySeries,
+    points: CategoryPoint[],
+    categoryFormat: FormatRef,
+    pointColors: Record<string, string>
+): any[] {
+    const label = categoryLabeler(categoryFormat);
     if (s.type === 'pie') {
-        return points.map(p => ({name: escapeChartText(categoryLabel(p.category)), y: p.value}));
+        return points.map(p => {
+            const name = label(p.category),
+                ret: PlainObject = {name: escapeChartText(name), y: p.value};
+            if (pointColors) ret.color = getOwn(pointColors, name);
+            return ret;
+        });
+    }
+    if (pointColors && s.type === 'column') {
+        // Every point sets its color, null for the series color. Highcharts merges new point
+        // options into the old ones at each index, so a load that moves a category clears the
+        // color the point at that index had.
+        return points.map(p => ({
+            y: p.value,
+            color: getOwn(pointColors, label(p.category)) ?? null
+        }));
     }
     if (s.type === 'waterfall') {
         // Each point sets both sum flags, and its color in a sign-colored waterfall. A load that
@@ -244,7 +309,8 @@ function applySignColors(ret: PlainObject, spec: CategorySeriesSpec, type: strin
 function buildTooltip(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
+    axes: ValueAxisSpec[],
+    getRecord: CategoryChartHandlers['getRecord']
 ): PlainObject {
     const tooltip: ChartTooltipSpec = spec.tooltip,
         isPie = spec.type === 'pie',
@@ -269,8 +335,10 @@ function buildTooltip(
                         fmt = formats[id] ?? resolveChartFormat('number');
                     let value = fmt(p.y, {
                         target: 'tooltip',
+                        dimension: 'y',
                         seriesId: id,
-                        axisId: s.yAxis?.options?.id
+                        axisId: s.yAxis?.options?.id,
+                        record: getRecord?.(id, p.index) ?? null
                     });
                     if (withShare && p.percentage != null) {
                         value += ` (${fmtPercent(p.percentage / 100, {precision: 1, asHtml: true})})`;
@@ -305,7 +373,7 @@ function buildValueAxes(
                 formatter() {
                     return percentStack
                         ? String(fmtPercent(this.value / 100, {precision: 0, asHtml: true}))
-                        : format(this.value, {target: 'axis', axisId: axis.id});
+                        : format(this.value, {target: 'axis', dimension: 'y', axisId: axis.id});
                 }
             },
             plotLines: buildValueLines(spec.valueLines, axis.id, axes[0].id)

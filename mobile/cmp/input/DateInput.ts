@@ -24,8 +24,7 @@ import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {Property} from 'csstype';
-import type {ReactElement} from 'react';
+import type {CSSProperties, ReactElement} from 'react';
 import './DateInput.scss';
 
 export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps, LayoutProps {
@@ -63,7 +62,7 @@ export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps,
     minDate?: Date | LocalDate;
 
     /** Alignment of entry text within control, default 'left'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /** Type of value to publish. Defaults to 'date'. */
     valueType?: 'date' | 'localDate';
