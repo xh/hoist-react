@@ -43,8 +43,7 @@
 .xh-dock-view {
   display: flex;
   flex: 0 0 auto;
-  // Shadow: dark alpha reads on any surface.
-  box-shadow: 0 0 20px rgb(17 20 24 / 0.3);
+  box-shadow: var(--xh-box-shadow-large);
   pointer-events: auto;
 
   &__header {

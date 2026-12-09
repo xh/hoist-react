@@ -30,21 +30,22 @@ export const [CategoryChart, categoryChart] = hoistCmp.withFactory<CategoryChart
     className: 'xh-category-chart',
 
     render({model, ...props}, ref) {
-        if (model.waterfallUnavailable) {
-            logWaterfallMissingOnce();
-            return placeholder('Highcharts waterfall series not available.');
+        const missing = model.missingSeriesType;
+        if (missing) {
+            logMissingOnce(missing);
+            return placeholder(`Highcharts ${missing} series not available.`);
         }
         return chart({...props, model: model.chartModel, ref});
     }
 });
 
-let waterfallMissingLogged = false;
-function logWaterfallMissingOnce() {
-    if (waterfallMissingLogged) return;
-    waterfallMissingLogged = true;
+const missingLogged = new Set<string>();
+function logMissingOnce(type: string) {
+    if (missingLogged.has(type)) return;
+    missingLogged.add(type);
     logError(
-        'Highcharts waterfall series not available - import and register the highcharts-more ' +
-            'module in Bootstrap.ts to draw waterfall charts.',
+        `Highcharts ${type} series not available - import and register the highcharts-more ` +
+            `module in Bootstrap.ts to draw ${type} charts.`,
         CategoryChart
     );
 }

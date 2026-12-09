@@ -13,7 +13,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {getTestId} from '@xh/hoist/utils/js';
 import {startCase} from 'lodash';
 import {groupField} from './editpanels/GroupField';
@@ -35,7 +35,7 @@ export const saveAsDialog = hoistCmp.factory<SaveAsDialogModel>({
             title: `Save as...`,
             className,
             isOpen: true,
-            style: {width: 550},
+            width: 550,
             canOutsideClickClose: false,
             onClose: () => model.close(),
             children: formPanel({testId})

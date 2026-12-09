@@ -36,6 +36,7 @@ class InstanceManager {
         'DataViewModel',
         'FormModel',
         'TabModel',
+        'TabContainerModel',
         'ViewManagerModel'
     ]);
 

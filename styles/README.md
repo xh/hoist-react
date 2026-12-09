@@ -150,7 +150,7 @@ Conventions within that grammar:
   (`--xh-grid-compact-font-size`, `--xh-title-compact-height`). Variants of a global token follow
   its property (`--xh-bg-alt`, `--xh-text-color-muted`, `--xh-font-family-mono`).
 * **Scales** - global tokens use `-small` / `-large` and `-half` / `-double`. A `-mult` variable
-  holds the ratio behind a scale (`--xh-font-size-large-mult`).
+  holds a ratio that scales other values (`--xh-shadow-alpha-mult`).
 * **No platform or theme in names** - dark and mobile values use the same variable, redefined
   under `.xh-dark` / `.xh-mobile`. A variable that only one platform uses still carries no
   platform prefix, for example `--xh-input-height`, which is mobile only.
@@ -171,11 +171,12 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | **Typography** | `--xh-font-*` | `--xh-font-family`, `--xh-font-size`, `--xh-font-size-large` |
 | **Spacing** | `--xh-spacing*` | `--xh-spacing`, `--xh-spacing-half`, `--xh-spacing-double` |
 | **Borders** | `--xh-border-*` | `--xh-border-color`, `--xh-border-solid`, `--xh-border-radius` |
+| **Shadows** | `--xh-shadow-color`, `--xh-box-shadow*` | `--xh-shadow-color`, `--xh-box-shadow-small`, `--xh-box-shadow-large` |
 | **Component-Specific** | `--xh-{component}-*` | `--xh-grid-bg`, `--xh-panel-title-bg`, `--xh-toolbar-min-size` |
 
 These components have their own variable sets:
 
-* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Form Field, Input,
+* AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Chip, Form Field, Input,
   Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
   Viewport.
 * Grid, including the Large, Compact, Tiny, and ZoneGrid variants.
@@ -262,13 +263,12 @@ needs dark-specific styling that a variable swap cannot express. In that case, i
 the `.xh-dark &` selector pattern:
 
 ```scss
-.xh-tags-renderer {
-    &__tag {
-        --tag-bg: var(--xh-intent-neutral);
+.xh-control {
+    // Edge of a checked fill: dark alpha in light, white alpha in dark. It reads on any fill.
+    --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.2);
 
-        .xh-dark & {
-            --tag-bg: var(--xh-intent-neutral-darkest);
-        }
+    .xh-dark & {
+        --_fill-edge: inset 0 0 0 1px rgb(from var(--xh-white) r g b / 0.1);
     }
 }
 ```
@@ -276,14 +276,15 @@ the `.xh-dark &` selector pattern:
 ### Mobile Variants
 
 Several variables also have `&:where(.xh-mobile)` overrides with platform-specific defaults, for
-example larger font sizes and taller toolbars. These combine with the dark theme:
+example larger font sizes and taller toolbars. Nest `&:where(.xh-dark)` inside one for a value that
+is both mobile and dark:
 
 ```scss
 &:where(.xh-mobile) {
     --xh-font-size: 16px;
 
     &:where(.xh-dark) {
-        --xh-popover-box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.7);
+        --xh-my-var: ...;
     }
 }
 ```
@@ -507,14 +508,15 @@ Hoist themes its tooltips with shared vars. To change their look, set the `--xh-
 `body.xh-app`, such as `--xh-tooltip-bg` or `--xh-tooltip-border-color`. Do not target
 `.xh-tooltip` directly.
 
-### Dialogs and Popovers
+### Dialogs, Drawers and Popovers
 
-Dialogs and popovers share the `--xh-popup-*` vars for background, border, corner radius, and
-title bar. Dialogs read them directly. Popovers read a matching `--xh-popover-*` set, which
-defaults to the popup values. This applies to Hoist's `Popover` on desktop and mobile.
+Dialogs, drawers and popovers share the `--xh-popup-*` vars for background, border, corner radius,
+shadow and title bar. Dialogs and drawers read them directly. Popovers read a matching
+`--xh-popover-*` set, which defaults to the popup values. This applies to Hoist's `Popover` on
+desktop and mobile.
 
 A dialog sits on a mask that dims the app. A popover has no mask and often opens over busy content
-such as a grid. For this reason a popover takes a stronger border and its own shadow:
+such as a grid. For this reason a popover takes a stronger border, with a dark halo around it in dark theme:
 
 | Variable | Default |
 |----------|---------|
@@ -523,16 +525,16 @@ such as a grid. For this reason a popover takes a stronger border and its own sh
 | `--xh-popover-border-color` | `--xh-popup-border-color`, mixed toward `--xh-text-color` |
 | `--xh-popover-border-radius` | `--xh-popup-border-radius` |
 | `--xh-popover-border-width` | `--xh-popup-border-width` |
-| `--xh-popover-box-shadow` | Drop shadow, with a dark halo in dark theme |
+| `--xh-popover-box-shadow` | `--xh-popup-box-shadow`, with a dark halo in dark theme |
 | `--xh-popover-backdrop-bg` | Mobile `Popover` with `backdrop: true` only |
 
-Set the popup vars to change dialogs and popovers together. Set the popover vars to change popovers
-alone. To change one popover, set the popover vars on its `popoverClassName`. Popovers render
+Set the popup vars to change dialogs, drawers and popovers together. Set the popover vars to change
+popovers alone. To change one popover, set the popover vars on its `popoverClassName`. Popovers render
 in a portal, so a selector on the popover's target does not reach them.
 
 ```scss
 body.xh-app {
-    --xh-popup-border-radius: 6px;    // Dialogs and popovers
+    --xh-popup-border-radius: 6px;    // Dialogs, drawers and popovers
     --xh-popover-border-width: 2px;   // Popovers only
 }
 
@@ -545,6 +547,26 @@ body.xh-app {
 The popover border is an outset box-shadow ring, so it does not change the size of the popover.
 `--xh-popover-box-shadow` holds a list of shadows drawn outside that ring. To remove the shadow,
 set it to `0 0 transparent`, not `none`.
+
+`--xh-popup-title-border-color` sets the line under a dialog or drawer title. It defaults to
+`--xh-popup-border-color`.
+
+On mobile, a dialog is a borderless card with large corners and its title on the card. These vars
+take other defaults on mobile. Drawers and popovers read them too:
+
+| Variable | Mobile default |
+|----------|----------------|
+| `--xh-popup-bg` | `--xh-neutral-4` in dark theme, a raised surface. Unchanged in light theme |
+| `--xh-popup-border-radius` | `14px` |
+| `--xh-popup-border-width` | `0` |
+| `--xh-popup-title-bg` | `--xh-popup-bg` |
+| `--xh-popup-title-border-color` | `transparent` |
+| `--xh-popup-title-text-color` | `--xh-text-color` |
+| `--xh-popover-border-width` | `2px`, so popovers keep a border |
+
+A mobile card dialog also sets `--xh-panel-bg`, `--xh-toolbar-bg` and `--xh-toolbar-border-color`
+for its content, so a panel and its toolbars sit on the card. These override an app's theme values
+inside the card. `DialogPanel` does not set them.
 
 Tooltips are popovers too, but they read their own `--xh-tooltip-*` vars.
 
@@ -585,7 +607,7 @@ body.xh-app { --xh-font-size: 14px; }
 ```
 
 A bare number is not a valid length. It silently breaks every property and derived variable that
-uses it, for example `calc(var(--xh-font-size) * 1.2)` for `--xh-font-size-large`. Hoist versions
+uses it, for example `--xh-grid-font-size`, which reads `--xh-font-size`. Hoist versions
 before v91 used unitless size variables. See the
 [v91 upgrade notes](../docs/upgrade-notes/v91-upgrade-notes.md) for the migration.
 

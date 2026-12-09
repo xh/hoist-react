@@ -9,6 +9,7 @@ import {div, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
+import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import './Toast.scss';
 
@@ -24,6 +25,7 @@ export const toast = hoistCmp.factory({
 
         return div({
             className: classNames('xh-toast', intent ? `xh-toast--intent-${intent}` : null),
+            [TEST_ID]: 'xh-toast',
             children: div({
                 className: 'xh-toast__content',
                 children: [
@@ -36,6 +38,7 @@ export const toast = hoistCmp.factory({
                     }),
                     button({
                         icon: Icon.cross(),
+                        testId: 'xh-toast-dismiss-btn',
                         minimal: true,
                         onClick: () => model.dismiss()
                     })

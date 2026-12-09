@@ -155,7 +155,10 @@ class ChartLocalModel extends HoistModel {
         if (configPending) {
             this.renderHighChart();
         } else if (sameConfig) {
-            newSeries.forEach((s, i) => chart.series[i].setData(s.data, false));
+            const {matchPointsOnUpdate} = this.model;
+            newSeries.forEach((s, i) =>
+                chart.series[i].setData(s.data, false, undefined, matchPointsOnUpdate)
+            );
             chart.redraw();
         } else if (sameSeriesCount) {
             newSeries.forEach((s, i) => chart.series[i].update(s, false));

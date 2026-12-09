@@ -35,6 +35,8 @@ export const TIME_SERIES_CHART_SPEC_KEYS = [
     'legend',
     'tooltip',
     'timeField',
+    'timeFormat',
+    'timeAxisFormat',
     'collapseGaps',
     'panes',
     'axes',
@@ -82,6 +84,7 @@ const TIME_SERIES_SPEC_KEYS = [
     'field',
     'splitBy',
     'splitLimit',
+    'splitColors',
     'pane',
     'axis',
     'color',
@@ -135,6 +138,8 @@ export function validateTimeSeriesChartSpec(
     p.checkTooltip(s.tooltip, 'tooltip');
     p.checkField(s.timeField, 'timeField', fields, true);
     p.checkFieldType(s.timeField, TIME_FIELD_TYPES, 'timeField', fields);
+    p.checkFormat(s.timeFormat, 'timeFormat', 'date');
+    p.checkFormat(s.timeAxisFormat, 'timeAxisFormat', 'date');
     p.checkBoolean(s.collapseGaps, 'collapseGaps');
 
     // Panes and axes
@@ -161,10 +166,17 @@ export function validateTimeSeriesChartSpec(
         p.checkFieldType(series.field, VALUE_FIELD_TYPES, `${path}.field`, fields);
         p.checkField(series.splitBy, `${path}.splitBy`, fields);
         p.checkNumber(series.splitLimit, `${path}.splitLimit`, {positive: true});
+        p.checkColorMap(series.splitColors, `${path}.splitColors`, {
+            key: 'splitBy',
+            present: !isNil(series.splitBy)
+        });
         p.checkRef(series.pane, knownPanes, 'pane', `${path}.pane`);
         p.checkRef(series.axis, knownAxes, 'axis', `${path}.axis`);
         p.checkColor(series.color, `${path}.color`);
         p.checkEnum(series.colorBy, ['sign'], `${path}.colorBy`);
+        if (series.colorBy === 'sign' && !isNil(series.splitColors)) {
+            p.add(`${path}.splitColors`, "not used with colorBy 'sign'");
+        }
         p.checkNumber(series.lineWidth, `${path}.lineWidth`);
         p.checkEnum(series.dashStyle, DASH_STYLES, `${path}.dashStyle`);
         p.checkBoolean(series.excludeFromRebase, `${path}.excludeFromRebase`);
