@@ -6,7 +6,11 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
+import {
+    getAnchorDate,
+    getDayPickerProps,
+    resolveBoundDate
+} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
 import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
 import {box, div, fragment} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
@@ -29,6 +33,12 @@ import './DateInput.scss';
 
 export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps, LayoutProps {
     value?: Date | LocalDate;
+
+    /**
+     * The day to treat as today: `'localDay'` (default) for the browser's day, or `'appDay'` for
+     * the day in the app's time zone, which can differ for users in another region.
+     */
+    anchorDay?: 'localDay' | 'appDay';
 
     /**
      * Escape hatch to pass props directly to the underlying react-day-picker calendar.
@@ -196,6 +206,7 @@ const pickerDialog = hoistCmp.factory<DateInputModel>(({model}) => {
                     value: renderValue,
                     minDate,
                     maxDate,
+                    today: getAnchorDate(model.componentProps.anchorDay),
                     dayPickerProps,
                     onSelect: model.onDaySelect
                 })
