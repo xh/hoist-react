@@ -151,8 +151,8 @@ techniques.
 | `/treemap/` | Hierarchical treemap and split treemap visualizations. Needs the Highcharts `treemap` module, and `heatmap` or `coloraxis` for its colors |
 | `/zoneGrid/` | Multi-zone grid layout for complex record displays |
 | `/cubegrid/` | Cube View as a tree grid, with pivot paths as nested column groups when pivoted. [See README](./cubegrid/README.md) |
-| `/statcard/` | Tiles that call out key figures (StatCard), laid out in equal-width rows (StatCardStrip) |
-| `/sortablelist/` | List users reorder by drag or keyboard, with caller-rendered items (SortableList). [See README](./sortablelist/README.md) |
+| `/statcard/` | Tiles that call out key figures (StatCard), laid out in equal-width rows (StatCardStrip). A card in a desktop toolbar or panel header shows its title and value on the bar |
+| `/sortablelist/` | Container users reorder by drag or keyboard, with caller-rendered items (SortableList). [See README](./sortablelist/README.md) |
 | `/propertytable/` | Display-only list of labeled values (PropertyTable), such as the fields of a record in a detail panel. [See README](./propertytable/README.md) |
 | `/sparkline/` | Small inline trend chart in plain SVG (Sparkline), for a stat card or a grid cell. [See README](./sparkline/README.md) |
 
@@ -195,9 +195,9 @@ techniques.
 
 | Sub-package | Description                                              |
 |-------------|----------------------------------------------------------|
-| `/badge/` | Badge component for counts and status indicators         |
-| `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
+| `/badge/` | Badge component for counts and markers attached to other content         |
 | `/callout/` | Short note set off within content, with an intent, icon and optional title (Callout). [See README](./callout/README.md) |
+| `/chip/` | Compact label for a status, category or value - clickable, toggleable and removable (Chip). [See README](./chip/README.md) |
 | `/loadingindicator/` | Loading state display in a compact and non-blocking form |
 | `/mask/` | Overlay mask for blocking interactions                   |
 | `/progressbar/` | Bar that shows a value against a maximum, or indeterminate progress (ProgressBar). [See README](./progressbar/README.md) |
@@ -362,8 +362,8 @@ in as many columns as the width allows. See the
 
 ### SortableList (`/sortablelist/`)
 
-A list users reorder by dragging an item or with the keyboard. The caller renders each item; the
-list supplies handles, the drop placeholder, auto-scrolling and screen reader announcements, and
+A container users reorder by dragging an item or with the keyboard. The caller renders each item;
+the list supplies handles, the drop placeholder, auto-scrolling and screen reader announcements, and
 reports each completed move once. See the [SortableList README](./sortablelist/README.md).
 
 ### Callout (`/callout/`)
@@ -375,8 +375,8 @@ chrome. See the [Callout README](./callout/README.md).
 ### Chip (`/chip/`)
 
 A compact label for a status, a category or a value, in filled, minimal or outlined style. It can be
-clickable, a toggle, or removable. Use a `Badge` for a count attached to other content. See the
-[Chip README](./chip/README.md).
+clickable, a toggle, or removable. Use a `Badge` for a count attached to other content, and a
+`Button` for a command. See the [Chip README](./chip/README.md).
 
 ### Dialog (`/dialog/`)
 

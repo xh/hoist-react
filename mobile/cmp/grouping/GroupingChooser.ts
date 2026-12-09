@@ -102,25 +102,27 @@ const editor = hoistCmp.factory({
         return panel({
             className: 'xh-grouping-chooser__editor',
             scrollable: true,
-            children: dimensionList({emptyText})
+            children: [dimensionList({emptyText}), addLevelSelect()]
         });
     }
 });
 
 const dimensionList = hoistCmp.factory<GroupingChooserLocalModel>({
     render({model, emptyText}) {
-        const {parentModel} = model;
+        const {parentModel, pendingValue} = model;
+        if (isEmpty(pendingValue)) {
+            return parentModel.allowEmpty
+                ? div({className: 'xh-grouping-chooser__empty', children: emptyText})
+                : null;
+        }
+
         return sortableList({
             className: 'xh-grouping-chooser__list',
-            value: model.pendingValue,
+            value: pendingValue,
             itemKey: dim => dim,
             getItemLabel: dim => parentModel.getDimDisplayName(dim),
-            emptyText: parentModel.allowEmpty ? emptyText : null,
-            onReorder: e => model.movePendingDimToIndex(e.item, e.toIndex),
-            onRemove: e => model.removePendingDimAtIdx(e.index),
-            onAdd: e => model.addPendingDim(e.item),
-            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index}),
-            addRenderer: model.isAddEnabled ? ({add}) => addLevelSelect({add}) : null
+            onChange: value => model.setPendingValue(value),
+            itemRenderer: (dimension, {index}) => dimensionRow({dimension, idx: index})
         });
     }
 });
@@ -132,30 +134,43 @@ const dimensionRow = hoistCmp.factory<GroupingChooserLocalModel>({
 
         return div({
             className: 'xh-grouping-chooser__row',
-            children: select({
-                className: 'xh-grouping-chooser__row__select',
-                options,
-                value: dimension,
-                flex: 1,
-                hideDropdownIndicator: true,
-                onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
-            })
+            children: [
+                select({
+                    className: 'xh-grouping-chooser__row__select',
+                    options,
+                    value: dimension,
+                    flex: 1,
+                    hideDropdownIndicator: true,
+                    onChange: newDim => model.replacePendingDimAtIdx(newDim, idx)
+                }),
+                button({
+                    icon: Icon.delete(),
+                    className: 'xh-grouping-chooser__row__remove-btn',
+                    minimal: true,
+                    onClick: () => model.removePendingDimAtIdx(idx)
+                })
+            ]
         });
     }
 });
 
 const addLevelSelect = hoistCmp.factory<GroupingChooserLocalModel>({
-    render({model, add}) {
+    render({model}) {
+        if (!model.isAddEnabled) return null;
+
         const options = model.getDimSelectOpts();
-        return select({
-            // A new key when the options change clears the select's typed text.
-            key: JSON.stringify(options),
-            options,
-            placeholder: 'Add level...',
-            flex: 1,
-            hideDropdownIndicator: true,
-            hideSelectedOptionCheck: true,
-            onChange: add
+        return div({
+            className: 'xh-grouping-chooser__add-control',
+            children: select({
+                // A new key when the options change clears the select's typed text.
+                key: JSON.stringify(options),
+                options,
+                placeholder: 'Add level...',
+                flex: 1,
+                hideDropdownIndicator: true,
+                hideSelectedOptionCheck: true,
+                onChange: newDim => model.addPendingDim(newDim)
+            })
         });
     }
 });

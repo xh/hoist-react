@@ -11,12 +11,14 @@ import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {BoxProps, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 
 import './Chip.scss';
 
+/** The click or key event passed to a chip's `onClick` and `onRemove` handlers. */
 export type ChipEvent = MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>;
 
 export interface ChipProps extends HoistProps, BoxProps {
@@ -30,17 +32,22 @@ export interface ChipProps extends HoistProps, BoxProps {
 
     /**
      * Any CSS color, for categories the intents don't cover - e.g. `'var(--xh-purple)'`. Takes
-     * precedence over `intent`.
+     * precedence over `intent`. A filled chip labels it in white, so the color must be dark
+     * enough for that.
      */
     color?: string;
 
-    /** True for a tinted background with colored text. */
+    /** True for a light tint of the chip's color, with text in that color. */
     minimal?: boolean;
 
-    /** True for a border with colored text and no fill. */
+    /** True for a border and text in the chip's color, with no fill. */
     outlined?: boolean;
 
-    /** Default 'standard'. */
+    /**
+     * Size of the chip - its height and font size. Defaults to the size of a compact toolbar or
+     * panel header that holds it, else the grid sizing mode in a grid cell, else `standard`. Set the
+     * `--xh-chip-*-height` and `--xh-chip-*-font-size` CSS variables to tune each size.
+     */
     size?: ComponentSize;
 
     /** True for fully rounded ends. */
@@ -76,7 +83,7 @@ export interface ChipProps extends HoistProps, BoxProps {
  * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
  * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
  *
- * Use a `Badge` for a count or marker attached to other content.
+ * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
  */
 export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
     displayName: 'Chip',
@@ -94,7 +101,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     color,
                     minimal,
                     outlined,
-                    size,
+                    size: ownSize,
                     round,
                     icon,
                     rightIcon,
@@ -109,6 +116,8 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     ...restProps
                 }
             ] = splitLayoutProps(props),
+            layoutSize = useLayoutContext().size,
+            size = ownSize ?? layoutSize,
             clickable = !!onClick && !disabled;
 
         const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -146,7 +155,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     minimal && 'xh-chip--minimal',
                     outlined && 'xh-chip--outlined',
                     active && 'xh-chip--active',
-                    size && size !== 'standard' && `xh-chip--${size}`,
+                    size && `xh-chip--${size}`,
                     round && 'xh-chip--round',
                     clickable && 'xh-chip--clickable',
                     disabled && 'xh-chip--disabled'
@@ -160,10 +169,10 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
         return div({
             ref,
             ...divProps,
-            role: onClick ? 'button' : null,
-            tabIndex: clickable ? 0 : null,
+            role: onClick ? 'button' : divProps.role,
+            tabIndex: clickable ? 0 : divProps.tabIndex,
             'aria-pressed': onClick && active != null ? active : null,
-            'aria-disabled': disabled || null,
+            'aria-disabled': (onClick && disabled) || null,
             onClick: clickable ? (e: MouseEvent<HTMLDivElement>) => onClick(e) : null,
             onKeyDown: handleKeyDown,
             children: [

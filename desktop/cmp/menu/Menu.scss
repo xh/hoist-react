@@ -356,6 +356,7 @@ button.xh-menu-item {
     // more specifically if this is a problem in any other contexts.
     align-items: center;
     color: var(--xh-menu-item-text-color);
+    font-size: var(--xh-menu-item-font-size);
     font-weight: var(--xh-menu-item-font-weight);
     padding: 5px 10px;
 

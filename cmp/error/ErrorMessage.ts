@@ -10,6 +10,7 @@ import {frame} from '@xh/hoist/cmp/layout';
 import {errorMessageImpl as desktopErrorMessageImpl} from '@xh/hoist/dynamics/desktop';
 import {errorMessageImpl as mobileErrorMessageImpl} from '@xh/hoist/dynamics/mobile';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {getTestId} from '@xh/hoist/utils/js';
 import {isNil, isString} from 'lodash';
 import type {ReactNode} from 'react';
 import './ErrorMessage.scss';
@@ -89,6 +90,14 @@ export const [ErrorMessage, errorMessage] = hoistCmp.withFactory<ErrorMessagePro
 
         if (detailsFn) {
             detailsButtonProps = {...detailsButtonProps, onClick: () => detailsFn(error)};
+        }
+
+        if (actionButtonProps) {
+            actionButtonProps = {testId: getTestId(props, 'action-btn'), ...actionButtonProps};
+        }
+
+        if (detailsButtonProps) {
+            detailsButtonProps = {testId: getTestId(props, 'details-btn'), ...detailsButtonProps};
         }
 
         return frame({

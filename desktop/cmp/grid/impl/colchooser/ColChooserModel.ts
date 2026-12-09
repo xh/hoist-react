@@ -8,6 +8,7 @@ import type {
     ColChooserConfig,
     ColChooserMode,
     ColumnState,
+    GridGroupSortFn,
     GridModel,
     IColChooserModel
 } from '@xh/hoist/cmp/grid';
@@ -214,6 +215,7 @@ export abstract class ColChooserModel extends HoistModel implements IColChooserM
         this.height = height;
         this.libraryWidth = libraryConfig.libraryWidth ?? 250;
         this.libraryCollapseGroups = !!libraryConfig.collapseGroups;
+        this.libraryGroupSortFn = libraryConfig.groupSortFn;
         this.filterMatchMode = filterMatchMode;
     }
 
@@ -242,7 +244,8 @@ export abstract class ColChooserModel extends HoistModel implements IColChooserM
         if (this.columnLibraryEnabled) {
             this.libraryModel = new ColLibraryModel({
                 parent: this,
-                collapseGroups: this.libraryCollapseGroups
+                collapseGroups: this.libraryCollapseGroups,
+                groupSortFn: this.libraryGroupSortFn
             });
         }
 
@@ -441,6 +444,8 @@ export abstract class ColChooserModel extends HoistModel implements IColChooserM
     @observableRef private accessor baseline: ColumnState[] = null;
 
     private readonly libraryCollapseGroups: boolean;
+
+    private readonly libraryGroupSortFn: GridGroupSortFn;
 
     /** Guards against stacking resolve-conflict prompts while one is already open. */
     private resolvingConflict = false;

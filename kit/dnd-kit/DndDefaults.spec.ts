@@ -4,21 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {Cursor, PreventSelection} from '@dnd-kit/dom';
 import {
+    Accessibility,
+    AutoScroller,
     CancelOnEscape,
     DND_INSTRUCTIONS,
     DND_PLUGINS,
     DND_SENSORS,
     DND_SPACE_LIFT_SENSORS,
     dndPlugins,
-    ScopedDragStyles
-} from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
-import {
-    Accessibility,
-    AutoScroller,
-    Cursor,
     PointerActivationConstraints,
-    PreventSelection
+    ScopedDragStyles
 } from '@xh/hoist/kit/dnd-kit';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
@@ -76,9 +73,8 @@ describe('dndPlugins', () => {
     const acceleration = (plugins: any[]) =>
         plugins.find(it => it.plugin === AutoScroller)?.options.acceleration;
 
-    it('sets the auto-scroll acceleration, defaulting to 15', () => {
+    it('sets the auto-scroll acceleration to 15', () => {
         expect(acceleration(DND_PLUGINS as any[])).toBe(15);
-        expect(acceleration(dndPlugins({scrollAcceleration: 8}) as any[])).toBe(8);
     });
 
     it('gives screen reader users the instructions it is passed, defaulting to Space or Enter', () => {

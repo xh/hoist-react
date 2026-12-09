@@ -18,21 +18,24 @@ describe('ChartFormats', () => {
     describe('resolveChartFormat', () => {
         it('applies the options of a format reference', () => {
             const fmt = resolveChartFormat({name: 'number', precision: 1, prefix: '$'});
-            expect(fmt(1234.56, {target: 'axis'})).toBe('$1,234.6');
+            expect(fmt(1234.56, {target: 'axis', dimension: 'y'})).toBe('$1,234.6');
         });
 
         it('formats a reference as Formats formats it to HTML', () => {
             const ref: FormatRef = {name: 'millions', precision: 1, label: true};
-            expect(resolveChartFormat(ref)(2_500_000, {target: 'axis'})).toBe(
+            expect(resolveChartFormat(ref)(2_500_000, {target: 'axis', dimension: 'y'})).toBe(
                 Formats.format(2_500_000, ref, {output: 'html'})
             );
-            expect(resolveChartFormat('millions')(2_500_000, {target: 'axis'})).toBe('2.5');
+            expect(
+                resolveChartFormat('millions')(2_500_000, {target: 'axis', dimension: 'y'})
+            ).toBe('2.5');
         });
 
         it('applies the labelCls of a preset', () => {
             Formats.register({name: 'mm', base: 'millions', label: true, labelCls: 'units'});
             const out = resolveChartFormat({name: 'mm', precision: 0})(2_000_000, {
-                target: 'axis'
+                target: 'axis',
+                dimension: 'y'
             });
             expect(out).toContain('<span class="units"');
             expect(out).toContain('>m</span>');
@@ -45,7 +48,7 @@ describe('ChartFormats', () => {
                 prefix: '<a href="x">',
                 label: '<b>'
             });
-            const out = fmt(5, {target: 'tooltip'});
+            const out = fmt(5, {target: 'tooltip', dimension: 'y'});
             expect(out).not.toContain('<a');
             expect(out).not.toContain('<b>');
             expect(out).toContain('&lt;a href=&quot;x&quot;&gt;5');
@@ -70,6 +73,13 @@ describe('ChartFormats', () => {
             ]);
             expect(validateChartFormat({name: 'time', fmt: 'HH:mm'}, 'format')).toEqual([
                 expect.stringMatching(/^format\.name: 'time' is not a number format/)
+            ]);
+        });
+
+        it('checks a time format as a date format', () => {
+            expect(validateChartFormat({name: 'time', fmt: 'HH:mm'}, 'format', 'date')).toEqual([]);
+            expect(validateChartFormat('percent', 'format', 'date')).toEqual([
+                expect.stringMatching(/^format: 'percent' is not a date format/)
             ]);
         });
 

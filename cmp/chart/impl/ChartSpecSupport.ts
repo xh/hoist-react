@@ -91,6 +91,18 @@ export function isSafeCssColor(color: string): boolean {
     return isString(color) && /^[#a-zA-Z0-9(),.%\s\-/]+$/.test(color);
 }
 
+/**
+ * True if a color is one that validation accepts: a named or palette color, or a safe literal.
+ * @internal
+ */
+export function isValidChartColor(color: unknown): boolean {
+    return (
+        isString(color) &&
+        isSafeCssColor(color) &&
+        !(SERIES_NAME_RE.test(color) && paletteSlotOf(color) == null)
+    );
+}
+
 /** Highcharts dash style for a {@link ChartDashStyle}. @internal */
 export function toHighchartsDashStyle(style: ChartDashStyle): string {
     switch (style) {
@@ -224,7 +236,7 @@ export class SpecProblems {
         if (isNil(v)) return;
         if (!isString(v) || !isSafeCssColor(v)) {
             this.add(path, `invalid color '${v}'`);
-        } else if (SERIES_NAME_RE.test(v) && paletteSlotOf(v) == null) {
+        } else if (!isValidChartColor(v)) {
             this.add(
                 path,
                 `unknown palette color '${v}' - use series1 to series${CHART_PALETTE_SIZE}`
@@ -232,8 +244,23 @@ export class SpecProblems {
         }
     }
 
-    checkFormat(v: unknown, path: string) {
-        this.list.push(...validateChartFormat(v, path));
+    /**
+     * Check a map of colors by name, such as a series' `splitColors`. `requires` names the key the
+     * map needs, if `present` is false.
+     */
+    checkColorMap(v: unknown, path: string, requires?: {key: string; present: boolean}) {
+        if (isNil(v)) return;
+        if (!isPlainObject(v)) {
+            this.add(path, 'must be an object');
+            return;
+        }
+        Object.entries(v).forEach(([name, color]) => this.checkColor(color, join(path, name)));
+        if (requires && !requires.present) this.add(path, `applies only with ${requires.key}`);
+    }
+
+    /** Check a format of chart values, or of times with a `type` of 'date'. */
+    checkFormat(v: unknown, path: string, type: 'number' | 'date' = 'number') {
+        this.list.push(...validateChartFormat(v, path, type));
     }
 
     checkDate(v: unknown, path: string, required = false) {

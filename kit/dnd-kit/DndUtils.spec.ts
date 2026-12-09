@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {moveIndexForOrder, moveItem} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
+import {moveIndexForOrder, moveItem} from '@xh/hoist/kit/dnd-kit';
 import {describe, expect, it} from 'vitest';
 
 /**

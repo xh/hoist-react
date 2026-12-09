@@ -7,6 +7,7 @@
 import {chip} from '@xh/hoist/cmp/chip';
 import type {ChipProps} from '@xh/hoist/cmp/chip';
 import {div} from '@xh/hoist/cmp/layout';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render} from '@testing-library/react';
 import type {Mock} from 'vitest';
@@ -148,6 +149,34 @@ describe('Chip', () => {
         expect(el.style.getPropertyValue('--xh-chip-color')).toBe('var(--xh-purple)');
         expect(el.classList).toContain('xh-chip--custom');
         expect(el.className).not.toMatch(/--intent-/);
+    });
+
+    it('takes a size class for each size set, and none when size is unset', () => {
+        const sizeClasses = (props: ChipProps) =>
+            [...renderChip({children: 'Draft', ...props}).classList].filter(it =>
+                /--(compact|standard|large)$/.test(it)
+            );
+
+        expect(sizeClasses({})).toEqual([]);
+        expect(sizeClasses({size: 'standard'})).toEqual(['xh-chip--standard']);
+        expect(sizeClasses({size: 'compact'})).toEqual(['xh-chip--compact']);
+    });
+
+    it('takes the size of a compact row, unless it has a size of its own', () => {
+        const inCompactRow = (props: ChipProps) =>
+            render(
+                layoutProvider({kind: 'row', size: 'compact', children: chip(props)})
+            ).container.querySelector('.xh-chip').classList;
+
+        expect(inCompactRow({children: 'Draft'})).toContain('xh-chip--compact');
+        expect(inCompactRow({size: 'large', children: 'Draft'})).toContain('xh-chip--large');
+    });
+
+    it('keeps a role and tab index set by the app when it is not clickable', () => {
+        const el = renderChip({role: 'listitem', tabIndex: -1, children: 'Rates'});
+
+        expect(el.getAttribute('role')).toBe('listitem');
+        expect(el.tabIndex).toBe(-1);
     });
 
     it('applies layout props, a class name and a test ID to its root', () => {

@@ -13,7 +13,433 @@
   3. Plain ASCII punctuation only. Use " - " for in-sentence breaks, never an em dash.
 -->
 
-## 92.0.0-SNAPSHOT - unreleased
+## 93.0.0-SNAPSHOT - unreleased
+
+## 92.0.0 - 2026-12-08
+
+### 💥 Breaking Changes (upgrade difficulty: 🟠 MEDIUM - Blueprint removed)
+
+See [`docs/upgrade-notes/v92-upgrade-notes.md`](docs/upgrade-notes/v92-upgrade-notes.md) for
+detailed, step-by-step upgrade instructions with before/after code examples.
+
+* Removed Blueprint. Hoist's desktop components now render their own markup, styles and behavior,
+  and `@blueprintjs/core` is no longer a dependency. See Steps 2 and 4 of the upgrade notes.
+    * Removed `@xh/hoist/kit/blueprint`. Use `dialog` from `@xh/hoist/cmp/dialog`,
+      `popover` from `@xh/hoist/cmp/popover`, `tooltip` from `@xh/hoist/cmp/tooltip`, and
+      `MenuItem` configs in place of `menuItem` and `menuDivider`. Replace any direct
+      `@blueprintjs/core` imports the same way. Run `docs/codemod/v92/codemod-imports.mjs` to
+      move the imports that kept their API.
+    * Removed Blueprint's `bp6-*` classes and `--bp-*` CSS variables. Components render BEM `xh-*`
+      classes only. Run `docs/codemod/v92/codemod-bp6-classes.mjs` to rename app selectors and
+      class strings. In development mode, Hoist warns about any `bp6-*` class or `--bp-*` variable
+      left in a stylesheet.
+    * Renamed `SegmentedControl` option classes to BEM names on desktop and mobile. Toolbar and
+      AppBar separators now render the shared `Separator`, in place of `xh-toolbar__separator`. The
+      codemod covers both.
+    * Popovers no longer take Popper.js `modifiers`. Use `offset` to set the distance from the
+      target.
+    * Popovers no longer take `placement`. Use `position`. A popover ignores a `placement` passed
+      in loosely typed props, and opens on the side with the most room.
+    * Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip`, not a native `title`. Tests that
+      find buttons by title should set `title` or use `testId`.
+* Removed `@xh/hoist/mobile/cmp/popover`. Import `popover` from `@xh/hoist/cmp/popover`. Mobile
+  popover content now renders in a Floating UI portal, not in `#xh-popover-portal`.
+* `Button`, `ButtonGroup`, `MenuButton` and the buttons that both platforms had their own copy of,
+  such as `RefreshButton`, are now one component each for desktop and mobile, in
+  `@xh/hoist/cmp/button`. Run `docs/codemod/v92/codemod-imports.mjs` to update the imports. See
+  Step 3 of the upgrade notes.
+* Mobile buttons render a native `<button>`, which sizes to its content in a block container, and
+  show no tooltip.
+  Shared buttons such as `refreshButton` take their desktop intent and icon on mobile.
+* Rewrote the button stylesheet around CSS variables and single-class selectors, so Hoist's rules
+  no longer outrank app CSS. An app rule that sets a button's `background-color` now also replaces
+  its hover and pressed colors.
+* `Chart` now applies the first `ChartModel.setSeries()` after it builds in place, as it does later
+  calls, rather than rebuilding the chart. To reset the chart with its series, also call
+  `setHighchartsConfig()`.
+* The zoom-out gesture on a chart with x-axis zooming now sets the axis extremes with
+  `trigger: 'zoom'`, as Highcharts' reset zoom button does. An `afterSetExtremes` handler that
+  checks `e.trigger` now sees it as a user zoom.
+* Removed `NullAggregator` and `CubeField.nullAggregator`. Use the `'NULL'` aggregator token, or
+  leave `aggregator` unset.
+* A Cube field with an unknown `aggregator` token now throws. It previously skipped aggregation
+  without warning.
+* Replaced Blueprint's `drawer` with `drawer` from `@xh/hoist/cmp/drawer`. Its `side` prop
+  replaces `position` and defaults to `'left'`. See Step 2 of the upgrade notes.
+* Removed `@xh/hoist/mobile/cmp/dialog`. Mobile apps use the shared `dialog` from
+  `@xh/hoist/cmp/dialog`. Pass the old `content` as `children`, typically in a `panel` with the old
+  `buttons` in its `bbar`. `onClose` replaces `onCancel` and `isCancelable`. A titled dialog with an
+  `onClose` now shows a close button. See Step 3 of the upgrade notes.
+* A dialog is now at most the window height less a 32px margin above and below, on desktop and
+  mobile. A panel inside shrinks to fit and keeps its `bbar` on screen. Content in a panel that
+  is not `scrollable` clips on a short window, where the whole dialog used to scroll. Set
+  `scrollable: true` on a dialog's panel when its content can be tall.
+* Renamed the desktop `xh-form-field--inline` class to `xh-form-field--label-left`.
+* A desktop `FormField` in a toolbar or panel header now defaults to `minimal: true`.
+* Removed `@xh/hoist/kit/react-beautiful-dnd` and the `@hello-pangea/dnd` dependency. Use the new
+  `SortableList` for reorderable lists, or `@xh/hoist/kit/dnd-kit` for custom drag-and-drop.
+* Replaced `DynamicTabSwitcherModel.onDragEnd()` with `moveTab(fromIndex, toIndex)`.
+* Removed the `--xh-intent-*-h`, `--xh-intent-*-s` and `--xh-intent-*-l1` to `-l5` CSS variables.
+  Each intent is now one fill color, `--xh-intent-<name>`, and Hoist derives its other shades from
+  it. See Step 6 of the upgrade notes.
+* Removed the `--xh-input-disabled-checkmark-svg` CSS variable. A disabled checked checkbox shows
+  the faded primary fill, like a switch or radio.
+* Removed the `mc()`, `mc-muted()` and `mc-trans()` SCSS functions and the `sass-material-colors`
+  dependency. See Step 7 of the upgrade notes.
+* Set desktop text sizes in whole pixels and put grids, toolbars, tabs and headers on shared
+  heights. Desktop grids are denser. Step 10 of the upgrade notes lists each new default and how to
+  restore it.
+    * Removed the `--xh-font-size-*-mult` vars. Set `--xh-font-size-large`, `--xh-font-size-small`
+      or `--xh-font-size-compact` directly. These sizes no longer follow `--xh-font-size`.
+* Rebuilt Hoist's inputs on one input box, one width model and one size system, shared by desktop
+  and mobile. Steps 3, 5 and 8 of the upgrade notes cover each change, and Step 10 lists what to
+  check.
+    * `TextInput`, `NumberInput`, `TextArea`, `SearchInput`, `Select`, `Checkbox`, `SwitchInput`
+      and `RadioInput` are now one component each for desktop and mobile. Import them from
+      `@xh/hoist/cmp/input`. The mobile versions render the desktop markup, so their old element
+      classes are gone.
+    * Inputs take their width from CSS, in place of fixed desktop widths. An input fills a parent
+      that stacks it, such as a `FormField`, and takes a natural width in a row, such as a toolbar.
+      A desktop `DateInput` or `IconPicker` takes its natural width in any parent.
+    * An input's layout props and `style` apply to its root, not the box that draws its edge.
+      `FormField` no longer rewrites its input's `width`, `flex` and `height`.
+    * Desktop inputs take a `size` of `compact`, `standard` or `large`. A compact `Toolbar`, panel
+      header or Dock header makes the buttons and inputs in it compact. Remove `compact` or `size`
+      props set only to match a compact row.
+    * Compact sizes derive from `--xh-button-compact-height` and `--xh-font-size-compact`, not
+      the `--xh-toolbar-compact-*` or `--xh-title-compact-height` vars.
+    * Validation draws an inset edge in the state color, not a border.
+    * Renamed the `--xh-form-field-*` CSS vars that draw the input box to `--xh-input-*`. A codemod
+      renames them.
+    * Removed `IconPicker.compact`. Use `size: 'compact'`.
+    * Renamed mobile `Select.title` to `fullscreenTitle`, and `fullScreenZIndex` to
+      `fullscreenZIndex`.
+
+### 🎁 New Features
+
+* Buttons, inputs and `StatCard`s placed in a desktop `Banner` now size and lay out as they do in a
+  toolbar. A compact banner makes them compact.
+* Added `Popover` to `@xh/hoist/cmp/popover`, built on Floating UI for desktop and mobile. It takes
+  an `offset`, an optional `backdrop`, and `content` as an element, component or function. It
+  returns focus to its target on Escape and closes on a route change.
+* Added `Tooltip` to `@xh/hoist/cmp/tooltip`, with `intent` and `compact` options. It opens on
+  keyboard focus as well as hover, and closes when its target is pressed.
+* Added `Dialog` to `@xh/hoist/cmp/dialog`, for desktop and mobile. It takes layout props such as
+  `width`. Dialogs move focus inside when they open and restore it when they close.
+* Desktop `ButtonProps.tooltip` now also takes a `ButtonTooltipConfig`, for rich content, an
+  `intent` or a `position`.
+* Added keyboard support to desktop menus: arrow keys, Home and End, type-ahead, and ArrowRight
+  and ArrowLeft for submenus.
+* Added `MenuItem.rightElement`, for a control at the right edge of a menu item. A click on it does
+  not run the item's `actionFn` or close the menu.
+* Added `showContextMenu` to `@xh/hoist/desktop/cmp/contextmenu`, to open a context menu at a point
+  from code. It takes the same arguments as the Blueprint function it replaces.
+* Desktop menus in a popover now cap their height to the space beside the target, and scroll.
+  Popovers set that space on their content as `--xh-popover-available-height`.
+* Added Home, End, PageUp and PageDown keys to desktop `Slider` handles.
+* `AppBarProps.leftItems` and `rightItems` now take `'-'` for a separator.
+* `ViewManagerConfig.viewMenuItemFn` now also takes a `MenuItem` config.
+* Added `ButtonProps.size` and `ButtonProps.loading`, which shows a spinner while a task runs.
+* Added `SplitButton`, a button for a primary action joined to a menu of related actions.
+* Added `TimeSeriesChartModel` and `timeSeriesChart`, a declarative time series chart over a
+  `Store`, with panes, linked series, rebase, range presets and a navigator. It needs Highcharts
+  Stock, installed from `highcharts/highstock`. See `cmp/chart/README.md`.
+* Added `CategoryChartModel` and `categoryChart`, a declarative chart over named categories, drawn
+  as columns, bars, lines, areas, a pie or a waterfall. A waterfall needs the Highcharts
+  `highcharts-more` module.
+* Added `XYChartModel` and `xyChart`, a declarative scatter, bubble or line chart of one value
+  against another, over a numeric or date x axis. Each store row is one point. A bubble needs the
+  Highcharts `highcharts-more` module.
+* The new chart models extend `BaseStoreChartModel`. They take a `FormatRef` for series and axis
+  formats, and persist user state with `persistWith`.
+* Added `copyToClipboardAsync()` and `localExportAsync()` to `ChartModel` and the new models, so an
+  app can copy or export a chart from its own controls.
+* Added `Chip`, a compact label for a status, category or value. It supports intents and custom
+  colors, filled, `minimal` and `outlined` styles, three sizes, and clickable, toggle (`active`)
+  and removable (`onRemove`) variants. It takes `compact` in a compact toolbar or panel header and
+  follows the grid sizing mode in a grid cell. See [`cmp/chip/README.md`](cmp/chip/README.md).
+* Added `MaxByAggregator` and `MinByAggregator` for Cube fields that take the value of the leaf with
+  the greatest or least value of a second field, such as the latest price by date.
+* Added `ColLibraryConfig.groupSortFn`, which sets the order of the Column Library's `chooserGroup`
+  groups. The default order is still A to Z.
+* Added the `EXTERNAL` Cube aggregator, for measures only the data source can roll up, such as VaR.
+  Load its group values with `Cube.loadExternalAggregatesAsync()` and
+  `updateExternalAggregatesAsync()`, apart from the data.
+* Added `View.groupShape`, describing a View's groupings and the dimension values its filter fixes -
+  what an app needs to fetch values for each group row.
+* Added `CubeGridConfig.labelColumnSpec`, also settable on `CubeGridModel`, to merge overrides such
+  as a `renderer` into the default label column - for example to format a typed dimension value.
+* Added `KeyedUniqueAggregator` to `@xh/hoist/data`, to roll up a value copied onto leaves from a
+  coarser key, such as a fund's NAV on each position. A row grouped by the key, or in a View
+  filtered to it, shows its value. Other rows combine each key's value once with `acrossKeys`, or
+  show null.
+* Added `Aggregator.dependsOnFilter`, for a custom Cube aggregator whose value depends on the
+  View's filter.
+* `@xh/hoist/mobx` now re-exports MobX `createAtom` and its `IAtom` type. Use an atom to make
+  non-observable data, such as a service cache kept in a plain `Map`, take part in MobX tracking.
+* Added `--xh-about-dialog-width` to set the width of the desktop About dialog. It replaces a fixed
+  inline width that apps could only override with `!important`.
+* Added `Drawer` to `@xh/hoist/cmp/drawer`, a modal container docked to one side of the window, for
+  desktop and mobile. Use it for a menu blade or a side panel. Set `animate` to slide it in and
+  out. Set `inline` to dock it within a panel instead of the window.
+* Added desktop `FormField.size` and `FormField.labelSide`. A field follows the size of its toolbar
+  or header, and a toolbar of fields with `labelSide: 'top'` grows to fit their labels.
+* Added named formats, for formats defined as data - stored, sent from a server, or generated. A
+  `FormatRef` names a built-in formatter such as `'millions'` or `'date'`, or an app preset, with
+  plain JSON options. Use `Formats.format()` and `Formats.getFormatter()` to render one as a node,
+  an HTML string or plain text. `Formats.register()` adds presets, and `Formats.validate()` and
+  `Formats.getSchema()` check references.
+* Added `Column.format`, which takes a `FormatRef` and resolves it to the format's text renderer, or
+  to its renderer when an option needs markup. The pre-built `number` and date column specs now set
+  `format` in place of `textRenderer`, so `{...number, format: 'millions'}` takes the millions
+  format.
+* Added a default tooltip to grid column and group headers with no `headerTooltip`. It shows the
+  full name and any `description`, and shows only the name when the header label hides it. Set
+  `headerTooltip: null` to turn it off.
+* A mounted grid now applies changes to `GridModel.showGroupRowCounts` and
+  `GridModel.groupRowHeight` and redraws its group rows.
+* Added the observable `GridModel.isRestoringDefaults`, true while `restoreDefaultsAsync()` runs,
+  through any `restoreDefaultsFn`. Code that reacts to user changes to grid state can skip those
+  the restore makes.
+* Added `GridConfig.cellSelectionModel` for Excel-style cell range selection, with ranges readable
+  from the new `GridModel.cellSelectionModel`. Requires ag-Grid Enterprise `CellSelectionModule`.
+  Select cells from code with `cellSelectionModel.selectRangeAsync()`.
+* Added `GridModel.ensureColumnVisibleAsync()`, which scrolls to a column, expanding or collapsing
+  a column group as needed to display it.
+* Added `GridFindField.mode`. Set it to `cells` to find and select matching cells, as Excel's Find
+  does, and `includeHeaders` to match column headers too. Mode `cells` requires
+  `GridConfig.cellSelectionModel`.
+* Added `GridFindField.enableHotkey` to let Ctrl+F focus the field in place of the browser's find.
+* Added `MenuItem.href` and `MenuItem.target` to render a menu item as a link.
+* Enhanced desktop menus to show the browser's own menu on a right-click on a link.
+* Added `SortableList`, a container users reorder by dragging or with the keyboard. Callers render
+  each item. The list supplies handles, the drop placeholder, auto-scrolling and screen reader
+  announcements, and reports each completed move once through `bind` or `onChange`. See
+  [`cmp/sortablelist/README.md`](cmp/sortablelist/README.md).
+* Added `@xh/hoist/kit/dnd-kit` for custom drag-and-drop. Its `dragDropProvider` applies Hoist's
+  drag sensors and plugins by default, and it exports the helpers `SortableList` uses, such as
+  `DND_TRANSITION`, `moveItem` and `stopDragKeys`.
+* Users can now reorder `GroupingChooser` and the mobile column chooser with the keyboard.
+* Added `Icon.gripVertical()`.
+* Added `compact` to `StatCard.size`, and `StatCard.titleSide`. In a horizontal desktop toolbar or
+  panel header, a card now defaults to `compact`, so it fits the bar. It draws no border or
+  background there, and does not show its `intent` or `accent`. In a compact bar, its title moves to
+  the left of its value.
+* Added `testId` support for more of the UI. `XH.getModelByTestId()` finds a `TabContainerModel`.
+  `FormField` messages, grid context menus and their headings, `GroupingChooser` levels, `Panel`
+  titles, error messages, toasts and the message dialog render testIds. A pointer click on the
+  testId element of a `Checkbox`, `SwitchInput` or `RadioInput` option now toggles it, and an
+  `active` button sets `aria-pressed`. See `docs/test-automation.md`.
+* Added a neutral color ramp, `--xh-neutral-0` to `--xh-neutral-11`, that drives the grays of both
+  themes. Set `--xh-neutral-hue` and `--xh-neutral-tint` to re-tint a whole theme.
+* Added a text variant of each named color, such as `--xh-red-text-color`, with a matching utility
+  class. Each meets 4.5:1 contrast in both themes. Use it for text, and the base color for icons.
+* Added CSS variables for chart colors, scrollbars and other theme details, and a shared caps label
+  style, the `.xh-caps` class with `--xh-caps-*` variables.
+* Added `RadioInput` to mobile and `SearchInput` to desktop. Mobile inputs gain the desktop props
+  they lacked, such as `leftElement`, `labelSide` and `Select.enableMulti`.
+* Added `size` to `Picker`, `IconPicker`, `DateRangePicker`, `SegmentedControl` and `IntentInput`.
+* Added `TextInput.inputMode`, to pick the on-screen keyboard on touch devices.
+* `useOnVisibleChange` and `observeVisibleChange` now take a `debounce` option, as `useOnResize`
+  does. Pass a `debounce` of 0 to run the handler just after the browser draws the element, so
+  heavy work on a tab switch does not delay drawing the tab.
+
+### 🐞 Bug Fixes
+
+* Fixed the built-in desktop menus for `ViewManager`, the app menu, `TabSwitcher` overflow and
+  chooser favorites. Their submenus now stay open as the pointer leaves, and right-click no longer
+  shows the browser's context menu.
+* Fixed desktop toasts showing more than once when several appeared together on first use, such
+  as at startup.
+* Fixed the `DateInput` calendar changing width as it moves between months.
+* `AppMenuButton` now has an accessible name, "App menu", on desktop and mobile.
+* Fixed `Chart` building its Highcharts chart twice when its config and series count change
+  together.
+* Fixed Cube `View` in-place updates to aggregate with a fresh `AggregationContext`. Custom
+  aggregators that cache in `context.appData` read the previous pass's cache and could show stale
+  group values.
+* Changed the Cube `'NULL'` aggregator token to leave a field unaggregated, the same as no
+  aggregator. `'NULL'` fields no longer run an aggregator, update every ancestor row on each change,
+  or appear in `Cube.measures` as pivot measures with empty cells.
+* Fixed `CubeGridModel`'s default label column showing "Cube Label" in the column chooser and as
+  its header tooltip. The chooser now lists it as "Label", and the tooltip shows the row
+  dimensions.
+* Fixed `TrackService` leaving an unhandled promise rejection when a background push of activity
+  entries failed. The failure is now logged to the console.
+* Fixed vertical `TabSwitcher` not scrolling when its tabs do not fit.
+* Restored the left padding on `DataView` group rows, so the expand/collapse chevron no longer sits
+  flush against the edge.
+* Fixed `FilterChooserFieldSpec` rescanning every source record on each Store update, even with the
+  control idle. Specs now load suggested values when the user queries, and only if the source
+  changed since the last query.
+* Fixed `DashContainer` tabs parsing view titles as HTML. Markup in a title, such as a user's
+  rename restored from saved or shared state, could run script. Tabs now show titles as text.
+* Fixed the mobile `GroupingChooser` overflowing a crowded toolbar. It now shrinks, and its label
+  ends in an ellipsis.
+* Fixed `addReaction()` and `addAutorun()` starting a reaction on an already destroyed object.
+* Fixed desktop `Slider` drawing its value label over the axis label of a nearby tick. It now hides
+  any axis label that its value label covers.
+* Fixed `TabSwitcher` tab and group-header icons sitting about 2px above the center of their label.
+* Fixed the alignment and spacing of desktop `FormField` side labels, most visibly in toolbars.
+* Fixed a read-only `FormField` showing its validation message.
+* Fixed a truncated grid header with a `description` not showing its full name on hover. Truncated
+  headers now use the grid tooltip, not the browser `title` tooltip.
+* Fixed number and date text renderers that returned broken output for `tooltip`, `asHtml` or
+  `withSignGlyph` options built from config. These options need markup, so the renderers now throw.
+* Fixed the column filter Custom tab so a field's `inputProps.options` replaces its `values` in
+  the select.
+* Fixed grid context submenus taking a fixed 200px width, with their carets short of the right edge.
+* Fixed focused cells shifting their content by 1px in grids without cell borders.
+* Fixed `StoreFilterField` and `GridFindField` matching empty values to a query such as "null".
+* Fixed `GridFindField` step buttons taking focus from the input, which stopped Enter and the arrow
+  keys from stepping until the user clicked back into the input.
+* Fixed `GroupingChooser` and `DateRangePicker` staying open when the button of another instance
+  is clicked, and `GroupingChooser` staying open across a route change.
+* Fixed the mobile `ColChooser` throwing an error when a column's button was tapped, so columns
+  could not be added or removed. Regressed in v91.0.0.
+* Fixed `PrefService` leaving an unhandled promise rejection when a background save of changed prefs
+  failed. The failure is now logged and reported to the server, with no alert.
+* Fixed app startup saving the default `xhSizingMode` pref for any user without a saved mode.
+  Startup now applies the mode without a server write.
+* Fixed desktop dialogs leaving focus on the page when closed, including `XH.prompt()`,
+  `XH.confirm()` and dialogs opened from a menu, such as Options. Focus now returns to the control
+  that opened the dialog.
+* Fixed `GroupingChooser` rows drifting away from the pointer during a drag inside its popover.
+* Fixed layout props that `Picker`, `DateInput`, `NumberInput`, `SegmentedControl` and
+  `IntentInput` ignored, and inputs such as `TextArea` and `Select` that changed size with their
+  parent.
+* Fixed mobile text inputs. `NumberInput` left float artifacts with shorthand units, `id`,
+  `autoFocus` and `inputRef` did nothing, and `SearchInput` had no clear button. An empty
+  `SearchInput` now commits `null`, not `''`.
+* Fixed focus and keyboard bugs in checkboxes, switches and radios, including
+  `RadioInput.focus()`, `blur()` and arrow keys.
+* Fixed validation display. Text no longer shifts when a field turns invalid, and `Picker` and
+  `IconPicker` now show validation states.
+* Fixed Escape with the grid date editor's calendar open, which also cancelled the edit.
+* Fixed `DashCanvas` `autoHeight` widgets clipping their content.
+* `FormField` shows a read-only list of plain values as a comma-separated list, not as JSON.
+* Fixed `useOnResize` and `observeResize` with a `debounce` still running their handler once
+  disconnected, e.g. up to 100ms after a `TreeMap`, `PdfViewer` or `DashContainer` unmounts.
+
+### ⚙️ Technical
+
+* Deprecated `appBarSeparator`. Use `'-'` in `AppBarProps.leftItems` or `rightItems`, or
+  `toolbarSep`.
+* Deprecated `DateInputProps.popoverModifiers`, which now has no effect. Use `popoverPosition` and
+  `popoverBoundary`.
+* Fixed `Chart` and `TreeMap` leaking a Highcharts resize observer on each rebuild, such as a
+  change to `highchartsConfig`.
+* Number formatters and their renderers are about 40% faster per call. This speeds up passes that
+  format every record, such as autosize.
+* Deprecated desktop `FormField.inline`, for removal in v94. Use `labelSide: 'left'`.
+* Improved `Grid` scrolling performance with row grouping or tree data. ag-Grid no longer parses
+  the expand and collapse icons from HTML for every group row.
+* `Column.headerTooltip` no longer defaults from `description` - it holds only the value an app
+  sets. Read `Column.description` directly.
+* A column with no `tooltip` or `editor` now sets ag-Grid's `tooltip: false`, so
+  `agOptions.tooltipField` and `agOptions.tooltipValueGetter` no longer apply on their own. Use
+  `Column.tooltip` instead.
+* Added `@xh/hoist/kit/react-grid-layout`, which re-exports react-grid-layout with element factories
+  and its stylesheet. `DashCanvas` now imports the library through it.
+* Improved read speed of pivoted Cube `View` group rows. A pivot cell with no data is now present
+  on the row as `null`, where it was previously absent.
+* In development builds, `Column` warns when a `format` can replace its `renderer` with a text
+  renderer, as with `numberRenderer` options that need no markup. The warning gives the `format` to
+  use. Text renderers render and autosize much faster.
+* Desktop and mobile now share one `Mask` implementation. `onClick` now fires on a click anywhere
+  on the mask, rather than only on a desktop mask's spinner and text. Mobile `Mask` now supports
+  `inline: false`, to mask the whole screen.
+* Deprecated the `compact` prop of `Picker`, `SegmentedControl` and `IntentInput`. Use
+  `size: 'compact'`.
+* Apps on `@xh/hoist-dev-utils` 17 list local checkouts of hoist-react and other libraries in
+  `xh-checkouts.local.json`, which replaces the `startWithHoist` and `testWithHoist` scripts.
+  dev-utils 17 requires Node 22.18 or later. See [Running Against a Local
+  Checkout](docs/compilation-notes.md#running-against-a-local-checkout).
+
+### ⚙️ Typescript API Adjustments
+
+* Replaced Blueprint types in Hoist's public desktop props with Hoist-owned types.
+    * Added `PopoverPosition` and `PopoverBoundary` to `@xh/hoist/cmp/popover`. They type the
+      `*Position` and `*Boundary` props and take the same string values as before.
+    * `ButtonProps` and `ButtonGroupProps` no longer extend Blueprint's props. They drop
+      Blueprint-only props such as `alignText`, `fill`, `large` and `small`.
+    * `MenuButtonProps.popoverProps` now takes `Partial<PopoverProps>`, on desktop and mobile.
+    * `HotkeyConfig` in `@xh/hoist/desktop/hooks` is now Hoist's own type.
+* Mobile `ButtonProps` and `ButtonGroupProps` now extend the same HTML attribute types as
+  desktop's.
+* Element specs accept HTML data attributes, such as `div({'data-id': id})`.
+* Widened the `cellClassRules` params on `TextRenderer` to ag-Grid's `CellClassParams`, matching
+  `Column.cellClassRules`. A rule can read the record as `params.data`.
+* Added `LayoutProps` to the props types of `SegmentedControl`, `IntentInput` and `SearchInput`.
+* `Select.rsOptions` is typed as react-select's props, so a misspelled or mistyped option is a
+  compile error.
+
+### 🤖 AI Docs + Tooling
+
+* Added a Theming concept doc, `docs/theming.md`. It covers the neutral ramp, surfaces, intent
+  colors, contrast rules and recipes to re-skin a theme.
+
+### ✨ Styles
+
+* Added `--xh-button-*` CSS variables to tune button size, padding and font on both platforms.
+* Added `--xh-chip-*` variables for the new `Chip`.
+* Changed the grid `tags` column and `tagsRenderer` to show each tag as a minimal `Chip`, without
+  the pointed tag shape. The `xh-tags-renderer__tag` class remains on each tag.
+* Changed `FilterChooser` favorites, the version tags in the changelog dialog and several Admin
+  Console labels to render as `Chip`s. Their old classes are gone:
+  `xh-filter-chooser-favorite__tag`, `xh-changelog__version__tag--current` and `--unreleased`.
+  `xh-value-type-badge` is now `xh-value-type-chip`.
+* Mobile dialogs are now borderless cards with large corners that fade in. The title is a bold
+  headline on the card, and the panel inside and its toolbars sit on the card. In dark theme,
+  mobile dialogs, drawers and popovers sit on a raised surface. Mobile popovers keep their border.
+  These are new mobile defaults for the `--xh-popup-*` vars. See the styles README.
+* Hoist's built-in dialogs, such as messages, exceptions, About, Options and Keyboard Shortcuts,
+  now pad their content with the standard panel padding of 10px, where the dialog body used 20px.
+  Alerts, confirms and prompts keep 20px above and below the message.
+* Added `--xh-popup-title-border-color`, for the line under a dialog or drawer title. It is
+  transparent on mobile.
+* Desktop dialog titles now read `--xh-popup-title-font-size`, a little larger than Blueprint's
+  14px. Set that var to `14px` to keep the old size.
+* Added `--xh-grid-range-bg` and `--xh-grid-range-border-color` to style selected cell ranges.
+* Added `--xh-shadow-color`, one dark tone for every shadow and dark edge. Added the elevation
+  scale `--xh-box-shadow-small`, `--xh-box-shadow` and `--xh-box-shadow-large`, which every floating
+  element now reads, and `--xh-shadow-alpha-mult`, which strengthens them in dark theme. Added
+  `--xh-popup-box-shadow` for dialogs.
+* Added `--xh-sortable-list-*` variables for the new `SortableList`.
+* Rebuilt `GroupingChooser` on `SortableList`. Its rows use the list's grip handle, and desktop
+  dimension selects show a dropdown chevron and a hover tint. Removed the
+  `xh-grouping-chooser__row--dragging`, `xh-grouping-chooser__row__grabber` and
+  `xh-grouping-chooser__add-control__icon` classes, and added `xh-grouping-chooser__empty`.
+* Set `StatCard` titles and details to `--xh-font-size-small`, a whole pixel size, in place of 0.9em
+  of the card's text.
+* Refreshed the light and dark themes. Surfaces, borders and text come from the neutral ramp.
+  Desktop and mobile components take their colors from the theme, in place of fixed colors kept
+  from Blueprint or set per platform. Charts have new series palettes.
+* Adjusted the intent and named colors so that a white label and colored text meet 4.5:1 contrast.
+  Text in an intent color now reads `--xh-intent-*-text-color` throughout Hoist.
+* The focus ring is a solid 2px ring in one blue that meets 3:1 contrast in both themes.
+* A `FormField` label keeps its color when the field is invalid. The required marker, the outline
+  and the message show the error.
+* The `highlights` and `colors` tree styles fill expanded parent rows only.
+* Mobile buttons have a 44px minimum width, or 32px when compact.
+* On mobile, `--xh-viewport-bg` fills only the safe-area padding. The area inside takes `--xh-bg`.
+* Added vars for body line height, tab height, the active tab indicator, toolbar padding, and grid
+  font features and letter spacing.
+* Inputs on both platforms share one input box, with a shadow edge and a 2px focus ring, and one
+  set of checkbox, switch and radio styles. `Picker` and the other trigger inputs draw as inputs.
+* Inputs support OS contrast themes (forced colors).
+
+### 📚 Libraries
+
+* @blueprintjs/core `removed`.
+* react-grid-layout `2.2 → 2.4` - removes the 2.2 pin from v91. 2.4 fixes the drag lag that 2.3
+  introduced.
+* @auth0/auth0-spa-js `2.30 → 2.31`
+* swiper `14.4 → 14.5`
+* @xh/hoist-dev-utils `16.6 → 17.0`
+* @dnd-kit/react, @dnd-kit/dom and @dnd-kit/abstract `added @ 0.5`
+* @hello-pangea/dnd `removed`
+* sass-material-colors `removed`
 
 ## 91.2.0 - 2026-11-27
 

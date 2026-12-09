@@ -56,6 +56,7 @@ export type {
     CellSelectionChangedEvent,
     RowPosition,
     NavigateToNextCellParams,
+    PostProcessPopupParams,
     ColumnEvent,
     ColumnState as AgColumnState,
     Column as AgColumn,

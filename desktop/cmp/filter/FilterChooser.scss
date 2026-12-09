@@ -84,16 +84,6 @@
     padding: var(--xh-spacing-half) !important;
   }
 
-  &__history-tag {
-    margin-right: var(--xh-spacing-half);
-    padding: 3px 5px;
-    color: var(--xh-text-color);
-    font-size: var(--xh-font-size-small);
-    background-color: var(--xh-bg-alt);
-    border: var(--xh-border-solid);
-    border-radius: 2px;
-  }
-
   &__message {
     color: var(--xh-text-color-muted);
     background: var(--xh-bg);
@@ -151,8 +141,9 @@
     min-height: 20px !important;
   }
 
-  &__tag {
-    margin: 1px 3px 0 1px;
+  &__tags {
+    align-items: center;
+    gap: var(--xh-spacing-half);
   }
 
   &:hover {

@@ -125,16 +125,6 @@ export class GroupingChooserLocalModel extends HoistModel {
     }
 
     @action
-    movePendingDimToIndex(dimName: string, toIdx: number) {
-        const pendingValue = [...this.pendingValue],
-            dim = pendingValue.find(it => it === dimName),
-            fromIdx = pendingValue.indexOf(dim);
-
-        pendingValue.splice(toIdx, 0, pendingValue.splice(fromIdx, 1)[0]);
-        this.pendingValue = pendingValue;
-    }
-
-    @action
     commitPendingValueAndClose() {
         const {pendingValue} = this,
             {value} = this.parentModel;

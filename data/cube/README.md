@@ -80,8 +80,8 @@ const cube = new Cube({
 | `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
-| `'SUPPLIED'` | The value supplied to the Cube for the group - see [Supplied Aggregates](#supplied-aggregates) |
 | `'SERIES_SUM'` | Series values, such as daily P&L as arrays, summed point by point and aligned from the end |
+| `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
 | `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
@@ -147,29 +147,39 @@ either way. It tests the key and not the value, so two funds with the same NAV s
 where `UNIQUE` would show the value they share. If the data source sends the value apart from the
 leaves, copy it onto them before loading the Cube.
 
-## Supplied Aggregates
+## External Aggregates
 
 Some measures only the data source can roll up, such as VaR, or a return over a window. Give such a
-field the `'SUPPLIED'` aggregator, and pass its group values to the Cube as `SuppliedAggregate`s:
+field the `'EXTERNAL'` aggregator, and pass its group values to the Cube as `ExternalAggregate`s:
 each one a `dims` object of the dimension values that define a group, and the `values` for that
 group by field name. `{dims: {}}` is the grand total.
 
 ```typescript
-await cube.loadDataAsync(rows, {}, [
-    {dims: {}, values: {var95: 1.4e6}},
-    {dims: {fund: 'Alpha'}, values: {var95: 9.1e5}},
-    {dims: {fund: 'Alpha', strategy: 'Macro'}, values: {var95: 4.2e5}}
-]);
+await cube.loadExternalAggregatesAsync(
+    [
+        {dims: {}, values: {var95: 1.4e6}},
+        {dims: {fund: 'Alpha'}, values: {var95: 9.1e5}},
+        {dims: {fund: 'Alpha', strategy: 'Macro'}, values: {var95: 4.2e5}}
+    ],
+    {riskAsOf: Date.now()}
+);
 ```
 
 * A group row reads the entry for the dimensions applied at its level, in any order - the
   `{fund, strategy}` entry above serves a View grouped by strategy, then fund, too. Leaf rows keep
   their own values. A row with no entry shows null.
-* A load replaces all supplied values. `updateDataAsync()` takes them with data changes, and
-  `updateAggregatesAsync()` alone. Both merge into existing entries field by field.
-* `View.suppliedGroupingSets` lists the sets of dimensions whose values a View reads - use it to
-  ask the data source for what the View needs. Single-value `=` clauses in a View's filter add
-  their dimensions to each set. Any other filter, or a pivot, leaves the View's group rows null.
+* External values come from their own source, apart from the data. `loadExternalAggregatesAsync()`
+  replaces them all, and `updateExternalAggregatesAsync()` merges into existing entries field by
+  field. An update with a null value removes it. Loading or updating the data leaves them as they
+  are.
+* Each source keeps its own keys in `Cube.info`. A load of the data replaces only the info given
+  with the data, and a load of external aggregates only theirs. Give the two distinct keys, such
+  as `asOf` and `riskAsOf`.
+* `View.groupShape` describes what a View reads: the dimensions of each grouping level, and the
+  `filterDims` its filter fixes for every group row. Each value it reads is keyed by `filterDims`
+  plus the row's own dimension values - use it to ask the data source for what the View needs.
+  A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
+  leaves the group rows null. Pivot cells read no external values.
 
 ## Custom Aggregators
 
@@ -213,8 +223,9 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
-* **Override `dependsOnFilter` to return true if the aggregate reads the query's filter**, as
-  `KeyedUniqueAggregator` does. Rows a View reuses across a filter change then re-aggregate.
+* **Override `dependsOnFilter` to return true if the aggregate reads the fields the query's
+  filter pins**, as `KeyedUniqueAggregator` and `EXTERNAL` do. Rows a View reuses then re-aggregate
+  when the pins change. Other filter changes leave them as they are.
 
 ## Querying with Views
 

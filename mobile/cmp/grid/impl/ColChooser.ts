@@ -9,14 +9,17 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, lookup, useLocalModel, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {action, observableRef} from '@xh/hoist/mobx';
-import {
-    DND_PLUGINS,
-    DND_SENSORS,
-    DND_TRANSITION
-} from '@xh/hoist/cmp/sortablelist/impl/DndDefaults';
-import {moveIndexForOrder, moveItem, stopDragKeys} from '@xh/hoist/cmp/sortablelist/impl/DndUtils';
 import type {DragEndEvent, DragOverEvent} from '@xh/hoist/kit/dnd-kit';
-import {dragDropProvider, isSortable, useDroppable, useSortable} from '@xh/hoist/kit/dnd-kit';
+import {
+    DND_TRANSITION,
+    dragDropProvider,
+    isSortable,
+    moveIndexForOrder,
+    moveItem,
+    stopDragKeys,
+    useDroppable,
+    useSortable
+} from '@xh/hoist/kit/dnd-kit';
 import {button} from '@xh/hoist/cmp/button';
 import {checkboxButton} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
@@ -60,8 +63,6 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
             children: div({
                 className: 'xh-col-chooser__internal',
                 children: dragDropProvider({
-                    sensors: DND_SENSORS,
-                    plugins: DND_PLUGINS,
                     onDragOver: impl.onDragOver,
                     onDragEnd: impl.onDragEnd,
                     children: [
@@ -133,21 +134,21 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
 // The visible list is also a drop target itself, so a column can drop into it while it's empty.
 const VISIBLE_LIST = 'xh-col-chooser-visible-list';
 
-const columnList = hoistCmp.factory({
-    model: false,
-    render({cols, group, className}) {
+const columnList = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
+    render({model, cols, group, className}) {
         const droppable = useDroppable({
             id: VISIBLE_LIST,
             accept: 'column',
             disabled: group !== 'visible'
         });
         return div({
-            ref: group === 'visible' ? droppable.ref : undefined,
+            ref: group === 'visible' ? droppable.ref : null,
             className: classNames('xh-col-chooser__list', className),
             children: isEmpty(cols)
                 ? placeholderCmp('All columns have been added to the grid.')
                 : cols.map((col, idx) =>
-                      sortableRow({key: col.colId, col, idx, group, count: cols.length})
+                      sortableRow({key: col.colId, model, col, idx, group, count: cols.length})
                   )
         });
     }
@@ -155,9 +156,9 @@ const columnList = hoistCmp.factory({
 
 // Visible columns reorder among themselves. Hidden columns can be dragged into the visible list,
 // but nothing drops into the hidden list.
-const sortableRow = hoistCmp.factory({
-    model: false,
-    render({col, idx, group, count}) {
+const sortableRow = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
+    render({model, col, idx, group, count}) {
         const {colId, pinned, text} = col,
             hiddenGroup = group === 'hidden',
             sortable = useSortable({
@@ -172,6 +173,7 @@ const sortableRow = hoistCmp.factory({
             });
 
         return row({
+            model,
             col,
             isDragging: sortable.isDragging,
             ref: sortable.ref,
@@ -181,6 +183,7 @@ const sortableRow = hoistCmp.factory({
 });
 
 const row = hoistCmp.factory<ColChooserLocalModel>({
+    model: uses(() => ColChooserLocalModel),
     render({model, col, isDragging, ...props}, ref) {
         if (!col) return null;
 

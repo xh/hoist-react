@@ -49,8 +49,9 @@ How it works:
 - Uses `concurrency` with `cancel-in-progress: true` to avoid redundant builds when multiple pushes
   land in quick succession.
 - After publishing, polls `npm view` until the registry resolves the dist-tag (`next` or
-  `experimental`) to the version just published (10 minute limit). Publishing returns once npm
-  accepts the tarball, but the new version is not guaranteed to be resolvable at that moment.
+  `experimental`) to the version just published and its tarball downloads (30 minute limit).
+  Publishing returns once npm accepts the tarball, but the new version is not guaranteed to be
+  resolvable at that moment.
 - Finally, for `next` builds only, fires a `repository_dispatch` (`hoist-react-snapshot`) to
   `xh/toolbox`, which rebuilds and redeploys Toolbox against the new snapshot. The dispatch
   authenticates as the org-owned **XH Build Bot** GitHub App via a short-lived installation token
@@ -98,6 +99,8 @@ relative to existing tags), runs lint and unit tests, then:
 3. Creates and pushes a `vX.Y.Z` git tag.
 4. Creates a GitHub Release with auto-generated notes. Hotfixes are marked as not-latest so they
    don't supplant the most recent mainline release.
+5. Polls npm until the release resolves and its tarball downloads (30 minute limit). A release is
+   not done until an app can install it. On timeout the run warns rather than fails.
 
 ## Unpublish Snapshots (`unpublishSnapshots.yml`)
 

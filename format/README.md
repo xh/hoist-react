@@ -169,7 +169,9 @@ Each built-in name is the prefix of a renderer factory, and applies its `fmt*` f
 | Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent` |
 | Date | `date`, `dateTime`, `dateTimeSec`, `time`, `compactDate` |
 
-`Formats.names` lists every name now registered, built-ins included.
+`Formats.names` lists every name now registered, built-ins included. `Formats.getBase(ref)`
+returns the built-in format that a name or reference applies: the name itself for a built-in, the
+`base` for a preset, and null for an unknown name.
 
 ### Options
 

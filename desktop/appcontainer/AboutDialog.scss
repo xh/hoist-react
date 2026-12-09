@@ -6,6 +6,8 @@
  */
 
 .xh-about-dialog {
+  width: var(--xh-about-dialog-width);
+
   &__copyable {
     cursor: copy;
   }
