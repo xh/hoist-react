@@ -216,6 +216,38 @@ gridModel.selectedRecords;  // Array of records
 gridModel.hasSelection;     // Boolean
 ```
 
+### Cell Range Selection
+
+Set `cellSelectionModel: true` to let users select ranges of cells, as in Excel. Click, drag,
+Shift+click and Shift+arrow select a range, Ctrl/Cmd+click adds one, and Ctrl/Cmd+C copies the cells
+as export values. Requires ag-Grid Enterprise `CellSelectionModule`. Desktop only.
+
+```typescript
+const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+
+// All observable
+const {cellSelectionModel} = gridModel;
+cellSelectionModel.ranges;      // GridCellRange[] - records and columns per range, newest last
+cellSelectionModel.activeCell;  // GridCell - where the newest range started, as in Excel
+cellSelectionModel.cells;       // GridCell[] - each selected cell once. Built on each read.
+cellSelectionModel.isCellSelected(record, colId);
+cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the range and selects it
+cellSelectionModel.clear();
+```
+
+The selected record follows the active cell, so a detail panel bound to the selection stays on one
+record while the user drags. `selModel` mode `multiple` is not supported.
+
+A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
+by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
+
+Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
+or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
+are shown, hidden, pinned or moved or a column group expands or collapses. It also clears them when
+app code changes the selected record. In-place value updates and column resizes keep the ranges. In
+editable grids, Delete clears the editable cells in the ranges, as Store modifications that
+`store.revert()` can undo.
+
 ### Filtering
 
 ```typescript
@@ -246,15 +278,17 @@ The desktop `gridFindField` finds text in a grid without filtering it. It binds 
 - `rows` (the default) finds matching **records** and selects them, so the grid needs selection
   enabled. It matches record fields like `StoreFilterField`, with `matchMode`, `includeFields`
   and `excludeFields`.
-- `cells` finds matching **cells** and moves between them, like Excel's Find. Set
-  `includeHeaders` to find column headers too. It selects the row of each matching cell if the
-  grid has selection enabled, and works without it. It suits wide grids, and grids where a user
-  looks for a value rather than a record.
+- `cells` finds matching **cells** and selects them in turn, like Excel's Find. Set
+  `includeHeaders` to find column headers too. It needs the grid's `cellSelectionModel` - see
+  [Cell Range Selection](#cell-range-selection) - and so ag-Grid Enterprise. It suits wide grids,
+  and grids where a user looks for a value rather than a record.
 
 ```typescript
+const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+
 panel({
     tbar: [gridFindField({mode: 'cells', enableHotkey: true}), filler(), exportButton()],
-    children: grid()
+    children: grid({model: gridModel})
 });
 ```
 
@@ -273,11 +307,11 @@ In `cells` mode:
   follow, row by row and left to right.
 - **Keys** - Enter and Shift+Enter (or the up and down arrows) step forward and back, wrapping at
   either end. The keys keep working after a click on the step buttons, which never take focus.
-  Each step starts from the cell the user last focused, else the selected row. Esc
-  clears the search and focuses the matched cell.
-- **Moving** - the active match, cell or header, is outlined. A step to a cell selects its row,
-  if the grid has selection enabled, and expands any collapsed row group above it. A step to a
-  column that a collapsed column group hides expands that group.
+  Each step starts from the cell the user last selected, else the selected row. Esc clears the
+  search and focuses the matched cell.
+- **Moving** - a step to a cell selects it, as a one-cell range, which also selects its record.
+  A step expands any collapsed row or column group that hides the match. A header match is
+  outlined, and clears the cell ranges.
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
 value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields
@@ -370,6 +404,53 @@ columns: [
 - **Outside the cell** - autosize, header filters and `ZoneGrid` use the text, as do
   `StoreFilterField` and `GridFindField` on date fields. Copy and both exports send the cell's
   value, as for any column.
+
+### Named Formats
+
+A column defined as data can set `format` to a named format in place of a renderer. See
+[Named Formats](../../format/README.md#named-formats) for the names and options.
+
+```typescript
+columns: [
+    {field: 'pnl', format: {name: 'number', precision: 0, ledger: true, colorSpec: true}},
+    {field: 'change', format: {name: 'percent', precision: 1, withSignGlyph: true}},
+    {field: 'tradeDate', format: 'date'}
+]
+```
+
+- **Cheapest renderer** - the column takes the text renderer of the format with its options,
+  exactly as `numberTextRenderer(opts)` gives it, `cellClassRules` included. If an option needs
+  markup (`withSignGlyph`, `labelCls` or `tooltip`), the column takes the renderer instead, as from
+  `percentRenderer(opts)`.
+- **Alignment** - a format does not align the column. Alignment comes from `align` on the spec,
+  or from a store field of type `number` or `int`, which aligns right.
+- **With a renderer** - a `renderer` or `textRenderer` on the spec wins, and `Column` ignores the
+  format. A column's own `format` also blocks the `renderer`, `textRenderer` and `format` of
+  `colDefaults`.
+- **Pre-built specs** - the `number`, `date`, `time`, `dateTime`, `dateTimeSec` and
+  `compactDate` specs set `format` to the format of the same name. A `format` after the spread
+  replaces it, so `{...number, field: 'pnl', format: 'millions'}` keeps the spec's alignment and
+  takes the millions format. A preset registered over a built-in name with `{replace: true}` also
+  changes these specs.
+- **Resolved once** - the column resolves its format when it is created. Register any presets it
+  names at startup, before the app builds the grid model.
+- **Export** - `format` does not change export. Set `excelFormat` and `exportValue` as for any
+  column.
+
+A renderer from `numberRenderer`, `dateRenderer` or a sibling factory can usually move to `format`,
+with the same options. Unless an option needs markup, the column then gets a text renderer. This
+also speeds autosize, which renders each distinct value of a renderer column to HTML to measure it.
+On a large grid, such as a pivoted `CubeGrid`, that can take seconds.
+
+```typescript
+// Before
+{field: 'pnl', renderer: numberRenderer({precision: 0, colorSpec: true})}
+// After
+{field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
+```
+
+In development builds, `Column` logs a warning for each column whose renderer can move this way,
+with the `format` to use.
 
 ### Custom Renderers
 
@@ -540,7 +621,7 @@ Key categories of `ColumnSpec` properties:
 | Editing | `editable`, `editor`, `editorIsPopup`                                                                        |
 | Export | `exportName`, `exportValue`, `excludeFromExport`, `excelFormat`, `excelWidth`                                |
 | Chooser | `chooserName`, `chooserGroup`, `chooserDescription`\*, `excludeFromChooser`, `hideable`                      |
-| Rendering | `textRenderer`, `renderer`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellStyle`, `cellFlag` |
+| Rendering | `textRenderer`, `renderer`, `format`, `rendererIsComplex`, `tooltip`, `cellClass`, `cellClassRules`, `cellStyle`, `cellFlag` |
 | Tree | `isTreeColumn`, `headerHasExpandCollapse`                                                                    |
 | Autosize | `autosizable`, `autosizeIncludeHeader`, `autosizeIncludeHeaderIcons`, `autosizeMinWidth`, `autosizeMaxWidth` |
 

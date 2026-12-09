@@ -40,7 +40,7 @@ import {
     getViewModelId,
     goldenLayoutConfig
 } from './impl/DashContainerUtils';
-import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/impl/ShowContextMenu';
+import {showContextMenu} from '@xh/hoist/desktop/cmp/contextmenu/ShowContextMenu';
 
 /**
  * Configuration for a {@link DashContainerModel} - a tab-and-stack based dashboard layout

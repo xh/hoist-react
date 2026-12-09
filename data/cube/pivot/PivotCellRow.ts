@@ -37,6 +37,14 @@ export class PivotCellRow extends ParentRow {
         return this.path.value;
     }
 
+    // A cell is grouped by its owner row's dimensions and the pivot dimensions along its path.
+    override get appliedDimNames(): Set<string> {
+        const ret = new Set((this.ownerRow as ParentRow).appliedDimNames),
+            {dimensions} = this.view.query.pivot;
+        for (let i = 0; i < this.path.depth; i++) ret.add(dimensions[i].name);
+        return ret;
+    }
+
     // Cells aggregate the measures alone.
     protected override get aggFields(): CubeField[] {
         return this.view._pivot.cellAggFields;

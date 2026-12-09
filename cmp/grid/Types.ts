@@ -360,6 +360,14 @@ export interface ColLibraryConfig {
      * Fixed width of the Column Library panel (default 250).
      */
     libraryWidth?: number;
+
+    /**
+     * Function to sort the library's `chooserGroup` groups (default A to Z). Columns with no
+     * `chooserGroup` sit in a group named "Ungrouped". Note that `metadata.gridModel` is the
+     * library's own grid, not the grid whose columns it lists. Set to `null` to prevent sorting of
+     * groups.
+     */
+    groupSortFn?: GridGroupSortFn;
 }
 
 export type ColumnOrGroup = Column | ColumnGroup;

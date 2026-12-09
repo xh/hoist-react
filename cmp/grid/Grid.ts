@@ -4,12 +4,17 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {GridApi, AgColumnState, RowStyle} from '@xh/hoist/kit/ag-grid';
+import type {
+    GridApi,
+    AgColumnState,
+    CellSelectionChangedEvent,
+    RowStyle
+} from '@xh/hoist/kit/ag-grid';
 
 import {agGrid} from '@xh/hoist/cmp/ag-grid';
 import type {ColumnGroupState, ColumnState} from '@xh/hoist/cmp/grid';
 import {getTreeStyleClasses} from '@xh/hoist/cmp/grid';
-import {getAgGridMenuItems} from '@xh/hoist/cmp/grid/impl/MenuSupport';
+import {getAgGridMenuItems, setMenuTestId} from '@xh/hoist/cmp/grid/impl/MenuSupport';
 import {div, fragment, frame, hframe} from '@xh/hoist/cmp/layout';
 import type {
     HoistProps,
@@ -49,7 +54,17 @@ import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {consumeEvent, isDisplayed, warnIf} from '@xh/hoist/utils/js';
 import {useComposedRefs, createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {compact, debounce, isBoolean, isEmpty, isEqual, isFunction, isNil, merge} from 'lodash';
+import {
+    compact,
+    debounce,
+    isBoolean,
+    isEmpty,
+    isEqual,
+    isFunction,
+    isNil,
+    isPlainObject,
+    merge
+} from 'lodash';
 import type {MouseEvent} from 'react';
 import type {PartialDeep} from 'type-fest';
 import './Grid.scss';
@@ -123,7 +138,8 @@ export const [Grid, grid] = hoistCmp.withFactory<GridProps>({
                 ? `xh-grid--hierarchical xh-grid--max-depth-${maxDepth}`
                 : 'xh-grid--flat',
             treeMode ? getTreeStyleClasses(treeStyle) : null,
-            highlightRowOnClick ? 'xh-grid--highlight-row-on-click' : null
+            highlightRowOnClick ? 'xh-grid--highlight-row-on-click' : null,
+            model.cellSelectionModel?.isEnabled ? 'xh-grid--cell-selection' : null
         );
 
         const gridContainer = frame({
@@ -217,6 +233,13 @@ export class GridLocalModel extends HoistModel {
         GridLocalModel.addFocusFixListener();
     }
 
+    // The grid that cell selection ran in is gone - don't rely on `cellSelectionReaction` to see
+    // `agApi` cleared, as it is disposed with this model.
+    override destroy() {
+        this.model?.cellSelectionModel?.setEnabled(false);
+        super.destroy();
+    }
+
     override onLinked() {
         // This mount's ag instance starts empty, regardless of what a prior mount applied.
         runInAction(() => (this.model._syncedRs = null));
@@ -231,10 +254,12 @@ export class GridLocalModel extends HoistModel {
             this.dataReaction(),
             this.groupReaction(),
             this.expandLevelReaction(),
+            this.groupRowCountsReaction(),
             this.sizingModeReaction(),
             this.validationDisplayReaction(),
             this.modalReaction(),
-            this.dashContainerReaction()
+            this.dashContainerReaction(),
+            this.cellSelectionReaction()
         );
 
         this.agOptions = merge(this.createDefaultAgOptions(), this.componentProps.agOptions || {});
@@ -292,6 +317,8 @@ export class GridLocalModel extends HoistModel {
             onRowDoubleClicked: this.onRowDoubleClicked,
             onRowGroupOpened: this.onRowGroupOpened,
             onSelectionChanged: this.onSelectionChanged,
+            onCellSelectionChanged: this.onCellSelectionChanged,
+            onModelUpdated: this.onModelUpdated,
             onDragStopped: this.onDragStopped,
             onColumnResized: this.onColumnResized,
             onColumnRowGroupChanged: this.onColumnRowGroupChanged,
@@ -346,7 +373,8 @@ export class GridLocalModel extends HoistModel {
                 ...ret,
                 allowContextMenuWithControlKey: true,
                 getContextMenuItems: this.getContextMenuItems as any,
-                getMainMenuItems: this.getHeaderContextMenuItems as any
+                getMainMenuItems: this.getHeaderContextMenuItems as any,
+                postProcessPopup: params => setMenuTestId(params, this.componentProps.testId)
             };
         }
 
@@ -375,11 +403,13 @@ export class GridLocalModel extends HoistModel {
             {contextMenu} = model;
         if (!contextMenu || model.isEditing) return [];
 
-        // Manipulate selection if needed.
-        if (model.selModel.isEnabled) {
-            const record = params.node?.data,
-                {selModel} = model;
-
+        // Manipulate selection if needed - but not on a right-click inside a cell range, which
+        // keeps the range and its selected record, as in Excel.
+        const record = params.node?.data,
+            {selModel, cellSelectionModel} = model,
+            colId = params.column?.getColId(),
+            isInCellRange = record && colId && cellSelectionModel?.isCellSelected(record, colId);
+        if (selModel.isEnabled && !isInCellRange) {
             // Adjust selection to target record -- and sync to grid immediately.
             if (record && !selModel.selectedRecords.includes(record)) {
                 selModel.select(record);
@@ -553,6 +583,19 @@ export class GridLocalModel extends HoistModel {
         };
     }
 
+    groupRowCountsReaction() {
+        const {model} = this;
+        return {
+            track: () => [model.agApi, model.showGroupRowCounts] as const,
+            run: ([agApi, show]) => {
+                const params = agApi?.getGridOption('groupRowRendererParams');
+                if (!params || params.suppressCount === !show) return;
+                // ag-Grid redraws its rows when this option changes.
+                agApi.setGridOption('groupRowRendererParams', {...params, suppressCount: !show});
+            }
+        };
+    }
+
     sizingModeReaction() {
         const {model} = this;
 
@@ -601,6 +644,40 @@ export class GridLocalModel extends HoistModel {
         };
     }
 
+    // Cell selection needs ag-Grid's enterprise CellSelectionModule, which can only be checked once
+    // the grid exists. Turn it on then, with row click selection off - the ranges drive selection.
+    cellSelectionReaction(): ReactionSpec<GridApi> {
+        const {model} = this,
+            {cellSelectionModel} = model;
+        if (!cellSelectionModel) return null;
+
+        return {
+            track: () => model.agApi,
+            run: agApi => {
+                if (!agApi) return;
+                if (!agApi.isModuleRegistered('CellSelectionModule')) {
+                    this.logWarn(
+                        'GridConfig.cellSelectionModel requires ag-Grid Enterprise with CellSelectionModule registered. Cell selection is off.'
+                    );
+                    return;
+                }
+
+                const rowSelection = agApi.getGridOption('rowSelection'),
+                    opts: GridOptions = {cellSelection: true};
+                if (isPlainObject(rowSelection)) {
+                    opts.rowSelection = {
+                        ...(rowSelection as Exclude<GridOptions['rowSelection'], string>),
+                        enableClickSelection: false,
+                        copySelectedRows: false
+                    };
+                }
+                agApi.updateGridOptions(opts);
+                cellSelectionModel.setEnabled(true);
+            },
+            fireImmediately: true
+        };
+    }
+
     dashContainerReaction() {
         // Force Grid to redraw rows when parent DashContainer view ref changes
         const dashContainerViewModel = DashContainerViewModel
@@ -627,7 +704,8 @@ export class GridLocalModel extends HoistModel {
         };
     }
 
-    updatePinnedSummaryRowData() {
+    /** @returns true if the pinned rows changed. */
+    updatePinnedSummaryRowData(): boolean {
         const {model} = this,
             {showSummary, agGridModel} = model,
             {summaryRecords} = model.store,
@@ -646,7 +724,9 @@ export class GridLocalModel extends HoistModel {
         const opts: GridOptions = {};
         if (!shallowEqualArrays(top, prevTop)) opts.pinnedTopRowData = top;
         if (!shallowEqualArrays(bot, prevBot)) opts.pinnedBottomRowData = bot;
-        if (!isEmpty(opts)) agApi.updateGridOptions(opts);
+        if (isEmpty(opts)) return false;
+        agApi.updateGridOptions(opts);
+        return true;
     }
 
     syncData() {
@@ -671,7 +751,7 @@ export class GridLocalModel extends HoistModel {
             agGridModel.applySortBy(model.sortBy);
         }
 
-        this.updatePinnedSummaryRowData();
+        const summaryChanged = this.updatePinnedSummaryRowData();
 
         if (!isEmpty(transaction.update)) {
             const visibleCols = model.getVisibleLeafColumns();
@@ -698,6 +778,10 @@ export class GridLocalModel extends HoistModel {
         if (this.transactionCouldChangeStructure(transaction, prevRs)) {
             model.noteAgExpandStateChange();
         }
+
+        // `onModelUpdated` re-read the ranges as the transaction applied. Re-read once more only if
+        // the summary rows changed after it, so ranges over them hold the new summary records.
+        if (summaryChanged) model.cellSelectionModel?.noteAgRowsChanged();
 
         model._syncedRs = newRs;
         this.rowHeightSupport.noteRecordsAdded(transaction.add);
@@ -769,6 +853,15 @@ export class GridLocalModel extends HoistModel {
         this.model.noteAgSelectionStateChanged();
         this.syncSelection();
     }, 0);
+
+    onCellSelectionChanged = ({started, finished}: CellSelectionChangedEvent) => {
+        this.model.cellSelectionModel?.noteAgRangesChanged({started, finished});
+    };
+
+    // Rows can move on any model refresh, including a deferred re-sort of live updates.
+    onModelUpdated = () => {
+        this.model.cellSelectionModel?.noteAgRowsChanged();
+    };
 
     // Catches column re-ordering, resizing AND pinning via user drag-and-drop interaction.
     onDragStopped = ev => {
@@ -914,7 +1007,9 @@ export class GridLocalModel extends HoistModel {
             {node, event} = evt,
             {selModel, treeMode, clicksToExpand, agApi} = model;
 
-        if (evt.rowPinned) {
+        // With cell selection on, the ranges set the selection - including a Shift+click that
+        // extends a range from a body row into a pinned row.
+        if (evt.rowPinned && !model.cellSelectionModel?.isEnabled) {
             selModel.clear();
         }
 

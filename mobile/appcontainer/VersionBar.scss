@@ -26,8 +26,7 @@
   }
 
   &--test {
-    // Fixed teal, outside the named palette, so the test environment reads the same in every app.
-    background-color: hsl(180, 100%, 25%);
+    background-color: var(--xh-version-bar-test-bg);
   }
 
   .xh-button {

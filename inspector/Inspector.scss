@@ -1,6 +1,6 @@
 .xh-inspector {
   .xh-font-family-mono {
-    font-size: 0.9em;
+    font-size: var(--xh-font-size-small-relative);
   }
 
   .xh-impl-row .ag-cell,

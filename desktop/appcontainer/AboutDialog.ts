@@ -5,12 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {AboutDialogModel} from '@xh/hoist/appcontainer/AboutDialogModel';
-import {filler, frame} from '@xh/hoist/cmp/layout';
+import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import './AboutDialog.scss';
 
 /**
@@ -35,13 +35,11 @@ export const aboutDialog = hoistCmp.factory({
             title: `About ${XH.appName}`,
             icon: Icon.info({size: 'lg'}),
             className: 'xh-about-dialog',
-            style: {width: 450},
-            children: [
-                frame({
-                    className: 'xh-about-dialog__inner',
-                    children: model.getTable()
-                }),
-                toolbar(
+            children: panel({
+                scrollable: true,
+                contentBoxProps: {padding: true},
+                children: model.getTable(),
+                bbar: [
                     button({
                         text: 'Send Client Health Report',
                         icon: Icon.health(),
@@ -64,8 +62,8 @@ export const aboutDialog = hoistCmp.factory({
                         testId: 'xh-about-close-btn',
                         onClick: onClose
                     })
-                )
-            ],
+                ]
+            }),
             onClose
         });
     }

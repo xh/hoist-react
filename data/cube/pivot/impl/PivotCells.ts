@@ -105,8 +105,8 @@ export class PivotCells {
 
     /**
      * Discover the pivot path tree and publish the cell fields it implies. Runs before row
-     * generation, as the exposed-leaf class is built from the cell fields and leaves are minted
-     * during that pass.
+     * generation, as the parent template and exposed-leaf class are built from the cell fields and
+     * rows are minted during that pass.
      */
     discoverPaths() {
         const {view} = this,
@@ -124,8 +124,9 @@ export class PivotCells {
             this.clearCells();
         }
 
-        if (view._rowDataGenerator.onCellFieldsChange()) {
-            view._rowCache.invalidateExposedLeaves();
+        const cellFieldsChange = view._rowDataGenerator.onCellFieldsChange();
+        if (cellFieldsChange !== 'none') {
+            view._rowCache.invalidateForCellFieldsChange(cellFieldsChange === 'gained');
         }
 
         this.phases = {

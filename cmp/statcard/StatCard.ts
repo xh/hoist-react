@@ -10,7 +10,9 @@ import {Children, useId, useLayoutEffect, useRef, useState} from 'react';
 import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode} from 'react';
 
 import {div, span} from '@xh/hoist/cmp/layout';
-import {hoistCmp} from '@xh/hoist/core';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
+import {hoistCmp, XH} from '@xh/hoist/core';
+import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import type {
     ComponentSize,
     DomAttrsProps,
@@ -19,7 +21,6 @@ import type {
     LayoutProps,
     TestSupportProps
 } from '@xh/hoist/core';
-import {statCardInfoImpl} from '@xh/hoist/dynamics/desktop';
 import {Icon} from '@xh/hoist/icon';
 import {mergeDeep, TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, splitLayoutProps, useOnResize} from '@xh/hoist/utils/react';
@@ -53,12 +54,17 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
      */
     subValue?: ReactNode;
 
-    /** Sub-line beneath the value, e.g. what a change is measured against. */
+    /**
+     * Sub-line beneath the value, e.g. what a change is measured against. Beside the value when
+     * `titleSide` is `left`. A detail under the value does not fit a toolbar or panel header -
+     * use `infoTooltip` there, or put the title on the left.
+     */
     detail?: ReactNode;
 
     /**
-     * Supporting detail shown as a tooltip on an info icon after the title. Omit to render no icon.
-     * Desktop only - on mobile the icon shows, but its tooltip does not.
+     * Supporting detail shown as a tooltip on an info icon after the title, or after the value when
+     * `titleSide` is `left`. Omit to render no icon. Desktop only - on mobile the icon shows, but
+     * its tooltip does not.
      */
     infoTooltip?: ReactElement | string;
 
@@ -68,6 +74,7 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
     /**
      * Flags the card with a semantic color on its border, as with {@link Card}. Does not color
      * the value - to do so, format the value with a `colorSpec` or wrap it in a styled element.
+     * Not shown in a toolbar or panel header, where the card has no border.
      */
     intent?: Intent;
 
@@ -77,18 +84,28 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
      *
      * The bar runs along the top edge by default. Set the `--xh-stat-card-accent-top`, `-right`,
      * `-bottom` and `-left` CSS variables to choose its edge and thickness - e.g. a left bar with
-     * `--xh-stat-card-accent-top: 0; --xh-stat-card-accent-left: 4px`.
+     * `--xh-stat-card-accent-top: 0; --xh-stat-card-accent-left: 4px`. Not shown in a toolbar or
+     * panel header.
      */
     accent?: string;
 
     /**
-     * Size of the card - `large` for a headline figure, with a bigger value, captions and padding.
-     * Default `standard`. Set the `--xh-stat-card-large-*` CSS variables to tune the large size.
+     * Size of the card - `large` for a headline figure, with a bigger value, captions and padding,
+     * or `compact` for a small one that fits a toolbar or a dense layout. Default `standard`, or
+     * `compact` in a desktop toolbar or panel header. Set the `--xh-stat-card-large-*` and
+     * `--xh-stat-card-compact-*` CSS variables to tune those sizes.
      *
      * A large card stands best on its own or in a strip of large cards. In a wrapped strip, every
      * column takes the width of the widest card.
      */
-    size?: Extract<ComponentSize, 'standard' | 'large'>;
+    size?: ComponentSize;
+
+    /**
+     * Where the title sits against the value. Default `top`, or `left` in a compact desktop toolbar
+     * or panel header, which has no room for two lines. A title on the left shares a baseline with
+     * the value and any detail.
+     */
+    titleSide?: 'top' | 'left';
 
     /**
      * Handler for a click or Enter/Space keypress on the card, e.g. to drill into the figure.
@@ -107,6 +124,12 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
  * A card on its own sizes to its content. For a row of cards, use {@link StatCardStrip} rather
  * than an `hbox` - a strip shares out the width, wraps cards before a value is cut short, and
  * truncates other lines with an ellipsis, showing their full text in a tooltip.
+ *
+ * In a horizontal desktop toolbar or panel header, a card shows its title and value on the bar,
+ * in the bar's colors, with no border, background, intent or accent. It defaults to `compact`,
+ * which fits the title above the value in a standard bar. In a compact bar, the title moves to the
+ * left of the value. Place cards directly in the bar, not in a strip. Mobile bars do not change a
+ * card.
  */
 export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
     displayName: 'StatCard',
@@ -127,11 +150,22 @@ export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
                     intent,
                     accent,
                     size,
+                    titleSide,
                     onClick,
                     testId,
                     domAttrs
                 }
             ] = splitLayoutProps(props),
+            layout = useLayoutContext(),
+            inRow = layout.kind === 'row',
+            resolvedSize = size ?? (inRow ? 'compact' : 'standard'),
+            resolvedTitleSide = titleSide ?? (inRow && layout.size === 'compact' ? 'left' : 'top'),
+            // A card in a row has no border for an intent or edge for an accent.
+            showIntent = intent && !inRow,
+            showAccent = accent && !inRow,
+            titleLeft = resolvedTitleSide === 'left',
+            // A title on the left reads with its value, so its info icon follows the value.
+            infoEl = infoTooltip ? info(infoIcon, infoTooltip) : null,
             titleId = useId(),
             clickProps = onClick
                 ? {
@@ -151,13 +185,20 @@ export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
                 {
                     className: classNames(
                         className,
-                        intent && `xh-stat-card--intent-${intent}`,
-                        size === 'large' && 'xh-stat-card--large',
-                        accent && 'xh-stat-card--accented',
+                        showIntent && `xh-stat-card--intent-${intent}`,
+                        resolvedSize !== 'standard' && `xh-stat-card--${resolvedSize}`,
+                        titleLeft && 'xh-stat-card--title-left',
+                        inRow && 'xh-stat-card--in-row',
+                        showAccent && 'xh-stat-card--accented',
                         onClick && 'xh-stat-card--clickable'
                     )
                 },
-                {style: {...layoutProps, '--xh-stat-card-accent-color': accent}},
+                {
+                    style: {
+                        ...layoutProps,
+                        '--xh-stat-card-accent-color': showAccent ? accent : null
+                    }
+                },
                 {[TEST_ID]: testId, ...domAttrs}
             );
 
@@ -175,7 +216,7 @@ export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
                             onMouseEnter: titleIfTruncated,
                             children: title
                         }),
-                        infoTooltip ? info(infoIcon, infoTooltip) : null
+                        titleLeft ? null : infoEl
                     ]
                 }),
                 div({
@@ -194,6 +235,7 @@ export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
                         })
                     ]
                 }),
+                titleLeft ? infoEl : null,
                 span({
                     omit: detail == null,
                     className: 'xh-stat-card__detail',
@@ -215,7 +257,8 @@ export interface StatCardStripProps
  * When the cards no longer fit on one row, the strip becomes an even grid with as many columns as
  * fit its widest card, so cards on later rows line up under those above. A card is never narrower
  * than its value and sub-value, or than the `--xh-stat-card-min-content-width` CSS variable. A
- * card's `flex` does not apply in the grid.
+ * card with its title on the left is never narrower than its title and value. A card's `flex` does
+ * not apply in the grid.
  *
  * Renders nothing if given no cards - use `omit` on a card to leave it out.
  */
@@ -253,9 +296,10 @@ export const [StatCardStrip, statCardStrip] = hoistCmp.withFactory<StatCardStrip
 //------------------
 /** The info icon, with its tooltip on desktop. */
 function info(icon: ReactElement, content: ReactElement | string) {
-    return statCardInfoImpl
-        ? statCardInfoImpl({icon, content})
-        : span({className: 'xh-stat-card__info', children: icon});
+    const className = 'xh-stat-card__info';
+    return XH.isMobileApp
+        ? span({className, children: icon})
+        : tooltip({className, children: icon, content});
 }
 
 /**
@@ -276,29 +320,49 @@ function gridColumns(strip: HTMLElement): number {
 }
 
 /**
- * The narrowest a card can get: the wider of its value line and its header floor, plus padding and
- * border. Reads layout without changing it, so measuring adds no layout pass of its own. Returns 0
- * for an element that is not a StatCard.
+ * The narrowest a card can get, plus padding and border. Reads layout without changing it, so
+ * measuring adds no layout pass of its own. Returns 0 for an element that is not a StatCard.
+ *
+ * A title on top needs the wider of the value line and the header floor. A title on the left needs
+ * its full width beside the value line and any info icon, with a gap before the detail, which may
+ * shrink to nothing.
  */
 function minCardWidth(card: HTMLElement): number {
     const header = card.querySelector<HTMLElement>(':scope > .xh-stat-card__header'),
-        valueLine = card.querySelector<HTMLElement>(':scope > .xh-stat-card__value');
+        valueLine = card.querySelector<HTMLElement>(':scope > .xh-stat-card__value'),
+        info = card.querySelector<HTMLElement>(':scope > .xh-stat-card__info');
     if (!header || !valueLine) return 0;
 
-    // scrollWidth gives each part's full width even while truncated, rounded to a whole pixel.
-    const parts = Array.from(valueLine.children) as HTMLElement[],
-        valueWidth =
-            sumBy(parts, it => it.scrollWidth + 1) +
-            (parts.length - 1) * px(window.getComputedStyle(valueLine).columnGap),
-        {paddingLeft, paddingRight, borderLeftWidth, borderRightWidth} =
-            window.getComputedStyle(card);
+    const valueWidth = lineWidth(valueLine),
+        headerFloor = px(window.getComputedStyle(header).minWidth),
+        {paddingLeft, paddingRight, borderLeftWidth, borderRightWidth, columnGap} =
+            window.getComputedStyle(card),
+        gap = px(columnGap),
+        contentWidth = card.classList.contains('xh-stat-card--title-left')
+            ? lineWidth(header) +
+              valueWidth +
+              (info ? info.scrollWidth + 1 : 0) +
+              (card.children.length - 1) * gap
+            : Math.max(valueWidth, headerFloor);
 
     return (
-        Math.max(valueWidth, px(window.getComputedStyle(header).minWidth)) +
+        contentWidth +
         px(paddingLeft) +
         px(paddingRight) +
         px(borderLeftWidth) +
         px(borderRightWidth)
+    );
+}
+
+/**
+ * Full width of a line's parts and the gaps between them. scrollWidth gives each part's full width
+ * even while truncated, rounded to a whole pixel.
+ */
+function lineWidth(line: HTMLElement): number {
+    const parts = Array.from(line.children) as HTMLElement[];
+    return (
+        sumBy(parts, it => it.scrollWidth + 1) +
+        (parts.length - 1) * px(window.getComputedStyle(line).columnGap)
     );
 }
 

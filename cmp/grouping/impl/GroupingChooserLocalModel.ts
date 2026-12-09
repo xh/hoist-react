@@ -8,8 +8,8 @@
 import type {SelectOption} from '@xh/hoist/core';
 import {HoistModel, lookup} from '@xh/hoist/core';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
-import {createObservableRef} from '@xh/hoist/utils/react';
 import {compact, difference, isEmpty, isEqual, sortBy} from 'lodash';
+import {createRef} from 'react';
 import {GroupingChooserModel} from '../GroupingChooserModel';
 
 /**
@@ -28,8 +28,7 @@ export class GroupingChooserLocalModel extends HoistModel {
     @observableRef accessor pendingValue: string[] = [];
     @observable accessor editorIsOpen: boolean = false;
 
-    /** Used by desktop for DnD transform correction. */
-    popoverRef = createObservableRef<HTMLElement>();
+    viewRef = createRef<HTMLDivElement>();
 
     override onLinked() {
         this.addReaction({
@@ -126,16 +125,6 @@ export class GroupingChooserLocalModel extends HoistModel {
     }
 
     @action
-    movePendingDimToIndex(dimName: string, toIdx: number) {
-        const pendingValue = [...this.pendingValue],
-            dim = pendingValue.find(it => it === dimName),
-            fromIdx = pendingValue.indexOf(dim);
-
-        pendingValue.splice(toIdx, 0, pendingValue.splice(fromIdx, 1)[0]);
-        this.pendingValue = pendingValue;
-    }
-
-    @action
     commitPendingValueAndClose() {
         const {pendingValue} = this,
             {value} = this.parentModel;
@@ -148,14 +137,5 @@ export class GroupingChooserLocalModel extends HoistModel {
     @action
     addPendingAsFavorite() {
         this.parentModel.addFavorite(this.pendingValue);
-    }
-
-    //--------------------
-    // Drag Drop
-    //--------------------
-    onDragEnd(result) {
-        const {draggableId, destination} = result;
-        if (!destination) return;
-        this.movePendingDimToIndex(draggableId, destination.index);
     }
 }
