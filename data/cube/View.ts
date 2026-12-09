@@ -157,8 +157,9 @@ export interface GroupShape {
     /**
      * The dimension values the query's filter fixes for every group row - from its single-value
      * `=` clauses on dimensions, alone or joined by AND. Empty with no filter, and null if the
-     * filter holds anything else. Fields whose aggregator ignores the filter leave these out -
-     * see `ignoreFilter` on {@link ExternalAggregator}.
+     * filter holds anything else. Fields with `'EXTERNAL_IGNORE_FILTER'` key by `groupings` alone,
+     * so fetch their values without these, even when they are null - see `ignoreFilter` on
+     * {@link ExternalAggregator}.
      */
     filterDims: PlainObject;
 }

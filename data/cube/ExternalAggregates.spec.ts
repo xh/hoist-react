@@ -394,6 +394,23 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view, 'US').var95).toBe(60);
     });
 
+    it('applies external aggregates loaded with data, to rows a full update reuses', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true}),
+            [us, eu] = [POSITIONS[0], POSITIONS[3]];
+        await cube.loadDataAsync([us, eu], {}, {externalAggregates: AGGREGATES});
+
+        // EU gets new leaves, too many to apply as a delta, while US keeps its own.
+        await cube.loadDataAsync(
+            [us, {...eu, id: 5}, {...eu, id: 6}],
+            {},
+            {externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]}
+        );
+
+        expect(view.diagnostics.load.last.type).toBe('fullUpdate');
+        expect(rowAt(view, 'US').var95).toBe(61);
+    });
+
     it('applies external aggregates loaded with unchanged data', async () => {
         const cube = createCube(),
             view = connectView(cube);

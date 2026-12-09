@@ -427,7 +427,9 @@ export class Cube extends HoistBase {
         this.setInfo(info, withExternal ? externalInfo : this._externalInfo);
 
         // Sync views incrementally on no-change loads and cheaply derivable deltas - see deltaFrom.
-        // External values are applied in the same action, so a view publishes both at once.
+        // External values are applied in the same action, so a view publishes both at once. Even a
+        // full update needs that pass: it reuses rows whose children are unchanged without
+        // re-aggregating them, and those rows still hold the old external values.
         const {_filtered} = store,
             unchanged = _filtered === prevRecords,
             delta = unchanged ? null : _filtered.deltaFrom(prevRecords);
