@@ -30,32 +30,30 @@
 
   &__row {
     display: flex;
+    flex: 1;
     align-items: center;
-    background-color: var(--xh-bg);
     height: 45px;
-    flex-shrink: 0;
-
-    &__grabber {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-    }
 
     &__select {
       border-bottom: var(--xh-border-solid);
     }
-
-    &--dragging {
-      top: unset !important;
-      left: unset !important;
-      border: var(--xh-border-solid);
-      box-shadow: var(--xh-box-shadow);
-    }
   }
 
+  &__list .xh-sortable-list__item,
+  &__empty,
   &__add-control {
-    // Align with already-added level controls.
+    background-color: var(--xh-bg);
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 45px;
+  }
+
+  // Its select lines up with the level selects.
+  &__add-control {
     padding: 5px 40px 5px 30px;
   }
 

@@ -46,6 +46,7 @@ export const CATEGORY_SERIES_SPEC_KEYS = [
     'field',
     'splitBy',
     'splitLimit',
+    'splitColors',
     'axis',
     'color',
     'colorBy',

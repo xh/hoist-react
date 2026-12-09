@@ -368,7 +368,7 @@
     .xh-slider__body:not(.xh-slider__body--vertical) {
       // Toolbar min-size less its padding and border, less this slider's own padding.
       &:not(.xh-slider__body--unlabeled) {
-        height: calc(var(--xh-toolbar-min-size) - var(--xh-spacing-half) * 2 - 1px - 3px);
+        height: calc(var(--xh-toolbar-min-size) - var(--xh-toolbar-padding-block) * 2 - 1px - 3px);
       }
 
       .xh-slider__label {

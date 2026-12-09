@@ -520,6 +520,10 @@ The `model` option in `hoistCmp.withFactory` declares how a component finds its 
 - **`uses(ModelClass, {fromContext: false})`** — always creates a new model (no context lookup)
 - **`false`** — component has no model association
 
+Set `model: false` only when a component neither uses a model nor receives one as a prop. A
+component with a model spec publishes a model it receives as a prop to its children, so
+`model: false` cuts that chain.
+
 ### Local Models
 
 The `useLocalModel` hook creates a model tied to the lifecycle of a component that will not be

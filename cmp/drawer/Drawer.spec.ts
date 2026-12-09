@@ -167,16 +167,21 @@ describe('Drawer', () => {
         expect(onDrawerClose).not.toHaveBeenCalled();
     });
 
-    it.each([false, true])(
-        'returns focus sanely when an item closes the drawer and opens a dialog at once (animate: %s)',
-        async animate => {
+    it.each([
+        {animate: false, dialogFirst: false},
+        {animate: true, dialogFirst: false},
+        {animate: false, dialogFirst: true},
+        {animate: true, dialogFirst: true}
+    ])(
+        'returns focus sanely when an item closes the drawer and opens a dialog at once (%o)',
+        async ({animate, dialogFirst}) => {
             const trigger = addTrigger(),
                 item = createElement('button', {type: 'button'}, 'About'),
-                view = (drawerOpen: boolean, dialogOpen: boolean) =>
-                    both(
-                        open({isOpen: drawerOpen, animate, children: item}),
-                        dialog({isOpen: dialogOpen, title: 'About app'})
-                    );
+                view = (drawerOpen: boolean, dialogOpen: boolean) => {
+                    const drawerEl = open({isOpen: drawerOpen, animate, children: item}),
+                        dialogEl = dialog({isOpen: dialogOpen, title: 'About app'});
+                    return dialogFirst ? both(dialogEl, drawerEl) : both(drawerEl, dialogEl);
+                };
 
             const {rerender} = render(view(true, false));
             const itemEl = await screen.findByText('About');

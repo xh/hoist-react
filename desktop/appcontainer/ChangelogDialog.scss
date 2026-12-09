@@ -43,21 +43,9 @@
   }
 
   &__tag {
-    --xh-badge-font-size: 0.85em;
-    --xh-badge-font-weight: var(--xh-caps-font-weight);
-    --xh-badge-padding: 0 6px;
+    --xh-chip-font-weight: var(--xh-caps-font-weight);
     text-transform: var(--xh-caps-text-transform);
     letter-spacing: var(--xh-caps-letter-spacing);
-
-    &--current {
-      --xh-badge-bg: var(--xh-intent-primary-trans1);
-      --xh-badge-text-color: var(--xh-intent-primary-text-color);
-    }
-
-    &--unreleased {
-      --xh-badge-bg: var(--xh-intent-warning-trans1);
-      --xh-badge-text-color: var(--xh-intent-warning-text-color);
-    }
   }
 
   &__date {
@@ -134,7 +122,7 @@
 
       code {
         font-family: var(--xh-font-family-mono);
-        font-size: 0.9em;
+        font-size: var(--xh-font-size-small-relative);
         padding: 1px 4px;
         border-radius: 3px;
         background-color: var(--xh-bg-alt);
