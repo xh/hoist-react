@@ -145,6 +145,16 @@ The grid has two regions, always in this order:
    dimension's `showSummary` asks for it. Multiple measures outermost keep their roots, as those
    name the measures.
 
+A fixed column with `agOptions: {lockPosition: 'right'}` goes after the pivot columns instead, as
+does a group whose columns all set it - for summaries computed across the pivot, say:
+
+```typescript
+columns: [
+    {field: 'book'},
+    {field: 'pnlRank', headerName: 'Rank', agOptions: {lockPosition: 'right'}}
+]
+```
+
 Column groups in the pivot region expand and collapse from their headers. Each pivot dimension has a
 summary that aggregates its values: the first dimension's is the row summary, which the region
 collapses to, and each later dimension's is the summary its parent groups collapse to - one column
@@ -218,7 +228,7 @@ columns are not movable: their order is the view's, set through `sortBy`, in the
 order is set through the query rather than dragged. The regions never interleave. A header drag
 cannot drop a fixed column inside the pivot block, a drop made through the column chooser is moved
 back as soon as it lands, and a rebuild keeps each pivot column's width while taking its position
-from the build.
+from the build. Fixed columns locked right stay after the pivot block the same way.
 
 ### Reconfiguring
 

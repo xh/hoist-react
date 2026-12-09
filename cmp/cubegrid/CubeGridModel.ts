@@ -6,7 +6,10 @@
  */
 import type {
     ColumnGroupSpec,
+    ColumnOrGroup,
+    ColumnOrGroupSpec,
     ColumnSpec,
+    ColumnState,
     GridConfig,
     GridEnsureVisibleOptions,
     GridFilterBindTarget,
@@ -24,7 +27,7 @@ import {HoistModel, managed} from '@xh/hoist/core';
 import type {Cube, QueryConfig, Store, StoreRecordOrId, View} from '@xh/hoist/data';
 import {action, bindableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty, isEqual, isFunction, keyBy, map, pick} from 'lodash';
+import {isEmpty, isEqual, isFunction, keyBy, map, partition, pick, sortBy} from 'lodash';
 import type {CubeGridPivotConfig} from './CubeGridPivotModel';
 import {CubeGridPivotModel} from './CubeGridPivotModel';
 
@@ -55,7 +58,8 @@ export interface CubeGridConfig {
      * Columns for the fixed region, as on {@link GridConfig.columns}. Bind them to the view's
      * fields - a measure's bare name is its row summary, whether or not the query pivots. When
      * none is a tree column, a label column for the row dimensions is placed first. Pivot columns,
-     * if any, follow this region.
+     * if any, follow this region - except columns with `agOptions: {lockPosition: 'right'}`, which
+     * follow the pivot columns instead, as does a group whose columns all set it.
      */
     columns?: Array<ColumnSpec | ColumnGroupSpec>;
 
@@ -301,9 +305,9 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     }
 
     // `setColumns` resets column and group state. Cell field names and path keys are stable ids,
-    // so prior state carries over: fixed columns keep their order, and pivot columns keep their
-    // width but take the order of the build, since that order is the view's, not the user's. Any
-    // fixed column dragged into the pivot region returns to its own.
+    // so prior state carries over: the app's columns keep their order, and pivot columns keep
+    // their width but take the order of the build, since that order is the view's, not the
+    // user's. Any column dragged out of its region returns to it.
     @action
     private rebuildColumns() {
         const {gridModel, pivotModel} = this,
@@ -313,7 +317,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         gridModel.setColumns(this.buildColumns());
 
         const {colIds} = pivotModel,
-            fixed = prior.filter(it => !colIds.has(it.colId)),
+            app = prior.filter(it => !colIds.has(it.colId)),
             pivot = gridModel.columnState
                 .filter(it => colIds.has(it.colId))
                 .map(it => ({
@@ -322,13 +326,13 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
                     ...pick(priorById[it.colId], 'width', 'manuallySized')
                 }));
 
-        gridModel.setColumnState([...fixed, ...pivot]);
+        gridModel.setColumnState(this.inRegionOrder([...app, ...pivot]));
         gridModel.setColumnGroupState(columnGroupState);
         this.initPersistWhenReady();
     }
 
-    // The column chooser's own drag knows nothing of ag-Grid's position lock, so a fixed column
-    // dropped among the pivot columns there is put back as soon as the state lands.
+    // The column chooser's own drag knows nothing of ag-Grid's position lock, so a column dropped
+    // into another region there is put back as soon as the state lands.
     private regionsReaction(): ReactionSpec {
         return {
             track: () => this.gridModel.columnState,
@@ -339,13 +343,21 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     @action
     private enforceRegions() {
         const {gridModel} = this,
-            {colIds} = this.pivotModel,
             {columnState} = gridModel,
-            ordered = [
-                ...columnState.filter(it => !colIds.has(it.colId)),
-                ...columnState.filter(it => colIds.has(it.colId))
-            ];
+            ordered = this.inRegionOrder(columnState);
         if (!isEqual(ordered, columnState)) gridModel.setColumnState(ordered);
+    }
+
+    // Column state sorted by region - the app's columns, the pivot region, then the app's
+    // right-locked columns - keeping the order within each.
+    private inRegionOrder(state: ColumnState[]): ColumnState[] {
+        const pivotIds = this.pivotModel.colIds,
+            trailingIds = new Set(
+                this.gridModel.columns.filter(isLockedRight).flatMap(it => leafColIds(it))
+            );
+        return sortBy(state, ({colId}) =>
+            pivotIds.has(colId) ? 1 : trailingIds.has(colId) ? 2 : 0
+        );
     }
 
     // Persisted state names pivot columns, which exist only once a pivoted view has paths.
@@ -357,8 +369,10 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this._pendingPersistWith = null;
     }
 
+    // The app's columns locked to the right with `agOptions.lockPosition` follow the pivot region.
     private buildColumns(): Array<ColumnSpec | ColumnGroupSpec> {
-        return [...this.buildFixedColumns(), ...this.pivotModel.buildRegion()];
+        const [trailing, leading] = partition(this.buildFixedColumns(), isLockedRight);
+        return [...leading, ...this.pivotModel.buildRegion(), ...trailing];
     }
 
     // The app's columns, with a default label column first unless the app supplied a tree column.
@@ -391,4 +405,15 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.view?.disconnectStore(this.store);
         super.destroy();
     }
+}
+
+// True for a column the app locks to the right with `agOptions.lockPosition`, or a group of them.
+function isLockedRight(col: ColumnOrGroupSpec | ColumnOrGroup): boolean {
+    return 'children' in col
+        ? col.children.every(isLockedRight)
+        : col.agOptions?.lockPosition === 'right';
+}
+
+function leafColIds(col: ColumnOrGroup): string[] {
+    return 'children' in col ? col.children.flatMap(leafColIds) : [col.colId];
 }
