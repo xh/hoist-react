@@ -26,8 +26,6 @@ import {
     isBoolean,
     isDate,
     isNumber,
-    some,
-    sum,
     sumBy
 } from 'lodash';
 import {span, a} from '@xh/hoist/cmp/layout';
@@ -76,7 +74,7 @@ export class GridExportService extends HoistService {
 
         throwIf(
             type === 'csv',
-            `A workbook sheet must be of type 'excel' or 'excelTable'. This grid exports CSV by default - pass a type to getExportSheet().`
+            `A workbook sheet must be of type 'excel' or 'excelTable'. This grid exports CSV by default - set type on the sheet.`
         );
 
         const sheet = this.buildSheet(gridModel, type, columns);
@@ -195,13 +193,14 @@ export class GridExportService extends HoistService {
         },
         ctx: CallContext
     ) {
-        // Show separate 'started' toasts for larger (i.e. slower) exports. The server decides
-        // whether to stream each sheet, and drop its formatting, from that sheet's own cell count.
+        // Show separate 'started' toasts for larger (i.e. slower) exports. The server keeps sheets
+        // formatted while their combined cell count fits within the streaming threshold, so some
+        // sheet loses its formatting exactly when the total exceeds it.
         const config = XH.configService.get('xhExportConfig', {}),
-            sheetCellCounts = sheets.map(({meta, rows}) => meta.length * rows.length);
+            cellCount = sumBy(sheets, ({meta, rows}) => meta.length * rows.length);
 
         let startToast = null;
-        if (some(sheetCellCounts, it => it > withDefault(config.streamingCellThreshold, 100000))) {
+        if (cellCount > withDefault(config.streamingCellThreshold, 100000)) {
             startToast = XH.toast({
                 message:
                     'Your export is being prepared. Due to its size, formatting will be removed.',
@@ -209,7 +208,7 @@ export class GridExportService extends HoistService {
                 intent: 'warning',
                 timeout: null
             });
-        } else if (sum(sheetCellCounts) > withDefault(config.toastCellThreshold, 3000)) {
+        } else if (cellCount > withDefault(config.toastCellThreshold, 3000)) {
             startToast = XH.toast({
                 message: 'Your export is being prepared and will download when complete...',
                 icon: Icon.download(),
