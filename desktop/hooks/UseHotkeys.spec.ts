@@ -162,7 +162,7 @@ describe('useHotkeys', () => {
         fireEvent.keyDown(screen.getByTestId('outside'), {key: '?', code: 'Slash', shiftKey: true});
         const el = await screen.findByRole('dialog');
         const text = Array.from(
-            el.querySelectorAll('.xh-hotkeys-dialog__group, .xh-hotkeys-dialog__label')
+            el.querySelectorAll('.xh-card__header, .xh-property-table__label')
         ).map(it => it.textContent);
         expect(el.textContent).toContain('Keyboard Shortcuts');
         expect(text).toEqual(['Global', 'Refresh', 'Edit', 'Save']);

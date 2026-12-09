@@ -219,9 +219,9 @@ function renderOverflowSwitcher(betaLeft: number) {
     return {model, strip};
 }
 
-/** A 30px-tall box from `left` to `right`, the height of a tab strip and its tabs. */
+/** A 28px-tall box from `left` to `right`, the height of a tab strip and its tabs. */
 function rect(left: number, right: number): DOMRect {
-    return {left, right, top: 0, bottom: 30} as DOMRect;
+    return {left, right, top: 0, bottom: 28} as DOMRect;
 }
 
 function createModel(

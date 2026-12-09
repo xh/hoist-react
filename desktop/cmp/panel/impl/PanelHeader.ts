@@ -36,7 +36,7 @@ export const panelHeader = hoistCmp.factory({
                 showHeaderCollapseButton,
                 showCollapsedStrip
             } = panelModel,
-            {title, icon, compact, intent} = props,
+            {title, icon, compact, intent, titleTestId} = props,
             expandedByClick = useRef(false);
 
         // Title and icon can vary based on collapsed state.
@@ -113,6 +113,7 @@ export const panelHeader = hoistCmp.factory({
                             ? box({
                                   className: titleCls,
                                   flex: 1,
+                                  testId: titleTestId,
                                   children: span({
                                       className: `${titleCls}__inner`,
                                       children: displayedTitle
@@ -140,6 +141,7 @@ export const panelHeader = hoistCmp.factory({
                         ? box({
                               className: titleCls,
                               flex: 1,
+                              testId: titleTestId,
                               children: span({
                                   className: `${titleCls}__inner`,
                                   children: displayedTitle

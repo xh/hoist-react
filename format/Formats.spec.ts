@@ -651,6 +651,22 @@ describe('Formats', () => {
             expect(warn.mock.calls[1].join(' ')).toContain("'pnl' is already a format");
         });
 
+        it('reports the built-in format that a name or reference applies', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            Formats.register({name: 'pct', base: 'percent', withSignGlyph: true});
+            expect(Formats.getBase('percent')).toBe('percent');
+            expect(Formats.getBase('pct')).toBe('percent');
+            expect(Formats.getBase({name: 'pct', precision: 1})).toBe('percent');
+            expect(Formats.getBase('nope')).toBeNull();
+            expect(Formats.getBase({precision: 1} as any)).toBeNull();
+            expect(Formats.getBase(null)).toBeNull();
+            expect(warn).not.toHaveBeenCalled();
+
+            // A replaced built-in reports the base of its replacement.
+            Formats.register({name: 'number', base: 'percent'}, {replace: true});
+            expect(Formats.getBase('number')).toBe('percent');
+        });
+
         it("replaces an existing format, including a built-in, with '{replace: true}'", () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
