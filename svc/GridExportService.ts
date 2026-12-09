@@ -10,7 +10,7 @@ import {HoistService, XH} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {isLocalDate, SECONDS} from '@xh/hoist/utils/datetime';
-import {checkMinVersion, downloadBlob, throwIf, withDefault} from '@xh/hoist/utils/js';
+import {downloadBlob, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
     countBy,
@@ -34,12 +34,6 @@ import {span, a} from '@xh/hoist/cmp/layout';
 import {wait} from '@xh/hoist/promise';
 import type {GridModel, Column} from '@xh/hoist/cmp/grid';
 import type {FieldType, StoreRecord} from '@xh/hoist/data';
-
-/**
- * Minimum hoist-core version for {@link GridExportService.exportWorkbookAsync}, the first that
- * renders the multi-sheet `sheets` payload.
- */
-export const WORKBOOK_MIN_HOIST_CORE_VERSION = '46.0.0-SNAPSHOT';
 
 /**
  * Exports Grid data to either Excel or CSV via Hoist's server-side export capabilities.
@@ -102,7 +96,8 @@ export class GridExportService extends HoistService {
      * {@link getExportSheet}, or specs that name a GridModel. Null entries and grids with nothing to
      * export are skipped. If no sheet has data, no file is produced.
      *
-     * Requires at least the hoist-core version in {@link WORKBOOK_MIN_HOIST_CORE_VERSION}.
+     * Requires a hoist-core version that renders multi-sheet workbooks - see
+     * `docs/version-compatibility.md`. An older server fails the export.
      */
     async exportWorkbookAsync(
         sheets: Array<ExportSheet | ExportSheetSpec>,
@@ -153,20 +148,8 @@ export class GridExportService extends HoistService {
         {filename = 'export', track = false, timeout = 30 * SECONDS}: ExportWorkbookOptions,
         ctx: CallContext
     ) {
-        const hcVersion = XH.environmentService.get('hoistCoreVersion');
-        throwIf(
-            !checkMinVersion(hcVersion, WORKBOOK_MIN_HOIST_CORE_VERSION),
-            `Exporting a workbook requires hoist-core >= ${WORKBOOK_MIN_HOIST_CORE_VERSION}. Version ${hcVersion} detected.`
-        );
-
         const exportSheets = compact(sheets).flatMap(it =>
             'gridModel' in it ? compact([this.getExportSheet(it.gridModel, it)]) : [it]
-        );
-        exportSheets.forEach(({type}) =>
-            throwIf(
-                type !== 'excel' && type !== 'excelTable',
-                `A workbook sheet must be of type 'excel' or 'excelTable', not '${type}'.`
-            )
         );
 
         if (isEmpty(exportSheets)) {

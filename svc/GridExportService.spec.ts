@@ -6,7 +6,7 @@
  */
 import {type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
 import {XH} from '@xh/hoist/core';
-import {hoistCore, initTestAppAsync, noContent, server, xhUrl} from '@xh/hoist/test-support';
+import {initTestAppAsync, noContent, server, xhUrl} from '@xh/hoist/test-support';
 import {http} from 'msw';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -17,10 +17,7 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
  * hoist-core version accepts.
  */
 describe('GridExportService', () => {
-    beforeAll(async () => {
-        hoistCore.environment.hoistCoreVersion = '46.0.0';
-        await initTestAppAsync();
-    });
+    beforeAll(() => initTestAppAsync());
 
     describe('getExportSheet', () => {
         it('builds the header row, then summary rows, then records', () => {
