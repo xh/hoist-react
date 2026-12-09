@@ -9,6 +9,7 @@ import type {TabContainerProps} from '@xh/hoist/cmp/tab';
 import {TabModel} from '@xh/hoist/cmp/tab';
 import type {HoistProps, PlainObject, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
+import {getTestId} from '@xh/hoist/utils/js';
 import {elementFromContent} from '@xh/hoist/utils/react';
 import {isFunction} from 'lodash';
 import {useRef} from 'react';
@@ -64,7 +65,10 @@ export const tab = hoistCmp.factory<TabProps>({
             testId,
             children: refreshContextView({
                 model: refreshContextModel,
-                children: errorBoundary(elementFromContent(content, contentProps))
+                children: errorBoundary({
+                    testId: getTestId(testId, 'error'),
+                    children: elementFromContent(content, contentProps)
+                })
             })
         });
     }

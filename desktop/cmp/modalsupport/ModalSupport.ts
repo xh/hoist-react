@@ -8,7 +8,7 @@
 import {box, fragment} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import type {ReactPortal} from 'react';
 import {Children} from 'react';
 import {createPortal} from 'react-dom';
@@ -71,7 +71,8 @@ const modalContainer = hoistCmp.factory<ModalSupportModel>({
         const {isModal, width, height, canOutsideClickClose} = model;
         return dialog({
             className: 'xh-modal-support__modal',
-            style: {width, height},
+            width,
+            height,
             canOutsideClickClose,
             isOpen: isModal,
             onClose: () => model.toggleIsModal(),

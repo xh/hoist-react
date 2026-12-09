@@ -4,6 +4,11 @@
 .xh-date-input {
   @include InputRoot.input-group-root;
 
+  // The picker dialog sizes to the calendar, not to the default dialog width.
+  &__picker-dialog.xh-dialog {
+    width: auto;
+  }
+
   // Read-only display of the formatted value - tap to open the calendar picker.
   &__display {
     overflow: hidden;
@@ -13,13 +18,6 @@
 
     &--disabled {
       color: var(--xh-input-disabled-text-color);
-    }
-  }
-
-  &__picker-dialog {
-    // No title provided - suppress the empty title bar rendered by Dialog.
-    .xh-dialog__title:empty {
-      display: none;
     }
   }
 }

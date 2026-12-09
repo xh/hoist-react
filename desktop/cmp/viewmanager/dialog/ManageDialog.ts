@@ -17,7 +17,7 @@ import {button, refreshButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {getTestId, pluralize} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {capitalize} from 'lodash';
@@ -47,7 +47,9 @@ export const manageDialog = hoistCmp.factory({
                 icon: defaultViewIcon,
                 className,
                 isOpen: true,
-                style: {width: '1000px', maxWidth: '90vw', minHeight: '600px'},
+                width: 1000,
+                maxWidth: '90vw',
+                minHeight: 600,
                 canOutsideClickClose: false,
                 onClose: () => model.close(),
                 children: panel({

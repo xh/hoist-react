@@ -26,7 +26,6 @@ the cross-platform package.
     ├── Navigator (page-based navigation with pull-to-refresh)
     ├── Panel, DialogPanel, Header/AppBar, Toolbar
     ├── Buttons (mobile-only: NavigatorBack, ColChooser, ExpandCollapse, ExpandToLevel, ZoneMapper)
-    ├── Dialog
     ├── Grid/Tab implementations, PinPad
     ├── Mask, Error display
     └── Form, Grouping, Store filter, ZoneGrid mapper
@@ -265,21 +264,32 @@ const tabModel = new TabContainerModel({
 tabContainer({model: tabModel})
 ```
 
-### Dialog (`/cmp/dialog/`)
+### Dialog
 
-Mobile dialog/action sheet:
+Mobile uses the cross-platform `Dialog` from `@xh/hoist/cmp/dialog`. See the
+[Dialog README](../cmp/dialog/README.md). A common pattern is to render a single mobile `panel` as
+its content, with buttons in the panel's `bbar`. Set `contentBoxProps: {padding: true}` to pad the
+content, and `scrollable: true` when it can be tall. For alerts and confirmations, use
+`XH.message()` and `XH.confirm()` instead. For a full-screen form, use `DialogPanel` from
+`@xh/hoist/mobile/cmp/panel`.
 
 ```typescript
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 
 dialog({
-    title: 'Confirm',
-    isOpen: model.showConfirm,
-    content: 'Are you sure?',
-    buttons: [
-        button({text: 'Cancel', onClick: () => model.setShowConfirm(false)}),
-        button({text: 'OK', intent: 'primary', onClick: confirm})
-    ]
+    title: 'Rename',
+    isOpen: model.isRenaming,
+    onClose: () => model.cancelRename(),
+    children: panel({
+        contentBoxProps: {padding: true},
+        children: textInput({bind: 'name'}),
+        bbar: [
+            filler(),
+            button({text: 'Cancel', onClick: () => model.cancelRename()}),
+            button({text: 'Save', intent: 'primary', onClick: () => model.saveRename()})
+        ]
+    })
 })
 ```
 

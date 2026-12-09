@@ -16,15 +16,15 @@ import {Icon} from '@xh/hoist/icon';
 import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
 import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {Property} from 'csstype';
-import type {ReactElement} from 'react';
+import type {CSSProperties, ReactElement} from 'react';
 import './DateInput.scss';
 
 export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps, LayoutProps {
@@ -62,7 +62,7 @@ export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps,
     minDate?: Date | LocalDate;
 
     /** Alignment of entry text within control, default 'left'. */
-    textAlign?: Property.TextAlign;
+    textAlign?: CSSProperties['textAlign'];
 
     /** Type of value to publish. Defaults to 'date'. */
     valueType?: 'date' | 'localDate';
@@ -188,16 +188,19 @@ const pickerDialog = hoistCmp.factory<DateInputModel>(({model}) => {
     return dialog({
         isOpen: model.pickerIsOpen,
         className: 'xh-date-input__picker-dialog',
-        onCancel: () => (model.pickerIsOpen = false),
-        content: dayPicker(
-            getDayPickerProps({
-                value: renderValue,
-                minDate,
-                maxDate,
-                dayPickerProps,
-                onSelect: model.onDaySelect
-            })
-        )
+        onClose: () => (model.pickerIsOpen = false),
+        children: panel({
+            contentBoxProps: {padding: true},
+            children: dayPicker(
+                getDayPickerProps({
+                    value: renderValue,
+                    minDate,
+                    maxDate,
+                    dayPickerProps,
+                    onSelect: model.onDaySelect
+                })
+            )
+        })
     });
 });
 

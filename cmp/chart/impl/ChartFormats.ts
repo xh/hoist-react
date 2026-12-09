@@ -5,7 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {isFunction} from 'lodash';
-import {type FormatRef, Formats, fmtNumber, fmtPercent, type Precision} from '@xh/hoist/format';
+import {
+    type FormatRef,
+    Formats,
+    fmtDate,
+    fmtNumber,
+    fmtPercent,
+    type Precision
+} from '@xh/hoist/format';
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 
 /** Rebase modes shared by the chart models. @internal */
@@ -22,14 +29,26 @@ export function resolveChartFormat(format: FormatRef | ChartFormatFn): ChartForm
 }
 
 /**
- * Problems with a chart format, each prefixed by `path`. A function is valid. A reference must
- * name a number format, since chart values are numbers.
+ * The default format of a time in a tooltip: a long date, such as 'Fri 2 Jan 2026', with the time
+ * of day when the data has times other than midnight.
  * @internal
  */
-export function validateChartFormat(format: unknown, path: string): string[] {
-    return format == null || isFunction(format)
-        ? []
-        : Formats.validate(format, {path, type: 'number'});
+export function defaultTimeFormat(intraday: boolean): ChartFormatFn {
+    const fmt = intraday ? 'ddd D MMM YYYY HH:mm' : 'ddd D MMM YYYY';
+    return v => String(fmtDate(v, fmt));
+}
+
+/**
+ * Problems with a chart format, each prefixed by `path`. A function is valid. A reference must
+ * name a format of the given `type`: 'number' (default) for chart values, 'date' for times.
+ * @internal
+ */
+export function validateChartFormat(
+    format: unknown,
+    path: string,
+    type: 'number' | 'date' = 'number'
+): string[] {
+    return format == null || isFunction(format) ? [] : Formats.validate(format, {path, type});
 }
 
 /**
