@@ -22,7 +22,6 @@ export let pinPadImpl = null;
 export let storeFilterFieldImpl = null;
 export let tabContainerImpl = null;
 export let errorMessageImpl = null;
-export let maskImpl = null;
 export let pdfViewerToolbarImpl = null;
 export let menuImpl = null;
 
@@ -39,7 +38,6 @@ export function installMobileImpls(impls) {
     storeFilterFieldImpl = impls.storeFilterFieldImpl;
     tabContainerImpl = impls.tabContainerImpl;
     errorMessageImpl = impls.errorMessageImpl;
-    maskImpl = impls.maskImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
     menuImpl = impls.menuImpl;
 }

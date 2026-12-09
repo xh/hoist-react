@@ -32,8 +32,11 @@ export function installZoomoutGesture(Highcharts) {
 
         Highcharts.addEvent(this, 'selection', e => {
             if (pixelDiff < 0) {
-                // `undefined`'s preserve defaults, last arg `false` disables animation
-                this.xAxis?.forEach(it => it.setExtremes(undefined, undefined, undefined, false));
+                // `undefined`'s preserve defaults, `false` disables animation. The 'zoom' trigger
+                // matches the one Highcharts gives its own reset zoom button.
+                this.xAxis?.forEach(it =>
+                    it.setExtremes(undefined, undefined, undefined, false, {trigger: 'zoom'})
+                );
                 e.preventDefault();
             }
         });

@@ -7,7 +7,7 @@
 import {FieldModel} from '@xh/hoist/cmp/form';
 import type {DefaultHoistProps, HoistModelClass} from '@xh/hoist/core';
 import {HoistModel, useLocalModel} from '@xh/hoist/core';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {maxSeverity} from '@xh/hoist/data';
 import {action, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {createObservableRef} from '@xh/hoist/utils/react';
@@ -367,5 +367,5 @@ export function useHoistInputModel(
             props.className
         )
     });
-    return size ? componentSizeProvider({value: size.size, children: ret}) : ret;
+    return size ? layoutProvider({size: size.size, children: ret}) : ret;
 }

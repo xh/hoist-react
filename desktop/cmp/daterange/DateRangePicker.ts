@@ -192,7 +192,9 @@ export const [DateRangePicker, dateRangePicker] = hoistCmp.withFactory<DateRange
                             // stale value.
                             const target = e?.target as HTMLElement,
                                 onTrigger =
-                                    target && elemWithin(target, 'xh-date-range-picker__trigger');
+                                    target &&
+                                    elemWithin(target, 'xh-date-range-picker__trigger') &&
+                                    impl.viewRef.current?.contains(target);
                             if (!onTrigger) impl.close();
                         }
                     }

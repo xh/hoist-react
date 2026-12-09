@@ -6,7 +6,7 @@
  */
 import {XH} from '@xh/hoist/core';
 import {PrefService} from '@xh/hoist/svc';
-import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
+import {hoistCore, hoistError, initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -29,12 +29,11 @@ describe('PrefService', () => {
             maxRows: {type: 'int', defaultValue: 500},
             lastTab: {type: 'string', defaultValue: 'summary'},
             lastView: {type: 'string', defaultValue: 'list'},
-            panelWidth: {type: 'int', defaultValue: 200}
+            panelWidth: {type: 'int', defaultValue: 200},
+            sidebarWidth: {type: 'int', defaultValue: 300}
         };
         await initTestAppAsync();
 
-        // Boot saves the initial sizing mode - send it now, so tests see only their own changes.
-        await XH.prefService.pushPendingAsync();
         hoistCore.clearRequests();
     });
 
@@ -138,6 +137,30 @@ describe('PrefService', () => {
             await vi.advanceTimersByTimeAsync(1);
             await vi.waitFor(() => expect(hoistCore.requestsTo('xh/setPrefs')).toHaveLength(1));
             expect(hoistCore.requestsTo('xh/setPrefs')[0].json).toEqual({panelWidth: 270});
+        });
+
+        it('logs and reports a failed save, without alerting the user', async () => {
+            // Fixed in 92.0.0 - a failed save after a change was an unhandled promise rejection.
+            hoistCore.route('POST', 'xh/setPrefs', () =>
+                hoistError(500, {message: 'Could not save prefs'})
+            );
+            const svc = new PrefService();
+            onTestFinished(() => svc.destroy());
+            await svc.initAsync({span: null});
+            vi.useFakeTimers();
+
+            svc.set('sidebarWidth', 350);
+            await vi.advanceTimersByTimeAsync(5000);
+            await vi.waitFor(() => expect(hoistCore.requestsTo('xh/track')).toHaveLength(1));
+
+            expect(hoistCore.requestsTo('xh/setPrefs')).toHaveLength(1);
+            const [entry] = hoistCore.requestsTo('xh/track')[0].json.entries;
+            expect(entry).toMatchObject({
+                category: 'Client Error',
+                severity: 'ERROR',
+                msg: 'Could not save prefs'
+            });
+            expect(XH.appContainerModel.exceptionDialogModel.displayData).toBeFalsy();
         });
 
         it('sends pending changes once when called again before the first call completes', async () => {

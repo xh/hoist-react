@@ -65,7 +65,7 @@ function parseToken(
                 text: 'Copy to clipboard',
                 icon: Icon.copy(),
                 hidden: !Highcharts.isWebKit,
-                actionFn: () => chartModel.highchart.copyToClipboardAsync()
+                actionFn: () => chartModel.copyToClipboardAsync()
             };
         case 'printChart':
             return {
@@ -77,40 +77,31 @@ function parseToken(
             return {
                 text: 'Download JPEG image',
                 icon: Icon.fileImage(),
-                actionFn: () =>
-                    chartModel.highchart.exportChartLocal({
-                        type: 'image/jpeg'
-                    })
+                actionFn: () => chartModel.localExportAsync(null, 'jpeg')
             };
         case 'downloadPNG':
             return {
                 text: 'Download PNG image',
                 icon: Icon.fileImage(),
-                actionFn: () => chartModel.highchart.exportChartLocal()
+                actionFn: () => chartModel.localExportAsync(null, 'png')
             };
         case 'downloadSVG':
             return {
                 text: 'Download SVG vector image',
                 icon: Icon.fileImage(),
-                actionFn: () =>
-                    chartModel.highchart.exportChartLocal({
-                        type: 'image/svg+xml'
-                    })
+                actionFn: () => chartModel.localExportAsync(null, 'svg')
             };
         case 'downloadPDF':
             return {
                 text: 'Download PDF',
                 icon: Icon.fileImage(),
-                actionFn: () =>
-                    chartModel.highchart.exportChartLocal({
-                        type: 'application/pdf'
-                    })
+                actionFn: () => chartModel.localExportAsync(null, 'pdf')
             };
         case 'downloadCSV':
             return {
                 text: 'Download CSV',
                 icon: Icon.fileCsv(),
-                actionFn: () => chartModel.highchart.downloadCSV()
+                actionFn: () => chartModel.localExportAsync(null, 'csv')
             };
         case 'downloadXLS':
             return {
