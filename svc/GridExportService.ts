@@ -585,8 +585,9 @@ export interface ExportSheet {
     type: ExcelExportType;
 
     /**
-     * Report this sheet belongs to. Sheets of one report share a tab colour, so a workbook that
-     * merges several reports shows which sheets belong together.
+     * Report this sheet belongs to. Sheets of one report share a tab colour. In a workbook with
+     * more than one report, the server also names each of its sheets `Report - Name`, shortening a
+     * long report to fit Excel's 31 character limit.
      */
     report?: string;
 

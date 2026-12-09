@@ -502,8 +502,9 @@ await XH.gridExportService.exportWorkbookAsync(
 - Each sheet has its own `type`, `'excel'` or `'excelTable'`. CSV cannot be a sheet. A sheet built
   from a grid takes the grid's `exportOptions.type`, as its export button does. The grid's "Export
   to Excel" context menu item always uses `'excelTable'`, so set `type` on the sheet to match it.
-- `report` labels the report a sheet belongs to. Sheets of one report share a tab colour, so a
-  workbook that merges several reports shows which sheets belong together.
+- `report` labels the report a sheet belongs to. Sheets of one report share a tab colour. In a
+  workbook with more than one report, each sheet is also named `Report - Name`, with a long report
+  shortened to fit Excel's 31 character sheet names.
 - Grids with no records or no exportable columns are skipped. If none has data, no file is produced.
 - `getExportSheet(gridModel, opts)` returns one grid's sheet without exporting it, or null. Its
   `ExportSheet` type documents the payload that hoist-core renders, for apps that pass sheets on to
