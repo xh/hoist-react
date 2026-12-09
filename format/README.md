@@ -166,7 +166,7 @@ Each built-in name is the prefix of a renderer factory, and applies its `fmt*` f
 
 | Type | Names |
 |------|-------|
-| Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent` |
+| Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent`, `compact` |
 | Date | `date`, `dateTime`, `dateTimeSec`, `time`, `compactDate` |
 
 `Formats.names` lists every name now registered, built-ins included. `Formats.getBase(ref)`
@@ -530,6 +530,8 @@ fmtCompact(99999)         // "99,999"
 fmtCompact(1234567)       // "1.23M"
 fmtCompact(48500000000)   // "48.5B"
 ```
+
+The `compact` named format applies it. A reference takes the number options, not `compactPrecision`.
 
 #### `fmtPrice(v, opts?)`
 

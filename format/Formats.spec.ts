@@ -13,6 +13,7 @@ import {
     fmtDateTimeSec,
     fmtMillions,
     fmtNumber,
+    fmtCompact,
     fmtPercent,
     fmtPrice,
     fmtQuantity,
@@ -58,6 +59,7 @@ describe('Formats', () => {
             ['quantity', 2500000, fmtQuantity],
             ['price', 42.5, fmtPrice],
             ['percent', 0.456, fmtPercent],
+            ['compact', 48.5e9, fmtCompact],
             ['date', date, fmtDate],
             ['dateTime', date, fmtDateTime],
             ['dateTimeSec', date, fmtDateTimeSec],
@@ -95,6 +97,7 @@ describe('Formats', () => {
                 'quantity',
                 'price',
                 'percent',
+                'compact',
                 'date',
                 'dateTime',
                 'dateTimeSec',
@@ -166,6 +169,7 @@ describe('Formats', () => {
             expect(Formats.format(2500000, 'quantity', {output: 'text'})).toBe(
                 quantityTextRenderer()(2500000)
             );
+            expect(Formats.format(48.5e9, 'compact', {output: 'text'})).toBe('48.5B');
         });
 
         it("ignores options that need markup for 'text'", () => {
@@ -391,7 +395,8 @@ describe('Formats', () => {
             expect(Formats.validate(null, {path})[0]).toMatch(/^columns\[2\]\.format: must be/);
         });
 
-        const NUMBER_NAMES = 'number, thousands, millions, billions, quantity, price, percent',
+        const NUMBER_NAMES =
+                'number, thousands, millions, billions, quantity, price, percent, compact',
             DATE_NAMES = 'date, dateTime, dateTimeSec, time, compactDate';
 
         it.each<[FormatRef, 'number' | 'date']>([
@@ -553,6 +558,7 @@ describe('Formats', () => {
                 'billions',
                 'price',
                 'percent',
+                'compact',
                 'pnl',
                 'quantity'
             ]);
@@ -584,6 +590,13 @@ describe('Formats', () => {
             expect(Formats.names).toContain('pnl');
             expect(Formats.format(-1500, 'pnl', {output: 'text'})).toBe('(1,500)');
             expect(Formats.validate({name: 'pnl', precision: 2})).toEqual([]);
+        });
+
+        it("registers a preset of 'compact', with its unit before a label", () => {
+            Formats.register({name: 'aum', base: 'compact', label: ' USD'});
+
+            expect(Formats.getBase('aum')).toBe('compact');
+            expect(Formats.format(48.5e9, 'aum', {output: 'text'})).toBe('48.5B USD');
         });
 
         it("applies a reference's options over the preset's", () => {
