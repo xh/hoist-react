@@ -10,15 +10,13 @@
 //-----------------------------------------------
 .xh-toast {
   align-items: flex-start;
-  // A toast with no intent sits on the popover surface with body text. Intent toasts below set a
-  // white label on the intent fill.
+  // A toast with no intent floats over the app, so it takes the popover frame: surface, border ring
+  // and shadow. Intent toasts below set a white label on the intent fill, with no ring.
   background-color: var(--xh-popover-bg);
-  border-radius: 4px;
-  // Shadow: dark alpha reads on any surface.
+  border-radius: var(--xh-popover-border-radius);
   box-shadow:
-    inset 0 0 0 1px rgb(17 20 24 / 0.2),
-    0 2px 4px rgb(17 20 24 / 0.2),
-    0 8px 24px rgb(17 20 24 / 0.2);
+    0 0 0 var(--xh-popover-border-width) var(--xh-popover-border-color),
+    var(--xh-popover-box-shadow);
   color: var(--xh-text-color);
   display: flex;
   margin: 20px 0 0;
@@ -32,9 +30,6 @@
   padding: 5px;
   padding-left: 0;
 }
-.xh-dark .xh-toast {
-  box-shadow: var(--xh-popover-box-shadow);
-}
 .xh-toast:is(
     .xh-toast--intent-primary,
     .xh-toast--intent-success,
@@ -43,7 +38,7 @@
   )
   a {
   // A link on an intent fill is white alpha, and turns white on hover.
-  color: rgba(255, 255, 255, 0.7);
+  color: rgb(from var(--xh-white) r g b / 0.7);
 }
 .xh-toast:is(
     .xh-toast--intent-primary,
@@ -58,6 +53,8 @@
 @each $intent in (primary, success, warning, danger) {
   .xh-toast.xh-toast--intent-#{$intent} {
     background-color: var(--xh-intent-#{$intent});
+    // The fill sets the toast apart, so it takes the large elevation level, not the popover frame.
+    box-shadow: var(--xh-box-shadow-large);
     color: var(--xh-white);
 
     .xh-button {
@@ -76,7 +73,7 @@
 
       // White alpha focus ring, which reads on any intent fill.
       &:focus {
-        outline-color: rgba(255, 255, 255, 0.75);
+        outline-color: rgb(from var(--xh-white) r g b / 0.75);
       }
     }
   }

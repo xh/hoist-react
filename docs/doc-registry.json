@@ -85,7 +85,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Primary data grid built on ag-Grid.",
-            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField"]
+            "keywords": ["GridModel", "Column", "ColumnGroup", "sorting", "grouping", "filtering", "selection", "inline editing", "export", "tree grid", "GridFilterModel", "ag-Grid", "column chooser", "context menu", "find", "GridFindField", "column format", "named format"]
         },
         {
             "id": "cmp/cubegrid/README.md",
@@ -160,6 +160,14 @@
             "keywords": ["PropertyTable", "PropertyTableEntry", "key value", "label value", "labeled values", "detail panel", "record fields", "description list", "labelSide", "minColumnWidth", "read-only form"]
         },
         {
+            "id": "cmp/sortablelist/README.md",
+            "title": "SortableList Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Container users reorder by dragging or with the keyboard: caller-rendered items, handles, bind or onChange, and the dnd-kit wrapper underneath.",
+            "keywords": ["SortableList", "sortable", "reorder", "drag and drop", "dnd", "dnd-kit", "onChange", "drag handle", "keyboard reorder", "itemRenderer", "useSortable"]
+        },
+        {
             "id": "cmp/button/README.md",
             "title": "Button Package",
             "mcpCategory": "package",
@@ -168,12 +176,36 @@
             "keywords": ["Button", "ButtonGroup", "SplitButton", "button", "size", "compact", "large", "loading", "spinner", "minimal", "outlined", "intent", "menu", "TaskObserver"]
         },
         {
+            "id": "cmp/chip/README.md",
+            "title": "Chip Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Compact label for a status, category or value - filled, minimal or outlined, clickable, toggleable and removable - and when to use it rather than a Badge.",
+            "keywords": ["Chip", "chip", "tag", "pill", "label", "status", "category", "removable", "toggle", "filter chip", "intent", "color", "Badge"]
+        },
+        {
             "id": "cmp/callout/README.md",
             "title": "Callout Package",
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Short note set off within content, with an intent, its icon, an optional title and a body, and when to use it rather than a Banner or a Card.",
             "keywords": ["Callout", "callout", "admonition", "note", "caveat", "warning", "alert", "intent", "Banner", "Card"]
+        },
+        {
+            "id": "cmp/dialog/README.md",
+            "title": "Dialog Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Dialog - a modal dialog over the app for forms and other rich content, on desktop and mobile - a panel as content, size and height limits, the mobile card look, and focus handling.",
+            "keywords": ["Dialog", "dialog", "DialogProps", "modal", "onClose", "isCloseButtonShown", "canOutsideClickClose", "bbar", "scrollable", "DialogPanel"]
+        },
+        {
+            "id": "cmp/drawer/README.md",
+            "title": "Drawer Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Drawer - a modal container docked to one side of the window for menu blades and side panels, on desktop and mobile - side, size, the animate and inline options, and focus handling.",
+            "keywords": ["Drawer", "drawer", "DrawerProps", "animate", "inline drawer", "blade", "menu blade", "nav blade", "side panel", "DialogProps"]
         },
         {
             "id": "cmp/popover/README.md",
@@ -198,6 +230,14 @@
             "viewerCategory": "components",
             "description": "Bar that shows a value against a maximum, with an optional target marker, or an indeterminate fill for work of unknown length.",
             "keywords": ["ProgressBar", "progress", "progress bar", "utilization", "quota", "indeterminate", "target", "valueRenderer"]
+        },
+        {
+            "id": "cmp/chart/README.md",
+            "title": "Chart Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Highcharts charts: ChartModel for raw Highcharts options, TimeSeriesChartModel, a declarative time series chart over a Store, built from a config, with panes, split series, rebase, range presets and a navigator, CategoryChartModel, a declarative chart over named categories as columns, bars, lines, areas, a pie or a waterfall, with stacking, and XYChartModel, a declarative scatter, bubble or line chart of one value against another over a numeric or date x axis. All three keep the user's state apart from the config, with persistence, copy and export.",
+            "keywords": ["Chart", "ChartModel", "TimeSeriesChart", "TimeSeriesChartModel", "TimeSeriesChartConfig", "CategoryChart", "CategoryChartModel", "CategoryChartConfig", "XYChart", "XYChartModel", "XYChartConfig", "BaseStoreChartModel", "scatter", "bubble", "stacking", "waterfall", "pie", "copyToClipboardAsync", "localExportAsync", "Highcharts", "Highcharts Stock", "time series", "panes", "axes", "splitBy", "rebase", "range", "rangePresets", "navigator", "seriesState", "addSeries", "updateSeries", "ChartColor", "ChartFormatFn", "FormatRef", "persistWith", "onPointClick"]
         },
         {
             "id": "cmp/sparkline/README.md",
@@ -245,7 +285,7 @@
             "mcpCategory": "package",
             "viewerCategory": "utilities",
             "description": "Number, date, and miscellaneous formatting for grids and display.",
-            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
+            "keywords": ["fmtNumber", "fmtPercent", "fmtMillions", "fmtDate", "fmtThousands", "numberRenderer", "dateRenderer", "numberTextRenderer", "dateTextRenderer", "Formats", "FormatRef", "named format", "format reference", "JSON Schema", "Column.format", "ledger", "colorSpec", "column renderer", "column text renderer", "currency", "auto-precision", "localization", "locale", "i18n"]
         },
         {
             "id": "appcontainer/README.md",
@@ -412,8 +452,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",
@@ -453,7 +493,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Local development environment setup for Hoist and app developers.",
-            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server"]
+            "keywords": ["development", "environment", "setup", "local", "IDE", "Node", "pnpm", "yarn", "IntelliJ", "VS Code", "rsbuild dev server", "xh-server", "xh-checkouts", "@xh/hoist-cli"]
         },
         {
             "id": "docs/unit-testing.md",
@@ -469,7 +509,7 @@
             "mcpCategory": "devops",
             "viewerCategory": "devops",
             "description": "Notes on TypeScript/SWC compilation, build tooling internals, and running an app against a local hoist-react checkout.",
-            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "inline Hoist", "inline packages", "startWithHoist", "testWithHoist", "XH_HOIST_REACT_PATH", "XH_INLINE_PACKAGES"]
+            "keywords": ["compilation", "TypeScript", "SWC", "Rsbuild", "transpilation", "build tooling", "local checkouts", "inline Hoist", "xh-checkouts", "xh-checkouts.local.json", "XH_CHECKOUTS", "xh-server", "@xh/hoist-cli"]
         },
         {
             "id": "docs/changelog-format.md",
@@ -636,8 +676,8 @@
             "title": "v92 Upgrade Notes",
             "mcpCategory": "devops",
             "viewerCategory": "upgrade",
-            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables, with a codemod.",
-            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names"]
+            "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables. Also covers replacing the removed kit/react-beautiful-dnd and @hello-pangea/dnd with SortableList or kit/dnd-kit, with DynamicTabSwitcherModel.moveTab replacing onDragEnd.",
+            "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
         }
     ]
 }

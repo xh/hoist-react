@@ -12,7 +12,7 @@ import {hoistCmp, XH} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {logWarn, withDefault} from '@xh/hoist/utils/js';
 import {composeRefs, getLayoutStyle, useOnResize} from '@xh/hoist/utils/react';
-import {isArray, isEmpty, omit, pick} from 'lodash';
+import {compact, first, isArray, isEmpty, last, omit, pick} from 'lodash';
 import type {CSSProperties, ReactNode} from 'react';
 import {useLayoutEffect, useRef} from 'react';
 import {sliderImpl, type SliderImplProps} from './impl/SliderImpl';
@@ -180,32 +180,55 @@ const HANDLE_NAME_ATTRS = ['aria-label', 'aria-labelledby'];
 // Labels
 //-----------------------
 /**
- * Shift each label that crosses an edge of the slider back inside it. The slider centers a label
- * on its tick or handle, so a long label at either end of the track runs past the side padding.
- * Only the end labels of the axis and the handle labels can reach an edge. A label that fits keeps
- * its centered place.
+ * Shift each label that crosses an edge of a horizontal slider back inside it, then hide each axis
+ * label that a handle's value label covers. The slider centers a label on its tick or handle, so a
+ * long label at either end of the track runs past the side padding. Only the end labels of the
+ * axis and the handle labels can reach an edge. A label that fits keeps its centered place. A
+ * value label shares a row with the axis labels, or a column on a vertical slider, so near a tick
+ * the two overlap.
  */
 function fitLabels(el: HTMLElement) {
     if (!el) return;
 
-    const labels = [
-        el.querySelector<HTMLElement>('.xh-slider__axis > .xh-slider__label:first-child'),
-        el.querySelector<HTMLElement>('.xh-slider__axis > .xh-slider__label:last-child'),
-        ...Array.from(el.querySelectorAll<HTMLElement>('.xh-slider__handle .xh-slider__label'))
-    ];
+    const axisLabels = Array.from(
+            el.querySelectorAll<HTMLElement>('.xh-slider__axis > .xh-slider__label')
+        ),
+        handleLabels = Array.from(
+            el.querySelectorAll<HTMLElement>('.xh-slider__handle .xh-slider__label')
+        ),
+        edgeLabels = compact([first(axisLabels), last(axisLabels), ...handleLabels]);
 
     // Reset every label before measuring, so that no shift is measured as part of a label.
-    labels.forEach(label => label?.style.removeProperty('translate'));
-    if (el.querySelector('.xh-slider__body.xh-slider__body--vertical')) return;
+    edgeLabels.forEach(label => label.style.removeProperty('translate'));
+    axisLabels.forEach(label => label.style.removeProperty('visibility'));
 
-    const {left, right} = el.getBoundingClientRect();
-    labels.forEach(label => {
-        if (!label) return;
-        const rect = label.getBoundingClientRect(),
-            shift =
-                rect.left < left ? left - rect.left : rect.right > right ? right - rect.right : 0;
-        if (shift) label.style.translate = `${shift}px`;
-    });
+    if (!el.querySelector('.xh-slider__body.xh-slider__body--vertical')) {
+        const {left, right} = el.getBoundingClientRect();
+        edgeLabels.forEach(label => {
+            const rect = label.getBoundingClientRect(),
+                shift =
+                    rect.left < left
+                        ? left - rect.left
+                        : rect.right > right
+                          ? right - rect.right
+                          : 0;
+            if (shift) label.style.translate = `${shift}px`;
+        });
+    }
+
+    // Test both axes, so that one check serves either orientation.
+    const valueRects = handleLabels.map(label => label.getBoundingClientRect()),
+        covered = axisLabels.filter(label => {
+            const rect = label.getBoundingClientRect();
+            return valueRects.some(
+                it =>
+                    rect.left < it.right &&
+                    rect.right > it.left &&
+                    rect.top < it.bottom &&
+                    rect.bottom > it.top
+            );
+        });
+    covered.forEach(label => (label.style.visibility = 'hidden'));
 }
 
 //-----------------------

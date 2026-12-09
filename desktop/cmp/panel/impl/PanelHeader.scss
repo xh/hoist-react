@@ -73,12 +73,12 @@
     // Switch, checkbox, and radio indicators - a dark track when off and a light one when on,
     // as the default checked color can match the header's own intent.
     .xh-control input ~ .xh-control__indicator {
-      background-color: rgba(0, 0, 0, 0.25) !important;
+      background-color: rgb(from var(--xh-shadow-color) r g b / 0.25) !important;
       box-shadow: none !important;
     }
 
     .xh-control input:checked ~ .xh-control__indicator {
-      background-color: rgba(255, 255, 255, 0.45) !important;
+      background-color: rgb(from var(--xh-white) r g b / 0.45) !important;
     }
   }
 

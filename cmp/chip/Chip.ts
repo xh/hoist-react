@@ -1,0 +1,206 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import classNames from 'classnames';
+import {isString} from 'lodash';
+import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
+
+import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
+import type {BoxProps, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
+import {hoistCmp} from '@xh/hoist/core';
+import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
+import {Icon} from '@xh/hoist/icon';
+import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
+import {splitLayoutProps} from '@xh/hoist/utils/react';
+
+import './Chip.scss';
+
+/** The click or key event passed to a chip's `onClick` and `onRemove` handlers. */
+export type ChipEvent = MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>;
+
+export interface ChipProps extends HoistProps, BoxProps {
+    /** Icon shown before the content. */
+    icon?: ReactElement;
+
+    /** Icon shown after the content, before any remove button. */
+    rightIcon?: ReactElement;
+
+    intent?: Intent;
+
+    /**
+     * Any CSS color, for categories the intents don't cover - e.g. `'var(--xh-purple)'`. Takes
+     * precedence over `intent`. A filled chip labels it in white, so the color must be dark
+     * enough for that.
+     */
+    color?: string;
+
+    /** True for a light tint of the chip's color, with text in that color. */
+    minimal?: boolean;
+
+    /** True for a border and text in the chip's color, with no fill. */
+    outlined?: boolean;
+
+    /**
+     * Size of the chip - its height and font size. Defaults to the size of a compact toolbar or
+     * panel header that holds it, else the grid sizing mode in a grid cell, else `standard`. Set the
+     * `--xh-chip-*-height` and `--xh-chip-*-font-size` CSS variables to tune each size.
+     */
+    size?: ComponentSize;
+
+    /** True for fully rounded ends. */
+    round?: boolean;
+
+    /**
+     * Makes the chip a button - focusable, with Enter and Space calling this handler. Those keys
+     * stop propagating once handled.
+     */
+    onClick?: (e: ChipEvent) => void;
+
+    /**
+     * Selected state for a toggle chip. Renders a minimal or outlined chip filled, and sets
+     * `aria-pressed` when the chip is clickable.
+     */
+    active?: boolean;
+
+    /**
+     * Shows a remove button, which never also fires `onClick`. Backspace or Delete on the focused
+     * chip or its button also call this handler, and stop propagating once handled. On a clickable
+     * chip the button is pointer-only, leaving the chip as the one tab stop.
+     */
+    onRemove?: (e: ChipEvent) => void;
+
+    /** True to show the chip dimmed and ignore all interaction. */
+    disabled?: boolean;
+}
+
+/**
+ * A compact label for a status, category or value - alone, in a row of chips, or in a grid cell.
+ * It can be clickable, toggled with `active`, and removable.
+ *
+ * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
+ * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
+ *
+ * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
+ */
+export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
+    displayName: 'Chip',
+    model: false,
+    observer: false,
+    className: 'xh-chip',
+
+    render(props, ref) {
+        const [
+                layoutProps,
+                {
+                    className,
+                    style,
+                    intent,
+                    color,
+                    minimal,
+                    outlined,
+                    size: ownSize,
+                    round,
+                    icon,
+                    rightIcon,
+                    active,
+                    disabled,
+                    onClick,
+                    onRemove,
+                    onKeyDown,
+                    children,
+                    testId,
+                    domAttrs,
+                    ...restProps
+                }
+            ] = splitLayoutProps(props),
+            layoutSize = useLayoutContext().size,
+            size = ownSize ?? layoutSize,
+            clickable = !!onClick && !disabled;
+
+        const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+            onKeyDown?.(e);
+            if (disabled || e.defaultPrevented) return;
+
+            const {key} = e,
+                onChip = e.target === e.currentTarget;
+            if (onRemove && (key === 'Backspace' || key === 'Delete')) {
+                e.preventDefault();
+                onRemove(e);
+            } else if (key === 'Enter' || key === ' ') {
+                if (onChip && !onClick) return;
+                // On the remove button, the browser clicks it natively.
+                if (onChip) {
+                    e.preventDefault();
+                    onClick(e);
+                }
+            } else {
+                return;
+            }
+            e.stopPropagation();
+        };
+
+        const handleRemoveClick = (e: MouseEvent<HTMLButtonElement>) => {
+            e.stopPropagation();
+            onRemove(e);
+        };
+
+        const divProps = mergeDeep(
+            {
+                className: classNames(
+                    className,
+                    color ? 'xh-chip--custom' : intent && `xh-chip--intent-${intent}`,
+                    minimal && 'xh-chip--minimal',
+                    outlined && 'xh-chip--outlined',
+                    active && 'xh-chip--active',
+                    size && `xh-chip--${size}`,
+                    round && 'xh-chip--round',
+                    clickable && 'xh-chip--clickable',
+                    disabled && 'xh-chip--disabled'
+                )
+            },
+            {style: {...style, ...layoutProps, ...(color ? {'--xh-chip-color': color} : null)}},
+            {[TEST_ID]: testId, ...domAttrs},
+            restProps
+        );
+
+        return div({
+            ref,
+            ...divProps,
+            role: onClick ? 'button' : divProps.role,
+            tabIndex: clickable ? 0 : divProps.tabIndex,
+            'aria-pressed': onClick && active != null ? active : null,
+            'aria-disabled': (onClick && disabled) || null,
+            onClick: clickable ? (e: MouseEvent<HTMLDivElement>) => onClick(e) : null,
+            onKeyDown: handleKeyDown,
+            children: [
+                icon,
+                span({className: 'xh-chip__text', children}),
+                rightIcon,
+                onRemove
+                    ? htmlButton({
+                          type: 'button',
+                          className: 'xh-chip__remove',
+                          'aria-label': removeLabel(children, props.title),
+                          // A clickable chip is the one tab stop - Backspace or Delete remove it.
+                          'aria-hidden': clickable || null,
+                          tabIndex: clickable ? -1 : null,
+                          disabled,
+                          onClick: handleRemoveClick,
+                          children: Icon.x()
+                      })
+                    : null
+            ]
+        });
+    }
+});
+
+//------------------
+// Implementation
+//------------------
+function removeLabel(children: unknown, title: string): string {
+    const name = isString(children) ? children : title;
+    return name ? `Remove ${name}` : 'Remove';
+}

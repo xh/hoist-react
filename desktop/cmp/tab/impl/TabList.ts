@@ -45,16 +45,31 @@ export const tabList = hoistCmp.factory<TabListProps>({
             const selected = listRef.current?.querySelector<HTMLElement>(
                 `${TAB_SELECTOR}[data-tab-id="${CSS.escape(String(selectedTabId))}"]`
             );
-            const style: CSSProperties = selected
-                ? {
-                      height: selected.clientHeight,
-                      width: selected.clientWidth,
-                      transform: `translateX(${Math.floor(selected.offsetLeft)}px) translateY(${Math.floor(selected.offsetTop)}px)`,
-                      ...(firstRender.current ? {transition: 'none'} : null)
-                  }
-                : {display: 'none'};
+            if (!selected) {
+                setIndicatorStyle({display: 'none'});
+                return;
+            }
+
+            let {clientWidth: width, clientHeight: height} = selected;
+            const place = (instant: boolean) =>
+                setIndicatorStyle({
+                    height,
+                    width,
+                    transform: `translateX(${Math.floor(selected.offsetLeft)}px) translateY(${Math.floor(selected.offsetTop)}px)`,
+                    ...(instant ? {transition: 'none'} : null)
+                });
+            place(firstRender.current);
             firstRender.current = false;
-            setIndicatorStyle(style);
+
+            // Follow the tab's size, which can change with no new selection - for example when a
+            // vertical rail is resized, or a switcher first rendered while hidden comes into view.
+            const observer = new ResizeObserver(() => {
+                if (selected.clientWidth === width && selected.clientHeight === height) return;
+                ({clientWidth: width, clientHeight: height} = selected);
+                place(true);
+            });
+            observer.observe(selected);
+            return () => observer.disconnect();
         }, [animate, selectedTabId, children]);
 
         const onKeyDown = (e: KeyboardEvent) => {

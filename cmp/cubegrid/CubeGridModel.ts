@@ -24,7 +24,7 @@ import {HoistModel, managed} from '@xh/hoist/core';
 import type {Cube, QueryConfig, Store, StoreRecordOrId, View} from '@xh/hoist/data';
 import {action, bindableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty, isEqual, isFunction, keyBy, pick} from 'lodash';
+import {isEmpty, isEqual, isFunction, keyBy, map, pick} from 'lodash';
 import type {CubeGridPivotConfig} from './CubeGridPivotModel';
 import {CubeGridPivotModel} from './CubeGridPivotModel';
 
@@ -58,6 +58,17 @@ export interface CubeGridConfig {
      * if any, follow this region.
      */
     columns?: Array<ColumnSpec | ColumnGroupSpec>;
+
+    /**
+     * Overrides for the default label column, merged over its spec - such as a `renderer` or
+     * `width`. A renderer receives `cubeLabel`, the label as text - read
+     * `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the dimension it
+     * groups by. Ignored when `columns` include a tree column.
+     *
+     * Named "Label" in the column chooser, unless `displayName` is set. Its header and header
+     * tooltip show the row dimensions.
+     */
+    labelColumnSpec?: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     /**
      * Config for the underlying GridModel. `store`, `treeMode` and `columns` are managed by this
@@ -97,6 +108,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     readonly view: View;
 
     @bindableRef accessor columns: Array<ColumnSpec | ColumnGroupSpec>;
+    @bindableRef accessor labelColumnSpec: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     //------------------------
     // Child Models
@@ -107,7 +119,15 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     @managed readonly gridModel: GridModel;
     @managed readonly pivotModel: CubeGridPivotModel;
 
-    constructor({view, cube, query, columns = [], gridConfig, pivotConfig}: CubeGridConfig) {
+    constructor({
+        view,
+        cube,
+        query,
+        columns = [],
+        labelColumnSpec = null,
+        gridConfig,
+        pivotConfig
+    }: CubeGridConfig) {
         super();
 
         throwIf(
@@ -118,6 +138,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.view = view ?? this.markManaged(cube.createView({query, connect: true}));
 
         this.columns = columns;
+        this.labelColumnSpec = labelColumnSpec;
         this.pivotModel = new CubeGridPivotModel(pivotConfig ?? {}, this);
 
         this.store = this.view.createStore({connect: true});
@@ -201,7 +222,12 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     private columnsReaction(): ReactionSpec {
         return {
             equals: 'shallow',
-            track: () => [this.view.result.paths, this.columns, ...this.pivotModel.regionDeps],
+            track: () => [
+                this.view.result.paths,
+                this.columns,
+                this.labelColumnSpec,
+                ...this.pivotModel.regionDeps
+            ],
             run: () => this.rebuildColumns()
         };
     }
@@ -226,7 +252,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     // Each row dimension. The root, if any, loads as the summary record, not a tree level. Read on
     // use, so it follows the query.
     private get rowLevelLabels(): string[] {
-        return this.query.dimensions.map(it => it.displayName);
+        return map(this.query.dimensions, 'displayName');
     }
 
     // In a header menu, `expandCollapse` expands the pivot columns, and shows only over them. It
@@ -344,14 +370,17 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
 
     private buildLabelColumn(): ColumnSpec {
         return {
-            field: 'cubeLabel',
-            isTreeColumn: true,
             pinned: 'left',
-            headerName: () => this.query.dimensions.map(it => it.displayName).join(' › '),
+            headerName: () => this.rowLevelLabels.join(' › '),
+            displayName: 'Label',
             // Sort on the raw value behind the stringified label. A field, not a function, so
             // `GridTransactionManager` can prove a tick leaves row order alone.
             sortValue: 'cubeLabelValue',
-            renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v)
+            renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v),
+            ...this.labelColumnSpec,
+            agOptions: {headerTooltip: true, ...this.labelColumnSpec?.agOptions},
+            field: 'cubeLabel',
+            isTreeColumn: true
         };
     }
 

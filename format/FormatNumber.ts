@@ -185,7 +185,7 @@ export interface ColorClassSpec {
 /**
  * Standard number formatting for Hoist
  *
- * Formats digits with `Intl.NumberFormat` (`en-US`). Ties round half away from zero.
+ * Formats digits as `Intl.NumberFormat` (`en-US`) does. Ties round half away from zero.
  *
  * If no options are given, a heuristic based auto-rounding will occur.
  *
@@ -648,16 +648,18 @@ function fmtDigits(
                 (maxFD === 0 || (!zeroPad && Number.isInteger(absVal)))
             );
 
-    // Round near-ties with lodash `round`, whose decimal shift absorbs float error - e.g. 1.15 * 3
-    // (3.4499999999999997) gives 3.5. Past 15 significant digits, Intl rounds the value as stored.
+    // Within 15 significant digits, round near-ties with lodash `round`, whose decimal shift absorbs
+    // float error - e.g. 1.15 * 3 (3.4499999999999997) gives 3.5. `toFixed` then gives the digits
+    // Intl would, at a fraction of the cost.
     const shifted = absVal * 10 ** maxFD;
-    if (
-        shifted < 1e15 &&
-        Math.abs(shifted - Math.floor(shifted) - 0.5) < shifted * 2 * Number.EPSILON
-    ) {
-        absVal = round(absVal, maxFD);
+    if (shifted < 1e15) {
+        if (Math.abs(shifted - Math.floor(shifted) - 0.5) < shifted * 2 * Number.EPSILON) {
+            absVal = round(absVal, maxFD);
+        }
+        return fmtFixed(absVal, minFD, maxFD, useGrouping);
     }
 
+    // Past 15 significant digits, Intl rounds the shortest decimal form of the value.
     const key = minFD * 32 + maxFD * 2 + (useGrouping ? 1 : 0);
     let fmt = digitFormats.get(key);
     if (!fmt) {
@@ -669,6 +671,31 @@ function fmtDigits(
         digitFormats.set(key, fmt);
     }
     return fmt.format(absVal);
+}
+
+/** Format a non-negative value as `Intl.NumberFormat` would, via `toFixed`. */
+function fmtFixed(absVal: number, minFD: number, maxFD: number, useGrouping: boolean): string {
+    let ret = absVal.toFixed(maxFD);
+
+    // Trim trailing zeros past minFD, and the decimal point if no places remain.
+    if (minFD < maxFD) {
+        let end = ret.length;
+        const minEnd = end - maxFD + minFD;
+        while (end > minEnd && ret[end - 1] === '0') end--;
+        if (ret[end - 1] === '.') end--;
+        ret = ret.slice(0, end);
+    }
+
+    if (useGrouping) {
+        const dot = ret.indexOf('.'),
+            intEnd = dot < 0 ? ret.length : dot;
+        let i = intEnd % 3 || 3,
+            grouped = ret.slice(0, i);
+        for (; i < intEnd; i += 3) grouped += ',' + ret.slice(i, i + 3);
+        ret = grouped + ret.slice(intEnd);
+    }
+
+    return ret;
 }
 
 function isInvalidInput(v) {
