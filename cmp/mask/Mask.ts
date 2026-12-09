@@ -71,8 +71,8 @@ export const [Mask, mask] = hoistCmp.withFactory<MaskProps>({
             })
         });
 
-        // Portal a viewport mask, as desktop's overlay did, so no transformed ancestor - such as a
-        // mobile navigator - can confine it.
+        // Portal a viewport mask, so no transformed ancestor - such as a mobile navigator - can
+        // confine it.
         return inline ? ret : floatingPortal({root: portalContainer ?? undefined, children: ret});
     }
 });
