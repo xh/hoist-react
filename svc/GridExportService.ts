@@ -68,6 +68,11 @@ export class GridExportService extends HoistService {
      * precedence. The sheet holds the same columns, values, formats and rows as that grid's own
      * Excel export.
      *
+     * The type follows the grid's `exportOptions.type`, as its export button does. The grid's
+     * "Export to Excel" context menu item always uses 'excelTable', so a grid that sets
+     * `exportOptions.type: 'excel'` gets a plain sheet here but a table from that menu item. Pass
+     * `opts.type` to choose.
+     *
      * @returns the sheet, or null if the grid has no records or no exportable columns.
      */
     getExportSheet(gridModel: GridModel, opts: ExportSheetOptions = {}): ExportSheet {
@@ -639,7 +644,10 @@ export interface ExportSheetOptions {
     /** Report the sheet belongs to - see {@link ExportSheet.report}. */
     report?: string;
 
-    /** Export type. Defaults to the grid's `exportOptions.type`, then 'excelTable'. */
+    /**
+     * Export type. Defaults to the grid's `exportOptions.type`, then 'excelTable'. The grid's
+     * "Export to Excel" context menu item always uses 'excelTable', whatever its `exportOptions`.
+     */
     type?: ExcelExportType;
 
     /** Columns to include. Defaults to the grid's `exportOptions.columns`, then 'VISIBLE'. */
