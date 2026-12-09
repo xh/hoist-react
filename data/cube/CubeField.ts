@@ -49,6 +49,12 @@ export interface CubeFieldSpec extends FieldSpec {
      *
      * A row for which this returns false publishes a null value and contributes nothing to the
      * aggregations of its ancestors.
+     *
+     * A pivot cell calls this twice: once with its group row's dimension and value, and once with
+     * its own pivot dimension and value. Both calls get the cell's applied dimensions on both axes,
+     * and the cell aggregates only if both return true. A field excluded at a group row is
+     * therefore also excluded from that row's pivot cells, unless the function allows it for the
+     * cell's pivot values.
      */
     canAggregateFn?: CanAggregateFn;
 

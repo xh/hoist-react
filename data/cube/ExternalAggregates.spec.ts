@@ -277,6 +277,42 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view, 'US')[`${empty.key}>>var95`]).toBe(9);
     });
 
+    it('reads values for the new pivot dimension when it shares its values with the old', async () => {
+        const cube = autoDestroy(
+                new Cube({
+                    fields: [
+                        {name: 'buyer', isDimension: true},
+                        {name: 'seller', isDimension: true},
+                        {name: 'var95', type: 'number', aggregator: 'EXTERNAL'}
+                    ]
+                })
+            ),
+            view = connectView(cube, {
+                dimensions: [],
+                includeRoot: true,
+                pivot: {dimensions: ['buyer'], measures: ['var95']}
+            });
+        await cube.loadDataAsync(
+            [
+                {id: 1, buyer: 'A', seller: 'B'},
+                {id: 2, buyer: 'B', seller: 'A'}
+            ],
+            {},
+            {
+                externalAggregates: [
+                    {dims: {buyer: 'A'}, values: {var95: 1}},
+                    {dims: {seller: 'A'}, values: {var95: 2}}
+                ]
+            }
+        );
+        expect(rowAt(view)['A>>var95']).toBe(1);
+
+        view.updateQuery({pivot: {dimensions: ['seller'], measures: ['var95']}});
+
+        expect(view.result.paths[0].dimension.name).toBe('seller');
+        expect(rowAt(view)['A>>var95']).toBe(2);
+    });
+
     it('reads no values on the pivot cells of a bucket row', async () => {
         const cube = createCube(),
             view = connectView(cube, {
@@ -319,6 +355,77 @@ describe('Cube external aggregates', () => {
         expect(rowAt(view, 'US').var95).toBe(99);
     });
 
+    it('publishes data and external aggregates loaded together in one result', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true});
+        await loadAsync(cube);
+        const seen = [];
+        const dispose = autorun(() =>
+            seen.push({hasEU: !!rowAt(view, 'EU'), us: rowAt(view, 'US')?.var95})
+        );
+        onTestFinished(dispose);
+        seen.length = 0;
+
+        await cube.loadDataAsync(
+            POSITIONS.slice(0, 3),
+            {},
+            {externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]}
+        );
+
+        expect(seen).toEqual([{hasEU: false, us: 61}]);
+    });
+
+    it('leaves data, values and info as they were when an aggregate fails to parse', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true});
+        await cube.loadDataAsync(POSITIONS, {asOf: 1});
+        await cube.loadExternalAggregatesAsync(AGGREGATES, {riskAsOf: 2});
+
+        await expect(
+            cube.loadDataAsync(
+                POSITIONS.slice(0, 3),
+                {asOf: 3},
+                {externalAggregates: [{dims: {asOf: 'not-a-date'}, values: {var95: 1}}]}
+            )
+        ).rejects.toThrow();
+
+        expect(cube.store.count).toBe(POSITIONS.length);
+        expect(cube.info).toEqual({asOf: 1, riskAsOf: 2});
+        expect(rowAt(view, 'US').var95).toBe(60);
+    });
+
+    it('applies external aggregates loaded with data, to rows a full update reuses', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {dimensions: ['region'], includeRoot: true}),
+            [us, eu] = [POSITIONS[0], POSITIONS[3]];
+        await cube.loadDataAsync([us, eu], {}, {externalAggregates: AGGREGATES});
+
+        // EU gets new leaves, too many to apply as a delta, while US keeps its own.
+        await cube.loadDataAsync(
+            [us, {...eu, id: 5}, {...eu, id: 6}],
+            {},
+            {externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]}
+        );
+
+        expect(view.diagnostics.load.last.type).toBe('fullUpdate');
+        expect(rowAt(view, 'US').var95).toBe(61);
+    });
+
+    it('applies external aggregates loaded with unchanged data', async () => {
+        const cube = createCube(),
+            view = connectView(cube);
+        await loadAsync(cube);
+
+        await cube.loadDataAsync(
+            POSITIONS,
+            {},
+            {externalAggregates: [{dims: {region: 'US', sector: 'Tech'}, values: {var95: 48}}]}
+        );
+
+        expect(rowAt(view, 'US', 'Tech').var95).toBe(48);
+        expect(rowAt(view, 'US').var95).toBeNull();
+    });
+
     it('shows values updated while the View was disconnected once it reconnects', async () => {
         const cube = createCube(),
             view = connectView(cube, {dimensions: ['region'], includeRoot: true});
@@ -344,6 +451,22 @@ describe('Cube info', () => {
 
         expect(cube.info).toEqual({asOf: 1, riskAsOf: 2});
         expect(view.info).toEqual({asOf: 1, riskAsOf: 2});
+    });
+
+    it('replaces the info for external aggregates loaded with the data', async () => {
+        const cube = createCube();
+        await cube.loadDataAsync(POSITIONS, {asOf: 1});
+        await cube.loadExternalAggregatesAsync(AGGREGATES, {riskAsOf: 2});
+
+        await cube.loadDataAsync(POSITIONS, {asOf: 3}, {externalAggregates: AGGREGATES});
+        expect(cube.info).toEqual({asOf: 3});
+
+        await cube.loadDataAsync(
+            POSITIONS,
+            {asOf: 4},
+            {externalAggregates: AGGREGATES, externalInfo: {riskAsOf: 5}}
+        );
+        expect(cube.info).toEqual({asOf: 4, riskAsOf: 5});
     });
 
     it("replaces only its own source's info on each load", async () => {

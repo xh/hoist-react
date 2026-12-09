@@ -165,6 +165,9 @@ await cube.loadExternalAggregatesAsync(
   replaces them all, and `updateExternalAggregatesAsync()` merges into existing entries field by
   field. An update with a null value removes it. Loading or updating the data leaves them as they
   are.
+* When both arrive together, pass the external values to the data load:
+  `cube.loadDataAsync(data, info, {externalAggregates, externalInfo})`. Views apply both at once,
+  so they never show the new rows with the old values, or the reverse.
 * Each source keeps its own keys in `Cube.info`. A load of the data replaces only the info given
   with the data, and a load of external aggregates only theirs. Give the two distinct keys, such
   as `asOf` and `riskAsOf`.
