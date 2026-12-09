@@ -153,7 +153,7 @@ describe('Column.getAgSpec', () => {
                 col = createColumn({textRenderer, cellClassRules: {shared: () => true}}),
                 rules = col.getAgSpec().cellClassRules as Record<string, Function>;
 
-            expect(Object.keys(rules)).toEqual(['pos', 'shared', 'xh-cell--find-active']);
+            expect(Object.keys(rules)).toEqual(['pos', 'shared']);
             expect(rules.shared({})).toBe(true);
         });
 
@@ -167,7 +167,6 @@ describe('Column.getAgSpec', () => {
                 'xh-pos-val',
                 'xh-neg-val',
                 'xh-neutral-val',
-                'xh-cell--find-active',
                 'custom'
             ]);
             expect((spec.cellClassRules['xh-neg-val'] as Function)({value: -1})).toBe(false);
@@ -179,7 +178,7 @@ describe('Column.getAgSpec', () => {
 
             expect(spec.valueFormatter).toBeNull();
             expect(spec.cellRenderer).toBeTypeOf('function');
-            expect(Object.keys(spec.cellClassRules)).toEqual(['xh-cell--find-active']);
+            expect(spec.cellClassRules).toEqual({});
         });
 
         it('keeps its cellClassRules when set as the renderer, like any renderer', () => {
@@ -187,7 +186,7 @@ describe('Column.getAgSpec', () => {
                 spec = createColumn({renderer}).getAgSpec();
 
             expect(spec.cellRenderer).toBeTypeOf('function');
-            expect(Object.keys(spec.cellClassRules)).toEqual(['pos', 'xh-cell--find-active']);
+            expect(Object.keys(spec.cellClassRules)).toEqual(['pos']);
         });
 
         it('shows its text in a tree column, through the group cell renderer', () => {
@@ -358,21 +357,6 @@ describe('Column.getAgSpec', () => {
     });
 
     describe('find active match', () => {
-        const ruleFor = (gridModel: GridModel, colId: string, cls: string) =>
-            gridModel.getColumn(colId).getAgSpec().cellClassRules[cls] as Function;
-
-        it('marks only the cell holding the active match', () => {
-            const gridModel = createGridModel({}, [{field: 'name'}, {field: 'other'}]),
-                rule = (colId: string) => ruleFor(gridModel, colId, 'xh-cell--find-active');
-
-            expect(rule('name')({data: {id: 1}} as any)).toBe(false);
-
-            gridModel._findActiveCell = {recordId: 1, colId: 'name'};
-            expect(rule('name')({data: {id: 1}} as any)).toBe(true);
-            expect(rule('other')({data: {id: 1}} as any)).toBe(false);
-            expect(rule('name')({data: {id: 2}} as any)).toBe(false);
-        });
-
         it('marks only the header of the column holding the active header match', () => {
             const gridModel = createGridModel({}, [{field: 'name'}, {field: 'other'}]),
                 headerClass = (colId: string) =>

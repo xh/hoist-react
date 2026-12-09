@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -105,5 +105,21 @@ describe('codemod-css-vars v92', () => {
 
         expect(read('src/app.scss')).toBe(scss);
         expect(output).toContain('Would rewrite 1 line(s) in 1 file(s).');
+        expect(output).toContain('  src/app.scss (1 line(s))');
+    });
+
+    it('prints usage with --help', () => {
+        const {output} = run({}, '--help');
+        expect(output).toContain('Usage:');
+    });
+
+    it('rejects an unknown option or a missing path without a stack trace', () => {
+        dir = mkdtempSync(join(tmpdir(), 'codemod-args-'));
+        for (const args of [['--bogus'], ['nope'], ['--exclude']]) {
+            const {status, stderr} = spawnSync('node', [CODEMOD, ...args], {cwd: dir, encoding: 'utf8'});
+            expect(status).toBe(1);
+            expect(stderr).toContain('Usage:');
+            expect(stderr).not.toContain('    at ');
+        }
     });
 });

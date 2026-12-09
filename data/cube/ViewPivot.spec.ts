@@ -56,10 +56,28 @@ describe('View', () => {
         it('builds no cell where no leaf lands', () => {
             const view = pivotView(createCube(TRADES));
 
-            // EU has no Energy trades - the slot is absent rather than zero.
-            expect(rowAt(view, 'EU')).toMatchObject({sum: 4, 'Tech>>sum': 4});
-            expect('Energy>>sum' in rowAt(view, 'EU')).toBe(false);
+            // EU has no Energy trades - the slot is null rather than zero. Every group row carries a
+            // slot for every cell field, keeping row data on one V8 shape.
+            expect(rowAt(view, 'EU')).toMatchObject({sum: 4, 'Tech>>sum': 4, 'Energy>>sum': null});
         });
+
+        it.each([
+            ['hidden', false],
+            ['exposed', true]
+        ])(
+            'keeps group rows on one shape when an update adds a pivot path, with leaves %s',
+            async (_, includeLeaves) => {
+                const cube = createCube(TRADES),
+                    view = pivotView(cube, {includeLeaves});
+
+                await cube.updateDataAsync({add: [trade(5, 'EU', 'Retail', 'A', 5)]});
+
+                const keys = Object.keys(rowAt(view));
+                expect(keys).toContain('Retail>>sum');
+                groupRows(view).forEach(row => expect(Object.keys(row)).toEqual(keys));
+                expectMatchesFresh(view, {...QUERY, includeLeaves});
+            }
+        );
 
         it('nests paths and subtotals for a second pivot dimension', () => {
             const view = pivotView(createCube(TRADES), {
@@ -357,6 +375,18 @@ function rowAt(view: View, ...labels: string[]): ViewRowData {
     let [row] = view.result.rows;
     for (const label of labels) row = row?.children?.find(it => it.cubeLabel === label);
     return row;
+}
+
+/** Every aggregate row of the result, depth-first. */
+function groupRows(view: View): ViewRowData[] {
+    const ret: ViewRowData[] = [],
+        visit = (row: ViewRowData) => {
+            if (row.isCubeLeaf) return;
+            ret.push(row);
+            row.children?.forEach(visit);
+        };
+    view.result.rows.forEach(visit);
+    return ret;
 }
 
 /** Sum of a row's top-level cells for one measure - absent cells count as nothing. */

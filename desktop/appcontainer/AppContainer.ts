@@ -10,8 +10,6 @@ import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
 import {changelogDialog} from '@xh/hoist/desktop/appcontainer/ChangelogDialog';
-import {statCardInfoImpl} from '@xh/hoist/desktop/cmp/statcard/impl/StatCardInfoImpl';
-import {dockContainerImpl} from '@xh/hoist/desktop/cmp/dock/impl/DockContainer';
 import {errorMessageImpl} from '@xh/hoist/desktop/cmp/error/impl/ErrorMessage';
 import {colChooserDialog as colChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/ColChooserDialog';
 import {dockedColChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooser';
@@ -20,11 +18,9 @@ import {ModalColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/M
 import {columnHeaderFilter} from '@xh/hoist/desktop/cmp/grid/impl/filter/ColumnHeaderFilter';
 import {ColumnHeaderFilterModel} from '@xh/hoist/desktop/cmp/grid/impl/filter/ColumnHeaderFilterModel';
 import {gridFilterDialog} from '@xh/hoist/desktop/cmp/grid/impl/filter/GridFilterDialog';
-import {maskImpl} from '@xh/hoist/desktop/cmp/mask/impl/Mask';
 import {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport';
 import {DashContainerViewModel} from '@xh/hoist/desktop/cmp/dash/container/DashContainerViewModel';
 import {pdfViewerToolbarImpl} from '@xh/hoist/desktop/cmp/pdfviewer/impl/PdfViewerToolbar';
-import {sparklineTooltipImpl} from '@xh/hoist/desktop/cmp/sparkline/impl/SparklineTooltipImpl';
 import {pinPadImpl} from '@xh/hoist/desktop/cmp/pinpad/impl/PinPad';
 import {storeFilterFieldImpl} from '@xh/hoist/desktop/cmp/store/impl/StoreFilterField';
 import {tabContainerImpl} from '@xh/hoist/desktop/cmp/tab/impl/TabContainer';
@@ -54,7 +50,6 @@ import {versionBar} from './VersionBar';
 
 installDesktopImpls({
     tabContainerImpl,
-    dockContainerImpl,
     storeFilterFieldImpl,
     pinPadImpl,
     colChooser,
@@ -69,11 +64,8 @@ installDesktopImpls({
     ModalSupportModel,
     DashContainerViewModel,
     errorMessageImpl,
-    maskImpl,
     DynamicTabSwitcherModel,
-    statCardInfoImpl,
     pdfViewerToolbarImpl,
-    sparklineTooltipImpl,
     menuImpl
 });
 

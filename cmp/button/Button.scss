@@ -25,12 +25,13 @@
   --_shadow-active: var(--_shadow);
 }
 
-// Standard button ring and shadow darken with fixed dark alpha, which reads on any surface.
+// Standard button ring and shadow darken with the shadow tone at a fixed alpha, which reads on
+// any surface.
 .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
-    color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, #111418);
-  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.1);
-  --_shadow-hover: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
+    color-mix(in oklch, var(--xh-base-surface-border-color-strong) 90%, var(--xh-shadow-color));
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.1);
+  --_shadow-hover: var(--_shadow-border), 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.2);
   --_shadow-pressed: var(--_shadow-hover);
   --_shadow-active: var(--xh-button-active-box-shadow);
 }
@@ -38,9 +39,9 @@
 .xh-dark .xh-button--standard {
   --_shadow-border: inset 0 0 0 1px
     color-mix(in oklch, var(--xh-base-surface-border-color) 50%, transparent);
-  --_shadow: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.2);
+  --_shadow: var(--_shadow-border), 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.2);
   --_shadow-hover: var(--_shadow);
-  --_shadow-pressed: var(--_shadow-border), 0 1px 2px rgb(17 20 24 / 0.4);
+  --_shadow-pressed: var(--_shadow-border), 0 1px 2px rgb(from var(--xh-shadow-color) r g b / 0.4);
 
   &.xh-button--intent-none {
     --_shadow-hover: var(--_shadow-pressed);
@@ -109,16 +110,14 @@
     --_fg-active: var(--xh-white);
     --_border-color: var(--xh-intent-#{$intent});
 
-    // Active takes the lighter tint, so the intent label keeps 4.5:1 on it, and an inset edge to
-    // set it apart from hover.
+    // Active takes the solid fill and white label of a standard button. A tint does not set it
+    // apart from its neighbors, above all in the dark theme.
     &:is(.xh-button--minimal, .xh-button--outlined) {
       --_bg: transparent;
       --_bg-hover: var(--xh-intent-#{$intent}-trans1);
       --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
-      --_bg-active: var(--xh-intent-#{$intent}-trans1);
+      --_bg-active: var(--xh-intent-#{$intent});
       --_fg: var(--xh-intent-#{$intent}-text-color);
-      --_fg-active: var(--_fg);
-      --_shadow-active: inset 0 0 0 1px var(--xh-intent-#{$intent}-trans2);
     }
   }
 
@@ -385,11 +384,12 @@
 //------------------------
 // Header buttons
 //------------------------
-// Minimal buttons in panel, dock and dialog headers tint the header in the light theme. A trigger
-// drawn as an input keeps the input look.
+// Minimal buttons in panel, dock, dialog and drawer headers tint the header in the light theme. A
+// trigger drawn as an input keeps the input look.
 .xh-app:not(.xh-dark)
   :is(
     .xh-dialog__header,
+    .xh-drawer__header,
     .xh-dock-view__header,
     .xh-panel-header__items,
     .xh-panel-header--right,
@@ -400,10 +400,10 @@
   --_bg-pressed: var(--xh-intent-neutral-trans2);
 }
 
-// A dialog's title bar keeps its color in the dark theme, so the standard dark hover - a darker
-// background - shows as a dark block on it. Tint with the title text color instead.
+// A dialog or drawer title bar keeps its color in the dark theme, so the standard dark hover - a
+// darker background - shows as a dark block on it. Tint with the title text color instead.
 .xh-dark
-  .xh-dialog__header
+  :is(.xh-dialog__header, .xh-drawer__header)
   .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
   --_bg-hover: color-mix(in srgb, currentColor 15%, transparent);
   --_bg-pressed: color-mix(in srgb, currentColor 25%, transparent);

@@ -11,6 +11,7 @@ import {
     type Boundary,
     flip,
     type Middleware,
+    type MiddlewareState,
     offset,
     type Placement,
     shift,
@@ -24,7 +25,7 @@ import {
     useMergeRefs
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
-import {componentSizeProvider} from '@xh/hoist/core/impl/ComponentSizeContext';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import {
@@ -37,7 +38,7 @@ import {reaction} from '@xh/hoist/mobx';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {elementFromContent, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {isEmpty, isFunction, isNil, isString} from 'lodash';
+import {isEmpty, isFinite, isFunction, isNil, isString} from 'lodash';
 import type {
     FocusEvent,
     HTMLAttributes,
@@ -62,8 +63,14 @@ import {
 import type {PopoverBoundary, PopoverPosition, PopoverProps} from '../Types';
 import {popoverArrow, POPOVER_ARROW_SIZE} from './PopoverArrow';
 
-/** Gap kept between a popover and the edge of its boundary as it flips or shifts. */
-const VIEWPORT_PADDING = 8;
+/** Gap kept between a popover and the edge of its boundary as it flips, shifts and sizes. */
+function getEdgeGap(state: MiddlewareState): number {
+    // Twice `--xh-spacing`. The browser returns `--xh-spacing-double` as unresolved calc() text.
+    const spacing = parseFloat(
+        window.getComputedStyle(state.elements.floating).getPropertyValue('--xh-spacing')
+    );
+    return 2 * (isFinite(spacing) ? spacing : 10);
+}
 
 /** Elements whose click closes the popover that holds them. */
 const DISMISS_SELECTOR = '.xh-popover-dismiss';
@@ -429,7 +436,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                             className: 'xh-popover__content',
                             children: buttonGroupContextProvider({
                                 value: null,
-                                children: componentSizeProvider({value: null, children: content})
+                                children: layoutProvider({reset: true, children: content})
                             })
                         })
                     ]
@@ -595,7 +602,10 @@ function buildMiddleware({
     arrowRef,
     offsetOpts
 }): Middleware[] {
-    const bounds = {boundary: toBoundary(boundary), padding: VIEWPORT_PADDING},
+    const bounds = (state: MiddlewareState) => ({
+            boundary: toBoundary(boundary),
+            padding: getEdgeGap(state)
+        }),
         ret: Middleware[] = [];
     if (offsetOpts) {
         ret.push(offset(offsetOpts));
@@ -604,19 +614,26 @@ function buildMiddleware({
     }
     ret.push(placement ? flip(bounds) : autoPlacement(bounds));
     ret.push(shift(bounds));
-    if (matchTargetWidth) {
-        ret.push(
-            size({
-                apply({rects, elements}) {
-                    const {style} = elements.floating,
-                        width = `${rects.reference.width}px`,
+    ret.push(
+        size(state => ({
+            ...bounds(state),
+            apply({availableHeight, rects, elements}) {
+                const {style} = elements.floating;
+                // Publish the height left on the popover's side of its target, so content such as
+                // a long menu can cap its height and scroll instead of running off the window.
+                style.setProperty(
+                    '--xh-popover-available-height',
+                    `${Math.max(0, Math.floor(availableHeight))}px`
+                );
+                if (matchTargetWidth) {
+                    const width = `${rects.reference.width}px`,
                         isMin = matchTargetWidth === 'min';
                     style.width = isMin ? '' : width;
                     style.minWidth = isMin ? width : '';
                 }
-            })
-        );
-    }
+            }
+        }))
+    );
     if (!minimal) ret.push(arrow({element: arrowRef}));
     return ret;
 }
