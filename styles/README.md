@@ -165,7 +165,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | **Core Colors** | `--xh-{color}`, `--xh-{color}-*`, `--xh-text-lightness`, `--xh-muted-chroma` | `--xh-blue`, `--xh-red-muted`, `--xh-teal-text-color`, `--xh-gray-dark` |
 | **Neutral Ramp** | `--xh-neutral-*` | `--xh-neutral-0` to `--xh-neutral-11`, `--xh-neutral-hue`, `--xh-neutral-tint` |
 | **Intent Colors** | `--xh-intent-{intent}-*` | `--xh-intent-primary`, `--xh-intent-danger-lighter` |
-| **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color` | `--xh-pos-val-color`, `--xh-neg-val-color` |
+| **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color`, read from the `positive` and `negative` alias families | `--xh-pos-val-color`, `--xh-neg-val-color` |
 | **Background** | `--xh-bg*` | `--xh-bg`, `--xh-bg-alt`, `--xh-bg-highlight` |
 | **Text** | `--xh-text-color*` | `--xh-text-color`, `--xh-text-color-muted`, `--xh-text-color-accent` |
 | **Typography** | `--xh-font-*` | `--xh-font-family`, `--xh-font-size`, `--xh-font-size-large` |
@@ -392,7 +392,7 @@ when it does the job. The table lists every class:
 
 | Category | Classes | Effect |
 |----------|---------|--------|
-| **Color families** | `.xh-<color>`, `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, for `blue`, `green`, `teal`, `purple`, `pink`, `red`, `orange`, `yellow` and `intent-primary`, `intent-success`, `intent-warning`, `intent-danger` | The matching member of the [color family](../docs/theming.md#color-families) as the color. The base and fill shades are for icons and graphics. Text reads `-text-color` or `-muted-text-color`. |
+| **Color families** | `.xh-<color>`, `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, for `positive`, `negative`, `accent`, `blue`, `green`, `teal`, `purple`, `pink`, `red`, `orange`, `yellow` and `intent-primary`, `intent-success`, `intent-warning`, `intent-danger` | The matching member of the [color family](../docs/theming.md#color-families) as the color. The base and fill shades are for icons and graphics. Text reads `-text-color` or `-muted-text-color`. |
 | **Grays** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-transparent` | The matching `--xh-*` var as the color |
 | **Theme text** | `.xh-text-color`, `.xh-text-color-accent`, `.xh-text-color-muted` | Theme text colors |
 | **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with its label color as the text |

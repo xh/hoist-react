@@ -6,8 +6,8 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {logWarn, throwIf} from '@xh/hoist/utils/js';
-import {isEqual, isString, mapKeys, mapValues} from 'lodash';
-import type {ColorMember, ColorName, ColorRegistrationConfig} from '../Colors';
+import {capitalize, isString, map, round, mapKeys, mapValues, sortBy, uniq} from 'lodash';
+import type {ColorInfo, ColorMember, ColorName, ColorRegistrationConfig} from '../Colors';
 
 // Keep in step with the `color-family` mixin in styles/helpers.scss.
 const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => string}> = {
@@ -35,16 +35,21 @@ const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => st
     trans2: {suffix: '-trans2', derive: b => `rgb(from ${b} r g b / var(--xh-intent-a2))`}
 };
 
-const NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
+const SEMANTIC_ALIASES = {positive: 'success', negative: 'danger', accent: 'orange'},
     INTENTS = ['primary', 'success', 'warning', 'danger'],
+    NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
+    GROUP_ORDER = ['semantic', 'intent', 'palette'],
     HEX_PATTERN = '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$',
     STYLE_ELEMENT_ID = 'xh-color-vars',
     PROBLEM = 'must be a registered color name or a hex color';
 
 interface ColorEntry {
     cssVar: string;
+    label: string;
+    group: string;
     color?: string;
     darkColor?: string;
+    alias?: string;
     isApp?: boolean;
 }
 
@@ -55,34 +60,36 @@ interface ColorEntry {
  */
 class ColorRegistry {
     private entries = new Map<string, ColorEntry>([
-        ...INTENTS.map(it => [it, {cssVar: `--xh-intent-${it}`}] as const),
-        ...NAMED_COLORS.map(it => [it, {cssVar: `--xh-${it}`}] as const)
+        ...map(SEMANTIC_ALIASES, (alias, it) => builtIn(it, `--xh-${it}`, 'semantic', alias)),
+        ...INTENTS.map(it => builtIn(it, `--xh-intent-${it}`, 'intent')),
+        ...NAMED_COLORS.map(it => builtIn(it, `--xh-${it}`, 'palette'))
     ]);
     private warnings = new Set<string>();
 
     /** Implementation for {@link Colors.register}. */
     register(config: ColorRegistrationConfig, replace: boolean = false) {
-        const {name, cssVar, color, darkColor} = config ?? ({} as ColorRegistrationConfig);
+        const {name, cssVar, color, darkColor, alias, label, group} =
+            config ?? ({} as ColorRegistrationConfig);
         throwIf(
             !isString(name) || !name,
             "Colors.register() | Must provide a 'name' for the color."
         );
         throwIf(
-            (cssVar == null) === (color == null),
-            `Colors.register() | '${name}' | Provide exactly one of 'cssVar' or 'color'.`
+            [cssVar, color, alias].filter(it => it != null).length !== 1,
+            `Colors.register() | '${name}' | Provide exactly one of 'cssVar', 'color' or 'alias'.`
         );
         throwIf(
             cssVar != null && !cssVar.startsWith('--'),
             `Colors.register() | '${name}' | 'cssVar' must be a CSS var name, starting with '--'.`
         );
-
-        const entry: ColorEntry = color
-            ? {cssVar: `--xh-app-color-${name}`, color, darkColor, isApp: true}
-            : {cssVar, isApp: true};
+        throwIf(
+            alias != null && !this.entries.has(alias),
+            `Colors.register() | '${name}' | 'alias' names '${alias}', which is not a registered color.`
+        );
 
         // A repeat of an app registration, e.g. when hot reload re-runs an app's color module.
         const existing = this.entries.get(name),
-            isRepeat = existing?.isApp && (existing.color != null) === (color != null);
+            isRepeat = existing?.isApp && kindOf(existing) === kindOf(config);
         if (existing && !replace && !isRepeat) {
             logWarn(
                 `Colors.register() | '${name}' is already a color, so the existing color was kept. ` +
@@ -91,10 +98,31 @@ class ColorRegistry {
             );
             return;
         }
-        if (isEqual(existing, entry)) return;
 
-        this.entries.set(name, entry);
-        if (color || existing?.color) this.writeRuntimeVars();
+        const runtimeVar = Object.hasOwn(SEMANTIC_ALIASES, name)
+            ? `--xh-${name}`
+            : `--xh-app-color-${name}`;
+        this.entries.set(name, {
+            cssVar: cssVar ?? runtimeVar,
+            label: label ?? existing?.label ?? capitalize(name),
+            group: group ?? existing?.group ?? 'app',
+            ...(color != null ? {color, darkColor} : null),
+            ...(alias != null ? {alias} : null),
+            isApp: true
+        });
+        this.writeRuntimeVars();
+    }
+
+    /** Implementation for {@link Colors.list}. */
+    list(groups: string[] = null, names: string[] = null): ColorInfo[] {
+        if (names) {
+            return names.filter(it => this.entries.has(it)).map(it => this.infoOf(it));
+        }
+        const all = [...this.entries.keys()].map(it => this.infoOf(it)),
+            order = uniq([...GROUP_ORDER, ...all.map(it => it.group)]);
+        return sortBy(groups ? all.filter(it => groups.includes(it.group)) : all, it =>
+            order.indexOf(it.group)
+        );
     }
 
     /** Implementation for {@link Colors.names}. */
@@ -115,6 +143,27 @@ class ColorRegistry {
             `Colors | '${color}' is not a registered color name or a CSS color, so it is ignored.`
         );
         return null;
+    }
+
+    /** Implementation for {@link Colors.resolveColor}. */
+    resolveColor(color: ColorName, member: ColorMember = 'base'): string {
+        const css = this.resolve(color, member);
+        if (!css) return null;
+
+        // A probe under body computes the family vars for the current theme. A canvas pixel then
+        // gives rgb, which a computed oklch() or relative color would not.
+        const probe = document.createElement('span');
+        probe.style.color = css;
+        document.body.appendChild(probe);
+        const computed = window.getComputedStyle(probe).color;
+        probe.remove();
+
+        const ctx = document.createElement('canvas').getContext?.('2d', {willReadFrequently: true});
+        if (!ctx) return computed;
+        ctx.fillStyle = computed;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${round(a / 255, 2)})`;
     }
 
     /**
@@ -153,27 +202,37 @@ class ColorRegistry {
     //------------------
     // Implementation
     //------------------
+    private infoOf(name: string): ColorInfo {
+        const {label, group} = this.entries.get(name);
+        return {name, label, group};
+    }
+
+    /** Write the families Hoist owns at runtime - app colors and app aliases - to one element. */
     private writeRuntimeVars() {
-        const runtime = [...this.entries.values()].filter(it => it.color),
-            familyOf = ({cssVar, color}: ColorEntry) =>
-                Object.values(MEMBERS)
-                    .map(({suffix, derive}) =>
-                        suffix
-                            ? `${cssVar}${suffix}: ${derive(`var(${cssVar})`)};`
-                            : `${cssVar}: ${color};`
-                    )
-                    .join('\n  '),
-            dark = runtime.filter(it => it.darkColor).map(it => `${it.cssVar}: ${it.darkColor};`);
+        const written = [...this.entries.values()].filter(it => it.isApp && (it.color || it.alias)),
+            familyOf = ({cssVar, color, alias}: ColorEntry) =>
+                map(MEMBERS, ({suffix, derive}) => {
+                    const value = alias
+                        ? `var(${this.entries.get(alias).cssVar}${suffix})`
+                        : suffix
+                          ? derive(`var(${cssVar})`)
+                          : color;
+                    return `${cssVar}${suffix}: ${value};`;
+                }).join('\n  '),
+            dark = written.filter(it => it.darkColor).map(it => `${it.cssVar}: ${it.darkColor};`);
 
         let el = document.getElementById(STYLE_ELEMENT_ID);
+        if (!el && !written.length) return;
         if (!el) {
             el = document.createElement('style');
             el.id = STYLE_ELEMENT_ID;
             document.head.appendChild(el);
         }
+        // `html body` outranks the defaults in vars.scss, and an app's own `body.xh-app` outranks
+        // it.
         el.textContent =
-            `body {\n  ${runtime.map(familyOf).join('\n  ')}\n}\n` +
-            (dark.length ? `body.xh-dark {\n  ${dark.join('\n  ')}\n}\n` : '');
+            `html body {\n  ${written.map(familyOf).join('\n  ')}\n}\n` +
+            (dark.length ? `html body.xh-dark {\n  ${dark.join('\n  ')}\n}\n` : '');
     }
 
     private warnOnce(msg: string) {
@@ -190,3 +249,16 @@ function isCssColor(value: string): boolean {
 
 /** @internal */
 export const colorRegistry = new ColorRegistry();
+
+function builtIn(
+    name: string,
+    cssVar: string,
+    group: string,
+    alias?: string
+): [string, ColorEntry] {
+    return [name, {cssVar, group, label: capitalize(name), alias}];
+}
+
+function kindOf({cssVar, color, alias}: Partial<ColorEntry>): string {
+    return color != null ? 'color' : alias != null ? 'alias' : cssVar != null ? 'cssVar' : null;
+}

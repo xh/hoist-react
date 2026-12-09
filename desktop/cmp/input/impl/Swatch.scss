@@ -1,0 +1,106 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+.xh-swatch {
+  // Inset hairline color, shared by every fill state below. The shadow tone at low alpha darkens
+  // any swatch color. The --none variant overrides it, as its outline is the whole swatch.
+  --swatch-hairline-color: rgb(from var(--xh-shadow-color) r g b / 0.15);
+
+  // Reset the UA button styling - the fill below is the entire control.
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--xh-spacing-half);
+  cursor: pointer;
+  // Carries the color, so the selection ring picks it up via currentColor.
+  color: var(--_color, var(--xh-text-color));
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1;
+
+  // Focus ring - drawn in the primary intent so it reads as focus rather than as selection.
+  // Higher specificity than the selected/hover rules below, so focus wins where they coincide.
+  &:focus-visible {
+    outline: none;
+
+    .xh-swatch__fill {
+      outline: var(--_swatch-ring-width, 1px) solid var(--xh-intent-primary);
+      outline-offset: var(--_swatch-ring-offset, 2px);
+    }
+  }
+
+  // Sized identically whether or not it holds the check, so selecting never shifts the row.
+  &__fill {
+    flex: none;
+    width: var(--_swatch-size, 20px);
+    height: var(--_swatch-size, 20px);
+    border-radius: var(--_swatch-radius, var(--xh-border-radius));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--_color);
+    // Inner hairline keeps a swatch legible where its color sits close to the surface behind it.
+    box-shadow: inset 0 0 0 1px var(--swatch-hairline-color);
+    transition:
+      box-shadow 100ms,
+      outline-color 100ms;
+  }
+
+  // The check renders for every swatch and is only hidden when unselected. A flex container takes
+  // its baseline from its first item, so a fill that gained or lost the check would shift
+  // baseline-aligned siblings, such as an inline FormField label.
+  &__check {
+    color: var(--_color-label-color, var(--xh-white));
+    font-size: calc(var(--_swatch-size, 20px) * 0.6);
+
+    &--hidden {
+      visibility: hidden;
+    }
+  }
+
+  &__name {
+    white-space: nowrap;
+  }
+
+  // Selected or hovered - a ring offset from the swatch, in its own color. An outline rather than
+  // a second box-shadow, so the gap shows the real surface behind the control.
+  &--selected .xh-swatch__fill,
+  &:hover:not(:disabled) .xh-swatch__fill {
+    outline: var(--_swatch-ring-width, 1px) solid currentColor;
+    outline-offset: var(--_swatch-ring-offset, 2px);
+  }
+
+  &:disabled {
+    cursor: default;
+    color: var(--xh-input-disabled-text-color);
+
+    .xh-swatch__fill {
+      opacity: 0.5;
+    }
+  }
+
+  // The null option - an empty outlined box standing in for "no color".
+  &--none {
+    // With no fill behind it, this outline is the swatch, so it needs real contrast against the
+    // surface. Mixed from the text color so it adapts per theme.
+    --swatch-hairline-color: color-mix(in srgb, var(--xh-text-color) 60%, var(--xh-bg));
+
+    color: var(--xh-text-color-muted);
+
+    .xh-swatch__fill {
+      background-color: transparent;
+    }
+
+    .xh-swatch__check {
+      color: var(--xh-text-color);
+    }
+  }
+}

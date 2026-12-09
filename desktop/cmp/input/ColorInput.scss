@@ -1,0 +1,105 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+@use '../../../cmp/input/impl/InputRoot';
+
+.xh-color-input {
+  @include InputRoot.trigger-root;
+
+  --xh-input-width: fit-content;
+
+  max-width: 100%;
+
+  &__trigger {
+    justify-content: flex-start;
+
+    .xh-button__text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: left;
+    }
+
+    &--empty:not(.xh-button--disabled) .xh-button__text {
+      color: var(--xh-input-placeholder-text-color);
+    }
+  }
+
+  &__fill {
+    display: inline-block;
+    flex: none;
+    width: var(--xh-color-input-fill-size);
+    height: var(--xh-color-input-fill-size);
+    border-radius: var(--xh-color-input-border-radius);
+    background-color: var(--_color);
+    box-shadow: inset 0 0 0 1px rgb(from var(--xh-shadow-color) r g b / 0.15);
+
+    &--none {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px var(--xh-text-color-muted);
+    }
+  }
+
+  &--compact {
+    --xh-color-input-fill-size: var(--xh-color-input-compact-fill-size);
+  }
+}
+
+// Popover content renders in a portal, outside the control's root.
+.xh-color-input__popover .xh-color-input__menu {
+  --_swatch-size: var(--xh-color-input-swatch-size);
+  --_swatch-radius: var(--xh-color-input-border-radius);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--xh-spacing);
+  width: var(--xh-color-input-menu-width);
+  padding: var(--xh-spacing);
+
+  .xh-color-input__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--xh-spacing-half);
+  }
+
+  .xh-color-input__group-label {
+    font-size: var(--xh-caps-font-size);
+    font-weight: var(--xh-caps-font-weight);
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: uppercase;
+    color: var(--xh-text-color-muted);
+  }
+
+  .xh-color-input__row {
+    display: flex;
+    flex-wrap: wrap;
+    // Room for the selection ring between swatches.
+    gap: calc(var(--xh-spacing-half) + 3px);
+    padding: 3px;
+  }
+
+  .xh-swatch__name {
+    color: var(--xh-text-color);
+  }
+
+  .xh-color-input__custom {
+    display: flex;
+    align-items: center;
+    gap: var(--xh-spacing-half);
+    padding-left: 3px;
+  }
+
+  .xh-color-input__native {
+    width: var(--_swatch-size);
+    height: var(--_swatch-size);
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+}

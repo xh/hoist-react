@@ -86,6 +86,13 @@
   --#{$name}-trans2: rgb(from var(--#{$name}) r g b / var(--xh-intent-a2));
 }
 
+// An alias family: every member reads the target's, so a change to the target flows through.
+@mixin color-alias($name, $target) {
+  @each $member in ('', '-muted', '-light', '-dark', '-text-color', '-muted-text-color', '-label-color', '-trans1', '-trans2') {
+    --#{$name}#{$member}: var(--#{$target}#{$member});
+  }
+}
+
 // Utility classes that set `color` to a member of a color family: `.{name}` for the base, then
 // `-muted`, `-light`, `-dark`, `-text-color` and `-muted-text-color`.
 @mixin color-classes($name) {

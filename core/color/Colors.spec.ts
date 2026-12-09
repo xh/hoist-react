@@ -16,6 +16,8 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 describe('Colors', () => {
     afterEach(() => vi.restoreAllMocks());
 
+    const styleText = () => document.getElementById('xh-color-vars').textContent;
+
     describe('resolve', () => {
         it('maps a named color to its family vars', () => {
             expect(Colors.resolve('teal')).toBe('var(--xh-teal)');
@@ -77,12 +79,12 @@ describe('Colors', () => {
             expect(Colors.resolve('client', 'textColor')).toBe(
                 'var(--xh-app-color-client-text-color)'
             );
-            const css = document.getElementById('xh-color-vars').textContent;
+            const css = styleText();
             expect(css).toContain('--xh-app-color-client: #c8102e;');
             expect(css).toContain(
                 '--xh-app-color-client-text-color: oklch(from var(--xh-app-color-client) var(--xh-text-lightness) c h);'
             );
-            expect(css).toMatch(/body\.xh-dark \{[^}]*--xh-app-color-client: #ff5a6e;/);
+            expect(css).toMatch(/html body\.xh-dark \{[^}]*--xh-app-color-client: #ff5a6e;/);
         });
 
         it('keeps an existing color and warns, unless told to replace it', () => {
@@ -103,18 +105,80 @@ describe('Colors', () => {
             Colors.register({name: 'desk', color: '#123456'});
             Colors.register({name: 'desk', color: '#654321'});
             expect(warn).not.toHaveBeenCalled();
-            expect(document.getElementById('xh-color-vars').textContent).toContain(
-                '--xh-app-color-desk: #654321;'
+            expect(styleText()).toContain('--xh-app-color-desk: #654321;');
+        });
+
+        it('requires a name and exactly one of cssVar, color or alias', () => {
+            expect(() => Colors.register({name: '', cssVar: '--a'})).toThrow(/name/);
+            expect(() => Colors.register({name: 'a'})).toThrow(/cssVar.*color.*alias/);
+            expect(() => Colors.register({name: 'a', cssVar: '--a', color: 'red'})).toThrow(
+                /cssVar.*color.*alias/
+            );
+            expect(() => Colors.register({name: 'a', cssVar: 'app-a'})).toThrow(/--/);
+            expect(() => Colors.register({name: 'a', alias: 'nope'})).toThrow(/nope/);
+        });
+    });
+
+    describe('resolveColor', () => {
+        it('returns null for no color or an unknown name', () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            vi.stubGlobal('CSS', {supports: () => false});
+            expect(Colors.resolveColor(null)).toBeNull();
+            expect(Colors.resolveColor('purpel-ish')).toBeNull();
+            vi.unstubAllGlobals();
+        });
+    });
+
+    describe('aliases', () => {
+        it('resolves the semantic aliases to their own family vars', () => {
+            expect(Colors.resolve('positive', 'textColor')).toBe('var(--xh-positive-text-color)');
+            expect(Colors.resolve('negative', 'trans1')).toBe('var(--xh-negative-trans1)');
+            expect(Colors.resolve('accent')).toBe('var(--xh-accent)');
+        });
+
+        it('remaps a semantic alias by pointing its family at another color', () => {
+            Colors.register({name: 'positive', alias: 'red'}, {replace: true});
+
+            expect(Colors.resolve('positive', 'textColor')).toBe('var(--xh-positive-text-color)');
+            expect(styleText()).toContain('--xh-positive-text-color: var(--xh-red-text-color);');
+            Colors.register({name: 'positive', alias: 'success'}, {replace: true});
+            expect(styleText()).toContain(
+                '--xh-positive-text-color: var(--xh-intent-success-text-color);'
             );
         });
 
-        it('requires a name and exactly one of cssVar or color', () => {
-            expect(() => Colors.register({name: '', cssVar: '--a'})).toThrow(/name/);
-            expect(() => Colors.register({name: 'a'})).toThrow(/cssVar.*color/);
-            expect(() => Colors.register({name: 'a', cssVar: '--a', color: 'red'})).toThrow(
-                /cssVar.*color/
+        it('writes the family of a new app alias, following its target', () => {
+            Colors.register({name: 'gain', alias: 'rates'});
+
+            expect(Colors.resolve('gain', 'mutedTextColor')).toBe(
+                'var(--xh-app-color-gain-muted-text-color)'
             );
-            expect(() => Colors.register({name: 'a', cssVar: 'app-a'})).toThrow(/--/);
+            expect(styleText()).toContain(
+                '--xh-app-color-gain-muted-text-color: var(--app-rates-muted-text-color);'
+            );
+        });
+    });
+
+    describe('list', () => {
+        it('lists every color by group, semantic first, with a label', () => {
+            const list = Colors.list();
+
+            expect(list.slice(0, 4)).toEqual([
+                {name: 'positive', label: 'Positive', group: 'semantic'},
+                {name: 'negative', label: 'Negative', group: 'semantic'},
+                {name: 'accent', label: 'Accent', group: 'semantic'},
+                {name: 'primary', label: 'Primary', group: 'intent'}
+            ]);
+            expect(list.find(it => it.name === 'rates').group).toBe('app');
+        });
+
+        it('takes an app label and group, and narrows to groups or names', () => {
+            Colors.register({name: 'fx', cssVar: '--app-fx', label: 'FX desk', group: 'desks'});
+
+            expect(Colors.list({groups: ['desks']})).toEqual([
+                {name: 'fx', label: 'FX desk', group: 'desks'}
+            ]);
+            expect(Colors.list({names: ['teal', 'fx']}).map(it => it.name)).toEqual(['teal', 'fx']);
         });
     });
 

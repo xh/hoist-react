@@ -7,8 +7,14 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {colorRegistry} from './impl/ColorRegistry';
 
-/** Names of the colors that Hoist ships: the four intents and the eight named colors. */
+/**
+ * Names of the colors that Hoist ships: the three semantic aliases, the four intents and the eight
+ * named colors.
+ */
 export type BuiltInColorName =
+    | 'positive'
+    | 'negative'
+    | 'accent'
     | 'primary'
     | 'success'
     | 'warning'
@@ -49,7 +55,21 @@ export type ColorMember =
     | 'trans1'
     | 'trans2';
 
-/** Config for {@link Colors.register}. Provide `cssVar` or `color`, not both. */
+/**
+ * A group of colors in a picker, in this order: `semantic` for the aliases `positive`, `negative`
+ * and `accent`, then `intent`, `palette` for the named colors, and `app`, the default for an app's
+ * color. An app can name its own groups.
+ */
+export type ColorGroup = 'semantic' | 'intent' | 'palette' | 'app' | (string & {});
+
+/** A registered color, as {@link Colors.list} gives it. */
+export interface ColorInfo {
+    name: string;
+    label: string;
+    group: ColorGroup;
+}
+
+/** Config for {@link Colors.register}. Provide exactly one of `cssVar`, `color` or `alias`. */
 export interface ColorRegistrationConfig {
     /** Name of the color, as given to a `color` prop or stored in data. */
     name: string;
@@ -68,12 +88,30 @@ export interface ColorRegistrationConfig {
 
     /** Base color in the dark theme, for a color given by `color`. Default `color`. */
     darkColor?: string;
+
+    /**
+     * Name of another color whose family this one follows, such as `'red'`. Hoist writes the
+     * family at runtime, as it does for `color`. Remap a semantic alias with it, so everything
+     * that reads the alias follows:
+     *
+     * ```typescript
+     * Colors.register({name: 'positive', alias: 'red'}, {replace: true});
+     * ```
+     */
+    alias?: ColorName;
+
+    /** Name shown in a picker. Default the name, capitalized. */
+    label?: string;
+
+    /** Group in a picker. Default `'app'`, or the group of the color it replaces. */
+    group?: ColorGroup;
 }
 
 /**
  * Colors given by name, in code or in data. Each name maps to a color family: a base color and the
  * members Hoist derives from it, such as its text color in each theme. The built-in names are the
- * four intents and the eight named colors of `vars.scss`. Apps register their own.
+ * four intents, the eight named colors of `vars.scss`, and three semantic aliases: `positive` and
+ * `negative`, which color values by sign, and `accent`. Apps register their own.
  *
  * A component with a `color` prop resolves it here. A registered name gives the family's vars. Any
  * other CSS color gets a family derived from it, so its text is still lit for each theme.
@@ -98,12 +136,16 @@ export const Colors = {
      * Colors.register({name: 'client', color: brandColor, darkColor: brandDarkColor});
      * ```
      *
+     * An alias follows another color's family, and takes its name. Remap a semantic alias with
+     * `{name: 'positive', alias: 'red'}`. `.xh-pos-val`, the `colorSpec` of number formats and
+     * every `color: 'positive'` then follow.
+     *
      * Pass `{replace: true}` to replace an existing color, including a built-in. Without it, a name
      * that already exists keeps its color and Hoist logs a console warning. Registering an app's
      * color again with the same kind of config, such as when hot reload re-runs an app module,
      * updates it without a warning.
      *
-     * @param config - the color: its `name`, and its `cssVar` or `color`.
+     * @param config - the color: its `name`, and its `cssVar`, `color` or `alias`.
      * @param opts - `replace` true to replace an existing color of the same name.
      */
     register(config: ColorRegistrationConfig, opts?: {replace?: boolean}) {
@@ -116,7 +158,18 @@ export const Colors = {
     },
 
     /**
-     * CSS for one member of a color's family, for an inline style or a chart.
+     * The registered colors, by group in picker order.
+     *
+     * @param opts - `groups` to list only those groups. `names` to list only those colors, in that
+     *      order, in place of `groups`.
+     */
+    list(opts?: {groups?: ColorGroup[]; names?: ColorName[]}): ColorInfo[] {
+        return colorRegistry.list(opts?.groups, opts?.names);
+    },
+
+    /**
+     * CSS for one member of a color's family, for an inline style. See `resolveColor` for a
+     * computed color.
      *
      * ```typescript
      * Colors.resolve('danger', 'trans1'); // 'var(--xh-intent-danger-trans1)'
@@ -130,6 +183,19 @@ export const Colors = {
      */
     resolve(color: ColorName, member: ColorMember = 'base'): string {
         return colorRegistry.resolve(color, member);
+    },
+
+    /**
+     * The color one member of a color's family computes to now, as `rgb()` or `rgba()`. For a
+     * consumer that cannot read CSS vars, such as a chart or a canvas. Call it again after a
+     * theme change.
+     *
+     * @param color - a registered name or a CSS color.
+     * @param member - the member to return. Default `'base'`.
+     * @returns the color, or null for no color or an unknown name.
+     */
+    resolveColor(color: ColorName, member: ColorMember = 'base'): string {
+        return colorRegistry.resolveColor(color, member);
     },
 
     /**

@@ -132,6 +132,18 @@ The utility classes match the var names. `.xh-<color>`, `-muted`, `-light` and `
 to a fill shade, for an icon or graphic. `.xh-<color>-text-color` and `-muted-text-color` set text.
 The same classes exist for each intent, such as `.xh-intent-warning-text-color`.
 
+Three semantic aliases name a use, not a color. The `color-alias` mixin points every member of an
+alias at the members of another color.
+
+| Alias           | Default               | Read by                                                                   |
+|-----------------|-----------------------|---------------------------------------------------------------------------|
+| `--xh-positive` | `--xh-intent-success` | `--xh-pos-val-color`: `.xh-pos-val` and the `colorSpec` of number formats |
+| `--xh-negative` | `--xh-intent-danger`  | `--xh-neg-val-color`: `.xh-neg-val`                                       |
+| `--xh-accent`   | `--xh-orange`         | `--xh-text-color-accent`                                                  |
+
+To remap an alias, use `Colors` as the next section describes, not CSS. Everything that reads the
+alias then follows.
+
 ### An App's Own Color
 
 Include the mixins on `body` in the app's theme file. Use the app's own prefix, not `--xh-`.
@@ -155,23 +167,32 @@ on `body`: a member computed there does not follow a base that a descendant elem
 ### Colors by Name
 
 `Colors`, in `@xh/hoist/core`, maps a name to a family, so code and data can name a color. The
-built-in names are the eight named colors and the four intents. Register an app's color at startup:
+built-in names are the three semantic aliases, the four intents and the eight named colors. Register
+an app's color at startup:
 
 ```typescript
 Colors.register({name: 'rates', cssVar: '--app-rates'}); // a family written in app SCSS
 Colors.register({name: 'client', color: brandColor, darkColor: brandDarkColor}); // set at runtime
+Colors.register({name: 'positive', alias: 'red'}, {replace: true}); // remap a semantic alias
 ```
 
 A color set at runtime has no SCSS. Hoist writes its family in a style element on `body`, as
-`--xh-app-color-<name>` and its members.
+`--xh-app-color-<name>` and its members. An alias also gets its family there, as var references to
+its target, so a remapped `positive` writes `--xh-positive` and its members.
+
+Each color has a `label` and a `group` for pickers such as `ColorInput`. `Colors.list()` returns
+them in picker order: `semantic`, `intent`, `palette`, then `app`, the default group for an app's
+color.
 
 The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A name gives the
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
 `Colors.resolve(name, member)` returns CSS for one member, such as
-`Colors.resolve('rates', 'trans1')`. `Colors.validate()` and `Colors.getSchema()` check a color
-stored as data, which takes a registered name or a hex color.
+`Colors.resolve('rates', 'trans1')`. `Colors.resolveColor(name, member)` returns the color it
+computes to now, as `rgb()`, for a chart or a canvas. Call it again after a theme change.
+`Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a registered
+name or a hex color.
 
 ## Intent Colors
 

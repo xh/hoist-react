@@ -40,6 +40,10 @@ body {
   @include helpers.color-family(xh-orange, oklch(0.68 0.17 52));
   @include helpers.color-family(xh-yellow, oklch(0.8 0.16 75));
 
+  @include helpers.color-alias(xh-positive, xh-intent-success);
+  @include helpers.color-alias(xh-negative, xh-intent-danger);
+  @include helpers.color-alias(xh-accent, xh-orange);
+
   --xh-black: var(--xh-neutral-11);
   --xh-blue-gray: var(--xh-neutral-8);
   --xh-blue-gray-dark: var(--xh-neutral-10);
@@ -75,8 +79,8 @@ body {
   //-------------------------------
   // Positive/Negative Value Colors
   //-------------------------------
-  --xh-pos-val-color: var(--xh-intent-success-text-color);
-  --xh-neg-val-color: var(--xh-intent-danger-text-color);
+  --xh-pos-val-color: var(--xh-positive-text-color);
+  --xh-neg-val-color: var(--xh-negative-text-color);
   --xh-neutral-val-color: var(--xh-neutral-8);
 
   &:where(.xh-dark) {
@@ -1004,6 +1008,15 @@ body {
   --xh-radio-card-input-selected-color: var(--xh-intent-primary);
 
   //------------------------
+  // Color Input
+  //------------------------
+  --xh-color-input-fill-size: 16px;
+  --xh-color-input-compact-fill-size: 12px;
+  --xh-color-input-swatch-size: 20px;
+  --xh-color-input-border-radius: var(--xh-border-radius);
+  --xh-color-input-menu-width: 248px;
+
+  //------------------------
   // Intent Input
   //------------------------
   --xh-intent-input-swatch-size: 20px;
@@ -1493,7 +1506,7 @@ body {
   // Primary text color for the application.
   --xh-text-color: var(--xh-neutral-10);
   // Accent text color for emphasis and branding.
-  --xh-text-color-accent: var(--xh-orange-text-color);
+  --xh-text-color-accent: var(--xh-accent-text-color);
   // Text color for headings. Defaults to `--xh-text-color`.
   --xh-text-color-headings: var(--xh-text-color);
   // Text color for highlighted/emphasized content.
