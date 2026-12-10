@@ -124,7 +124,7 @@ describe('TabSwitcher', () => {
         const renderClosable = (beforeRemoveTabFn?: TabContainerConfig['beforeRemoveTabFn']) => {
             const model = new TabContainerModel({
                 tabs: [
-                    {id: 'alpha', title: 'Alpha', content: () => null},
+                    {id: 'alpha', title: 'Alpha', content: () => null, showRemoveAction: true},
                     {id: 'beta', title: 'Beta', content: () => null, showRemoveAction: true}
                 ],
                 beforeRemoveTabFn
@@ -140,24 +140,15 @@ describe('TabSwitcher', () => {
             );
         const tabIds = (model: TabContainerModel) => model.tabs.map(it => it.id);
 
-        it('closes a tab that shows its remove button on a middle-click, and only such a tab', async () => {
-            const model = renderClosable();
+        it('asks beforeRemoveTabFn on the remove button or a middle-click', async () => {
+            const beforeRemoveTabFn = vi.fn(tab => tab.id === 'beta'),
+                model = renderClosable(beforeRemoveTabFn);
 
-            middleClick('Alpha');
+            fireEvent.click(screen.getByText('Alpha').parentElement.querySelector('button'));
             middleClick('Beta');
 
             await waitFor(() => expect(tabIds(model)).toEqual(['alpha']));
-        });
-
-        it('asks beforeRemoveTabFn on a middle-click or the remove button, for any tab', async () => {
-            const beforeRemoveTabFn = vi.fn(tab => tab.id === 'alpha'),
-                model = renderClosable(beforeRemoveTabFn);
-
-            fireEvent.click(screen.getByText('Beta').parentElement.querySelector('button'));
-            middleClick('Alpha');
-
-            await waitFor(() => expect(tabIds(model)).toEqual(['beta']));
-            expect(beforeRemoveTabFn.mock.calls.map(([tab]) => tab.id)).toEqual(['beta', 'alpha']);
+            expect(beforeRemoveTabFn.mock.calls.map(([tab]) => tab.id)).toEqual(['alpha', 'beta']);
         });
 
         it('reports a failing beforeRemoveTabFn and keeps the tab', async () => {

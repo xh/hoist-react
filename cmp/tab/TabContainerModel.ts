@@ -112,10 +112,8 @@ export interface TabContainerConfig {
     emptyText?: ReactNode;
 
     /**
-     * Called when a user asks to close a tab, from its remove button or with a middle-click.
-     * Return or resolve to true to remove the tab, for example after the user confirms. If set,
-     * it decides for every tab, including those that do not show a remove button. If not set,
-     * only a tab with `showRemoveAction` is removed.
+     * Called when a user closes a tab with `showRemoveAction`, by its remove button or a
+     * middle-click. Return or resolve to false to keep the tab, e.g. if the user cancels a confirm.
      */
     beforeRemoveTabFn?: (tab: TabModel) => Awaitable<boolean>;
 
@@ -311,16 +309,16 @@ export class TabContainerModel extends HoistModel {
     }
 
     /**
-     * Remove a tab at the user's request, as its remove button and a middle-click do. Asks
-     * `beforeRemoveTabFn` if set, else removes the tab only if it shows its remove action.
+     * Remove a tab at the user's request, as its remove button and a middle-click do. Only a tab
+     * with `showRemoveAction` is removed, and only if `beforeRemoveTabFn` allows it.
      */
     async requestRemoveTabAsync(tab: TabModel | string) {
         const target = find(this.tabs, t => t === tab || t.id === tab);
-        if (!target) return;
+        if (!target?.showRemoveAction) return;
 
-        const {beforeRemoveTabFn} = this,
-            ok = beforeRemoveTabFn ? await beforeRemoveTabFn(target) : target.showRemoveAction;
-        if (ok) this.removeTab(target);
+        const {beforeRemoveTabFn} = this;
+        if (beforeRemoveTabFn && !(await beforeRemoveTabFn(target))) return;
+        this.removeTab(target);
     }
 
     /**

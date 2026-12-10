@@ -30,7 +30,7 @@ the Hoist symbol tools surface.
 ```
 DateRangePickerModel
 ├── value: DateRangeSelection          # The applied period, always normalized
-├── anchorDay: DateRangeAnchorDay      # How the anchor date is determined - live by default
+├── anchorDay: AnchorDay               # How the anchor date is determined - live by default
 ├── anchorDate, minDate, maxDate       # The dates selections resolve against
 ├── today                              # The reader's current day - what "Today" means
 ├── businessDayMode, isBusinessDay     # Single-day handling

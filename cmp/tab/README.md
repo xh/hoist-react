@@ -70,7 +70,7 @@ tabContainer({model: tabModel})
 | `switcher` | `TabSwitcherConfig` | Tab switcher behavior (default: `{mode: 'static'}`) |
 | `persistWith` | `PersistOptions` | Persistence configuration |
 | `emptyText` | `ReactNode` | Placeholder when no tabs |
-| `beforeRemoveTabFn` | `(tab) => Awaitable<boolean>` | Decide whether a user's close request removes a tab |
+| `beforeRemoveTabFn` | `(tab) => Awaitable<boolean>` | Confirm or veto a user's close of a tab |
 
 ### Routing (Desktop Only)
 
@@ -219,14 +219,12 @@ tabModel.setTabs(newTabs);
 #### Closing Tabs
 
 The desktop `TabSwitcher` shows a close button on a tab with `showRemoveAction`, and closes that tab
-on a middle-click. Set `beforeRemoveTabFn` to decide each close yourself. It runs for every tab,
-including tabs with no close button, so an app can confirm a close or allow it on any tab:
+on a middle-click. Set `beforeRemoveTabFn` to confirm or veto the close:
 
 ```typescript
 new TabContainerModel({
     tabs: [...],
-    beforeRemoveTabFn: tab =>
-        !isPinned(tab) || XH.confirm({message: `Close ${tab.title}?`})
+    beforeRemoveTabFn: tab => XH.confirm({message: `Close ${tab.title}?`})
 });
 ```
 

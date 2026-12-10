@@ -6,11 +6,7 @@
  */
 import type {HoistInputProps, TextInputModel} from '@xh/hoist/cmp/input';
 import {HoistInputModel, textInput, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {
-    getAnchorDate,
-    getDayPickerProps,
-    resolveBoundDate
-} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
+import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
 import type {InputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
@@ -34,7 +30,7 @@ import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
-import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
+import {type AnchorDay, isLocalDate, LocalDate, resolveAnchorDay} from '@xh/hoist/utils/datetime';
 import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -48,11 +44,8 @@ import './DateInput.scss';
 export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, HoistInputProps {
     value?: Date | LocalDate;
 
-    /**
-     * The day to treat as today: `'localDay'` (default) for the browser's day, or `'appDay'` for
-     * the day in the app's time zone, which can differ for users in another region.
-     */
-    anchorDay?: 'localDay' | 'appDay';
+    /** The day to treat as today. Default `'localDay'`. See {@link AnchorDay}. */
+    anchorDay?: AnchorDay;
 
     /** True to commit eagerly whenever typed input parses to a new valid date. Default true. */
     commitOnChange?: boolean;
@@ -268,7 +261,7 @@ class DateInputModel extends HoistInputModel {
     }
 
     get today(): Date {
-        return getAnchorDate(this.componentProps.anchorDay);
+        return resolveAnchorDay(this.componentProps.anchorDay).date;
     }
 
     get todayInBounds(): boolean {

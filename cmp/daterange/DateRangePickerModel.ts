@@ -22,7 +22,7 @@ import {
     bindableRef
 } from '@xh/hoist/mobx';
 import {Timer} from '@xh/hoist/utils/async';
-import {LocalDate, SECONDS} from '@xh/hoist/utils/datetime';
+import {type AnchorDay, LocalDate, resolveAnchorDay, SECONDS} from '@xh/hoist/utils/datetime';
 import {throwIf} from '@xh/hoist/utils/js';
 import {isEmpty, isEqual, isFunction, isObject, isString, keyBy, uniq, uniqBy} from 'lodash';
 import {dateRangePresets, DEFAULT_DATE_RANGE_PRESETS} from './DateRangePresets';
@@ -38,7 +38,6 @@ import {
     stepDateRangeSelection
 } from './DateRangeUtils';
 import type {
-    DateRangeAnchorDay,
     DateRangeContext,
     DateRangeFormat,
     DateRangePickerTab,
@@ -57,10 +56,10 @@ export interface DateRangePickerConfig {
     /**
      * The day that relative and to-date selections resolve against, and (unless `maxDate` is set)
      * the latest selectable date. Default `'localDay'` - the current day in the browser's time
-     * zone, kept current as the day rolls. See {@link DateRangeAnchorDay} for the app-day, pinned,
-     * and computed alternatives.
+     * zone. See {@link AnchorDay}. A function is re-evaluated every few seconds and when the
+     * observables it reads change.
      */
-    anchorDay?: DateRangeAnchorDay;
+    anchorDay?: AnchorDay;
 
     /**
      * True to treat single days by business day: a live `anchorDay` (`'localDay'` or `'appDay'`)
@@ -159,7 +158,7 @@ export interface DateRangePickerPersistOptions extends PersistOptions {
  * App-wide overridable defaults for {@link DateRangePickerModel}. Instance config takes precedence.
  */
 export interface DateRangePickerModelDefaults {
-    anchorDay?: DateRangeAnchorDay;
+    anchorDay?: AnchorDay;
     businessDayMode?: boolean;
     commitOnChange?: boolean;
     dateFormat?: DateRangeFormat;
@@ -207,8 +206,8 @@ export class DateRangePickerModel extends HoistModel {
     /** Presets offered on the Presets tab, in display order. Set via `setPresets()`. */
     @observableRef accessor presets: DateRangePreset[];
 
-    /** How the anchor date is determined - see {@link DateRangeAnchorDay}. Set via `setAnchorDay()`. */
-    @observableRef accessor anchorDay: DateRangeAnchorDay;
+    /** How the anchor date is determined - see {@link AnchorDay}. Set via `setAnchorDay()`. */
+    @observableRef accessor anchorDay: AnchorDay;
 
     /**
      * Date that relative and to-date selections resolve against - `anchorDay` resolved, and (in
@@ -456,9 +455,9 @@ export class DateRangePickerModel extends HoistModel {
         if (this.value && !this.parseValue(this.value)) this.value = this.fallbackValue;
     }
 
-    /** Set how the anchor date is determined - see {@link DateRangeAnchorDay}. */
+    /** Set how the anchor date is determined - see {@link AnchorDay}. */
     @action
-    setAnchorDay(anchorDay: DateRangeAnchorDay) {
+    setAnchorDay(anchorDay: AnchorDay) {
         throwIf(
             !anchorDay ||
                 (isString(anchorDay) && anchorDay !== 'localDay' && anchorDay !== 'appDay'),
@@ -568,14 +567,11 @@ export class DateRangePickerModel extends HoistModel {
         const {anchorDay, businessDayMode, isBusinessDay} = this,
             today = LocalDate.today();
 
-        let anchorDate: LocalDate;
-        if (isString(anchorDay)) {
-            // Only a clock-derived anchor is snapped. A pinned or computed date is what the app
-            // asked for - e.g. a month-end that falls on a Sunday.
-            const day = anchorDay === 'appDay' ? LocalDate.currentAppDay() : today;
-            anchorDate = businessDayMode ? businessDayOnOrBefore(day, {isBusinessDay}) : day;
-        } else {
-            anchorDate = isFunction(anchorDay) ? anchorDay() : anchorDay;
+        // Only a clock-derived anchor is snapped. A pinned or computed date is what the app asked
+        // for - e.g. a month-end that falls on a Sunday.
+        let anchorDate = resolveAnchorDay(anchorDay);
+        if (businessDayMode && isString(anchorDay)) {
+            anchorDate = businessDayOnOrBefore(anchorDate, {isBusinessDay});
         }
         throwIf(!anchorDate, 'DateRangePickerModel anchorDay function must return a LocalDate.');
 
