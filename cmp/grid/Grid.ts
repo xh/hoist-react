@@ -15,6 +15,7 @@ import {agGrid} from '@xh/hoist/cmp/ag-grid';
 import type {ColumnGroupState, ColumnState} from '@xh/hoist/cmp/grid';
 import {getTreeStyleClasses} from '@xh/hoist/cmp/grid';
 import {getAgGridMenuItems, setMenuTestId} from '@xh/hoist/cmp/grid/impl/MenuSupport';
+import {placeRowTooltip} from '@xh/hoist/cmp/grid/impl/TooltipSupport';
 import {div, fragment, frame, hframe} from '@xh/hoist/cmp/layout';
 import type {
     HoistProps,
@@ -374,7 +375,10 @@ export class GridLocalModel extends HoistModel {
                 allowContextMenuWithControlKey: true,
                 getContextMenuItems: this.getContextMenuItems as any,
                 getMainMenuItems: this.getHeaderContextMenuItems as any,
-                postProcessPopup: params => setMenuTestId(params, this.componentProps.testId)
+                postProcessPopup: params => {
+                    setMenuTestId(params, this.componentProps.testId);
+                    placeRowTooltip(params);
+                }
             };
         }
 
