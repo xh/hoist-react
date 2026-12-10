@@ -91,6 +91,7 @@ Every formatter function has a corresponding renderer factory:
 | `fmtMillions` | `millionsRenderer` |
 | `fmtBillions` | `billionsRenderer` |
 | `fmtQuantity` | `quantityRenderer` |
+| `fmtCompact` | `compactRenderer` |
 | `fmtPrice` | `priceRenderer` |
 | `fmtPercent` | `percentRenderer` |
 | `fmtDate` | `dateRenderer` |
@@ -165,7 +166,7 @@ Each built-in name is the prefix of a renderer factory, and applies its `fmt*` f
 
 | Type | Names |
 |------|-------|
-| Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent` |
+| Number | `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent`, `compact` |
 | Date | `date`, `dateTime`, `dateTimeSec`, `time`, `compactDate` |
 
 `Formats.names` lists every name now registered, built-ins included. `Formats.getBase(ref)`
@@ -516,6 +517,22 @@ fmtQuantity(1200000000)   // "1.20b"
 
 Supports `useMillions` and `useBillions` options (both default `true`) to control which scale
 thresholds are active.
+
+#### `fmtCompact(v, opts?)`
+
+Scales to the largest unit of thousands, millions, billions or trillions the value fills, with
+three significant digits by default, for headline figures. Values under 100,000 format as
+`fmtNumber` does. Its units are lower case, as `fmtMillions` labels them. Unlike `fmtQuantity`,
+it trims trailing zeros.
+`precision` applies only to a value left whole, and `compactPrecision` to a compacted one.
+
+```typescript
+fmtCompact(99999)         // "99,999"
+fmtCompact(1234567)       // "1.23m"
+fmtCompact(48500000000)   // "48.5b"
+```
+
+The `compact` named format applies it. A reference takes the number options, not `compactPrecision`.
 
 #### `fmtPrice(v, opts?)`
 

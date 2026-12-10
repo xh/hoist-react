@@ -9,6 +9,7 @@ import {XH} from '@xh/hoist/core';
 import {
     type BuiltInFormatName,
     fmtBillions,
+    fmtCompact,
     fmtCompactDate,
     fmtDate,
     fmtDateTime,
@@ -61,6 +62,7 @@ const FORMAT_NAMES = new Map<Function, BuiltInFormatName>([
     [fmtQuantity, 'quantity'],
     [fmtPrice, 'price'],
     [fmtPercent, 'percent'],
+    [fmtCompact, 'compact'],
     [fmtDate, 'date'],
     [fmtDateTime, 'dateTime'],
     [fmtDateTimeSec, 'dateTimeSec'],

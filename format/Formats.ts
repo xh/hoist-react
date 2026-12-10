@@ -36,6 +36,7 @@ export type BuiltInFormatName =
     | 'quantity'
     | 'price'
     | 'percent'
+    | 'compact'
     | 'date'
     | 'dateTime'
     | 'dateTimeSec'
@@ -106,7 +107,7 @@ export type FormatRefOptions = QuantityFormatRefOptions &
  */
 export type FormatRegistrationConfig =
     | FormatRegistration<
-          'number' | 'thousands' | 'millions' | 'billions' | 'price' | 'percent',
+          'number' | 'thousands' | 'millions' | 'billions' | 'price' | 'percent' | 'compact',
           NumberFormatRefOptions
       >
     | FormatRegistration<'quantity', QuantityFormatRefOptions>
@@ -130,8 +131,8 @@ type FormatRegistration<Base extends BuiltInFormatName, Options> = Options & {
  * Hoist's formatters, or a preset registered by the app, and adds options.
  *
  * The built-in names are the prefixes of Hoist's renderer factories, and apply the matching `fmt*`
- * function: `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent`, `date`,
- * `dateTime`, `dateTimeSec`, `time` and `compactDate`.
+ * function: `number`, `thousands`, `millions`, `billions`, `quantity`, `price`, `percent`,
+ * `compact`, `date`, `dateTime`, `dateTimeSec`, `time` and `compactDate`.
  *
  * A grid column takes a reference as its `format`. See the format package README
  * (`format/README.md`) for options, outputs, presets and validation.
