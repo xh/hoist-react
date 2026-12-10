@@ -28,6 +28,7 @@ import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
+import type {Rect} from '@xh/hoist/core';
 import {
     floatingFocusManager,
     floatingNode,
@@ -109,7 +110,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
 
     render(props) {
         const {
-                anchorPoint,
+                anchor,
                 backdrop = false,
                 backdropProps,
                 popupRole,
@@ -356,12 +357,12 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
 
         // Anchored at a point or box - position against a virtual element there. Clear it once the
         // anchor is dropped, as it takes precedence over a target.
+        const {left, top, width = 0, height = 0} = (anchor ?? {}) as Partial<Rect>;
         useLayoutEffect(() => {
-            if (!anchorPoint) {
+            if (!anchor) {
                 refs.setPositionReference(null);
                 return;
             }
-            const {left, top, width = 0, height = 0} = anchorPoint;
             refs.setPositionReference({
                 getBoundingClientRect: () => ({
                     x: left,
@@ -374,9 +375,9 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                     height
                 })
             });
-        }, [anchorPoint?.left, anchorPoint?.top, anchorPoint?.width, anchorPoint?.height]); // eslint-disable-line react-hooks/exhaustive-deps
+        }, [left, top, width, height]); // eslint-disable-line react-hooks/exhaustive-deps
 
-        const target = anchorPoint
+        const target = anchor
             ? null
             : renderTarget({
                   children,

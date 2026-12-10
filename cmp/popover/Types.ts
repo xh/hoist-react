@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {Content, HoistProps, TestSupportProps} from '@xh/hoist/core';
+import type {Content, HoistProps, Point, Rect, TestSupportProps} from '@xh/hoist/core';
 import type {HTMLAttributes, ReactElement, ReactNode, Ref, SyntheticEvent} from 'react';
 
 /**
@@ -51,15 +51,15 @@ export interface PopoverProps extends HoistProps, TestSupportProps {
      */
     content?: ReactNode | Content;
 
-    /** Target element the popover opens from - pass exactly one, or none with `anchorPoint`. */
+    /** Target element the popover opens from - pass exactly one, or none with `anchor`. */
     children?: ReactNode;
 
     /**
      * Point or box to open at, in place of a target element - e.g. a chart point under the
-     * pointer. In viewport coordinates, such as a mouse event's `clientX` and `clientY`. Omit
-     * `width` and `height` for a point. Pass `isOpen` to control it, as it has no target to click.
+     * pointer. In viewport coordinates, such as a mouse event's `clientX` and `clientY`. Pass
+     * `isOpen` to control it, as it has no target to click.
      */
-    anchorPoint?: {left: number; top: number; width?: number; height?: number};
+    anchor?: Point | Rect;
 
     /** True to show the popover. Passing this prop makes the popover controlled. */
     isOpen?: boolean;

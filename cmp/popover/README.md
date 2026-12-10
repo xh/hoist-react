@@ -43,11 +43,12 @@ popover({
 Pass exactly one target as the child. Nothing opens while `content` is null or empty.
 
 To open at a point or box with no target, such as a chart point under the pointer, pass
-`anchorPoint` in viewport coordinates and control the popover with `isOpen`:
+`anchor` in viewport coordinates and control the popover with `isOpen`. A `Point` is `{left, top}`.
+A `Rect` adds `width` and `height`, such as `el.getBoundingClientRect()`, and opens beside the box:
 
 ```typescript
 popover({
-    anchorPoint: {left: e.clientX, top: e.clientY},
+    anchor: {left: e.clientX, top: e.clientY},
     isOpen: model.tipIsOpen,
     onInteraction: open => (model.tipIsOpen = open),
     content: pointDetail()
