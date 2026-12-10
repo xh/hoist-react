@@ -140,6 +140,15 @@ export interface ViewManagerConfig {
     instance?: string;
 
     /**
+     * False to neither read nor write this instance's current view on the server - for an
+     * instance that lives only for the session, such as an unpinned tab. It opens on
+     * `initialViewSpec` or the default. Pins and auto-save are shared across the `type`, and are
+     * persisted either way. Can be changed later via {@link ViewManagerModel.persistCurrentView}.
+     * Default true.
+     */
+    persistCurrentView?: boolean;
+
+    /**
      * False to prevent the user from creating and managing global views, even if permitted by
      * the server. Defaults to the server's determination, per the roles configured in the
      * `xhJsonBlobConfig.globalWriteRoles` soft config (hoist-core v42+).
@@ -251,6 +260,12 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     @bindable accessor autoSave = false;
 
     /**
+     * True to persist this instance's current view on the server. Turned on, it saves the current
+     * view at once. See {@link ViewManagerConfig.persistCurrentView}.
+     */
+    @bindable accessor persistCurrentView: boolean;
+
+    /**
      * TaskObserver linked to {@link selectViewAsync}. If a change to the active view is likely to
      * require intensive layout/grid work, consider masking affected components with this task.
      */
@@ -353,6 +368,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     private constructor({
         type,
         instance = 'default',
+        persistCurrentView = true,
         typeDisplayName,
         defaultDisplayName = 'default',
         globalDisplayName = 'global',
@@ -376,6 +392,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
         this.type = type;
         this.instance = instance;
+        this.persistCurrentView = persistCurrentView;
         this.typeDisplayName = lowerCase(typeDisplayName ?? genDisplayName(type));
         this.defaultDisplayName = defaultDisplayName;
         this.globalDisplayName = globalDisplayName;
@@ -658,7 +675,9 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
                 // 2) Select the initial view.
                 let initialView: ViewInfo,
-                    initialTkn: string = initialState.currentView;
+                    initialTkn: string = this.persistCurrentView
+                        ? initialState.currentView
+                        : undefined;
                 if (isUndefined(initialTkn) || (isNull(initialTkn) && !enableDefault)) {
                     // Token undefined (no prior view) or null (in-code default *had* been loaded)
                     // but default no longer enabled - call initialViewSpec.
@@ -711,16 +730,18 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
             run: state => this.writeStateAsync(state),
             equals: compareStructural,
             debounce: 500,
-            fireImmediately: !!initialState && this.view?.token !== initialState.currentView
+            fireImmediately:
+                !!initialState &&
+                this.persistCurrentView &&
+                this.view?.token !== initialState.currentView
         };
     }
 
     private get userState(): ViewUserState {
-        return {
-            currentView: this.view?.token,
-            userPinned: this.userPinned,
-            autoSave: this.autoSave
-        };
+        const {userPinned, autoSave} = this;
+        return this.persistCurrentView
+            ? {currentView: this.view?.token, userPinned, autoSave}
+            : {userPinned, autoSave};
     }
 
     /**
