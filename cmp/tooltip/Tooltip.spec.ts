@@ -44,12 +44,12 @@ describe('Tooltip', () => {
         await screen.findByText('Hint');
     });
 
-    it('opens at an anchorPoint with no target, leaving focus where it is', async () => {
+    it('opens at an anchor with no target, leaving focus where it is', async () => {
         const focused = createElement('button', {type: 'button'}, 'Focused');
         render(focused);
         screen.getByText('Focused').focus();
 
-        render(tooltip({content: 'Hint', anchorPoint: {left: 100, top: 50}, isOpen: true}));
+        render(tooltip({content: 'Hint', anchor: {left: 100, top: 50}, isOpen: true}));
 
         expect((await screen.findByRole('tooltip')).textContent).toBe('Hint');
         expect(document.querySelector('.xh-popover__target')).toBeNull();

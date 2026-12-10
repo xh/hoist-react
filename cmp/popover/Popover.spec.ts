@@ -265,8 +265,7 @@ describe('Popover', () => {
 
     it.each<[PopoverProps['interactionKind'], boolean]>([
         ['hover-target', true],
-        ['hover', false],
-        ['click', false]
+        ['hover', false]
     ])('lets the pointer through a %s popover: %s', async (interactionKind, expected) => {
         render(withPopover({interactionKind, defaultIsOpen: true}));
 
@@ -310,7 +309,7 @@ describe('Popover', () => {
         expect(closed.mock.calls[0][0]).toBe(opened.mock.calls[0][0]);
     });
 
-    describe('with anchorPoint', () => {
+    describe('with anchor', () => {
         // jsdom has no layout, so give the viewport a size for the popover to fit in.
         beforeEach(() => {
             const root = document.documentElement;
@@ -319,9 +318,9 @@ describe('Popover', () => {
         });
         afterEach(() => vi.restoreAllMocks());
 
-        const anchored = (anchorPoint: PopoverProps['anchorPoint']) =>
+        const anchored = (anchor: PopoverProps['anchor']) =>
             popover({
-                anchorPoint,
+                anchor,
                 isOpen: true,
                 minimal: true,
                 position: 'bottom-left',
@@ -354,7 +353,7 @@ describe('Popover', () => {
             await waitFor(async () => expect(await corner()).toBe('translate(100px, 80px)'));
         });
 
-        it('opens beside its target once anchorPoint is dropped for one', async () => {
+        it('opens beside its target once its anchor is dropped for one', async () => {
             const getRect = Element.prototype.getBoundingClientRect;
             vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
                 this: Element

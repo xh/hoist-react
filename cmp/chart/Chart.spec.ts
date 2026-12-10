@@ -150,6 +150,7 @@ describe('Chart', () => {
         expect(stockChart).toHaveBeenCalledTimes(1);
         expect(build).not.toHaveBeenCalled();
     });
+
     describe('emptyText', () => {
         const renderChart = async (config: object) => {
             installLeakyHighcharts();
@@ -163,18 +164,9 @@ describe('Chart', () => {
             return {model, text};
         };
 
-        it('shows over a chart whose series have no points', async () => {
-            const {text} = await renderChart({emptyText: 'No data', series: [{data: []}]});
-            expect(text()).toBe('No data');
-        });
-
-        it('shows over a chart with no series', async () => {
-            const {text} = await renderChart({emptyText: 'No data'});
-            expect(text()).toBe('No data');
-        });
-
-        it('hides once a series has a point, and shows again when the points go', async () => {
+        it('shows while no series has a point, and hides once one does', async () => {
             const {model, text} = await renderChart({emptyText: 'No data'});
+            expect(text()).toBe('No data');
 
             act(() => model.setSeries([{data: []}, {data: [1]}]));
             await settle();

@@ -33,7 +33,7 @@ tooltip({
 
 Pass exactly one target as the child. Nothing opens while `content` is null or empty.
 
-To show a tooltip at a point with no target, such as over a chart point, pass `anchorPoint`.
+To show a tooltip at a point with no target, such as over a chart point, pass `anchor`.
 Control it with `isOpen`, as for a [`Popover`](../popover/README.md#usage). It leaves focus where it
 is. It closes only when the app sets `isOpen` to false, such as on the chart's mouse-out.
 
