@@ -36,8 +36,8 @@
   }
 }
 
-// A trigger input, such as Picker: a root that holds a popover target and its trigger button, which
-// fill the root. In a toolbar or panel header, it sizes to its content, as a button does. A
+// A trigger input, such as Picker: a root that holds a popover target and its `__trigger` button,
+// which fill the root. In a toolbar or panel header, it sizes to its content, as a button does. A
 // FormField's input slot is not a row, so a trigger there fills the field.
 @mixin trigger-root {
   @include input-root;
@@ -54,6 +54,22 @@
     > .xh-button {
       flex: 1;
       min-width: 0;
+    }
+  }
+
+  &__trigger {
+    justify-content: flex-start;
+
+    .xh-button__text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: left;
+    }
+
+    &--empty:not(.xh-button--disabled) .xh-button__text {
+      color: var(--xh-input-placeholder-text-color);
     }
   }
 }

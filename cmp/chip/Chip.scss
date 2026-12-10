@@ -47,32 +47,15 @@
     flex: none;
   }
 
-  @each $intent in (primary, success, warning, danger) {
-    &--intent-#{$intent} {
-      --_fill-bg: var(--xh-intent-#{$intent});
-      --_fill-hover-bg: var(--xh-intent-#{$intent}-darker);
-      --_fill-text-color: var(--xh-white);
-      --_text-color: var(--xh-intent-#{$intent}-text-color);
-      --_tint-bg: var(--xh-intent-#{$intent}-trans1);
-      --_tint-hover-bg: var(--xh-intent-#{$intent}-trans2);
-      --_border-color: var(--_text-color);
-    }
-  }
-
-  // The `color` prop sets `--xh-chip-color`. Its shades derive as `vars.scss` derives those of an
-  // intent, and its text takes the lightness of the intent text colors in each theme.
-  &--custom {
-    --_fill-bg: var(--xh-chip-color);
-    --_fill-hover-bg: oklch(from var(--xh-chip-color) calc(l - 0.05) c h);
-    --_fill-text-color: var(--xh-white);
-    --_text-color: oklch(from var(--xh-chip-color) 0.48 c h);
-    --_tint-bg: rgb(from var(--xh-chip-color) r g b / var(--xh-intent-a1));
-    --_tint-hover-bg: rgb(from var(--xh-chip-color) r g b / var(--xh-intent-a2));
+  // A chip with a `color` or an `intent` takes the private `--_color-*` vars of its color family.
+  &--colored {
+    --_fill-bg: var(--_color);
+    --_fill-hover-bg: oklch(from var(--_color) calc(l - 0.05) c h);
+    --_fill-text-color: var(--_color-label-color);
+    --_text-color: var(--_color-text-color);
+    --_tint-bg: var(--_color-trans1);
+    --_tint-hover-bg: var(--_color-trans2);
     --_border-color: var(--_text-color);
-
-    .xh-dark & {
-      --_text-color: oklch(from var(--xh-chip-color) 0.76 c h);
-    }
   }
 
   &--minimal {

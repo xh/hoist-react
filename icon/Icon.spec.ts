@@ -241,6 +241,38 @@ describe('Icon', () => {
         });
     });
 
+    describe('color', () => {
+        const svgOf = (icon: any) => render(icon).container.querySelector('svg');
+
+        it('draws a color name or CSS color as its base, and takes precedence over intent', () => {
+            expect(svgOf(Icon.circle({color: 'teal', intent: 'danger'})).style.color).toBe(
+                'var(--xh-teal)'
+            );
+            expect(svgOf(Icon.circle({color: 'teal', intent: 'danger'})).classList).not.toContain(
+                'xh-intent-danger'
+            );
+            expect(svgOf(Icon.circle({color: 'rgb(10, 143, 138)'})).style.color).toBe(
+                'rgb(10, 143, 138)'
+            );
+        });
+
+        it('draws the muted shade when muted, for a color, an intent or neither', () => {
+            expect(svgOf(Icon.circle({color: 'teal', muted: true})).style.color).toBe(
+                'var(--xh-teal-muted)'
+            );
+            expect(svgOf(Icon.circle({intent: 'warning', muted: true})).classList).toContain(
+                'xh-intent-warning-muted'
+            );
+            expect(svgOf(Icon.circle({muted: true})).classList).toContain('xh-text-color-muted');
+        });
+
+        it('keeps the color in HTML output', () => {
+            const el = document.createElement('div');
+            el.innerHTML = Icon.circle({color: 'teal', asHtml: true});
+            expect(el.querySelector('svg').style.color).toBe('var(--xh-teal)');
+        });
+    });
+
     // Regressed in v84 with the FontAwesome 7 upgrade, which ignores `title`.
     describe('title', () => {
         const titleEls = (container: HTMLElement) => container.querySelectorAll('svg > title');
