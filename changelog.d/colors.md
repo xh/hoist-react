@@ -14,7 +14,8 @@
   `Colors.register({name: 'positive', alias: 'red'}, {replace: true})`, and `.xh-pos-val`, the
   `colorSpec` of number formats and every `color: 'positive'` follow.
 * Added `label` and `group` to color registrations, and `Colors.list()` to read them in picker
-  order.
+  order. Added `Colors.registerGroup()` to set the heading of a group in every picker. The built-in
+  groups read "Values", "Status", "Colors" and "Other".
 * Added `Colors.resolveColor()`, which returns the `rgb()` color of a family member in the current
   theme, for a canvas or a Highcharts config built by hand.
 

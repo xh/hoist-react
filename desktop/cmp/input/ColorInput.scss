@@ -32,6 +32,12 @@
   &--compact {
     --xh-color-input-fill-size: var(--xh-color-input-compact-fill-size);
   }
+
+  // Without a name, the input sizes to its swatch, as an icon button does.
+  &--swatch-only {
+    width: fit-content;
+    contain: none;
+  }
 }
 
 // Popover content renders in a portal, outside the control's root.

@@ -182,7 +182,10 @@ its target, so a remapped `positive` writes `--xh-positive` and its members.
 
 Each color has a `label` and a `group` for pickers such as `ColorInput`. `Colors.list()` returns
 them in picker order: `semantic`, `intent`, `palette`, then `app`, the default group for an app's
-color.
+color. A picker heads each group with its label: "Values", "Status", "Colors" and "Other" for the
+built-in groups. Relabel a group for every picker with `Colors.registerGroup()`, such as
+`Colors.registerGroup({name: 'app', label: 'Brand'})`. Call it at startup, from the app or from a
+package that several apps share.
 
 The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A name gives the
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
