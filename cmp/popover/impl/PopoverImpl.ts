@@ -28,6 +28,7 @@ import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
+import type {Rect} from '@xh/hoist/core';
 import {
     floatingFocusManager,
     floatingNode,
@@ -79,9 +80,6 @@ const buttonGroupContextProvider = elementFactory(ButtonGroupContext.Provider);
 
 /** Options for Hoist's own components built on the popover, beyond the public `PopoverProps`. */
 export interface PopoverImplProps extends PopoverProps {
-    /** Point on the page to open at, in place of a target element - e.g. for a context menu. */
-    anchorPoint?: {left: number; top: number};
-
     /** Props for the backdrop, when `hasBackdrop` is set. */
     backdropProps?: HTMLAttributes<HTMLDivElement>;
 
@@ -112,7 +110,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
 
     render(props) {
         const {
-                anchorPoint,
+                anchor,
                 backdrop = false,
                 backdropProps,
                 popupRole,
@@ -357,25 +355,29 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         const mergedPanelRef = useMergeRefs([panelRef, popoverRef]),
             side = floating.placement.split('-')[0];
 
-        // Anchored at a point - position against a zero-size virtual element there.
+        // Anchored at a point or box - position against a virtual element there. Clear it once the
+        // anchor is dropped, as it takes precedence over a target.
+        const {left, top, width = 0, height = 0} = (anchor ?? {}) as Partial<Rect>;
         useLayoutEffect(() => {
-            if (!anchorPoint) return;
-            const {left, top} = anchorPoint;
+            if (!anchor) {
+                refs.setPositionReference(null);
+                return;
+            }
             refs.setPositionReference({
                 getBoundingClientRect: () => ({
                     x: left,
                     y: top,
                     left,
                     top,
-                    right: left,
-                    bottom: top,
-                    width: 0,
-                    height: 0
+                    right: left + width,
+                    bottom: top + height,
+                    width,
+                    height
                 })
             });
-        }, [anchorPoint?.left, anchorPoint?.top]); // eslint-disable-line react-hooks/exhaustive-deps
+        }, [left, top, width, height]); // eslint-disable-line react-hooks/exhaustive-deps
 
-        const target = anchorPoint
+        const target = anchor
             ? null
             : renderTarget({
                   children,

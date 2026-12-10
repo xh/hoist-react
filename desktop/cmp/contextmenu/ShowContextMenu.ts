@@ -49,7 +49,7 @@ export function showContextMenu(menu: ReactElement, offset?: ContextMenuOffset) 
             key: ++menuKey,
             isOpen: true,
             onInteraction: open => !open && close(),
-            anchorPoint: {left: offset?.left ?? 0, top: offset?.top ?? 0},
+            anchor: {left: offset?.left ?? 0, top: offset?.top ?? 0},
             position: 'right-top',
             minimal: true,
             hasBackdrop: true,
