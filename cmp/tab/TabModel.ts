@@ -51,7 +51,7 @@ export interface TabConfig {
     /**
      * Display an affordance to allow the user to remove this tab from its container. The desktop
      * TabSwitcher also removes such a tab on a middle-click. See
-     * {@link TabContainerConfig.beforeRemoveTabFn} to confirm a removal or allow it on other tabs.
+     * {@link TabContainerConfig.beforeRemoveTabFn} to confirm a removal.
      */
     showRemoveAction?: boolean;
 

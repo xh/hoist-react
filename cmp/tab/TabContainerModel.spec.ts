@@ -159,21 +159,26 @@ describe('TabContainerModel', () => {
             expect(ids(model)).toEqual(['a']);
         });
 
-        it('lets beforeRemoveTabFn decide for every tab, waiting on it', async () => {
+        it('removes a tab only if beforeRemoveTabFn allows it, waiting on it', async () => {
             const asked: string[] = [],
                 model = create({
-                    tabs: [{id: 'a'}, {id: 'b'}, {id: 'c', showRemoveAction: true}],
+                    tabs: [
+                        {id: 'a'},
+                        {id: 'b', showRemoveAction: true},
+                        {id: 'c', showRemoveAction: true}
+                    ],
                     beforeRemoveTabFn: async tab => {
                         asked.push(tab.id);
-                        return tab.id !== 'c';
+                        return tab.id !== 'b';
                     }
                 });
 
             await model.requestRemoveTabAsync('a');
+            await model.requestRemoveTabAsync('b');
             await model.requestRemoveTabAsync('c');
 
-            expect(asked).toEqual(['a', 'c']);
-            expect(ids(model)).toEqual(['b', 'c']);
+            expect(asked).toEqual(['b', 'c']);
+            expect(ids(model)).toEqual(['a', 'b']);
         });
     });
 
