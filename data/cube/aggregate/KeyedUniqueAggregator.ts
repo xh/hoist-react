@@ -21,9 +21,9 @@ export interface KeyedUniqueAggregatorConfig {
     /** How a row combines the values of several keys. Default none - such a row is null. */
     acrossKeys?: AcrossKeysToken;
     /**
-     * Dimensions with one value per key, such as a fund's style. When set, a row combines its keys
-     * with `acrossKeys` only if its grouping and the View's filter test no other field, so its
-     * slice holds each key whole. Any other row of several keys is null, as a sum by sector would
+     * Fields with one value per key - attributes of the key, such as a fund's style. Grouping or
+     * filtering by them keeps each key whole, so a row combines its keys only if it groups and
+     * filters by nothing else. Any other row of several keys is null, as a sum by sector would
      * count a fund once per sector. Default none - every row of several keys combines them.
      */
     keyAttributes?: string[];
