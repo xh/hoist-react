@@ -83,8 +83,8 @@ export interface FormFieldProps extends BaseFormFieldProps {
 
     /**
      * Width in pixels reserved for `rightItems` on every field it applies to with its label on the
-     * left, with or without items, so a form's inputs end at one edge. Ignored for a label on top.
-     * Defaulted from containing Form.
+     * left, with or without items, so a form's inputs end at one edge. Ignored with the label on
+     * top. Defaulted from containing Form.
      */
     rightItemsWidth?: number;
 
@@ -318,7 +318,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         }
 
         // The input takes the field's size, unless it sets its own.
-        const sizedChildEl = layoutProvider({size, children: childEl}),
+        const inputEl = layoutProvider({size, children: childEl}),
             rightItemsEl =
                 rightItems || inputRow
                     ? div({
@@ -370,9 +370,9 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                                       'xh-form-field__input-row',
                                       !childIsSizeable && 'xh-form-field__input-row--block'
                                   ),
-                                  children: [sizedChildEl, rightItemsEl]
+                                  children: [inputEl, rightItemsEl]
                               })
-                            : sizedChildEl,
+                            : inputEl,
                         div({
                             className: 'xh-form-field__inner__info-msg',
                             [TEST_ID]: getTestId(testId, 'info-msg'),

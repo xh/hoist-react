@@ -4,7 +4,7 @@
   `FormField.inputRenderer`, to wrap or replace a field's bound input, on desktop and mobile. Both
   can be set form-wide through `fieldDefaults`. With the label on the left, the items follow the
   input. With the label on top, they sit at the right end of the label's row. Desktop
-  `rightItemsWidth` reserves their width so a form's inputs end at one edge.
+  `rightItemsWidth` reserves their width so the inputs of a form with left labels end at one edge.
 
 ### ✨ Styles
 
