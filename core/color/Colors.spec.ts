@@ -6,6 +6,9 @@
  */
 import {Colors} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
+import {keys, mapKeys, pickBy} from 'lodash';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 /**
@@ -220,6 +223,34 @@ describe('Colors', () => {
 
         it('returns null for no color', () => {
             expect(colorRegistry.getStyleVars(null)).toBeNull();
+        });
+    });
+
+    // The registry derives families at runtime with the same formulas as the SCSS mixins.
+    describe('SCSS color mixins', () => {
+        const helpers = readFileSync(join(__dirname, '../../styles/helpers.scss'), 'utf8'),
+            mixin = (name: string) => helpers.split(`@mixin ${name}(`)[1].split('\n}')[0],
+            RAW = '#0a8f8a',
+            runtimeFamily = mapKeys(colorRegistry.getStyleVars(RAW), (_, k) =>
+                k.replace('--_color', '')
+            );
+
+        it('derive every member as the registry does', () => {
+            const declared = {};
+            for (const [, suffix, expr] of mixin('color-family').matchAll(
+                /--#\{\$name\}([a-z0-9-]*): (.+);/g
+            )) {
+                if (!expr.startsWith('#{$')) {
+                    declared[suffix] = expr.replaceAll('var(--#{$name})', RAW);
+                }
+            }
+            expect(declared).toEqual(pickBy(runtimeFamily, (_, suffix) => suffix !== ''));
+        });
+
+        it('alias every member the registry knows', () => {
+            const list = mixin('color-alias').match(/@each \$member in \(([^)]*)\)/)[1],
+                suffixes = [...list.matchAll(/'([a-z0-9-]*)'/g)].map(m => m[1]);
+            expect(suffixes.sort()).toEqual(keys(runtimeFamily).sort());
         });
     });
 });

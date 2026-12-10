@@ -69,6 +69,7 @@
 //   -label-color      - text on the base: white below lightness 0.62, else black. Pass `$label`
 //                       to set it instead.
 //   -tint, -tint-strong  - tints of the base, at the alphas `--xh-tint-alpha` and `--xh-tint-strong-alpha`.
+// `MEMBERS` in core/color/impl/ColorRegistry.ts derives runtime families the same way.
 // stylelint-disable-next-line scss/no-global-function-names -- a mixin, not the sass:color function
 @mixin color-family($name, $base, $label: null) {
   --#{$name}: #{$base};
