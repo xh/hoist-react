@@ -1,8 +1,6 @@
 ### 💥 Breaking Changes
 
-* Hoist now requires AG Grid `37`. Apps must bump their `ag-grid-community`, `ag-grid-react`, and
-  (if used) `ag-grid-enterprise` dependencies to `37.0` or later. See AG Grid's "Upgrading to AG
-  Grid 37" guide for its own breaking changes.
+* Requires AG Grid `37`. See AG Grid's "Upgrading to AG Grid 37" guide.
 * `AgGrid` now sets AG Grid's `scrollGestureMode: 'axisLocked'`, which needs `ScrollGestureModule`.
   `AllCommunityModule` includes it. Apps that register an explicit list of modules must add it.
 
