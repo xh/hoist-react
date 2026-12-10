@@ -7,8 +7,6 @@
     * `Badge` - `xh-badge--colored` replaces the `xh-bg-intent-*` class on a badge.
     * `IntentInput` - the shared `xh-swatch__*` classes replace `xh-intent-input__swatch*`. Style a
       selected swatch with `xh-swatch--selected`.
-* A chart `ChartColor` and `StatCard.accent` now resolve a registered color name before a CSS
-  color keyword, so `color: 'red'` draws Hoist's red. Pass a hex color to keep the browser's.
 
 ### 🎁 New Features
 
