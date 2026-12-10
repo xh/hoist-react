@@ -103,7 +103,7 @@
 }
 
 .xh-menu-item.xh-menu-item--active {
-  background-color: var(--xh-intent-primary-trans1);
+  background-color: var(--xh-intent-primary-tint);
   color: var(--xh-intent-primary-text-color);
 }
 
@@ -114,7 +114,7 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: var(--xh-intent-success-trans1);
+  background-color: var(--xh-intent-success-tint);
   color: var(--xh-intent-success-text-color);
 }
 
@@ -125,7 +125,7 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: var(--xh-intent-warning-trans1);
+  background-color: var(--xh-intent-warning-tint);
   color: var(--xh-intent-warning-text-color);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: var(--xh-intent-danger-trans1);
+  background-color: var(--xh-intent-danger-tint);
   color: var(--xh-intent-danger-text-color);
 }
 
@@ -238,7 +238,7 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active {
-  background-color: var(--xh-intent-primary-trans1);
+  background-color: var(--xh-intent-primary-tint);
   color: var(--xh-intent-primary-text-color);
 }
 
@@ -249,7 +249,7 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-success {
-  background-color: var(--xh-intent-success-trans1);
+  background-color: var(--xh-intent-success-tint);
   color: var(--xh-intent-success-text-color);
 }
 
@@ -262,7 +262,7 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-warning {
-  background-color: var(--xh-intent-warning-trans1);
+  background-color: var(--xh-intent-warning-tint);
   color: var(--xh-intent-warning-text-color);
 }
 
@@ -275,7 +275,7 @@ button.xh-menu-item {
 }
 
 .xh-dark .xh-menu-item.xh-menu-item--active.xh-menu-item--intent-danger {
-  background-color: var(--xh-intent-danger-trans1);
+  background-color: var(--xh-intent-danger-tint);
   color: var(--xh-intent-danger-text-color);
 }
 

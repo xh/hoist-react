@@ -41,8 +41,8 @@ describe('Colors', () => {
             expect(Colors.resolve('#0a8f8a', 'textColor')).toBe(
                 'oklch(from #0a8f8a var(--xh-text-lightness) c h)'
             );
-            expect(Colors.resolve('#0a8f8a', 'trans1')).toBe(
-                'rgb(from #0a8f8a r g b / var(--xh-intent-a1))'
+            expect(Colors.resolve('#0a8f8a', 'tint')).toBe(
+                'rgb(from #0a8f8a r g b / var(--xh-tint-alpha))'
             );
         });
 
@@ -132,7 +132,7 @@ describe('Colors', () => {
     describe('aliases', () => {
         it('resolves the semantic aliases to their own family vars', () => {
             expect(Colors.resolve('positive', 'textColor')).toBe('var(--xh-positive-text-color)');
-            expect(Colors.resolve('negative', 'trans1')).toBe('var(--xh-negative-trans1)');
+            expect(Colors.resolve('negative', 'tint')).toBe('var(--xh-negative-tint)');
             expect(Colors.resolve('accent')).toBe('var(--xh-accent)');
         });
 

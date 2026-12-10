@@ -164,7 +164,7 @@
     // Set vars rather than properties - the Hoist grid theme rules win on selector specificity, but a
     // var set here cascades into them.
     &.xh-col-chooser__bucket--drag-over {
-      --xh-grid-bg: var(--xh-intent-primary-trans1);
+      --xh-grid-bg: var(--xh-intent-primary-tint);
       --xh-grid-empty-text-color: var(--xh-intent-primary);
       border-color: var(--xh-intent-primary);
     }
@@ -335,7 +335,7 @@
     font-size: var(--xh-font-size-small);
     font-weight: 600;
     color: var(--xh-text-color-muted);
-    background: var(--xh-intent-neutral-trans2);
+    background: var(--xh-intent-neutral-tint-strong);
     padding: 2px 6px;
     border-radius: 3px;
   }

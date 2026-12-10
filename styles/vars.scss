@@ -138,8 +138,10 @@ body {
   //   -darker, -darkest   - hover and pressed fills.
   //   -lighter, -lightest - pale fills in the light theme, bright shades in the dark theme.
   // Its label is white, so a light warning fill takes a white label at 4.2:1.
-  --xh-intent-a1: 0.15;
-  --xh-intent-a2: 0.3;
+
+  // Alphas of the `-tint` and `-tint-strong` members of every color family.
+  --xh-tint-alpha: 0.15;
+  --xh-tint-strong-alpha: 0.3;
 
   // Neutral (no intent) - grays on the hue and tint of the neutral ramp - e.g. standard buttons.
   --xh-intent-neutral-darkest: oklch(0.868 calc(0.009 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -147,8 +149,8 @@ body {
   --xh-intent-neutral: oklch(0.927 calc(0.007 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-intent-neutral-lighter: oklch(0.957 calc(0.005 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-intent-neutral-lightest: oklch(0.986 calc(0.002 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-intent-neutral-trans1: rgb(from var(--xh-intent-neutral) r g b / var(--xh-intent-a1));
-  --xh-intent-neutral-trans2: rgb(from var(--xh-intent-neutral) r g b / var(--xh-intent-a2));
+  --xh-intent-neutral-tint: rgb(from var(--xh-intent-neutral) r g b / var(--xh-tint-alpha));
+  --xh-intent-neutral-tint-strong: rgb(from var(--xh-intent-neutral) r g b / var(--xh-tint-strong-alpha));
 
   // Primary - a prominent call-to-action button or element.
   @include helpers.color-family(xh-intent-primary, oklch(0.45 0.128 250), $label: var(--xh-white));
@@ -406,29 +408,29 @@ body {
   --xh-callout-compact-gap: 6px;
   --xh-callout-compact-line-height: 1.3;
   --xh-callout-compact-padding: 4px 8px;
-  --xh-callout-danger-bg: var(--xh-intent-danger-trans1);
+  --xh-callout-danger-bg: var(--xh-intent-danger-tint);
   --xh-callout-danger-color: var(--xh-intent-danger-text-color);
   --xh-callout-font-size: inherit;
   // Gap between the icon and the text.
   --xh-callout-gap: var(--xh-spacing);
   --xh-callout-line-height: 1.4;
   --xh-callout-padding: var(--xh-spacing);
-  --xh-callout-primary-bg: var(--xh-intent-primary-trans1);
+  --xh-callout-primary-bg: var(--xh-intent-primary-tint);
   --xh-callout-primary-color: var(--xh-intent-primary-text-color);
-  --xh-callout-success-bg: var(--xh-intent-success-trans1);
+  --xh-callout-success-bg: var(--xh-intent-success-tint);
   --xh-callout-success-color: var(--xh-intent-success-text-color);
   --xh-callout-text-color: var(--xh-text-color);
   --xh-callout-title-font-weight: 600;
   // Gap between the title and the body.
   --xh-callout-title-gap: 2px;
   --xh-callout-title-text-color: var(--xh-callout-text-color);
-  --xh-callout-warning-bg: var(--xh-intent-warning-trans1);
+  --xh-callout-warning-bg: var(--xh-intent-warning-tint);
   --xh-callout-warning-color: var(--xh-intent-warning-text-color);
 
   &:where(.xh-dark) {
     --xh-callout-color: var(--xh-text-color-muted);
     // The standard danger tint barely shows on a dark background.
-    --xh-callout-danger-bg: var(--xh-intent-danger-trans2);
+    --xh-callout-danger-bg: var(--xh-intent-danger-tint-strong);
   }
 
 
@@ -533,8 +535,8 @@ body {
   --xh-chip-large-height: 26px;
   // Background of a minimal chip with no intent - a tint of the muted text color, at the alphas of
   // the intent tints, so it shows on any surface.
-  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a1));
-  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a2));
+  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-alpha));
+  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-strong-alpha));
   --xh-chip-outlined-border-color: var(--xh-border-color);
   --xh-chip-padding: #{0 0.6em};
   --xh-chip-round-border-radius: 999px;
@@ -755,7 +757,7 @@ body {
   --xh-grid-bg: var(--xh-bg);
   --xh-grid-border-color: var(--xh-neutral-4);
   --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
-  --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
+  --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
   --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
@@ -791,7 +793,7 @@ body {
   --xh-grid-header-font-weight: 500;
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
-  --xh-grid-range-bg: var(--xh-intent-primary-trans1);
+  --xh-grid-range-bg: var(--xh-intent-primary-tint);
   --xh-grid-range-border-color: var(--xh-intent-primary);
   --xh-grid-row-selected-bg: var(--xh-bg-highlight);
   --xh-grid-row-selected-text-color: var(--xh-grid-text-color);
@@ -849,7 +851,7 @@ body {
     --xh-grid-row-hover-bg: oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-odd-row-bg: var(--xh-neutral-2);
     --xh-grid-border-color: var(--xh-neutral-3);
-    --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
+    --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
     --xh-grid-group-bg: oklch(calc(0.28 + var(--xh-neutral-depth)) calc(0.024 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-grid-group-border-color: var(--xh-neutral-6);
     --xh-grid-tree-group-bg: oklch(calc(0.23 + var(--xh-neutral-depth)) 0.03 245);
@@ -1105,8 +1107,8 @@ body {
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
   --xh-pdf-viewer-page-shadow: var(--xh-box-shadow);
   --xh-pdf-viewer-page-gap: 10px;
-  --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
-  --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
+  --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
+  --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
 
 
   //------------------------
@@ -1340,7 +1342,7 @@ body {
   // Padding of each item, around its handle and content. Set 0 for content that draws its own.
   --xh-sortable-list-item-padding: #{0 var(--xh-spacing-half)};
   // The dragged item's slot, outlined where it will drop.
-  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-trans1);
+  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-tint);
   --xh-sortable-list-placeholder-border-color: var(--xh-intent-primary-text-color);
   // Gap between the handle and the content.
   --xh-sortable-list-row-gap: var(--xh-spacing-half);

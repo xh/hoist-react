@@ -68,7 +68,7 @@
 //   -muted-text-color - muted text in the color at `--xh-text-muted-lightness` and half the chroma.
 //   -label-color      - text on the base: white below lightness 0.62, else black. Pass `$label`
 //                       to set it instead.
-//   -trans1, -trans2  - tints of the base, at the alphas `--xh-intent-a1` and `--xh-intent-a2`.
+//   -tint, -tint-strong  - tints of the base, at the alphas `--xh-tint-alpha` and `--xh-tint-strong-alpha`.
 // stylelint-disable-next-line scss/no-global-function-names -- a mixin, not the sass:color function
 @mixin color-family($name, $base, $label: null) {
   --#{$name}: #{$base};
@@ -82,13 +82,13 @@
   } @else {
     --#{$name}-label-color: oklch(from var(--#{$name}) clamp(0, (0.62 - l) * 1000, 1) 0 0);
   }
-  --#{$name}-trans1: rgb(from var(--#{$name}) r g b / var(--xh-intent-a1));
-  --#{$name}-trans2: rgb(from var(--#{$name}) r g b / var(--xh-intent-a2));
+  --#{$name}-tint: rgb(from var(--#{$name}) r g b / var(--xh-tint-alpha));
+  --#{$name}-tint-strong: rgb(from var(--#{$name}) r g b / var(--xh-tint-strong-alpha));
 }
 
 // An alias family: every member reads the target's, so a change to the target flows through.
 @mixin color-alias($name, $target) {
-  @each $member in ('', '-muted', '-light', '-dark', '-text-color', '-muted-text-color', '-label-color', '-trans1', '-trans2') {
+  @each $member in ('', '-muted', '-light', '-dark', '-text-color', '-muted-text-color', '-label-color', '-tint', '-tint-strong') {
     --#{$name}#{$member}: var(--#{$target}#{$member});
   }
 }

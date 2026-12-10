@@ -18,7 +18,7 @@
     // Group row targeted by an in-flight row drag. Important to beat the grid's own row
     // background rules (clear-background, tree highlights).
     .ag-row.xh-view-manager__drop-target {
-      background-color: var(--xh-intent-primary-trans2) !important;
+      background-color: var(--xh-intent-primary-tint-strong) !important;
     }
 
     // Grip glyph swapped in via the grid's `icons` option - see ManageDialog.ts. Muted tone to
@@ -77,7 +77,7 @@
       &--armed {
         border-style: dashed;
         border-color: var(--xh-intent-primary);
-        background: var(--xh-intent-primary-trans1);
+        background: var(--xh-intent-primary-tint);
         color: var(--xh-intent-primary-text-color);
       }
 
@@ -85,7 +85,7 @@
       &--hot {
         border-style: solid;
         border-color: var(--xh-intent-primary);
-        background: var(--xh-intent-primary-trans2);
+        background: var(--xh-intent-primary-tint-strong);
         color: var(--xh-intent-primary-text-color);
         font-weight: 600;
       }

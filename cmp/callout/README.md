@@ -71,7 +71,7 @@ The title and body take the text color, so they read well on every tint:
 body.xh-app {
   --xh-callout-accent-width: 0;
   --xh-callout-padding: var(--xh-spacing-half) var(--xh-spacing);
-  --xh-callout-warning-bg: var(--xh-intent-warning-trans2);
+  --xh-callout-warning-bg: var(--xh-intent-warning-tint-strong);
 }
 ```
 

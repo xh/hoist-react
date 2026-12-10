@@ -19,8 +19,8 @@
 ### ✨ Styles
 
 * Added color families. Every named color and intent now has the same members, derived from its
-  base: `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-trans1`
-  and `-trans2`. Apps define their own with the `color-family` mixin in `styles/helpers.scss`.
+  base: `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-tint`
+  and `-tint-strong`. Apps define their own with the `color-family` mixin in `styles/helpers.scss`.
 * Added the `teal` and `pink` named colors, `--xh-teal` and `--xh-pink`.
 * Added a utility class for each fill and text member of every color family, such as
   `.xh-intent-warning-text-color` for warning text. Apps write classes for their own colors with the

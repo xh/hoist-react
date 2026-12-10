@@ -104,15 +104,15 @@ app's change to either surface. Selected items read `--xh-bg-highlight`, from th
 A color family is a set of CSS vars derived from one base color. The `color-family` mixin in
 `styles/helpers.scss` writes the family, and `vars.scss` uses it for each named color and intent.
 
-| Member               | Derived as                                          | Use                                |
-|----------------------|-----------------------------------------------------|------------------------------------|
-| `--<color>`          | The base                                            | Fills, icons on their own          |
-| `-muted`             | Lightness 0.54, chroma times `--xh-muted-chroma`    | Quieter fills, muted icons         |
-| `-light`, `-dark`    | Base lightness plus 0.12 and minus 0.1              | Hover and pressed fills            |
-| `-text-color`        | Lightness `--xh-text-lightness`                     | Text in the color, icons beside it |
-| `-muted-text-color`  | Lightness `--xh-text-muted-lightness`, muted chroma | Muted text in the color            |
-| `-label-color`       | White below base lightness 0.62, else black         | Text on the base fill              |
-| `-trans1`, `-trans2` | Base at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content               |
+| Member                  | Derived as                                                   | Use                                |
+|-------------------------|--------------------------------------------------------------|------------------------------------|
+| `--<color>`             | The base                                                     | Fills, icons on their own          |
+| `-muted`                | Lightness 0.54, chroma times `--xh-muted-chroma`             | Quieter fills, muted icons         |
+| `-light`, `-dark`       | Base lightness plus 0.12 and minus 0.1                       | Hover and pressed fills            |
+| `-text-color`           | Lightness `--xh-text-lightness`                              | Text in the color, icons beside it |
+| `-muted-text-color`     | Lightness `--xh-text-muted-lightness`, muted chroma          | Muted text in the color            |
+| `-label-color`          | White below base lightness 0.62, else black                  | Text on the base fill              |
+| `-tint`, `-tint-strong` | Base at alpha `--xh-tint-alpha` and `--xh-tint-strong-alpha` | Tints behind content               |
 
 Three vars hold the rules every family shares. The dark theme changes two of them, so no color
 writes a dark value of its own.
@@ -189,7 +189,7 @@ family's vars. Any other color gets a family derived from it, so its text is sti
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
 `Colors.resolve(name, member)` returns CSS for one member, such as
-`Colors.resolve('rates', 'trans1')`. `Colors.resolveColor(name, member)` returns the color it
+`Colors.resolve('rates', 'tint')`. `Colors.resolveColor(name, member)` returns the color it
 computes to now, as `rgb()`, for a chart or a canvas. Call it again after a theme change.
 `Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a registered
 name or a hex color.
