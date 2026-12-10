@@ -10,11 +10,6 @@
   touch gesture to its dominant axis with AG Grid's `scrollGestureMode`, which replaces Hoist's
   own wheel-only workaround.
 
-### ⚙️ Technical
-
-* `GridModel.localExport()` now reports a failed export with `XH.handleException()`. AG Grid 37
-  runs exports asynchronously.
-
 ### 📚 Libraries
 
 * ag-grid `36.3 → 37.0`
