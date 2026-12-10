@@ -32,6 +32,21 @@ export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 export type HAlign = 'left' | 'right' | 'center';
 export type VAlign = 'top' | 'bottom' | 'center';
 
+/** A position in pixels, such as a mouse event's `clientX` and `clientY`. */
+export interface Point {
+    left: number;
+    top: number;
+}
+
+/** A size in pixels. */
+export interface Size {
+    width: number;
+    height: number;
+}
+
+/** A box in pixels, such as a rect from `getBoundingClientRect()`. */
+export interface Rect extends Point, Size {}
+
 /** Convenience type for common pattern of accepting a single T, or an array of Ts. */
 export type Some<T> = T | T[];
 export type NonEmptyArray<T> = [T, ...T[]];

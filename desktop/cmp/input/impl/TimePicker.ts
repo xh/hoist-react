@@ -13,8 +13,11 @@ import {padStart} from 'lodash';
 import './TimePicker.scss';
 
 export interface TimePickerProps extends HoistProps {
-    /** Date whose time is shown. When null, an edit sets the time on today's date. */
+    /** Date whose time is shown. When null, an edit sets the time on `today`. */
     value: Date;
+
+    /** The day to set a time on when there is no value, at the start of the day. */
+    today: Date;
 
     /** Fields to show - `minute` shows hours and minutes, `second` adds seconds. */
     precision: 'minute' | 'second';
@@ -33,13 +36,13 @@ export const timePicker = hoistCmp.factory<TimePickerProps>({
     className: 'xh-time-picker',
     model: false,
 
-    render({className, value, precision, onChange}) {
+    render({className, value, today, precision, onChange}) {
         const units = precision === 'second' ? UNITS : UNITS.slice(0, 2),
             children = [];
 
         units.forEach((unit, idx) => {
             if (idx) children.push(span({className: 'xh-time-picker__separator', children: ':'}));
-            children.push(timeField({unit, value, onChange}));
+            children.push(timeField({unit, value, today, onChange}));
         });
 
         return hbox({className, children});
@@ -65,11 +68,10 @@ const UNITS: TimeUnit[] = [
 const timeField = hoistCmp.factory<{unit: TimeUnit} & Omit<TimePickerProps, 'precision'>>({
     model: false,
 
-    render({unit, value, onChange}) {
+    render({unit, value, today, onChange}) {
         const current = value ? unit.get(value) : 0,
             change = (val: number) => {
-                // Edits with no date yet selected apply to today.
-                const date = value ? new Date(value) : new Date(new Date().setHours(0, 0, 0, 0));
+                const date = new Date(value ?? today);
                 unit.set(date, val);
                 onChange(date);
             };

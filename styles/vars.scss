@@ -459,6 +459,9 @@ body {
   // Highlight applied on hover for desktop, press for mobile.
   --xh-menu-item-highlight-bg: var(--xh-grid-row-hover-bg);
   --xh-menu-item-text-color: var(--xh-text-color);
+  // Inset between the menu's edge and its items. Dividers and headings span it to run edge to edge.
+  // Give it a unit, as `0px` and not `0` - the calc() rules that read it are invalid without one.
+  --xh-menu-padding: 4px;
   // Non-interactive section headings within a menu - see MenuHeading. Defaults render a small,
   // muted, uppercase label that reads as a section marker rather than an item.
   --xh-menu-heading-bg: transparent;
@@ -482,6 +485,7 @@ body {
   // Charts
   //------------------------
   --xh-chart-font-family: var(--xh-font-family);
+  --xh-chart-empty-text-color: var(--xh-text-color-muted);
 
   // Series colors, assigned to chart series in order. A fixed categorical palette for each theme.
   // Colors 9 and 10 repeat 1 and 2.
