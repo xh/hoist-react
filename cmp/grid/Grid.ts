@@ -224,10 +224,13 @@ export class GridLocalModel extends HoistModel {
         super.destroy();
     }
 
-    override onLinked() {
-        // This mount's ag instance starts empty, regardless of what a prior mount applied.
+    // This mount's ag instance starts empty. Reset after render, as observers of the shared
+    // GridModel can't update during it. Data only applies once this ag instance is ready.
+    override afterLinked() {
         runInAction(() => (this.model._syncedRs = null));
+    }
 
+    override onLinked() {
         this.rowKeyNavSupport = XH.isDesktop ? new RowKeyNavSupport(this.model) : null;
         this.addReaction(
             this.selectionReaction(),
