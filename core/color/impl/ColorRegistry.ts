@@ -6,7 +6,7 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {logWarn, throwIf} from '@xh/hoist/utils/js';
-import {capitalize, isString, map, round, mapKeys, mapValues, sortBy, uniq} from 'lodash';
+import {capitalize, compact, isString, map, mapKeys, mapValues, round, sortBy, uniq} from 'lodash';
 import type {ColorInfo, ColorMember, ColorName, ColorRegistrationConfig} from '../Colors';
 
 // Keep in step with the `color-family` mixin in styles/helpers.scss. Colors.spec.ts checks it.
@@ -25,7 +25,7 @@ const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => st
     mutedTextColor: {
         suffix: '-muted-text-color',
         derive: b =>
-            `oklch(from ${b} var(--xh-text-muted-lightness) calc(c * var(--xh-muted-chroma)) h)`
+            `oklch(from ${b} var(--xh-text-lightness-muted) calc(c * var(--xh-muted-chroma)) h)`
     },
     labelColor: {
         suffix: '-label-color',
@@ -38,8 +38,9 @@ const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => st
 const SEMANTIC_ALIASES = {positive: 'success', negative: 'danger', accent: 'orange'},
     INTENTS = ['primary', 'success', 'warning', 'danger'],
     NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
-    GROUP_ORDER = ['semantic', 'intent', 'palette'],
+    GROUP_ORDER = ['semantic', 'intent', 'palette', 'app'],
     HEX_PATTERN = '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$',
+    HEX_RE = new RegExp(HEX_PATTERN),
     STYLE_ELEMENT_ID = 'xh-color-vars',
     PROBLEM = 'must be a registered color name or a hex color';
 
@@ -51,6 +52,9 @@ interface ColorEntry {
     darkColor?: string;
     alias?: string;
     isApp?: boolean;
+    // A built-in replaced by the app keeps its own var, which points at `target` if one is given.
+    isBuiltIn?: boolean;
+    target?: string;
 }
 
 /**
@@ -75,13 +79,14 @@ class ColorRegistry {
             "Colors.register() | Must provide a 'name' for the color."
         );
         throwIf(
-            [cssVar, color, alias].filter(it => it != null).length !== 1,
+            compact([cssVar, color, alias]).length !== 1,
             `Colors.register() | '${name}' | Provide exactly one of 'cssVar', 'color' or 'alias'.`
         );
         throwIf(
             cssVar != null && !cssVar.startsWith('--'),
             `Colors.register() | '${name}' | 'cssVar' must be a CSS var name, starting with '--'.`
         );
+        throwIf(alias === name, `Colors.register() | '${name}' | A color cannot alias itself.`);
         throwIf(
             alias != null && !this.entries.has(alias),
             `Colors.register() | '${name}' | 'alias' names '${alias}', which is not a registered color.`
@@ -99,11 +104,12 @@ class ColorRegistry {
             return;
         }
 
-        const runtimeVar = Object.hasOwn(SEMANTIC_ALIASES, name)
-            ? `--xh-${name}`
-            : `--xh-app-color-${name}`;
+        const builtInVar =
+            existing && (!existing.isApp || existing.isBuiltIn) ? existing.cssVar : null;
         this.entries.set(name, {
-            cssVar: cssVar ?? runtimeVar,
+            cssVar: builtInVar ?? cssVar ?? `--xh-app-color-${name}`,
+            isBuiltIn: !!builtInVar,
+            target: builtInVar && cssVar !== builtInVar ? cssVar : undefined,
             label: label ?? existing?.label ?? capitalize(name),
             group: group ?? existing?.group ?? 'app',
             ...(color != null ? {color, darkColor} : null),
@@ -120,9 +126,12 @@ class ColorRegistry {
         }
         const all = [...this.entries.keys()].map(it => this.infoOf(it)),
             order = uniq([...GROUP_ORDER, ...all.map(it => it.group)]);
-        return sortBy(groups ? all.filter(it => groups.includes(it.group)) : all, it =>
-            order.indexOf(it.group)
-        );
+        return groups
+            ? sortBy(
+                  all.filter(it => groups.includes(it.group)),
+                  it => groups.indexOf(it.group)
+              )
+            : sortBy(all, it => order.indexOf(it.group));
     }
 
     /** Implementation for {@link Colors.names}. */
@@ -167,11 +176,8 @@ class ColorRegistry {
     }
 
     /**
-     * Every member of a color's family as a private CSS var - `--_color`, `--_color-text-color` and
-     * so on - for a component's inline style. All are written, so a colored element nested in
-     * another never inherits its parent's members.
-     *
-     * @returns the vars, or null for no color or an unknown name.
+     * Every family member as a private `--_color*` var, all written so a nested colored element
+     * never inherits its parent's.
      */
     getStyleVars(color: ColorName): PlainObject {
         if (color == null || this.resolve(color) == null) return null;
@@ -183,8 +189,7 @@ class ColorRegistry {
 
     /** Implementation for {@link Colors.validate}. */
     validate(color: unknown, path: string = ''): string[] {
-        const valid =
-            isString(color) && (this.entries.has(color) || new RegExp(HEX_PATTERN).test(color));
+        const valid = isString(color) && (this.entries.has(color) || isHexColor(color));
         return valid ? [] : [path ? `${path}: ${PROBLEM}` : PROBLEM];
     }
 
@@ -209,17 +214,30 @@ class ColorRegistry {
 
     /** Write the families Hoist owns at runtime - app colors and app aliases - to one element. */
     private writeRuntimeVars() {
-        const written = [...this.entries.values()].filter(it => it.isApp && (it.color || it.alias)),
-            familyOf = ({cssVar, color, alias}: ColorEntry) =>
-                map(MEMBERS, ({suffix, derive}) => {
-                    const value = alias
-                        ? `var(${this.entries.get(alias).cssVar}${suffix})`
+        const written = [...this.entries].filter(
+                ([, it]) => it.isApp && (it.color || it.alias || it.target)
+            ),
+            familyOf = ([name, {cssVar, color, alias, target, isBuiltIn}]: [
+                string,
+                ColorEntry
+            ]) => {
+                // A built-in's SCSS derives its other members from its base, unless it is an alias.
+                if (color && isBuiltIn && !Object.hasOwn(SEMANTIC_ALIASES, name)) {
+                    return `${cssVar}: ${color};`;
+                }
+                const targetVar = alias ? this.entries.get(alias).cssVar : target;
+                return map(MEMBERS, ({suffix, derive}) => {
+                    const value = targetVar
+                        ? `var(${targetVar}${suffix})`
                         : suffix
                           ? derive(`var(${cssVar})`)
                           : color;
                     return `${cssVar}${suffix}: ${value};`;
-                }).join('\n  '),
-            dark = written.filter(it => it.darkColor).map(it => `${it.cssVar}: ${it.darkColor};`);
+                }).join('\n  ');
+            },
+            dark = written
+                .filter(([, it]) => it.darkColor)
+                .map(([, it]) => `${it.cssVar}: ${it.darkColor};`);
 
         let el = document.getElementById(STYLE_ELEMENT_ID);
         if (!el && !written.length) return;
@@ -228,8 +246,7 @@ class ColorRegistry {
             el.id = STYLE_ELEMENT_ID;
             document.head.appendChild(el);
         }
-        // `html body` outranks the defaults in vars.scss, and an app's own `body.xh-app` outranks
-        // it.
+        // `html body` outranks the vars.scss defaults, and an app's `body.xh-app` outranks it.
         el.textContent =
             `html body {\n  ${written.map(familyOf).join('\n  ')}\n}\n` +
             (dark.length ? `html body.xh-dark {\n  ${dark.join('\n  ')}\n}\n` : '');
@@ -242,13 +259,13 @@ class ColorRegistry {
     }
 }
 
-// Lenient where the browser cannot tell, as in a test environment.
-function isCssColor(value: string): boolean {
-    return globalThis.CSS?.supports?.('color', value) ?? true;
-}
-
 /** @internal */
 export const colorRegistry = new ColorRegistry();
+
+/** @internal */
+export function isHexColor(value: string): boolean {
+    return HEX_RE.test(value ?? '');
+}
 
 function builtIn(
     name: string,
@@ -261,4 +278,9 @@ function builtIn(
 
 function kindOf({cssVar, color, alias}: Partial<ColorEntry>): string {
     return color != null ? 'color' : alias != null ? 'alias' : cssVar != null ? 'cssVar' : null;
+}
+
+// Lenient where the browser cannot tell, as in a test environment.
+function isCssColor(value: string): boolean {
+    return globalThis.CSS?.supports?.('color', value) ?? true;
 }

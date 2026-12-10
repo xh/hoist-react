@@ -21,9 +21,7 @@
   box-sizing: border-box;
   height: var(--xh-input-height);
   padding: 0 calc(var(--_swatch-ring-offset) + var(--_swatch-ring-width));
-  // Pin the box against the line rather than letting its own baseline drive the line box. An
-  // inline-flex box takes its baseline from its first flex item, so the baseline would otherwise
-  // shift as the first swatch gains or loses the check.
+  // Pin the box against the line rather than letting its own baseline drive the line box.
   vertical-align: middle;
 
   // Names shown - label text returns to the standard text color, leaving the swatch to carry

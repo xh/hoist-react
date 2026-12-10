@@ -13,11 +13,11 @@ import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
 import {computed} from '@xh/hoist/mobx';
 import {apiDeprecated, getTestId, TEST_ID} from '@xh/hoist/utils/js';
-import {swatch} from './impl/Swatch';
 import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, filter, isEmpty} from 'lodash';
 import type {KeyboardEvent} from 'react';
+import {swatch} from './impl/Swatch';
 import './IntentInput.scss';
 
 export const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
@@ -179,10 +179,6 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
         children: model.options.map(intent =>
             swatch({
                 key: intent ?? 'none',
-                className: classNames(
-                    'xh-intent-input__swatch',
-                    `xh-intent-input__swatch--${intent ?? 'none'}`
-                ),
                 color: intent,
                 name: intent == null ? 'None' : capitalize(intent),
                 selected: renderValue === intent,

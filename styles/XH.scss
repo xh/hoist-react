@@ -83,8 +83,7 @@ body.xh-app {
     }
   }
 
-  // Colors - color families: `.xh-<color>` and `.xh-intent-<name>` set the base, for icons, and
-  // `-text-color` and `-muted-text-color` set text.
+  // Colors - color families
   @each $color in (positive, negative, accent, blue, green, teal, purple, pink, red, orange, yellow,
     intent-primary, intent-success, intent-warning, intent-danger) {
     @include helpers.color-classes(xh-#{$color});

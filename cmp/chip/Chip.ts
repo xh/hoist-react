@@ -9,7 +9,7 @@ import {isString} from 'lodash';
 import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
 
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
-import type {BoxProps, ComponentSize, HoistProps, ColorName, Intent} from '@xh/hoist/core';
+import type {BoxProps, ColorName, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
@@ -45,8 +45,8 @@ export interface ChipProps extends HoistProps, BoxProps {
 
     /**
      * Size of the chip - its height and font size. Defaults to the size of a compact toolbar or
-     * panel header that holds it, else the grid sizing mode in a grid cell, else `standard`. Set
-     * the `--xh-chip-*-height` and `--xh-chip-*-font-size` CSS variables to tune each size.
+     * panel header that holds it, else the grid sizing mode in a grid cell, else `standard`. Set the
+     * `--xh-chip-*-height` and `--xh-chip-*-font-size` CSS variables to tune each size.
      */
     size?: ComponentSize;
 
@@ -81,8 +81,7 @@ export interface ChipProps extends HoistProps, BoxProps {
  * It can be clickable, toggled with `active`, and removable.
  *
  * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
- * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full
- * text.
+ * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
  *
  * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
  */
@@ -154,7 +153,6 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                 className: classNames(
                     className,
                     colorVars && 'xh-chip--colored',
-                    !color && intent && `xh-chip--intent-${intent}`,
                     minimal && 'xh-chip--minimal',
                     outlined && 'xh-chip--outlined',
                     active && 'xh-chip--active',

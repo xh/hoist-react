@@ -118,6 +118,7 @@ Desktop form inputs. `TextInput`, `TextArea`, `NumberInput`, `SearchInput`, `Sel
 | `ButtonGroupInput` | Segmented button selection |
 | `SegmentedControl` | Toggle group for mutually exclusive options with strong visual differentiation of the active selection |
 | `IntentInput` | Compact swatch row for selecting a Hoist `Intent`, with optional intent names |
+| `ColorInput` | Popover of swatches for choosing a registered color by name, or a custom hex |
 | `CodeInput` | Code editor with syntax highlighting |
 | `JsonInput` | JSON editor with validation |
 

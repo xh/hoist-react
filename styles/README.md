@@ -162,10 +162,10 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 | Category | Prefix Pattern | Examples |
 |----------|---------------|----------|
-| **Core Colors** | `--xh-{color}`, `--xh-{color}-*`, `--xh-text-lightness`, `--xh-muted-chroma` | `--xh-blue`, `--xh-red-muted`, `--xh-teal-text-color`, `--xh-gray-dark` |
+| **Core Colors** | `--xh-{color}`, `--xh-{color}-*`, `--xh-text-lightness`, `--xh-text-lightness-muted`, `--xh-muted-chroma` | `--xh-blue`, `--xh-red-muted`, `--xh-teal-text-color`, `--xh-positive`, `--xh-gray-dark` |
 | **Neutral Ramp** | `--xh-neutral-*` | `--xh-neutral-0` to `--xh-neutral-11`, `--xh-neutral-hue`, `--xh-neutral-tint` |
 | **Intent Colors** | `--xh-intent-{intent}-*` | `--xh-intent-primary`, `--xh-intent-danger-lighter` |
-| **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color`, read from the `positive` and `negative` alias families | `--xh-pos-val-color`, `--xh-neg-val-color` |
+| **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color` | `--xh-pos-val-color`, `--xh-neg-val-color` |
 | **Background** | `--xh-bg*` | `--xh-bg`, `--xh-bg-alt`, `--xh-bg-highlight` |
 | **Text** | `--xh-text-color*` | `--xh-text-color`, `--xh-text-color-muted`, `--xh-text-color-accent` |
 | **Typography** | `--xh-font-*` | `--xh-font-family`, `--xh-font-size`, `--xh-font-size-large` |

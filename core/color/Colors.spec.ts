@@ -9,7 +9,7 @@ import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {keys, mapKeys, pickBy} from 'lodash';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * A color name is data - stored in a spec or a saved row style - so the registry must resolve every
@@ -17,7 +17,11 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
  * CSS color, report bad names, and keep a name conflict from replacing a color by accident.
  */
 describe('Colors', () => {
-    afterEach(() => vi.restoreAllMocks());
+    beforeAll(() => Colors.register({name: 'rates', cssVar: '--app-rates'}));
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
 
     const styleText = () => document.getElementById('xh-color-vars').textContent;
 
@@ -57,7 +61,6 @@ describe('Colors', () => {
             expect(Colors.resolve('purpel', 'textColor')).toBeNull();
             expect(warn).toHaveBeenCalledOnce();
             expect(warn.mock.calls[0].join(' ')).toContain("'purpel'");
-            vi.unstubAllGlobals();
         });
 
         it('returns null for no color', () => {
@@ -92,14 +95,47 @@ describe('Colors', () => {
 
         it('keeps an existing color and warns, unless told to replace it', () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            onTestFinished(() =>
+                Colors.register({name: 'teal', cssVar: '--xh-teal'}, {replace: true})
+            );
 
             Colors.register({name: 'teal', cssVar: '--app-teal'});
-            expect(Colors.resolve('teal')).toBe('var(--xh-teal)');
             expect(warn).toHaveBeenCalledOnce();
+            expect(styleText()).not.toContain('--xh-teal:');
 
             Colors.register({name: 'teal', cssVar: '--app-teal'}, {replace: true});
-            expect(Colors.resolve('teal')).toBe('var(--app-teal)');
-            Colors.register({name: 'teal', cssVar: '--xh-teal'}, {replace: true});
+            expect(Colors.resolve('teal')).toBe('var(--xh-teal)');
+            expect(styleText()).toContain('--xh-teal-text-color: var(--app-teal-text-color);');
+        });
+
+        it('replaces a built-in color in its own var, so its SCSS readers follow', () => {
+            onTestFinished(() =>
+                Colors.register({name: 'primary', cssVar: '--xh-intent-primary'}, {replace: true})
+            );
+
+            Colors.register({name: 'primary', color: '#123456'}, {replace: true});
+            expect(Colors.resolve('primary')).toBe('var(--xh-intent-primary)');
+            expect(styleText()).toContain('--xh-intent-primary: #123456;');
+            expect(styleText()).not.toContain('--xh-intent-primary-muted:');
+
+            Colors.register({name: 'primary', cssVar: '--xh-intent-primary'}, {replace: true});
+            expect(styleText()).not.toContain('--xh-intent-primary:');
+        });
+
+        it('writes the whole family of a semantic alias replaced by a color', () => {
+            onTestFinished(() =>
+                Colors.register({name: 'positive', alias: 'success'}, {replace: true})
+            );
+
+            Colors.register({name: 'positive', color: '#00ff00'}, {replace: true});
+            expect(styleText()).toContain('--xh-positive: #00ff00;');
+            expect(styleText()).toContain('--xh-positive-muted: oklch(from var(--xh-positive)');
+        });
+
+        it('rejects a color that aliases itself', () => {
+            expect(() =>
+                Colors.register({name: 'positive', alias: 'positive'}, {replace: true})
+            ).toThrow(/itself/);
         });
 
         it('updates an app color registered again without a warning, as on hot reload', () => {
@@ -128,7 +164,6 @@ describe('Colors', () => {
             vi.stubGlobal('CSS', {supports: () => false});
             expect(Colors.resolveColor(null)).toBeNull();
             expect(Colors.resolveColor('purpel-ish')).toBeNull();
-            vi.unstubAllGlobals();
         });
     });
 
@@ -182,6 +217,7 @@ describe('Colors', () => {
                 {name: 'fx', label: 'FX desk', group: 'desks'}
             ]);
             expect(Colors.list({names: ['teal', 'fx']}).map(it => it.name)).toEqual(['teal', 'fx']);
+            expect(Colors.list({groups: ['desks', 'semantic']})[0].name).toBe('fx');
         });
     });
 

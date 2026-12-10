@@ -248,7 +248,9 @@ describe('Icon', () => {
             expect(svgOf(Icon.circle({color: 'teal', intent: 'danger'})).style.color).toBe(
                 'var(--xh-teal)'
             );
-            expect(svgOf(Icon.circle({color: 'teal'})).classList).not.toContain('xh-intent-danger');
+            expect(svgOf(Icon.circle({color: 'teal', intent: 'danger'})).classList).not.toContain(
+                'xh-intent-danger'
+            );
             expect(svgOf(Icon.circle({color: 'rgb(10, 143, 138)'})).style.color).toBe(
                 'rgb(10, 143, 138)'
             );
