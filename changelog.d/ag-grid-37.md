@@ -15,14 +15,6 @@
 * `GridModel.localExport()` now reports a failed export with `XH.handleException()`. AG Grid 37
   runs exports asynchronously.
 
-### ✨ Styles
-
-* Removed grid CSS for things AG Grid 37 now does itself: cell focus and range borders, and
-  stretching row borders and hover across rows wider than their columns. The focused cell in a
-  cell-selection grid no longer shows a 2px right edge.
-* Fixed grid headers under AG Grid 37: a doubled separator at pinned section boundaries, and labels
-  of left-aligned columns 1px right of their cells.
-
 ### 📚 Libraries
 
 * ag-grid `36.3 → 37.0`
