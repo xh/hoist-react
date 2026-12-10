@@ -336,23 +336,6 @@
   --ag-range-selection-background-color: var(--xh-grid-range-bg);
 }
 
-// Range edges, and the outline of a focused cell outside any range, take precedence over the
-// borders of column groups, and over the `--no-cell-focus` rule in AgGrid.scss that resets a
-// focused cell's right border. A focused cell inside a range gets no outline of its own.
-.xh-grid--cell-selection .xh-ag-grid .ag-cell {
-  &.ag-cell-range-left,
-  &.ag-cell-range-single-cell,
-  &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-    border-left-color: var(--ag-range-selection-border-color);
-  }
-
-  &.ag-cell-range-right,
-  &.ag-cell-range-single-cell,
-  &.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-    border-right-color: var(--ag-range-selection-border-color);
-  }
-}
-
 //------------------------
 // Tooltips
 //------------------------

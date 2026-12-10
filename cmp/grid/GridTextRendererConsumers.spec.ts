@@ -102,6 +102,7 @@ describe('Column.textRenderer', () => {
         let csv: string;
         vi.spyOn(agApi, 'exportDataAsCsv').mockImplementation(params => {
             csv = agApi.getDataAsCsv(params);
+            return Promise.resolve();
         });
         gridModel.localExport('test', 'csv', {columnKeys: ['fmt', 'rnd', 'dateFmt', 'dateRnd']});
 
