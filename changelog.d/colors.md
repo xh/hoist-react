@@ -5,6 +5,9 @@
   data with `Colors.validate()` and `Colors.getSchema()`.
 * Added `color` to `Badge` and `Icon`, and `muted` to `Icon`. `color` on `Chip`, `Badge` and `Icon`
   takes a registered color name or any CSS color, and reads the color family in each theme.
+* Changed a chart `ChartColor` to take a registered color name, such as `teal` or an app's color,
+  and draw the base of its family. A registered name hides the CSS keyword of the same name, so a
+  chart series with `color: 'red'` now draws Hoist's red.
 * Added `ColorInput`, a desktop input that offers the registered colors as swatches, by group, and
   takes a custom hex. Its value is a color name, which every `color` prop takes.
 * Added the semantic aliases `positive`, `negative` and `accent` to `Colors`. Remap one with
@@ -13,7 +16,12 @@
 * Added `label` and `group` to color registrations, and `Colors.list()` to read them in picker
   order.
 * Added `Colors.resolveColor()`, which returns the `rgb()` color of a family member in the current
-  theme, for charts and canvas.
+  theme, for a canvas or a Highcharts config built by hand.
+
+### 🐞 Bug Fixes
+
+* Fixed a horizontal `Slider` narrower than 190px, whose track ran past its right edge and clipped
+  the handle near the top of the range.
 
 ### ✨ Styles
 

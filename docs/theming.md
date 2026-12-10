@@ -188,10 +188,15 @@ The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
+A chart `ChartColor` also takes a registered name, and draws the base of its family. Chart series
+without a color still take the chart palette, as
+[Colors Outside the System](#colors-outside-the-system) describes.
+
 `Colors.resolve(name, member)` returns CSS for one member, such as
 `Colors.resolve('rates', 'trans1')`. `Colors.resolveColor(name, member)` returns the color it
-computes to now, as `rgb()` or `rgba()`, for a chart or a canvas. Call it again after a theme
-change. `Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a
+computes to now, as `rgb()` or `rgba()`, for a consumer that cannot read CSS vars, such as a
+canvas or a Highcharts config built by hand. Call it again after a theme change.
+`Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a
 registered name or a hex color.
 
 ## Intent Colors
