@@ -12,9 +12,6 @@ import type {ReactElement} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {ContextMenu, type ContextMenuProps} from './ContextMenu';
 
-/** @deprecated Use `Point` from `@xh/hoist/core`. */
-export type ContextMenuOffset = Point;
-
 let root: Root = null,
     menuKey = 0;
 
