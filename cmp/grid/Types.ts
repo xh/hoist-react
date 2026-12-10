@@ -432,7 +432,8 @@ export interface CellContext {
 
 /**
  * Renderer for a grid cell - produces the cell's content from its value, as a React component.
- * May carry `cellClassRules`, which the column applies beneath its own.
+ * May carry `cellClassRules`, which the column applies beneath its own, and a `textRenderer` giving
+ * the cell's plain text, which `StoreFilterField` and `GridFindField` match on.
  *
  * Set `rendererIsComplex` on the column if it reads record fields other than its own. A throw
  * shows '#ERROR' in the cell, and on a row with no record (e.g. an ag-Grid total row) `record`
@@ -443,6 +444,7 @@ export interface CellContext {
  */
 export type ColumnRenderer<T = any, R = ReactNode> = ((value: T, context: CellContext) => R) & {
     cellClassRules?: Record<string, ColumnCellClassRuleFn>;
+    textRenderer?: ColumnTextRenderer<T>;
 };
 
 /**

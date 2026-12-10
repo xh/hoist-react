@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isString} from 'lodash';
+import {isString, omit} from 'lodash';
 import type {ReactNode} from 'react';
 import type {DateLike, PlainObject} from '../core/types/Types';
 import type {CompactDateFormatOptions, DateFormatOptions} from './FormatDate';
@@ -14,13 +14,18 @@ import {throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtDate} and friends, for `Column.renderer`. Each takes the
- * options of its format function and returns a function of the value alone.
+ * options of its format function and returns a function of the value alone. The function carries
+ * a `textRenderer` giving the same text without markup, for find and filter fields to match on.
  */
-export const dateRenderer = createRenderer(fmtDate),
-    dateTimeRenderer = createRenderer(fmtDateTime),
-    dateTimeSecRenderer = createRenderer(fmtDateTimeSec),
-    timeRenderer = createRenderer(fmtTime),
-    compactDateRenderer = createRenderer(fmtCompactDate);
+export const dateRenderer = createRenderer(fmtDate, o => dateTextRenderer(plainOpts(o))),
+    dateTimeRenderer = createRenderer(fmtDateTime, o => dateTimeTextRenderer(plainOpts(o))),
+    dateTimeSecRenderer = createRenderer(fmtDateTimeSec, o =>
+        dateTimeSecTextRenderer(plainOpts(o))
+    ),
+    timeRenderer = createRenderer(fmtTime, o => timeTextRenderer(plainOpts(o))),
+    compactDateRenderer = createRenderer(fmtCompactDate, o =>
+        compactDateTextRenderer(plainOpts(o))
+    );
 
 /**
  * Text-returning counterparts of {@link dateRenderer} and friends, for `Column.textRenderer`.
@@ -56,6 +61,11 @@ export type CompactDateTextRendererOptions = DateTextRendererOptions<CompactDate
 //---------------
 // Implementation
 //---------------
+// A renderer's options, less those that need markup, for its text renderer.
+function plainOpts(opts: PlainObject | string): any {
+    return isString(opts) ? opts : omit(opts, ['tooltip', 'asHtml']);
+}
+
 function createDateTextRenderer<O extends PlainObject | string>(
     fmt: (v: DateLike, opts?: O) => ReactNode
 ): (

@@ -10,6 +10,7 @@ import {hoistCmp, useLocalModel, XH} from '@xh/hoist/core';
 import type {FilterMatchMode, FilterTestFn, Store} from '@xh/hoist/data';
 import {storeFilterFieldImpl as desktopStoreFilterFieldImpl} from '@xh/hoist/dynamics/desktop';
 import {storeFilterFieldImpl as mobileStoreFilterFieldImpl} from '@xh/hoist/dynamics/mobile';
+import {useComposedRefs} from '@xh/hoist/utils/react';
 import {StoreFilterFieldImplModel} from './impl/StoreFilterFieldImplModel';
 
 export interface StoreFilterFieldProps extends DefaultHoistProps {
@@ -56,6 +57,12 @@ export interface StoreFilterFieldProps extends DefaultHoistProps {
 
     /** Mode to use when filtering (default 'startWord'). */
     matchMode?: FilterMatchMode;
+
+    /**
+     * True to match each field's raw value, as a number's digits, not the text its column shows.
+     * Skips formatting cells, for speed on a large grid. Default false.
+     */
+    matchRawValues?: boolean;
 
     /** Optional model for raw value binding - see comments on the `bind` prop for details. */
     model?: HoistModel;
@@ -105,10 +112,16 @@ export const [StoreFilterField, storeFilterField] = hoistCmp.withFactory<StoreFi
     displayName: 'StoreFilterField',
     className: 'xh-store-filter-field',
 
-    render(props) {
-        const model = useLocalModel(StoreFilterFieldImplModel);
+    render(props, ref) {
+        const model = useLocalModel(StoreFilterFieldImplModel),
+            implProps = {
+                ...props,
+                model,
+                bind: 'filterText',
+                ref: useComposedRefs(model.inputRef, ref)
+            };
         return XH.isMobileApp
-            ? mobileStoreFilterFieldImpl({...props, model, bind: 'filterText'})
-            : desktopStoreFilterFieldImpl({...props, model, bind: 'filterText'});
+            ? mobileStoreFilterFieldImpl(implProps)
+            : desktopStoreFilterFieldImpl(implProps);
     }
 });
