@@ -10,14 +10,14 @@ import type {
     SegmentedControlNullOption,
     SegmentedControlOption
 } from '@xh/hoist/cmp/input';
+import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {
     BUTTON_TOOLTIP_OPEN_DELAY,
     buttonTooltipHandlers
 } from '@xh/hoist/cmp/button/impl/ButtonTooltip';
-import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
-import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
@@ -343,7 +343,7 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
                             ...attrs,
                             ...(targetProps ? buttonTooltipHandlers(targetProps, attrs) : null),
                             ref: targetProps?.ref as Ref<HTMLButtonElement>,
-                            'aria-label': !hasText && tooltip ? tooltip : undefined,
+                            'aria-label': !hasText && tooltip ? tooltip : null,
                             key: optValue,
                             type: 'button',
                             role: 'radio',
