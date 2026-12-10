@@ -980,11 +980,9 @@ export class GridModel extends HoistModel implements GridLikeModel {
             }
         );
 
-        if (type === 'excel') {
-            agApi.exportDataAsExcel(params);
-        } else if (type === 'csv') {
-            agApi.exportDataAsCsv(params);
-        }
+        const promise =
+            type === 'excel' ? agApi.exportDataAsExcel(params) : agApi.exportDataAsCsv(params);
+        promise.catchDefault();
     }
 
     /**
