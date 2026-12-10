@@ -10,6 +10,11 @@
   background-color: var(--xh-popover-backdrop-bg);
 }
 
+// A hover-target popover holds nothing to click, so let the pointer through to its target.
+.xh-popover__floating--hover-target {
+  pointer-events: none;
+}
+
 // Fill the floating element, which `matchTargetWidth` sizes to the target.
 .xh-popover__content-wrapper--match-target-width {
   width: 100%;

@@ -384,6 +384,7 @@ tab.setDisabled(true);
 // Update appearance (direct assignment calls underlying @bindable setter)
 tab.title = 'New Title';
 tab.icon = Icon.check();
+tab.showRemoveAction = false; // Hide the close button, such as for a pinned tab
 ```
 
 ## Refresh Integration

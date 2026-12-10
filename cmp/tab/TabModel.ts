@@ -100,7 +100,7 @@ export class TabModel extends HoistModel {
     @bindableRef accessor tooltip: ReactNode;
     @observable accessor disabled: boolean;
     @bindable accessor excludeFromSwitcher: boolean;
-    showRemoveAction: boolean;
+    @bindable accessor showRemoveAction: boolean;
     group: string;
     content: Content;
 
