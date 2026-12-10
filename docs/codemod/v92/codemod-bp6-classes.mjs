@@ -20,7 +20,11 @@
  *      selector is a SegmentedControl option, and becomes `xh-segmented-control__option`, with its
  *      modifiers.
  *
- *   4. Hoist's own classes renamed in v92 are renamed everywhere they appear, in stylesheets and
+ *   4. A `bp6-heading` inside a dialog, drawer or menu header is that header's title, in the same
+ *      selector or a nested block: `.bp6-dialog-header .bp6-heading`  →
+ *      `.xh-dialog__header .xh-dialog__title`. The innermost header wins.
+ *
+ *   5. Hoist's own classes renamed in v92 are renamed everywhere they appear, in stylesheets and
  *      class strings: `xh-segmented-control-option`  →  `xh-segmented-control__option`, and its
  *      modifiers and label.
  *
@@ -28,7 +32,8 @@
  *   - a generic modifier with no component class in its compound, such as `&.bp6-minimal` nested
  *     under a component rule or `bp6-active` alone in a class string;
  *   - a class with more than one Hoist equivalent, such as `bp6-input` (an InputGroup input or a
- *     TextArea) or `bp6-overlay-backdrop` (a Dialog, Overlay or popover backdrop);
+ *     TextArea), `bp6-overlay-backdrop` (a Dialog, Overlay or popover backdrop), or a
+ *     `bp6-heading` outside a header;
  *   - a `bp6-button` nested inside a segmented control block in a stylesheet, a SegmentedControl
  *     option that a rule written on one line would have named;
  *   - a `bp6-button` renamed to `xh-button` under a class the app named for a segmented control,
@@ -173,7 +178,7 @@ const AMBIGUOUS = {
     'overlay-content': '`xh-dialog__container` on a Dialog, `xh-drawer__container` on a Drawer',
     'overlay-backdrop': '`xh-dialog__backdrop` on a Dialog, `xh-drawer__backdrop` on a Drawer, `xh-popover__content-overlay` on a Popover',
     'overlay-open': 'nothing on the overlay itself, `xh-overlay-open` on the body',
-    'heading': '`xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading'
+    'heading': '`xh-dialog__title` on a dialog title, `xh-drawer__title` on a drawer title, `xh-menu-header__title` on a menu heading'
 };
 
 // Hoist's own classes renamed in v92, rewritten wherever they appear.
@@ -307,43 +312,77 @@ function rewriteSegmentOption(line) {
 }
 
 /**
- * Track a stylesheet's open blocks across lines, and return true if this line has a `.bp6-button`
- * inside a `.bp6-segmented-control` block, as in nested SCSS - an option, which SEGMENT_OPTION
- * cannot see from one line. `state` holds the stack of open blocks, each true if its selector
- * names the segmented control, and the text of the selector being read. `segmented` is the test
- * for a selector that names the control.
+ * Track a stylesheet's open blocks across lines, so a rule nested in SCSS can be resolved by the
+ * blocks around it, which a one-line regex cannot see. `state` holds the stack of open blocks and
+ * the text of the selector being read. `classify` maps a selector to its context, or null. Each
+ * block takes the context of the first selector in its list that has one.
+ *
+ * Returns the innermost context around the first match of `target` on this line, or null.
  */
-function scanSegmentBlock(line, state, segmented = SEGMENTED) {
-    let found = false;
+function scanBlock(line, state, classify, target) {
+    let found = null;
     // Ignore comments, so their braces and class names do not count.
     line = line.replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, '');
     for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '{') {
-            // A block is a segmented control block if any selector in its list names one.
-            state.stack.push(state.listSeg || segmented.test(state.sel));
+            state.stack.push(state.listCtx ?? classify(state.sel));
             state.sel = '';
-            state.listSeg = false;
+            state.listCtx = null;
         } else if (ch === ',') {
-            state.listSeg ||= segmented.test(state.sel);
+            state.listCtx ??= classify(state.sel);
             state.sel = '';
         } else if (ch === '}' || ch === ';') {
             if (ch === '}') state.stack.pop();
             state.sel = '';
-            state.listSeg = false;
+            state.listCtx = null;
         } else {
-            if (BUTTON.test(line.slice(i)) && (state.stack.includes(true) || segmented.test(state.sel))) {
-                found = true;
+            if (found == null && target.test(line.slice(i))) {
+                found = classify(state.sel) ?? state.stack.findLast(ctx => ctx != null) ?? null;
             }
             state.sel += ch;
         }
     }
     return found;
 }
+const newScanState = () => ({stack: [], sel: '', listCtx: null});
+const segmentedIn = test => sel => test.test(sel) || null;
 
-function rewriteStyleLine(line) {
+// Blueprint titled a dialog, drawer or menu header with a `bp6-heading`. Hoist renders a title
+// class of its own in each.
+const HEADING = /\.bp6-heading(?![\w-])/g;
+const HEADING_START = /^\.bp6-heading(?![\w-])/;
+const HEADING_CONTEXTS = [
+    [/\.(?:bp6-dialog-header|xh-dialog__header)(?![\w-])/g, 'xh-dialog__title'],
+    [/\.(?:bp6-drawer-header|xh-drawer__header)(?![\w-])/g, 'xh-drawer__title'],
+    [/\.(?:bp6-menu-header|xh-menu-header)(?![\w-])/g, 'xh-menu-header__title']
+];
+
+/** The title class for the last header named in a selector, or null. */
+function headingTitle(sel) {
+    let title = null, at = -1;
+    for (const [re, t] of HEADING_CONTEXTS) {
+        for (const m of sel.matchAll(re)) {
+            if (m.index > at) [at, title] = [m.index, t];
+        }
+    }
+    return title;
+}
+
+/**
+ * Rename each `.bp6-heading` that follows a header in its selector, or else sits in a header
+ * block, given as `nestedTitle`.
+ */
+function rewriteHeading(line, nestedTitle = null) {
+    return line.replace(HEADING, (whole, offset) => {
+        const title = headingTitle(line.slice(0, offset).split(/[,{}]/).pop()) ?? nestedTitle;
+        return title ? '.' + title : whole;
+    });
+}
+
+function rewriteStyleLine(line, nestedTitle) {
     const unresolved = [];
-    const out = rewriteSegmentOption(line).replace(COMPOUND, compound => {
+    const out = rewriteHeading(rewriteSegmentOption(line), nestedTitle).replace(COMPOUND, compound => {
         if (!compound.includes('.bp6-')) return compound;
         const r = rewriteCompound(compound);
         unresolved.push(...r.unresolved);
@@ -357,7 +396,7 @@ function rewriteCodeLine(line) {
     // Class tokens inside string and template literals.
     const out = line.replace(/(['"`])((?:(?!\1).)*?)\1/g, (whole, q, body) => {
         if (!body.includes('bp6-')) return whole;
-        const next = rewriteSegmentOption(body).replace(/(^|[\s.])bp6-([\w-]+)/g, (m, pre, name) => {
+        const next = rewriteHeading(rewriteSegmentOption(body)).replace(/(^|[\s.])bp6-([\w-]+)/g, (m, pre, name) => {
             if (COMPONENTS[name]) return pre + COMPONENTS[name][0];
             unresolved.push(name);
             return m;
@@ -386,8 +425,7 @@ async function processFile(file) {
     const text = await fs.readFile(file, 'utf8');
     if (!/bp6-|--bp-|xh-segmented-control-option|xh-toolbar__separator/.test(text)) return 0;
     const lines = text.split('\n');
-    const segState = {stack: [], sel: '', listSeg: false};
-    const namedSegState = {stack: [], sel: '', listSeg: false};
+    const segState = newScanState(), namedSegState = newScanState(), headingState = newScanState();
     let changed = 0;
     lines.forEach((original, i) => {
         if (isDoc) {
@@ -397,10 +435,11 @@ async function processFile(file) {
         const line = renameHoistClasses(original);
         // Scan every style line, so the block stack stays in step with the file's braces.
         const optionsDone = rewriteSegmentOption(line);
-        const nestedOption = isStyle && scanSegmentBlock(optionsDone, segState);
+        const nestedOption = isStyle && !!scanBlock(optionsDone, segState, segmentedIn(SEGMENTED), BUTTON);
         const namedOption = isStyle
-            ? scanSegmentBlock(optionsDone, namedSegState, SEGMENTED_NAME)
+            ? !!scanBlock(optionsDone, namedSegState, segmentedIn(SEGMENTED_NAME), BUTTON)
             : /segmented.*bp6-button(?![\w-])/i.test(optionsDone);
+        const nestedTitle = isStyle ? scanBlock(optionsDone, headingState, headingTitle, HEADING_START) : null;
         for (const [, name] of line.matchAll(HOIST_REMOVED_RE)) note(file, i + 1, line, `\`${name}\` is gone. ${HOIST_REMOVED[name]}`);
         if (isStyle && POPOVER_TARGET_RE.test(line)) note(file, i + 1, line, '`bp6-popover-target` becomes `xh-popover__target-wrapper`, which Hoist lays out itself. Delete layout rules here that worked around Blueprint, such as `display: block` - see the upgrade notes');
         if (/var\(--bp6?-/.test(line)) note(file, i + 1, line, 'reads a Blueprint custom property, which Hoist no longer defines');
@@ -409,7 +448,7 @@ async function processFile(file) {
             if (nestedOption) {
                 note(file, i + 1, line, '`bp6-button` inside a segmented control block is a SegmentedControl option - use `xh-segmented-control__option`, and see the upgrade notes for its modifiers');
             } else {
-                const r = isStyle ? rewriteStyleLine(line) : rewriteCodeLine(line);
+                const r = isStyle ? rewriteStyleLine(line, nestedTitle) : rewriteCodeLine(line);
                 out = r.out;
                 // Also report any bp6- class left in place that the rewrite did not see, such as one
                 // in a string nested inside a template literal.
