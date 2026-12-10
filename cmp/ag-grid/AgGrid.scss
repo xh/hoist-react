@@ -69,20 +69,6 @@
   // Row colors come from params - these are the states with no param equivalent: selected-row *text*
   // color, and group rows.
   .ag-row {
-    // ag-Grid sizes the scrolling container to its columns and fills the rest of the row with an
-    // `::after` filler. Row borders, the hover / selection overlay and the row drag drop line are
-    // all drawn on the cell containers, so grow the scrolling container into the filler to carry
-    // them across the full row when columns don't fill the grid.
-    &:where(:not(.ag-full-width-row)) {
-      > .ag-grid-scrolling-cells {
-        flex-grow: 1;
-      }
-
-      &::after {
-        flex-grow: 0;
-      }
-    }
-
     // On the row, so cells inherit it unless they carry a color class of their own.
     &.ag-row-selected {
       color: var(--xh-grid-row-selected-text-color);
@@ -117,8 +103,7 @@
     }
   }
 
-  // Row borders, from the `rowBorder` param. Regular rows draw theirs on the inner cell containers;
-  // full-width group rows are not split into containers and keep theirs on `.ag-row`.
+  // Row borders, from the `rowBorder` param, drawn by ag-Grid on `.ag-row`.
   &--row-borders {
     --ag-row-border: 1px solid var(--xh-grid-border-color);
 
