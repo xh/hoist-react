@@ -59,7 +59,8 @@
     // Paints the line above the body, which comes later in the column.
     z-index: 0;
 
-    > svg:first-child {
+    // The icon, of any element, when one leads the title.
+    > :first-child:not(.#{$block}__title) {
       margin-right: var(--xh-spacing);
     }
   }
