@@ -58,7 +58,7 @@ export type ColorMember =
 /**
  * A group of colors in a picker, in this order: `semantic` for the aliases `positive`, `negative`
  * and `accent`, then `intent`, `palette` for the named colors, and `app`, the default for an app's
- * color. An app can name its own groups.
+ * color. An app can name its own groups, which come last.
  */
 export type ColorGroup = 'semantic' | 'intent' | 'palette' | 'app' | (string & {});
 
@@ -140,8 +140,9 @@ export const Colors = {
      * `{name: 'positive', alias: 'red'}`. `.xh-pos-val`, the `colorSpec` of number formats and
      * every `color: 'positive'` then follow.
      *
-     * Pass `{replace: true}` to replace an existing color, including a built-in. Without it, a name
-     * that already exists keeps its color and Hoist logs a console warning. Registering an app's
+     * Pass `{replace: true}` to replace an existing color, including a built-in. A replaced built-in
+     * keeps its own vars, such as `--xh-intent-primary`, so its SCSS readers follow too. Without
+     * `replace`, a name that already exists keeps its color and Hoist logs a console warning. Registering an app's
      * color again with the same kind of config, such as when hot reload re-runs an app module,
      * updates it without a warning.
      *

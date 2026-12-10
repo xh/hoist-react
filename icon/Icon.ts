@@ -1133,7 +1133,7 @@ export const Icon = {
             className = classNames(className, 'xh-text-color-muted');
         }
         return asHtml
-            ? iconHtml({faName, prefix, className, title, size, style})
+            ? iconHtml({faName, prefix, className, title, size, color: style?.color as string})
             : iconCmp({faName, prefix, className, title, size, style, ...rest});
     },
 

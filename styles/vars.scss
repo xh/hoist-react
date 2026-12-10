@@ -17,11 +17,11 @@ body {
   // Core Colors
   //------------------------
   // Every named color is a color family, written by the `color-family` mixin in `helpers.scss`: a
-  // base, and members
-  // derived from it. These vars hold the rules the members share, so a theme sets them once.
+  // base and members derived from it. These vars hold the rules the members share, so a theme sets
+  // them once.
   --xh-text-lightness: 0.48;
   --xh-muted-chroma: 0.5;
-  --xh-text-muted-lightness: 0.51;
+  --xh-text-lightness-muted: 0.51;
 
   // A small named palette for identity colors, such as status icons and environment bars. Each base
   // has OKLCH lightness 0.54 in both themes, the lightness of the intent fills, so a white label on
@@ -56,7 +56,7 @@ body {
 
   &:where(.xh-dark) {
     --xh-text-lightness: 0.76;
-    --xh-text-muted-lightness: 0.72;
+    --xh-text-lightness-muted: 0.72;
 
     --xh-black: var(--xh-neutral-0);
     --xh-blue-gray: var(--xh-neutral-7);
@@ -106,7 +106,7 @@ body {
   --xh-neutral-5: oklch(0.87 calc(0.009 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // quiet border
   --xh-neutral-6: oklch(0.8 calc(0.012 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // defined border, tracks
   --xh-neutral-7: oklch(0.63 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
-  --xh-neutral-8: oklch(var(--xh-text-muted-lightness) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
+  --xh-neutral-8: oklch(var(--xh-text-lightness-muted) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
   --xh-neutral-9: oklch(0.45 calc(0.025 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // label text
   --xh-neutral-10: oklch(0.31 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
   --xh-neutral-11: oklch(0.24 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text
@@ -123,7 +123,7 @@ body {
     --xh-neutral-5: oklch(calc(0.31 + var(--xh-neutral-depth)) calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hairlines
     --xh-neutral-6: oklch(calc(0.37 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // border, tracks
     --xh-neutral-7: oklch(calc(0.53 + var(--xh-neutral-depth)) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
-    --xh-neutral-8: oklch(var(--xh-text-muted-lightness) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
+    --xh-neutral-8: oklch(var(--xh-text-lightness-muted) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
     --xh-neutral-9: oklch(0.8 calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // label text
     --xh-neutral-10: oklch(0.94 calc(0.008 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
     --xh-neutral-11: oklch(0.98 calc(0.004 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text

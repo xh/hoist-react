@@ -10,22 +10,6 @@
 .xh-picker {
   @include InputRoot.trigger-root;
 
-  &__trigger {
-    justify-content: flex-start;
-
-    .xh-button__text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-      text-align: left;
-    }
-
-    &--empty:not(.xh-button--disabled) .xh-button__text {
-      color: var(--xh-input-placeholder-text-color);
-    }
-  }
-
   // Multi-select trigger text wrapper used when rendering an inline count badge.
   // Required because the `.xh-button__text` ellipsis applies to bare text only - once we
   // nest a flex container inside, overflow handling has to move to our inner label span.

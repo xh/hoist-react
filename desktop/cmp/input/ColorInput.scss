@@ -14,22 +14,6 @@
 
   max-width: 100%;
 
-  &__trigger {
-    justify-content: flex-start;
-
-    .xh-button__text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-      text-align: left;
-    }
-
-    &--empty:not(.xh-button--disabled) .xh-button__text {
-      color: var(--xh-input-placeholder-text-color);
-    }
-  }
-
   &__fill {
     display: inline-block;
     flex: none;
@@ -41,7 +25,7 @@
 
     &--none {
       background-color: transparent;
-      box-shadow: inset 0 0 0 1px var(--xh-text-color-muted);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xh-text-color) 60%, var(--xh-bg));
     }
   }
 
@@ -54,6 +38,9 @@
 .xh-color-input__popover .xh-color-input__menu {
   --_swatch-size: var(--xh-color-input-swatch-size);
   --_swatch-radius: var(--xh-color-input-border-radius);
+  --_swatch-ring-offset: 2px;
+  --_swatch-ring-width: 1px;
+  --_ring-space: calc(var(--_swatch-ring-offset) + var(--_swatch-ring-width));
 
   display: flex;
   flex-direction: column;
@@ -79,8 +66,8 @@
     display: flex;
     flex-wrap: wrap;
     // Room for the selection ring between swatches.
-    gap: calc(var(--xh-spacing-half) + 3px);
-    padding: 3px;
+    gap: calc(var(--xh-spacing-half) + var(--_ring-space));
+    padding: var(--_ring-space);
   }
 
   .xh-swatch__name {
@@ -91,7 +78,7 @@
     display: flex;
     align-items: center;
     gap: var(--xh-spacing-half);
-    padding-left: 3px;
+    padding-left: var(--_ring-space);
   }
 
   .xh-color-input__native {

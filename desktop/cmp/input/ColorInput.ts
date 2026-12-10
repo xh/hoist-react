@@ -21,7 +21,7 @@ import type {
     StyleProps
 } from '@xh/hoist/core';
 import {hoistCmp, Colors} from '@xh/hoist/core';
-import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
+import {colorRegistry, isHexColor} from '@xh/hoist/core/color/impl/ColorRegistry';
 import '@xh/hoist/desktop/register';
 import {Icon} from '@xh/hoist/icon';
 import {action, observable} from '@xh/hoist/mobx';
@@ -69,7 +69,7 @@ export interface ColorInputProps extends HoistProps, HoistInputProps, LayoutProp
  *
  * The value is a {@link ColorName}: a registered name such as `'negative'`, `'teal'` or an app's
  * own color, or a hex color when `enableCustom` is set. It is the value every `color` prop takes,
- * so it plugs into `chip({color})` or a style rule as it is. The place that uses the color picks
+ * so it plugs into `chip({color})` as it is, or into a style through {@link Colors.resolve}. The place that uses the color picks
  * the member to draw, such as its text color or a tint, so a choice reads well in both themes.
  *
  * Swatches come from {@link Colors.list}, by group: semantic aliases first, then intents, the named
@@ -87,8 +87,7 @@ export const [ColorInput, colorInput] = hoistCmp.withFactory<ColorInputProps>({
 //-----------------------
 // Implementation
 //-----------------------
-const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i,
-    GROUP_LABELS = {semantic: 'Semantic', intent: 'Intents', palette: 'Palette', app: 'App'};
+const GROUP_LABELS = {semantic: 'Semantic', intent: 'Intents', palette: 'Palette', app: 'App'};
 
 class ColorInputModel extends HoistInputModel {
     override xhImpl = true;
@@ -104,12 +103,12 @@ class ColorInputModel extends HoistInputModel {
     }
 
     get isCustom(): boolean {
-        return HEX_RE.test(this.renderValue ?? '');
+        return isHexColor(this.renderValue);
     }
 
     displayName(value: ColorName): string {
         if (value == null) return null;
-        if (HEX_RE.test(value)) return value.toUpperCase();
+        if (isHexColor(value)) return value.toUpperCase();
         return Colors.list({names: [value]})[0]?.label ?? value;
     }
 
@@ -146,7 +145,7 @@ class ColorInputModel extends HoistInputModel {
     onHexChange(value: string) {
         this.hexValue = value;
         const hex = value?.startsWith('#') ? value : `#${value}`;
-        if (HEX_RE.test(hex)) this.noteValueChange(hex.toLowerCase());
+        if (isHexColor(hex)) this.noteValueChange(hex.toLowerCase());
     }
 }
 

@@ -9,7 +9,7 @@ It covers color, type sizes and shadows. The dark theme is the `xh-dark` class o
 
 ## The Color Model
 
-Theme colors come in three families:
+Theme colors come in four groups:
 
 - **Neutral ramp** - twelve gray steps, `--xh-neutral-0` to `--xh-neutral-11`, for surfaces,
   borders and text. Two seeds, `--xh-neutral-hue` and `--xh-neutral-tint`, drive every step.
@@ -33,8 +33,8 @@ Which color to reach for:
 - Decoration with no meaning, such as a tag color: a named color such as `--xh-blue`.
 - A chart series: `--xh-chart-color-1` to `-10`.
 
-Do not use a named color or a chart color to show status. The named and chart colors sit outside
-the three families - see [Colors Outside the System](#colors-outside-the-system).
+Do not use a named color or a chart color to show status. The named and chart colors do not follow
+the neutral seeds or the intent fills - see [Colors Outside the System](#colors-outside-the-system).
 
 ## The Neutral Ramp
 
@@ -69,7 +69,7 @@ dark fills that sit on a surface, such as `--xh-bg-highlight`.
 
 The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8,
 `--xh-text-color-highlight` step 11 and `--xh-border-color` step 5. Step 8 takes its lightness from
-`--xh-text-muted-lightness`, which muted text in a color also reads.
+`--xh-text-lightness-muted`, which muted text in a color also reads.
 
 **Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with
 the standard button grays, write an `oklch()` that reads `--xh-neutral-hue` and
@@ -110,23 +110,23 @@ A color family is a set of CSS vars derived from one base color. The `color-fami
 | `-muted`             | Lightness 0.54, chroma times `--xh-muted-chroma`    | Quieter fills, muted icons         |
 | `-light`, `-dark`    | Base lightness plus 0.12 and minus 0.1              | Hover and pressed fills            |
 | `-text-color`        | Lightness `--xh-text-lightness`                     | Text in the color, icons beside it |
-| `-muted-text-color`  | Lightness `--xh-text-muted-lightness`, muted chroma | Muted text in the color            |
+| `-muted-text-color`  | Lightness `--xh-text-lightness-muted`, muted chroma | Muted text in the color            |
 | `-label-color`       | White below base lightness 0.62, else black         | Text on the base fill              |
 | `-trans1`, `-trans2` | Base at `--xh-intent-a1` and `--xh-intent-a2` alpha | Tints behind content               |
 
-Three vars hold the rules every family shares. The dark theme changes two of them, so no color
-writes a dark value of its own.
+Three vars hold the rules every family shares. The dark theme changes the two lightness vars, so no
+color writes a dark text color of its own.
 
 | Var                         | Light | Dark | Effect                                         |
 |-----------------------------|-------|------|------------------------------------------------|
 | `--xh-text-lightness`       | 0.48  | 0.76 | Lightness of every `-text-color`               |
-| `--xh-text-muted-lightness` | 0.51  | 0.72 | Lightness of muted text, neutral or in a color |
+| `--xh-text-lightness-muted` | 0.51  | 0.72 | Lightness of muted text, neutral or in a color |
 | `--xh-muted-chroma`         | 0.5   | 0.5  | Chroma multiplier for `-muted` members         |
 
 The named colors have one base for both themes. Each base has lightness 0.54 and chroma 0.16, except
-teal at chroma 0.09, the most that sRGB holds for teal at that lightness. Orange (0.68) and yellow
-(0.8) are lighter, so they read as orange and yellow and take a black label. As icons on the light
-page they fall under 3:1, so use them as fills.
+teal at chroma 0.09, the most that sRGB holds for teal at that lightness. Orange (0.68, chroma 0.17)
+and yellow (0.8) are lighter, so they read as orange and yellow and take a black label. As icons on
+the light page they fall under 3:1, so use them as fills.
 
 The utility classes match the var names. `.xh-<color>`, `-muted`, `-light` and `-dark` set `color`
 to a fill shade, for an icon or graphic. `.xh-<color>-text-color` and `-muted-text-color` set text.
@@ -141,8 +141,8 @@ alias at the members of another color.
 | `--xh-negative` | `--xh-intent-danger`  | `--xh-neg-val-color`: `.xh-neg-val`                                       |
 | `--xh-accent`   | `--xh-orange`         | `--xh-text-color-accent`                                                  |
 
-To remap an alias, use `Colors` as the next section describes, not CSS. Everything that reads the
-alias then follows.
+To remap an alias, use `Colors` as [Colors by Name](#colors-by-name) describes. A CSS override of
+`--xh-positive` changes only its base, because its other members read the target's.
 
 ### An App's Own Color
 
@@ -176,7 +176,7 @@ Colors.register({name: 'client', color: brandColor, darkColor: brandDarkColor});
 Colors.register({name: 'positive', alias: 'red'}, {replace: true}); // remap a semantic alias
 ```
 
-A color set at runtime has no SCSS. Hoist writes its family in a style element on `body`, as
+A color set at runtime has no SCSS. Hoist writes its family as vars on `body`, as
 `--xh-app-color-<name>` and its members. An alias also gets its family there, as var references to
 its target, so a remapped `positive` writes `--xh-positive` and its members.
 
@@ -188,11 +188,10 @@ The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
-`Colors.resolve(name, member)` returns CSS for one member, such as
-`Colors.resolve('rates', 'trans1')`. `Colors.resolveColor(name, member)` returns the color it
-computes to now, as `rgb()`, for a chart or a canvas. Call it again after a theme change.
-`Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a registered
-name or a hex color.
+`Colors.resolve(name, member)` returns CSS for one member, such as `Colors.resolve('rates',
+'trans1')`. `Colors.resolveColor(name, member)` returns the color it computes to now, as `rgb()` or
+`rgba()`, for a chart or a canvas. Call it again after a theme change. `Colors.validate()` and
+`Colors.getSchema()` check a color stored as data, which takes a registered name or a hex color.
 
 ## Intent Colors
 
@@ -212,8 +211,7 @@ Two rules decide which shade to read:
   exception listed in [Contrast Rules](#contrast-rules).
 
 The `.xh-intent-<name>` utility classes and the `intent` prop of an `Icon` set `color` to the fill.
-Use them for icons. For intent-colored text, use `.xh-intent-<name>-text-color`, or read
-`--xh-intent-<name>-text-color` in your own CSS.
+Use them for icons. For intent-colored text, see [Color Families](#color-families).
 
 The `neutral` intent is different. Its five shades, `--xh-intent-neutral` and its `-darker`,
 `-darkest`, `-lighter` and `-lightest`, are each set on their own with the ramp seeds. It has no
@@ -232,9 +230,9 @@ a fill, a ramp step or a text var.
   bar: 4.5:1.
 - The focus ring (`--xh-focus-outline-color`): 3:1 on `--xh-bg` and `--xh-bg-alt`.
 
-Text in a color family and the focus ring take a fixed lightness from their source: `-text-color`
-from its base, and the focus ring from `--xh-intent-primary` at lightness 0.6. A new fill changes
-their hue but not their lightness.
+Text in a color family and the focus ring take a fixed lightness: `-text-color` reads
+`--xh-text-lightness`, and the focus ring takes `--xh-intent-primary` at lightness 0.6. A new fill
+changes their hue but not their lightness.
 
 ## Recipes for Apps
 
@@ -492,7 +490,7 @@ set them itself if they should match.
 - **Chart series** - `--xh-chart-color-1` to `-10` are fixed hex colors, one palette per theme.
   Colors 9 and 10 repeat 1 and 2.
 - **Tree grid levels** - `--xh-grid-tree-group-level-0-bg` to `-5` use a fixed hue for each level.
--  **Named colors** - `--xh-blue`, `--xh-red` and the other named colors have fixed bases. Their
+- **Named colors** - `--xh-blue`, `--xh-red` and the other named colors have fixed bases. Their
   families derive from the base, and so do `--xh-text-color-accent`, `--xh-bg-highlight-alt`,
   `--xh-grid-cell-changed-bg`, the PDF viewer highlights and the version bars. See [Color
   Families](#color-families). The named grays, such as `--xh-gray`, are not in this list: they read
@@ -519,9 +517,9 @@ These read a var, but at a fixed alpha rather than a ramp step:
 - **Edges on a fill** - rings, hairlines and inset shading darken a fill with `--xh-shadow-color`
   at an alpha. Where a dark-theme fill is too dark for that, they lighten it with `--xh-white` at an
   alpha instead. Either way they read on any fill below them.
-- **White on a fill** - a label, check or knob on an intent or named color fill reads
-  `var(--xh-white)`. White-alpha washes, links and focus rings on an intent fill read
-  `--xh-white` at an alpha, because they read on any intent color.
+- **White on a fill** - a label, check or knob on an intent fill reads `var(--xh-white)`, and one on
+  a named color fill reads its `-label-color`. White-alpha washes, links and focus rings on an
+  intent fill read `--xh-white` at an alpha, because they read on any intent color.
 
 The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
 in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.

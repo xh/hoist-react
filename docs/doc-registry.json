@@ -460,8 +460,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, color families and the Colors registry, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "color families", "named colors", "Colors", "Colors.register", "color-family", "semantic aliases", "ColorInput", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",

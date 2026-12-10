@@ -8,7 +8,6 @@ import type {AbstractElement, IconName, IconPrefix} from '@fortawesome/fontaweso
 import {findIconDefinition, icon, toHtml} from '@fortawesome/fontawesome-svg-core';
 import classNames from 'classnames';
 import {isString} from 'lodash';
-import type {CSSProperties} from 'react';
 
 /**
  * Get the raw HTML string for an icon's SVG tag.
@@ -20,18 +19,18 @@ export function iconHtml({
     title,
     className,
     size,
-    style
+    color
 }: {
     faName: IconName;
     prefix: IconPrefix;
     title?: string;
     className?: string;
     size?: string;
-    style?: CSSProperties;
+    color?: string;
 }) {
     const iconDef = findIconDefinition({prefix, iconName: faName}),
         classes = enhanceFaClasses(className, size),
-        styles = (style ?? {}) as Record<string, string>;
+        styles = color ? {color} : {};
 
     if (!title) return icon(iconDef, {classes, styles}).html[0];
 
