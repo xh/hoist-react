@@ -64,6 +64,24 @@ describe('SegmentedControl (desktop)', () => {
         expect(radio.querySelector('.xh-segmented-control__option-text')).toBeNull();
     });
 
+    it('names an icon-only option from its tooltip, and shows the tooltip on focus', async () => {
+        renderBound(null, {options: [{value: 'asc', icon: Icon.arrowUp(), tooltip: 'Ascending'}]});
+        const radio = screen.getByRole('radio');
+        expect(radio.getAttribute('aria-label')).toBe('Ascending');
+
+        fireEvent.focus(radio);
+        expect((await screen.findByRole('tooltip')).textContent).toBe('Ascending');
+    });
+
+    it("keeps a labelled option's text as its name, with the tooltip added", async () => {
+        renderBound(null, {options: [{value: 'a', label: 'Alpha', tooltip: 'Sort A to Z'}]});
+        const radio = screen.getByRole('radio');
+        expect(radio.hasAttribute('aria-label')).toBe(false);
+
+        fireEvent.focus(radio);
+        expect((await screen.findByRole('tooltip')).textContent).toBe('Sort A to Z');
+    });
+
     it('applies layout props as styles, not HTML attributes', () => {
         renderBound('week', {options, width: 150, flexGrow: 2});
         const el = screen.getByRole('radiogroup').parentElement;
