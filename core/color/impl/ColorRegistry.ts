@@ -9,7 +9,7 @@ import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import {capitalize, isString, map, round, mapKeys, mapValues, sortBy, uniq} from 'lodash';
 import type {ColorInfo, ColorMember, ColorName, ColorRegistrationConfig} from '../Colors';
 
-// Keep in step with the `color-family` mixin in styles/helpers.scss.
+// Keep in step with the `color-family` mixin in styles/helpers.scss. Colors.spec.ts checks it.
 const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => string}> = {
     base: {suffix: '', derive: b => b},
     muted: {
