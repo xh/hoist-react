@@ -448,52 +448,52 @@ describe('fmtCompact', () => {
 
     it.each([
         [99999, '99,999'],
-        [100000, '100K'],
-        [999499, '999K'],
-        [999500, '1M'],
-        [1234567, '1.23M'],
-        [12345678, '12.3M'],
-        [123456789, '123M'],
-        [-2500000, '-2.5M'],
-        [48500000000, '48.5B'],
-        [1500000000000, '1.5T'],
-        [2e15, '2,000T']
+        [100000, '100k'],
+        [999499, '999k'],
+        [999500, '1m'],
+        [1234567, '1.23m'],
+        [12345678, '12.3m'],
+        [123456789, '123m'],
+        [-2500000, '-2.5m'],
+        [48500000000, '48.5b'],
+        [1500000000000, '1.5t'],
+        [2e15, '2,000t']
     ])('formats %s as "%s"', (v, expected) => {
         expect(fmtCompact(v, strOpts)).toBe(expected);
     });
 
     it('applies precision to a value left whole, and compactPrecision to a compacted one', () => {
         expect(fmtCompact(99999, {...strOpts, precision: 2})).toBe('99,999.00');
-        expect(fmtCompact(1234567, {...strOpts, precision: 2})).toBe('1.23M');
-        expect(fmtCompact(48500000000, {...strOpts, precision: 2})).toBe('48.5B');
-        expect(fmtCompact(1234567, {...strOpts, compactPrecision: 1})).toBe('1.2M');
+        expect(fmtCompact(1234567, {...strOpts, precision: 2})).toBe('1.23m');
+        expect(fmtCompact(48500000000, {...strOpts, precision: 2})).toBe('48.5b');
+        expect(fmtCompact(1234567, {...strOpts, compactPrecision: 1})).toBe('1.2m');
         expect(fmtCompact(99999, {...strOpts, compactPrecision: 1})).toBe('99,999');
     });
 
     it('lets caller options replace its zeroPad and label', () => {
-        expect(fmtCompact(2500000, {...strOpts, zeroPad: true})).toBe('2.50M');
+        expect(fmtCompact(2500000, {...strOpts, zeroPad: true})).toBe('2.50m');
         expect(fmtCompact(-2500000, {...strOpts, ledger: true, forceLedgerAlign: false})).toBe(
-            '(2.5M)'
+            '(2.5m)'
         );
         expect(fmtCompact(1234567, {...strOpts, label: false})).toBe('1.23');
     });
 
     it('keeps its unit before a string label', () => {
-        expect(fmtCompact(48500000000, {...strOpts, label: ' USD'})).toBe('48.5B USD');
+        expect(fmtCompact(48500000000, {...strOpts, label: ' USD'})).toBe('48.5b USD');
     });
 
     it('takes its places from the rounded value', () => {
-        expect(fmtCompact(9996000, {...strOpts, zeroPad: true})).toBe('10.0M');
-        expect(fmtCompact(99960000, {...strOpts, zeroPad: true})).toBe('100M');
+        expect(fmtCompact(9996000, {...strOpts, zeroPad: true})).toBe('10.0m');
+        expect(fmtCompact(99960000, {...strOpts, zeroPad: true})).toBe('100m');
     });
 
     it('gives a null compactPrecision full precision, as other formatters do', () => {
-        expect(fmtCompact(1234567, {...strOpts, compactPrecision: null})).toBe('1.234567M');
+        expect(fmtCompact(1234567, {...strOpts, compactPrecision: null})).toBe('1.234567m');
     });
 
     it('wraps its unit in the units label span, and shows the unscaled value in a tooltip', () => {
         expect(html(fmtCompact(2500000, {tooltip: true}))).toBe(
-            '<span class="xh-title-tip" title="2,500,000">2.5<span class="xh-units-label">M</span></span>'
+            '<span class="xh-title-tip" title="2,500,000">2.5<span class="xh-units-label">m</span></span>'
         );
     });
 });
