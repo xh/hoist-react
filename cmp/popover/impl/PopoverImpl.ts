@@ -14,6 +14,7 @@ import {
     type MiddlewareState,
     offset,
     type Placement,
+    safePolygon,
     shift,
     size,
     useClick,
@@ -21,6 +22,7 @@ import {
     useFloating,
     useFloatingNodeId,
     useFloatingParentNodeId,
+    useFloatingTree,
     useInteractions,
     useMergeRefs
 } from '@floating-ui/react';
@@ -47,6 +49,7 @@ import type {
     MouseEvent,
     ReactElement,
     ReactNode,
+    RefObject,
     SyntheticEvent
 } from 'react';
 import {
@@ -165,7 +168,11 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
         const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultIsOpen),
             open = !disabled && !isContentEmpty && (isControlled ? isOpen : uncontrolledOpen),
             timer = useRef<number>(null),
-            targetEl = useRef<HTMLElement>(null);
+            targetEl = useRef<HTMLElement>(null),
+            // True while the popover hands focus back to its target, which must not reopen it.
+            returningFocus = useRef(false),
+            // True once a tooltip's target is pressed, until the pointer leaves it.
+            pressed = useRef(false);
 
         const clearTimer = () => {
             if (timer.current) window.clearTimeout(timer.current);
@@ -187,7 +194,9 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 }
                 if (!next) {
                     // Keyboard users closing with Escape get focus back on the target.
-                    if ((e as KeyboardEvent)?.key === 'Escape') focusTarget(targetEl.current);
+                    if ((e as KeyboardEvent)?.key === 'Escape') {
+                        focusTarget(targetEl.current, returningFocus);
+                    }
                     onClose?.(e);
                 }
             },
@@ -286,19 +295,71 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 setOpen(false, e);
             };
 
-        // Hover handling. For `hover`, the pointer can move from target into the popover without it
-        // closing. For `hover-target`, only the target counts.
+        // Hover handling. For `hover-target`, only the target counts. A `hover` popover stays open
+        // while the pointer heads from the target toward it, using Floating UI's safe polygon, and
+        // closes as soon as the pointer turns elsewhere or leaves it.
         // A press on a tooltip's target closes it, and keeps it closed until the pointer leaves -
         // so it does not sit beside whatever the press opens, nor reopen as the target takes focus.
-        const pressed = useRef(false),
-            isTooltip = interactionKind === 'hover-target',
-            canHoverOpen = () => !disabled && !pressed.current;
-        const hoverHandlers: Record<string, (e: SyntheticEvent) => void> = isHover
+        // A `hover-target` popover holds nothing to click, so it acts as a tooltip too.
+        const isTooltip = popupRole === 'tooltip' || interactionKind === 'hover-target',
+            canHoverOpen = () => !disabled && !pressed.current,
+            tree = useFloatingTree(),
+            stopTracking = useRef<() => void>(null),
+            endTracking = () => {
+                stopTracking.current?.();
+                stopTracking.current = null;
+            },
+            closeOnLeave = (e: MouseEvent) => {
+                endTracking();
+                const ctx = context.dataRef.current.floatingContext;
+                if (interactionKind !== 'hover' || !open || !ctx) {
+                    setOpen(false, e, hoverCloseDelay);
+                    return;
+                }
+                // The polygon can close on a timer after its last move, so ignore a close that comes
+                // once tracking has ended, as when the pointer returns to the target.
+                let tracking = true;
+                const onClose = () => {
+                        if (!tracking) return;
+                        endTracking();
+                        setOpen(false, e, hoverCloseDelay);
+                    },
+                    onMove = safePolygon()({
+                        ...ctx,
+                        tree,
+                        x: e.clientX,
+                        y: e.clientY,
+                        onClose
+                    });
+                document.addEventListener('mousemove', onMove);
+                stopTracking.current = () => {
+                    tracking = false;
+                    document.removeEventListener('mousemove', onMove);
+                };
+                // Check the leave itself, which closes at once if it heads away from the popover. A
+                // button reports it as `pointerleave`, so pass it on as the `mouseleave` it implies.
+                onMove(
+                    new globalThis.MouseEvent('mouseleave', {
+                        clientX: e.clientX,
+                        clientY: e.clientY,
+                        relatedTarget: e.nativeEvent.relatedTarget
+                    })
+                );
+            };
+        useEffect(() => {
+            if (!open) endTracking();
+        }, [open]);
+        useEffect(() => endTracking, []);
+
+        const hoverHandlers: HTMLAttributes<HTMLElement> = isHover
             ? {
-                  onMouseEnter: e => canHoverOpen() && setOpen(true, e, hoverOpenDelay),
+                  onMouseEnter: e => {
+                      endTracking();
+                      if (canHoverOpen()) setOpen(true, e, hoverOpenDelay);
+                  },
                   onMouseLeave: e => {
                       pressed.current = false;
-                      setOpen(false, e, hoverCloseDelay);
+                      closeOnLeave(e);
                   },
                   ...(isTooltip
                       ? {
@@ -311,15 +372,31 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                       : {}),
                   ...(openOnTargetFocus
                       ? {
-                            onFocus: e => canHoverOpen() && setOpen(true, e, hoverOpenDelay),
+                            onFocus: e =>
+                                !returningFocus.current &&
+                                canHoverOpen() &&
+                                setOpen(true, e, hoverOpenDelay),
                             onBlur: e => setOpen(false, e, hoverCloseDelay)
                         }
                       : {})
               }
             : {};
+        // Pointer tracking that began at the target carries on over the popover, and closes it once
+        // the pointer leaves for anywhere but the target. Without tracking, leaving closes it -
+        // unless the pointer moves to the target, which keeps it open.
         const floatingHoverHandlers =
             interactionKind === 'hover'
-                ? {onMouseEnter: clearTimer, onMouseLeave: hoverHandlers.onMouseLeave}
+                ? {
+                      onMouseEnter: clearTimer,
+                      onMouseLeave: (e: MouseEvent) => {
+                          const toTarget = targetEl.current?.contains(
+                              e.nativeEvent.relatedTarget as Node
+                          );
+                          if (!stopTracking.current && !toTarget) {
+                              setOpen(false, e, hoverCloseDelay);
+                          }
+                      }
+                  }
                 : {};
 
         //------------------------
@@ -342,7 +419,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return it to the target, so keyboard users keep their place.
                 if (hasFocus.current) {
                     hasFocus.current = false;
-                    focusTarget(targetEl.current);
+                    focusTarget(targetEl.current, returningFocus);
                 }
                 onClosing?.(lastFloatingEl.current);
                 onClosed?.(lastFloatingEl.current);
@@ -383,9 +460,9 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                   children,
                   className,
                   disabled,
-                  interactionKind,
                   isControlled,
                   isHover,
+                  isTooltip,
                   open,
                   openOnTargetFocus,
                   renderTargetFn,
@@ -406,7 +483,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
             const panel = div({
                 ref: refs.setFloating,
                 className: classNames('xh-popover__floating', {
-                    'xh-popover__floating--hover-target': isTooltip
+                    'xh-popover__floating--hover-target': interactionKind === 'hover-target'
                 }),
                 style: floatingStyles,
                 ...getFloatingProps({
@@ -492,9 +569,9 @@ function renderTarget({
     children,
     className,
     disabled,
-    interactionKind,
     isControlled,
     isHover,
+    isTooltip,
     open,
     openOnTargetFocus,
     renderTargetFn,
@@ -505,8 +582,8 @@ function renderTarget({
     // Marks a button-like target as pressed while its uncontrolled click popover is open.
     const isActive = open && !isControlled && !isHover,
         ariaProps = {
-            // A hover-target popover is a tooltip, which is not a popup the user opens.
-            'aria-haspopup': interactionKind === 'hover-target' ? undefined : 'menu',
+            // A tooltip is not a popup the user opens.
+            'aria-haspopup': isTooltip ? undefined : 'menu',
             ...(isHover ? {} : {'aria-expanded': open})
         },
         // A hover popover that opens on focus needs a target that can take focus.
@@ -575,14 +652,22 @@ function getFocusable(el: HTMLElement): HTMLElement {
         : el?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
 }
 
-function focusTarget(el: HTMLElement) {
+function focusTarget(el: HTMLElement, returningFocus: RefObject<boolean>) {
     const focusable = getFocusable(el);
     if (!focusable) return;
     // Deferred until the popover has unmounted, so its focus manager does not reclaim focus. Skipped
     // if focus has gone elsewhere since, such as into a dialog the popover's action opened.
+    // The flag is set while focus moves, so the target's focus handler does not reopen a hover
+    // popover the user just left.
     window.setTimeout(() => {
         const {activeElement} = document;
-        if (!activeElement || activeElement === document.body) focusable.focus();
+        if (activeElement && activeElement !== document.body) return;
+        returningFocus.current = true;
+        try {
+            focusable.focus();
+        } finally {
+            returningFocus.current = false;
+        }
     }, 0);
 }
 

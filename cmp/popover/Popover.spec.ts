@@ -255,12 +255,35 @@ describe('Popover', () => {
 
     it('opens while hovered, after its delay, when interactionKind is hover', async () => {
         render(withPopover({interactionKind: 'hover', hoverOpenDelay: 10, hoverCloseDelay: 10}));
+        const wrapper = screen.getByText('Open').closest('.xh-popover__target-wrapper');
 
-        fireEvent.mouseEnter(screen.getByText('Open'));
+        fireEvent.mouseEnter(wrapper);
         await screen.findByText('Body');
 
-        fireEvent.mouseLeave(screen.getByText('Open'));
+        fireEvent.mouseLeave(wrapper);
+        fireEvent.mouseMove(document.body);
         await waitFor(() => expect(screen.queryByText('Body')).toBeNull());
+    });
+
+    it('stays closed when it returns focus to its target, when interactionKind is hover', async () => {
+        render(
+            withPopover({
+                interactionKind: 'hover',
+                hoverOpenDelay: 0,
+                hoverCloseDelay: 0,
+                content: createElement('button', {type: 'button'}, 'Inside')
+            })
+        );
+        fireEvent.mouseEnter(screen.getByText('Open').closest('.xh-popover__target-wrapper'));
+        const inside = await screen.findByText('Inside'),
+            floating = inside.closest<HTMLElement>('.xh-popover__floating');
+        fireEvent.mouseEnter(floating);
+        act(() => inside.focus());
+
+        fireEvent.mouseLeave(floating);
+        await waitFor(() => expect(document.activeElement.textContent).toBe('Open'));
+        await new Promise(r => setTimeout(r, 20));
+        expect(screen.queryByText('Inside')).toBeNull();
     });
 
     it.each<[PopoverProps['interactionKind'], boolean]>([
