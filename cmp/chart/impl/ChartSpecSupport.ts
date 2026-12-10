@@ -402,8 +402,10 @@ export class SpecProblems {
         this.checkEnum(side, ['left', 'right'], `${path}.side`);
         this.checkString(title, `${path}.title`);
         this.checkFormat(format, `${path}.format`);
-        this.checkNumber(min, `${path}.min`);
-        this.checkNumber(max, `${path}.max`);
+        // A log axis cannot draw a bound at or below zero.
+        const positive = type === 'logarithmic';
+        this.checkNumber(min, `${path}.min`, {positive});
+        this.checkNumber(max, `${path}.max`, {positive});
         this.checkEnum(type, ['linear', 'logarithmic'], `${path}.type`);
     }
 

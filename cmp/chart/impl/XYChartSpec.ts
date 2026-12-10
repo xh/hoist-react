@@ -179,8 +179,8 @@ export function validateXYChartSpec(
         p.checkString(title, 'xAxis.title');
         p.checkEnum(type, ['linear', 'logarithmic', 'datetime'], 'xAxis.type');
         p.checkFormat(format, 'xAxis.format', xType === 'datetime' ? 'date' : 'number');
-        checkXValue(p, min, xType, 'xAxis.min');
-        checkXValue(p, max, xType, 'xAxis.max');
+        checkXValue(p, min, xType, 'xAxis.min', true);
+        checkXValue(p, max, xType, 'xAxis.max', true);
     }
     p.checkField(s.labelField, 'labelField', fields);
 
@@ -271,12 +271,21 @@ const X_FIELD_TYPES = ['number', 'int', 'date', 'localDate', 'auto'],
     X_LINE_KEYS = ['value', 'label', 'color', 'dashStyle'],
     MARKER_KEYS = ['symbol', 'radius'];
 
-/** Report an x value that the axis cannot read: a number, or an ISO date on a date axis. */
-function checkXValue(p: SpecProblems, v: unknown, type: XAxisSpec['type'], path: string) {
+/**
+ * Report an x value that the axis cannot read: a number, or an ISO date on a date axis. A bound
+ * of a log axis must be above zero, as the axis cannot draw it.
+ */
+function checkXValue(
+    p: SpecProblems,
+    v: unknown,
+    type: XAxisSpec['type'],
+    path: string,
+    isBound = false
+) {
     if (isNil(v)) return;
     if (type === 'datetime') {
         if (!isFinite(v)) p.checkDate(v, path);
     } else {
-        p.checkNumber(v, path);
+        p.checkNumber(v, path, {positive: isBound && type === 'logarithmic'});
     }
 }

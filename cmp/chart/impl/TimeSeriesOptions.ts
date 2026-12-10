@@ -18,6 +18,7 @@ import type {
 import type {ChartFormatFn} from '@xh/hoist/cmp/chart/Types';
 import {defaultTimeFormat, fmtRebasedValue, resolveChartFormat} from './ChartFormats';
 import {
+    axisBounds,
     buildChartLegend,
     buildExporting,
     buildValueLines,
@@ -112,6 +113,22 @@ export function resolveSeriesAxis(
 }
 
 /**
+ * The type a value axis draws as. A 'logarithmic' axis draws as linear while a 'percent' rebase is
+ * on and the axis holds a rebased series, as a log scale cannot show the falls below zero.
+ * @internal
+ */
+export function resolveValueAxisType(
+    axis: TimeSeriesAxisSpec,
+    series: ResolvedTimeSeries[],
+    rebase: TimeSeriesRebase
+): 'linear' | 'logarithmic' {
+    if (axis.type !== 'logarithmic') return 'linear';
+    const isPercent =
+        rebase === 'percent' && series.some(s => s.axis === axis.id && !s.spec.excludeFromRebase);
+    return isPercent ? 'linear' : 'logarithmic';
+}
+
+/**
  * Series options for the rebase state: native compare for 'visibleStart', or values rebased here
  * for a fixed `rebaseFrom` date, which Highcharts Stock does not offer. `custom.xhRebase` marks
  * the series as rebased for the label and tooltip formatters.
@@ -203,7 +220,7 @@ export function buildTimeSeriesSeries(input: TimeSeriesBuildInput): PlainObject[
  * @internal
  */
 export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject {
-    const {spec, series, intraday, range, showNavigator, handlers = {}} = input,
+    const {spec, series, intraday, range, rebase, showNavigator, handlers = {}} = input,
         layout = resolveTimeSeriesLayout(spec),
         axisFormat = spec.timeAxisFormat ? resolveChartFormat(spec.timeAxisFormat) : null;
 
@@ -257,7 +274,7 @@ export function buildTimeSeriesOptions(input: TimeSeriesBuildInput): PlainObject
                     : {}
             }
         ],
-        yAxis: buildValueAxes(spec, series, layout),
+        yAxis: buildValueAxes(spec, series, layout, rebase),
         navigator: {
             enabled: !!showNavigator,
             series: {dataGrouping: {enabled: false}}
@@ -355,7 +372,8 @@ function buildTooltip(
 function buildValueAxes(
     spec: Partial<TimeSeriesChartSpec>,
     series: ResolvedTimeSeries[],
-    layout: TimeSeriesLayout
+    layout: TimeSeriesLayout,
+    rebase: TimeSeriesRebase
 ): PlainObject[] {
     const {panes, axes} = layout,
         total = sumBy(panes, it => it.size ?? 1),
@@ -379,6 +397,7 @@ function buildValueAxes(
                 axis.format ?? series.find(s => s.axis === axis.id)?.spec.format ?? 'number'
             ),
             left = axis.side === 'left',
+            type = resolveValueAxisType(axis, series, rebase),
             isFirstOnSide =
                 axes.find(it => it.pane === axis.pane && (it.side === 'left') === left) === axis;
         return {
@@ -391,9 +410,8 @@ function buildValueAxes(
             // Ticks close enough that a short pane gets a tight range, not one padded out to a
             // coarse tick.
             tickPixelInterval: 40,
-            type: axis.type ?? 'linear',
-            min: axis.min ?? null,
-            max: axis.max ?? null,
+            type,
+            ...axisBounds(axis, type === 'logarithmic'),
             title: {text: escapeChartText(title)},
             labels: {
                 align: left ? 'right' : 'left',
