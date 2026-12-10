@@ -8,6 +8,8 @@
 * Changed a chart `ChartColor` to take a registered color name, such as `teal` or an app's color,
   and draw the base of its family. A registered name hides the CSS keyword of the same name, so a
   chart series with `color: 'red'` now draws Hoist's red.
+* Changed `StatCard.accent` to take a registered color name as well as a CSS color. As with charts,
+  `accent: 'red'` now draws Hoist's red.
 * Added `ColorInput`, a desktop input that offers the registered colors as swatches, by group, and
   takes a custom hex. Its value is a color name, which every `color` prop takes.
 * Added the semantic aliases `positive`, `negative` and `accent` to `Colors`. Remap one with
