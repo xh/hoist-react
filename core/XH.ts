@@ -63,6 +63,7 @@ import type {
     PageState,
     PlainObject,
     ReloadAppOptions,
+    Size,
     SizingMode,
     Some,
     TaskObserver,
@@ -603,7 +604,7 @@ export class XHApi {
     // Viewport Size
     //------------------------
     /** Current viewport width / height. (observable) */
-    get viewportSize(): {width: number; height: number} {
+    get viewportSize(): Size {
         return this.acm.viewportSizeModel.size;
     }
 

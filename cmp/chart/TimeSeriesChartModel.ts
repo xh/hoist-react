@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {ReactNode} from 'react';
 import {isBoolean, isEqual, isFinite, isNil, keyBy, omit, sortBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {DateRangeSelection} from '@xh/hoist/cmp/daterange';
@@ -162,6 +163,15 @@ export interface TimeSeriesChartConfig {
 
     /** Called when a user clicks a point. */
     onPointClick?: (e: ChartPointEvent) => void;
+
+    /**
+     * Text/element to display over the chart while none of its series has a point. Defaults to
+     * null, in which case no empty text will be shown.
+     */
+    emptyText?: ReactNode;
+
+    /** True (default) to hide empty text until after the Store has been loaded at least once. */
+    hideEmptyTextBeforeLoad?: boolean;
 
     /** App-specific data, for use by the app. */
     appData?: PlainObject;
