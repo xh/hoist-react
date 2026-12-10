@@ -32,6 +32,8 @@ export type XYChartSpec = Omit<
     | 'persistWith'
     | 'contextMenu'
     | 'onPointClick'
+    | 'emptyText'
+    | 'hideEmptyTextBeforeLoad'
     | 'appData'
     | 'xhName'
 >;

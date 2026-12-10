@@ -8,8 +8,9 @@ import {isEmpty, isEqual, isNil, keyBy, omit, pick} from 'lodash';
 import {HoistModel, managed, type PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord, StoreRecordId} from '@xh/hoist/data';
 import {Highcharts} from '@xh/hoist/kit/highcharts';
-import {action, computed, observableRef} from '@xh/hoist/mobx';
+import {action, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
+import type {ReactNode} from 'react';
 import type {PartialDeep} from 'type-fest';
 import {ChartModel} from './ChartModel';
 import {
@@ -89,6 +90,13 @@ export interface BaseStoreChartConfig<S extends BaseStoreChartSeriesSpec> {
     persistWith?: unknown;
     contextMenu?: ChartMenuOwnerContextMenuSpec<any>;
     onPointClick?: (e: ChartPointEvent) => void;
+    /**
+     * Text/element to display over the chart while none of its series has a point. Defaults to
+     * null, in which case no empty text will be shown.
+     */
+    emptyText?: ReactNode;
+    /** True (default) to hide empty text until after the Store has been loaded at least once. */
+    hideEmptyTextBeforeLoad?: boolean;
     appData?: PlainObject;
     xhName?: string;
 }
@@ -142,6 +150,7 @@ export abstract class BaseStoreChartModel<
     readonly store: Store;
     readonly seriesDefaults: Partial<S>;
     readonly onPointClick: (e: ChartPointEvent) => void;
+    readonly hideEmptyTextBeforeLoad: boolean;
     readonly appData: PlainObject;
 
     /** The model of the rendered chart. @internal */
@@ -158,6 +167,7 @@ export abstract class BaseStoreChartModel<
     @observableRef accessor series: S[] = [];
     @observableRef accessor valueLines: ValueLineSpec[] = null;
     @observableRef accessor highchartsConfig: PlainObject = null;
+    @bindableRef accessor emptyText: ReactNode = null;
 
     //---------------------------------
     // State - the user's adjustments
@@ -244,6 +254,8 @@ export abstract class BaseStoreChartModel<
                 persistWith,
                 contextMenu,
                 onPointClick,
+                emptyText = null,
+                hideEmptyTextBeforeLoad = true,
                 appData,
                 xhName,
                 ...rest
@@ -262,6 +274,8 @@ export abstract class BaseStoreChartModel<
             setup.defaults.seriesDefaults
         );
         this.onPointClick = onPointClick ?? null;
+        this.emptyText = emptyText;
+        this.hideEmptyTextBeforeLoad = hideEmptyTextBeforeLoad;
         this.appData = appData ?? {};
         this.chartModel = new ChartModel({
             highchartsConfig: {},
@@ -271,6 +285,12 @@ export abstract class BaseStoreChartModel<
             escapedText: true,
             xhName: this.childXhName('chartModel'),
             xhImpl: true
+        });
+        this.addReaction({
+            track: () =>
+                this.hideEmptyTextBeforeLoad && !this.store.lastLoaded ? null : this.emptyText,
+            run: text => (this.chartModel.emptyText = text),
+            fireImmediately: true
         });
     }
 
