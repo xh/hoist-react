@@ -5,17 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
+import type {Point} from '@xh/hoist/core';
 import {parseMenuItems} from '@xh/hoist/desktop/cmp/menu/impl/MenuItems';
 import {isEmpty} from 'lodash';
 import type {ReactElement} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {ContextMenu, type ContextMenuProps} from './ContextMenu';
 
-/** Position on the page to open a context menu at, in client pixels. */
-export interface ContextMenuOffset {
-    left: number;
-    top: number;
-}
+/** @deprecated Use `Point` from `@xh/hoist/core`. */
+export type ContextMenuOffset = Point;
 
 let root: Root = null,
     menuKey = 0;
@@ -31,7 +29,7 @@ let root: Root = null,
  * @param menu - the menu to show, typically a {@link contextMenu} element.
  * @param offset - the point to open the menu at, such as an event's `clientX` and `clientY`.
  */
-export function showContextMenu(menu: ReactElement, offset?: ContextMenuOffset) {
+export function showContextMenu(menu: ReactElement, offset?: Point) {
     if (isEmptyContextMenu(menu)) return;
 
     if (!root) {
