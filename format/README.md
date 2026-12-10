@@ -522,13 +522,14 @@ thresholds are active.
 
 Scales to the largest unit of thousands, millions, billions or trillions the value fills, with
 three significant digits by default, for headline figures. Values under 100,000 format as
-`fmtNumber` does. Unlike `fmtQuantity`, it uses upper-case units and trims trailing zeros.
+`fmtNumber` does. Its units are lower case, as `fmtMillions` labels them. Unlike `fmtQuantity`,
+it trims trailing zeros.
 `precision` applies only to a value left whole, and `compactPrecision` to a compacted one.
 
 ```typescript
 fmtCompact(99999)         // "99,999"
-fmtCompact(1234567)       // "1.23M"
-fmtCompact(48500000000)   // "48.5B"
+fmtCompact(1234567)       // "1.23m"
+fmtCompact(48500000000)   // "48.5b"
 ```
 
 The `compact` named format applies it. A reference takes the number options, not `compactPrecision`.

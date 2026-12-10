@@ -169,7 +169,7 @@ describe('Formats', () => {
             expect(Formats.format(2500000, 'quantity', {output: 'text'})).toBe(
                 quantityTextRenderer()(2500000)
             );
-            expect(Formats.format(48.5e9, 'compact', {output: 'text'})).toBe('48.5B');
+            expect(Formats.format(48.5e9, 'compact', {output: 'text'})).toBe('48.5b');
         });
 
         it("ignores options that need markup for 'text'", () => {
@@ -596,7 +596,7 @@ describe('Formats', () => {
             Formats.register({name: 'aum', base: 'compact', label: ' USD'});
 
             expect(Formats.getBase('aum')).toBe('compact');
-            expect(Formats.format(48.5e9, 'aum', {output: 'text'})).toBe('48.5B USD');
+            expect(Formats.format(48.5e9, 'aum', {output: 'text'})).toBe('48.5b USD');
         });
 
         it("applies a reference's options over the preset's", () => {
