@@ -10,7 +10,13 @@ import type {
     SegmentedControlNullOption,
     SegmentedControlOption
 } from '@xh/hoist/cmp/input';
+import {
+    BUTTON_TOOLTIP_OPEN_DELAY,
+    buttonTooltipHandlers
+} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
+import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
+import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
@@ -21,7 +27,7 @@ import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import {apiDeprecated, TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
-import type {KeyboardEvent, ReactElement, ReactNode} from 'react';
+import type {KeyboardEvent, ReactElement, ReactNode, Ref} from 'react';
 import {useRef} from 'react';
 import './SegmentedControl.scss';
 
@@ -132,13 +138,15 @@ class SegmentedControlModel extends HoistInputModel {
         return options.map((o: any, idx: number) => {
             const key = String(idx);
             if (isObject(o)) {
-                const {label, value, icon, disabled, intent, testId} = o as SegmentedControlOption;
+                const {label, value, icon, disabled, intent, tooltip, testId} =
+                    o as SegmentedControlOption;
                 return {
                     value: this.toInternal(value),
                     label: label ?? (icon ? '' : String(value)),
                     icon,
                     disabled,
                     intent,
+                    tooltip,
                     testId,
                     _key: key
                 };
@@ -218,6 +226,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
                 value: opt._key,
                 label: opt.label,
                 icon: opt.icon,
+                tooltip: opt.tooltip,
                 disabled: opt.disabled,
                 className: optIntent ? `xh-segmented-control__option--intent-${optIntent}` : null,
                 ...(optTestId ? {[TEST_ID]: optTestId} : null)
@@ -258,6 +267,7 @@ interface SegmentSpec {
     value: string;
     label?: ReactNode;
     icon?: ReactElement;
+    tooltip?: string;
     disabled?: boolean;
     className?: string;
     [attr: string]: any;
@@ -313,39 +323,62 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
             className: 'xh-segmented-control__options',
             children: options.map(
                 (
-                    {value: optValue, label, icon, disabled: optDisabled, className, ...attrs},
+                    {
+                        value: optValue,
+                        label,
+                        icon,
+                        tooltip,
+                        disabled: optDisabled,
+                        className,
+                        ...attrs
+                    },
                     idx
                 ) => {
                     const isSelected = optValue === value,
                         isDisabled = optDisabled || disabled,
-                        text = label ?? optValue;
-                    return htmlButton({
-                        ...attrs,
-                        key: optValue,
-                        type: 'button',
-                        role: 'radio',
-                        'aria-checked': isSelected,
-                        tabIndex:
-                            !isDisabled && (isSelected || (idx === 0 && !isAnySelected)) ? 0 : -1,
-                        disabled: isDisabled,
-                        className: classNames(
-                            'xh-segmented-control__option',
-                            {
-                                'xh-segmented-control__option--disabled': isDisabled,
-                                'xh-segmented-control__option--selected': isSelected
-                            },
-                            className
-                        ),
-                        onClick: () => onValueChange(optValue),
-                        children: [
-                            icon ?? null,
-                            span({
-                                omit: text == null || text === '',
-                                className: 'xh-segmented-control__option-text',
-                                children: text
-                            })
-                        ]
-                    });
+                        text = label ?? optValue,
+                        hasText = text != null && text !== '';
+                    const renderOption = (targetProps?: PopoverTargetProps) =>
+                        htmlButton({
+                            ...attrs,
+                            ...(targetProps ? buttonTooltipHandlers(targetProps, attrs) : null),
+                            ref: targetProps?.ref as Ref<HTMLButtonElement>,
+                            'aria-label': !hasText && tooltip ? tooltip : undefined,
+                            key: optValue,
+                            type: 'button',
+                            role: 'radio',
+                            'aria-checked': isSelected,
+                            tabIndex:
+                                !isDisabled && (isSelected || (idx === 0 && !isAnySelected))
+                                    ? 0
+                                    : -1,
+                            disabled: isDisabled,
+                            className: classNames(
+                                'xh-segmented-control__option',
+                                {
+                                    'xh-segmented-control__option--disabled': isDisabled,
+                                    'xh-segmented-control__option--selected': isSelected
+                                },
+                                className
+                            ),
+                            onClick: () => onValueChange(optValue),
+                            children: [
+                                icon ?? null,
+                                span({
+                                    omit: !hasText,
+                                    className: 'xh-segmented-control__option-text',
+                                    children: text
+                                })
+                            ]
+                        });
+                    return tooltip
+                        ? tooltipCmp({
+                              key: optValue,
+                              content: tooltip,
+                              hoverOpenDelay: BUTTON_TOOLTIP_OPEN_DELAY,
+                              renderTarget: renderOption
+                          })
+                        : renderOption();
                 }
             )
         });

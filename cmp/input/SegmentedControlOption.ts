@@ -28,6 +28,12 @@ export interface SegmentedControlOption {
     disabled?: boolean;
 
     /**
+     * Tooltip for this option, shown on hover and focus on desktop. It also names an icon-only
+     * option for assistive tech, on desktop and mobile.
+     */
+    tooltip?: string;
+
+    /**
      * Visual intent for this option - rendered as a solid fill when selected and as a subtle
      * text-color hint when not (e.g. to flag a destructive choice). Overrides any control-level
      * `intent` default. Defaults to the control's `intent`.
@@ -58,6 +64,12 @@ export interface SegmentedControlNullOption {
 
     /** True to disable this individual option. */
     disabled?: boolean;
+
+    /**
+     * Tooltip for this option, shown on hover and focus on desktop. It also names an icon-only
+     * option for assistive tech, on desktop and mobile.
+     */
+    tooltip?: string;
 
     /**
      * Visual intent for this option - rendered as a solid fill when selected and as a subtle
