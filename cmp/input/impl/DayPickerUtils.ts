@@ -18,6 +18,8 @@ export interface DayPickerSpec {
     maxDate?: Date;
     /** Month to show first. Defaults to the month of the value, or the bound closest to today. */
     initialMonth?: Date;
+    /** The day to mark as today, and to open on when there is no value. */
+    today: Date;
     /** App-provided props merged into the result. Selection wiring cannot be overridden. */
     dayPickerProps?: Partial<DayPickerProps>;
     /** Called with the day the user picked. Never called with null. */
@@ -29,7 +31,7 @@ export interface DayPickerSpec {
  * state. Shared by the desktop and mobile DateInputs so the two cannot drift.
  */
 export function getDayPickerProps(spec: DayPickerSpec): Partial<DayPickerProps> {
-    const {value, initialMonth, dayPickerProps, onSelect} = spec,
+    const {value, initialMonth, today, dayPickerProps, onSelect} = spec,
         minDate = resolveBoundDate(spec.minDate),
         maxDate = resolveBoundDate(spec.maxDate),
         disabled: Matcher[] = [];
@@ -40,7 +42,8 @@ export function getDayPickerProps(spec: DayPickerSpec): Partial<DayPickerProps> 
 
     return omitBy(
         {
-            defaultMonth: initialMonth ?? value ?? getClosestBound(minDate, maxDate),
+            today,
+            defaultMonth: initialMonth ?? value ?? getClosestBound(today, minDate, maxDate),
             startMonth: minDate,
             endMonth: maxDate,
             fixedWeeks: true,
@@ -68,8 +71,7 @@ export function stripTime(date: Date): Date {
 
 // react-day-picker opens on today when there is no value, which may lie outside the bounds.
 // Open on the nearest bound instead.
-function getClosestBound(minDate: Date, maxDate: Date): Date {
-    const today = new Date();
+function getClosestBound(today: Date, minDate: Date, maxDate: Date): Date {
     if (minDate && today < minDate) return minDate;
     if (maxDate && today > maxDate) return maxDate;
     return null;
