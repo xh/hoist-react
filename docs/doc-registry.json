@@ -101,7 +101,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Form infrastructure for data entry with validation.",
-            "keywords": ["FormModel", "FieldModel", "SubformsFieldModel", "validation rules", "data binding"]
+            "keywords": ["FormModel", "FieldModel", "SubformsFieldModel", "validation rules", "data binding", "rightItems", "rightItemsWidth", "inputRenderer"]
         },
         {
             "id": "cmp/input/README.md",
