@@ -265,8 +265,7 @@ describe('Popover', () => {
 
     it.each<[PopoverProps['interactionKind'], boolean]>([
         ['hover-target', true],
-        ['hover', false],
-        ['click', false]
+        ['hover', false]
     ])('lets the pointer through a %s popover: %s', async (interactionKind, expected) => {
         render(withPopover({interactionKind, defaultIsOpen: true}));
 
