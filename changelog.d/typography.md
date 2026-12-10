@@ -42,13 +42,13 @@
 * Changed `Chip` and `Badge` to draw an intent or a `color` from the private `--_color-*` vars of
   its color family. The `xh-chip--custom` class is now `xh-chip--colored`, and a badge with an
   intent no longer takes the `xh-bg-intent-*` class.
-* Added the text type vars `--xh-heading-*`, `--xh-label-*`, `--xh-description-*`,
-  `--xh-caption-*` and `--xh-code-*`, and the matching `.xh-text--{type}` classes, for use where a
-  component cannot go, such as a grid `cellClass`. A color class, such as
-  `.xh-intent-warning-text-color`, wins over a type's color. `--xh-text-lines` sets the lines of
-  `.xh-text--clamp`.
+* Added the text type vars `--xh-text-heading-*`, `--xh-text-label-*`,
+  `--xh-text-description-*`, `--xh-text-caption-*` and `--xh-text-code-*`, and the matching
+  `.xh-text--{type}` classes, for use where a component cannot go, such as a grid `cellClass`. A
+  color class, such as `.xh-intent-warning-text-color`, wins over a type's color.
+  `--xh-text-lines` sets the lines of `.xh-text--clamp`.
 * Changed `FormField` labels to read the label type, and field messages to read the description
   type: 11px on desktop and 13px on mobile, from 12px and 14px. The menu heading, property table
-  label and separator label read `--xh-label-text-color`, so the property table and separator
+  label and separator label read `--xh-text-label-text-color`, so the property table and separator
   labels in the dark theme are no longer muted.
 * Changed tooltips to body text size: 13px on desktop and 16px on mobile, from 12px and 14px.

@@ -471,7 +471,7 @@ body {
   --xh-menu-heading-padding-top: var(--xh-spacing);
   // Stronger than `--xh-text-color-muted` in both themes, to keep the small label legible on the
   // menu bg and distinct from disabled items.
-  --xh-menu-heading-text-color: var(--xh-label-text-color);
+  --xh-menu-heading-text-color: var(--xh-text-label-text-color);
   --xh-menu-heading-text-transform: var(--xh-caps-text-transform);
 
 
@@ -602,18 +602,18 @@ body {
 
   // Text types - read by the `text` and `heading` components and the `.xh-text--{type}` classes,
   // and by Hoist components that show the same kind of text, such as form field labels.
-  --xh-heading-font-family: var(--xh-font-family-headings);
-  --xh-heading-font-size: var(--xh-font-size-large);
-  --xh-heading-font-weight: 600;
-  --xh-heading-text-color: var(--xh-text-color-headings);
-  --xh-label-font-size: 12px;
-  --xh-label-font-weight: 500;
-  --xh-label-text-color: var(--xh-neutral-9);
-  --xh-description-font-size: var(--xh-font-size-small);
-  --xh-description-line-height: 1.45;
-  --xh-caption-font-size: var(--xh-font-size-small);
-  --xh-code-font-family: var(--xh-font-family-mono);
-  --xh-code-font-size: var(--xh-font-size-small-relative);
+  --xh-text-heading-font-family: var(--xh-font-family-headings);
+  --xh-text-heading-font-size: var(--xh-font-size-large);
+  --xh-text-heading-font-weight: 600;
+  --xh-text-heading-text-color: var(--xh-text-color-headings);
+  --xh-text-label-font-size: 12px;
+  --xh-text-label-font-weight: 500;
+  --xh-text-label-text-color: var(--xh-neutral-9);
+  --xh-text-description-font-size: var(--xh-font-size-small);
+  --xh-text-description-line-height: 1.45;
+  --xh-text-caption-font-size: var(--xh-font-size-small);
+  --xh-text-code-font-family: var(--xh-font-family-mono);
+  --xh-text-code-font-size: var(--xh-font-size-small-relative);
   // Lines a `.xh-text--clamp` element shows. Set it on the element.
   --xh-text-lines: 2;
 
@@ -630,7 +630,7 @@ body {
     --xh-input-font-size: var(--xh-font-size);
     --xh-input-height: 36px;
     --xh-input-label-font-size: var(--xh-font-size);
-    --xh-label-font-size: var(--xh-input-label-font-size);
+    --xh-text-label-font-size: var(--xh-input-label-font-size);
   }
 
 
@@ -641,10 +641,10 @@ body {
   --xh-form-field-padding: 3px;
 
   // Label styling - common to all variants
-  --xh-form-field-label-text-color: var(--xh-label-text-color);
-  --xh-form-field-label-font-size: var(--xh-label-font-size);
+  --xh-form-field-label-text-color: var(--xh-text-label-text-color);
+  --xh-form-field-label-font-size: var(--xh-text-label-font-size);
   --xh-form-field-label-font-style: normal;
-  --xh-form-field-label-font-weight: var(--xh-label-font-weight);
+  --xh-form-field-label-font-weight: var(--xh-text-label-font-weight);
   --xh-form-field-label-text-transform: none;
   --xh-form-field-label-letter-spacing: normal;
 
@@ -668,8 +668,8 @@ body {
   --xh-form-field-inline-label-min-width: 80px;
 
   // Messages (general info text + validation results)
-  --xh-form-field-message-font-size: var(--xh-description-font-size);
-  --xh-form-field-message-line-height: var(--xh-description-line-height);
+  --xh-form-field-message-font-size: var(--xh-text-description-font-size);
+  --xh-form-field-message-line-height: var(--xh-text-description-line-height);
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
 
@@ -1078,7 +1078,7 @@ body {
   --xh-property-table-label-gap: var(--xh-spacing);
   // Widest a column of labels gets, when the label is on the left. Longer labels wrap.
   --xh-property-table-label-max-width: 16em;
-  --xh-property-table-label-text-color: var(--xh-label-text-color);
+  --xh-property-table-label-text-color: var(--xh-text-label-text-color);
   --xh-property-table-null-text-color: var(--xh-text-color-muted);
   --xh-property-table-primary-color: var(--xh-intent-primary-text-color);
   --xh-property-table-row-gap: var(--xh-spacing-half);
@@ -1314,7 +1314,7 @@ body {
   // Separators
   //------------------------
   --xh-separator-border-color: var(--xh-border-color);
-  --xh-separator-label-text-color: var(--xh-label-text-color);
+  --xh-separator-label-text-color: var(--xh-text-label-text-color);
   --xh-separator-label-font-size: var(--xh-font-size-small-relative);
   --xh-separator-label-font-weight: normal;
   --xh-separator-label-text-transform: none;

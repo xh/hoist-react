@@ -79,38 +79,38 @@ body.xh-app {
     }
   }
 
-  // Text types - see `text` and `heading` in cmp/text. Each reads its `--xh-{type}-*` vars. They
+  // Text types - see `text` and `heading` in cmp/text. Each reads its `--xh-text-{type}-*` vars. They
   // come before the color classes, so a color class wins over a type's color. The modifiers take
   // two classes, so they win over any type class, Hoist's or an app's.
   .xh-text--heading {
-    font-family: var(--xh-heading-font-family);
-    font-size: var(--xh-heading-font-size);
-    font-weight: var(--xh-heading-font-weight);
-    color: var(--xh-heading-text-color);
+    font-family: var(--xh-text-heading-font-family);
+    font-size: var(--xh-text-heading-font-size);
+    font-weight: var(--xh-text-heading-font-weight);
+    color: var(--xh-text-heading-text-color);
   }
 
   .xh-text--label {
-    font-size: var(--xh-label-font-size);
-    font-weight: var(--xh-label-font-weight);
-    color: var(--xh-label-text-color);
+    font-size: var(--xh-text-label-font-size);
+    font-weight: var(--xh-text-label-font-weight);
+    color: var(--xh-text-label-text-color);
   }
 
   .xh-text--description {
     display: block;
-    font-size: var(--xh-description-font-size);
-    line-height: var(--xh-description-line-height);
+    font-size: var(--xh-text-description-font-size);
+    line-height: var(--xh-text-description-line-height);
     color: var(--xh-text-color-muted);
   }
 
   .xh-text--caption {
-    font-size: var(--xh-caption-font-size);
+    font-size: var(--xh-text-caption-font-size);
     color: var(--xh-text-color-muted);
     white-space: nowrap;
   }
 
   .xh-text--code {
-    font-family: var(--xh-code-font-family);
-    font-size: var(--xh-code-font-size);
+    font-family: var(--xh-text-code-font-family);
+    font-size: var(--xh-text-code-font-size);
   }
 
   .xh-text.xh-text--unmuted { color: var(--xh-text-color); }

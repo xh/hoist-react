@@ -55,11 +55,11 @@ default is 3.
 
 ## Styling
 
-Each type reads its own vars, in `vars.scss` beside `--xh-caps-*`: `--xh-heading-*`,
-`--xh-label-*`, `--xh-description-*`, `--xh-caption-*` and `--xh-code-*`. Hoist components read them
-too. For example, `FormField` labels read `--xh-label-*`, and field messages read
-`--xh-description-*`. The menu heading, property table label and separator label read
-`--xh-label-text-color`.
+Each type reads its own vars, in `vars.scss` beside `--xh-caps-*`: `--xh-text-heading-*`,
+`--xh-text-label-*`, `--xh-text-description-*`, `--xh-text-caption-*` and `--xh-text-code-*`.
+Hoist components read them too. For example, `FormField` labels read `--xh-text-label-*`, and field messages read
+`--xh-text-description-*`. The menu heading, property table label and separator label read
+`--xh-text-label-text-color`.
 
 The same classes work without the component, where a component cannot go, such as a grid
 `cellClass`:

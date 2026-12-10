@@ -55,7 +55,7 @@ export interface HeadingProps extends TextStyleProps {
 
 /**
  * Text of a named type - a label, a description, a caption or code - with an optional color,
- * contrast and truncation. Each type reads its own `--xh-{type}-*` vars.
+ * contrast and truncation. Each type reads its own `--xh-text-{type}-*` vars.
  */
 export const [Text, text] = hoistCmp.withFactory<TextProps>({
     displayName: 'Text',
@@ -67,7 +67,7 @@ export const [Text, text] = hoistCmp.withFactory<TextProps>({
     }
 });
 
-/** A heading inside content, such as a card or a section. Reads the `--xh-heading-*` vars. */
+/** A heading inside content, such as a card or a section. Reads the `--xh-text-heading-*` vars. */
 export const [Heading, heading] = hoistCmp.withFactory<HeadingProps>({
     displayName: 'Heading',
     model: false,
