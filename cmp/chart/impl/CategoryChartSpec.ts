@@ -13,7 +13,12 @@ import {
     CATEGORY_SERIES_TYPES,
     DEFAULT_CATEGORY_AXIS_ID
 } from './CategorySpecSupport';
-import {categoryColorsTarget} from './CategoryOptions';
+import {
+    categoryColorsTarget,
+    resolveCategoryAxes,
+    resolveCategoryLogAxes,
+    resolveCategorySeriesLayout
+} from './CategoryOptions';
 import {withSeriesDefaults} from './ChartSeriesSupport';
 import {type ChartFieldLike, DASH_STYLES, indexFields, SpecProblems} from './ChartSpecSupport';
 
@@ -113,18 +118,18 @@ export function validateCategoryChartSpec(
     }
     p.checkEnum(s.type, CATEGORY_CHART_TYPES, 'type');
     p.checkColorMap(s.categoryColors, 'categoryColors');
-    const colorSeries =
+    const defaultedSeries =
         Array.isArray(s.series) && !isEmpty(opts.seriesDefaults)
             ? s.series.map(it =>
                   isPlainObject(it) ? withSeriesDefaults(it, opts.seriesDefaults) : it
               )
             : s.series;
-    if (!isNil(s.categoryColors) && !categoryColorsTarget(s.type, colorSeries)) {
+    if (!isNil(s.categoryColors) && !categoryColorsTarget(s.type, defaultedSeries)) {
         const only =
-                Array.isArray(colorSeries) &&
-                colorSeries.length === 1 &&
-                isPlainObject(colorSeries[0])
-                    ? colorSeries[0]
+                Array.isArray(defaultedSeries) &&
+                defaultedSeries.length === 1 &&
+                isPlainObject(defaultedSeries[0])
+                    ? defaultedSeries[0]
                     : null,
             isSign =
                 only?.colorBy === 'sign' && categoryColorsTarget(s.type, [omit(only, 'colorBy')]);
@@ -187,6 +192,7 @@ export function validateCategoryChartSpec(
         }
     });
     p.checkLinkedSeries(s.series, 'series');
+    checkLogAxes(p, s, defaultedSeries);
 
     p.checkEnum(s.stacking, ['normal', 'percent'], 'stacking');
     p.checkList(s.valueLines, 'valueLines', (line, path) =>
@@ -201,5 +207,24 @@ export function validateCategoryChartSpec(
 //------------------
 // Implementation
 //------------------
+/** Report a log axis that holds a waterfall or a percent stack. The model draws it as linear. */
+function checkLogAxes(p: SpecProblems, spec: CategoryChartSpec, series: unknown) {
+    if (spec.type === 'pie' || !Array.isArray(spec.axes) || !Array.isArray(series)) return;
+    const axes = resolveCategoryAxes(spec).filter(isPlainObject);
+    if (isEmpty(axes)) return;
+    const layouts = series
+            .filter(isPlainObject)
+            .map(it => resolveCategorySeriesLayout(it, spec, axes)),
+        logAxes = resolveCategoryLogAxes(spec, axes, layouts);
+    spec.axes.forEach((axis, i) => {
+        if (axis?.type === 'logarithmic' && !logAxes.has(axis.id)) {
+            p.add(
+                `axes[${i}].type`,
+                'a logarithmic axis cannot draw a waterfall or a percent stack'
+            );
+        }
+    });
+}
+
 const VALUE_FIELD_TYPES = ['number', 'int', 'auto'],
     SUM_FIELD_TYPES = ['bool', 'auto'];

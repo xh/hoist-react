@@ -239,6 +239,43 @@ describe('codemod-bp6-classes', () => {
         );
     });
 
+    it('renames a heading after a dialog, drawer or menu header in its selector', () => {
+        const {read, output} = run({
+            'src/app.scss':
+                '.bp6-dialog-header .bp6-heading { color: red; }\n' +
+                '.xh-drawer__header > h4.bp6-heading, .bp6-menu-header .bp6-heading { color: red; }\n' +
+                '.bp6-dialog-header .bp6-menu-header .bp6-heading { color: red; }\n',
+            'src/Panel.ts': "el.querySelector('.bp6-dialog-header .bp6-heading');\n"
+        });
+        expect(read('src/app.scss')).toBe(
+            '.xh-dialog__header .xh-dialog__title { color: red; }\n' +
+                '.xh-drawer__header > h4.xh-drawer__title, .xh-menu-header .xh-menu-header__title { color: red; }\n' +
+                '.xh-dialog__header .xh-menu-header .xh-menu-header__title { color: red; }\n'
+        );
+        expect(read('src/Panel.ts')).toBe("el.querySelector('.xh-dialog__header .xh-dialog__title');\n");
+        expect(output).not.toContain('bp6-heading');
+    });
+
+    it('renames a heading nested in a header block, and reports one outside a header', () => {
+        const {read, output} = run({
+            'src/app.scss':
+                '.my-dialog .bp6-dialog-header {\n' +
+                '    .bp6-heading { color: red; }\n' +
+                '    .bp6-menu-header { .bp6-heading { color: red; } }\n' +
+                '}\n' +
+                '.x .bp6-heading { color: red; }\n'
+        });
+        expect(read('src/app.scss')).toBe(
+            '.my-dialog .xh-dialog__header {\n' +
+                '    .xh-dialog__title { color: red; }\n' +
+                '    .xh-menu-header { .xh-menu-header__title { color: red; } }\n' +
+                '}\n' +
+                '.x .bp6-heading { color: red; }\n'
+        );
+        expect(output).toContain('app.scss:5  `bp6-heading` has more than one Hoist name');
+        expect(output).not.toContain('app.scss:2');
+    });
+
     it('reports what it cannot rename, and leaves it as written', () => {
         const files = {
             'src/app.scss':

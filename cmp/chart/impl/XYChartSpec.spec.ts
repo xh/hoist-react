@@ -54,6 +54,18 @@ describe('validateXYChartSpec', () => {
         ]);
     });
 
+    it('reports a bound at or below zero on a log axis', () => {
+        expect(
+            check({
+                xAxis: {type: 'logarithmic', min: 0, max: 10},
+                axes: [
+                    {id: 'ret', type: 'logarithmic', min: 1, max: -1},
+                    {id: 'lin', min: -1}
+                ]
+            })
+        ).toEqual(['xAxis.min: must be greater than 0', 'axes[0].max: must be greater than 0']);
+    });
+
     it('defaults the x axis type from the field type', () => {
         expect(resolveXAxisType(null, 'localDate')).toBe('datetime');
         expect(resolveXAxisType(null, 'date')).toBe('datetime');

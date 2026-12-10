@@ -132,7 +132,9 @@ export interface ValueAxisSpec extends AxisSpec {
     id: string;
     /** Default 'right' in a time series chart, 'left' in a category or XY chart. */
     side?: 'left' | 'right';
+    /** Ignored at or below zero on a log axis, which cannot draw it. */
     min?: number;
+    /** Ignored at or below zero on a log axis, which cannot draw it. */
     max?: number;
     /** Default 'linear'. */
     type?: 'linear' | 'logarithmic';

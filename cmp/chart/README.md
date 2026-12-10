@@ -290,7 +290,9 @@ chart reads best. A category chart puts it on the left instead. An axis without 
 the first pane. A pane without an axis gets one with the pane's id, on the right.
 
 A series draws on its `axis`. Without one, it draws on the first axis of its `pane`, or else on
-the first axis of the first pane.
+the first axis of the first pane. A series on a `logarithmic` axis skips values at or below zero,
+and the model logs a warning. A log axis also ignores a `min` or `max` at or below zero, and
+validation reports it.
 
 ### Formats
 
@@ -413,6 +415,10 @@ While a rebase is on, the axes and tooltips of rebased series show the rebase fo
 percent or an index. Declared formats apply again when rebase is off. Put a series excluded
 from rebase on its own axis, so its axis keeps the declared format. A value line on a rebased
 axis is in rebased units: `0` is unchanged in `percent` mode, and `100` in `index100` mode.
+
+A `percent` rebase shows a fall as a value below zero, which a log scale cannot draw. While one is
+on, a `logarithmic` axis that holds a rebased series draws as linear. An `index100` rebase keeps
+the log scale.
 
 ### Range
 
@@ -677,6 +683,11 @@ shows percent labels, and tooltips add each value's share.
 `colorBy: 'sign'` draws values below zero in the negative color. On a waterfall, rises take the
 positive color, falls the negative color and sums the neutral color.
 
+An axis with `type: 'logarithmic'` draws a log scale. A series on it skips values at or below
+zero, and the model logs a warning. It ignores a `min` or `max` at or below zero. A log scale
+cannot draw a waterfall or a percent stack, so an axis that holds one draws as linear. A
+`'normal'` stack draws on a log scale.
+
 ### Waterfalls
 
 A waterfall marks its sum rows with boolean fields. `sumField` marks a total of every value
@@ -732,8 +743,9 @@ same rules. Other config keys are fixed after construction.
 
 The model checks its config as a time series chart does. It also logs a pie with more or less
 than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart it does not
-apply to, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
-that names the series' `field` or `splitBy`.
+apply to, a log axis that holds a waterfall or a percent stack, a series type of `bar` or `pie`,
+and a sum field on a series that is not a waterfall, or that names the series' `field` or
+`splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
@@ -817,7 +829,8 @@ its series read the same field.
 ### Points
 
 A series skips rows with no number for x or y, and a bubble skips rows with no size. On a log
-axis, a series skips values at or below zero, and the model logs a warning.
+axis, a series skips values at or below zero, and the model logs a warning. A log axis, x or y,
+also ignores a `min` or `max` at or below zero.
 
 Scatter and bubble series keep their points in store order. Line and spline series draw their
 points in order of x. In each case, `onPointClick` and the tooltip find the record behind the
