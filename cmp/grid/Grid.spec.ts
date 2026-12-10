@@ -6,7 +6,8 @@
  */
 import {AgGrid} from '@xh/hoist/cmp/ag-grid';
 import {grid, type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
-import type {PlainObject} from '@xh/hoist/core';
+import {div, fragment} from '@xh/hoist/cmp/layout';
+import {hoistCmp, type PlainObject, uses} from '@xh/hoist/core';
 import {numberTextRenderer} from '@xh/hoist/format';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {installAgGridForTests} from '@xh/hoist/test-support/agGrid';
@@ -39,6 +40,18 @@ describe('Grid', () => {
             expect(frame.style.getPropertyValue('--ag-row-height')).toBe(`${rowHeights.large}px`)
         );
         expect(frame.style.getPropertyValue('--ag-header-height')).toBe(`${headerHeights.large}px`);
+    });
+
+    it('remounts on its GridModel without updating observers while rendering, and reloads its rows', async () => {
+        const {gridModel, container, rerender} = await renderGridAsync(),
+            consoleError = vi.spyOn(console, 'error');
+        onTestFinished(() => consoleError.mockRestore());
+
+        rerender(gridWithStatus(gridModel, 'remount'));
+        await waitFor(() => expect(container.querySelectorAll('.ag-row')).toHaveLength(2));
+
+        expect(consoleError.mock.calls.flat().join(' ')).not.toMatch(/while rendering/);
+        expect(container.querySelector('.synced-status').textContent).toBe('true');
     });
 
     it('raises the row height variable to the tallest visible Column.rowHeight', async () => {
@@ -306,7 +319,25 @@ async function renderGridAsync(
     onTestFinished(() => gridModel.destroy());
     gridModel.loadData(data);
 
-    const {container} = render(grid({model: gridModel, width: 600, height: 400}));
+    const {container, rerender} = render(gridWithStatus(gridModel, 'first'));
     await waitFor(() => expect(container.querySelectorAll('.ag-row')).toHaveLength(2));
-    return {gridModel, container, frame: container.querySelector('.xh-ag-grid') as HTMLElement};
+    return {
+        gridModel,
+        container,
+        rerender,
+        frame: container.querySelector('.xh-ag-grid') as HTMLElement
+    };
 }
+
+// A grid keyed to force a remount, beside a component that observes its data sync.
+function gridWithStatus(gridModel: GridModel, key: string) {
+    return fragment(
+        syncedStatus({model: gridModel}),
+        grid({key, model: gridModel, width: 600, height: 400})
+    );
+}
+
+const syncedStatus = hoistCmp.factory<GridModel>({
+    model: uses(GridModel),
+    render: ({model}) => div({className: 'synced-status', children: String(model.isDataSynced)})
+});
