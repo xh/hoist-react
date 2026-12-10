@@ -107,7 +107,7 @@ body {
   --xh-neutral-6: oklch(0.8 calc(0.012 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // defined border, tracks
   --xh-neutral-7: oklch(0.63 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
   --xh-neutral-8: oklch(var(--xh-text-muted-lightness) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
-  --xh-neutral-9: oklch(0.45 calc(0.025 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
+  --xh-neutral-9: oklch(0.45 calc(0.025 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // label text
   --xh-neutral-10: oklch(0.31 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
   --xh-neutral-11: oklch(0.24 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text
 
@@ -124,7 +124,7 @@ body {
     --xh-neutral-6: oklch(calc(0.37 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // border, tracks
     --xh-neutral-7: oklch(calc(0.53 + var(--xh-neutral-depth)) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
     --xh-neutral-8: oklch(var(--xh-text-muted-lightness) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
-    --xh-neutral-9: oklch(0.8 calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
+    --xh-neutral-9: oklch(0.8 calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // label text
     --xh-neutral-10: oklch(0.94 calc(0.008 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
     --xh-neutral-11: oklch(0.98 calc(0.004 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text
   }
@@ -471,7 +471,7 @@ body {
   --xh-menu-heading-padding-top: var(--xh-spacing);
   // Stronger than `--xh-text-color-muted` in both themes, to keep the small label legible on the
   // menu bg and distinct from disabled items.
-  --xh-menu-heading-text-color: var(--xh-neutral-9);
+  --xh-menu-heading-text-color: var(--xh-label-text-color);
   --xh-menu-heading-text-transform: var(--xh-caps-text-transform);
 
 
@@ -600,6 +600,23 @@ body {
   --xh-caps-font-weight: 500;
   --xh-caps-font-size: var(--xh-font-size-small);
 
+  // Text types - read by the `text` and `heading` components and the `.xh-text--{type}` classes,
+  // and by Hoist components that show the same kind of text, such as form field labels.
+  --xh-heading-font-family: var(--xh-font-family-headings);
+  --xh-heading-font-size: var(--xh-font-size-large);
+  --xh-heading-font-weight: 600;
+  --xh-heading-text-color: var(--xh-text-color-headings);
+  --xh-label-font-size: 12px;
+  --xh-label-font-weight: 500;
+  --xh-label-text-color: var(--xh-neutral-9);
+  --xh-description-font-size: var(--xh-font-size-small);
+  --xh-description-line-height: 1.45;
+  --xh-caption-font-size: var(--xh-font-size-small);
+  --xh-code-font-family: var(--xh-font-family-mono);
+  --xh-code-font-size: var(--xh-font-size-small-relative);
+  // Lines a `.xh-text--clamp` element shows. Set it on the element.
+  --xh-text-lines: 2;
+
   // Height of a single-line input box. Mobile sets its own below.
   --xh-input-height: 30px;
 
@@ -613,6 +630,7 @@ body {
     --xh-input-font-size: var(--xh-font-size);
     --xh-input-height: 36px;
     --xh-input-label-font-size: var(--xh-font-size);
+    --xh-label-font-size: var(--xh-input-label-font-size);
   }
 
 
@@ -623,10 +641,10 @@ body {
   --xh-form-field-padding: 3px;
 
   // Label styling - common to all variants
-  --xh-form-field-label-text-color: var(--xh-neutral-9);
-  --xh-form-field-label-font-size: 12px;
+  --xh-form-field-label-text-color: var(--xh-label-text-color);
+  --xh-form-field-label-font-size: var(--xh-label-font-size);
   --xh-form-field-label-font-style: normal;
-  --xh-form-field-label-font-weight: 500;
+  --xh-form-field-label-font-weight: var(--xh-label-font-weight);
   --xh-form-field-label-text-transform: none;
   --xh-form-field-label-letter-spacing: normal;
 
@@ -650,8 +668,8 @@ body {
   --xh-form-field-inline-label-min-width: 80px;
 
   // Messages (general info text + validation results)
-  --xh-form-field-message-font-size: 12px;
-  --xh-form-field-message-line-height: 1.5em;
+  --xh-form-field-message-font-size: var(--xh-description-font-size);
+  --xh-form-field-message-line-height: var(--xh-description-line-height);
   --xh-form-field-message-margin: var(--xh-spacing-half) 0 0 0;
   --xh-form-field-message-text-transform: none;
 
@@ -667,11 +685,6 @@ body {
   --xh-form-field-large-label-margin: 0 0 4px 0;
   --xh-form-field-large-inline-label-gap: 8px;
   --xh-form-field-large-message-font-size: var(--xh-font-size);
-
-  &:where(.xh-mobile) {
-    --xh-form-field-label-font-size: var(--xh-input-label-font-size);
-    --xh-form-field-message-font-size: 14px;
-  }
 
   // Validation message colors. The input's validation edge is set by `--xh-input-invalid-*` and
   // the other input vars below.
@@ -1065,7 +1078,7 @@ body {
   --xh-property-table-label-gap: var(--xh-spacing);
   // Widest a column of labels gets, when the label is on the left. Longer labels wrap.
   --xh-property-table-label-max-width: 16em;
-  --xh-property-table-label-text-color: var(--xh-neutral-9);
+  --xh-property-table-label-text-color: var(--xh-label-text-color);
   --xh-property-table-null-text-color: var(--xh-text-color-muted);
   --xh-property-table-primary-color: var(--xh-intent-primary-text-color);
   --xh-property-table-row-gap: var(--xh-spacing-half);
@@ -1073,10 +1086,9 @@ body {
   --xh-property-table-value-font-weight: normal;
   --xh-property-table-warning-color: var(--xh-intent-warning-text-color);
 
-  // The muted text color is too faint for labels on a light background, but reads well on a dark one.
+  // The muted text color is too faint for the empty message on a light background, but reads well on a dark one.
   &:where(.xh-dark) {
     --xh-property-table-empty-text-color: var(--xh-text-color-muted);
-    --xh-property-table-label-text-color: var(--xh-text-color-muted);
   }
 
   //------------------------
@@ -1302,7 +1314,7 @@ body {
   // Separators
   //------------------------
   --xh-separator-border-color: var(--xh-border-color);
-  --xh-separator-label-text-color: var(--xh-neutral-9);
+  --xh-separator-label-text-color: var(--xh-label-text-color);
   --xh-separator-label-font-size: var(--xh-font-size-small-relative);
   --xh-separator-label-font-weight: normal;
   --xh-separator-label-text-transform: none;
@@ -1313,11 +1325,6 @@ body {
   --xh-separator-rule-min-size: 1em;
   // Thickness of the rule.
   --xh-separator-border-width: var(--xh-border-width);
-
-  // The muted text color is too faint for labels on a light background, but reads well on a dark one.
-  &:where(.xh-dark) {
-    --xh-separator-label-text-color: var(--xh-text-color-muted);
-  }
 
   //------------------------
   // Sortable Lists
@@ -1511,7 +1518,7 @@ body {
   --xh-text-color-headings: var(--xh-text-color);
   // Text color for highlighted/emphasized content.
   --xh-text-color-highlight: var(--xh-neutral-11);
-  // Muted/secondary text color for labels, placeholders, and de-emphasized content.
+  // Muted text color for captions, placeholders, and de-emphasized content.
   --xh-text-color-muted: var(--xh-neutral-8);
 
 
@@ -1570,14 +1577,10 @@ body {
   --xh-tooltip-border-radius: var(--xh-border-radius);
   // A filter, so it follows the arrow. It chains the two layers of the default elevation level.
   --xh-tooltip-shadow: drop-shadow(0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult)))) drop-shadow(0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult))));
-  --xh-tooltip-font-size: 12px;
+  --xh-tooltip-font-size: var(--xh-font-size);
   --xh-tooltip-max-width: 400px;
   --xh-tooltip-padding: 6px 10px;
   --xh-tooltip-text-color: var(--xh-text-color);
-
-  &:where(.xh-mobile) {
-    --xh-tooltip-font-size: 14px;
-  }
 
   // Dark theme sets tooltips on the alt background, a step lighter than the page.
   &:where(.xh-dark) {

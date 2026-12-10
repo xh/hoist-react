@@ -330,8 +330,10 @@ Each size is a whole number of pixels. A size is a variable of its own: it does 
 | `--xh-font-size-small`   | 11px    | 13px   | Captions and caps labels                     |
 
 Component vars read these sizes, such as `--xh-title-font-size` and `--xh-button-compact-font-size`.
-A few components set a size between two steps: desktop `FormField` labels, field messages and
-tooltips are 12px, and large desktop buttons and inputs are 14px.
+A few components set a size between two steps: the label text type, which `FormField` labels read,
+is 12px on desktop, and large desktop buttons and inputs are 14px. The
+[text types](../cmp/text/README.md) name the sizes of headings, labels, descriptions, captions and
+code.
 
 `--xh-line-height` sets the line height of desktop body text. It is a ratio, `calc(18 / 13)`, which
 gives 18px lines for 13px text. A ratio follows the text size of each element.
