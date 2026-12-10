@@ -203,6 +203,12 @@ Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting th
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
 buttons that set `tooltip` - set `title` on those buttons, or find them by `testId`.
 
+A `Tooltip` stays open while the pointer moves onto it, so users can select or click its content.
+Blueprint closed it as soon as the pointer left its target. It still closes once the pointer heads
+anywhere else. To restore the old behavior, set `interactionKind: 'hover-target'`. A test that
+hovers an element and then clicks a spot under its open tooltip can find the tooltip in the way.
+Move the pointer elsewhere first, or set `interactionKind: 'hover-target'` on that tooltip.
+
 A `MenuItem`'s `actionFn` runs a tick after the click, once the menu closes. Blueprint ran `onClick`
 at once. A test that checks a menu item's effect right after clicking it should wait for the
 effect, with a locator assertion or `expect.poll`.

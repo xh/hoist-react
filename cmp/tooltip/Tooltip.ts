@@ -33,6 +33,15 @@ export interface TooltipProps extends Pick<
     | 'testId'
     | 'usePortal'
 > {
+    /**
+     * How the tooltip opens and closes. Default 'hover', which keeps it open while the pointer
+     * moves onto it, so its content can be selected or clicked. It closes as soon as the pointer
+     * heads anywhere else. Set 'hover-target' to close it as the pointer leaves the target, and to
+     * let the pointer pass through it. A tooltip with an `anchor` defaults to 'hover-target', as it
+     * can open under the pointer.
+     */
+    interactionKind?: 'hover' | 'hover-target';
+
     /** Intent to color the tooltip with. */
     intent?: Intent;
 
@@ -56,12 +65,13 @@ export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
     model: false,
 
     render(props) {
-        const {intent, compact, popoverClassName, ...rest} = props;
+        const {intent, compact, popoverClassName, ...rest} = props,
+            interactionKind = props.interactionKind ?? (props.anchor ? 'hover-target' : 'hover');
         return popoverImpl({
             hoverOpenDelay: 100,
             hoverCloseDelay: 0,
             ...rest,
-            interactionKind: 'hover-target',
+            interactionKind,
             autoFocus: false,
             offset: {mainAxis: TOOLTIP_OFFSET},
             popupRole: 'tooltip',

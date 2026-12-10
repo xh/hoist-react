@@ -11,6 +11,12 @@ no close delay, a smaller arrow, and tooltip styling. It takes the subset of `Po
 applies to a tooltip - `position`, `boundary`, `portalContainer`, `usePortal` and the rest behave
 as documented for `Popover`. It adds `intent` to color the tooltip and `compact` for less padding.
 
+A tooltip stays open while the pointer moves onto it, so users can select or click its content. It
+closes as soon as the pointer heads anywhere else. Set `interactionKind: 'hover-target'` to close it
+as the pointer leaves the target, and to let the pointer pass through it. Use that for a tooltip
+over content the user sweeps across, such as a column of values. A tooltip with an `anchor` takes
+it by default.
+
 ## Usage
 
 ```typescript
