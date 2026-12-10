@@ -96,6 +96,7 @@ body.xh-app {
   }
 
   .xh-text--description {
+    display: block;
     font-size: var(--xh-description-font-size);
     line-height: var(--xh-description-line-height);
     color: var(--xh-text-color-muted);
@@ -125,6 +126,10 @@ body.xh-app {
     text-overflow: ellipsis;
     vertical-align: bottom;
     white-space: nowrap;
+  }
+
+  .xh-text--description.xh-text--truncate {
+    display: block;
   }
 
   .xh-text--clamp {

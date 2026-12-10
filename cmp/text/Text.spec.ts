@@ -30,8 +30,8 @@ describe('Text', () => {
             expect(renderText({type: 'code'}).classList).toContain('xh-text--code');
         });
 
-        it('renders a description as a div, as it holds sentences', () => {
-            expect(renderText({type: 'description'}).tagName).toBe('DIV');
+        it('renders a description as a span, so it is valid inside any text element', () => {
+            expect(renderText({type: 'description'}).tagName).toBe('SPAN');
         });
 
         it('renders an app type as a span with its class', () => {

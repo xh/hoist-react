@@ -7,7 +7,7 @@
 import classNames from 'classnames';
 import {includes, isNumber} from 'lodash';
 
-import {div, h1, h2, h3, h4, h5, h6, span} from '@xh/hoist/cmp/layout';
+import {h1, h2, h3, h4, h5, h6, span} from '@xh/hoist/cmp/layout';
 import type {BoxProps, ColorName, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
@@ -63,8 +63,7 @@ export const [Text, text] = hoistCmp.withFactory<TextProps>({
     className: 'xh-text',
 
     render({type, ...props}, ref) {
-        const factory = type === 'description' ? div : span;
-        return renderText(factory, type, props, ref);
+        return renderText(span, type, props, ref);
     }
 });
 

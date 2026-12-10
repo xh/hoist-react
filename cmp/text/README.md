@@ -33,12 +33,14 @@ heading({caps: true, children: 'Examples'})
 |---------------|------------------------------------------------------|-------------------------------------------------|---------|
 | `heading`     | A title inside content: a card, a section, a group   | Headings font, large size, 600, headings color  | `h3`    |
 | `label`       | The name of a field or a value                       | 12px (mobile: the input label size), 500, label color | `span` |
-| `description` | A sentence or two under a heading or a field         | Small, muted, line height 1.45                  | `div`   |
+| `description` | A sentence or two under a heading or a field         | Small, muted, line height 1.45, own line        | `span`  |
 | `caption`     | Metadata next to a name: a count, a date, a version  | Small, muted, one line                          | `span`  |
 | `code`        | Ids, field names, inline code                        | Mono, 0.9em                                     | `span`  |
 
-`text` with no `type` renders body text in a `span`. `heading` is the heading type, and its `level`
-sets the h-level only, not the look. Its default is 3.
+`text` renders a `span` for every type, so it is valid inside any element that holds text. A
+description takes `display: block`, so it starts on its own line. `text` with no `type` renders body
+text. `heading` is the heading type, and its `level` sets the h-level only, not the look. Its
+default is 3.
 
 ## Props
 
