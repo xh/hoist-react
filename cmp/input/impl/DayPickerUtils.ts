@@ -5,7 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {DayPickerProps, Matcher} from '@xh/hoist/kit/react-day-picker';
-import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
+import type {LocalDate} from '@xh/hoist/utils/datetime';
+import {isLocalDate} from '@xh/hoist/utils/datetime';
 import {castArray, isNil, omitBy} from 'lodash';
 
 export interface DayPickerSpec {
@@ -62,11 +63,6 @@ export function getDayPickerProps(spec: DayPickerSpec): Partial<DayPickerProps> 
 export function resolveBoundDate(val: Date | LocalDate): Date {
     if (val == null) return null;
     return isLocalDate(val) ? val.date : stripTime(val);
-}
-
-/** Today for a DateInput's `anchorDay`, at the start of the day. */
-export function getAnchorDate(anchorDay: 'localDay' | 'appDay'): Date {
-    return anchorDay === 'appDay' ? LocalDate.currentAppDay().date : stripTime(new Date());
 }
 
 export function stripTime(date: Date): Date {

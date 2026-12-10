@@ -6,11 +6,7 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {
-    getAnchorDate,
-    getDayPickerProps,
-    resolveBoundDate
-} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
+import {getDayPickerProps, resolveBoundDate} from '@xh/hoist/cmp/input/impl/DayPickerUtils';
 import {inputGroup} from '@xh/hoist/cmp/input/impl/InputGroup';
 import {box, div, fragment} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps} from '@xh/hoist/core';
@@ -24,7 +20,7 @@ import {dialog} from '@xh/hoist/cmp/dialog';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import '@xh/hoist/mobile/register';
 import {bindable} from '@xh/hoist/mobx';
-import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
+import {type AnchorDay, isLocalDate, LocalDate, resolveAnchorDay} from '@xh/hoist/utils/datetime';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -34,11 +30,8 @@ import './DateInput.scss';
 export interface DateInputProps extends HoistProps, HoistInputProps, StyleProps, LayoutProps {
     value?: Date | LocalDate;
 
-    /**
-     * The day to treat as today: `'localDay'` (default) for the browser's day, or `'appDay'` for
-     * the day in the app's time zone, which can differ for users in another region.
-     */
-    anchorDay?: 'localDay' | 'appDay';
+    /** The day to treat as today. Default `'localDay'`. See {@link AnchorDay}. */
+    anchorDay?: AnchorDay;
 
     /**
      * Escape hatch to pass props directly to the underlying react-day-picker calendar.
@@ -206,7 +199,7 @@ const pickerDialog = hoistCmp.factory<DateInputModel>(({model}) => {
                     value: renderValue,
                     minDate,
                     maxDate,
-                    today: getAnchorDate(model.componentProps.anchorDay),
+                    today: resolveAnchorDay(model.componentProps.anchorDay).date,
                     dayPickerProps,
                     onSelect: model.onDaySelect
                 })

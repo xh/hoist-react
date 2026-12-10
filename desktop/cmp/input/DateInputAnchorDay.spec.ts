@@ -9,6 +9,7 @@ import type {DateInputProps} from '@xh/hoist/desktop/cmp/input';
 import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
+import {LocalDate} from '@xh/hoist/utils/datetime';
 import {fireEvent, render, waitFor} from '@testing-library/react';
 import {afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -31,14 +32,13 @@ describe('DateInput anchorDay', () => {
     beforeEach(() => vi.useFakeTimers({toFake: ['Date'], now: NY_PAST_MIDNIGHT}));
     afterEach(() => vi.useRealTimers());
 
-    it("marks the browser's day as today by default", async () => {
-        await openPickerAsync({});
-        expect(todayMark()).toBe('2025-09-16');
-    });
-
-    it("marks the app's day as today with 'appDay'", async () => {
-        await openPickerAsync({anchorDay: 'appDay'});
-        expect(todayMark()).toBe('2025-09-15');
+    it.each<[DateInputProps['anchorDay'], string]>([
+        [undefined, '2025-09-16'],
+        ['appDay', '2025-09-15'],
+        [() => LocalDate.get('2025-09-10'), '2025-09-10']
+    ])('marks today by anchorDay %s', async (anchorDay, expected) => {
+        await openPickerAsync({anchorDay});
+        expect(todayMark()).toBe(expected);
     });
 
     it("selects the app's day on Today with 'appDay'", async () => {
