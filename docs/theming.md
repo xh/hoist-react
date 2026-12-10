@@ -188,10 +188,11 @@ The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
-`Colors.resolve(name, member)` returns CSS for one member, such as `Colors.resolve('rates',
-'trans1')`. `Colors.resolveColor(name, member)` returns the color it computes to now, as `rgb()` or
-`rgba()`, for a chart or a canvas. Call it again after a theme change. `Colors.validate()` and
-`Colors.getSchema()` check a color stored as data, which takes a registered name or a hex color.
+`Colors.resolve(name, member)` returns CSS for one member, such as
+`Colors.resolve('rates', 'trans1')`. `Colors.resolveColor(name, member)` returns the color it
+computes to now, as `rgb()` or `rgba()`, for a chart or a canvas. Call it again after a theme
+change. `Colors.validate()` and `Colors.getSchema()` check a color stored as data, which takes a
+registered name or a hex color.
 
 ## Intent Colors
 
