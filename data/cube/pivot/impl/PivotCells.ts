@@ -61,6 +61,9 @@ export class PivotCells {
     cellCanAggregateFnFields: CubeField[] = [];
     cellComplexAggFields: CubeField[] = [];
 
+    /** This generation's cell rows. */
+    cellRows: PivotCellRow[] = [];
+
     private allPaths: PivotPath[] = [];
     private pathKeys: string[] = null;
     private measureNames: string[] = [];
@@ -68,7 +71,6 @@ export class PivotCells {
     private cellFieldNamesByPath: Map<PivotPath, string[]> = new Map();
     /** This generation's path discovery - see `discoverPaths`. */
     private discovery: PivotPathDiscoveryResult = null;
-    private cellRows: PivotCellRow[] = [];
     /** Phase timings for the generation in progress, reported by `generateCells`. */
     private phases: PivotPhases = null;
     /** Cell fields last declared on each store, by identity - the structural-change signal. */
@@ -341,20 +343,21 @@ export class PivotCells {
             return;
         }
 
+        // Specs are in index order, with each parent ahead of its children.
         const {dimensions, measures} = this.view.query.pivot,
-            all: PivotPath[] = specs.map(
-                s =>
-                    new PivotPath({
-                        dimension: s.dimIdx >= 0 ? dimensions[s.dimIdx] : null,
-                        value: s.value,
-                        key: s.key,
-                        depth: s.depth,
-                        isEmpty: s.isEmpty
-                    })
-            );
-
+            all: PivotPath[] = [];
         specs.forEach(s => {
-            if (s.parentIdx >= 0) all[s.parentIdx].children.push(all[s.idx]);
+            const parent = s.parentIdx >= 0 ? all[s.parentIdx] : null,
+                path = new PivotPath({
+                    dimension: s.dimIdx >= 0 ? dimensions[s.dimIdx] : null,
+                    value: s.value,
+                    key: s.key,
+                    depth: s.depth,
+                    isEmpty: s.isEmpty,
+                    parent
+                });
+            parent?.children.push(path);
+            all.push(path);
         });
 
         const cellFields: PivotCellField[] = [],

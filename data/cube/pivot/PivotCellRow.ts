@@ -45,6 +45,13 @@ export class PivotCellRow extends ParentRow {
         return ret;
     }
 
+    // The owner's values plus each pivot value down the path - null for an empty segment.
+    override get appliedDims(): PlainObject {
+        const ret = (this.ownerRow as ParentRow).appliedDims;
+        for (let p = this.path; !p.isRoot; p = p.parent) ret[p.dimension.name] = p.value;
+        return ret;
+    }
+
     // Cells aggregate the measures alone.
     protected override get aggFields(): CubeField[] {
         return this.view._pivot.cellAggFields;

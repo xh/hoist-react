@@ -172,7 +172,11 @@ await cube.loadExternalAggregatesAsync(
   `filterDims` its filter fixes for every group row. Each value it reads is keyed by `filterDims`
   plus the row's own dimension values - use it to ask the data source for what the View needs.
   A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
-  leaves the group rows null. Pivot cells read no external values.
+  leaves the group rows null.
+* In a pivoted View, a pivot cell reads the entry for its group row's dimensions plus the pivot
+  dimensions down to the cell, e.g. `{fund: 'Alpha', region: 'US'}` for the US cell of the Alpha
+  row. `View.groupShape.cellGroupings` lists these. A cell for an empty pivot value reads the
+  entry with null for that dimension.
 
 ## Custom Aggregators
 
