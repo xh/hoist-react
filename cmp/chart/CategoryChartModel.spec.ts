@@ -45,6 +45,22 @@ describe('CategoryChartModel', () => {
         it('rejects unknown config keys', () => {
             expect(() => create({inverted: true} as any)).toThrow(/inverted/);
         });
+
+        it('passes emptyText to its chart once the store has loaded', () => {
+            const model = create({emptyText: 'No data'});
+            expect(model.chartModel.emptyText).toBeNull();
+
+            model.store.loadData([]);
+            expect(model.chartModel.emptyText).toBe('No data');
+
+            model.emptyText = 'Nothing';
+            expect(model.chartModel.emptyText).toBe('Nothing');
+        });
+
+        it('passes emptyText before a load with hideEmptyTextBeforeLoad false', () => {
+            const model = create({emptyText: 'No data', hideEmptyTextBeforeLoad: false});
+            expect(model.chartModel.emptyText).toBe('No data');
+        });
     });
 
     describe('categories and series', () => {

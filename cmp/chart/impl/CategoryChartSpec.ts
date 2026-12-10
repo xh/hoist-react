@@ -29,6 +29,8 @@ export type CategoryChartSpec = Omit<
     | 'persistWith'
     | 'contextMenu'
     | 'onPointClick'
+    | 'emptyText'
+    | 'hideEmptyTextBeforeLoad'
     | 'appData'
     | 'xhName'
 >;

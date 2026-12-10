@@ -61,6 +61,7 @@ panel({title: 'Values', children: chart({model: chartModel})});
 | `highchartsConfig` | Highcharts options, except `series`. Replace with `setHighchartsConfig()`, or deep-merge with `updateHighchartsConfig()`. A change rebuilds the chart. |
 | `series` | Highcharts series options. Set with `setSeries()`, empty with `clear()`. With the same series count, the chart updates in place. |
 | `contextMenu` | Desktop menu. True for the defaults in `ChartModel.defaults.contextMenu`, false for none, or a list of `ChartMenuToken`s and items. |
+| `emptyText` | Text or element shown centered over the chart while no series has a point, as `GridModel.emptyText` is over an empty grid. Default null, for none. |
 | `highchart` | The live Highcharts chart, for reading only. |
 
 The `chart` component takes layout props and `aspectRatio`, a width-to-height ratio the chart
@@ -179,6 +180,7 @@ values when the chart rebases.
 | `persistWith` | Persistence of the user's state. See [Persistence](#persistence). |
 | `contextMenu` | Desktop menu. See [Context menu](#context-menu). |
 | `onPointClick` | Called with a `ChartPointEvent` when a user clicks a point. |
+| `emptyText`, `hideEmptyTextBeforeLoad` | Text or element shown over the chart while no series has a point, and true (default) to hide it until the store first loads. As on `GridModel`. |
 | `appData` | App-specific data. An unknown config key throws. |
 
 These keys describe the chart:
@@ -594,7 +596,8 @@ row repeats the sector's return, and the line shows that value once per sector.
 ### Config
 
 `CategoryChartConfig` takes the same keys as `TimeSeriesChartConfig` to set up the model:
-`store`, `seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+`store`, `seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick`, `emptyText`,
+`hideEmptyTextBeforeLoad` and `appData`. These keys
 describe the chart:
 
 | Key | Description |
@@ -778,7 +781,8 @@ This draws one scatter series per sector. Each point is a fund, named by `fund` 
 ### Config
 
 `XYChartConfig` takes the same keys as the other models to set up the model: `store`,
-`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick`, `emptyText`,
+`hideEmptyTextBeforeLoad` and `appData`. These keys
 describe the chart:
 
 | Key | Description |
