@@ -17,6 +17,11 @@
 * `GridModel.localExport()` now reports a failed export with `XH.handleException()`. AG Grid 37
   runs exports asynchronously.
 
+### ✨ Styles
+
+* Removed Hoist's cell focus and range border rules for grids. AG Grid 37 draws focus and range
+  edges as overlays, so the focused cell in a cell-selection grid no longer shows a 2px right edge.
+
 ### 📚 Libraries
 
 * ag-grid `36.3 → 37.0`
