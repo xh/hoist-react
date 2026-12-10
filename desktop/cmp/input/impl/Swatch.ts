@@ -11,7 +11,6 @@ import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
-import type {KeyboardEvent} from 'react';
 import './Swatch.scss';
 
 export interface SwatchProps extends HoistProps, TestSupportProps {
@@ -25,7 +24,6 @@ export interface SwatchProps extends HoistProps, TestSupportProps {
     tabIndex?: number;
     role?: string;
     onClick: () => void;
-    onKeyDown?: (e: KeyboardEvent) => void;
 }
 
 /**
@@ -54,15 +52,13 @@ export const swatch = hoistCmp.factory<SwatchProps>({
             style: colorRegistry.getStyleVars(color),
             role,
             'aria-checked': role === 'radio' ? !!selected : null,
-            'aria-selected': role === 'option' ? !!selected : null,
+            'aria-pressed': role ? null : !!selected,
             'aria-label': name,
             title: name,
             [TEST_ID]: testId,
             children: [
                 div({
                     className: 'xh-swatch__fill',
-                    // The check always renders, hidden when unselected, so the swatch's baseline
-                    // never moves - see Swatch.scss.
                     children: Icon.check({
                         className: classNames(
                             'xh-swatch__check',

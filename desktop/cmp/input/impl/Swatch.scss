@@ -6,9 +6,8 @@
  */
 
 .xh-swatch {
-  // Inset hairline color, shared by every fill state below. The shadow tone at low alpha darkens
-  // any swatch color. The --none variant overrides it, as its outline is the whole swatch.
-  --swatch-hairline-color: rgb(from var(--xh-shadow-color) r g b / 0.15);
+  // Shadow tone at low alpha darkens any swatch color.
+  --_swatch-hairline-color: rgb(from var(--xh-shadow-color) r g b / 0.15);
 
   // Reset the UA button styling - the fill below is the entire control.
   appearance: none;
@@ -27,7 +26,6 @@
   line-height: 1;
 
   // Focus ring - drawn in the primary intent so it reads as focus rather than as selection.
-  // Higher specificity than the selected/hover rules below, so focus wins where they coincide.
   &:focus-visible {
     outline: none;
 
@@ -37,7 +35,6 @@
     }
   }
 
-  // Sized identically whether or not it holds the check, so selecting never shifts the row.
   &__fill {
     flex: none;
     width: var(--_swatch-size, 20px);
@@ -48,7 +45,7 @@
     justify-content: center;
     background-color: var(--_color);
     // Inner hairline keeps a swatch legible where its color sits close to the surface behind it.
-    box-shadow: inset 0 0 0 1px var(--swatch-hairline-color);
+    box-shadow: inset 0 0 0 1px var(--_swatch-hairline-color);
     transition:
       box-shadow 100ms,
       outline-color 100ms;
@@ -70,8 +67,8 @@
     white-space: nowrap;
   }
 
-  // Selected or hovered - a ring offset from the swatch, in its own color. An outline rather than
-  // a second box-shadow, so the gap shows the real surface behind the control.
+  // Selected or hovered - a ring in the swatch's own color. An outline, so the offset gap shows the
+  // surface behind the control.
   &--selected .xh-swatch__fill,
   &:hover:not(:disabled) .xh-swatch__fill {
     outline: var(--_swatch-ring-width, 1px) solid currentColor;
@@ -89,9 +86,8 @@
 
   // The null option - an empty outlined box standing in for "no color".
   &--none {
-    // With no fill behind it, this outline is the swatch, so it needs real contrast against the
-    // surface. Mixed from the text color so it adapts per theme.
-    --swatch-hairline-color: color-mix(in srgb, var(--xh-text-color) 60%, var(--xh-bg));
+    // No fill, so this outline is the whole swatch and needs real contrast.
+    --_swatch-hairline-color: color-mix(in srgb, var(--xh-text-color) 60%, var(--xh-bg));
 
     color: var(--xh-text-color-muted);
 

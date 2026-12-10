@@ -22,22 +22,6 @@
     contain: none;
   }
 
-  &__trigger {
-    justify-content: flex-start;
-
-    .xh-button__text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-      text-align: left;
-    }
-
-    &--empty:not(.xh-button--disabled) .xh-button__text {
-      color: var(--xh-input-placeholder-text-color);
-    }
-  }
-
   // The selected icon is the value, not an edge icon, so it keeps the text color.
   .xh-button.xh-icon-picker__trigger--as-input > .xh-icon:first-child {
     color: inherit;

@@ -160,7 +160,7 @@ describe('Chip', () => {
         expect(el.style.getPropertyValue('--_color-label-color')).toBe(
             'var(--xh-intent-warning-label-color)'
         );
-        expect(el.classList).toContain('xh-chip--intent-warning');
+        expect(el.classList).toContain('xh-chip--colored');
     });
 
     it('derives a family from a CSS color', () => {
