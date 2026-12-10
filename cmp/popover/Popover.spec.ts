@@ -263,6 +263,16 @@ describe('Popover', () => {
         await waitFor(() => expect(screen.queryByText('Body')).toBeNull());
     });
 
+    it.each<[PopoverProps['interactionKind'], boolean]>([
+        ['hover-target', true],
+        ['hover', false]
+    ])('lets the pointer through a %s popover: %s', async (interactionKind, expected) => {
+        render(withPopover({interactionKind, defaultIsOpen: true}));
+
+        const floating = (await screen.findByText('Body')).closest('.xh-popover__floating');
+        expect(floating.classList.contains('xh-popover__floating--hover-target')).toBe(expected);
+    });
+
     it('does not open while disabled', () => {
         render(withPopover({disabled: true}));
         fireEvent.click(screen.getByText('Open'));
