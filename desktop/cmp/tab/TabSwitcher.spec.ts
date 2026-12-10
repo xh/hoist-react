@@ -10,7 +10,7 @@ import {tabSwitcher} from '@xh/hoist/desktop/cmp/tab';
 import '@xh/hoist/desktop/register';
 import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -77,6 +77,19 @@ describe('TabSwitcher', () => {
             const {model, tabs} = renderStrip();
             fireEvent.keyPress(tabs[2], {key: 'Enter', charCode: 13});
             expect(model.activeTabId).toBe('gamma');
+        });
+
+        it("shows or hides a tab's remove button when showRemoveAction changes", () => {
+            const {model, tabs} = renderStrip(),
+                removeButton = () => tabs[2].querySelector('button'),
+                gamma = model.findTab('gamma');
+            expect(removeButton()).toBeNull();
+
+            act(() => (gamma.showRemoveAction = true));
+            expect(removeButton()).not.toBeNull();
+
+            act(() => (gamma.showRemoveAction = false));
+            expect(removeButton()).toBeNull();
         });
     });
 
