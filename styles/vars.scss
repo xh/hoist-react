@@ -533,8 +533,8 @@ body {
   --xh-chip-hover-bg: oklch(from var(--xh-chip-bg) calc(l - 0.05) c h);
   --xh-chip-large-font-size: 13px;
   --xh-chip-large-height: 26px;
-  // Background of a minimal chip with no intent - a tint of the muted text color, at the alphas of
-  // the intent tints, so it shows on any surface.
+  // Background of a minimal chip with no intent - a tint of the muted text color, at the tint
+  // alphas, so it shows on any surface.
   --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-alpha));
   --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-strong-alpha));
   --xh-chip-outlined-border-color: var(--xh-border-color);
