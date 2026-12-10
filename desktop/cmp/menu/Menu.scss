@@ -13,14 +13,14 @@
   list-style: none;
   margin: 0;
   min-width: 180px;
-  padding: 4px;
+  padding: var(--xh-menu-padding);
   text-align: left;
 }
 
 .xh-menu-divider {
   border-top: 1px solid var(--xh-border-color);
   display: block;
-  margin: 4px -4px;
+  margin: 4px calc(-1 * var(--xh-menu-padding));
 }
 
 .xh-menu-item {
@@ -200,7 +200,7 @@ button.xh-menu-item {
 
 .xh-menu-header {
   border-top: 1px solid var(--xh-border-color);
-  margin: 4px -4px;
+  margin: 4px calc(-1 * var(--xh-menu-padding));
 }
 
 .xh-menu-header {
@@ -416,16 +416,15 @@ button.xh-menu-item {
     }
   }
 
-  // Section headings - see MenuHeading, rendered here as a titled menu divider. Label is
-  // aligned with the item text rather than the item icons, matching the grid context menu.
+  // Section headings - see MenuHeading, rendered here as a titled menu divider.
   .xh-menu-header {
     // The base styles put the rule above the header - Hoist moves it below, tying the label to the
     // items it introduces and sparing a leading header a stray rule at the top of the menu.
     border-top: none;
     border-bottom: var(--xh-menu-heading-border);
     background-color: var(--xh-menu-heading-bg);
-    // Negative side margins cancel the menu's own 4px padding, so the rule runs edge to edge.
-    margin: 0 -4px;
+    // Negative side margins cancel the menu's own padding, so the rule runs edge to edge.
+    margin: 0 calc(-1 * var(--xh-menu-padding));
     padding: 0;
 
     > h6 {
@@ -437,7 +436,8 @@ button.xh-menu-item {
       margin: 0;
       text-transform: var(--xh-menu-heading-text-transform);
       // Left inset lines the label up with the item icons, not the item text.
-      padding: var(--xh-menu-heading-padding-top) 10px var(--xh-menu-heading-padding-bottom) 14px;
+      padding: var(--xh-menu-heading-padding-top) 10px var(--xh-menu-heading-padding-bottom)
+        calc(var(--xh-menu-padding) + 10px);
     }
 
     // A heading that leads the menu needs no space above it.
