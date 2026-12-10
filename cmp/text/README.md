@@ -4,7 +4,7 @@
 
 `Text` and `Heading` render text of a named type. The app names what the text is, such as a label
 or a caption, and Hoist sets its font, size, weight, line height and color. They take no model and
-work on desktop and mobile. Their props are documented in `Text.ts`.
+work on desktop and mobile.
 
 Use them in place of a `span` or `div` with an app class that restyles the same kinds of text.
 Hoist components that show the same text read the same vars, so one override restyles both.
@@ -14,17 +14,17 @@ Hoist components that show the same text read the same vars, so one override res
 ```typescript
 import {heading, text} from '@xh/hoist/cmp/text';
 
-heading({children: 'P3. A morning report'}),
-text({type: 'caption', children: 'Version 12, updated 2 hours ago'}),
-text({type: 'description', children: 'Positions, P&L and exposure by sector.'}),
-text({type: 'label', children: 'Owner'}),
-text({type: 'code', children: 'p3-morning'}),
+heading({children: 'Global Equities'});
+text({type: 'caption', children: 'Updated 2 minutes ago'});
+text({type: 'description', children: 'Positions as of the close, with P&L by sector.'});
+text({type: 'label', children: 'Trader'});
+text({type: 'code', children: 'T-40213'});
 
 // Props combine: a muted caption in the warning color, on one line
-text({type: 'caption', intent: 'warning', truncate: true, children: 'Cache stale for 2 days'}),
+text({type: 'caption', intent: 'warning', truncate: true, children: 'Price delayed 15 minutes'});
 
 // A small uppercase section label
-heading({caps: true, children: 'Examples'})
+heading({caps: true, children: 'Positions'});
 ```
 
 ## Types
@@ -57,11 +57,11 @@ default is 3.
 
 Each type reads its own vars, in `vars.scss` beside `--xh-caps-*`: `--xh-text-heading-*`,
 `--xh-text-label-*`, `--xh-text-description-*`, `--xh-text-caption-*` and `--xh-text-code-*`.
-Hoist components read them too. For example, `FormField` labels read `--xh-text-label-*`, and field messages read
-`--xh-text-description-*`. The menu heading, property table label and separator label read
+Hoist components read them too. For example, `FormField` labels read `--xh-text-label-*`, and field
+messages read `--xh-text-description-*`. The menu heading, property table label and separator label read
 `--xh-text-label-text-color`.
 
-The same classes work without the component, where a component cannot go, such as a grid
+The `.xh-text--*` classes give the same look where a component cannot go, such as a grid
 `cellClass`:
 
 | Class                     | Effect                                                            |
@@ -83,5 +83,4 @@ the app to style.
 ## Related Packages
 
 - [`/styles/`](../../styles/README.md) - the `--xh-*` vars and the utility classes
-- [`/docs/theming.md`](../../docs/theming.md) - color families and type sizes
-- [`/core/`](../../core/README.md) - `Colors`, the registry of color names
+- [`/docs/theming.md`](../../docs/theming.md) - color families, `Colors` and type sizes

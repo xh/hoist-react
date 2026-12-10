@@ -67,7 +67,10 @@ export const [Text, text] = hoistCmp.withFactory<TextProps>({
     }
 });
 
-/** A heading inside content, such as a card or a section. Reads the `--xh-text-heading-*` vars. */
+/**
+ * A heading inside content, such as a card or a section, with no outer margin. Renders an h3 by
+ * default. Reads the `--xh-text-heading-*` vars.
+ */
 export const [Heading, heading] = hoistCmp.withFactory<HeadingProps>({
     displayName: 'Heading',
     model: false,
@@ -113,7 +116,7 @@ function renderText(factory, type: string, props: TextStyleProps, ref) {
                 className: classNames(
                     className,
                     type && `xh-text--${type}`,
-                    isMuted && 'xh-text--muted',
+                    isMuted && (muted || colorVars) && 'xh-text--muted',
                     !isMuted && mutedByType && 'xh-text--unmuted',
                     colorVars && 'xh-text--colored',
                     caps && 'xh-caps',

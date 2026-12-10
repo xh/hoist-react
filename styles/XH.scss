@@ -59,7 +59,7 @@ body.xh-app {
     }
   }
 
-  :is(h1, h2, h3, h4, h5):where(:not(.xh-text, .xh-text--heading)) {
+  :is(h1, h2, h3, h4, h5):where(:not(.xh-text--heading)) {
     color: var(--xh-text-color-headings);
     margin: var(--xh-spacing) 0;
   }
@@ -79,9 +79,8 @@ body.xh-app {
     }
   }
 
-  // Text types - see `text` and `heading` in cmp/text. Each reads its `--xh-text-{type}-*` vars. They
-  // come before the color classes, so a color class wins over a type's color. The modifiers take
-  // two classes, so they win over any type class, Hoist's or an app's.
+  // Text types. Before the color classes, so a color class wins over a type's color. The two-class
+  // modifiers win over any type class, Hoist's or an app's.
   .xh-text--heading {
     font-family: var(--xh-text-heading-font-family);
     font-size: var(--xh-text-heading-font-size);
@@ -99,12 +98,12 @@ body.xh-app {
     display: block;
     font-size: var(--xh-text-description-font-size);
     line-height: var(--xh-text-description-line-height);
-    color: var(--xh-text-color-muted);
+    color: var(--xh-text-description-text-color);
   }
 
   .xh-text--caption {
     font-size: var(--xh-text-caption-font-size);
-    color: var(--xh-text-color-muted);
+    color: var(--xh-text-caption-text-color);
     white-space: nowrap;
   }
 
@@ -128,7 +127,7 @@ body.xh-app {
     white-space: nowrap;
   }
 
-  .xh-text--description.xh-text--truncate {
+  :is(.xh-text--description, .xh-text--heading).xh-text--truncate {
     display: block;
   }
 
@@ -137,6 +136,7 @@ body.xh-app {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--xh-text-lines);
     overflow: hidden;
+    white-space: normal;
   }
 
   // Colors - color families

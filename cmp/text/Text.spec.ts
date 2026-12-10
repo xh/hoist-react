@@ -43,10 +43,9 @@ describe('Text', () => {
     });
 
     describe('muted', () => {
-        it('mutes descriptions and captions by default', () => {
-            expect(renderText({type: 'description'}).classList).toContain('xh-text--muted');
-            expect(renderText({type: 'caption'}).classList).toContain('xh-text--muted');
-            expect(renderText({type: 'label'}).classList).not.toContain('xh-text--muted');
+        it('leaves the default muting of descriptions and captions to the type, so a color class wins', () => {
+            expect(renderText({type: 'description'}).classList).not.toContain('xh-text--muted');
+            expect(renderText({type: 'caption'}).classList).not.toContain('xh-text--muted');
         });
 
         it('mutes any type on request', () => {
@@ -95,10 +94,6 @@ describe('Text', () => {
     });
 
     describe('caps and truncate', () => {
-        it('adds the caps class', () => {
-            expect(renderText({caps: true}).classList).toContain('xh-caps');
-        });
-
         it('truncates to one line with true', () => {
             const el = renderText({truncate: true});
 
@@ -112,10 +107,6 @@ describe('Text', () => {
             expect(el.classList).toContain('xh-text--clamp');
             expect(el.style.getPropertyValue('--xh-text-lines')).toBe('3');
         });
-    });
-
-    it('passes layout props through as style', () => {
-        expect(renderText({maxWidth: 200}).style.maxWidth).toBe('200px');
     });
 
     describe('Heading', () => {

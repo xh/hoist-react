@@ -469,8 +469,6 @@ body {
   --xh-menu-heading-padding-bottom: var(--xh-spacing-half);
   // Space above a heading that follows other items. A heading that leads its menu omits it.
   --xh-menu-heading-padding-top: var(--xh-spacing);
-  // Stronger than `--xh-text-color-muted` in both themes, to keep the small label legible on the
-  // menu bg and distinct from disabled items.
   --xh-menu-heading-text-color: var(--xh-text-label-text-color);
   --xh-menu-heading-text-transform: var(--xh-caps-text-transform);
 
@@ -600,8 +598,7 @@ body {
   --xh-caps-font-weight: 500;
   --xh-caps-font-size: var(--xh-font-size-small);
 
-  // Text types - read by the `text` and `heading` components and the `.xh-text--{type}` classes,
-  // and by Hoist components that show the same kind of text, such as form field labels.
+  // Text types, also read by component vars that show the same kind of text.
   --xh-text-heading-font-family: var(--xh-font-family-headings);
   --xh-text-heading-font-size: var(--xh-font-size-large);
   --xh-text-heading-font-weight: 600;
@@ -610,8 +607,10 @@ body {
   --xh-text-label-font-weight: 500;
   --xh-text-label-text-color: var(--xh-neutral-9);
   --xh-text-description-font-size: var(--xh-font-size-small);
+  --xh-text-description-text-color: var(--xh-text-color-muted);
   --xh-text-description-line-height: 1.45;
   --xh-text-caption-font-size: var(--xh-font-size-small);
+  --xh-text-caption-text-color: var(--xh-text-color-muted);
   --xh-text-code-font-family: var(--xh-font-family-mono);
   --xh-text-code-font-size: var(--xh-font-size-small-relative);
   // Lines a `.xh-text--clamp` element shows. Set it on the element.
@@ -1086,7 +1085,8 @@ body {
   --xh-property-table-value-font-weight: normal;
   --xh-property-table-warning-color: var(--xh-intent-warning-text-color);
 
-  // The muted text color is too faint for the empty message on a light background, but reads well on a dark one.
+  // The muted text color is too faint for the empty message on a light background, but reads
+  // well on a dark one.
   &:where(.xh-dark) {
     --xh-property-table-empty-text-color: var(--xh-text-color-muted);
   }
