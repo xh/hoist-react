@@ -1,0 +1,91 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+.xh-carousel {
+  position: relative;
+  overflow: hidden;
+
+  &:focus-visible {
+    outline: var(--xh-focus-outline);
+    outline-offset: calc(var(--xh-focus-outline-width) * -1);
+  }
+
+  &__swiper {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+
+    .swiper-slide {
+      display: flex;
+      height: 100%;
+    }
+  }
+
+  &__slide {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background-color: var(--xh-bg-alt);
+    color: var(--xh-text-color);
+    opacity: 0.8;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &--prev {
+      left: var(--xh-spacing);
+    }
+
+    &--next {
+      right: var(--xh-spacing);
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  }
+
+  &__dots {
+    position: absolute;
+    right: 0;
+    bottom: var(--xh-spacing);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: var(--xh-spacing-half);
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--xh-text-color-muted);
+    opacity: 0.5;
+    cursor: pointer;
+
+    &--active {
+      background-color: var(--xh-intent-primary);
+      opacity: 1;
+    }
+  }
+}
