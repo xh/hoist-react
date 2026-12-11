@@ -93,7 +93,7 @@ describe('Text', () => {
         });
     });
 
-    describe('caps and truncate', () => {
+    describe('truncate and lineClamp', () => {
         it('truncates to one line with true', () => {
             const el = renderText({truncate: true});
 
@@ -101,21 +101,28 @@ describe('Text', () => {
             expect(el.classList).not.toContain('xh-text--clamp');
         });
 
-        it('clamps to a number of lines with a number', () => {
-            const el = renderText({truncate: 3});
+        it('clamps to a number of lines with lineClamp', () => {
+            const el = renderText({lineClamp: 3});
 
             expect(el.classList).toContain('xh-text--clamp');
             expect(el.style.getPropertyValue('--xh-text-lines')).toBe('3');
         });
+
+        it('lets lineClamp win over truncate', () => {
+            const el = renderText({truncate: true, lineClamp: 2});
+
+            expect(el.classList).toContain('xh-text--clamp');
+            expect(el.classList).not.toContain('xh-text--truncate');
+        });
     });
 
     describe('Heading', () => {
-        it('renders an h3 with the heading type by default', () => {
+        it('renders an h3 with the heading class by default', () => {
             const el = renderHeading({});
 
             expect(el.tagName).toBe('H3');
             expect(el.classList).toContain('xh-text');
-            expect(el.classList).toContain('xh-text--heading');
+            expect(el.classList).toContain('xh-heading');
         });
 
         it('renders the h-level it is given, with the same classes', () => {

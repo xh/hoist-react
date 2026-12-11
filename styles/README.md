@@ -169,7 +169,8 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | **Background** | `--xh-bg*` | `--xh-bg`, `--xh-bg-alt`, `--xh-bg-highlight` |
 | **Text** | `--xh-text-color*` | `--xh-text-color`, `--xh-text-color-muted`, `--xh-text-color-accent` |
 | **Typography** | `--xh-font-*` | `--xh-font-family`, `--xh-font-size`, `--xh-font-size-large` |
-| **Text types** | `--xh-text-{type}-*`, `--xh-text-lines` | `--xh-text-label-font-size`, `--xh-text-heading-text-color` |
+| **Headings** | `--xh-heading-*`, `--xh-heading-{level}-*` | `--xh-heading-font-weight`, `--xh-heading-2-font-size` |
+| **Text types** | `--xh-text-{type}-*`, `--xh-text-lines` | `--xh-text-label-font-size`, `--xh-text-caption-text-color` |
 | **Spacing** | `--xh-spacing*` | `--xh-spacing`, `--xh-spacing-half`, `--xh-spacing-double` |
 | **Borders** | `--xh-border-*` | `--xh-border-color`, `--xh-border-solid`, `--xh-border-radius` |
 | **Shadows** | `--xh-shadow-color`, `--xh-box-shadow*` | `--xh-shadow-color`, `--xh-box-shadow-small`, `--xh-box-shadow-large` |
@@ -406,7 +407,7 @@ when it does the job. The table lists every class:
 | **Corners** | `.xh-rounded` | Rounded corners only, with no border. Use on a box with a background. |
 | **Typography** | `.xh-bold`, `.xh-font-family-headings`, `.xh-font-family-mono`, `.xh-font-size-large`, `.xh-font-size-small` | Font weight, family and size |
 | **Caps labels** | `.xh-caps` | The small uppercase label look, from the `--xh-caps-*` vars |
-| **Text types** | `.xh-text--heading`, `.xh-text--label`, `.xh-text--description`, `.xh-text--caption`, `.xh-text--code`, `.xh-text--truncate`, `.xh-text--clamp` | A text type's look, from its `--xh-text-{type}-*` vars. See the [Text package](../cmp/text/README.md). |
+| **Text types** | `.xh-text--label`, `.xh-text--description`, `.xh-text--caption`, `.xh-text--code`, `.xh-text--truncate`, `.xh-text--clamp` | A text type's look, from its `--xh-text-{type}-*` vars. See the [Text package](../cmp/text/README.md). |
 | **Padding** | `.xh-pad`, `.xh-pad-half`, `.xh-pad-double`, `.xh-pad-top`, `.xh-pad-right`, `.xh-pad-bottom`, `.xh-pad-left`, `.xh-pad-lr`, `.xh-pad-tb`, `.xh-pad-none` | Padding from `--xh-spacing` |
 | **Margin** | `.xh-margin`, `.xh-margin-half`, `.xh-margin-double`, `.xh-margin-top`, `.xh-margin-right`, `.xh-margin-bottom`, `.xh-margin-left`, `.xh-margin-lr`, `.xh-margin-tb`, `.xh-margin-none` | Margin from `--xh-spacing` |
 | **Patterns** | `.xh-tiled-bg` | Lightly tiled background, with a dark theme variant |

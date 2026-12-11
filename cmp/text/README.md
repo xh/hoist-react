@@ -2,9 +2,9 @@
 
 ## Overview
 
-`Text` and `Heading` render text of a named type. The app names what the text is, such as a label
-or a caption, and Hoist sets its font, size, weight, line height and color. They take no model and
-work on desktop and mobile.
+`Text` renders text of a named type. The app names what the text is, such as a label or a
+caption, and Hoist sets its font, size, weight, line height and color. `Heading` renders a heading
+by level. Both take no model and work on desktop and mobile.
 
 Use them in place of a `span` or `div` with an app class that restyles the same kinds of text.
 Hoist components that show the same text read the same vars, so one override restyles both.
@@ -15,6 +15,7 @@ Hoist components that show the same text read the same vars, so one override res
 import {heading, text} from '@xh/hoist/cmp/text';
 
 heading({children: 'Global Equities'});
+heading({level: 2, children: 'Positions'});
 text({type: 'caption', children: 'Updated 2 minutes ago'});
 text({type: 'description', children: 'Positions as of the close, with P&L by sector.'});
 text({type: 'label', children: 'Trader'});
@@ -31,16 +32,42 @@ heading({caps: true, children: 'Positions'});
 
 | Type          | For                                                  | Default look                                    | Renders |
 |---------------|------------------------------------------------------|-------------------------------------------------|---------|
-| `heading`     | A title inside content: a card, a section, a group   | Headings font, large size, 600, headings color  | `h3`    |
 | `label`       | The name of a field or a value                       | 12px (mobile: the input label size), 500, label color | `span` |
 | `description` | A sentence or two under a heading or a field         | Small, muted, line height 1.45, own line        | `span`  |
 | `caption`     | Metadata next to a name: a count, a date, a version  | Small, muted, one line                          | `span`  |
 | `code`        | Ids, field names, inline code                        | Mono, 0.9em                                     | `span`  |
 
+A caption and a description share a small, muted look but play different roles. A caption is
+short metadata that sits inline, next to the name it describes: `12 positions`, `Updated 2 minutes
+ago`. A description is a sentence or two that explains something, on its own line below a heading
+or a field. If the text is a phrase beside a name, use a caption. If it reads as prose, use a
+description.
+
 `text` renders a `span` for every type, so it is valid inside any element that holds text. A
 description takes `display: block`, so it starts on its own line. `text` with no `type` renders body
-text. `heading` is the heading type, and its `level` sets the h-level only, not the look. Its
-default is 3.
+text.
+
+## Headings
+
+`heading` renders an h-tag, h3 by default. Its `level` sets both the tag and the look. A plain
+`h2()` and `heading({level: 2})` look the same, because Hoist styles every h-tag by level. Use
+`heading` for its props, such as `intent`, `muted`, `caps` and `lineClamp`, and where a heading sits
+inside a layout. A plain h-tag has an outer margin, from `--xh-heading-margin`. A `heading` has
+none, so its layout spaces it.
+
+| Level | Desktop | Mobile | Weight |
+|-------|---------|--------|--------|
+| 1     | 24px    | 36px   | 600    |
+| 2     | 20px    | 30px   | 600    |
+| 3     | 16px    | 24px   | 600    |
+| 4     | 14px    | 18px   | 500    |
+| 5     | 13px    | 18px   | 500    |
+| 6     | 12px    | 18px   | 500    |
+
+The shared `--xh-heading-*` vars set the font family, text color, weight, line height and margin of
+every level. Each level sets `--xh-heading-{level}-font-size` and `--xh-heading-{level}-font-weight`.
+Levels 4 to 6 sit 100 lighter than `--xh-heading-font-weight`, so one change to that var moves every
+level.
 
 ## Props
 
@@ -49,14 +76,14 @@ default is 3.
   any CSS color, and wins over `intent`.
 - **`muted`** sets muted contrast, in whatever color applies. Descriptions and captions are muted
   by default. Pass `muted: false` to show them at full contrast.
-- **`caps`** applies the `.xh-caps` look, which wins over the type's size and weight.
-- **`truncate`** keeps the text to one line with an ellipsis. A number clamps it to that many lines.
+- **`caps`** applies the `.xh-caps` look, which wins over the type's or level's size and weight.
+- **`truncate`** keeps the text to one line with an ellipsis.
+- **`lineClamp`** clamps the text to that many lines, with an ellipsis. It wins over `truncate`.
 - Layout props, such as `flex` and `maxWidth`, set the style, as on a `Box`.
 
 ## Styling
 
-Each type reads its own vars, in `vars.scss` beside `--xh-caps-*`: `--xh-text-heading-*`,
-`--xh-text-label-*`, `--xh-text-description-*`, `--xh-text-caption-*` and `--xh-text-code-*`.
+Each type reads its own vars, in `vars.scss` beside `--xh-caps-*`: `--xh-text-label-*`, `--xh-text-description-*`, `--xh-text-caption-*` and `--xh-text-code-*`.
 Hoist components read them too. For example, `FormField` labels read `--xh-text-label-*`, and field
 messages read `--xh-text-description-*`. The menu heading, property table label and separator label read
 `--xh-text-label-text-color`.

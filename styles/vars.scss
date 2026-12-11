@@ -604,11 +604,29 @@ body {
   --xh-caps-font-weight: 500;
   --xh-caps-font-size: var(--xh-font-size-small);
 
+  // Headings - plain h1 to h6 tags and the `heading()` component, by level. The shared vars set
+  // the look of every level. Each level sets its own size, and its own weight, which defaults to
+  // the shared weight. h4 to h6 sit 100 lighter, so small headings do not read as heavy.
+  --xh-heading-font-family: var(--xh-font-family-headings);
+  --xh-heading-text-color: var(--xh-text-color-headings);
+  --xh-heading-font-weight: 600;
+  --xh-heading-line-height: 1.25;
+  // Outer margin of a plain h-tag. `heading()` has none, so its layout spaces it.
+  --xh-heading-margin: var(--xh-spacing) 0;
+  --xh-heading-1-font-size: 24px;
+  --xh-heading-1-font-weight: var(--xh-heading-font-weight);
+  --xh-heading-2-font-size: 20px;
+  --xh-heading-2-font-weight: var(--xh-heading-font-weight);
+  --xh-heading-3-font-size: 16px;
+  --xh-heading-3-font-weight: var(--xh-heading-font-weight);
+  --xh-heading-4-font-size: 14px;
+  --xh-heading-4-font-weight: calc(var(--xh-heading-font-weight) - 100);
+  --xh-heading-5-font-size: 13px;
+  --xh-heading-5-font-weight: calc(var(--xh-heading-font-weight) - 100);
+  --xh-heading-6-font-size: 12px;
+  --xh-heading-6-font-weight: calc(var(--xh-heading-font-weight) - 100);
+
   // Text types, also read by component vars that show the same kind of text.
-  --xh-text-heading-font-family: var(--xh-font-family-headings);
-  --xh-text-heading-font-size: var(--xh-font-size-large);
-  --xh-text-heading-font-weight: 600;
-  --xh-text-heading-text-color: var(--xh-text-color-headings);
   --xh-text-label-font-size: 12px;
   --xh-text-label-font-weight: 500;
   --xh-text-label-text-color: var(--xh-neutral-9);
@@ -636,6 +654,12 @@ body {
     --xh-input-height: 36px;
     --xh-input-label-font-size: var(--xh-font-size);
     --xh-text-label-font-size: var(--xh-input-label-font-size);
+    --xh-heading-1-font-size: 36px;
+    --xh-heading-2-font-size: 30px;
+    --xh-heading-3-font-size: 24px;
+    --xh-heading-4-font-size: 18px;
+    --xh-heading-5-font-size: 18px;
+    --xh-heading-6-font-size: 18px;
   }
 
 

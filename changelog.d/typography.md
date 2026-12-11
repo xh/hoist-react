@@ -1,12 +1,18 @@
 ### 🎁 New Features
 
-* Added `Text` and `Heading` in `@xh/hoist/cmp/text`, for text of a named type: `label`,
-  `description`, `caption`, `code`, and headings. Their `intent`, `color`, `muted`, `caps` and
-  `truncate` props combine. See [`cmp/text/README.md`](cmp/text/README.md).
+* Added `Text` and `Heading` in `@xh/hoist/cmp/text`. `Text` renders text of a named type:
+  `label`, `description`, `caption` or `code`. `Heading` renders a heading by `level`. Their
+  `intent`, `color`, `muted`, `caps`, `truncate` and `lineClamp` props combine. See
+  [`cmp/text/README.md`](cmp/text/README.md).
 * Added the `h5` element factory.
 
 ### ✨ Styles
 
+* Changed h1 to h6 to a size and weight for each level, from new `--xh-heading-*` vars, on desktop
+  and mobile. Desktop sizes are 24, 20, 16, 14, 13 and 12px, at weight 600 for h1 to h3 and 500 for
+  h4 to h6, from browser default sizes in bold. Mobile keeps its sizes. Headings take a line height
+  of 1.25, and h6 now takes the headings color and margin as the other levels do. The global rule
+  that sets them drops to tag specificity, so any app rule on a heading wins.
 * Added `--xh-text-{type}-*` vars for each text type, and matching `.xh-text--{type}` classes for
   places a component cannot go, such as a grid `cellClass`.
 * Changed `FormField` field messages to the description type: 11px on desktop and 13px on mobile,

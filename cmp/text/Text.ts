@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import classNames from 'classnames';
-import {includes, isNumber} from 'lodash';
+import {includes} from 'lodash';
 
 import {h1, h2, h3, h4, h5, h6, span} from '@xh/hoist/cmp/layout';
 import type {BoxProps, ColorName, HoistProps, Intent} from '@xh/hoist/core';
@@ -39,8 +39,11 @@ interface TextStyleProps extends HoistProps, BoxProps {
     /** Small uppercase, from the `--xh-caps-*` vars. */
     caps?: boolean;
 
-    /** True to keep to one line with an ellipsis, or the number of lines to clamp to. */
-    truncate?: boolean | number;
+    /** True to keep to one line with an ellipsis. */
+    truncate?: boolean;
+
+    /** Number of lines to clamp to, with an ellipsis. Wins over `truncate`. */
+    lineClamp?: number;
 }
 
 export interface TextProps extends TextStyleProps {
@@ -49,7 +52,7 @@ export interface TextProps extends TextStyleProps {
 }
 
 export interface HeadingProps extends TextStyleProps {
-    /** The h-level to render. It does not change the look. Default 3. */
+    /** The h-level to render, which sets the look from the `--xh-heading-{level}-*` vars. Default 3. */
     level?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
@@ -69,15 +72,16 @@ export const [Text, text] = hoistCmp.withFactory<TextProps>({
 
 /**
  * A heading inside content, such as a card or a section, with no outer margin. Renders an h3 by
- * default. Reads the `--xh-text-heading-*` vars.
+ * default. Looks the same as a plain h-tag of its level, and adds the color, contrast and
+ * truncation props of `text`.
  */
 export const [Heading, heading] = hoistCmp.withFactory<HeadingProps>({
     displayName: 'Heading',
     model: false,
-    className: 'xh-text',
+    className: 'xh-text xh-heading',
 
     render({level = 3, ...props}, ref) {
-        return renderText(HEADINGS[level - 1], 'heading', props, ref);
+        return renderText(HEADINGS[level - 1], null, props, ref);
     }
 });
 
@@ -97,6 +101,7 @@ function renderText(factory, type: string, props: TextStyleProps, ref) {
                 muted,
                 caps,
                 truncate,
+                lineClamp,
                 children,
                 testId,
                 domAttrs,
@@ -105,8 +110,7 @@ function renderText(factory, type: string, props: TextStyleProps, ref) {
         ] = splitLayoutProps(props),
         colorVars = colorRegistry.getStyleVars(color ?? intent),
         mutedByType = includes(MUTED_TYPES, type),
-        isMuted = muted ?? mutedByType,
-        lines = isNumber(truncate) ? truncate : null;
+        isMuted = muted ?? mutedByType;
 
     return factory({
         ref,
@@ -120,11 +124,17 @@ function renderText(factory, type: string, props: TextStyleProps, ref) {
                     !isMuted && mutedByType && 'xh-text--unmuted',
                     colorVars && 'xh-text--colored',
                     caps && 'xh-caps',
-                    truncate === true && 'xh-text--truncate',
-                    lines && 'xh-text--clamp'
+                    truncate && !lineClamp && 'xh-text--truncate',
+                    lineClamp && 'xh-text--clamp'
                 )
             },
-            {style: {...layoutProps, ...colorVars, ...(lines && {'--xh-text-lines': lines})}},
+            {
+                style: {
+                    ...layoutProps,
+                    ...colorVars,
+                    ...(lineClamp && {'--xh-text-lines': lineClamp})
+                }
+            },
             {[TEST_ID]: testId, ...domAttrs},
             restProps
         )

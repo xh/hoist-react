@@ -59,11 +59,6 @@ body.xh-app {
     }
   }
 
-  :is(h1, h2, h3, h4, h5):where(:not(.xh-text--heading)) {
-    color: var(--xh-text-color-headings);
-    margin: var(--xh-spacing) 0;
-  }
-
   .xh-title-tip {
     cursor: pointer;
   }
@@ -81,13 +76,6 @@ body.xh-app {
 
   // Text types. Before the color classes, so a color class wins over a type's color. The two-class
   // modifiers win over any type class, Hoist's or an app's.
-  .xh-text--heading {
-    font-family: var(--xh-text-heading-font-family);
-    font-size: var(--xh-text-heading-font-size);
-    font-weight: var(--xh-text-heading-font-weight);
-    color: var(--xh-text-heading-text-color);
-  }
-
   .xh-text--label {
     font-size: var(--xh-text-label-font-size);
     font-weight: var(--xh-text-label-font-weight);
@@ -127,7 +115,7 @@ body.xh-app {
     white-space: nowrap;
   }
 
-  :is(.xh-text--description, .xh-text--heading).xh-text--truncate {
+  :is(.xh-text--description, .xh-heading).xh-text--truncate {
     display: block;
   }
 
@@ -269,7 +257,26 @@ body.xh-app {
   }
 }
 
+// Headings by level, plain h-tags and `heading()` alike, at tag specificity so any app rule on a
+// heading wins.
+:where(.xh-app) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--xh-heading-font-family);
+  line-height: var(--xh-heading-line-height);
+  color: var(--xh-heading-text-color);
+}
+
+@for $level from 1 through 6 {
+  :where(.xh-app) h#{$level} {
+    font-size: var(--xh-heading-#{$level}-font-size);
+    font-weight: var(--xh-heading-#{$level}-font-weight);
+  }
+}
+
+:where(.xh-app) :is(h1, h2, h3, h4, h5, h6):where(:not(.xh-heading)) {
+  margin: var(--xh-heading-margin);
+}
+
 // No outer margin, at zero specificity, so an app class can space a heading.
-:where(.xh-text--heading) {
+:where(.xh-heading) {
   margin: 0;
 }
