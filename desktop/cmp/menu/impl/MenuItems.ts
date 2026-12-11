@@ -106,6 +106,8 @@ export function parseMenuItems(
                 intent: item.intent,
                 className: item.className,
                 onClick: actionFn ? e => wait().then(() => actionFn(e, context)) : null, // do async to allow menu to close
+                onMouseEnter: item.onMouseEnter,
+                onMouseLeave: item.onMouseLeave,
                 href: item.href,
                 target: item.target,
                 disabled: item.disabled,
