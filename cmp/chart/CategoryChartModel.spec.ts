@@ -137,6 +137,84 @@ describe('CategoryChartModel', () => {
             expect(warn).not.toHaveBeenCalled();
         });
 
+        it('skips values at or below zero on a log axis, with a warning', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                model = create({
+                    axes: [{id: 'pnl', type: 'logarithmic'}, {id: 'ret'}],
+                    series: [
+                        {id: 'pnl', field: 'pnl', axis: 'pnl'},
+                        {id: 'ret', field: 'ret', axis: 'ret'}
+                    ]
+                });
+            onTestFinished(() => warn.mockRestore());
+            model.store.loadData([
+                {sector: 'Tech', pnl: 10, ret: -0.1},
+                {sector: 'Energy', pnl: 0, ret: 0},
+                {sector: 'Cash', pnl: -5, ret: 0.02}
+            ]);
+            const [pnl, ret] = model.chartModel.series;
+            expect(pnl.data).toEqual([10, null, null]);
+            expect(ret.data).toEqual([-0.1, 0, 0.02]);
+            expect(warn).toHaveBeenCalledOnce();
+            expect(warn).toHaveBeenCalledWith(
+                expect.stringMatching(/'pnl' has 2 point\(s\) at or below zero/)
+            );
+        });
+
+        it('draws a log axis as linear where it holds a waterfall or a percent stack', () => {
+            const axisTypes = (config: Partial<CategoryChartConfig>) => {
+                const model = create({
+                    axes: [{id: 'pnl', type: 'logarithmic'}],
+                    series: [{id: 'pnl', field: 'pnl'}],
+                    ...config
+                });
+                model.store.loadData([{sector: 'Tech', pnl: -5}]);
+                return [
+                    model.chartModel.highchartsConfig.yAxis[0].type,
+                    model.chartModel.series[0].data[0]
+                ];
+            };
+            expect(axisTypes({})).toEqual(['logarithmic', null]);
+            expect(axisTypes({stacking: 'normal'})).toEqual(['logarithmic', null]);
+            expect(axisTypes({stacking: 'percent'})).toEqual(['linear', -5]);
+            expect(axisTypes({type: 'waterfall'})).toEqual([
+                'linear',
+                expect.objectContaining({y: -5})
+            ]);
+        });
+
+        it('draws a log axis as linear for a percent stack whose split series has no rows yet', () => {
+            const model = create({
+                axes: [{id: 'pnl', type: 'logarithmic'}],
+                stacking: 'percent',
+                series: [
+                    {id: 'pnl', field: 'pnl', splitBy: 'fund'},
+                    {id: 'ret', field: 'ret', type: 'line'}
+                ]
+            });
+            model.store.loadData([{sector: 'Tech', ret: -0.1}]);
+            const {highchartsConfig, series} = model.chartModel;
+            expect(highchartsConfig.yAxis[0].type).toBe('linear');
+            expect(series.map(it => [it.id, it.data])).toEqual([['ret', [-0.1]]]);
+        });
+
+        it('drops a bound at or below zero from a log axis, with a warning', () => {
+            const warn = vi.spyOn(CategoryChartModel.prototype, 'logWarn'),
+                yAxis = (config: Partial<CategoryChartConfig>) =>
+                    create({
+                        axes: [{id: 'pnl', type: 'logarithmic', min: 0, max: 100}],
+                        series: [{id: 'pnl', field: 'pnl'}],
+                        ...config
+                    }).chartModel.highchartsConfig.yAxis[0];
+            onTestFinished(() => warn.mockRestore());
+            expect(yAxis({})).toMatchObject({type: 'logarithmic', min: null, max: 100});
+            expect(warn).toHaveBeenCalledWith('Problems in chart config:', [
+                'axes[0].min: must be greater than 0'
+            ]);
+            // Drawn as linear, the axis keeps its bound.
+            expect(yAxis({stacking: 'percent'})).toMatchObject({type: 'linear', min: 0});
+        });
+
         it('skips rows with no category: null, undefined or blank', () => {
             const model = create({series: [{id: 'pnl', field: 'pnl'}]}),
                 chart = fakeChart(['pnl'], []);

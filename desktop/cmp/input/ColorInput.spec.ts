@@ -34,7 +34,7 @@ describe('ColorInput', () => {
         const labels = [...menu().querySelectorAll('.xh-color-input__group-label')].map(
             it => it.textContent
         );
-        expect(labels.slice(0, 3)).toEqual(['Semantic', 'Intents', 'Palette']);
+        expect(labels.slice(0, 3)).toEqual(['Values', 'Status', 'Colors']);
         expect(labels.at(-1)).toBe('Custom');
     });
 

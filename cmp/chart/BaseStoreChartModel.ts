@@ -672,6 +672,16 @@ export abstract class BaseStoreChartModel<
         });
     }
 
+    /** Warn once per count of the values each series skips, by id, on a log axis. */
+    protected logSkippedOnLogAxis(skipped: Record<string, number>) {
+        Object.entries(skipped).forEach(([id, count]) =>
+            this.logWarnOnce(
+                `log:${id}:${count}`,
+                `Series '${id}' has ${count} point(s) at or below zero on a logarithmic axis. They are not shown.`
+            )
+        );
+    }
+
     protected logWarnOnce(key: string, msg: string) {
         if (this.loggedWarnings.has(key)) return;
         this.loggedWarnings.add(key);

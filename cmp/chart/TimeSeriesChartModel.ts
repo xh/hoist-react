@@ -17,6 +17,7 @@ import {
     type ChartMenuOwnerToken,
     initChartPersist
 } from './impl/ChartModelSupport';
+import {axisBounds} from './impl/ChartOptionsSupport';
 import {type SplitSeries, splitRows} from './impl/ChartSeriesSupport';
 import {toEpochMs} from './impl/ChartSpecSupport';
 import {
@@ -26,6 +27,7 @@ import {
     rebaseSeriesOptions,
     resolveSeriesAxis,
     resolveTimeSeriesLayout,
+    resolveValueAxisType,
     type TimeSeriesBuildInput,
     type TimeSeriesChartHandlers,
     type TimePoint
@@ -464,23 +466,35 @@ export class TimeSeriesChartModel extends BaseStoreChartModel<
         return this.data.recordIds[seriesId]?.[index];
     }
 
-    /** Store rows, partitioned into series and read as points. */
+    /**
+     * Store rows, partitioned into series and read as points. On a log axis, a series skips values
+     * at or below zero, and the model logs a warning.
+     */
     @computed
     protected override get data(): TimeSeriesData {
         const {timeField, templates} = this,
             records = this.store.records,
+            layout = resolveTimeSeriesLayout(this.getSpec()),
+            logAxes = new Set(layout.axes.filter(it => it.type === 'logarithmic').map(it => it.id)),
             {series, splitCounts} = splitRows(records, templates),
             templatesById = keyBy(templates, 'id'),
             points: Record<string, TimePoint[]> = {},
-            recordIds: Record<string, StoreRecordId[]> = {};
+            recordIds: Record<string, StoreRecordId[]> = {},
+            skipped: Record<string, number> = {};
 
         series.forEach(s => {
-            const {field} = templatesById[s.templateId],
+            const seriesSpec = templatesById[s.templateId],
+                isLog = logAxes.has(resolveSeriesAxis(seriesSpec, layout).axis),
                 rows: [number, number, StoreRecordId][] = [];
             s.rows.forEach(rec => {
                 const x = toEpochMs(rec.data[timeField]),
-                    y = rec.data[field];
-                if (x != null) rows.push([x, isFinite(y) ? y : null, rec.id]);
+                    y = rec.data[seriesSpec.field];
+                if (x == null) return;
+                if (isLog && isFinite(y) && y <= 0) {
+                    skipped[s.id] = (skipped[s.id] ?? 0) + 1;
+                    return;
+                }
+                rows.push([x, isFinite(y) ? y : null, rec.id]);
             });
             const sorted = sortBy(rows, it => it[0]);
             if (sorted.some((it, idx) => idx > 0 && it[0] === sorted[idx - 1][0])) {
@@ -505,6 +519,7 @@ export class TimeSeriesChartModel extends BaseStoreChartModel<
         });
 
         this.logSplitLimits(splitCounts);
+        this.logSkippedOnLogAxis(skipped);
         return {
             series,
             splitCounts,
@@ -646,12 +661,31 @@ export class TimeSeriesChartModel extends BaseStoreChartModel<
             }
         });
 
+        if (this.syncAxisTypes(chart)) redraw = true;
         if (!!chart.options.navigator?.enabled !== this.showNavigator) {
             chart.update({navigator: {enabled: this.showNavigator}}, false);
             redraw = true;
         }
         if (this.syncRange(chart, isNewChart)) redraw = true;
         if (redraw) chart.redraw();
+    }
+
+    /**
+     * Set each log axis to the type the rebase calls for, without a redraw. True if any changed.
+     * See `resolveValueAxisType()`.
+     */
+    private syncAxisTypes(chart: any): boolean {
+        const {axes} = resolveTimeSeriesLayout(this.getSpec());
+        let ret = false;
+        axes.forEach(axis => {
+            if (axis.type !== 'logarithmic') return;
+            const live = chart.yAxis?.find(it => it.options?.id === axis.id),
+                type = resolveValueAxisType(axis, this.resolvedSeries, this.rebase);
+            if (!live || (live.options.type ?? 'linear') === type) return;
+            live.update({type, ...axisBounds(axis, type === 'logarithmic')}, false);
+            ret = true;
+        });
+        return ret;
     }
 
     /** Set the chart's extremes to the range, without a redraw. True if they changed. */

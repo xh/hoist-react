@@ -28,7 +28,7 @@ import {action, observable} from '@xh/hoist/mobx';
 import {getTestId, TEST_ID, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {capitalize, groupBy, map} from 'lodash';
+import {groupBy, map} from 'lodash';
 import {swatch} from './impl/Swatch';
 import './ColorInput.scss';
 
@@ -73,7 +73,7 @@ export interface ColorInputProps extends HoistProps, HoistInputProps, LayoutProp
  * the member to draw, such as its text color or a tint, so a choice reads well in both themes.
  *
  * Swatches come from {@link Colors.list}, by group: semantic aliases first, then intents, the named
- * colors, and the app's own.
+ * colors, and the app's own. Each group's heading is its label - see {@link Colors.registerGroup}.
  */
 export const [ColorInput, colorInput] = hoistCmp.withFactory<ColorInputProps>({
     displayName: 'ColorInput',
@@ -87,8 +87,6 @@ export const [ColorInput, colorInput] = hoistCmp.withFactory<ColorInputProps>({
 //-----------------------
 // Implementation
 //-----------------------
-const GROUP_LABELS = {semantic: 'Semantic', intent: 'Intents', palette: 'Palette', app: 'App'};
-
 class ColorInputModel extends HoistInputModel {
     override xhImpl = true;
 
@@ -151,7 +149,11 @@ class ColorInputModel extends HoistInputModel {
 
 const cmp = hoistCmp.factory<ColorInputModel>(({model, className, ...props}, ref) => {
     return div({
-        className: classNames(className, props.size === 'compact' && 'xh-color-input--compact'),
+        className: classNames(
+            className,
+            props.size === 'compact' && 'xh-color-input--compact',
+            !withDefault(props.showName, true) && 'xh-color-input--swatch-only'
+        ),
         style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         children: popover({
@@ -233,7 +235,7 @@ const colorMenu = hoistCmp.factory<ColorInputModel>(({model, props}) => {
                     children: [
                         div({
                             className: 'xh-color-input__group-label',
-                            children: GROUP_LABELS[group] ?? capitalize(group)
+                            children: Colors.getGroupLabel(group)
                         }),
                         div({
                             className: 'xh-color-input__row',

@@ -304,7 +304,7 @@ export class XYChartModel extends BaseStoreChartModel<
         });
 
         this.logSplitLimits(splitCounts);
-        this.logSkipped(skipped);
+        this.logSkippedOnLogAxis(skipped);
         return {series, splitCounts, points, intraday};
     }
 
@@ -355,15 +355,6 @@ export class XYChartModel extends BaseStoreChartModel<
                 set: v => this.setSeriesState(v)
             }
         ]);
-    }
-
-    private logSkipped(skipped: Record<string, number>) {
-        Object.entries(skipped).forEach(([id, count]) =>
-            this.logWarnOnce(
-                `log:${id}:${count}`,
-                `Series '${id}' has ${count} point(s) at or below zero on a logarithmic axis. They are not shown.`
-            )
-        );
     }
 
     //------------------------------------

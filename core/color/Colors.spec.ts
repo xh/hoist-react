@@ -221,6 +221,23 @@ describe('Colors', () => {
         });
     });
 
+    describe('group labels', () => {
+        it('labels the built-in groups, and capitalizes a group with no label', () => {
+            expect(
+                ['semantic', 'intent', 'palette', 'app'].map(it => Colors.getGroupLabel(it))
+            ).toEqual(['Values', 'Status', 'Colors', 'Other']);
+            expect(Colors.getGroupLabel('desks')).toBe('Desks');
+        });
+
+        it('relabels a group for every picker', () => {
+            Colors.registerGroup({name: 'app', label: 'Brand'});
+            onTestFinished(() => Colors.registerGroup({name: 'app', label: 'Other'}));
+
+            expect(Colors.getGroupLabel('app')).toBe('Brand');
+            expect(() => Colors.registerGroup({name: 'app', label: ''})).toThrow(/label/);
+        });
+    });
+
     describe('validate', () => {
         it('accepts a registered name or a hex color', () => {
             expect(Colors.validate('blue')).toEqual([]);
