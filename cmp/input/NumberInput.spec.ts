@@ -4,12 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {div} from '@xh/hoist/cmp/layout';
 import {numberInput} from '@xh/hoist/cmp/input';
 import {HoistModel} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
+import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * How the shared NumberInput edits, steps and commits numbers in a desktop app.
@@ -90,6 +92,30 @@ describe('NumberInput (desktop)', () => {
         fireEvent.keyDown(input, {key: 'ArrowUp'});
         expect(input.value).toBe('1,235');
     });
+
+    describe('selectOnFocus', () => {
+        it('selects the text of a focused input', async () => {
+            const [input] = renderPair({selectOnFocus: true}),
+                select = vi.spyOn(input, 'select');
+            input.focus();
+            await wait();
+            expect(select).toHaveBeenCalledOnce();
+        });
+
+        // In Chrome, select() also takes focus, so a stale select on the first input pulled
+        // focus back from the second, and the two inputs then traded focus in an endless loop.
+        it('skips the select once focus has moved on to another input', async () => {
+            const [first, second] = renderPair({selectOnFocus: true}),
+                firstSelect = vi.spyOn(first, 'select'),
+                secondSelect = vi.spyOn(second, 'select');
+            first.focus();
+            second.focus();
+            await wait();
+            expect(firstSelect).not.toHaveBeenCalled();
+            expect(secondSelect).toHaveBeenCalledOnce();
+            expect(document.activeElement).toBe(second);
+        });
+    });
 });
 
 //------------------
@@ -110,6 +136,22 @@ function renderBound(value: number, props: any) {
     render(numberInput({model, bind: 'value', testId: 'input', ...props}));
     const input = screen.getByTestId('input') as HTMLInputElement;
     return {input, model};
+}
+
+// Two inputs side by side, each bound to its own model.
+function renderPair(props: any): [HTMLInputElement, HTMLInputElement] {
+    const models = [new FormModel(1), new FormModel(2)];
+    onTestFinished(() => models.forEach(it => it.destroy()));
+    render(
+        div(
+            numberInput({model: models[0], bind: 'value', testId: 'first', ...props}),
+            numberInput({model: models[1], bind: 'value', testId: 'second', ...props})
+        )
+    );
+    return [
+        screen.getByTestId('first') as HTMLInputElement,
+        screen.getByTestId('second') as HTMLInputElement
+    ];
 }
 
 // A typed key is blocked if its keydown or keypress has its default prevented.
