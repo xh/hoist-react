@@ -442,12 +442,14 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                     if (!hadUnsavedState && !this.hasUnsavedState) this.applyUserState(state);
                 });
 
-                // Fast-forward the current view if it was updated elsewhere.
-                // Skip while an explicit view load is pending - this is subordinate background work
+                // Fast-forward the current view if it was updated elsewhere, or leave it if it was
+                // deleted. Skip while an explicit view load is pending - this is background work.
                 const {view} = this;
                 if (!view.isDefault && !this.selectTask.isPending) {
                     const latestInfo = find(views, {token: view.token});
-                    if (latestInfo && latestInfo.lastUpdated > view.lastUpdated) {
+                    if (!latestInfo) {
+                        await this.loadViewAsync(this.initialViewSpec?.(views)?.token, null, ctx);
+                    } else if (latestInfo.lastUpdated > view.lastUpdated) {
                         this.loadViewAsync(view.token, this.pendingValue, ctx);
                     }
                 }
@@ -491,6 +493,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 const view = await this.dataAccess.createViewAsync(spec, ctx);
                 this.noteSuccess(`Created ${view.typedName}`);
                 this.setAsView(view);
+                this.refreshOtherInstances();
             });
     }
 
@@ -518,6 +521,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 this.noteSuccess(`Saved ${view.typedName}`);
 
                 this.refreshAsync();
+                this.refreshOtherInstances();
             });
     }
 
@@ -596,16 +600,19 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
     /** Update all aspects of a view's metadata.*/
     async updateViewInfoAsync(view: ViewInfo, updates: ViewUpdateSpec): Promise<View<T>> {
-        return this.runner()
+        const ret = await this.runner()
             .span('updateInfo')
             .run(ctx => this.dataAccess.updateViewInfoAsync(view, updates, ctx));
+        this.refreshOtherInstances();
+        return ret;
     }
 
     /** Apply the same metadata updates to multiple views. */
     async updateViewsInfoAsync(views: ViewInfo[], updates: ViewUpdateSpec): Promise<void> {
-        return this.runner()
+        await this.runner()
             .span('bulkUpdateInfo')
             .run(ctx => this.dataAccess.updateViewsInfoAsync(views, updates, ctx));
+        this.refreshOtherInstances();
     }
 
     /**
@@ -613,9 +620,10 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
      * namespaced separately for global vs. user-owned views - `isGlobal` selects which to rename.
      */
     async renameGroupAsync(from: string, to: string, isGlobal: boolean): Promise<void> {
-        return this.runner()
+        await this.runner()
             .span('renameGroup')
             .run(ctx => this.dataAccess.renameGroupAsync(from, to, isGlobal, ctx));
+        this.refreshOtherInstances();
     }
 
     async deleteViewsAsync(toDelete: ViewInfo[]): Promise<void> {
@@ -629,15 +637,9 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                     exception = e;
                 }
 
+                // The refresh moves this instance off a deleted current view.
                 await this.refreshAsync();
-                const {views} = this;
-
-                if (
-                    toDelete.some(view => view.isCurrentView) &&
-                    !views.some(view => view.isCurrentView)
-                ) {
-                    await this.loadViewAsync(this.initialViewSpec?.(views)?.token, null, ctx);
-                }
+                this.refreshOtherInstances();
 
                 if (exception) throw exception;
             });
@@ -766,6 +768,10 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         await this.runner()
             .span('updateState')
             .run(ctx => this.dataAccess.updateStateAsync(update, ctx))
+            .then(() => {
+                // Pins and auto-save are shared across the type - the current view is not.
+                if ('userPinned' in update || 'autoSave' in update) this.refreshOtherInstances();
+            })
             .catch(e => this.handleException(e, {showAlert: false}));
         this.savedUserState = state;
     }
@@ -821,6 +827,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                         .linkTo(this.saveTask);
 
                     this.applySavedView(updated, pendingValue);
+                    this.refreshOtherInstances(updated.token);
                 } catch (e) {
                     // TODO: How to alert but avoid for flaky or spam when user editing a deleted view
                     // Keep count and alert server and user once at count n?
@@ -860,6 +867,19 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
         // Ensure providers have a clean reference of the current view state.
         this.providers.forEach(it => it.read());
+    }
+
+    /** Refresh other live instances of this type - only those showing `viewToken`, if given. */
+    private refreshOtherInstances(viewToken?: string) {
+        XH.getModels<ViewManagerModel>(ViewManagerModel)
+            .filter(
+                it =>
+                    it !== this &&
+                    it.type === this.type &&
+                    it.view != null && // Still initializing - its own load is current.
+                    (viewToken == null || it.view.token === viewToken)
+            )
+            .forEach(it => it.refreshAsync());
     }
 
     private handleException(e, opts: ExceptionHandlerOptions = {}) {
