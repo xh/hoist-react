@@ -15,7 +15,7 @@ import {
     type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {isNil, omitBy, pick} from 'lodash';
+import {isNil, omitBy, pick, values} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -182,6 +182,7 @@ describe('KeyedUniqueAggregator', () => {
         });
 
         it.each([
+            ['AVG', 600],
             ['MIN', 300],
             ['MAX', 1000]
         ] as const)('combine with %s', (acrossKeys, expected) => {
@@ -191,6 +192,76 @@ describe('KeyedUniqueAggregator', () => {
             });
 
             expect(navByPath(view).Total).toBe(expected);
+        });
+    });
+
+    describe('several keys, with keyAttributes', () => {
+        it('combine on rows grouped only by key fields and keyAttributes, and leave others null', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: ['style']}), {
+                dimensions: ['style', 'sector'],
+                includeRoot: true
+            });
+
+            expect(navByPath(view)).toEqual({
+                Total: 1800,
+                Growth: 1300,
+                'Growth/Energy': null,
+                'Growth/Tech': null,
+                Value: 500,
+                'Value/Tech': null
+            });
+        });
+
+        it.each([
+            ['key field', {field: 'fund', op: '=', value: ['A', 'B']}, 1500],
+            ['keyAttribute', {field: 'style', op: '=', value: 'Growth'}, 1300]
+        ] as const)('combine at the root of a View filtered on a %s', (_, filter, expected) => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: ['style']}), {
+                includeRoot: true,
+                filter
+            });
+
+            expect(navByPath(view).Total).toBe(expected);
+        });
+
+        it.each<[string, FilterLike]>([
+            ['an = clause', {field: 'sector', op: '=', value: 'Energy'}],
+            ['a range clause', {field: 'nav', op: '>', value: 400}],
+            [
+                'an OR clause',
+                {
+                    op: 'OR',
+                    filters: [
+                        {field: 'style', op: '=', value: 'Growth'},
+                        {field: 'sector', op: '=', value: 'Tech'}
+                    ]
+                }
+            ],
+            ['a function', () => true]
+        ])(
+            'leave every row of several keys null when the filter tests another field, by %s',
+            (_, filter) => {
+                const view = connectView(
+                    createCube({acrossKeys: 'SUM', keyAttributes: ['style']}),
+                    {dimensions: ['style'], includeRoot: true, filter}
+                );
+
+                expect(values(navByPath(view)).every(it => it == null)).toBe(true);
+            }
+        );
+
+        it('leave a pivot cell null when its column is not a key field or keyAttribute', () => {
+            const view = connectView(createCube({acrossKeys: 'SUM', keyAttributes: ['style']}), {
+                dimensions: ['style'],
+                includeRoot: true,
+                pivot: {dimensions: ['sector'], measures: ['nav']}
+            });
+
+            expect(navCellsByPath(view)).toEqual({
+                Total: {nav: 1800},
+                Growth: {nav: 1300},
+                Value: {nav: 500}
+            });
         });
     });
 
