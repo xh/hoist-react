@@ -6,6 +6,7 @@
  */
 import type {BaseFormFieldProps, FormContextType} from '@xh/hoist/cmp/form';
 import {FieldModel, FormContext, FormFieldSetContext} from '@xh/hoist/cmp/form';
+import {resolveRightItems} from '@xh/hoist/cmp/form/impl/RightItems';
 import {box, div, label as labelEl, li, span, ul} from '@xh/hoist/cmp/layout';
 import type {PopoverBoundary, PopoverPosition} from '@xh/hoist/cmp/popover';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
@@ -79,6 +80,13 @@ export interface FormFieldProps extends BaseFormFieldProps {
      * least 80px, so a column of labels lines up, and a label in a row fits its text.
      */
     labelWidth?: number;
+
+    /**
+     * Width in pixels reserved for `rightItems` on every field it applies to with its label on the
+     * left, with or without items, so a form's inputs end at one edge. Ignored with the label on
+     * top. Defaulted from containing Form.
+     */
+    rightItemsWidth?: number;
 
     /**
      * Signal a validation error by inserting a warning glyph in the far left side of the
@@ -213,7 +221,17 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 props,
                 formContext,
                 defaultReadonlyRenderer
-            );
+            ),
+            inputRenderer = defaultProp('inputRenderer', props, formContext, null),
+            rightItems = readonly
+                ? null
+                : resolveRightItems(defaultProp('rightItems', props, formContext, null), model),
+            labelLeft = labelSide === 'left',
+            rightItemsWidth = labelLeft
+                ? defaultProp('rightItemsWidth', props, formContext, null)
+                : null,
+            inputRow = labelLeft && (!!rightItems || !isNil(rightItemsWidth)),
+            labelRowItems = !labelLeft && !!rightItems;
 
         // Styles
         const classes = [];
@@ -225,6 +243,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         if (minimal) classes.push('xh-form-field--minimal');
         if (readonly) classes.push('xh-form-field--readonly');
         if (disabled) classes.push('xh-form-field--disabled');
+        if (labelRowItems) classes.push('xh-form-field--right-items');
 
         if (severityToDisplay) {
             classes.push(`xh-form-field--${severityToDisplay}`);
@@ -236,7 +255,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
         instanceManager.useTestIdRegistration(testId, model);
 
         // Generate actual element child to render
-        let childEl: ReactElement =
+        let childEl: ReactNode =
             !child || readonly
                 ? readonlyChild({
                       model,
@@ -251,6 +270,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                       displayNotValid: severityToDisplay === 'error',
                       leftErrorIcon,
                       commitOnChange,
+                      inputRenderer,
                       testId: getTestId(testId, 'input')
                   });
 
@@ -297,11 +317,25 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                       });
         }
 
+        // The input takes the field's size, unless it sets its own.
+        const inputEl = layoutProvider({size, children: childEl}),
+            rightItemsEl =
+                rightItems || inputRow
+                    ? div({
+                          className: 'xh-form-field__right-items',
+                          style: {width: rightItemsWidth},
+                          [TEST_ID]: getTestId(testId, 'right-items'),
+                          children: rightItems
+                      })
+                    : null;
+
         return box({
             ref,
             key: model?.xhId,
             className: classNames(className, classes),
             ...getLayoutProps(props),
+            // Puts the items on the label's row, though they follow the input for Tab.
+            ...(labelRowItems ? {display: 'grid'} : null),
             testId,
             domAttrs: props.domAttrs,
             children: [
@@ -330,8 +364,15 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                             : 'xh-form-field__inner--block'
                     ),
                     children: [
-                        // The input takes the field's size, unless it sets its own.
-                        layoutProvider({size, children: childEl}),
+                        inputRow
+                            ? div({
+                                  className: classNames(
+                                      'xh-form-field__input-row',
+                                      !childIsSizeable && 'xh-form-field__input-row--block'
+                                  ),
+                                  children: [inputEl, rightItemsEl]
+                              })
+                            : inputEl,
                         div({
                             className: 'xh-form-field__inner__info-msg',
                             [TEST_ID]: getTestId(testId, 'info-msg'),
@@ -340,7 +381,8 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                         }),
                         validationMsgEl
                     ]
-                })
+                }),
+                labelRowItems ? rightItemsEl : null
             ]
         });
     }
@@ -374,6 +416,7 @@ const editableChild = hoistCmp.factory<FieldModel>({
         displayNotValid,
         leftErrorIcon,
         commitOnChange,
+        inputRenderer,
         testId
     }) {
         const {props} = child;
@@ -395,7 +438,8 @@ const editableChild = hoistCmp.factory<FieldModel>({
         if (!isUndefined(commitOnChange)) {
             overrides.commitOnChange = commitOnChange;
         }
-        return cloneElement(child, overrides);
+        const input = cloneElement(child, overrides);
+        return inputRenderer ? inputRenderer(input, model) : input;
     }
 });
 
