@@ -181,9 +181,33 @@
 
 // In a toolbar or panel header, a multi-value select scrolls its chips within the input height,
 // so it does not grow the row. Elsewhere, as in a form, its chips wrap.
+// The scroll box sits inside the focused edge, so its chips and scrollbar never cover the edge.
+// Each row of chips is exactly the box height, and scrolling snaps to a row, so the box always
+// shows one whole row.
 :is(.xh-toolbar, .xh-panel-header) .xh-select__value-container--is-multi {
-  max-height: var(--xh-input-height);
+  --_edge: var(--xh-input-focused-border-width);
+  --_row: calc(var(--xh-input-height) - 2 * var(--_edge));
+  --_chip-gap: 2px;
+  --_chip-height: calc(var(--_row) - 2 * var(--_chip-gap));
+
+  max-height: var(--_row);
+  margin-block: var(--_edge);
   overflow-y: auto !important;
+  scroll-snap-type: y mandatory;
+
+  > :is(.xh-select__multi-value, .xh-select__input-container) {
+    scroll-snap-align: center;
+  }
+
+  .xh-select__multi-value {
+    height: var(--_chip-height);
+    margin-block: var(--_chip-gap);
+
+    &__label {
+      padding-block: 0;
+      line-height: var(--_chip-height);
+    }
+  }
 }
 
 //---------------

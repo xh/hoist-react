@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
 import type {Intent} from '@xh/hoist/core';
 import type {LocalDate} from '@xh/hoist/utils/datetime';
 import type {ReactElement} from 'react';
@@ -40,6 +41,12 @@ export interface SegmentedControlOption {
      * `${controlTestId}-${value}`. If neither is set, no attribute is emitted.
      */
     testId?: string;
+    /**
+     * Tooltip for this option - its text, or a config for richer content and options such as
+     * `position`. Shown on hover or keyboard focus on desktop only. Text also names an option
+     * with no label for assistive tech, on desktop and mobile - set it on every icon-only option.
+     */
+    tooltip?: string | ButtonTooltipConfig;
 }
 
 /**
@@ -72,4 +79,10 @@ export interface SegmentedControlNullOption {
      * `${controlTestId}-null`. If neither is set, no attribute is emitted.
      */
     testId?: string;
+    /**
+     * Tooltip for this option - its text, or a config for richer content and options such as
+     * `position`. Shown on hover or keyboard focus on desktop only. Text also names an option
+     * with no label for assistive tech, on desktop and mobile - set it on every icon-only option.
+     */
+    tooltip?: string | ButtonTooltipConfig;
 }

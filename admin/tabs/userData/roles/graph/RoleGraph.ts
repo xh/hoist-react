@@ -77,8 +77,12 @@ export const roleGraph = hoistCmp.factory({
                         bind: 'inverted',
                         fill: false,
                         options: [
-                            {value: true, icon: Icon.treeGraph()},
-                            {value: false, icon: Icon.treeGraph({rotation: 270})}
+                            {value: true, icon: Icon.treeGraph(), tooltip: 'Top to bottom'},
+                            {
+                                value: false,
+                                icon: Icon.treeGraph({rotation: 270}),
+                                tooltip: 'Left to right'
+                            }
                         ]
                     })
                 ],

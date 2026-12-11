@@ -206,7 +206,7 @@ export const DarkTheme = {
         },
         outlineColor: borderColor,
         outlineWidth: 1,
-        maskFill: 'var(--xh-intent-primary-trans1)',
+        maskFill: 'var(--xh-intent-primary-tint)',
         series: {
             color: seriesColors[0],
             lineColor: seriesColors[0],

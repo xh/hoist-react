@@ -14,6 +14,7 @@ import {
     type MiddlewareState,
     offset,
     type Placement,
+    type SideObject,
     shift,
     size,
     useClick,
@@ -39,7 +40,7 @@ import {reaction} from '@xh/hoist/mobx';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {elementFromContent, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {isEmpty, isFinite, isFunction, isNil, isString} from 'lodash';
+import {clamp, isEmpty, isFinite, isFunction, isNil, isString} from 'lodash';
 import type {
     FocusEvent,
     HTMLAttributes,
@@ -64,13 +65,26 @@ import {
 import type {PopoverBoundary, PopoverPosition, PopoverProps} from '../Types';
 import {popoverArrow, POPOVER_ARROW_SIZE} from './PopoverArrow';
 
-/** Gap kept between a popover and the edge of its boundary as it flips, shifts and sizes. */
-function getEdgeGap(state: MiddlewareState): number {
-    // Twice `--xh-spacing`. The browser returns `--xh-spacing-double` as unresolved calc() text.
+/**
+ * Gap kept between a popover and each edge of its boundary as it flips, shifts and sizes. It is
+ * twice `--xh-spacing`, but never more than the target's own distance from that edge of the
+ * window. A menu can then still line up with a button that sits close to the edge.
+ */
+function getEdgeGap(state: MiddlewareState): SideObject {
+    // The browser returns `--xh-spacing-double` as unresolved calc() text, so read the base value.
     const spacing = parseFloat(
-        window.getComputedStyle(state.elements.floating).getPropertyValue('--xh-spacing')
-    );
-    return 2 * (isFinite(spacing) ? spacing : 10);
+            window.getComputedStyle(state.elements.floating).getPropertyValue('--xh-spacing')
+        ),
+        gap = 2 * (isFinite(spacing) ? spacing : 10),
+        target = state.elements.reference.getBoundingClientRect(),
+        {clientWidth, clientHeight} = document.documentElement,
+        cap = (distance: number) => clamp(distance, 0, gap);
+    return {
+        top: cap(target.top),
+        right: cap(clientWidth - target.right),
+        bottom: cap(clientHeight - target.bottom),
+        left: cap(target.left)
+    };
 }
 
 /** Elements whose click closes the popover that holds them. */

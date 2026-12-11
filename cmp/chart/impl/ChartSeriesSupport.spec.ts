@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {Colors} from '@xh/hoist/core';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {describe, expect, it} from 'vitest';
 import {
@@ -194,6 +195,14 @@ describe('ChartSeriesSupport', () => {
                 expect.stringMatching(/^b: unknown palette color 'series11'/),
                 expect.stringMatching(/^c: unknown palette color 'series0'/)
             ]);
+        });
+
+        it('resolves a registered color name to its family, over a CSS keyword', () => {
+            Colors.register({name: 'chartRates', cssVar: '--app-chart-rates'});
+            expect(resolveChartColor('teal')).toBe('var(--xh-teal)');
+            expect(resolveChartColor('chartRates')).toBe('var(--app-chart-rates)');
+            expect(resolveChartColor('rebeccapurple')).toBe('rebeccapurple');
+            expect(resolveChartColor('positive')).toBe('var(--xh-pos-val-color)');
         });
     });
 

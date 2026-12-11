@@ -162,7 +162,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 
 | Category | Prefix Pattern | Examples |
 |----------|---------------|----------|
-| **Core Colors** | `--xh-{color}` | `--xh-blue`, `--xh-gray-dark`, `--xh-red-muted` |
+| **Core Colors** | `--xh-{color}`, `--xh-{color}-*`, `--xh-text-lightness`, `--xh-text-lightness-muted`, `--xh-muted-chroma` | `--xh-blue`, `--xh-red-muted`, `--xh-teal-text-color`, `--xh-positive`, `--xh-gray-dark` |
 | **Neutral Ramp** | `--xh-neutral-*` | `--xh-neutral-0` to `--xh-neutral-11`, `--xh-neutral-hue`, `--xh-neutral-tint` |
 | **Intent Colors** | `--xh-intent-{intent}-*` | `--xh-intent-primary`, `--xh-intent-danger-lighter` |
 | **Positive/Negative** | `--xh-{pos\|neg\|neutral}-val-color` | `--xh-pos-val-color`, `--xh-neg-val-color` |
@@ -392,10 +392,10 @@ when it does the job. The table lists every class:
 
 | Category | Classes | Effect |
 |----------|---------|--------|
-| **Text colors** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue`, `.xh-blue-dark`, `.xh-blue-light`, `.xh-blue-muted`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-green`, `.xh-green-muted`, `.xh-orange`, `.xh-orange-muted`, `.xh-red`, `.xh-red-muted`, `.xh-yellow`, `.xh-yellow-light`, `.xh-transparent` | The matching `--xh-*` var as the color. A named color is a fill shade, so for text in a named color read `--xh-<hue>-text-color`. |
+| **Color families** | `.xh-<color>`, `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, for `positive`, `negative`, `accent`, `blue`, `green`, `teal`, `purple`, `pink`, `red`, `orange`, `yellow` and `intent-primary`, `intent-success`, `intent-warning`, `intent-danger` | The matching member of the [color family](../docs/theming.md#color-families) as the color. The base and fill shades are for icons and graphics. Text reads `-text-color` or `-muted-text-color`. |
+| **Grays** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-transparent` | The matching `--xh-*` var as the color |
 | **Theme text** | `.xh-text-color`, `.xh-text-color-accent`, `.xh-text-color-muted` | Theme text colors |
-| **Intents** | `.xh-intent-primary`, `.xh-intent-success`, `.xh-intent-warning`, `.xh-intent-danger` | Intent fill as the color, for icons. Intent text reads `--xh-intent-*-text-color`. |
-| **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with white text |
+| **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with its label color as the text |
 | **Pos/Neg** | `.xh-pos-val`, `.xh-neg-val`, `.xh-neutral-val` | Colors for positive, negative and zero values |
 | **File icons** | `.xh-file-icon-excel`, `.xh-file-icon-mail`, `.xh-file-icon-pdf`, `.xh-file-icon-powerpoint`, `.xh-file-icon-word` | Brand colors for file-type icons |
 | **Alignment** | `.xh-align-left`, `.xh-align-center`, `.xh-align-right` | Text and flex alignment |
