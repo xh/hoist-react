@@ -130,6 +130,29 @@ describe('View', () => {
             expect(rowAt(view)).toMatchObject({sumStrict: 12, avgStrict: 4});
         });
 
+        it('re-aggregates each group once in a bulk update, for an aggregator with no incremental replace', async () => {
+            const counting = new CountingSum(),
+                cube = autoDestroy(
+                    new Cube({
+                        fields: [
+                            {name: 'region', isDimension: true},
+                            {name: 'sector', isDimension: true},
+                            {name: 'qty', type: 'int', aggregator: counting}
+                        ],
+                        data: bulkTrades(1)
+                    })
+                ),
+                view = connectView(cube);
+            counting.calls = 0;
+            await cube.updateDataAsync(bulkTrades(2));
+
+            // The grand total, two regions and four region-sector groups, once each.
+            expect(counting.calls).toBe(7);
+            expect(rowAt(view).qty).toBe(2 * 48);
+            expect(rowAt(view, 'US', 'Tech').qty).toBe(2 * 12);
+            expectInPlaceUpdate(view);
+        });
+
         it('aggregates each update with a fresh AggregationContext', async () => {
             // Fixed in 92.0.0 (#5060) - an in-place update aggregated with the prior pass's context.
             const aggregator = new ContextTrackingAggregator(),
@@ -402,4 +425,28 @@ function normalizeRows(rows: ViewRowData[], fieldNames: string[]): PlainObject[]
         ...pick(row, ['id', 'cubeRowType', 'cubeLabel', 'cubeDimension', ...fieldNames]),
         children: normalizeRows(row.children, fieldNames)
     }));
+}
+
+/** 48 trades, spread evenly over two regions and two sectors, each of the given qty. */
+function bulkTrades(qty: number): PlainObject[] {
+    return Array.from({length: 48}, (_, i) => ({
+        id: i + 1,
+        region: i % 2 ? 'EU' : 'US',
+        sector: i % 4 < 2 ? 'Tech' : 'Energy',
+        qty
+    }));
+}
+
+/** A SUM over every leaf below, with no incremental replace, that counts its aggregations. */
+class CountingSum extends Aggregator {
+    calls = 0;
+
+    override aggregate(rows, fieldName) {
+        this.calls++;
+        let ret = 0;
+        this.forEachLeaf(rows, leaf => {
+            ret += leaf.data[fieldName];
+        });
+        return ret;
+    }
 }
