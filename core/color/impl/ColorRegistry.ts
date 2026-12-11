@@ -37,8 +37,11 @@ const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => st
         suffix: '-label-color',
         derive: b => `oklch(from ${b} clamp(0, (0.62 - l) * 1000, 1) 0 0)`
     },
-    trans1: {suffix: '-trans1', derive: b => `rgb(from ${b} r g b / var(--xh-intent-a1))`},
-    trans2: {suffix: '-trans2', derive: b => `rgb(from ${b} r g b / var(--xh-intent-a2))`}
+    tint: {suffix: '-tint', derive: b => `rgb(from ${b} r g b / var(--xh-tint-alpha))`},
+    tintStrong: {
+        suffix: '-tint-strong',
+        derive: b => `rgb(from ${b} r g b / var(--xh-tint-strong-alpha))`
+    }
 };
 
 const SEMANTIC_ALIASES = {positive: 'success', negative: 'danger', accent: 'orange'},

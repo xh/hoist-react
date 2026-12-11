@@ -6,13 +6,13 @@
  */
 
 .xh-cluster-objects-row-has-break:not(.ag-row-selected) {
-  background-color: var(--xh-intent-danger-trans1) !important;
+  background-color: var(--xh-intent-danger-tint) !important;
 }
 
 .xh-cluster-objects-cell-danger {
-  background-color: var(--xh-intent-danger-trans1) !important;
+  background-color: var(--xh-intent-danger-tint) !important;
 }
 
 .xh-cluster-objects-cell-success {
-  background-color: var(--xh-intent-success-trans1) !important;
+  background-color: var(--xh-intent-success-tint) !important;
 }

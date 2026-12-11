@@ -34,8 +34,8 @@
 ### ✨ Styles
 
 * Added color families. Every intent and named color has the same members, derived from its base:
-  `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-trans1` and
-  `-trans2`. Apps define their own with the `color-family` mixin.
+  `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-tint` and
+  `-tint-strong`. Apps define their own with the `color-family` mixin.
 * Added a utility class for each fill and text member of every family, such as
   `.xh-intent-warning-text-color`. The `color-classes` mixin writes them for an app's colors.
 * Added the `teal` and `pink` named colors.

@@ -42,7 +42,7 @@ export type ColorName = BuiltInColorName | (string & {});
  *  - `light`, `dark` - hover and pressed fills.
  *  - `textColor`, `mutedTextColor` - text in the color, lit for each theme.
  *  - `labelColor` - text on a `base` fill.
- *  - `trans1`, `trans2` - tints of the base.
+ *  - `tint`, `tintStrong` - tints of the base.
  */
 export type ColorMember =
     | 'base'
@@ -52,8 +52,8 @@ export type ColorMember =
     | 'textColor'
     | 'mutedTextColor'
     | 'labelColor'
-    | 'trans1'
-    | 'trans2';
+    | 'tint'
+    | 'tintStrong';
 
 /**
  * A group of colors in a picker, in this order: `semantic` for the aliases `positive`, `negative`
@@ -206,7 +206,7 @@ export const Colors = {
      * computed color.
      *
      * ```typescript
-     * Colors.resolve('danger', 'trans1'); // 'var(--xh-intent-danger-trans1)'
+     * Colors.resolve('danger', 'tint'); // 'var(--xh-intent-danger-tint)'
      * Colors.resolve('#0a8f8a', 'textColor'); // 'oklch(from #0a8f8a var(--xh-text-lightness) c h)'
      * ```
      *
