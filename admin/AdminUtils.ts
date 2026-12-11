@@ -5,7 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {AppModel} from '@xh/hoist/admin/AppModel';
-import {div, span} from '@xh/hoist/cmp/layout';
+import {div} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import {XH} from '@xh/hoist/core';
 import {defaultReadonlyRenderer} from '@xh/hoist/desktop/cmp/form';
@@ -35,7 +36,7 @@ export function getAppModel<T extends AppModel>() {
 
 /** Muted "N/A" placeholder for empty values in read-only detail forms. */
 export function naSpan(): ReactNode {
-    return span({children: 'N/A', className: 'xh-text-color-muted'});
+    return text({muted: true, children: 'N/A'});
 }
 
 /**

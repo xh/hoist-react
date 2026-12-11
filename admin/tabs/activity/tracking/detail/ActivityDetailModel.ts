@@ -7,12 +7,10 @@
 import {exportFilename} from '@xh/hoist/admin/AdminUtils';
 import * as Col from '@xh/hoist/admin/columns';
 import type {ActivityTrackingDataFieldSpec} from '@xh/hoist/admin/tabs/activity/tracking/datafields/DataFieldsEditorModel';
-import {FormModel} from '@xh/hoist/cmp/form';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {HoistModel, lookup, managed} from '@xh/hoist/core';
-import type {StoreRecord} from '@xh/hoist/data';
 import {timestampReplacer} from '@xh/hoist/format';
 import {action, bindable, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {get, isString} from 'lodash';
@@ -36,7 +34,6 @@ export class ActivityDetailModel extends HoistModel {
     parentModel: ActivityDetailProvider;
 
     @managed @observableRef accessor gridModel: GridModel;
-    @managed @observableRef accessor formModel: FormModel;
 
     /**
      * Optional dot-delimited path(s) to filter the displayed `data` payload down to a particular
@@ -66,6 +63,12 @@ export class ActivityDetailModel extends HoistModel {
         return this.gridModel?.selectedRecord != null;
     }
 
+    /** Data of the selected activity record, or null. */
+    @computed
+    get selectedData(): PlainObject {
+        return this.gridModel?.selectedRecord?.data ?? null;
+    }
+
     override onLinked() {
         if (this.parentModel.persistWith) {
             this.persistWith = {...this.parentModel.persistWith, path: 'activityDetail'};
@@ -86,7 +89,7 @@ export class ActivityDetailModel extends HoistModel {
             },
             {
                 track: () => this.gridModel.selectedRecord,
-                run: detailRec => this.showEntryDetail(detailRec)
+                run: () => this.updateFormattedData()
             },
             {
                 track: () => this.formattedDataFilterPath,
@@ -102,13 +105,6 @@ export class ActivityDetailModel extends HoistModel {
         const {gridModel} = this;
         gridModel.loadData(trackLogs);
         await gridModel.preSelectFirstAsync();
-    }
-
-    /** Extract data from a (detail) grid record and flush it into our form for display. */
-    @action
-    private showEntryDetail(detailRec: StoreRecord) {
-        this.formModel.init(detailRec?.data ?? {});
-        this.updateFormattedData();
     }
 
     @action
@@ -143,7 +139,6 @@ export class ActivityDetailModel extends HoistModel {
     @action
     private createAndSetCoreModels() {
         this.gridModel = this.createGridModel();
-        this.formModel = this.createSingleEntryFormModel();
     }
 
     private createGridModel(): GridModel {
@@ -193,16 +188,6 @@ export class ActivityDetailModel extends HoistModel {
                 const fieldName = isString(it.field) ? it.field : it.field.name;
                 return {...it, ...colDefaults[fieldName]};
             })
-        });
-    }
-
-    // TODO - don't base on grid cols
-    private createSingleEntryFormModel(): FormModel {
-        return new FormModel({
-            readonly: true,
-            fields: this.gridModel
-                .getLeafColumns()
-                .map(it => ({name: it.field, displayName: it.headerName as string}))
         });
     }
 }

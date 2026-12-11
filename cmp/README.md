@@ -202,6 +202,7 @@ techniques.
 | `/mask/` | Overlay mask for blocking interactions                   |
 | `/progressbar/` | Bar that shows a value against a maximum, or indeterminate progress (ProgressBar). [See README](./progressbar/README.md) |
 | `/spinner/` | Loading spinner animations                               |
+| `/text/` | Text of a named type - label, description, caption, code - and headings (Text, Heading). [See README](./text/README.md) |
 
 ### Utilities
 

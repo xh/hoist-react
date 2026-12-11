@@ -42,6 +42,7 @@ export const h1 = elementFactory('h1');
 export const h2 = elementFactory('h2');
 export const h3 = elementFactory('h3');
 export const h4 = elementFactory('h4');
+export const h5 = elementFactory('h5');
 export const h6 = elementFactory('h6');
 export const htmlButton = elementFactory('button');
 export const kbd = elementFactory('kbd');

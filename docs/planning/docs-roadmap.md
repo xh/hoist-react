@@ -36,6 +36,7 @@ interacts with Hoist.
 | `/cmp/callout/` | 4 | Callout - note set off within content, compared with Banner and Card | [Done](../../cmp/callout/README.md) |
 | `/cmp/button/` | 4 | Button, ButtonGroup, MenuButton, SplitButton and the preconfigured buttons, shared by desktop and mobile - sizes, loading, platform differences | [Done](../../cmp/button/README.md) |
 | `/cmp/chip/` | 4 | Chip - compact label for a status, category or value, compared with Badge | [Done](../../cmp/chip/README.md) |
+| `/cmp/text/` | 4 | Text and Heading - named text types, with color, muted, caps and truncate | [Done](../../cmp/text/README.md) |
 | `/cmp/popover/` | 6 | Popover - floating content opened by click or hover, closing and nesting rules, portals, mobile defaults | 📝 [Draft](../../cmp/popover/README.md) |
 | `/cmp/dialog/` | 2 | Dialog - modal dialog over the app, for forms and other rich content | [Done](../../cmp/dialog/README.md) |
 | `/cmp/drawer/` | 2 | Drawer - modal container docked to one side of the window, for menu blades and side panels | [Done](../../cmp/drawer/README.md) |

@@ -7,6 +7,7 @@
 import {FormModel} from '@xh/hoist/cmp/form';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import {box, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {PlainObject, ReactionSpec, SelectOption} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
 import type {RecordActionSpec} from '@xh/hoist/data';
@@ -402,14 +403,7 @@ export class RoleFormModel extends HoistModel {
     // so the description or mail address can be the only way to tell similar groups apart.
     private directoryGroupOptionRenderer(opt: SelectOption): ReactNode {
         const detail = (opt as PlainObject).description ?? (opt as PlainObject).mail;
-        return vbox(
-            span(opt.label),
-            span({
-                children: detail,
-                omit: !detail,
-                className: 'xh-text-color-muted xh-font-size-small'
-            })
-        );
+        return vbox(span(opt.label), text({type: 'caption', omit: !detail, children: detail}));
     }
 
     private knownDirectoryGroupOptions(selected: string[], query: string = null): SelectOption[] {

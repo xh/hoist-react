@@ -652,3 +652,10 @@
 - Pointed the desktop and mobile README dialog sections and `cmp/README.md` at it.
 - Indexed in `docs/README.md` (Quick Reference and Components), the roadmap Priority 2 table, and
   `docs/doc-registry.json`.
+
+### 2026-12-10
+- Added a package README for `Text` and `Heading`. It covers the text types, their props, the
+  `--xh-text-{type}-*` vars and the `.xh-text--*` classes for places a component cannot go.
+- Added a short `Text` entry to `cmp/README.md`.
+- Indexed in `docs/README.md` (Quick Reference and Components), the roadmap table, and
+  `docs/doc-registry.json`.

@@ -21,6 +21,7 @@ import {
     ul,
     vbox
 } from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {getRelativeTimestamp, relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {popover} from '@xh/hoist/cmp/popover';
 import {creates, hoistCmp, type MenuItem, type PlainObject, XH} from '@xh/hoist/core';
@@ -250,11 +251,12 @@ function presetMenuItem(preset: PlainObject, model: AlertBannerModel): MenuItem 
             Icon.placeholder({size: 'lg'}),
         text: vbox({
             children: [
-                span({children: message, className: 'xh-text-overflow-ellipsis'}),
+                text({truncate: true, children: message}),
                 clientAppCellContainer(clientApps),
-                span({
-                    children: `Saved by ${createdBy} ${getRelativeTimestamp(dateCreated)}`,
-                    className: 'xh-font-size-small xh-text-color-muted'
+                text({
+                    type: 'caption',
+                    truncate: true,
+                    children: `Saved by ${createdBy} ${getRelativeTimestamp(dateCreated)}`
                 })
             ],
             className: `${baseClassName}__menu-item`

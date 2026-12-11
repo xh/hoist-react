@@ -7,7 +7,8 @@
 import {isOpen} from '@xh/hoist/admin/columns';
 import {activityDetailView} from '@xh/hoist/admin/tabs/activity/tracking/detail/ActivityDetailView';
 import {ClientDetailModel} from './ClientDetailModel';
-import {h2, hbox, placeholder, vbox} from '@xh/hoist/cmp/layout';
+import {hbox, placeholder, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {mask} from '@xh/hoist/cmp/mask';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {creates, hoistCmp} from '@xh/hoist/core';
@@ -40,18 +41,28 @@ const clientDetail = hoistCmp.factory<ClientDetailModel>(({model}) => {
             hbox({
                 className: 'xh-admin-client-detail__header',
                 children: [
-                    h2(isOpen.renderer(data.isOpen, null), data.user),
+                    heading({
+                        level: 3,
+                        className: 'xh-admin-client-detail__title',
+                        children: [isOpen.renderer(data.isOpen, null), data.user]
+                    }),
                     vbox({
                         className: 'xh-admin-client-detail__header__meta',
                         children: [
-                            relativeTimestamp({
-                                timestamp: data.createdTime,
-                                prefix: 'Session established'
+                            text({
+                                type: 'caption',
+                                children: relativeTimestamp({
+                                    timestamp: data.createdTime,
+                                    prefix: 'Session established'
+                                })
                             }),
-                            relativeTimestamp({
-                                timestamp: data.lastReceivedTime,
-                                prefix: 'Last heartbeat',
-                                emptyResult: 'No heartbeat yet'
+                            text({
+                                type: 'caption',
+                                children: relativeTimestamp({
+                                    timestamp: data.lastReceivedTime,
+                                    prefix: 'Last heartbeat',
+                                    emptyResult: 'No heartbeat yet'
+                                })
                             })
                         ]
                     })

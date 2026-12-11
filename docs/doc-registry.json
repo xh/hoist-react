@@ -184,6 +184,14 @@
             "keywords": ["Chip", "chip", "tag", "pill", "label", "status", "category", "removable", "toggle", "filter chip", "intent", "color", "Badge"]
         },
         {
+            "id": "cmp/text/README.md",
+            "title": "Text Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Text and Heading - named text types (heading, label, description, caption, code) with intent, color, muted, caps and truncate, their vars, and the matching classes.",
+            "keywords": ["Text", "Heading", "text", "heading", "typography", "type", "label", "description", "caption", "code", "muted", "caps", "truncate", "ellipsis", "font size"]
+        },
+        {
             "id": "cmp/callout/README.md",
             "title": "Callout Package",
             "mcpCategory": "package",
