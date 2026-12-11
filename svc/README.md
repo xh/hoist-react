@@ -485,6 +485,34 @@ await XH.gridExportService.exportAsync(gridModel, {
 - Respects tree hierarchy and grouped rows
 - Custom export values via column `exportValue` property
 
+**Multi-grid workbooks:** `exportWorkbookAsync()` exports several grids to one Excel file, one sheet
+per grid, in the order given. Each sheet matches that grid's own Excel export. It requires a
+hoist-core version that renders multi-sheet workbooks - see the
+[version compatibility](../docs/version-compatibility.md) doc.
+
+```typescript
+await XH.gridExportService.exportWorkbookAsync(
+    [
+        {gridModel: positionsGridModel, name: 'Positions', report: 'Daily Risk'},
+        {gridModel: tradesGridModel, name: 'Trades', report: 'Daily Risk', type: 'excel'}
+    ],
+    {filename: 'daily-risk'}
+);
+```
+
+- Each sheet has its own `type`, `'excel'` or `'excelTable'`. CSV cannot be a sheet. A sheet built
+  from a grid takes the grid's `exportOptions.type`, as its export button does. The grid's "Export
+  to Excel" context menu item always uses `'excelTable'`, so set `type` on the sheet to match it.
+- `report` labels the report a sheet belongs to. Sheets of one report share a tab colour. In a
+  workbook with more than one report, each sheet is also named `Report - Name`, with a long report
+  shortened to fit Excel's 31 character sheet names.
+- Grids with no records or no exportable columns are skipped. If none has data, no file is produced.
+- `getExportSheet(gridModel, opts)` returns one grid's sheet without exporting it, or null. Its
+  `ExportSheet` type documents the payload that hoist-core renders, for apps that pass sheets on to
+  server-side jobs.
+- One request carries every grid's data. For large workbooks, raise the server's
+  `maxFileSize` and `maxRequestSize` multipart limits in `application.groovy`.
+
 #### GridAutosizeService
 **File**: `GridAutosizeService.ts` | **Access**: `XH.gridAutosizeService`
 
