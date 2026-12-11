@@ -7,7 +7,13 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import {capitalize, compact, isString, map, mapKeys, mapValues, round, sortBy, uniq} from 'lodash';
-import type {ColorInfo, ColorMember, ColorName, ColorRegistrationConfig} from '../Colors';
+import type {
+    ColorGroupConfig,
+    ColorInfo,
+    ColorMember,
+    ColorName,
+    ColorRegistrationConfig
+} from '../Colors';
 
 // Keep in step with the `color-family` mixin in styles/helpers.scss. Colors.spec.ts checks it.
 const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => string}> = {
@@ -31,14 +37,18 @@ const MEMBERS: Record<ColorMember, {suffix: string; derive: (base: string) => st
         suffix: '-label-color',
         derive: b => `oklch(from ${b} clamp(0, (0.62 - l) * 1000, 1) 0 0)`
     },
-    trans1: {suffix: '-trans1', derive: b => `rgb(from ${b} r g b / var(--xh-intent-a1))`},
-    trans2: {suffix: '-trans2', derive: b => `rgb(from ${b} r g b / var(--xh-intent-a2))`}
+    tint: {suffix: '-tint', derive: b => `rgb(from ${b} r g b / var(--xh-tint-alpha))`},
+    tintStrong: {
+        suffix: '-tint-strong',
+        derive: b => `rgb(from ${b} r g b / var(--xh-tint-strong-alpha))`
+    }
 };
 
 const SEMANTIC_ALIASES = {positive: 'success', negative: 'danger', accent: 'orange'},
     INTENTS = ['primary', 'success', 'warning', 'danger'],
     NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
     GROUP_ORDER = ['semantic', 'intent', 'palette', 'app'],
+    GROUP_LABELS = {semantic: 'Values', intent: 'Status', palette: 'Colors', app: 'Other'},
     HEX_PATTERN = '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$',
     HEX_RE = new RegExp(HEX_PATTERN),
     STYLE_ELEMENT_ID = 'xh-color-vars',
@@ -68,6 +78,7 @@ class ColorRegistry {
         ...INTENTS.map(it => builtIn(it, `--xh-intent-${it}`, 'intent')),
         ...NAMED_COLORS.map(it => builtIn(it, `--xh-${it}`, 'palette'))
     ]);
+    private groupLabels = new Map<string, string>(Object.entries(GROUP_LABELS));
     private warnings = new Set<string>();
 
     /** Implementation for {@link Colors.register}. */
@@ -117,6 +128,25 @@ class ColorRegistry {
             isApp: true
         });
         this.writeRuntimeVars();
+    }
+
+    /** Implementation for {@link Colors.registerGroup}. */
+    registerGroup(config: ColorGroupConfig) {
+        const {name, label} = config ?? ({} as ColorGroupConfig);
+        throwIf(
+            !isString(name) || !name,
+            "Colors.registerGroup() | Must provide a 'name' for the group."
+        );
+        throwIf(
+            !isString(label) || !label,
+            `Colors.registerGroup() | '${name}' | Must provide a 'label' for the group.`
+        );
+        this.groupLabels.set(name, label);
+    }
+
+    /** Implementation for {@link Colors.getGroupLabel}. */
+    getGroupLabel(group: string): string {
+        return this.groupLabels.get(group) ?? capitalize(group);
     }
 
     /** Implementation for {@link Colors.list}. */

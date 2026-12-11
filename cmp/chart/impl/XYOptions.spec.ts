@@ -125,6 +125,24 @@ describe('XYOptions', () => {
             });
         });
 
+        it('drops a bound at or below zero from a log axis, which Highcharts cannot draw', () => {
+            const opts = build({
+                xType: 'logarithmic',
+                spec: {
+                    xAxis: {type: 'logarithmic', min: 0, max: 10},
+                    axes: [
+                        {id: 'log', type: 'logarithmic', min: -1, max: 5},
+                        {id: 'lin', min: -1}
+                    ]
+                }
+            });
+            expect(opts.xAxis[0]).toMatchObject({min: null, max: 10});
+            expect(opts.yAxis.map(it => [it.min, it.max])).toEqual([
+                [null, 5],
+                [-1, null]
+            ]);
+        });
+
         it('formats x labels with the x format, and leaves them to Highcharts without one', () => {
             expect(build({}).xAxis[0].labels).toBeUndefined();
             const fmt = build({spec: {xAxis: {format: (v, ctx) => `${v} ${ctx.dimension}`}}})

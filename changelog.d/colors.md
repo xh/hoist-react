@@ -1,44 +1,47 @@
+### 💥 Breaking Changes
+
+* Renamed the classes of a colored `Chip`, `Badge` and `IntentInput` swatch. Update any app
+  selectors that target them:
+    * `Chip` - `xh-chip--colored` replaces `xh-chip--custom` and `xh-chip--intent-*`. A filled
+      chip's hover no longer reads `--xh-intent-*-darker`.
+    * `Badge` - `xh-badge--colored` replaces the `xh-bg-intent-*` class on a badge.
+    * `IntentInput` - the shared `xh-swatch__*` classes replace `xh-intent-input__swatch*`. Style a
+      selected swatch with `xh-swatch--selected`.
+
 ### 🎁 New Features
 
-* Added `Colors`, a registry of colors by name in `@xh/hoist/core`, modeled on `Formats`. Apps
-  register their own colors, defined in SCSS or set at runtime, and check color names stored as
-  data with `Colors.validate()` and `Colors.getSchema()`.
-* Added `color` to `Badge` and `Icon`, and `muted` to `Icon`. `color` on `Chip`, `Badge` and `Icon`
-  takes a registered color name or any CSS color, and reads the color family in each theme.
-* Added `ColorInput`, a desktop input that offers the registered colors as swatches, by group, and
-  takes a custom hex. Its value is a color name, which every `color` prop takes.
-* Added the semantic aliases `positive`, `negative` and `accent` to `Colors`. Remap one with
-  `Colors.register({name: 'positive', alias: 'red'}, {replace: true})`, and `.xh-pos-val`, the
-  `colorSpec` of number formats and every `color: 'positive'` follow.
-* Added `label` and `group` to color registrations, and `Colors.list()` to read them in picker
-  order.
-* Added `Colors.resolveColor()`, which returns the `rgb()` color of a family member in the current
-  theme, for charts and canvas.
+* Added `Colors` to `@xh/hoist/core`, a registry of named colors modeled on `Formats`. It holds
+  the intents, the named colors and three semantic aliases. Apps register their own colors, from
+  SCSS or at runtime.
+* Added the semantic aliases `positive`, `negative` and `accent`. Remap one in the registry, and
+  `.xh-pos-val`, the `colorSpec` of number formats and every `color: 'positive'` follow.
+* Added `color` to `Badge` and `Icon`, and `muted` to `Icon`. `color` on `Chip`, `Badge` and
+  `Icon` takes a registered color name or any CSS color.
+* Added `ColorInput`, a desktop input that offers the registered colors as swatches by group, plus
+  a custom hex. Its value is a color name, which every `color` prop takes.
+* Added `label` and `group` to color registrations, for pickers. `Colors.registerGroup()` sets the
+  heading of a group in every picker. The built-in groups read "Values", "Status", "Colors" and
+  "Other".
+* Added support for registered color names in a chart `ChartColor` and `StatCard.accent`.
+* Added `Colors.validate()` and `Colors.getSchema()` to check a color name stored as data, and
+  `Colors.resolveColor()` to get the computed color for a canvas.
+
+### 🐞 Bug Fixes
+
+* Fixed a horizontal `Slider` narrower than 190px, which clipped its handle near the top of the
+  range.
 
 ### ✨ Styles
 
-* Added color families. Every named color and intent now has the same members, derived from its
-  base: `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-trans1`
-  and `-trans2`. Apps define their own with the `color-family` mixin in `styles/helpers.scss`.
-* Added the `teal` and `pink` named colors, `--xh-teal` and `--xh-pink`.
-* Added a utility class for each fill and text member of every color family, such as
-  `.xh-intent-warning-text-color` for warning text. Apps write classes for their own colors with the
-  `color-classes` mixin.
-* Added `--xh-text-lightness`, `--xh-text-lightness-muted` and `--xh-muted-chroma`, which every
-  color family reads. The dark theme sets the two lightness vars in place of a dark text color for
-  each color.
-* Darkened light theme muted text to lightness 0.51, so it meets 4.5:1 on hover fills.
-* Changed a filled `Chip` with a light custom `color`, such as orange or yellow, to a black label.
-* Changed `--xh-version-bar-test-bg` to read `--xh-teal`.
-* Added the `--xh-positive`, `--xh-negative` and `--xh-accent` alias families, with the
-  `color-alias` mixin. `--xh-pos-val-color`, `--xh-neg-val-color` and `--xh-text-color-accent`
-  read them.
-* Changed `IntentInput` to the shared swatch. Its `xh-intent-input__swatch__fill`, `__check` and
-  `__name` classes are now `xh-swatch__fill`, `xh-swatch__check` and `xh-swatch__name`, and the
-  `xh-intent-input__swatch`, `__swatch--{intent}` and `__swatch--selected` classes are gone. Style a
-  selected swatch with `xh-swatch--selected`.
-* Changed a `Chip` with an `intent` or `color` to take `xh-chip--colored`, in place of
-  `xh-chip--custom` and `xh-chip--intent-*`. A filled chip's hover is its color at lightness minus
-  0.05, so it no longer reads `--xh-intent-*-darker`.
-* Changed a `Badge` with an `intent` or `color` to take `xh-badge--colored` in place of
-  `xh-bg-intent-*`.
+* Added color families. Every intent and named color has the same members, derived from its base:
+  `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, `-label-color`, `-tint` and
+  `-tint-strong`. Apps define their own with the `color-family` mixin.
+* Added a utility class for each fill and text member of every family, such as
+  `.xh-intent-warning-text-color`. The `color-classes` mixin writes them for an app's colors.
+* Added the `teal` and `pink` named colors.
+* Added the `--xh-positive`, `--xh-negative` and `--xh-accent` alias families.
+  `--xh-pos-val-color`, `--xh-neg-val-color` and `--xh-text-color-accent` read them.
+* Added `--xh-text-lightness`, `--xh-text-lightness-muted` and `--xh-muted-chroma`, which set the
+  text and muted members of every family for each theme.
+* Darkened muted text in the light theme, so it meets 4.5:1 contrast on hover fills.
+* Changed a filled `Chip` with a light color, such as orange or yellow, to a black label.

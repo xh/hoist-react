@@ -546,7 +546,7 @@ node node_modules/@xh/hoist/docs/codemod/v92/codemod-bp6-classes.mjs src
 It renames each component class with one Hoist equivalent, in stylesheets and in TypeScript class
 strings, and renames Blueprint's generic modifiers (`bp6-minimal`, `bp6-active`, `bp6-intent-*` and
 the like) where the same compound selector names the component, as `.bp6-button` or `.xh-button`.
-It lists, with file and line, everything it leaves for you: a modifier nested under its component
+A `bp6-heading` inside a dialog, drawer or menu header becomes that header's title class. It lists, with file and line, everything it leaves for you: a modifier nested under its component
 (`&.bp6-active`), a class with more than one Hoist name, a class Hoist never renders, and each
 `--bp-*` variable read. Pass `--dry` to see the report without writing.
 
@@ -557,8 +557,8 @@ A selector that paired a Hoist class with a Blueprint one, such as `.xh-button.b
 `.xh-dark.bp6-dark`, becomes `.xh-button.xh-button` or `.xh-dark.xh-dark`. The repeated class keeps
 the selector's specificity, so it still outranks the rules it did before.
 
-Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6-text-muted`,
-`bp6-heading` and the like - have no Hoist equivalent. Style that markup with your own classes. For
+Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6-text-muted`
+and the like - have no Hoist equivalent. Style that markup with your own classes. For
 `--bp-*` variables, use the value or the nearest `--xh-*` variable.
 
 | Blueprint | Hoist | Modifiers on it |
@@ -647,7 +647,7 @@ Blueprint's typography classes - `bp6-code`, `bp6-key`, `bp6-running-text`, `bp6
 | `bp6-overlay-backdrop` | `xh-dialog__backdrop` on a Dialog, `xh-drawer__backdrop` on a Drawer, `xh-popover__content-overlay` on a Popover | |
 | `bp6-overlay-open` | nothing on the overlay itself, `xh-overlay-open` on the body | |
 | `bp6-overlay-scroll-container` | `xh-dialog__overlay` | |
-| `bp6-heading` | `xh-dialog__title` on a dialog title, `xh-menu-header__title` on a menu heading | |
+| `bp6-heading` | `xh-dialog__title` on a dialog title, `xh-drawer__title` on a drawer title, `xh-menu-header__title` on a menu heading. The codemod renames it inside a header | |
 | `bp6-button` inside `bp6-segmented-control` | `xh-segmented-control__option` | `bp6-disabled` → `xh-segmented-control__option--disabled`. Blueprint's `bp6-minimal` marked an unselected option - Hoist marks the selected one with `xh-segmented-control__option--selected` |
 
 The SegmentedControl option classes Hoist rendered before, on desktop and mobile, now follow the

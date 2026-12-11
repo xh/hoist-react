@@ -64,6 +64,40 @@ describe('SegmentedControl (desktop)', () => {
         expect(radio.querySelector('.xh-segmented-control__option-text')).toBeNull();
     });
 
+    it('names an icon-only option from its tooltip text, but not a labelled one', () => {
+        renderBound(null, {
+            options: [
+                {value: 'a', icon: Icon.add(), tooltip: 'Add'},
+                {value: 'b', icon: Icon.delete(), tooltip: {content: 'Delete'}},
+                {value: 'c', label: 'Copy', tooltip: 'Copy it'}
+            ]
+        });
+        expect(screen.getAllByRole('radio').map(it => it.getAttribute('aria-label'))).toEqual([
+            'Add',
+            'Delete',
+            null
+        ]);
+    });
+
+    it('shows an option tooltip on hover, and keeps the roving tab order and arrow keys', async () => {
+        const {model} = renderBound('week', {
+            options: [
+                {value: 'day', icon: Icon.add(), tooltip: {content: 'Day', hoverOpenDelay: 0}},
+                {value: 'week', icon: Icon.delete(), tooltip: 'Week'}
+            ]
+        });
+        const [day, week] = screen.getAllByRole('radio');
+        expect([day.tabIndex, week.tabIndex]).toEqual([-1, 0]);
+
+        fireEvent.pointerEnter(day);
+        expect((await screen.findByRole('tooltip')).textContent).toBe('Day');
+
+        week.focus();
+        fireEvent.keyDown(week, {key: 'ArrowRight'});
+        expect(model.value).toBe('day');
+        expect(document.activeElement).toBe(day);
+    });
+
     it('applies layout props as styles, not HTML attributes', () => {
         renderBound('week', {options, width: 150, flexGrow: 2});
         const el = screen.getByRole('radiogroup').parentElement;

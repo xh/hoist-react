@@ -53,8 +53,8 @@
     --_fill-hover-bg: oklch(from var(--_color) calc(l - 0.05) c h);
     --_fill-text-color: var(--_color-label-color);
     --_text-color: var(--_color-text-color);
-    --_tint-bg: var(--_color-trans1);
-    --_tint-hover-bg: var(--_color-trans2);
+    --_tint-bg: var(--_color-tint);
+    --_tint-hover-bg: var(--_color-tint-strong);
     --_border-color: var(--_text-color);
   }
 

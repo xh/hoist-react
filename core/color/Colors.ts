@@ -42,7 +42,7 @@ export type ColorName = BuiltInColorName | (string & {});
  *  - `light`, `dark` - hover and pressed fills.
  *  - `textColor`, `mutedTextColor` - text in the color, lit for each theme.
  *  - `labelColor` - text on a `base` fill.
- *  - `trans1`, `trans2` - tints of the base.
+ *  - `tint`, `tintStrong` - tints of the base.
  */
 export type ColorMember =
     | 'base'
@@ -52,13 +52,14 @@ export type ColorMember =
     | 'textColor'
     | 'mutedTextColor'
     | 'labelColor'
-    | 'trans1'
-    | 'trans2';
+    | 'tint'
+    | 'tintStrong';
 
 /**
  * A group of colors in a picker, in this order: `semantic` for the aliases `positive`, `negative`
  * and `accent`, then `intent`, `palette` for the named colors, and `app`, the default for an app's
- * color. An app can name its own groups, which come last.
+ * color. An app can name its own groups, which come last. A picker heads each group with its label
+ * - see {@link Colors.registerGroup}.
  */
 export type ColorGroup = 'semantic' | 'intent' | 'palette' | 'app' | (string & {});
 
@@ -67,6 +68,15 @@ export interface ColorInfo {
     name: string;
     label: string;
     group: ColorGroup;
+}
+
+/** Config for {@link Colors.registerGroup}. */
+export interface ColorGroupConfig {
+    /** Name of the group, as a color registration's `group` gives it. */
+    name: ColorGroup;
+
+    /** Heading over the group in a picker, such as `'Brand'`. */
+    label: string;
 }
 
 /** Config for {@link Colors.register}. Provide exactly one of `cssVar`, `color` or `alias`. */
@@ -153,6 +163,29 @@ export const Colors = {
         colorRegistry.register(config, opts?.replace);
     },
 
+    /**
+     * Set the label of a color group, the heading over it in a picker such as `ColorInput`. The
+     * built-in groups default to `'Values'` for `semantic`, `'Status'` for `intent`, `'Colors'` for
+     * `palette` and `'Other'` for `app`. A group with no label shows its name, capitalized. Call it
+     * at startup, from the app or a shared package, to relabel a group for every picker:
+     *
+     * ```typescript
+     * Colors.registerGroup({name: 'app', label: 'Brand'});
+     * ```
+     *
+     * Registering a group again replaces its label.
+     *
+     * @param config - the group: its `name` and `label`.
+     */
+    registerGroup(config: ColorGroupConfig) {
+        colorRegistry.registerGroup(config);
+    },
+
+    /** The label of a color group, for a picker heading. See {@link Colors.registerGroup}. */
+    getGroupLabel(group: ColorGroup): string {
+        return colorRegistry.getGroupLabel(group);
+    },
+
     /** All color names now registered, built-ins included. */
     get names(): string[] {
         return colorRegistry.names;
@@ -173,7 +206,7 @@ export const Colors = {
      * computed color.
      *
      * ```typescript
-     * Colors.resolve('danger', 'trans1'); // 'var(--xh-intent-danger-trans1)'
+     * Colors.resolve('danger', 'tint'); // 'var(--xh-intent-danger-tint)'
      * Colors.resolve('#0a8f8a', 'textColor'); // 'oklch(from #0a8f8a var(--xh-text-lightness) c h)'
      * ```
      *

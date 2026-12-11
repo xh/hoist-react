@@ -48,8 +48,8 @@ describe('Colors', () => {
             expect(Colors.resolve('#0a8f8a', 'textColor')).toBe(
                 'oklch(from #0a8f8a var(--xh-text-lightness) c h)'
             );
-            expect(Colors.resolve('#0a8f8a', 'trans1')).toBe(
-                'rgb(from #0a8f8a r g b / var(--xh-intent-a1))'
+            expect(Colors.resolve('#0a8f8a', 'tint')).toBe(
+                'rgb(from #0a8f8a r g b / var(--xh-tint-alpha))'
             );
         });
 
@@ -170,7 +170,7 @@ describe('Colors', () => {
     describe('aliases', () => {
         it('resolves the semantic aliases to their own family vars', () => {
             expect(Colors.resolve('positive', 'textColor')).toBe('var(--xh-positive-text-color)');
-            expect(Colors.resolve('negative', 'trans1')).toBe('var(--xh-negative-trans1)');
+            expect(Colors.resolve('negative', 'tint')).toBe('var(--xh-negative-tint)');
             expect(Colors.resolve('accent')).toBe('var(--xh-accent)');
         });
 
@@ -218,6 +218,23 @@ describe('Colors', () => {
             ]);
             expect(Colors.list({names: ['teal', 'fx']}).map(it => it.name)).toEqual(['teal', 'fx']);
             expect(Colors.list({groups: ['desks', 'semantic']})[0].name).toBe('fx');
+        });
+    });
+
+    describe('group labels', () => {
+        it('labels the built-in groups, and capitalizes a group with no label', () => {
+            expect(
+                ['semantic', 'intent', 'palette', 'app'].map(it => Colors.getGroupLabel(it))
+            ).toEqual(['Values', 'Status', 'Colors', 'Other']);
+            expect(Colors.getGroupLabel('desks')).toBe('Desks');
+        });
+
+        it('relabels a group for every picker', () => {
+            Colors.registerGroup({name: 'app', label: 'Brand'});
+            onTestFinished(() => Colors.registerGroup({name: 'app', label: 'Other'}));
+
+            expect(Colors.getGroupLabel('app')).toBe('Brand');
+            expect(() => Colors.registerGroup({name: 'app', label: ''})).toThrow(/label/);
         });
     });
 

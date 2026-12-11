@@ -11,9 +11,10 @@ import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode} from 'react';
 
 import {div, span} from '@xh/hoist/cmp/layout';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
-import {hoistCmp, XH} from '@xh/hoist/core';
+import {Colors, hoistCmp, XH} from '@xh/hoist/core';
 import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import type {
+    ColorName,
     ComponentSize,
     DomAttrsProps,
     HoistProps,
@@ -79,15 +80,15 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
     intent?: Intent;
 
     /**
-     * CSS color for an accent bar, e.g. `var(--xh-blue)`, to mark a category or series identity.
-     * Use `intent` to flag a status.
+     * Color of an accent bar, to mark a category or series identity: a registered color name, such
+     * as `'teal'` or an app's color, or any CSS color. Use `intent` to flag a status.
      *
      * The bar runs along the top edge by default. Set the `--xh-stat-card-accent-top`, `-right`,
      * `-bottom` and `-left` CSS variables to choose its edge and thickness - e.g. a left bar with
      * `--xh-stat-card-accent-top: 0; --xh-stat-card-accent-left: 4px`. Not shown in a toolbar or
      * panel header.
      */
-    accent?: string;
+    accent?: ColorName;
 
     /**
      * Size of the card - `large` for a headline figure, with a bigger value, captions and padding,
@@ -196,7 +197,7 @@ export const [StatCard, statCard] = hoistCmp.withFactory<StatCardProps>({
                 {
                     style: {
                         ...layoutProps,
-                        '--xh-stat-card-accent-color': showAccent ? accent : null
+                        '--xh-stat-card-accent-color': showAccent ? Colors.resolve(accent) : null
                     }
                 },
                 {[TEST_ID]: testId, ...domAttrs}
