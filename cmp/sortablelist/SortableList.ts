@@ -45,9 +45,9 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
 
     /**
      * Called with the items in their new order on each completed reorder - never mid-drag, on
-     * cancel, or for a drop in place.
+     * cancel, or for a drop in place. `move` names the item that moved and its old and new index.
      */
-    onChange?: (value: T[], oldValue: T[]) => void;
+    onChange?: (value: T[], oldValue: T[], move: SortableMove<T>) => void;
 
     /** Property name or function giving each item a stable, unique key. Default 'id'. */
     itemKey?: string | ((item: T) => string | number);
@@ -83,6 +83,13 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
 
     /** Name of an item in screen reader announcements. Default: its key. */
     getItemLabel?: (item: T) => string;
+}
+
+/** The one item a reorder moved, with its index before and after. */
+export interface SortableMove<T = any> {
+    item: T;
+    fromIndex: number;
+    toIndex: number;
 }
 
 export interface SortableItemContext {
@@ -169,7 +176,7 @@ export const [SortableList, sortableList] = hoistCmp.withFactory<SortableListPro
                 [item] = next.splice(fromIndex, 1);
             next.splice(toIndex, 0, item);
             if (model && bind) model.setBindable(bind, next);
-            onChange?.(next, items);
+            onChange?.(next, items, {item, fromIndex, toIndex});
         };
 
         // An item's own focus effect consumes `focusKey` - drop it if that item is gone.

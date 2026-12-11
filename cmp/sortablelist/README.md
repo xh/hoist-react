@@ -39,10 +39,11 @@ sortableList({
 })
 ```
 
-The list is controlled. It never keeps its own order. When a reorder completes it writes the new
-order to `bind`, if set, and then calls `onChange(value, oldValue)` once with the items in their new
-and old orders, as a Hoist input does. A caller that applies neither sees the item settle back.
-`onChange` never fires mid-drag, on Escape, or for a drop in place.
+The list is controlled. It never keeps its own order. When a reorder completes, it writes the new
+order to `bind`, if set. It then calls `onChange(value, oldValue, move)` once with the items in
+their new and old orders, as a Hoist input does. `move` is `{item, fromIndex, toIndex}`, for a
+caller that records the move itself, such as an undoable step. A caller that applies neither sees
+the item settle back. `onChange` never fires mid-drag, on Escape, or for a drop in place.
 
 Items are matched by `itemKey`, `'id'` by default, so keys must be stable and unique. The list
 throws if a key is missing or repeated.
