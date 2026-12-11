@@ -118,11 +118,23 @@ export abstract class ParentRow extends BaseRow {
     applyDataUpdate(childUpdates: RowUpdate[], updatedRows: Set<BaseRow>) {
         const {parent, pivotParent, data, children, canAggResults, aggFieldNames, view} = this,
             ctx = view._aggContext,
+            deferred = view._deferredAggs,
             myUpdates = [];
         childUpdates.forEach(update => {
             const {field} = update,
                 {name} = field;
             if (aggFieldNames.has(name) && canAggResults?.[name] !== false) {
+                // In a bulk update, a full re-aggregation waits until every leaf is in. The first
+                // update marks this row and its ancestors, and later ones stop here.
+                if (deferred && !field.aggregator.hasIncrementalReplace) {
+                    let fields = deferred.get(this);
+                    if (!fields) deferred.set(this, (fields = new Set()));
+                    if (!fields.has(field)) {
+                        fields.add(field);
+                        myUpdates.push(update);
+                    }
+                    return;
+                }
                 const oldValue = data[name],
                     newValue = ctx.replace(children, oldValue, update, this);
                 update.oldValue = oldValue;
@@ -222,10 +234,12 @@ export abstract class ParentRow extends BaseRow {
         return changed;
     }
 
-    // Re-aggregate a single field in place, returning true if anything our parent aggregates over
-    // changed - the published value, or the aggregator state a parent composes from, which may
-    // differ behind an unchanged value.
-    private recomputeAggregate(field: CubeField): boolean {
+    /**
+     * Re-aggregate a single field in place, returning true if anything our parent aggregates over
+     * changed - the published value, or the aggregator state a parent composes from, which may
+     * differ behind an unchanged value.
+     */
+    recomputeAggregate(field: CubeField): boolean {
         const {children, data, view} = this,
             {name} = field,
             prevState = this.aggStates?.[name];
