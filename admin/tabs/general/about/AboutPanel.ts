@@ -4,26 +4,22 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {div, h2, hbox, span, table, tbody, td, th, tr, a, p} from '@xh/hoist/cmp/layout';
+import type {ReactElement, ReactNode} from 'react';
+
+import {a, div, hbox, p, vbox} from '@xh/hoist/cmp/layout';
+import type {PropertyTableEntry} from '@xh/hoist/cmp/propertytable';
+import {propertyTable} from '@xh/hoist/cmp/propertytable';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {fmtDateTime} from '@xh/hoist/format';
 import {Icon, xhLogo} from '@xh/hoist/icon';
 import {fmtTimeZone} from '@xh/hoist/utils/impl';
 import './AboutPanel.scss';
 
-export const aboutPanel = hoistCmp.factory(() =>
-    div({
-        className: 'xh-admin-about-panel',
-        children: [h2(Icon.info(), 'About this Application'), ...renderTables(), renderBlurb()]
-    })
-);
-
-function renderTables() {
-    const get = str => XH.environmentService.get(str),
-        row = (label, data) => {
-            data = data || span({children: 'Not available', className: 'xh-text-color-muted'});
-            return tr(th(label), td(data));
-        };
+export const aboutPanel = hoistCmp.factory(() => {
+    const get = (key: string) => XH.environmentService.get(key),
+        timeZone = (prefix: string) =>
+            fmtTimeZone(get(`${prefix}TimeZone`), get(`${prefix}TimeZoneOffset`));
 
     // Snapshot versions are tagged with a timestamp - show that in local time here
     // to aid in identifying when/if a snapshot has been updated.
@@ -33,50 +29,78 @@ function renderTables() {
         hrVersion += ` (${fmtDateTime(snapDate, {asHtml: true})})`;
     }
 
-    return [
-        table({
-            children: tbody(
-                row('App Name / Code', `${get('appName')} / ${get('appCode')}`),
-                row('Environment', get('appEnvironment')),
-                row('Instance Name', XH.environmentService.serverInstance),
-                row('Database', get('databaseConnectionString')),
-                row(
-                    'DB User / Create Mode',
-                    `${get('databaseUser')} / ${get('databaseCreateMode')}`
-                ),
-                row('App Time Zone', fmtTimeZone(get('appTimeZone'), get('appTimeZoneOffset'))),
-                row(
-                    'Server Time Zone',
-                    fmtTimeZone(get('serverTimeZone'), get('serverTimeZoneOffset'))
-                ),
-                row(
-                    'Client Time Zone',
-                    fmtTimeZone(get('clientTimeZone'), get('clientTimeZoneOffset'))
-                )
-            )
-        }),
-        h2(Icon.books(), 'Application and Library Versions'),
-        table({
-            children: tbody(
-                row('UI Server', `${get('appVersion')} (build ${get('appBuild')})`),
-                row('Hoist Core', get('hoistCoreVersion')),
-                row('Grails', get('grailsVersion')),
-                row('Java', get('javaVersion'))
-            )
-        }),
-        table({
-            children: tbody(
-                row('JS Client', `${get('clientVersion')} (build ${get('clientBuild')})`),
-                row('Hoist React', hrVersion),
-                row('React', get('reactVersion')),
-                row('ag-Grid', get('agGridVersion')),
-                row('MobX', get('mobxVersion'))
-            )
+    return div({
+        className: 'xh-admin-about-panel',
+        children: vbox({
+            className: 'xh-admin-about-panel__content',
+            children: [
+                section(Icon.info(), 'About this Application', [
+                    ['App Name / Code', `${get('appName')} / ${get('appCode')}`],
+                    ['Environment', get('appEnvironment')],
+                    ['Instance Name', XH.environmentService.serverInstance],
+                    ['Database', get('databaseConnectionString')],
+                    [
+                        'DB User / Create Mode',
+                        `${get('databaseUser')} / ${get('databaseCreateMode')}`
+                    ],
+                    ['App Time Zone', timeZone('app')],
+                    ['Server Time Zone', timeZone('server')],
+                    ['Client Time Zone', timeZone('client')]
+                ]),
+                hbox({
+                    className: 'xh-admin-about-panel__versions',
+                    children: [
+                        section(Icon.server(), 'Server', [
+                            ['UI Server', `${get('appVersion')} (build ${get('appBuild')})`],
+                            ['Hoist Core', get('hoistCoreVersion')],
+                            ['Grails', get('grailsVersion')],
+                            ['Java', get('javaVersion')]
+                        ]),
+                        section(Icon.desktop(), 'Client', [
+                            ['JS Client', `${get('clientVersion')} (build ${get('clientBuild')})`],
+                            ['Hoist React', hrVersion],
+                            ['React', get('reactVersion')],
+                            ['ag-Grid', get('agGridVersion')],
+                            ['MobX', get('mobxVersion')]
+                        ])
+                    ]
+                }),
+                blurb()
+            ]
         })
-    ];
+    });
+});
+
+//------------------
+// Implementation
+//------------------
+function section(icon: ReactElement, title: string, rows: [string, ReactNode][]) {
+    const entries: PropertyTableEntry[] = rows.map(([label, value]) => ({
+        label,
+        value: value || null
+    }));
+
+    return vbox({
+        className: 'xh-admin-about-panel__card',
+        children: [
+            heading({
+                level: 3,
+                className: 'xh-admin-about-panel__card-header',
+                children: [icon, title]
+            }),
+            propertyTable({
+                className: 'xh-admin-about-panel__card-body',
+                columns: 1,
+                labelAlign: 'right',
+                dividers: true,
+                nullDisplay: text({muted: true, children: 'Not available'}),
+                entries
+            })
+        ]
+    });
 }
 
-function renderBlurb() {
+function blurb() {
     return hbox({
         className: 'xh-admin-about-panel__blurb',
         children: [

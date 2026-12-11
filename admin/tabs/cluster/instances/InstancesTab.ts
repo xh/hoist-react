@@ -10,7 +10,7 @@ import {creates, hoistCmp} from '@xh/hoist/core';
 import {mask} from '@xh/hoist/cmp/mask';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {tabSwitcher} from '@xh/hoist/desktop/cmp/tab';
-import {box, div, hspacer, p, placeholder, vframe} from '@xh/hoist/cmp/layout';
+import {div, hspacer, p, placeholder, vframe} from '@xh/hoist/cmp/layout';
 import {InstancesTabModel} from '@xh/hoist/admin/tabs/cluster/instances/InstancesTabModel';
 import {Icon} from '@xh/hoist/icon';
 
@@ -46,12 +46,7 @@ export const detailPanel = hoistCmp.factory<InstancesTabModel>({
 
         return panel({
             compactHeader: true,
-            tbar: [
-                Icon.server(),
-                box({width: 150, children: model.formatInstance(instance)}),
-                hspacer(25),
-                tabSwitcher()
-            ],
+            tbar: [Icon.server(), model.formatInstance(instance), hspacer(25), tabSwitcher()],
             flex: 1,
             children: tabContainer({switcher: false})
         });

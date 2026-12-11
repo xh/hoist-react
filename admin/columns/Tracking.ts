@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {badgeCol, badgeRenderer} from '@xh/hoist/admin/columns';
+import {idCol, idRenderer} from '@xh/hoist/admin/columns';
 import {RangeAggregator} from '@xh/hoist/admin/tabs/activity/aggregators/RangeAggregator';
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
@@ -80,7 +80,7 @@ export const correlationId: ColumnSpec = {
         displayName: 'Correlation ID'
     },
     chooserGroup: 'Core Data',
-    renderer: badgeRenderer,
+    renderer: idRenderer,
     width: 180,
     autosizeBufferPx: 20
 };
@@ -217,7 +217,7 @@ export const error: ColumnSpec = {
     chooserGroup: 'Errors',
     width: 250,
     autosizeMaxWidth,
-    renderer: e => fmtSpan(e, {className: 'xh-font-family-mono xh-font-size-small'})
+    renderer: e => fmtSpan(e, {className: 'xh-text--code'})
 };
 
 export const errorMessage: ColumnSpec = {
@@ -252,7 +252,7 @@ export const instance: ColumnSpec = {
             'Unique ID of the back-end Hoist cluster member instance to which the client app is connected.'
     },
     chooserGroup: 'Session IDs',
-    renderer: badgeRenderer,
+    renderer: idRenderer,
     width: 100
 };
 
@@ -266,7 +266,7 @@ export const loadId: ColumnSpec = {
             'Unique ID assigned to each load/init of the application. Refreshing the tab within your browser will result in a new Load ID.'
     },
     chooserGroup: 'Session IDs',
-    ...badgeCol
+    ...idCol
 };
 
 export const msg: ColumnSpec = {
@@ -345,7 +345,7 @@ export const tabId: ColumnSpec = {
             'Tab ID is established within browser session storage and maintained for the lifetime of the tab.'
     },
     chooserGroup: 'Session IDs',
-    ...badgeCol
+    ...idCol
 };
 
 export const url: ColumnSpec = {

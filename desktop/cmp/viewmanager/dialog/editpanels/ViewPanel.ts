@@ -7,7 +7,8 @@
 
 import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {form} from '@xh/hoist/cmp/form';
-import {div, filler, span, vframe, vspacer} from '@xh/hoist/cmp/layout';
+import {div, filler, vframe, vspacer} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -61,8 +62,7 @@ export const viewPanel = hoistCmp.factory({
                                 height: 70
                             }),
                             readonlyRenderer: v =>
-                                v ||
-                                span({children: 'None provided', className: 'xh-text-color-muted'})
+                                v || text({muted: true, children: 'None provided'})
                         }),
                         formField({
                             field: 'visibility',
