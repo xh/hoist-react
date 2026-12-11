@@ -24,6 +24,7 @@ import type {ReactNode} from 'react';
 import {fmtCompactDate, fmtDate, fmtDateTime, fmtDateTimeSec, fmtTime} from '../FormatDate';
 import {
     fmtBillions,
+    fmtCompact,
     fmtMillions,
     fmtNumber,
     fmtPercent,
@@ -48,6 +49,8 @@ import {
 import {
     billionsRenderer,
     billionsTextRenderer,
+    compactRenderer,
+    compactTextRenderer,
     millionsRenderer,
     millionsTextRenderer,
     numberRenderer,
@@ -373,6 +376,12 @@ const BUILT_INS: Record<BuiltInFormatName, BuiltInFormat> = {
         fmt: fmtPercent,
         renderer: percentRenderer,
         textRenderer: percentTextRenderer
+    },
+    compact: {
+        kind: 'number',
+        fmt: fmtCompact,
+        renderer: compactRenderer,
+        textRenderer: compactTextRenderer
     },
     date: {kind: 'date', fmt: fmtDate, renderer: dateRenderer, textRenderer: dateTextRenderer},
     dateTime: {
