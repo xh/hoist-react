@@ -43,8 +43,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Label a status, category or value, or show removable or toggle chips | [`/cmp/chip/`](../cmp/chip/README.md) |
 | Set off a note, caveat or warning within content | [`/cmp/callout/`](../cmp/callout/README.md) |
 | Add buttons, button groups, menu buttons and split buttons, on desktop or mobile | [`/cmp/button/`](../cmp/button/README.md) |
-| Show progress or usage against a limit as a bar | [`/cmp/tooltip/`](../cmp/tooltip/README.md) | Short label shown beside a target on hover or focus, a hover Popover with tooltip defaults | Tooltip, TooltipProps, content, interactionKind, intent, compact, position, targetTagName |
-| [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
+| Show progress or usage against a limit as a bar | [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
 | Open content beside a target on click or hover | [`/cmp/popover/`](../cmp/popover/README.md) |
 | Show a form or other rich content in a modal dialog | [`/cmp/dialog/`](../cmp/dialog/README.md) |
 | Show a menu blade or side panel docked to the window edge | [`/cmp/drawer/`](../cmp/drawer/README.md) |
@@ -114,6 +113,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/dialog/`](../cmp/dialog/README.md) | Modal dialog over the app, for desktop and mobile | Dialog, DialogProps, onClose, panel content, bbar, scrollable, size, DialogPanel |
 | [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal container docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
+| [`/cmp/tooltip/`](../cmp/tooltip/README.md) | Short label shown beside a target on hover or focus, a hover Popover with tooltip defaults | Tooltip, TooltipProps, content, interactionKind, intent, compact, position, targetTagName |
 | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) | Container users reorder by drag or keyboard, with caller-rendered items | SortableList, onChange, bind, value, itemKey, handle, keyboard reorder, dnd-kit |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |
