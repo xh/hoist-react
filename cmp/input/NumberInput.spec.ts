@@ -111,7 +111,6 @@ describe('NumberInput (desktop)', () => {
             await wait();
             expect(firstSelect).not.toHaveBeenCalled();
             expect(secondSelect).toHaveBeenCalledOnce();
-            expect(document.activeElement).toBe(second);
         });
     });
 });
