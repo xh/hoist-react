@@ -274,9 +274,7 @@ class NumberInputModel extends HoistInputModel {
     override noteFocused() {
         super.noteFocused();
         if (this.componentProps.selectOnFocus) {
-            // Deferred to allow any value conversion to complete and flush into input. Select only
-            // if still focused - `select()` also takes focus, so a stale call would pull focus
-            // back from another input and can loop with that input's own deferred select.
+            // Deferred to allow any value conversion to complete and flush into input.
             wait().then(() => {
                 const {inputEl} = this;
                 if (this.hasFocus && inputEl && document.activeElement === inputEl) {

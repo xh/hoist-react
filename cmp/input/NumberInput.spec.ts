@@ -102,8 +102,6 @@ describe('NumberInput (desktop)', () => {
             expect(select).toHaveBeenCalledOnce();
         });
 
-        // In Chrome, select() also takes focus, so a stale select on the first input pulled
-        // focus back from the second, and the two inputs then traded focus in an endless loop.
         it('skips the select once focus has moved on to another input', async () => {
             const [first, second] = renderPair({selectOnFocus: true}),
                 firstSelect = vi.spyOn(first, 'select'),
