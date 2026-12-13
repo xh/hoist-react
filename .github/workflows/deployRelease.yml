@@ -149,7 +149,7 @@ jobs:
         # the correct release version — the tag is just a pointer to the source commit.
         # Checkout is required to be called with `fetch-depth: 0` and `fetch-tags: true`.
         - name: Create tag and GitHub release
-          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
