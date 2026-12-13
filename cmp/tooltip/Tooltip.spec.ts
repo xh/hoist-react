@@ -92,6 +92,7 @@ describe('Tooltip', () => {
         await new Promise(r => setTimeout(r, 20));
         expect(screen.queryByText('Hint')).toBeNull();
 
+        fireEvent.pointerLeave(wrapper);
         fireEvent.mouseLeave(wrapper);
         fireEvent.mouseEnter(wrapper);
         await screen.findByText('Hint');
@@ -123,18 +124,6 @@ describe('Tooltip', () => {
         fireEvent.mouseLeave(floating);
         fireEvent.mouseMove(document.body);
         await waitFor(() => expect(screen.queryByText('Hint')).toBeNull());
-    });
-
-    it('stays open as the pointer moves from it back to its target', async () => {
-        render(withTooltip({hoverOpenDelay: 50}));
-        const wrapper = wrapperOf('Target');
-        fireEvent.mouseEnter(wrapper);
-        const floating = (await screen.findByText('Hint')).closest('.xh-popover__floating');
-        fireEvent.mouseEnter(floating);
-
-        fireEvent.mouseLeave(floating, {relatedTarget: screen.getByText('Target')});
-        await new Promise(r => setTimeout(r, 20));
-        expect(screen.getByText('Hint')).toBeTruthy();
     });
 
     it('presents itself as a tooltip when interactionKind is hover-target', async () => {

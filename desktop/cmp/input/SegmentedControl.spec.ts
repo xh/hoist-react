@@ -90,6 +90,7 @@ describe('SegmentedControl (desktop)', () => {
         expect([day.tabIndex, week.tabIndex]).toEqual([-1, 0]);
 
         fireEvent.pointerEnter(day);
+        fireEvent.mouseEnter(day);
         expect((await screen.findByRole('tooltip')).textContent).toBe('Day');
 
         week.focus();
