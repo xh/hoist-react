@@ -16,7 +16,7 @@ import {
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {isNil, omitBy, pick} from 'lodash';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * `KeyedUniqueAggregator` rolls up a value that belongs to a coarser key than the leaves carry it
@@ -237,6 +237,19 @@ describe('KeyedUniqueAggregator', () => {
                 Value: {nav: 500, 'Tech>>nav': 500}
             });
         });
+    });
+
+    it('aggregates each row once in a bulk update, not once per changed leaf', async () => {
+        const cube = createCube({acrossKeys: 'SUM'}),
+            view = connectView(cube, {dimensions: ['fund', 'sector'], includeRoot: true}),
+            aggregate = vi.spyOn(KeyedUniqueAggregator.prototype, 'aggregate');
+        onTestFinished(() => aggregate.mockRestore());
+
+        await cube.updateDataAsync(POSITIONS.map(it => ({...it, nav: it.nav * 2})));
+
+        // The root, three funds and four fund-sector rows, once each.
+        expect(aggregate).toHaveBeenCalledTimes(8);
+        expect(navByPath(view)).toMatchObject({Total: 3600, A: 2000, 'B/Tech': 1000});
     });
 
     it('follows a leaf that moves to another key in place', async () => {
