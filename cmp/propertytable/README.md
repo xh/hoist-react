@@ -64,6 +64,9 @@ body.xh-app {
 }
 ```
 
+To line up the values of tables stacked in one view, such as one per section of a detail panel,
+give each the same `labelWidth`.
+
 ## Common Pitfalls
 
 - **Rows go in `entries`, not `children`.** A factory renders `children`, and the legacy `items`,

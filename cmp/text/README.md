@@ -107,6 +107,32 @@ to clamp to another count.
 An app type, such as `text({type: 'ticker'})`, renders a `span` with class `xh-text--ticker`, for
 the app to style.
 
+### Customizing
+
+To restyle a type app-wide, set its vars on `body.xh-app`. To restyle it in one place, set the same
+vars on a class of that place. The type then reads them there and nowhere else:
+
+```scss
+// App-wide: every label, Hoist's form labels included
+body.xh-app {
+  --xh-text-label-font-weight: 400;
+}
+
+// One place: labels on a colored pill
+.my-app-pill {
+  --xh-text-label-text-color: var(--xh-white);
+}
+```
+
+## Common Pitfalls
+
+- **An app class does not override a type's look.** The `.xh-text--*` classes sit under
+  `body.xh-app`, like Hoist's other utility classes, so they beat a single app class. A rule such as
+  `.my-app-pill {color: white}` on a label loses to the label's color. Set the type's var on that
+  class instead, as above.
+- **A heading is not a text type.** `text({type: 'heading'})` renders an app type with no look. Use
+  `heading` with a `level`.
+
 ## Related Packages
 
 - [`/styles/`](../../styles/README.md) - the `--xh-*` vars and the utility classes

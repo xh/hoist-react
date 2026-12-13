@@ -91,6 +91,7 @@ function section(icon: ReactElement, title: string, rows: [string, ReactNode][])
             propertyTable({
                 className: 'xh-admin-about-panel__card-body',
                 columns: 1,
+                labelWidth: 150,
                 labelAlign: 'right',
                 dividers: true,
                 nullDisplay: text({muted: true, children: 'Not available'}),

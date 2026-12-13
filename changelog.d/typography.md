@@ -5,6 +5,8 @@
   `intent`, `color`, `muted`, `caps`, `truncate` and `lineClamp` props combine. See
   [`cmp/text/README.md`](cmp/text/README.md).
 * Added the `h5` element factory.
+* Added a `labelWidth` prop to `PropertyTable`, to fix the width of its labels. Give tables stacked
+  in one view the same width to line up their values.
 
 ### ✨ Styles
 
