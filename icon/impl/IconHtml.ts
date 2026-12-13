@@ -18,21 +18,24 @@ export function iconHtml({
     prefix = 'far',
     title,
     className,
-    size
+    size,
+    color
 }: {
     faName: IconName;
     prefix: IconPrefix;
     title?: string;
     className?: string;
     size?: string;
+    color?: string;
 }) {
     const iconDef = findIconDefinition({prefix, iconName: faName}),
-        classes = enhanceFaClasses(className, size);
+        classes = enhanceFaClasses(className, size),
+        styles = color ? {color} : {};
 
-    if (!title) return icon(iconDef, {classes}).html[0];
+    if (!title) return icon(iconDef, {classes, styles}).html[0];
 
     // FontAwesome ignores `title`, so add the SVG `<title>` child the browser shows as a tooltip.
-    const svg = icon(iconDef, {classes, attributes: {'aria-label': title}}).abstract[0];
+    const svg = icon(iconDef, {classes, styles, attributes: {'aria-label': title}}).abstract[0];
     svg.children.unshift({
         tag: 'title',
         attributes: {},

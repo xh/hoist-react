@@ -367,6 +367,9 @@ A `ChartColor` is one of:
 - `series1` to `series10` - a fixed palette color. The model logs another `seriesN` name as a
   problem.
 - `positive`, `negative`, `neutral` - Hoist's value colors.
+- A color name registered with `Colors`, such as `teal` or an app's own color - the base color of
+  its family. A registered name hides the CSS color keyword of the same name, so `red` is Hoist's
+  red. See [Color Families](../../docs/theming.md#color-families).
 - Any other CSS color, used as given.
 
 Named colors resolve from the theme's CSS variables, so a chart follows the light and dark

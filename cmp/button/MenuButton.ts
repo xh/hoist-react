@@ -91,6 +91,8 @@ export const [MenuButton, menuButton] = hoistCmp.withFactory<MenuButtonProps>({
             disabled,
             position: menuPosition ?? (isMobile ? 'auto' : 'bottom-left'),
             minimal: true,
+            // Leave a small gap, so the menu's border does not run into the button's.
+            offset: {mainAxis: 2},
             backdrop: isMobile,
             content: menuImpl({
                 menuItems: isFunction(menuItems) ? impl.menuItems : menuItems,

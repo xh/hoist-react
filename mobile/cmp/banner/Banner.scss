@@ -16,7 +16,7 @@
   --xh-button-height: calc(var(--xh-toolbar-min-size) - 2 * var(--xh-spacing-half));
   --xh-button-border-radius: var(--xh-border-radius);
   color: var(--xh-text-color);
-  background-color: var(--xh-intent-neutral-trans1);
+  background-color: var(--xh-intent-neutral-tint);
 
   &__content {
     flex: 1;
@@ -89,7 +89,7 @@
   // Tinted (default) style - intent background tint with intent-colored icon.
   @each $intent in (primary, success, warning, danger) {
     &--#{$intent}:not(&--filled) {
-      background-color: var(--xh-intent-#{$intent}-trans1);
+      background-color: var(--xh-intent-#{$intent}-tint);
 
       .xh-banner__content > .xh-icon {
         color: var(--xh-intent-#{$intent});

@@ -17,6 +17,7 @@ import {
     without
 } from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import {Colors} from '@xh/hoist/core';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
@@ -63,6 +64,7 @@ export function resolveChartColor(color: ChartColor, slot: number = 0): string {
     }
     const named = paletteSlotOf(color);
     if (named != null) return paletteColor(named);
+    if (Colors.names.includes(color)) return Colors.resolve(color);
     return isSafeCssColor(color) && !SERIES_NAME_RE.test(color) ? color : paletteColor(slot);
 }
 

@@ -114,8 +114,8 @@
     // apart from its neighbors, above all in the dark theme.
     &:is(.xh-button--minimal, .xh-button--outlined) {
       --_bg: transparent;
-      --_bg-hover: var(--xh-intent-#{$intent}-trans1);
-      --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
+      --_bg-hover: var(--xh-intent-#{$intent}-tint);
+      --_bg-pressed: var(--xh-intent-#{$intent}-tint-strong);
       --_bg-active: var(--xh-intent-#{$intent});
       --_fg: var(--xh-intent-#{$intent}-text-color);
     }
@@ -352,9 +352,9 @@
     &.xh-button--intent-#{$intent} {
       --_shadow: var(--_input-edge, var(--xh-input-intent-#{$intent}-box-shadow));
       --_shadow-hover: var(--_shadow);
-      --_bg-hover: var(--xh-intent-#{$intent}-trans1);
-      --_bg-pressed: var(--xh-intent-#{$intent}-trans2);
-      --_bg-active: var(--xh-intent-#{$intent}-trans2);
+      --_bg-hover: var(--xh-intent-#{$intent}-tint);
+      --_bg-pressed: var(--xh-intent-#{$intent}-tint-strong);
+      --_bg-active: var(--xh-intent-#{$intent}-tint-strong);
 
       > .xh-icon {
         color: var(--xh-intent-#{$intent}-text-color);
@@ -396,8 +396,8 @@
     .xh-panel-header--left
   )
   .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
-  --_bg-hover: var(--xh-intent-neutral-trans1);
-  --_bg-pressed: var(--xh-intent-neutral-trans2);
+  --_bg-hover: var(--xh-intent-neutral-tint);
+  --_bg-pressed: var(--xh-intent-neutral-tint-strong);
 }
 
 // A dialog or drawer title bar keeps its color in the dark theme, so the standard dark hover - a

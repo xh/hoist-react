@@ -5,6 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+@use 'helpers';
+
 // All defaults are declared on `body`, with theme and platform variants wrapped in `:where()` so
 // that every declaration below - including nested `.xh-mobile.xh-dark` variants - carries the
 // specificity of a bare `body` selector. An app override on `body.xh-app` therefore wins in every
@@ -14,37 +16,33 @@ body {
   //------------------------
   // Core Colors
   //------------------------
+  // Every named color is a color family, written by the `color-family` mixin in `helpers.scss`: a
+  // base and members derived from it. These vars hold the rules the members share, so a theme sets
+  // them once.
+  --xh-text-lightness: 0.48;
+  --xh-muted-chroma: 0.5;
+  --xh-text-lightness-muted: 0.51;
+
   // A small named palette for identity colors, such as status icons and environment bars. Each base
-  // color has OKLCH lightness 0.54 and chroma 0.16, in both themes. That is the lightness of the
-  // intent fills, so a white label on a base color meets 4.5:1 and an icon in it meets 3:1 on
-  // either theme's background. Orange (0.68) and yellow (0.8) are the two bright hues: they only
-  // read as orange and yellow when light, and take a dark label. Each variant derives from its base:
-  //   -muted - half the chroma, at lightness 0.54. Takes a white label.
-  //   -light - lightness plus 0.12. Takes a dark label.
-  //   -dark  - lightness minus 0.1. Takes a white label.
-  //   -text-color - text in the color, at the lightness of the intent text colors. Icons and
-  //                 graphics use the base.
+  // has OKLCH lightness 0.54 in both themes, the lightness of the intent fills, so a white label on
+  // it meets 4.5:1 and an icon in it meets 3:1 on either theme's background. Chroma is 0.16, except
+  // teal at 0.09, the most sRGB holds at that lightness. Orange (0.68) and yellow (0.8) are the two
+  // bright hues: they only read as orange and yellow when light, and take a dark label. As icons on
+  // the light page they read 3.05:1 and 1.9:1, so use them as fills.
   // The palette does not read the intents, so an app that re-colors an intent leaves it as is. The
   // named grays read the neutral ramp.
-  --xh-blue: oklch(0.54 0.16 253);
-  --xh-green: oklch(0.54 0.16 145);
-  --xh-orange: oklch(0.68 0.17 52);
-  --xh-purple: oklch(0.54 0.16 308);
-  --xh-red: oklch(0.54 0.16 27);
-  --xh-yellow: oklch(0.8 0.16 75);
-  --xh-blue-dark: oklch(from var(--xh-blue) calc(l - 0.1) c h);
-  --xh-blue-light: oklch(from var(--xh-blue) calc(l + 0.12) c h);
-  --xh-blue-muted: oklch(from var(--xh-blue) 0.54 calc(c * 0.5) h);
-  --xh-green-muted: oklch(from var(--xh-green) 0.54 calc(c * 0.5) h);
-  --xh-orange-muted: oklch(from var(--xh-orange) 0.54 calc(c * 0.5) h);
-  --xh-red-muted: oklch(from var(--xh-red) 0.54 calc(c * 0.5) h);
-  --xh-yellow-light: oklch(from var(--xh-yellow) calc(l + 0.12) c h);
-  --xh-blue-text-color: oklch(from var(--xh-blue) 0.48 c h);
-  --xh-green-text-color: oklch(from var(--xh-green) 0.48 c h);
-  --xh-orange-text-color: oklch(from var(--xh-orange) 0.48 c h);
-  --xh-purple-text-color: oklch(from var(--xh-purple) 0.48 c h);
-  --xh-red-text-color: oklch(from var(--xh-red) 0.48 c h);
-  --xh-yellow-text-color: oklch(from var(--xh-yellow) 0.48 c h);
+  @include helpers.color-family(xh-blue, oklch(0.54 0.16 253));
+  @include helpers.color-family(xh-green, oklch(0.54 0.16 145));
+  @include helpers.color-family(xh-teal, oklch(0.54 0.09 185));
+  @include helpers.color-family(xh-purple, oklch(0.54 0.16 308));
+  @include helpers.color-family(xh-pink, oklch(0.54 0.16 350));
+  @include helpers.color-family(xh-red, oklch(0.54 0.16 27));
+  @include helpers.color-family(xh-orange, oklch(0.68 0.17 52));
+  @include helpers.color-family(xh-yellow, oklch(0.8 0.16 75));
+
+  @include helpers.color-alias(xh-positive, xh-intent-success);
+  @include helpers.color-alias(xh-negative, xh-intent-danger);
+  @include helpers.color-alias(xh-accent, xh-orange);
 
   --xh-black: var(--xh-neutral-11);
   --xh-blue-gray: var(--xh-neutral-8);
@@ -57,12 +55,8 @@ body {
   --xh-white: oklch(1 0 0);
 
   &:where(.xh-dark) {
-    --xh-blue-text-color: oklch(from var(--xh-blue) 0.76 c h);
-    --xh-green-text-color: oklch(from var(--xh-green) 0.76 c h);
-    --xh-orange-text-color: oklch(from var(--xh-orange) 0.76 c h);
-    --xh-purple-text-color: oklch(from var(--xh-purple) 0.76 c h);
-    --xh-red-text-color: oklch(from var(--xh-red) 0.76 c h);
-    --xh-yellow-text-color: oklch(from var(--xh-yellow) 0.76 c h);
+    --xh-text-lightness: 0.76;
+    --xh-text-lightness-muted: 0.72;
 
     --xh-black: var(--xh-neutral-0);
     --xh-blue-gray: var(--xh-neutral-7);
@@ -85,8 +79,8 @@ body {
   //-------------------------------
   // Positive/Negative Value Colors
   //-------------------------------
-  --xh-pos-val-color: var(--xh-intent-success-text-color);
-  --xh-neg-val-color: var(--xh-intent-danger-text-color);
+  --xh-pos-val-color: var(--xh-positive-text-color);
+  --xh-neg-val-color: var(--xh-negative-text-color);
   --xh-neutral-val-color: var(--xh-neutral-8);
 
   &:where(.xh-dark) {
@@ -112,7 +106,7 @@ body {
   --xh-neutral-5: oklch(0.87 calc(0.009 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // quiet border
   --xh-neutral-6: oklch(0.8 calc(0.012 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // defined border, tracks
   --xh-neutral-7: oklch(0.63 calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
-  --xh-neutral-8: oklch(0.53 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
+  --xh-neutral-8: oklch(var(--xh-text-lightness-muted) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
   --xh-neutral-9: oklch(0.45 calc(0.025 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
   --xh-neutral-10: oklch(0.31 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
   --xh-neutral-11: oklch(0.24 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text
@@ -129,7 +123,7 @@ body {
     --xh-neutral-5: oklch(calc(0.31 + var(--xh-neutral-depth)) calc(0.016 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // hairlines
     --xh-neutral-6: oklch(calc(0.37 + var(--xh-neutral-depth)) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // border, tracks
     --xh-neutral-7: oklch(calc(0.53 + var(--xh-neutral-depth)) calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // control outline
-    --xh-neutral-8: oklch(0.72 calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
+    --xh-neutral-8: oklch(var(--xh-text-lightness-muted) calc(0.018 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // muted text
     --xh-neutral-9: oklch(0.8 calc(0.015 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // secondary text
     --xh-neutral-10: oklch(0.94 calc(0.008 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // body text
     --xh-neutral-11: oklch(0.98 calc(0.004 * var(--xh-neutral-tint)) var(--xh-neutral-hue)); // strong text
@@ -138,14 +132,16 @@ body {
   //--------------------------------------------------------
   // Intent Colors
   //--------------------------------------------------------
-  // Each intent is one fill color per theme, in `--xh-intent-<name>`. Every other shade derives from
-  // the fill, so an app re-colors an intent by setting that one var.
+  // Each intent is a color family with one fill per theme, in `--xh-intent-<name>`. Every other
+  // shade derives from the fill, so an app re-colors an intent by setting that one var. Beyond the
+  // members of every family, an intent has:
   //   -darker, -darkest   - hover and pressed fills.
   //   -lighter, -lightest - pale fills in the light theme, bright shades in the dark theme.
-  //   -trans1, -trans2    - tints of the fill, at the alphas below.
-  //   -text-color         - text in the intent color. Icons and graphics use the fill.
-  --xh-intent-a1: 0.15;
-  --xh-intent-a2: 0.3;
+  // Its label is white, so a light warning fill takes a white label at 4.2:1.
+
+  // Alphas of the `-tint` and `-tint-strong` members of every color family.
+  --xh-tint-alpha: 0.15;
+  --xh-tint-strong-alpha: 0.3;
 
   // Neutral (no intent) - grays on the hue and tint of the neutral ramp - e.g. standard buttons.
   --xh-intent-neutral-darkest: oklch(0.868 calc(0.009 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -153,48 +149,27 @@ body {
   --xh-intent-neutral: oklch(0.927 calc(0.007 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-intent-neutral-lighter: oklch(0.957 calc(0.005 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-intent-neutral-lightest: oklch(0.986 calc(0.002 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
-  --xh-intent-neutral-trans1: rgb(from var(--xh-intent-neutral) r g b / var(--xh-intent-a1));
-  --xh-intent-neutral-trans2: rgb(from var(--xh-intent-neutral) r g b / var(--xh-intent-a2));
+  --xh-intent-neutral-tint: rgb(from var(--xh-intent-neutral) r g b / var(--xh-tint-alpha));
+  --xh-intent-neutral-tint-strong: rgb(from var(--xh-intent-neutral) r g b / var(--xh-tint-strong-alpha));
 
   // Primary - a prominent call-to-action button or element.
-  --xh-intent-primary: oklch(0.45 0.128 250);
-  --xh-intent-primary-darker: oklch(from var(--xh-intent-primary) calc(l - 0.05) c h);
-  --xh-intent-primary-darkest: oklch(from var(--xh-intent-primary) calc(l - 0.1) c h);
-  --xh-intent-primary-lighter: oklch(from var(--xh-intent-primary) 0.86 calc(c * 0.45) h);
-  --xh-intent-primary-lightest: oklch(from var(--xh-intent-primary) 0.95 calc(c * 0.2) h);
-  --xh-intent-primary-trans1: rgb(from var(--xh-intent-primary) r g b / var(--xh-intent-a1));
-  --xh-intent-primary-trans2: rgb(from var(--xh-intent-primary) r g b / var(--xh-intent-a2));
-  --xh-intent-primary-text-color: oklch(from var(--xh-intent-primary) 0.48 c h);
+  @include helpers.color-family(xh-intent-primary, oklch(0.45 0.128 250), $label: var(--xh-white));
 
   // Success - a successful or positive operation or state.
-  --xh-intent-success: oklch(0.5 0.14 145);
-  --xh-intent-success-darker: oklch(from var(--xh-intent-success) calc(l - 0.05) c h);
-  --xh-intent-success-darkest: oklch(from var(--xh-intent-success) calc(l - 0.1) c h);
-  --xh-intent-success-lighter: oklch(from var(--xh-intent-success) 0.86 calc(c * 0.45) h);
-  --xh-intent-success-lightest: oklch(from var(--xh-intent-success) 0.95 calc(c * 0.2) h);
-  --xh-intent-success-trans1: rgb(from var(--xh-intent-success) r g b / var(--xh-intent-a1));
-  --xh-intent-success-trans2: rgb(from var(--xh-intent-success) r g b / var(--xh-intent-a2));
-  --xh-intent-success-text-color: oklch(from var(--xh-intent-success) 0.48 c h);
+  @include helpers.color-family(xh-intent-success, oklch(0.5 0.14 145), $label: var(--xh-white));
 
   // Warning - a warning or a state that needs attention.
-  --xh-intent-warning: oklch(0.6 0.16 48);
-  --xh-intent-warning-darker: oklch(from var(--xh-intent-warning) calc(l - 0.05) c h);
-  --xh-intent-warning-darkest: oklch(from var(--xh-intent-warning) calc(l - 0.1) c h);
-  --xh-intent-warning-lighter: oklch(from var(--xh-intent-warning) 0.86 calc(c * 0.45) h);
-  --xh-intent-warning-lightest: oklch(from var(--xh-intent-warning) 0.95 calc(c * 0.2) h);
-  --xh-intent-warning-trans1: rgb(from var(--xh-intent-warning) r g b / var(--xh-intent-a1));
-  --xh-intent-warning-trans2: rgb(from var(--xh-intent-warning) r g b / var(--xh-intent-a2));
-  --xh-intent-warning-text-color: oklch(from var(--xh-intent-warning) 0.48 c h);
+  @include helpers.color-family(xh-intent-warning, oklch(0.6 0.16 48), $label: var(--xh-white));
 
   // Danger - an error, or a dangerous or destructive action.
-  --xh-intent-danger: oklch(0.488 0.182 27);
-  --xh-intent-danger-darker: oklch(from var(--xh-intent-danger) calc(l - 0.05) c h);
-  --xh-intent-danger-darkest: oklch(from var(--xh-intent-danger) calc(l - 0.1) c h);
-  --xh-intent-danger-lighter: oklch(from var(--xh-intent-danger) 0.86 calc(c * 0.45) h);
-  --xh-intent-danger-lightest: oklch(from var(--xh-intent-danger) 0.95 calc(c * 0.2) h);
-  --xh-intent-danger-trans1: rgb(from var(--xh-intent-danger) r g b / var(--xh-intent-a1));
-  --xh-intent-danger-trans2: rgb(from var(--xh-intent-danger) r g b / var(--xh-intent-a2));
-  --xh-intent-danger-text-color: oklch(from var(--xh-intent-danger) 0.48 c h);
+  @include helpers.color-family(xh-intent-danger, oklch(0.488 0.182 27), $label: var(--xh-white));
+
+  @each $intent in (primary, success, warning, danger) {
+    --xh-intent-#{$intent}-darker: oklch(from var(--xh-intent-#{$intent}) calc(l - 0.05) c h);
+    --xh-intent-#{$intent}-darkest: oklch(from var(--xh-intent-#{$intent}) calc(l - 0.1) c h);
+    --xh-intent-#{$intent}-lighter: oklch(from var(--xh-intent-#{$intent}) 0.86 calc(c * 0.45) h);
+    --xh-intent-#{$intent}-lightest: oklch(from var(--xh-intent-#{$intent}) 0.95 calc(c * 0.2) h);
+  }
 
   &:where(.xh-dark) {
     --xh-intent-neutral-darkest: oklch(0.332 calc(0.017 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
@@ -204,24 +179,14 @@ body {
     --xh-intent-neutral-lightest: oklch(0.621 calc(0.02 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
 
     --xh-intent-primary: oklch(0.55 0.17 254);
-    --xh-intent-primary-lighter: oklch(from var(--xh-intent-primary) 0.76 c h);
-    --xh-intent-primary-lightest: oklch(from var(--xh-intent-primary) 0.84 c h);
-    --xh-intent-primary-text-color: oklch(from var(--xh-intent-primary) 0.76 c h);
-
     --xh-intent-success: oklch(0.54 0.15 146);
-    --xh-intent-success-lighter: oklch(from var(--xh-intent-success) 0.76 c h);
-    --xh-intent-success-lightest: oklch(from var(--xh-intent-success) 0.84 c h);
-    --xh-intent-success-text-color: oklch(from var(--xh-intent-success) 0.76 c h);
-
     --xh-intent-warning: oklch(0.56 0.14 52);
-    --xh-intent-warning-lighter: oklch(from var(--xh-intent-warning) 0.76 c h);
-    --xh-intent-warning-lightest: oklch(from var(--xh-intent-warning) 0.84 c h);
-    --xh-intent-warning-text-color: oklch(from var(--xh-intent-warning) 0.76 c h);
-
     --xh-intent-danger: oklch(0.52 0.19 27);
-    --xh-intent-danger-lighter: oklch(from var(--xh-intent-danger) 0.76 c h);
-    --xh-intent-danger-lightest: oklch(from var(--xh-intent-danger) 0.84 c h);
-    --xh-intent-danger-text-color: oklch(from var(--xh-intent-danger) 0.76 c h);
+
+    @each $intent in (primary, success, warning, danger) {
+      --xh-intent-#{$intent}-lighter: oklch(from var(--xh-intent-#{$intent}) 0.76 c h);
+      --xh-intent-#{$intent}-lightest: oklch(from var(--xh-intent-#{$intent}) 0.84 c h);
+    }
   }
 
 
@@ -443,29 +408,29 @@ body {
   --xh-callout-compact-gap: 6px;
   --xh-callout-compact-line-height: 1.3;
   --xh-callout-compact-padding: 4px 8px;
-  --xh-callout-danger-bg: var(--xh-intent-danger-trans1);
+  --xh-callout-danger-bg: var(--xh-intent-danger-tint);
   --xh-callout-danger-color: var(--xh-intent-danger-text-color);
   --xh-callout-font-size: inherit;
   // Gap between the icon and the text.
   --xh-callout-gap: var(--xh-spacing);
   --xh-callout-line-height: 1.4;
   --xh-callout-padding: var(--xh-spacing);
-  --xh-callout-primary-bg: var(--xh-intent-primary-trans1);
+  --xh-callout-primary-bg: var(--xh-intent-primary-tint);
   --xh-callout-primary-color: var(--xh-intent-primary-text-color);
-  --xh-callout-success-bg: var(--xh-intent-success-trans1);
+  --xh-callout-success-bg: var(--xh-intent-success-tint);
   --xh-callout-success-color: var(--xh-intent-success-text-color);
   --xh-callout-text-color: var(--xh-text-color);
   --xh-callout-title-font-weight: 600;
   // Gap between the title and the body.
   --xh-callout-title-gap: 2px;
   --xh-callout-title-text-color: var(--xh-callout-text-color);
-  --xh-callout-warning-bg: var(--xh-intent-warning-trans1);
+  --xh-callout-warning-bg: var(--xh-intent-warning-tint);
   --xh-callout-warning-color: var(--xh-intent-warning-text-color);
 
   &:where(.xh-dark) {
     --xh-callout-color: var(--xh-text-color-muted);
     // The standard danger tint barely shows on a dark background.
-    --xh-callout-danger-bg: var(--xh-intent-danger-trans2);
+    --xh-callout-danger-bg: var(--xh-intent-danger-tint-strong);
   }
 
 
@@ -572,10 +537,10 @@ body {
   --xh-chip-hover-bg: oklch(from var(--xh-chip-bg) calc(l - 0.05) c h);
   --xh-chip-large-font-size: 13px;
   --xh-chip-large-height: 26px;
-  // Background of a minimal chip with no intent - a tint of the muted text color, at the alphas of
-  // the intent tints, so it shows on any surface.
-  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a1));
-  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-intent-a2));
+  // Background of a minimal chip with no intent - a tint of the muted text color, at the tint
+  // alphas, so it shows on any surface.
+  --xh-chip-minimal-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-alpha));
+  --xh-chip-minimal-hover-bg: rgb(from var(--xh-text-color-muted) r g b / var(--xh-tint-strong-alpha));
   --xh-chip-outlined-border-color: var(--xh-border-color);
   --xh-chip-padding: #{0 0.6em};
   --xh-chip-round-border-radius: 999px;
@@ -796,7 +761,7 @@ body {
   --xh-grid-bg: var(--xh-bg);
   --xh-grid-border-color: var(--xh-neutral-4);
   --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
-  --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
+  --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
   --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
   --xh-grid-font-family: var(--xh-font-family);
@@ -832,7 +797,7 @@ body {
   --xh-grid-header-font-weight: 500;
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
-  --xh-grid-range-bg: var(--xh-intent-primary-trans1);
+  --xh-grid-range-bg: var(--xh-intent-primary-tint);
   --xh-grid-range-border-color: var(--xh-intent-primary);
   --xh-grid-row-selected-bg: var(--xh-bg-highlight);
   --xh-grid-row-selected-text-color: var(--xh-grid-text-color);
@@ -890,7 +855,7 @@ body {
     --xh-grid-row-hover-bg: oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-odd-row-bg: var(--xh-neutral-2);
     --xh-grid-border-color: var(--xh-neutral-3);
-    --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
+    --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
     --xh-grid-group-bg: oklch(calc(0.28 + var(--xh-neutral-depth)) calc(0.024 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-grid-group-border-color: var(--xh-neutral-6);
     --xh-grid-tree-group-bg: oklch(calc(0.23 + var(--xh-neutral-depth)) 0.03 245);
@@ -1049,6 +1014,15 @@ body {
   --xh-radio-card-input-selected-color: var(--xh-intent-primary);
 
   //------------------------
+  // Color Input
+  //------------------------
+  --xh-color-input-fill-size: 16px;
+  --xh-color-input-compact-fill-size: 12px;
+  --xh-color-input-swatch-size: 20px;
+  --xh-color-input-border-radius: var(--xh-border-radius);
+  --xh-color-input-menu-width: 264px;
+
+  //------------------------
   // Intent Input
   //------------------------
   --xh-intent-input-swatch-size: 20px;
@@ -1137,8 +1111,8 @@ body {
   --xh-pdf-viewer-bg: var(--xh-bg-alt);
   --xh-pdf-viewer-page-shadow: var(--xh-box-shadow);
   --xh-pdf-viewer-page-gap: 10px;
-  --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2));
-  --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-intent-a2));
+  --xh-pdf-viewer-highlight-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
+  --xh-pdf-viewer-highlight-selected-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
 
 
   //------------------------
@@ -1372,7 +1346,7 @@ body {
   // Padding of each item, around its handle and content. Set 0 for content that draws its own.
   --xh-sortable-list-item-padding: #{0 var(--xh-spacing-half)};
   // The dragged item's slot, outlined where it will drop.
-  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-trans1);
+  --xh-sortable-list-placeholder-bg: var(--xh-intent-primary-tint);
   --xh-sortable-list-placeholder-border-color: var(--xh-intent-primary-text-color);
   // Gap between the handle and the content.
   --xh-sortable-list-row-gap: var(--xh-spacing-half);
@@ -1538,7 +1512,7 @@ body {
   // Primary text color for the application.
   --xh-text-color: var(--xh-neutral-10);
   // Accent text color for emphasis and branding.
-  --xh-text-color-accent: var(--xh-orange-text-color);
+  --xh-text-color-accent: var(--xh-accent-text-color);
   // Text color for headings. Defaults to `--xh-text-color`.
   --xh-text-color-headings: var(--xh-text-color);
   // Text color for highlighted/emphasized content.
@@ -1619,10 +1593,7 @@ body {
   //------------------------
   // Version Bar
   //------------------------
-  // The test environment bar is a fixed teal, outside the named palette, so it reads the same in
-  // every app. It takes the lightness of the named colors, so a white label holds its contrast.
-  // The other environments use named colors.
-  --xh-version-bar-test-bg: oklch(0.54 0.093 195);
+  --xh-version-bar-test-bg: var(--xh-teal);
 
   //------------------------
   // Viewport

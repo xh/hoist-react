@@ -68,8 +68,15 @@ describe('StatCard', () => {
 
         expect(card.classList).toContain('xh-stat-card--intent-danger');
         expect(card.classList).toContain('xh-stat-card--accented');
-        expect(card.style.getPropertyValue('--xh-stat-card-accent-color')).toBe('red');
+        expect(card.style.getPropertyValue('--xh-stat-card-accent-color')).toBe('var(--xh-red)');
         expect(card.style.width).toBe('200px');
+    });
+
+    it('takes any CSS color as an accent', () => {
+        const {container} = render(statCard({title: 'Europe', value: 1, accent: '#0a8f8a'}));
+        const card = container.querySelector<HTMLElement>('.xh-stat-card');
+
+        expect(card.style.getPropertyValue('--xh-stat-card-accent-color')).toBe('#0a8f8a');
     });
 
     it('marks a large or compact card with a modifier class, and a standard one with none', () => {

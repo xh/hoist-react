@@ -1,6 +1,7 @@
 export * from './ButtonGroupInput';
 export * from './CheckboxButton';
 export * from './CodeInput';
+export * from './ColorInput';
 export * from './DateInput';
 export * from './IconPicker';
 export * from './IntentInput';
