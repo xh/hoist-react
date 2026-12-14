@@ -425,8 +425,7 @@ export class PivotCells {
                 children.push(isLeafKind ? leafRows[childIdx[i]] : cellRows[childIdx[i]]);
             }
 
-            // A cache hit matches id and children only - rebind it to this generation's instances
-            // before its reuse re-aggregates, as its dimensions come from the owner and path.
+            // Rebind a cached cell to this generation's owner and path, which its reuse reads.
             const id = `${ownerRow.id}#${path.key}`,
                 cached = view._rowCache.get(id) as PivotCellRow;
             if (cached) {

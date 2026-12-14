@@ -53,6 +53,7 @@ export abstract class ParentRow extends BaseRow {
      * @internal
      */
     abstract get dimOrBucketName(): string;
+
     /** @internal */
     abstract get dimOrBucketVal(): any;
 
