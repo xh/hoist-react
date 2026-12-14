@@ -121,9 +121,46 @@ describe('Tooltip', () => {
         await new Promise(r => setTimeout(r, 20));
         expect(screen.getByText('Hint')).toBeTruthy();
 
+        // No move follows, as when the pointer leaves the window.
         fireEvent.mouseLeave(floating);
-        fireEvent.mouseMove(document.body);
         await waitFor(() => expect(screen.queryByText('Hint')).toBeNull());
+    });
+
+    it('stays open as its focused target blurs from a press on it', async () => {
+        render(withTooltip());
+        const target = screen.getByText('Target');
+        fireEvent.focus(target);
+        const floating = (await screen.findByText('Hint')).closest('.xh-popover__floating');
+
+        fireEvent.mouseEnter(floating);
+        fireEvent.blur(target);
+        await new Promise(r => setTimeout(r, 20));
+        expect(screen.getByText('Hint')).toBeTruthy();
+
+        fireEvent.mouseLeave(floating);
+        await waitFor(() => expect(screen.queryByText('Hint')).toBeNull());
+    });
+
+    it('keeps clicks on it from reaching the elements that hold it', async () => {
+        // A tab's title holds its tooltip, and selects, removes or opens a menu for the tab.
+        const calls = [];
+        render(
+            createElement(
+                'div',
+                {
+                    onClick: () => calls.push('click'),
+                    onAuxClick: () => calls.push('auxclick'),
+                    onContextMenu: () => calls.push('contextmenu')
+                },
+                withTooltip({defaultIsOpen: true})
+            )
+        );
+        const hint = await screen.findByText('Hint');
+
+        fireEvent.click(hint);
+        fireEvent(hint, new MouseEvent('auxclick', {bubbles: true, button: 1}));
+        fireEvent.contextMenu(hint);
+        expect(calls).toEqual([]);
     });
 
     it('stays open as the pointer moves from it back to its target', async () => {
