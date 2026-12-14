@@ -47,8 +47,12 @@ To show a tooltip at a point with no target, such as over a chart point, pass `a
 it with `isOpen`, as for a [`Popover`](../popover/README.md#usage). It closes only when the app sets
 `isOpen` to false, such as on the chart's mouse-out.
 
-The target renders inside a `span`. Set `targetTagName: 'div'` for a block-level target, or
-`renderTarget` to render the target with no wrapper.
+The target renders inside a wrapper `span`, which carries the tooltip's ref and handlers. That
+extra element can affect layout. Set `targetTagName: 'div'` for a block-level target. Where no
+extra element can be allowed, such as an item that must stay a direct child of a flex container,
+use the advanced `renderTarget` prop. Read `PopoverProps.renderTarget` in
+[`Types.ts`](../popover/Types.ts) before you use it: your element must take every prop it passes,
+including `ref`.
 
 Desktop buttons and `SegmentedControl` options take a tooltip directly, as text or a config:
 
