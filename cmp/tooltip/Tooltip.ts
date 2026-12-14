@@ -12,6 +12,7 @@ import classNames from 'classnames';
 /** Props for a `Tooltip` - the subset of `PopoverProps` that applies, plus intent and size. */
 export interface TooltipProps extends Pick<
     PopoverProps,
+    | 'anchor'
     | 'boundary'
     | 'children'
     | 'className'

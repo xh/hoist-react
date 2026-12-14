@@ -8,7 +8,8 @@ import {
     type ChartFormatFn,
     type TimeSeriesChartConfig,
     TimeSeriesChartModel,
-    type TimeSeriesChartPersistOptions
+    type TimeSeriesChartPersistOptions,
+    type TimeSeriesRebase
 } from '@xh/hoist/cmp/chart';
 import {
     type TimeSeriesChartSpec,
@@ -222,6 +223,34 @@ describe('TimeSeriesChartModel', () => {
                 [new Date(2026, 0, 1).getTime(), 1],
                 [new Date(2026, 0, 3).getTime(), 3]
             ]);
+        });
+
+        it('skips values at or below zero on a log axis, with a warning', () => {
+            const warn = vi.spyOn(TimeSeriesChartModel.prototype, 'logWarn'),
+                model = create({
+                    axes: [{id: 'fund', type: 'logarithmic'}, {id: 'nav'}],
+                    series: [
+                        {id: 'fund', field: 'fund', axis: 'fund'},
+                        {id: 'nav', field: 'nav', axis: 'nav'}
+                    ]
+                });
+            onTestFinished(() => warn.mockRestore());
+            model.store.loadData([
+                {date: '2026-01-01', fund: 10, nav: -1},
+                {date: '2026-01-02', fund: 0, nav: 0},
+                {date: '2026-01-03', fund: -5, nav: 2}
+            ]);
+            const day = (d: number) => new Date(2026, 0, d).getTime();
+            expect(points(model, 'fund')).toEqual([[day(1), 10]]);
+            expect(points(model, 'nav')).toEqual([
+                [day(1), -1],
+                [day(2), 0],
+                [day(3), 2]
+            ]);
+            expect(warn).toHaveBeenCalledOnce();
+            expect(warn).toHaveBeenCalledWith(
+                expect.stringMatching(/'fund' has 2 point\(s\) at or below zero/)
+            );
         });
 
         it('warns once per series when rows share a time', () => {
@@ -495,6 +524,65 @@ describe('TimeSeriesChartModel', () => {
             expect(model.chartModel.highchartsConfig).toBe(config);
         });
 
+        it('switches a log axis to linear while a percent rebase is on, in place', async () => {
+            const model = create({
+                    axes: [{id: 'main', type: 'logarithmic', min: 0}],
+                    series: [{id: 'fund', field: 'fund'}]
+                }),
+                chart = fakeChart(['fund']),
+                axis = fakeAxis('main', 'logarithmic');
+            chart.yAxis = [axis];
+            model.store.loadData(ROWS);
+            runInAction(() => (model.chartModel.highchart = chart));
+            await wait(0);
+            const config = model.chartModel.highchartsConfig;
+            expect(config.yAxis[0]).toMatchObject({type: 'logarithmic', min: null});
+            expect(axis.update).not.toHaveBeenCalled();
+
+            const toggle = async (rebase: TimeSeriesRebase) => {
+                chart.redraw.mockClear();
+                model.setRebase(rebase);
+                await wait(0);
+                expect(chart.redraw).toHaveBeenCalledOnce();
+            };
+            await toggle('index100');
+            expect(axis.update).not.toHaveBeenCalled();
+
+            // A linear axis takes its min. A log axis cannot draw a min of 0, so it gets none.
+            await toggle('percent');
+            expect(axis.update).toHaveBeenLastCalledWith(
+                {type: 'linear', min: 0, max: null},
+                false
+            );
+            await toggle(null);
+            expect(axis.update).toHaveBeenLastCalledWith(
+                {type: 'logarithmic', min: null, max: null},
+                false
+            );
+            expect(axis.update).toHaveBeenCalledTimes(2);
+            expect(model.chartModel.highchartsConfig).toBe(config);
+        });
+
+        it('switches the log axis of a new chart built before a percent rebase', async () => {
+            const model = create({
+                    axes: [{id: 'main', type: 'logarithmic'}],
+                    series: [{id: 'fund', field: 'fund'}]
+                }),
+                chart = fakeChart(['fund']),
+                axis = fakeAxis('main', 'logarithmic');
+            chart.yAxis = [axis];
+            model.store.loadData(ROWS);
+            expect(model.chartModel.highchartsConfig.yAxis[0].type).toBe('logarithmic');
+
+            model.setRebase('percent');
+            runInAction(() => (model.chartModel.highchart = chart));
+            await wait(0);
+            expect(axis.update).toHaveBeenCalledExactlyOnceWith(
+                {type: 'linear', min: null, max: null},
+                false
+            );
+        });
+
         it('applies the range to a new chart with the state, in one redraw', async () => {
             const model = create({range: 'ytd'}),
                 chart = fakeChart(['fund']);
@@ -592,6 +680,23 @@ describe('TimeSeriesChartModel', () => {
                 value: 69,
                 time: 5
             });
+        });
+
+        it('finds the record of a point after a row skipped on a log axis', () => {
+            const onPointClick = vi.fn(),
+                model = create({
+                    onPointClick,
+                    axes: [{id: 'main', type: 'logarithmic'}],
+                    series: [{id: 'fund', field: 'fund'}]
+                });
+            model.store.loadData([
+                {date: '2026-01-01', fund: 0},
+                {date: '2026-01-02', fund: 2},
+                {date: '2026-01-03', fund: 3}
+            ]);
+            const {click} = model.chartModel.highchartsConfig.plotOptions.series.point.events;
+            click.call({series: {options: {id: 'fund'}}, index: 0, x: 0, y: 2});
+            expect(onPointClick.mock.lastCall[0].record.data.fund).toBe(2);
         });
 
         // Highcharts matches the points of new data to live points by time, and keeps each at its
@@ -846,6 +951,16 @@ function create(config: Partial<TimeSeriesChartConfig> = {}): TimeSeriesChartMod
     });
     onTestFinished(() => model.destroy());
     return model;
+}
+
+// A stand-in for a live value axis, keeping the options the model sets.
+function fakeAxis(id: string, type: string): any {
+    return {
+        options: {id, type},
+        update: vi.fn(function (opts) {
+            Object.assign(this.options, opts);
+        })
+    };
 }
 
 // A stand-in for a Highcharts Stock chart, recording the in-place calls the model makes.

@@ -5,5 +5,6 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+export * from './AnchorDay';
 export * from './DateTimeUtils';
 export * from './LocalDate';

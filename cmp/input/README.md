@@ -271,7 +271,8 @@ numberInput({bind: 'qty', enableShorthandUnits: true});
 
 Each input has one root element that takes its layout props and `style`. Layout props win over
 `style`. The box and every other inner layer fill the root. Text inputs, `NumberInput`, `TextArea`,
-`Select`, `DateInput`, `Picker`, `IconPicker`, `Slider` and `CodeInput` follow this rule.
+`Select`, `DateInput`, `Picker`, `IconPicker`, `ColorInput`, `Slider` and `CodeInput` follow this
+rule.
 
 The root's width is `--xh-input-width`, `auto` by default. Each root also has a natural width,
 `--xh-input-natural-width`, through CSS containment, as a native input has one. It is 160px on
@@ -317,8 +318,9 @@ wrapper causes this.
 Desktop inputs come in three sizes, set with `size: 'compact' | 'standard' | 'large'`. These
 inputs take `size`: `TextInput`, `NumberInput`, `SearchInput`, `TextArea`, `Checkbox`,
 `SwitchInput`, `RadioInput`, `Select`, `DateInput`, `Picker`, `IconPicker`, `DateRangePicker`,
-`GroupingChooser`, `GridFindField`, `SegmentedControl` and `IntentInput`. `ButtonGroupInput` and
-`CheckboxButton` draw Buttons, which size the same way. `Slider` and `CodeInput` have one size.
+`GroupingChooser`, `GridFindField`, `SegmentedControl`, `IntentInput` and `ColorInput`.
+`ButtonGroupInput` and `CheckboxButton` draw Buttons, which size the same way. `Slider` and
+`CodeInput` have one size.
 
 An input with no `size` takes the size of the row that holds it. A compact `Toolbar` and the
 header of a `Panel` with `compactHeader` make their inputs and buttons compact. An explicit `size`

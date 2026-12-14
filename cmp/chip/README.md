@@ -54,16 +54,17 @@ chip({
 })
 ```
 
-There are three styles. A **filled** chip, the default, is a solid fill with a white label. A
-**`minimal`** chip is a light tint of its color, with text in that color. An **`outlined`** chip
-has a border and text in that color, and no fill.
+There are three styles. A **filled** chip, the default, is a solid fill with a label that contrasts
+with it. A **`minimal`** chip is a light tint of its color, with text in that color. An
+**`outlined`** chip has a border and text in that color, and no fill.
 
 A chip with no `intent` is neutral. Filled, it is slate with a white label, as a `Badge` is.
 Minimal or outlined, it is a gray tint or border with the body text color.
 
-`color` takes any CSS color for categories that the intents don't cover, and takes precedence over
-`intent`. Hoist derives its hover, tint and text shades as it does for an intent, so one value
-reads in both light and dark themes. The named colors, such as `var(--xh-purple)`, suit it.
+`color` takes a color name, such as `'purple'` or a name the app registers with `Colors`, or any CSS
+color. Use it for categories that the intents do not cover. It takes precedence over `intent`. The
+chip draws from the [color family](../../docs/theming.md#color-families) of the color, which is lit
+for each theme.
 
 Chips share the size system of buttons and inputs, one step smaller since a chip is a label. A chip
 with no `size` is `standard`, `compact` in a compact toolbar or panel header, and follows the grid
@@ -108,9 +109,6 @@ re-colors its chips. See [Theming](../../docs/theming.md).
 
 - **The text truncates, but only when the chip is constrained.** Set `maxWidth`, or place it in a
   container that limits it, and pass `title` so the full text shows on hover.
-- **A filled chip labels a custom `color` in white.** Orange and yellow are too bright for a white
-  label. Make those chips `minimal` or `outlined`, where the text takes a shade that reads in each
-  theme.
 - **A chip with a `size` does not follow its container.** In a grid cell it stays the same size in
   every sizing mode, and in a compact toolbar it keeps its own size. Leave `size` unset for a chip
   that fits where it sits.

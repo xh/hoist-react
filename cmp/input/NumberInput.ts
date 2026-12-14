@@ -275,7 +275,12 @@ class NumberInputModel extends HoistInputModel {
         super.noteFocused();
         if (this.componentProps.selectOnFocus) {
             // Deferred to allow any value conversion to complete and flush into input.
-            wait().then(() => this.inputEl?.select());
+            wait().then(() => {
+                const {inputEl} = this;
+                if (this.hasFocus && inputEl && document.activeElement === inputEl) {
+                    inputEl.select();
+                }
+            });
         }
     }
 }

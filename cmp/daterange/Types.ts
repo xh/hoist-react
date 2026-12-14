@@ -31,19 +31,6 @@ export type DateRangeFormat = string | ((date: LocalDate) => string);
 /** Tabs available within the DateRangePicker popover. */
 export type DateRangePickerTab = 'presets' | 'relative' | 'period' | 'custom';
 
-/**
- * The day that relative and to-date selections resolve against - see the `anchorDay` config of
- * {@link DateRangePickerModel}.
- *
- * - `'localDay'` - the current day in the browser's time zone, kept current as the day rolls.
- * - `'appDay'` - the current day in the app's time zone (`LocalDate.currentAppDay()`), likewise.
- * - A `LocalDate` - a pinned day that never moves, honored verbatim.
- * - A function returning a `LocalDate` - re-evaluated every few seconds and whenever any
- *   observables it reads change. Must be pure and cheap. For as-of dates with their own rule, e.g.
- *   the latest loaded data date, or a day that rolls forward at an evening cutoff.
- */
-export type DateRangeAnchorDay = 'localDay' | 'appDay' | LocalDate | (() => LocalDate);
-
 /** Tokens for the presets shipped with Hoist - see {@link dateRangePresets}. */
 export type DateRangePresetToken =
     | 'anchorDay'

@@ -127,7 +127,7 @@ export const [TabSwitcher, tabSwitcher] = hoistCmp.withFactory<TabSwitcherProps>
                                 omit: !showRemoveAction,
                                 tabIndex: -1,
                                 icon: Icon.x(),
-                                onClick: () => tab.containerModel.removeTab(tab)
+                                onClick: () => model.requestRemoveTabAsync(tab).catchDefault()
                             })
                         ]
                     })
@@ -147,7 +147,8 @@ export const [TabSwitcher, tabSwitcher] = hoistCmp.withFactory<TabSwitcherProps>
                 ...tabProps,
                 parentId: model.xhId,
                 selected: id === activeTabId,
-                onSelect: tabId => model.setActiveTabId(tabId)
+                onSelect: tabId => model.setActiveTabId(tabId),
+                onMiddleClick: () => model.requestRemoveTabAsync(tab).catchDefault()
             });
         });
 
@@ -228,7 +229,10 @@ const overflowMenu = hoistCmp.factory<TabContainerModel>({
                 disabled,
                 actionFn: () => model.setActiveTabId(id),
                 rightElement: showRemoveAction
-                    ? button({icon: Icon.x(), onClick: () => model.removeTab(id)})
+                    ? button({
+                          icon: Icon.x(),
+                          onClick: () => model.requestRemoveTabAsync(id).catchDefault()
+                      })
                     : null
             };
         });

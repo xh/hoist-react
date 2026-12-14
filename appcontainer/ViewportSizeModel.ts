@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {HoistModel} from '@xh/hoist/core';
+import {HoistModel, type Size} from '@xh/hoist/core';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {debounced} from '@xh/hoist/utils/js';
 import {isFinite, isString} from 'lodash';
@@ -18,7 +18,7 @@ export class ViewportSizeModel extends HoistModel {
     override xhImpl = true;
     override xhName = 'viewportSizeModel';
 
-    @observableRef accessor size: {width: number; height: number};
+    @observableRef accessor size: Size;
 
     @observable accessor isPortrait: boolean;
 

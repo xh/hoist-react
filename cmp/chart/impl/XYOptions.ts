@@ -17,6 +17,7 @@ import type {
 } from '@xh/hoist/cmp/chart/XYChartTypes';
 import {defaultTimeFormat, resolveChartFormat} from './ChartFormats';
 import {
+    axisBounds,
     buildChartLegend,
     buildExporting,
     buildValueLines,
@@ -205,8 +206,10 @@ function buildXAxis(
     return {
         type: xType,
         title: {text: escapeChartText(xAxis?.title ?? fieldName(spec.xField))},
-        min: toXValue(xAxis?.min, xType),
-        max: toXValue(xAxis?.max, xType),
+        ...axisBounds(
+            {min: toXValue(xAxis?.min, xType), max: toXValue(xAxis?.max, xType)},
+            xType === 'logarithmic'
+        ),
         // Without a format, Highcharts formats the labels - by zoom level on a 'datetime' axis.
         ...(format
             ? {
@@ -255,8 +258,7 @@ function buildValueAxes(
             id: axis.id,
             opposite: axis.side === 'right',
             type: axis.type ?? 'linear',
-            min: axis.min ?? null,
-            max: axis.max ?? null,
+            ...axisBounds(axis, axis.type === 'logarithmic'),
             title: {text: escapeChartText(title)},
             labels: {
                 formatter() {

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {keyBy} from 'lodash';
+import {isNil, keyBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {FormatRef} from '@xh/hoist/format';
 import type {
@@ -54,6 +54,19 @@ export function buildChartLegend(
 /** Count of the series that show in the legend: those that follow no other series. @internal */
 export function legendItemCount(series: {linkedTo?: string}[]): number {
     return series.filter(it => !it.linkedTo).length;
+}
+
+/**
+ * The `min` and `max` of an axis, for Highcharts. A log axis gets no bound at or below zero,
+ * which it cannot draw: Highcharts throws on one. Validation reports it.
+ * @internal
+ */
+export function axisBounds(
+    axis: {min?: number; max?: number},
+    isLog: boolean
+): {min: number; max: number} {
+    const bound = (v: number) => (isNil(v) || (isLog && v <= 0) ? null : v);
+    return {min: bound(axis.min), max: bound(axis.max)};
 }
 
 /**

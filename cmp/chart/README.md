@@ -61,6 +61,7 @@ panel({title: 'Values', children: chart({model: chartModel})});
 | `highchartsConfig` | Highcharts options, except `series`. Replace with `setHighchartsConfig()`, or deep-merge with `updateHighchartsConfig()`. A change rebuilds the chart. |
 | `series` | Highcharts series options. Set with `setSeries()`, empty with `clear()`. With the same series count, the chart updates in place. |
 | `contextMenu` | Desktop menu. True for the defaults in `ChartModel.defaults.contextMenu`, false for none, or a list of `ChartMenuToken`s and items. |
+| `emptyText` | Text or element shown centered over the chart while no series has a point, as `GridModel.emptyText` is over an empty grid. Default null, for none. |
 | `highchart` | The live Highcharts chart, for reading only. |
 
 The `chart` component takes layout props and `aspectRatio`, a width-to-height ratio the chart
@@ -179,6 +180,7 @@ values when the chart rebases.
 | `persistWith` | Persistence of the user's state. See [Persistence](#persistence). |
 | `contextMenu` | Desktop menu. See [Context menu](#context-menu). |
 | `onPointClick` | Called with a `ChartPointEvent` when a user clicks a point. |
+| `emptyText`, `hideEmptyTextBeforeLoad` | Text or element shown over the chart while no series has a point, and true (default) to hide it until the store first loads. As on `GridModel`. |
 | `appData` | App-specific data. An unknown config key throws. |
 
 These keys describe the chart:
@@ -288,7 +290,9 @@ chart reads best. A category chart puts it on the left instead. An axis without 
 the first pane. A pane without an axis gets one with the pane's id, on the right.
 
 A series draws on its `axis`. Without one, it draws on the first axis of its `pane`, or else on
-the first axis of the first pane.
+the first axis of the first pane. A series on a `logarithmic` axis skips values at or below zero,
+and the model logs a warning. A log axis also ignores a `min` or `max` at or below zero, and
+validation reports it.
 
 ### Formats
 
@@ -363,6 +367,9 @@ A `ChartColor` is one of:
 - `series1` to `series10` - a fixed palette color. The model logs another `seriesN` name as a
   problem.
 - `positive`, `negative`, `neutral` - Hoist's value colors.
+- A color name registered with `Colors`, such as `teal` or an app's own color - the base color of
+  its family. A registered name hides the CSS color keyword of the same name, so `red` is Hoist's
+  red. See [Color Families](../../docs/theming.md#color-families).
 - Any other CSS color, used as given.
 
 Named colors resolve from the theme's CSS variables, so a chart follows the light and dark
@@ -411,6 +418,10 @@ While a rebase is on, the axes and tooltips of rebased series show the rebase fo
 percent or an index. Declared formats apply again when rebase is off. Put a series excluded
 from rebase on its own axis, so its axis keeps the declared format. A value line on a rebased
 axis is in rebased units: `0` is unchanged in `percent` mode, and `100` in `index100` mode.
+
+A `percent` rebase shows a fall as a value below zero, which a log scale cannot draw. While one is
+on, a `logarithmic` axis that holds a rebased series draws as linear. An `index100` rebase keeps
+the log scale.
 
 ### Range
 
@@ -594,7 +605,8 @@ row repeats the sector's return, and the line shows that value once per sector.
 ### Config
 
 `CategoryChartConfig` takes the same keys as `TimeSeriesChartConfig` to set up the model:
-`store`, `seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+`store`, `seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick`, `emptyText`,
+`hideEmptyTextBeforeLoad` and `appData`. These keys
 describe the chart:
 
 | Key | Description |
@@ -674,6 +686,11 @@ shows percent labels, and tooltips add each value's share.
 `colorBy: 'sign'` draws values below zero in the negative color. On a waterfall, rises take the
 positive color, falls the negative color and sums the neutral color.
 
+An axis with `type: 'logarithmic'` draws a log scale. A series on it skips values at or below
+zero, and the model logs a warning. It ignores a `min` or `max` at or below zero. A log scale
+cannot draw a waterfall or a percent stack, so an axis that holds one draws as linear. A
+`'normal'` stack draws on a log scale.
+
 ### Waterfalls
 
 A waterfall marks its sum rows with boolean fields. `sumField` marks a total of every value
@@ -729,8 +746,9 @@ same rules. Other config keys are fixed after construction.
 
 The model checks its config as a time series chart does. It also logs a pie with more or less
 than one series, a pie series with `splitBy` or `type`, `categoryColors` on a chart it does not
-apply to, a series type of `bar` or `pie`, and a sum field on a series that is not a waterfall, or
-that names the series' `field` or `splitBy`.
+apply to, a log axis that holds a waterfall or a percent stack, a series type of `bar` or `pie`,
+and a sum field on a series that is not a waterfall, or that names the series' `field` or
+`splitBy`.
 
 `onPointClick` gets a `ChartPointEvent` with the point's `category`, its `record`, its
 `seriesId` and `splitValue`, and its `value`. The value is the raw value of the record, not a
@@ -778,7 +796,8 @@ This draws one scatter series per sector. Each point is a fund, named by `fund` 
 ### Config
 
 `XYChartConfig` takes the same keys as the other models to set up the model: `store`,
-`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick` and `appData`. These keys
+`seriesDefaults`, `persistWith`, `contextMenu`, `onPointClick`, `emptyText`,
+`hideEmptyTextBeforeLoad` and `appData`. These keys
 describe the chart:
 
 | Key | Description |
@@ -813,7 +832,8 @@ its series read the same field.
 ### Points
 
 A series skips rows with no number for x or y, and a bubble skips rows with no size. On a log
-axis, a series skips values at or below zero, and the model logs a warning.
+axis, a series skips values at or below zero, and the model logs a warning. A log axis, x or y,
+also ignores a `min` or `max` at or below zero.
 
 Scatter and bubble series keep their points in store order. Line and spline series draw their
 points in order of x. In each case, `onPointClick` and the tooltip find the record behind the

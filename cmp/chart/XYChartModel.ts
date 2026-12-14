@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {ReactNode} from 'react';
 import {isFinite, isNil, keyBy, sortBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
@@ -102,6 +103,15 @@ export interface XYChartConfig {
 
     /** Called when a user clicks a point. */
     onPointClick?: (e: ChartPointEvent) => void;
+
+    /**
+     * Text/element to display over the chart while none of its series has a point. Defaults to
+     * null, in which case no empty text will be shown.
+     */
+    emptyText?: ReactNode;
+
+    /** True (default) to hide empty text until after the Store has been loaded at least once. */
+    hideEmptyTextBeforeLoad?: boolean;
 
     /** App-specific data, for use by the app. */
     appData?: PlainObject;
@@ -294,7 +304,7 @@ export class XYChartModel extends BaseStoreChartModel<
         });
 
         this.logSplitLimits(splitCounts);
-        this.logSkipped(skipped);
+        this.logSkippedOnLogAxis(skipped);
         return {series, splitCounts, points, intraday};
     }
 
@@ -345,15 +355,6 @@ export class XYChartModel extends BaseStoreChartModel<
                 set: v => this.setSeriesState(v)
             }
         ]);
-    }
-
-    private logSkipped(skipped: Record<string, number>) {
-        Object.entries(skipped).forEach(([id, count]) =>
-            this.logWarnOnce(
-                `log:${id}:${count}`,
-                `Series '${id}' has ${count} point(s) at or below zero on a logarithmic axis. They are not shown.`
-            )
-        );
     }
 
     //------------------------------------

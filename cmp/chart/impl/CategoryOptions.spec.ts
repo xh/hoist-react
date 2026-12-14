@@ -485,6 +485,7 @@ function input(over: Partial<CategoryBuildInput> = {}): CategoryBuildInput {
     return {
         spec: {categoryField: 'sector', series: []} as Partial<CategoryChartSpec>,
         series: [],
+        logAxes: new Set(),
         categories: [],
         points: {},
         ...over

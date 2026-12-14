@@ -24,6 +24,8 @@ export type TimeSeriesChartSpec = Omit<
     | 'persistWith'
     | 'contextMenu'
     | 'onPointClick'
+    | 'emptyText'
+    | 'hideEmptyTextBeforeLoad'
     | 'appData'
     | 'xhName'
 >;

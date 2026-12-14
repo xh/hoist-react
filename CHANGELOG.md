@@ -15,7 +15,7 @@
 
 ## 93.0.0-SNAPSHOT - unreleased
 
-## 92.0.0 - 2026-12-08
+## 92.0.1 - 2026-12-09
 
 ### 💥 Breaking Changes (upgrade difficulty: 🟠 MEDIUM - Blueprint removed)
 
@@ -114,6 +114,10 @@ detailed, step-by-step upgrade instructions with before/after code examples.
     * Removed `IconPicker.compact`. Use `size: 'compact'`.
     * Renamed mobile `Select.title` to `fullscreenTitle`, and `fullScreenZIndex` to
       `fullscreenZIndex`.
+* Replaced `SortableList.dividers` with `outlined`, as on `Button` and `ButtonGroup`. Flush items
+share one rounded border, with a line between each. If the list has a `gap` or wraps, each item
+takes its own rounded border.
+* Removed `SortableList.dragRotation`. A lifted item no longer tilts.
 
 ### 🎁 New Features
 
@@ -320,6 +324,9 @@ detailed, step-by-step upgrade instructions with before/after code examples.
 * `FormField` shows a read-only list of plain values as a comma-separated list, not as JSON.
 * Fixed `useOnResize` and `observeResize` with a `debounce` still running their handler once
   disconnected, e.g. up to 100ms after a `TreeMap`, `PdfViewer` or `DashContainer` unmounts.
+* Fixed desktop `ViewManager`, which threw on render in v92.0.0 because its menu button read the
+  view manager from the wrong model.
+* A `compact` `SortableList` now makes the buttons and inputs in its items compact.
 
 ### ⚙️ Technical
 
@@ -428,6 +435,8 @@ detailed, step-by-step upgrade instructions with before/after code examples.
 * Inputs on both platforms share one input box, with a shadow edge and a 2px focus ring, and one
   set of checkbox, switch and radio styles. `Picker` and the other trigger inputs draw as inputs.
 * Inputs support OS contrast themes (forced colors).
+* Removed `--xh-sortable-list-gap`. Set the list's `gap` layout prop instead.
+* Removed `--xh-sortable-list-drag-rotate`.
 
 ### 📚 Libraries
 

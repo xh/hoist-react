@@ -25,9 +25,15 @@ export interface XAxisSpec extends AxisSpec {
      * or 'localDate', else 'linear'. Set it for an x field that holds epoch ms.
      */
     type?: 'linear' | 'logarithmic' | 'datetime';
-    /** A number, or an ISO date or date-time on a 'datetime' axis. */
+    /**
+     * A number, or an ISO date or date-time on a 'datetime' axis. Ignored at or below zero on a
+     * log axis.
+     */
     min?: number | string;
-    /** A number, or an ISO date or date-time on a 'datetime' axis. */
+    /**
+     * A number, or an ISO date or date-time on a 'datetime' axis. Ignored at or below zero on a
+     * log axis.
+     */
     max?: number | string;
 }
 

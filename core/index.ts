@@ -10,6 +10,7 @@ export * from './persist/';
 export * from './TaskObserver';
 export * from './runner';
 export * from './Span';
+export * from './color/Colors';
 export * from './HoistBase';
 export * from './HoistBaseDecorators';
 export * from './load';

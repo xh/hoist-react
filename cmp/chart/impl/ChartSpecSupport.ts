@@ -17,6 +17,7 @@ import {
     without
 } from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
+import {Colors} from '@xh/hoist/core';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
@@ -63,6 +64,7 @@ export function resolveChartColor(color: ChartColor, slot: number = 0): string {
     }
     const named = paletteSlotOf(color);
     if (named != null) return paletteColor(named);
+    if (Colors.names.includes(color)) return Colors.resolve(color);
     return isSafeCssColor(color) && !SERIES_NAME_RE.test(color) ? color : paletteColor(slot);
 }
 
@@ -402,8 +404,10 @@ export class SpecProblems {
         this.checkEnum(side, ['left', 'right'], `${path}.side`);
         this.checkString(title, `${path}.title`);
         this.checkFormat(format, `${path}.format`);
-        this.checkNumber(min, `${path}.min`);
-        this.checkNumber(max, `${path}.max`);
+        // A log axis cannot draw a bound at or below zero.
+        const positive = type === 'logarithmic';
+        this.checkNumber(min, `${path}.min`, {positive});
+        this.checkNumber(max, `${path}.max`, {positive});
         this.checkEnum(type, ['linear', 'logarithmic'], `${path}.type`);
     }
 

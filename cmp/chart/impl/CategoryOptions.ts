@@ -23,6 +23,7 @@ import {resolveChartFormat} from './ChartFormats';
 import {
     buildChartLegend,
     buildExporting,
+    axisBounds,
     buildValueLines,
     legendItemCount,
     seriesFormats,
@@ -59,6 +60,8 @@ export interface CategoryChartHandlers {
 export interface CategoryBuildInput {
     spec: Partial<CategoryChartSpec>;
     series: ResolvedCategorySeries[];
+    /** Ids of the value axes that draw on a log scale. See `resolveCategoryLogAxes()`. */
+    logAxes: Set<string>;
     /** Raw category values, in store order. */
     categories: any[];
     /**
@@ -82,6 +85,26 @@ export interface CategoryBuildInput {
  */
 export function resolveCategoryAxes(spec: Partial<CategoryChartSpec>): ValueAxisSpec[] {
     return isEmpty(spec.axes) ? [{id: DEFAULT_CATEGORY_AXIS_ID}] : spec.axes;
+}
+
+/**
+ * Ids of the value axes that draw on a log scale. An axis set to 'logarithmic' draws as linear
+ * if it holds a waterfall or a percent stack, which a log scale cannot show. Validation reports
+ * that. A pie has no value axes.
+ * @internal
+ */
+export function resolveCategoryLogAxes(
+    spec: Partial<CategoryChartSpec>,
+    axes: ValueAxisSpec[],
+    layouts: {type: string; axis: string; stacked: boolean}[]
+): Set<string> {
+    if (spec.type === 'pie') return new Set();
+    const noLog = layouts
+        .filter(it => it.type === 'waterfall' || (it.stacked && spec.stacking === 'percent'))
+        .map(it => it.axis);
+    return new Set(
+        axes.filter(it => it.type === 'logarithmic' && !noLog.includes(it.id)).map(it => it.id)
+    );
 }
 
 /**
@@ -241,7 +264,7 @@ export function buildCategoryOptions(input: CategoryBuildInput): PlainObject {
                 title: {text: escapeChartText(spec.categoryTitle ?? defaultCategoryTitle)}
             }
         ];
-        ret.yAxis = buildValueAxes(spec, series, axes);
+        ret.yAxis = buildValueAxes(spec, series, axes, input.logAxes);
     }
 
     return mergeHighchartsConfig(ret, spec.highchartsConfig);
@@ -353,7 +376,8 @@ function buildTooltip(
 function buildValueAxes(
     spec: Partial<CategoryChartSpec>,
     series: ResolvedCategorySeries[],
-    axes: ValueAxisSpec[]
+    axes: ValueAxisSpec[],
+    logAxes: Set<string>
 ): PlainObject[] {
     return axes.map(axis => {
         const onAxis = series.filter(s => s.axis === axis.id),
@@ -365,9 +389,8 @@ function buildValueAxes(
         return {
             id: axis.id,
             opposite: right,
-            type: axis.type ?? 'linear',
-            min: axis.min ?? null,
-            max: axis.max ?? null,
+            type: logAxes.has(axis.id) ? 'logarithmic' : 'linear',
+            ...axisBounds(axis, logAxes.has(axis.id)),
             title: {text: escapeChartText(axis.title)},
             labels: {
                 formatter() {

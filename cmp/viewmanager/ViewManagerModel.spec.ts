@@ -399,6 +399,57 @@ describe('ViewManagerModel', () => {
         });
     });
 
+    describe('persistCurrentView', () => {
+        beforeEach(() => addDeskViews());
+
+        const stateWrites = () => hoistCore.requestsTo('xhView/updateState').map(it => it.json);
+
+        it('opens on initialViewSpec and never writes its current view when false', async () => {
+            setState({currentView: 'east'});
+            const vmm = await createAsync({
+                persistCurrentView: false,
+                initialViewSpec: firstGlobalView
+            });
+            expect(vmm.view.token).toBe('firm');
+            vi.useFakeTimers();
+
+            await vmm.selectViewAsync('west');
+            await vi.advanceTimersByTimeAsync(500);
+            await hoistCore.settleAsync();
+
+            expect(stateWrites()).toEqual([]);
+            expect(jsonBlobs.viewState(TYPE).currentView).toBe('east');
+        });
+
+        it('still writes pins and auto-save when false', async () => {
+            const vmm = await createAsync({persistCurrentView: false});
+            vi.useFakeTimers();
+
+            vmm.autoSave = true;
+            await vi.advanceTimersByTimeAsync(500);
+            await hoistCore.settleAsync();
+
+            expect(stateWrites()).toEqual([{autoSave: true}]);
+        });
+
+        it('writes the current view once turned on, and stops once turned off', async () => {
+            const vmm = await createAsync({persistCurrentView: false});
+            vi.useFakeTimers();
+            await vmm.selectViewAsync('west');
+
+            vmm.persistCurrentView = true;
+            await vi.advanceTimersByTimeAsync(500);
+            await hoistCore.settleAsync();
+            expect(stateWrites()).toEqual([{currentView: 'west'}]);
+
+            vmm.persistCurrentView = false;
+            await vmm.selectViewAsync('east');
+            await vi.advanceTimersByTimeAsync(500);
+            await hoistCore.settleAsync();
+            expect(stateWrites()).toEqual([{currentView: 'west'}]);
+        });
+    });
+
     describe('saveAsync', () => {
         it('writes unsaved changes to the current view', async () => {
             setState({currentView: 'mine'});
