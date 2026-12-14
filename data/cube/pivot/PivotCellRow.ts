@@ -29,11 +29,11 @@ export class PivotCellRow extends ParentRow {
     /** Cell field names last projected onto `ownerRow`, nulled by a generation that drops them. */
     projectedCellNames: string[] = null;
 
-    protected get dimOrBucketName(): string {
+    get dimOrBucketName(): string {
         return this.path.dimension?.name;
     }
 
-    protected get dimOrBucketVal(): any {
+    get dimOrBucketVal(): any {
         return this.path.value;
     }
 
@@ -64,6 +64,21 @@ export class PivotCellRow extends ParentRow {
     }
     protected override get complexAggFields(): CubeField[] {
         return this.view._pivot.cellComplexAggFields;
+    }
+
+    // A cell is grouped on both axes, so `canAggregateFn` must pass for its owner row's dimension
+    // and for its own pivot dimension - each given the cell's applied dimensions on both axes.
+    protected override evalCanAggregate(field: CubeField): boolean {
+        const {canAggregateFn} = field;
+        if (!canAggregateFn) return true;
+
+        const owner = this.ownerRow as ParentRow,
+            dims = this.appliedDims,
+            ctx = this.view._aggContext;
+        return (
+            canAggregateFn(owner.dimOrBucketName, owner.dimOrBucketVal, dims, ctx) &&
+            canAggregateFn(this.dimOrBucketName, this.dimOrBucketVal, dims, ctx)
+        );
     }
 
     // Parent links are assigned by PivotCells - children do not uniformly treat a cell as their

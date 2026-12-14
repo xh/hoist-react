@@ -5,7 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {Cube, type QueryConfig, type View, type ViewRowData} from '@xh/hoist/data';
+import {
+    type CanAggregateFn,
+    Cube,
+    type QueryConfig,
+    type View,
+    type ViewRowData
+} from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {pick, sortBy, sumBy} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
@@ -296,6 +302,51 @@ describe('View', () => {
             ).toThrow('cannot be both a grouping and a pivot dimension');
         });
     });
+
+    describe('pivot cells with a canAggregateFn', () => {
+        it('blanks the cells of a group row the function excludes', () => {
+            const view = pivotView(createCube(TRADES, dim => dim !== 'Total'));
+
+            expect(pick(rowAt(view), 'sum', 'Tech>>sum')).toEqual({sum: null, 'Tech>>sum': null});
+            expect(rowAt(view, 'US')['Tech>>sum']).toBe(1 + 2);
+        });
+
+        it('blanks the cells the function excludes by their pivot dimension', () => {
+            const view = pivotView(createCube(TRADES, dim => dim !== 'sector'));
+
+            expect(pick(rowAt(view, 'US'), 'sum', 'Tech>>sum')).toEqual({
+                sum: 1 + 2 + 3,
+                'Tech>>sum': null
+            });
+        });
+
+        it('fills cells the function allows for their pivot values, under a row it excludes', () => {
+            // e.g. a sum only meaningful within one sector, pivoted by sector.
+            const view = pivotView(
+                createCube(TRADES, (dim, val, appliedDims) => appliedDims.sector != null)
+            );
+
+            expect(pick(rowAt(view, 'US'), 'sum', 'Tech>>sum')).toEqual({
+                sum: null,
+                'Tech>>sum': 1 + 2
+            });
+            expect(rowAt(view)['Tech>>sum']).toBe(1 + 2 + 4);
+        });
+
+        it("passes each call the cell's dimension values on both axes", () => {
+            const calls: PlainObject[] = [];
+            pivotView(
+                createCube(TRADES, (dimension, value, appliedDims) => {
+                    calls.push({dimension, value, appliedDims});
+                    return true;
+                })
+            );
+
+            const usTech = {region: 'US', sector: 'Tech'};
+            expect(calls).toContainEqual({dimension: 'region', value: 'US', appliedDims: usTech});
+            expect(calls).toContainEqual({dimension: 'sector', value: 'Tech', appliedDims: usTech});
+        });
+    });
 });
 
 //------------------
@@ -320,7 +371,7 @@ function trade(id: number, region: string, sector: string, book: string, qty: nu
     return {id, region, sector, book, qty, sum: qty, avg: qty};
 }
 
-function createCube(data: PlainObject[]): Cube {
+function createCube(data: PlainObject[], sumCanAggregateFn: CanAggregateFn = null): Cube {
     return autoDestroy(
         new Cube({
             fields: [
@@ -328,7 +379,12 @@ function createCube(data: PlainObject[]): Cube {
                 {name: 'sector', isDimension: true},
                 {name: 'book', isDimension: true},
                 {name: 'qty', type: 'int'},
-                {name: 'sum', type: 'int', aggregator: 'SUM'},
+                {
+                    name: 'sum',
+                    type: 'int',
+                    aggregator: 'SUM',
+                    canAggregateFn: sumCanAggregateFn
+                },
                 {name: 'avg', type: 'number', aggregator: 'AVG'}
             ],
             data

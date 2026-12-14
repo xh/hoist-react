@@ -51,9 +51,13 @@ export abstract class ParentRow extends BaseRow {
      */
     staleAggs: boolean = false;
 
-    /** The dimension or bucket by which this row groups its children, and its value here. */
-    protected abstract get dimOrBucketName(): string;
-    protected abstract get dimOrBucketVal(): any;
+    /**
+     * The dimension or bucket by which this row groups its children, and its value here.
+     * @internal
+     */
+    abstract get dimOrBucketName(): string;
+    /** @internal */
+    abstract get dimOrBucketVal(): any;
 
     /**
      * Names of the dimensions applied at this row or above - empty for a summary row.
@@ -255,7 +259,7 @@ export abstract class ParentRow extends BaseRow {
         return true;
     }
 
-    private evalCanAggregate(field: CubeField): boolean {
+    protected evalCanAggregate(field: CubeField): boolean {
         const {canAggregateFn} = field;
         return (
             !canAggregateFn ||
@@ -283,12 +287,12 @@ export class AggregateRow extends ParentRow {
     readonly dim: CubeField = null;
     readonly dimName: string = null;
 
-    protected get dimOrBucketName(): string {
+    get dimOrBucketName(): string {
         return this.dimName;
     }
 
     // Value of `dim` on `data`, never aggregated over - or 'Total' for a dimension-less summary.
-    protected get dimOrBucketVal(): any {
+    get dimOrBucketVal(): any {
         return this.dim ? this.data[this.dimName] : this.dimName;
     }
 
@@ -332,11 +336,11 @@ export class BucketRow extends ParentRow {
     readonly bucketSpec: BucketSpec = null;
     readonly bucketVal: any = null;
 
-    protected get dimOrBucketName(): string {
+    get dimOrBucketName(): string {
         return this.bucketSpec.name;
     }
 
-    protected get dimOrBucketVal(): any {
+    get dimOrBucketVal(): any {
         return this.bucketVal;
     }
 
