@@ -1,8 +1,7 @@
 ### 🎁 New Features
 
-* Added `externalAggregates` and `externalInfo` options to `Cube.loadDataAsync()`. Views apply the
-  data and the external values together, so they never show one load's rows with another load's
-  external values.
+* Added `Cube.loadAsync()`, which loads data and external aggregates together. Views apply both at
+  once, so they never show one load's rows with another load's external values.
 
 ### 🐞 Bug Fixes
 

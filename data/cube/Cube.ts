@@ -42,19 +42,18 @@ export interface ExternalAggregate {
     values: PlainObject;
 }
 
-/** Options for {@link Cube.loadDataAsync}. */
-export interface CubeLoadOptions {
-    /**
-     * Values for fields with an {@link ExternalAggregator}, replacing all those given before - as
-     * {@link Cube.loadExternalAggregatesAsync} does, but applied to views together with the data.
-     * Omit to keep the current values.
-     */
-    externalAggregates?: ExternalAggregate[];
+/** Data and external aggregates to load together - see {@link Cube.loadAsync}. */
+export interface CubeLoadSpec {
+    /** Leaf data rows, or a streaming source of them - as for {@link Cube.loadDataAsync}. */
+    data: PlainObject[] | AnyIterable<PlainObject>;
 
-    /**
-     * Metadata for `externalAggregates`, replacing the info given with any prior external
-     * aggregates. Ignored if `externalAggregates` is omitted.
-     */
+    /** Metadata for `data`, replacing the info given with any prior data. */
+    info?: PlainObject;
+
+    /** Values for fields with an {@link ExternalAggregator}, replacing all those given before. */
+    externalAggregates: ExternalAggregate[];
+
+    /** Metadata for `externalAggregates`, replacing the info given with any prior ones. */
     externalInfo?: PlainObject;
 }
 
@@ -399,24 +398,47 @@ export class Cube extends HoistBase {
      * Note that this method will update its views asynchronously in order to avoid locking up the
      * browser when attached to multiple expensive views.
      *
-     * External aggregates, and the info given with them, are left as they are unless passed in
-     * `opts`. Pass them here, rather than in a separate call to `loadExternalAggregatesAsync()`,
-     * so views never show the new data with the old aggregates, or the reverse.
+     * External aggregates, and the info given with them, are left as they are. To replace them
+     * together with the data, use {@link loadAsync}.
      *
      * @param rawData - flat array of lowest/leaf level data rows, or a streaming source of same.
      * @param info - optional metadata to associate with this cube/dataset. Replaces the info given
      *      with any prior data.
-     * @param opts - external aggregates to load with the data.
      */
     async loadDataAsync(
         rawData: PlainObject[] | AnyIterable<PlainObject>,
-        info: PlainObject = {},
-        opts: CubeLoadOptions = {}
+        info: PlainObject = {}
     ): Promise<void> {
+        await this.doLoadAsync(rawData, info, this._externalInfo, null);
+    }
+
+    /**
+     * Populate this cube with a new dataset and its external aggregates together. Views apply both
+     * at once, so they never show the new data with the old aggregates, or the reverse. Each info
+     * replaces only its own source's info, as with {@link loadDataAsync} and
+     * {@link loadExternalAggregatesAsync}.
+     *
+     * External aggregates are parsed before anything changes, so an entry that fails to parse
+     * leaves the data, aggregates and info as they were.
+     */
+    async loadAsync({
+        data,
+        info = {},
+        externalAggregates,
+        externalInfo = {}
+    }: CubeLoadSpec): Promise<void> {
+        const entries = this.parseExternal(externalAggregates);
+        await this.doLoadAsync(data, info, externalInfo, entries);
+    }
+
+    private async doLoadAsync(
+        rawData: PlainObject[] | AnyIterable<PlainObject>,
+        dataInfo: PlainObject,
+        externalInfo: PlainObject,
+        externalEntries: Array<[string, PlainObject]>
+    ) {
         const {store} = this,
-            {externalAggregates, externalInfo = {}} = opts,
-            withExternal = externalAggregates != null,
-            externalEntries = withExternal ? this.parseExternal(externalAggregates) : null,
+            withExternal = externalEntries != null,
             prevRecords = store._filtered;
         if (isArray(rawData)) {
             store.loadData(rawData);
@@ -424,7 +446,7 @@ export class Cube extends HoistBase {
             await store.loadDataAsync(rawData);
         }
         if (withExternal) this.applyExternal(externalEntries, true);
-        this.setInfo(info, withExternal ? externalInfo : this._externalInfo);
+        this.setInfo(dataInfo, externalInfo);
 
         // Sync views incrementally on no-change loads and cheaply derivable deltas - see deltaFrom.
         // External values are applied in the same action, so a view publishes both at once. Even a
@@ -566,7 +588,7 @@ export class Cube extends HoistBase {
 
     /** Clear all data, external aggregates and info from this Cube. */
     async clearAsync() {
-        await this.loadDataAsync([], {}, {externalAggregates: [], externalInfo: {}});
+        await this.loadAsync({data: [], externalAggregates: []});
     }
 
     /**

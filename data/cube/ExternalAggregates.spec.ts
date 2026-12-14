@@ -292,19 +292,16 @@ describe('Cube external aggregates', () => {
                 includeRoot: true,
                 pivot: {dimensions: ['buyer'], measures: ['var95']}
             });
-        await cube.loadDataAsync(
-            [
+        await cube.loadAsync({
+            data: [
                 {id: 1, buyer: 'A', seller: 'B'},
                 {id: 2, buyer: 'B', seller: 'A'}
             ],
-            {},
-            {
-                externalAggregates: [
-                    {dims: {buyer: 'A'}, values: {var95: 1}},
-                    {dims: {seller: 'A'}, values: {var95: 2}}
-                ]
-            }
-        );
+            externalAggregates: [
+                {dims: {buyer: 'A'}, values: {var95: 1}},
+                {dims: {seller: 'A'}, values: {var95: 2}}
+            ]
+        });
         expect(rowAt(view)['A>>var95']).toBe(1);
 
         view.updateQuery({pivot: {dimensions: ['seller'], measures: ['var95']}});
@@ -366,11 +363,10 @@ describe('Cube external aggregates', () => {
         onTestFinished(dispose);
         seen.length = 0;
 
-        await cube.loadDataAsync(
-            POSITIONS.slice(0, 3),
-            {},
-            {externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]}
-        );
+        await cube.loadAsync({
+            data: POSITIONS.slice(0, 3),
+            externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]
+        });
 
         expect(seen).toEqual([{hasEU: false, us: 61}]);
     });
@@ -382,11 +378,11 @@ describe('Cube external aggregates', () => {
         await cube.loadExternalAggregatesAsync(AGGREGATES, {riskAsOf: 2});
 
         await expect(
-            cube.loadDataAsync(
-                POSITIONS.slice(0, 3),
-                {asOf: 3},
-                {externalAggregates: [{dims: {asOf: 'not-a-date'}, values: {var95: 1}}]}
-            )
+            cube.loadAsync({
+                data: POSITIONS.slice(0, 3),
+                info: {asOf: 3},
+                externalAggregates: [{dims: {asOf: 'not-a-date'}, values: {var95: 1}}]
+            })
         ).rejects.toThrow();
 
         expect(cube.store.count).toBe(POSITIONS.length);
@@ -398,14 +394,13 @@ describe('Cube external aggregates', () => {
         const cube = createCube(),
             view = connectView(cube, {dimensions: ['region'], includeRoot: true}),
             [us, eu] = [POSITIONS[0], POSITIONS[3]];
-        await cube.loadDataAsync([us, eu], {}, {externalAggregates: AGGREGATES});
+        await cube.loadAsync({data: [us, eu], externalAggregates: AGGREGATES});
 
         // EU gets new leaves, too many to apply as a delta, while US keeps its own.
-        await cube.loadDataAsync(
-            [us, {...eu, id: 5}, {...eu, id: 6}],
-            {},
-            {externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]}
-        );
+        await cube.loadAsync({
+            data: [us, {...eu, id: 5}, {...eu, id: 6}],
+            externalAggregates: [{dims: {region: 'US'}, values: {var95: 61}}]
+        });
 
         expect(view.diagnostics.load.last.type).toBe('fullUpdate');
         expect(rowAt(view, 'US').var95).toBe(61);
@@ -416,11 +411,10 @@ describe('Cube external aggregates', () => {
             view = connectView(cube);
         await loadAsync(cube);
 
-        await cube.loadDataAsync(
-            POSITIONS,
-            {},
-            {externalAggregates: [{dims: {region: 'US', sector: 'Tech'}, values: {var95: 48}}]}
-        );
+        await cube.loadAsync({
+            data: POSITIONS,
+            externalAggregates: [{dims: {region: 'US', sector: 'Tech'}, values: {var95: 48}}]
+        });
 
         expect(rowAt(view, 'US', 'Tech').var95).toBe(48);
         expect(rowAt(view, 'US').var95).toBeNull();
@@ -453,20 +447,21 @@ describe('Cube info', () => {
         expect(view.info).toEqual({asOf: 1, riskAsOf: 2});
     });
 
-    it('replaces the info for external aggregates loaded with the data', async () => {
+    it('keeps each source\'s info when data and external aggregates load together', async () => {
         const cube = createCube();
-        await cube.loadDataAsync(POSITIONS, {asOf: 1});
-        await cube.loadExternalAggregatesAsync(AGGREGATES, {riskAsOf: 2});
+        await cube.loadAsync({
+            data: POSITIONS,
+            info: {asOf: 1},
+            externalAggregates: AGGREGATES,
+            externalInfo: {riskAsOf: 2}
+        });
+        expect(cube.info).toEqual({asOf: 1, riskAsOf: 2});
 
-        await cube.loadDataAsync(POSITIONS, {asOf: 3}, {externalAggregates: AGGREGATES});
-        expect(cube.info).toEqual({asOf: 3});
+        await cube.loadDataAsync(POSITIONS, {asOf: 3});
+        expect(cube.info).toEqual({asOf: 3, riskAsOf: 2});
 
-        await cube.loadDataAsync(
-            POSITIONS,
-            {asOf: 4},
-            {externalAggregates: AGGREGATES, externalInfo: {riskAsOf: 5}}
-        );
-        expect(cube.info).toEqual({asOf: 4, riskAsOf: 5});
+        await cube.loadAsync({data: POSITIONS, externalAggregates: AGGREGATES});
+        expect(cube.info).toEqual({});
     });
 
     it("replaces only its own source's info on each load", async () => {
