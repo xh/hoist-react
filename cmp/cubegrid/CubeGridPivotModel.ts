@@ -639,9 +639,7 @@ export class CubeGridPivotModel extends HoistModel {
                     ...labels,
                     !isShortName && isString(header) ? header : field.displayName
                 ].join(' › ');
-            },
-            // Keeps the pivot block trailing: a fixed column cannot be dropped inside it.
-            agOptions: {lockPosition: 'right'}
+            }
         };
     }
 

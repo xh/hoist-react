@@ -127,7 +127,7 @@ new CubeGridModel({
 
 ### Fixed Columns and Pivot Columns
 
-The grid has two regions, always in this order:
+The grid has two regions:
 
 1. **Fixed columns** - `columns`, written by the app exactly as for a `GridModel`, in the order
    given. Unless one of them sets `isTreeColumn`, a label column for the row dimensions is placed
@@ -144,6 +144,18 @@ The grid has two regions, always in this order:
    the region and it no longer collapses to the row summary - which then shows only if the first
    dimension's `showSummary` asks for it. Multiple measures outermost keep their roots, as those
    name the measures.
+
+The pivot columns follow the fixed columns. To place them elsewhere, put the token `'pivot'` in
+`columns` where they belong, once and at the top level. The columns after it follow the pivot
+columns, for summaries computed across the pivot, say:
+
+```typescript
+columns: [{field: 'book'}, 'pivot', {field: 'pnlRank', headerName: 'Rank'}]
+```
+
+The token becomes a hidden column, `xhPivotSlot`, and the pivot columns always sit right after it.
+The grid builds it even when the query does not pivot, after all the fixed columns if `columns`
+has no token, so its position persists with the rest of the column state.
 
 Column groups in the pivot region expand and collapse from their headers. Each pivot dimension has a
 summary that aggregates its values: the first dimension's is the row summary, which the region
@@ -213,12 +225,12 @@ columns together and holds until the next autosize. Set `headerFitMaxWidth: 0` t
 alone, or `linkedSizing: false` to size each column on its own, as in any grid. Set
 `valueRenderer` to shorten labels.
 
-Users reorder the fixed columns and the grid persists that through its normal column state. Pivot
-columns are not movable: their order is the view's, set through `sortBy`, in the same way row
-order is set through the query rather than dragged. The regions never interleave. A header drag
-cannot drop a fixed column inside the pivot block, a drop made through the column chooser is moved
-back as soon as it lands, and a rebuild keeps each pivot column's width while taking its position
-from the build.
+Users reorder the fixed columns and the grid persists that through its normal column state. They
+can move a fixed column across the pivot block in either direction, and the block keeps its place
+among the fixed columns from then on. A column dropped inside the block moves to just after it.
+Pivot columns are not movable: their order is the view's, set through `sortBy`, in the same way
+row order is set through the query rather than dragged. A rebuild keeps each pivot column's width
+while taking its order from the view.
 
 ### Reconfiguring
 
