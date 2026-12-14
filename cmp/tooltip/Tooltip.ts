@@ -34,11 +34,9 @@ export interface TooltipProps extends Pick<
     | 'usePortal'
 > {
     /**
-     * How the tooltip opens and closes. Default 'hover', which keeps it open while the pointer
-     * moves onto it, so its content can be selected or clicked. It closes as soon as the pointer
-     * heads anywhere else. Set 'hover-target' to close it as the pointer leaves the target, and to
-     * let the pointer pass through it. A tooltip with an `anchor` defaults to 'hover-target', as it
-     * can open under the pointer.
+     * 'hover' (default) stays open while the pointer moves onto the tooltip, so its content can be
+     * selected or clicked. 'hover-target' closes as the pointer leaves the target, and lets the
+     * pointer pass through. Defaults to 'hover-target' with an `anchor`.
      */
     interactionKind?: 'hover' | 'hover-target';
 

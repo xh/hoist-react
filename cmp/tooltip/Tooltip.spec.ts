@@ -25,8 +25,7 @@ describe('Tooltip', () => {
             ...props
         });
 
-    // The pointer enters and leaves the target's wrapper, as a browser fires those events on each
-    // element it crosses.
+    // Hover events fire on the target's wrapper.
     const wrapperOf = (text: string) =>
         screen.getByText(text).closest('.xh-popover__target-wrapper');
 
