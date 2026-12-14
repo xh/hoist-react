@@ -201,7 +201,10 @@ buttons in its `bbar`. The panel shrinks to fit and keeps its `bbar` on screen. 
 
 Desktop `ButtonProps.tooltip` now shows a Hoist `Tooltip` rather than setting the native `title`.
 Test automation that finds buttons by title (e.g. Playwright's `getByTitle`) no longer matches
-buttons that set `tooltip` - set `title` on those buttons, or find them by `testId`.
+buttons that set `tooltip`. Find them by role and name, such as
+`getByRole('button', {name: 'Refresh'})`, where the name is part of what the test checks. An
+icon-only button takes its name from a string `tooltip`. Find them by `testId` where no stable,
+unique name exists, such as repeated buttons in grid rows.
 
 A `MenuItem`'s `actionFn` runs a tick after the click, once the menu closes. Blueprint ran `onClick`
 at once. A test that checks a menu item's effect right after clicking it should wait for the

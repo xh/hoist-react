@@ -68,7 +68,7 @@ button({
 ## Common Pitfalls
 
 - **Prefer a desktop button's `tooltip` prop to wrapping it.** It adds no wrapper element, and it
-  shows on disabled buttons too. Set the button's `title` instead for the browser's native tooltip.
+  shows on disabled buttons too.
 - **Expect clicks in a tooltip to stop there.** A click inside a tooltip does not reach the
   components that hold it, such as the tab whose title shows the tooltip.
 - **Style tooltips with the `--xh-tooltip-*` CSS variables**, or target the `xh-tooltip` class. For
