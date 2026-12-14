@@ -37,9 +37,6 @@ export abstract class ParentRow extends BaseRow {
     // aggregate row above them. Keys the View's per-level field lists.
     protected depth: number = null;
 
-    // Values of the dimensions applied at this row, retained only to hand to a `canAggregateFn`.
-    protected appliedDimensions: PlainObject = null;
-
     /** True if this row's children have been hidden from results by the Query's `lockFn`. */
     locked: boolean = false;
 
@@ -106,12 +103,6 @@ export abstract class ParentRow extends BaseRow {
     protected initData(appliedDimensions: PlainObject, depth: number) {
         Object.assign(this.data, appliedDimensions);
         this.depth = depth;
-
-        // Needed to re-evaluate any `canAggregateFn` - clone, as the View mutates its copy as it
-        // moves across sibling groups.
-        if (!isEmpty(this.canAggregateFnFields)) {
-            this.appliedDimensions = {...appliedDimensions};
-        }
 
         this.recomputeCanAggregate();
 
@@ -190,10 +181,14 @@ export abstract class ParentRow extends BaseRow {
 
     /** Re-evaluate this row's `canAggregateFn` fields, returning any that changed - else null. */
     private recomputeCanAggregate(): string[] {
+        const fields = this.canAggregateFnFields;
+        if (isEmpty(fields)) return null;
+
+        const dims = this.appliedDims;
         let changes = null;
-        this.canAggregateFnFields.forEach(field => {
+        fields.forEach(field => {
             const {name} = field,
-                can = this.evalCanAggregate(field),
+                can = this.evalCanAggregate(field, dims),
                 results = (this.canAggResults ??= {});
             if (results[name] === can) return;
 
@@ -259,16 +254,13 @@ export abstract class ParentRow extends BaseRow {
         return true;
     }
 
-    protected evalCanAggregate(field: CubeField): boolean {
-        const {canAggregateFn} = field;
-        return (
-            !canAggregateFn ||
-            canAggregateFn(
-                this.dimOrBucketName,
-                this.dimOrBucketVal,
-                this.appliedDimensions,
-                this.view._aggContext
-            )
+    /** Run a field's `canAggregateFn` for this row, given its applied dimension values. */
+    protected evalCanAggregate(field: CubeField, dims: PlainObject): boolean {
+        return field.canAggregateFn(
+            this.dimOrBucketName,
+            this.dimOrBucketVal,
+            dims,
+            this.view._aggContext
         );
     }
 }

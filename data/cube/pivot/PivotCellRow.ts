@@ -66,18 +66,17 @@ export class PivotCellRow extends ParentRow {
         return this.view._pivot.cellComplexAggFields;
     }
 
-    // A cell is grouped on both axes, so `canAggregateFn` must pass for its owner row's dimension
-    // and for its own pivot dimension - each given the cell's applied dimensions on both axes.
-    protected override evalCanAggregate(field: CubeField): boolean {
-        const {canAggregateFn} = field;
-        if (!canAggregateFn) return true;
-
-        const owner = this.ownerRow as ParentRow,
-            dims = this.appliedDims,
-            ctx = this.view._aggContext;
+    // A cell is grouped on both axes, so `canAggregateFn` must also pass for its owner row's
+    // dimension - given the cell's applied dimensions on both axes.
+    protected override evalCanAggregate(field: CubeField, dims: PlainObject): boolean {
+        const owner = this.ownerRow as ParentRow;
         return (
-            canAggregateFn(owner.dimOrBucketName, owner.dimOrBucketVal, dims, ctx) &&
-            canAggregateFn(this.dimOrBucketName, this.dimOrBucketVal, dims, ctx)
+            field.canAggregateFn(
+                owner.dimOrBucketName,
+                owner.dimOrBucketVal,
+                dims,
+                this.view._aggContext
+            ) && super.evalCanAggregate(field, dims)
         );
     }
 
