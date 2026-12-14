@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
-import {forEach} from 'lodash';
+import {forEach, isFunction} from 'lodash';
 import type {SyntheticEvent} from 'react';
 
 /**
@@ -15,19 +15,9 @@ import type {SyntheticEvent} from 'react';
  */
 export const BUTTON_TOOLTIP_OPEN_DELAY = 500;
 
-// Tooltip handlers for the button, keyed by the button prop that runs each. Pointer rather than
-// mouse enter and leave, which React drops for a disabled button - so its tooltip still shows.
-const TOOLTIP_HANDLERS = {
-    onPointerEnter: 'onMouseEnter',
-    onPointerLeave: 'onMouseLeave',
-    onPointerDown: 'onPointerDown',
-    onFocus: 'onFocus',
-    onBlur: 'onBlur'
-};
-
 /**
- * The tooltip's hover and focus handlers for a button rendered as its target, each run after any
- * the button already has.
+ * The tooltip's event handlers for a button rendered as its target, each run after any the button
+ * already has.
  * @internal
  */
 export function tooltipTargetHandlers(
@@ -35,10 +25,9 @@ export function tooltipTargetHandlers(
     buttonProps: Record<string, any>
 ) {
     const ret = {};
-    forEach(TOOLTIP_HANDLERS, (tooltipName, name) => {
-        const tooltipFn = targetProps[tooltipName],
-            buttonFn = buttonProps[name];
-        if (!tooltipFn) return;
+    forEach(targetProps, (tooltipFn, name) => {
+        if (!name.startsWith('on') || !isFunction(tooltipFn)) return;
+        const buttonFn = buttonProps[name];
         ret[name] = buttonFn
             ? (e: SyntheticEvent) => {
                   buttonFn(e);

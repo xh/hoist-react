@@ -10,6 +10,7 @@ A tooltip is a hover [`Popover`](../popover/README.md) with tooltip defaults: a 
 no close delay, a smaller arrow, and tooltip styling. It takes the subset of `PopoverProps` that
 applies to a tooltip - `position`, `boundary`, `portalContainer`, `usePortal` and the rest behave
 as documented for `Popover`. It adds `intent` to color the tooltip and `compact` for less padding.
+It opens above its target by default, and below when there is no room above.
 
 A tooltip stays open while the pointer moves onto it, so users can select or click its content. Set
 `interactionKind: 'hover-target'` to close it as the pointer leaves the target instead - useful over

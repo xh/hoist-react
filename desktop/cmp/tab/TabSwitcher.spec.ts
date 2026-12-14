@@ -246,6 +246,7 @@ function createModel(
 /** Right-click a tab, open a submenu, and click one of its items. */
 async function clickSubmenuItem(tabTitle: string, submenuTestId: string, itemTestId: string) {
     fireEvent.contextMenu(await screen.findByText(tabTitle));
-    fireEvent.mouseEnter(await screen.findByTestId(submenuTestId));
+    const submenuItem = await screen.findByTestId(submenuTestId);
+    fireEvent.mouseEnter(submenuItem.closest('.xh-popover__target-wrapper'));
     fireEvent.click(await screen.findByTestId(itemTestId));
 }

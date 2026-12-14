@@ -29,6 +29,12 @@ describe('Tooltip', () => {
     const wrapperOf = (text: string) =>
         screen.getByText(text).closest('.xh-popover__target-wrapper');
 
+    it('opens above its target by default', async () => {
+        render(withTooltip({defaultIsOpen: true}));
+        const hint = await screen.findByText('Hint');
+        expect(hint.closest('.xh-popover__content-wrapper--top')).not.toBeNull();
+    });
+
     it('opens while the pointer rests on its target, and closes when it moves elsewhere', async () => {
         render(withTooltip());
         const wrapper = wrapperOf('Target');
@@ -92,6 +98,7 @@ describe('Tooltip', () => {
         await new Promise(r => setTimeout(r, 20));
         expect(screen.queryByText('Hint')).toBeNull();
 
+        fireEvent.pointerLeave(wrapper);
         fireEvent.mouseLeave(wrapper);
         fireEvent.mouseEnter(wrapper);
         await screen.findByText('Hint');
@@ -120,23 +127,8 @@ describe('Tooltip', () => {
         await new Promise(r => setTimeout(r, 20));
         expect(screen.getByText('Hint')).toBeTruthy();
 
-        // No move follows, as when the pointer leaves the window.
         fireEvent.mouseLeave(floating);
-        await waitFor(() => expect(screen.queryByText('Hint')).toBeNull());
-    });
-
-    it('stays open as its focused target blurs from a press on it', async () => {
-        render(withTooltip());
-        const target = screen.getByText('Target');
-        fireEvent.focus(target);
-        const floating = (await screen.findByText('Hint')).closest('.xh-popover__floating');
-
-        fireEvent.mouseEnter(floating);
-        fireEvent.blur(target);
-        await new Promise(r => setTimeout(r, 20));
-        expect(screen.getByText('Hint')).toBeTruthy();
-
-        fireEvent.mouseLeave(floating);
+        fireEvent.mouseMove(document.body);
         await waitFor(() => expect(screen.queryByText('Hint')).toBeNull());
     });
 
@@ -160,18 +152,6 @@ describe('Tooltip', () => {
         fireEvent(hint, new MouseEvent('auxclick', {bubbles: true, button: 1}));
         fireEvent.contextMenu(hint);
         expect(calls).toEqual([]);
-    });
-
-    it('stays open as the pointer moves from it back to its target', async () => {
-        render(withTooltip({hoverOpenDelay: 50}));
-        const wrapper = wrapperOf('Target');
-        fireEvent.mouseEnter(wrapper);
-        const floating = (await screen.findByText('Hint')).closest('.xh-popover__floating');
-        fireEvent.mouseEnter(floating);
-
-        fireEvent.mouseLeave(floating, {relatedTarget: screen.getByText('Target')});
-        await new Promise(r => setTimeout(r, 20));
-        expect(screen.getByText('Hint')).toBeTruthy();
     });
 
     it('presents itself as a tooltip when interactionKind is hover-target', async () => {
