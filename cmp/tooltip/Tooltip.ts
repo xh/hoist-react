@@ -68,6 +68,8 @@ export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
         return popoverImpl({
             hoverOpenDelay: 100,
             hoverCloseDelay: 0,
+            // Above, so it stays off neighbors in a toolbar and out of the pointer's way down.
+            position: 'top',
             ...rest,
             interactionKind,
             autoFocus: false,
