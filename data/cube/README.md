@@ -399,6 +399,10 @@ all, and a blank pivot value forms its own path, with `isEmpty` set and a null `
 `cellFields` keep their identity while the pivot structure is unchanged, so a consumer can track
 them to decide when to rebuild columns, which is what `CubeGridModel` does.
 
+A dimension can be on both axes. A row grouped on it fills only the cell for its own value, while
+the rows above it break down across all the values. For example, group by `fund` and `region` and
+pivot on `region` to show each fund's regions as columns, with one row for each region below it.
+
 **Loading a store.** Cell fields are discovered from the data, so a connected Store has to learn
 them as paths come and go. `CubeGridModel` handles this for its own Store; read `result` directly
 to consume a pivoted View without a grid.
@@ -415,8 +419,8 @@ custom - works on them unchanged, and a leaf propagates each tick up both its gr
 cell. Cost scales with populated cells, not rows times paths. The planner behind this is
 `PivotStructure` in `data/cube/pivot/impl`, with its correctness properties pinned by its spec.
 
-**Limits.** Pivoting is not supported together with `bucketSpecFn` and `includeLeaves`, and a
-dimension cannot appear on both axes. `maxPivotPaths` (default 100) declines the result when a
+**Limits.** Pivoting is not supported together with `bucketSpecFn` and `includeLeaves`.
+`maxPivotPaths` (default 100) declines the result when a
 pivot dimension is wider than intended: the View publishes the reason as `ViewResult.exception`
 and empties its rows and stores, and a `CubeGrid` renders an `ErrorMessage` in its place. Pick a
 lower-cardinality dimension or raise the cap deliberately. Any routine `HoistException` thrown in

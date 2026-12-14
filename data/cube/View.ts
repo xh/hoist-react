@@ -29,7 +29,7 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map} from 'lodash';
+import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map, uniq, uniqWith} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
 import {ExternalAggregator} from './aggregate/ExternalAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
@@ -150,7 +150,8 @@ export interface GroupShape {
 
     /**
      * The dimensions that define a pivot cell in a pivoted View - each grouping above, plus each
-     * leading run of the pivot dimensions. Empty for a View that is not pivoted.
+     * leading run of the pivot dimensions. A dimension on both axes appears once in a grouping,
+     * and each grouping appears once. Empty for a View that is not pivoted.
      */
     cellGroupings: string[][];
 
@@ -321,8 +322,13 @@ export class View
         if (query.includeRoot) groupings.unshift([]);
 
         const pivotNames = query.isPivoted ? map(query.pivot.dimensions, 'name') : [],
-            cellGroupings = groupings.flatMap(grouping =>
-                pivotNames.map((it, idx) => [...grouping, ...pivotNames.slice(0, idx + 1)])
+            cellGroupings = uniqWith(
+                groupings.flatMap(grouping =>
+                    pivotNames.map((it, idx) =>
+                        uniq([...grouping, ...pivotNames.slice(0, idx + 1)])
+                    )
+                ),
+                isEqual
             );
         return {groupings, cellGroupings, filterDims: this._filterDims};
     }

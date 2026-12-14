@@ -546,6 +546,34 @@ describe('View.groupShape', () => {
         ]);
     });
 
+    it('lists each grouping of pivot cells once when a dimension is on both axes', () => {
+        const view = connectView(createCube(), {
+            dimensions: ['region', 'sector'],
+            pivot: {dimensions: ['sector'], measures: ['var95']}
+        });
+
+        expect(view.groupShape.cellGroupings).toEqual([['region', 'sector']]);
+    });
+
+    it('fills a pivot cell on a row dimension from the entry for its dimension values', async () => {
+        const cube = createCube(),
+            view = connectView(cube, {
+                dimensions: ['region', 'sector'],
+                includeRoot: true,
+                pivot: {dimensions: ['sector'], measures: ['var95']}
+            });
+        await loadAsync(cube);
+
+        expect(pick(rowAt(view, 'US'), 'Tech>>var95', 'Energy>>var95')).toEqual({
+            'Tech>>var95': 45,
+            'Energy>>var95': 15
+        });
+        expect(pick(rowAt(view, 'US', 'Tech'), 'Tech>>var95', 'Energy>>var95')).toEqual({
+            'Tech>>var95': 45,
+            'Energy>>var95': null
+        });
+    });
+
     it.each<[string, FilterLike]>([
         ['a list of values', {field: 'sector', op: '=', value: ['Tech', 'Energy']}],
         ['an operator other than =', {field: 'sector', op: '!=', value: 'Tech'}],
