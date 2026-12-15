@@ -8,6 +8,10 @@
 * Added a `labelWidth` prop to `PropertyTable`, to fix the width of its labels. Give tables stacked
   in one view the same width to line up their values.
 
+### 🐞 Bug Fixes
+
+* Fixed the mobile login panel so that Enter in the username or password field submits the login.
+
 ### ✨ Styles
 
 * Changed h1 to h6 to a size and weight for each level, from new `--xh-heading-*` vars, on desktop
