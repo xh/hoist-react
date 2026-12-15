@@ -8,7 +8,7 @@
 import type {AnyIterable, PlainObject, Some} from '@xh/hoist/core';
 import {HoistBase, managed} from '@xh/hoist/core';
 import {instanceManager} from '@xh/hoist/core/impl/InstanceManager';
-import {action, observableRef} from '@xh/hoist/mobx';
+import {action, observableRef, runInAction} from '@xh/hoist/mobx';
 import {forEachAsync} from '@xh/hoist/utils/async';
 import {throwIf} from '@xh/hoist/utils/js';
 import {defaultsDeep, isArray, isEmpty, isNil, mapValues, omitBy, sortBy, toPairs} from 'lodash';
@@ -40,6 +40,21 @@ export interface ExternalAggregate {
 
     /** Values by field name, for fields with a ExternalAggregator. */
     values: PlainObject;
+}
+
+/** Data and external aggregates to load together - see {@link Cube.loadAsync}. */
+export interface CubeLoadSpec {
+    /** Leaf data rows, or a streaming source of them - as for {@link Cube.loadDataAsync}. */
+    data: PlainObject[] | AnyIterable<PlainObject>;
+
+    /** Metadata for `data`, replacing the info given with any prior data. */
+    info?: PlainObject;
+
+    /** Values for fields with an {@link ExternalAggregator}, replacing all those given before. */
+    externalAggregates: ExternalAggregate[];
+
+    /** Metadata for `externalAggregates`, replacing the info given with any prior ones. */
+    externalInfo?: PlainObject;
 }
 
 /**
@@ -373,6 +388,18 @@ export class Cube extends HoistBase {
     // Data Loading API
     //-------------------
     /**
+     * Populate this cube with a new dataset and its external aggregates, applied to views in one
+     * update. Each info replaces only its own source's info, as with {@link loadDataAsync} and
+     * {@link loadExternalAggregatesAsync}. An external aggregate that fails to parse throws before
+     * anything changes.
+     */
+    async loadAsync(spec: CubeLoadSpec): Promise<void> {
+        const {data, info = {}, externalAggregates, externalInfo = {}} = spec,
+            entries = this.parseExternal(externalAggregates);
+        await this.doLoadAsync(data, info, externalInfo, entries);
+    }
+
+    /**
      * Populate this cube with a new dataset.
      * This method largely delegates to {@link Store.loadData} - see that method for more info.
      *
@@ -383,7 +410,8 @@ export class Cube extends HoistBase {
      * Note that this method will update its views asynchronously in order to avoid locking up the
      * browser when attached to multiple expensive views.
      *
-     * External aggregates, and the info given with them, are left as they are.
+     * External aggregates, and the info given with them, are left as they are. To replace them
+     * together with the data, use {@link loadAsync}.
      *
      * @param rawData - flat array of lowest/leaf level data rows, or a streaming source of same.
      * @param info - optional metadata to associate with this cube/dataset. Replaces the info given
@@ -393,22 +421,7 @@ export class Cube extends HoistBase {
         rawData: PlainObject[] | AnyIterable<PlainObject>,
         info: PlainObject = {}
     ): Promise<void> {
-        const {store} = this,
-            prevRecords = store._filtered;
-        if (isArray(rawData)) {
-            store.loadData(rawData);
-        } else {
-            await store.loadDataAsync(rawData);
-        }
-        this.setInfo(info, this._externalInfo);
-
-        // Sync views incrementally on no-change loads and cheaply derivable deltas - see deltaFrom.
-        const {_filtered} = store,
-            unchanged = _filtered === prevRecords,
-            delta = unchanged ? null : _filtered.deltaFrom(prevRecords);
-        await forEachAsync(this._connectedViews, v => {
-            unchanged || delta ? v.noteCubeUpdated(delta) : v.noteCubeLoaded();
-        });
+        await this.doLoadAsync(rawData, info, this._externalInfo, null);
     }
 
     /**
@@ -453,8 +466,7 @@ export class Cube extends HoistBase {
         aggregates: ExternalAggregate[],
         info: PlainObject = {}
     ): Promise<void> {
-        this._externalAggregates.clear();
-        this.mergeExternal(aggregates);
+        this.applyExternal(this.parseExternal(aggregates), true);
         this.setInfo(this._dataInfo, info);
         await forEachAsync(this._connectedViews, v => v.noteExternalAggregatesChanged());
     }
@@ -475,7 +487,7 @@ export class Cube extends HoistBase {
         const hasInfoUpdates = !isEmpty(infoUpdates);
         if (isEmpty(aggregates) && !hasInfoUpdates) return;
 
-        this.mergeExternal(aggregates);
+        this.applyExternal(this.parseExternal(aggregates), false);
         if (hasInfoUpdates) this.setInfo(this._dataInfo, {...this._externalInfo, ...infoUpdates});
         await forEachAsync(this._connectedViews, v => v.noteExternalAggregatesChanged());
     }
@@ -511,24 +523,9 @@ export class Cube extends HoistBase {
         }
     }
 
-    private mergeExternal(aggregates: ExternalAggregate[]) {
-        this._externalVersion++;
-        aggregates.forEach(({dims, values}) => {
-            const parsed = mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v),
-                key = externalKey(parsed),
-                merged = omitBy({...this._externalAggregates.get(key), ...values}, isNil);
-            if (isEmpty(merged)) {
-                this._externalAggregates.delete(key);
-            } else {
-                this._externalAggregates.set(key, merged);
-            }
-        });
-    }
-
     /** Clear all data, external aggregates and info from this Cube. */
     async clearAsync() {
-        await this.loadDataAsync([]);
-        await this.loadExternalAggregatesAsync([]);
+        await this.loadAsync({data: [], externalAggregates: []});
     }
 
     /**
@@ -543,6 +540,60 @@ export class Cube extends HoistBase {
     //---------------------
     // Implementation
     //---------------------
+    private async doLoadAsync(
+        rawData: PlainObject[] | AnyIterable<PlainObject>,
+        dataInfo: PlainObject,
+        externalInfo: PlainObject,
+        externalEntries: Array<[string, PlainObject]>
+    ) {
+        const {store} = this,
+            withExternal = externalEntries != null,
+            prevRecords = store._filtered;
+        if (isArray(rawData)) {
+            store.loadData(rawData);
+        } else {
+            await store.loadDataAsync(rawData);
+        }
+        if (withExternal) this.applyExternal(externalEntries, true);
+        this.setInfo(dataInfo, externalInfo);
+
+        // Sync views incrementally on no-change loads and cheaply derivable deltas - see deltaFrom.
+        // Refresh external values in the same action, including on rows a full update keeps.
+        const {_filtered} = store,
+            unchanged = _filtered === prevRecords,
+            delta = unchanged ? null : _filtered.deltaFrom(prevRecords);
+        await forEachAsync(this._connectedViews, v =>
+            runInAction(() => {
+                unchanged || delta ? v.noteCubeUpdated(delta) : v.noteCubeLoaded();
+                if (withExternal) v.noteExternalAggregatesChanged();
+            })
+        );
+    }
+
+    // Key each aggregate by its parsed dimension values. Run before changing any state, so an
+    // aggregate that fails to parse leaves the Cube as it was.
+    private parseExternal(aggregates: ExternalAggregate[]): Array<[string, PlainObject]> {
+        return aggregates.map(({dims, values}) => [
+            externalKey(mapValues(dims, (v, name) => this.getField(name)?.parseVal(v) ?? v)),
+            values
+        ]);
+    }
+
+    // Merge parsed aggregates into the existing ones - or in place of them, if `replace`.
+    private applyExternal(entries: Array<[string, PlainObject]>, replace: boolean) {
+        const {_externalAggregates} = this;
+        if (replace) _externalAggregates.clear();
+        this._externalVersion++;
+        entries.forEach(([key, values]) => {
+            const merged = omitBy({..._externalAggregates.get(key), ...values}, isNil);
+            if (isEmpty(merged)) {
+                _externalAggregates.delete(key);
+            } else {
+                _externalAggregates.set(key, merged);
+            }
+        });
+    }
+
     @action
     private setInfo(dataInfo: PlainObject, externalInfo: PlainObject) {
         this._dataInfo = dataInfo;

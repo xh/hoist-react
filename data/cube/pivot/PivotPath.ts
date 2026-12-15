@@ -32,6 +32,9 @@ export class PivotPath {
     /** True where this segment stands for a null or blank dimension value. */
     readonly isEmpty: boolean;
 
+    /** Path one level up. Null for the root path. */
+    readonly parent: PivotPath;
+
     readonly children: PivotPath[] = [];
 
     /** @internal - constructed by PivotCells. */
@@ -41,6 +44,7 @@ export class PivotPath {
         key: string;
         depth: number;
         isEmpty: boolean;
+        parent: PivotPath;
     }) {
         Object.assign(this, config);
     }
