@@ -98,7 +98,7 @@ jobs:
           id: snapshot
           # Pinned to commit SHA of xh/hoist-dev-utils master at time of pinning.
           # Bumped by Dependabot when newer versions of the action are released.
-          uses: xh/hoist-dev-utils/.github/actions/prepare-npm-snapshot-version@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/prepare-npm-snapshot-version@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
           with:
               version: ${{ inputs.version }}
 
