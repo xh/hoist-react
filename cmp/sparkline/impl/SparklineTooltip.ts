@@ -59,6 +59,8 @@ export const sparklineTooltip = hoistCmp.factory<SparklineTooltipProps>({
             return tooltipCmp({
                 content: contentOf(getContent),
                 defaultIsOpen: true,
+                // Close on leave, so it does not linger over the next row of a grid.
+                interactionKind: 'hover-target',
                 openOnTargetFocus: false,
                 renderTarget: ({isOpen, ...targetProps}) => renderTarget(targetProps)
             });

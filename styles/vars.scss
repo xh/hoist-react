@@ -1610,6 +1610,9 @@ body {
   --xh-tooltip-shadow: drop-shadow(0 1px 3px rgb(from var(--xh-shadow-color) r g b / calc(0.08 * var(--xh-shadow-alpha-mult)))) drop-shadow(0 4px 10px rgb(from var(--xh-shadow-color) r g b / calc(0.12 * var(--xh-shadow-alpha-mult))));
   --xh-tooltip-font-size: var(--xh-font-size);
   --xh-tooltip-max-width: 400px;
+  // Tallest a tooltip gets before its content scrolls. A tooltip also never grows past the space
+  // between its target and the window edge, so a long one scrolls rather than running off screen.
+  --xh-tooltip-max-height: 100vh;
   --xh-tooltip-padding: 6px 10px;
   --xh-tooltip-text-color: var(--xh-text-color);
 

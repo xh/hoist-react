@@ -362,6 +362,9 @@ await gridModel.exportAsync({type: 'excel'});
 gridModel.localExport('my-data', 'csv');
 ```
 
+To export several grids to one Excel workbook, one sheet per grid, see `exportWorkbookAsync()` in
+the [GridExportService docs](../../svc/README.md#gridexportservice).
+
 ### Text Renderers
 
 Prefer a `textRenderer` over a `renderer` wherever a cell shows only text. A text renderer returns

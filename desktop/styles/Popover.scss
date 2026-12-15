@@ -135,6 +135,10 @@ span.xh-popover__target-wrapper {
     border-radius: var(--xh-tooltip-border-radius);
     font-size: var(--xh-tooltip-font-size);
     max-width: var(--xh-tooltip-max-width);
+    // The popover publishes the space left on its side of the target as
+    // `--xh-popover-available-height`, on the popover itself, so it is read here and not in vars.
+    max-height: min(var(--xh-tooltip-max-height), var(--xh-popover-available-height, 100vh));
+    overflow-y: auto;
     overflow-wrap: break-word;
   }
 

@@ -16,7 +16,7 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import {swallowContextMenu} from '@xh/hoist/cmp/menu/impl/Menus';
 import {isEmpty} from 'lodash';
 import {menuList} from './impl/MenuImpl';
-import {MENU_DEFAULTS, type MenuDefaults, parseMenuItems} from './impl/MenuItems';
+import {parseMenuItems} from './impl/MenuItems';
 
 export interface MenuProps extends HoistProps, TestSupportProps {
     /** Items to display. */
@@ -37,10 +37,9 @@ export interface MenuProps extends HoistProps, TestSupportProps {
  * This component accepts only the base `'-'` separator token. `Grid` and `Chart` carry richer
  * token vocabularies, which they resolve through their own menu APIs.
  */
-export const [Menu, menu] = hoistCmp.withFactory<MenuProps, MenuDefaults>({
+export const [Menu, menu] = hoistCmp.withFactory<MenuProps>({
     displayName: 'Menu',
     className: 'xh-menu',
-    defaults: MENU_DEFAULTS,
     model: false,
 
     render({menuItems, context, className, testId}) {
@@ -55,5 +54,3 @@ export const [Menu, menu] = hoistCmp.withFactory<MenuProps, MenuDefaults>({
               });
     }
 });
-
-export type {MenuDefaults};
