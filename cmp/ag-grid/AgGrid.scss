@@ -31,6 +31,7 @@
   // For non-cell children (custom renderers, em-based sizing) - cell text is themed via params.
   color: var(--xh-grid-text-color);
   font-family: var(--xh-grid-font-family);
+  font-feature-settings: var(--xh-grid-font-feature-settings);
   font-size: var(--xh-grid-font-size);
 
   // ensure ag-grid box-sizing rule is not overridden by
@@ -68,20 +69,6 @@
   // Row colors come from params - these are the states with no param equivalent: selected-row *text*
   // color, and group rows.
   .ag-row {
-    // ag-Grid sizes the scrolling container to its columns and fills the rest of the row with an
-    // `::after` filler. Row borders, the hover / selection overlay and the row drag drop line are
-    // all drawn on the cell containers, so grow the scrolling container into the filler to carry
-    // them across the full row when columns don't fill the grid.
-    &:where(:not(.ag-full-width-row)) {
-      > .ag-grid-scrolling-cells {
-        flex-grow: 1;
-      }
-
-      &::after {
-        flex-grow: 0;
-      }
-    }
-
     // On the row, so cells inherit it unless they carry a color class of their own.
     &.ag-row-selected {
       color: var(--xh-grid-row-selected-text-color);
@@ -116,8 +103,7 @@
     }
   }
 
-  // Row borders, from the `rowBorder` param. Regular rows draw theirs on the inner cell containers;
-  // full-width group rows are not split into containers and keep theirs on `.ag-row`.
+  // Row borders, from the `rowBorder` param, drawn by ag-Grid on `.ag-row`.
   &--row-borders {
     --ag-row-border: 1px solid var(--xh-grid-border-color);
 
@@ -189,9 +175,8 @@
     padding-left: var(--xh-grid-header-padding-inline);
     padding-right: var(--xh-grid-header-padding-inline);
 
-    // Data cells carry a 1px transparent l/r border that insets their content - match it here so
-    // header labels align with the cells below.
-    border-left: 1px solid transparent;
+    // Data cells carry a 1px right column border - match it here so header labels align with the
+    // cells below.
     border-right: 1px solid transparent;
 
     // Override ag-Grid defaults for the header separator to make it responsive to different header heights
@@ -202,10 +187,10 @@
     }
   }
 
-  // Workaround for ag-Grid 36: its column separator (`::before`) doubles up with a section's
-  // boundary border on the section's last column. Suppress it there so only the boundary shows.
-  .ag-grid-scrolling-cells .ag-header-cell:last-child::before,
-  .ag-grid-container-wrapper .ag-header-cell:last-child::before {
+  // ag-Grid's column separator (`::after`) doubles up with a section's boundary border on the
+  // section's last column. Suppress it there so only the boundary shows.
+  .ag-grid-scrolling-cells .ag-header-cell:last-child::after,
+  .ag-grid-container-wrapper .ag-header-cell:last-child::after {
     display: none;
   }
 
@@ -266,67 +251,23 @@
     --ag-column-border: 1px solid var(--xh-grid-border-color);
   }
 
+  // A transparent border, not `none`, so cells keep the same width with and without borders.
   &--no-cell-borders {
-    --ag-column-border: none;
+    --ag-column-border: 1px solid transparent;
   }
 
   // Cell focus draws from `rangeSelectionBorderColor`, so hiding it is a matter of going transparent
   // (and `--show-cell-focus` needs no rule at all).
   &--no-cell-focus {
     --ag-range-selection-border-color: transparent;
-
-    // ag-Grid's 1px focus border overrides the column, pinned and group borders, and re-adds the
-    // top/bottom borders that `--row-borders` removes. Restore them so focus doesn't shift cells.
-    .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      &.ag-cell-last-left-pinned {
-        border-right: var(--ag-pinned-column-border);
-      }
-
-      &.ag-cell-first-right-pinned {
-        border-left: var(--ag-pinned-column-border);
-      }
-
-      &.xh-cell--group-border-left {
-        @include group-border(left);
-      }
-
-      &.xh-cell--group-border-right {
-        @include group-border(right);
-      }
-    }
-
-    :where(.ag-ltr) .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-right: var(--ag-column-border);
-    }
-
-    :where(.ag-rtl) .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-left: var(--ag-column-border);
-    }
-
-    // Keep ag-Grid's hidden last-column border hidden when columns fill the grid.
-    :where(.ag-ltr)
-      :where(.ag-body-horizontal-content-no-gap)
-      .ag-column-last.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-right-color: transparent;
-    }
-
-    :where(.ag-rtl)
-      :where(.ag-body-horizontal-content-no-gap)
-      .ag-column-last.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-left-color: transparent;
-    }
-
-    &.xh-ag-grid--row-borders .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-top: none;
-      border-bottom: none;
-    }
   }
 
   //------------------------
   // Sizing Modes
   //------------------------
   // Each mode rebinds the font-size and padding params. The wrapper `font-size` is additionally
-  // needed to scale em-based children, which sit outside the themed cell text.
+  // needed to scale em-based children, which sit outside the themed cell text. The two small modes
+  // also set tracking, which cells inherit.
   &--large {
     font-size: var(--xh-grid-large-font-size);
     --ag-font-size: var(--xh-grid-large-font-size);
@@ -342,6 +283,7 @@
 
   &--compact {
     font-size: var(--xh-grid-compact-font-size);
+    letter-spacing: var(--xh-grid-compact-letter-spacing);
     --ag-font-size: var(--xh-grid-compact-font-size);
     --ag-header-font-size: var(--xh-grid-compact-header-font-size);
     --ag-cell-horizontal-padding: var(--xh-grid-compact-cell-padding-inline);
@@ -355,6 +297,7 @@
 
   &--tiny {
     font-size: var(--xh-grid-tiny-font-size);
+    letter-spacing: var(--xh-grid-tiny-letter-spacing);
     --ag-font-size: var(--xh-grid-tiny-font-size);
     --ag-header-font-size: var(--xh-grid-tiny-header-font-size);
     --ag-cell-horizontal-padding: var(--xh-grid-tiny-cell-padding-inline);
@@ -401,9 +344,9 @@
     }
   }
 
-  // Set Blueprint controls - specifically checkboxes - to match grid size.
-  .bp6-control .bp6-control-indicator {
-    font-size: 1em;
+  // Size checkbox and radio controls to the grid font. The label padding follows.
+  .xh-control {
+    --xh-control-indicator-size: 1em;
   }
 }
 
@@ -421,7 +364,7 @@ body.xh-app {
   // Popups render in a portal outside the `.xh-ag-grid` wrapper, so they are scoped directly here.
   // They do get their own themed root, so anything with a param belongs in AgGridTheme.ts instead.
 
-  // Ensure ag-grid popups with default z-index of 5 appear over bp dialogs with z-index of 20.
+  // Ensure ag-grid popups, with a default z-index of 5, appear over dialogs and overlays at 20.
   .ag-popup {
     .ag-popup-child {
       z-index: 30;
@@ -438,6 +381,28 @@ body.xh-app {
     // No param equivalent for menu typography.
     font-family: var(--xh-font-family);
     font-size: var(--xh-menu-item-font-size);
+
+    // ag-Grid locks a submenu's min-width to its width when first placed, or to 200px if it is
+    // still empty then. Hoist's React menu items have not rendered by that point, so every submenu
+    // would take 200px. Let menus size to their items instead, above the floor of Hoist's own
+    // desktop menus (see Menu.scss).
+    &:has(> .ag-menu-list) {
+      min-width: 180px !important;
+    }
+
+    // ag-Grid lays out items as table rows. Give every cell but the text a token width, so the
+    // text column takes any spare width and the submenu caret stays at the right edge.
+    .ag-menu-option-icon,
+    .ag-menu-option-shortcut,
+    .ag-menu-option-popup-pointer {
+      width: 1px;
+      white-space: nowrap;
+    }
+
+    // ag-Grid hardcodes a 500 weight on menu items, with no theme param to change it.
+    .ag-menu-option {
+      font-weight: var(--xh-menu-item-font-weight);
+    }
 
     .ag-menu-option.ag-menu-option-active {
       background-color: var(--xh-menu-item-highlight-bg);

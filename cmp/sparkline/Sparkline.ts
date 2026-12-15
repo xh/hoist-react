@@ -9,8 +9,7 @@ import {first, includes, isFinite, isFunction, last, maxBy, minBy, partition} fr
 import type {HTMLAttributes, ReactElement, Ref} from 'react';
 
 import {div, path, span, svg} from '@xh/hoist/cmp/layout';
-import {hoistCmp} from '@xh/hoist/core';
-import {sparklineTooltipImpl} from '@xh/hoist/dynamics/desktop';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import type {
     DomAttrsProps,
     HoistProps,
@@ -34,6 +33,7 @@ import {
     VIEW_SIZE
 } from './impl/SparklineGeometry';
 import type {SparklinePoint, SparklineSegment} from './impl/SparklineGeometry';
+import {sparklineTooltip} from './impl/SparklineTooltip';
 import './Sparkline.scss';
 
 export type SparklineType = 'line' | 'area' | 'bar';
@@ -219,10 +219,10 @@ export const [Sparkline, sparkline] = hoistCmp.withFactory<SparklineProps>({
                     children: plot
                 });
 
-        // The desktop AppContainer installs the impl. Without it, as on mobile, show no tooltip.
-        if (tooltip == null || tooltip === '' || !sparklineTooltipImpl) return renderRoot();
+        // No hover on mobile, so no tooltip.
+        if (tooltip == null || tooltip === '' || XH.isMobileApp) return renderRoot();
 
-        return sparklineTooltipImpl({
+        return sparklineTooltip({
             getContent: () => (isFunction(tooltip) ? tooltip(data) : tooltip),
             renderTarget: renderRoot
         });

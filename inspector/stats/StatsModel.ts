@@ -117,7 +117,7 @@ export class StatsModel extends HoistModel {
                         plotLines: [
                             {
                                 value: 0,
-                                color: XH.darkTheme ? '#37474f' : '#bdbdbd'
+                                color: 'var(--xh-border-color)'
                             }
                         ]
                     }
@@ -148,7 +148,7 @@ export class StatsModel extends HoistModel {
             modelCountChangeData.push({
                 x: timestamp,
                 y: modelCountChange,
-                color: modelCountChange > 0 ? '#6c8d6d' : '#bd7c7c'
+                color: modelCountChange > 0 ? 'var(--xh-pos-val-color)' : 'var(--xh-neg-val-color)'
             });
             usedHeapData.push([timestamp, usedJSHeapSize / 1000000]);
         });
@@ -160,7 +160,7 @@ export class StatsModel extends HoistModel {
                 name: 'Used Heap (mb)',
                 data: usedHeapData,
                 yAxis: 1,
-                color: '#DD7D08FF'
+                color: 'var(--xh-chart-color-2)'
             },
             {type: 'column', name: '#Δ', data: modelCountChangeData, yAxis: 2, borderWidth: 0}
         ]);

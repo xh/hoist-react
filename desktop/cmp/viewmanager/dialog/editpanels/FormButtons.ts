@@ -10,7 +10,7 @@ import {hbox, hspacer, vbox} from '@xh/hoist/cmp/layout';
 import type {ViewInfo} from '@xh/hoist/cmp/viewmanager';
 import type {HoistModel, HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {pluralize} from '@xh/hoist/utils/js';
 import {every, isEmpty} from 'lodash';

@@ -4,12 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textInput} from '@xh/hoist/cmp/input';
 import {LoginPanelModel} from '@xh/hoist/appcontainer/login/LoginPanelModel';
 import {box, div, form, viewport} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import './LoginPanel.scss';
 
@@ -26,6 +26,10 @@ export const loginPanel = hoistCmp.factory({
     render({model}) {
         const {loginMessage, loginPanelIcon, clientAppName} = XH.appSpec,
             {warning, loginInProgress} = model;
+
+        const onKeyDown = ev => {
+            if (ev.key === 'Enter') model.submitAsync();
+        };
 
         return viewport(
             panel({
@@ -55,6 +59,7 @@ export const loginPanel = hoistCmp.factory({
                                         enablePasswordManagers: true,
                                         autoCapitalize: 'none',
                                         commitOnChange: true,
+                                        onKeyDown,
                                         testId: 'xh-login-username'
                                     })
                                 }),
@@ -67,6 +72,7 @@ export const loginPanel = hoistCmp.factory({
                                         autoComplete: 'current-password',
                                         enablePasswordManagers: true,
                                         commitOnChange: true,
+                                        onKeyDown,
                                         testId: 'xh-login-password'
                                     })
                                 }),

@@ -1,0 +1,36 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+.xh-hotkeys-dialog .xh-card + .xh-card {
+  margin-top: var(--xh-spacing);
+}
+
+.xh-key-combo {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.xh-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-family: var(--xh-font-family-mono);
+  color: var(--xh-text-color);
+  background-color: var(--xh-bg-alt);
+  border: var(--xh-border-solid);
+  border-radius: var(--xh-border-radius);
+}
+
+// Key glyphs, such as the shift arrow, draw small in a mono font.
+.xh-key__glyph {
+  font-size: 1.3em;
+  line-height: 1;
+}

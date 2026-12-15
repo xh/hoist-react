@@ -28,7 +28,7 @@ import type {ReactNode, ReactElement} from 'react';
 import {Children, cloneElement, isValidElement} from 'react';
 import {panelHeader} from './impl/PanelHeader';
 import './Panel.scss';
-import {logWarn} from '@xh/hoist/utils/js';
+import {getTestId, logWarn} from '@xh/hoist/utils/js';
 
 export interface PanelProps extends HoistProps, Omit<BoxProps, 'title'> {
     /**
@@ -148,7 +148,8 @@ export const [Panel, panel] = hoistCmp.withFactory<PanelProps>({
                     icon,
                     className: headerClassName,
                     intent: headerIntent,
-                    headerItems
+                    headerItems,
+                    titleTestId: getTestId(props, 'title')
                 }),
                 parseToolbar(tbar),
                 banners.top,

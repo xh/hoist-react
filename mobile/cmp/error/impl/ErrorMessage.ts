@@ -7,8 +7,8 @@
 import {hoistCmp} from '@xh/hoist/core';
 import {div, p, vbox} from '@xh/hoist/cmp/layout';
 import type {ErrorMessageProps} from '@xh/hoist/cmp/error';
-import type {ButtonProps} from '@xh/hoist/mobile/cmp/button';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {isString} from 'lodash';
 import {isValidElement} from 'react';
@@ -48,18 +48,22 @@ const messageCmp = hoistCmp.factory(({message}) => {
     return null;
 });
 
-const actionButton = hoistCmp.factory<ButtonProps>(props => {
-    return button({
-        text: 'Retry',
-        icon: Icon.refresh(),
-        ...props
-    });
+const actionButton = hoistCmp.factory<ButtonProps>({
+    model: false,
+    render: props =>
+        button({
+            text: 'Retry',
+            icon: Icon.refresh(),
+            ...props
+        })
 });
 
-const detailsButton = hoistCmp.factory<ButtonProps>(props => {
-    return button({
-        text: 'Show Details',
-        icon: Icon.detail(),
-        ...props
-    });
+const detailsButton = hoistCmp.factory<ButtonProps>({
+    model: false,
+    render: props =>
+        button({
+            text: 'Show Details',
+            icon: Icon.detail(),
+            ...props
+        })
 });

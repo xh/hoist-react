@@ -4,25 +4,26 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {badge} from '@xh/hoist/cmp/badge';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {dateTimeSec} from '@xh/hoist/cmp/grid';
+import {text} from '@xh/hoist/cmp/text';
 import {XH} from '@xh/hoist/core';
 import {dateTimeRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {copyToClipboard} from '@xh/hoist/utils/js';
 
-export const badgeCol: ColumnSpec = {
+export const idCol: ColumnSpec = {
     autosizable: false,
     width: 100,
-    renderer: badgeRenderer
+    renderer: idRenderer
 };
 
-export function badgeRenderer(v) {
+/** Render an ID, such as a load or tab ID, as code that copies its value on double-click. */
+export function idRenderer(v) {
     return v
-        ? badge({
+        ? text({
+              type: 'code',
               children: v,
-              className: 'xh-badge-col',
               style: {cursor: 'copy'},
               title: 'Double-click to copy',
               onDoubleClick: () => {

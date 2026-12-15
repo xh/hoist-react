@@ -7,13 +7,14 @@
 
 import {box, fragment, hbox} from '@xh/hoist/cmp/layout';
 import {spinner} from '@xh/hoist/cmp/spinner';
+import type {PopoverPosition} from '@xh/hoist/cmp/popover';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, MenuItemLike, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
 import {splitGroupPath, ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
-import {popover} from '@xh/hoist/kit/blueprint';
 import {getTestId, pluralize} from '@xh/hoist/utils/js';
 import {useOnVisibleChange} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -49,6 +50,8 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
     showRevertButton?: ViewManagerStateButtonMode;
     /** Side relative to the menu on which save/revert buttons should render. Default 'right'. */
     buttonSide?: 'left' | 'right';
+    /** Position of the menu relative to the menu button. Default 'bottom'. */
+    menuPosition?: PopoverPosition;
     /**
      * Array of extra menu items. Can contain:
      *  + `MenuItems` or configs to create them.
@@ -105,6 +108,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
         showSaveButton = 'whenDirty',
         showRevertButton = 'never',
         buttonSide = 'right',
+        menuPosition = 'bottom',
         extraMenuItems = []
     }: ViewManagerProps) {
         const {loadObserver} = model,
@@ -123,7 +127,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
             }),
             menu = popover({
                 disabled: !locModel.isVisible, // Prevent orphaned popover menu
-                children: menuButton({
+                children: viewMenuButton({
                     model: locModel,
                     textMode: buttonTextMode,
                     icon: buttonIcon({
@@ -151,7 +155,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
                           testId: getTestId(testId, 'menu')
                       }),
                 onOpening: () => model.refreshAsync(),
-                placement: 'bottom',
+                position: menuPosition,
                 popoverClassName: 'xh-view-manager__popover'
             });
         return fragment(
@@ -174,7 +178,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
     }
 });
 
-const menuButton = hoistCmp.factory<ViewManagerLocalModel>({
+const viewMenuButton = hoistCmp.factory<ViewManagerLocalModel>({
     // Merge className - the popover clones this target with a className of its own.
     render({model, icon, textMode, className, ...rest}) {
         const {isLoading} = model.parent;

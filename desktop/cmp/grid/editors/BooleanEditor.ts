@@ -4,11 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {CheckboxProps} from '@xh/hoist/cmp/input';
+import {checkbox} from '@xh/hoist/cmp/input';
 import {useEffect} from 'react';
 import type {CustomCellEditorProps} from '@xh/hoist/kit/ag-grid';
 import {hoistCmp} from '@xh/hoist/core';
-import type {CheckboxProps} from '@xh/hoist/desktop/cmp/input';
-import {checkbox} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';
 import type {EditorProps} from './EditorProps';
 import './Editors.scss';

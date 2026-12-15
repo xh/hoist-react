@@ -15,7 +15,7 @@ import {
 } from '@xh/hoist/admin/tabs/cluster/instances/memory/MemoryMonitorModel';
 import {memoryMonitorPanel} from '@xh/hoist/admin/tabs/cluster/instances/memory/MemoryMonitorPanel';
 import {servicePanel} from '@xh/hoist/admin/tabs/cluster/instances/services/ServicePanel';
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {GridContextMenuSpec} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
@@ -114,8 +114,15 @@ export class InstancesTabModel extends HoistModel {
 
     formatInstance(instance: PlainObject): ReactNode {
         const content = [instance.name];
-        if (instance.isPrimary) content.push(' ', badge({children: 'primary', intent: 'primary'}));
-        if (instance.isLocal) content.push(' ', badge('local'));
+        if (instance.isPrimary) {
+            content.push(
+                ' ',
+                chip({children: 'primary', intent: 'primary', minimal: true, size: 'compact'})
+            );
+        }
+        if (instance.isLocal) {
+            content.push(' ', chip({children: 'local', minimal: true, size: 'compact'}));
+        }
         return span({children: content});
     }
 

@@ -463,14 +463,18 @@ Used internally by Hoist components but available for custom components:
 ```typescript
 import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
 
-const layoutStyle = getLayoutProps(props);   // {flex: 1, padding: 10, ...}
+const layoutStyle = getLayoutProps(props);   // {flex: '1', padding: '10px', ...}
 const restProps = getNonLayoutProps(props);   // everything else
 ```
 
 Numeric layout prop values are automatically converted to pixel strings (e.g. `10` → `'10px'`).
+The result is a style object. Apply it as the `style` of a DOM element, or spread it onto a
+component that handles layout props. Never spread it onto a DOM element factory like `div`.
 
 See [`/cmp/layout/` — Layout Props (BoxProps)](../cmp/layout/README.md#layout-props-boxprops)
-for the full list of supported props and conversion details.
+for the full list of supported props and conversion details, and
+[Supporting Layout Props in a Custom Component](../cmp/layout/README.md#supporting-layout-props-in-a-custom-component)
+for the full authoring checklist.
 
 ### Other React Utilities
 
@@ -491,7 +495,7 @@ closure that does the same job.
 | `shallowEqualObjects(a, b)` | True if both objects have the same keys with identical (`===`) values |
 | `isOmitted(obj)` | Resolve an `omit` flag or thunk on a config object |
 | `isMenuSeparator(it)` | True if a menu entry is a textless separator, in any supported form |
-| `filterConsecutiveMenuSeparators()` | `Array.filter()` function dropping consecutive separators in Blueprint and AG Grid menus |
+| `filterConsecutiveMenuSeparators()` | `Array.filter()` function dropping consecutive separators in Hoist and AG Grid menus |
 | `filterConsecutiveToolbarSeparators()` | `Array.filter()` function dropping consecutive toolbar separators |
 | `fmtTimeZone(name, offset)` | Format a time zone name with its UTC offset |
 

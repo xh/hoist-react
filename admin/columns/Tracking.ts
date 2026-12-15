@@ -4,12 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {badgeCol, badgeRenderer} from '@xh/hoist/admin/columns';
+import {idCol, idRenderer} from '@xh/hoist/admin/columns';
 import {RangeAggregator} from '@xh/hoist/admin/tabs/activity/aggregators/RangeAggregator';
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import type {TrackSeverity} from '@xh/hoist/core';
-import {fmtDate, fmtSpan, numberRenderer} from '@xh/hoist/format';
+import {fmtDate, numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 
@@ -80,7 +80,7 @@ export const correlationId: ColumnSpec = {
         displayName: 'Correlation ID'
     },
     chooserGroup: 'Core Data',
-    renderer: badgeRenderer,
+    renderer: idRenderer,
     width: 180,
     autosizeBufferPx: 20
 };
@@ -209,27 +209,6 @@ export const entryId: ColumnSpec = {
     align: 'right'
 };
 
-export const error: ColumnSpec = {
-    field: {
-        name: 'error',
-        type: 'string'
-    },
-    chooserGroup: 'Errors',
-    width: 250,
-    autosizeMaxWidth,
-    renderer: e => fmtSpan(e, {className: 'xh-font-family-mono xh-font-size-small'})
-};
-
-export const errorMessage: ColumnSpec = {
-    field: {
-        name: 'errorMessage',
-        type: 'string'
-    },
-    chooserGroup: 'Errors',
-    width: 250,
-    autosizeMaxWidth
-};
-
 export const errorName: ColumnSpec = {
     field: {
         name: 'errorName',
@@ -252,7 +231,7 @@ export const instance: ColumnSpec = {
             'Unique ID of the back-end Hoist cluster member instance to which the client app is connected.'
     },
     chooserGroup: 'Session IDs',
-    renderer: badgeRenderer,
+    renderer: idRenderer,
     width: 100
 };
 
@@ -266,7 +245,7 @@ export const loadId: ColumnSpec = {
             'Unique ID assigned to each load/init of the application. Refreshing the tab within your browser will result in a new Load ID.'
     },
     chooserGroup: 'Session IDs',
-    ...badgeCol
+    ...idCol
 };
 
 export const msg: ColumnSpec = {
@@ -345,7 +324,7 @@ export const tabId: ColumnSpec = {
             'Tab ID is established within browser session storage and maintained for the lifetime of the tab.'
     },
     chooserGroup: 'Session IDs',
-    ...badgeCol
+    ...idCol
 };
 
 export const url: ColumnSpec = {

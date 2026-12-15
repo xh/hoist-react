@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnState} from '@xh/hoist/cmp/grid';
+import type {ColumnState, GridGroupSortFn} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import type {Some} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, managed} from '@xh/hoist/core';
@@ -40,6 +40,8 @@ export class ColLibraryModel extends HoistModel implements ColChooserDropPartici
 
     private readonly collapseGroups: boolean;
 
+    private readonly groupSortFn: GridGroupSortFn;
+
     private unfilteredExpanded = new Map<string, boolean>();
 
     private wasFiltered = false;
@@ -67,10 +69,19 @@ export class ColLibraryModel extends HoistModel implements ColChooserDropPartici
         };
     }
 
-    constructor({parent, collapseGroups}: {parent: ColChooserModel; collapseGroups: boolean}) {
+    constructor({
+        parent,
+        collapseGroups,
+        groupSortFn
+    }: {
+        parent: ColChooserModel;
+        collapseGroups: boolean;
+        groupSortFn: GridGroupSortFn;
+    }) {
         super();
         this.parent = parent;
         this.collapseGroups = collapseGroups;
+        this.groupSortFn = groupSortFn;
         this.chooserGridModel = this.createGridModel();
 
         this.addReaction({
@@ -253,6 +264,7 @@ export class ColLibraryModel extends HoistModel implements ColChooserDropPartici
             ...chooserGridConfig,
             expandLevel: this.collapseGroups ? 0 : 1,
             sortBy: 'name',
+            groupSortFn: this.groupSortFn,
             emptyText: this.libraryEmptyText(),
             onKeyDown: chooserVisibilityKeyHandler(this),
             store: {

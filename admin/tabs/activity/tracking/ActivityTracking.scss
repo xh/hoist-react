@@ -23,7 +23,7 @@
 
   &__max-rows-alert {
     background-color: var(--xh-intent-warning);
-    color: white;
+    color: var(--xh-white);
     padding: var(--xh-spacing-half);
     text-align: center;
 
@@ -53,65 +53,47 @@
 }
 
 .xh-admin-activity-detail {
-  &__form {
+  &__props {
+    flex: 1;
     overflow-y: auto;
-
-    .xh-form-field {
-      margin: 0;
-      padding: 2px var(--xh-spacing);
-
-      &__label {
-        font-size: var(--xh-font-size-small);
-        padding: 0;
-      }
-
-      &__readonly-display {
-        padding: var(--xh-spacing-half);
-      }
-
-      &:nth-child(odd) {
-        background-color: var(--xh-grid-odd-row-bg);
-      }
-    }
   }
 
-  h3 {
-    color: var(--xh-text-color-headings);
-    background-color: var(--xh-blue-gray-light);
-    margin: 0 !important;
-    font-size: var(--xh-font-size);
-    font-weight: normal;
-    padding: var(--xh-spacing-half) !important;
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing-half) var(--xh-spacing);
+    background-color: var(--xh-bg-alt);
     border-bottom: var(--xh-border-solid);
 
     &:not(:first-child) {
       border-top: var(--xh-border-solid);
     }
 
-    .xh-dark & {
-      background-color: var(--xh-blue-gray-dark);
+    > .xh-icon {
+      color: var(--xh-text-color-muted);
     }
+  }
 
-    .xh-icon {
-      margin-right: var(--xh-spacing);
-    }
+  &__table {
+    padding: 0 var(--xh-spacing);
   }
 }
 
 .xh-admin-activity-cell {
   &--debug {
-    color: var(--xh-intent-primary) !important;
-    background-color: var(--xh-intent-primary-trans2);
+    color: var(--xh-intent-primary-text-color) !important;
+    background-color: var(--xh-intent-primary-tint-strong);
   }
   &--error {
-    color: var(--xh-intent-danger) !important;
-    background-color: var(--xh-intent-danger-trans2);
+    color: var(--xh-intent-danger-text-color) !important;
+    background-color: var(--xh-intent-danger-tint-strong);
   }
   &--info {
     color: var(--xh-text-color-muted);
   }
   &--warn {
-    color: var(--xh-intent-warning) !important;
-    background-color: var(--xh-intent-warning-trans2);
+    color: var(--xh-intent-warning-text-color) !important;
+    background-color: var(--xh-intent-warning-tint-strong);
   }
 }

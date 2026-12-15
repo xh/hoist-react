@@ -20,6 +20,8 @@ import {ErrorBoundaryModel} from './ErrorBoundaryModel';
  * lifecycle, but applications that wish to use this component to display other caught exceptions
  * may explicitly use it to handle those exceptions.
  *
+ * A `testId` passes to the default `ErrorMessage`, which derives ids for its buttons from it.
+ *
  * @see ErrorBoundaryModel
  */
 export const [ErrorBoundary, errorBoundary] = hoistCmp.withFactory<ErrorBoundaryModel>({
@@ -30,7 +32,7 @@ export const [ErrorBoundary, errorBoundary] = hoistCmp.withFactory<ErrorBoundary
         publishMode: 'limited'
     }),
 
-    render({model, children}) {
+    render({model, children, testId}) {
         let {error, errorRenderer} = model;
 
         if (!error) return reactErrorBoundary({model, children});
@@ -38,6 +40,7 @@ export const [ErrorBoundary, errorBoundary] = hoistCmp.withFactory<ErrorBoundary
 
         return errorMessage({
             error,
+            testId,
             title: 'Unexpected error while rendering this component',
             actionFn: () => model.clear(),
             detailsFn: () => XH.exceptionHandler.showExceptionDetails(error)

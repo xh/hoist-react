@@ -9,7 +9,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import type {Store, StoreRecord} from '@xh/hoist/data';
 import {Field} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty} from 'lodash';
+import {isEmpty, map} from 'lodash';
 import type {CubeField} from '../../CubeField';
 import type {PivotCellField} from '../PivotPath';
 import {PivotPath} from '../PivotPath';
@@ -61,14 +61,17 @@ export class PivotCells {
     cellCanAggregateFnFields: CubeField[] = [];
     cellComplexAggFields: CubeField[] = [];
 
+    /** This generation's cell rows. */
+    cellRows: PivotCellRow[] = [];
+
     private allPaths: PivotPath[] = [];
     private pathKeys: string[] = null;
     private measureNames: string[] = [];
+    private dimNames: string[] = [];
     /** Keyed on path identity. */
     private cellFieldNamesByPath: Map<PivotPath, string[]> = new Map();
     /** This generation's path discovery - see `discoverPaths`. */
     private discovery: PivotPathDiscoveryResult = null;
-    private cellRows: PivotCellRow[] = [];
     /** Phase timings for the generation in progress, reported by `generateCells`. */
     private phases: PivotPhases = null;
     /** Cell fields last declared on each store, by identity - the structural-change signal. */
@@ -105,8 +108,8 @@ export class PivotCells {
 
     /**
      * Discover the pivot path tree and publish the cell fields it implies. Runs before row
-     * generation, as the exposed-leaf class is built from the cell fields and leaves are minted
-     * during that pass.
+     * generation, as the parent template and exposed-leaf class are built from the cell fields and
+     * rows are minted during that pass.
      */
     discoverPaths() {
         const {view} = this,
@@ -124,8 +127,9 @@ export class PivotCells {
             this.clearCells();
         }
 
-        if (view._rowDataGenerator.onCellFieldsChange()) {
-            view._rowCache.invalidateExposedLeaves();
+        const cellFieldsChange = view._rowDataGenerator.onCellFieldsChange();
+        if (cellFieldsChange !== 'none') {
+            view._rowCache.invalidateForCellFieldsChange(cellFieldsChange === 'gained');
         }
 
         this.phases = {
@@ -236,6 +240,7 @@ export class PivotCells {
         this.allPaths = [];
         this.pathKeys = [];
         this.measureNames = [];
+        this.dimNames = [];
         this.paths = [];
         this.cellFields = [];
         this.cellFieldNamesByPath = new Map();
@@ -329,31 +334,34 @@ export class PivotCells {
      * identity is the structural-change signal consumers key off.
      */
     private syncPaths(specs: PivotPathSpec[]) {
-        // Measures can change while the keys do not.
-        const keys = specs.map(s => s.key),
-            measureNames = this.measures.map(f => f.name);
+        // Measures and dimensions can change while the keys, built from values alone, do not.
+        const {dimensions, measures} = this.view.query.pivot,
+            keys = specs.map(s => s.key),
+            measureNames = this.measures.map(f => f.name),
+            dimNames = map(dimensions, 'name');
         if (
             this.pathKeys &&
             arraysEqual(this.pathKeys, keys) &&
-            arraysEqual(this.measureNames, measureNames)
+            arraysEqual(this.measureNames, measureNames) &&
+            arraysEqual(this.dimNames, dimNames)
         ) {
             return;
         }
 
-        const {dimensions, measures} = this.view.query.pivot,
-            all: PivotPath[] = specs.map(
-                s =>
-                    new PivotPath({
-                        dimension: s.dimIdx >= 0 ? dimensions[s.dimIdx] : null,
-                        value: s.value,
-                        key: s.key,
-                        depth: s.depth,
-                        isEmpty: s.isEmpty
-                    })
-            );
-
+        // Specs are in index order, with each parent ahead of its children.
+        const all: PivotPath[] = [];
         specs.forEach(s => {
-            if (s.parentIdx >= 0) all[s.parentIdx].children.push(all[s.idx]);
+            const parent = s.parentIdx >= 0 ? all[s.parentIdx] : null,
+                path = new PivotPath({
+                    dimension: s.dimIdx >= 0 ? dimensions[s.dimIdx] : null,
+                    value: s.value,
+                    key: s.key,
+                    depth: s.depth,
+                    isEmpty: s.isEmpty,
+                    parent
+                });
+            parent?.children.push(path);
+            all.push(path);
         });
 
         const cellFields: PivotCellField[] = [],
@@ -372,6 +380,7 @@ export class PivotCells {
 
         this.pathKeys = keys;
         this.measureNames = measureNames;
+        this.dimNames = dimNames;
         this.allPaths = all;
         this.paths = all[0].children;
         this.cellFields = cellFields;
@@ -416,16 +425,19 @@ export class PivotCells {
                 children.push(isLeafKind ? leafRows[childIdx[i]] : cellRows[childIdx[i]]);
             }
 
+            // Rebind a cached cell to this generation's owner and path, which its reuse reads.
             const id = `${ownerRow.id}#${path.key}`,
-                row = (cellRows[c] = view._rowCache.getOrCreate(
-                    id,
-                    children,
-                    () => new PivotCellRow(view, id, children, ownerRow, path)
-                ));
+                cached = view._rowCache.get(id) as PivotCellRow;
+            if (cached) {
+                cached.ownerRow = ownerRow;
+                cached.path = path;
+            }
 
-            // A cache hit matches id and children only - rebind to this generation's instances.
-            row.ownerRow = ownerRow;
-            row.path = path;
+            cellRows[c] = view._rowCache.getOrCreate(
+                id,
+                children,
+                () => new PivotCellRow(view, id, children, ownerRow, path)
+            );
         }
 
         for (let c = 0; c < cellCount; c++) {

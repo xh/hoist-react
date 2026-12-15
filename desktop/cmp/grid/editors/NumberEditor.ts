@@ -4,13 +4,13 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {NumberInputProps} from '@xh/hoist/cmp/input';
+import {numberInput} from '@xh/hoist/cmp/input';
 import {withDefault} from '@xh/hoist/utils/js';
 import {isNil} from 'lodash';
 import {useEffect} from 'react';
 import type {CustomCellEditorProps} from '@xh/hoist/kit/ag-grid';
 import {hoistCmp} from '@xh/hoist/core';
-import type {NumberInputProps} from '@xh/hoist/desktop/cmp/input';
-import {numberInput} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';
 import type {EditorProps} from './EditorProps';
 import './Editors.scss';

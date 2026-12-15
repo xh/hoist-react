@@ -4,8 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {div, hspacer, vbox} from '@xh/hoist/cmp/layout';
-import type {MenuItemLike} from '@xh/hoist/core';
+import {a, div, hspacer, vbox} from '@xh/hoist/cmp/layout';
+import type {ElementFactory, MenuItemLike} from '@xh/hoist/core';
 import {
     hoistCmp,
     HoistModel,
@@ -20,11 +20,12 @@ import {TEST_ID} from '@xh/hoist/utils/js';
 import {
     filterMenuHeadings,
     isVisibleMenuEntry,
-    resolveMenuHeading
+    resolveMenuHeading,
+    stopRightElementControlEvent
 } from '@xh/hoist/cmp/menu/impl/Menus';
 import classNames from 'classnames';
 import {clone, isEmpty} from 'lodash';
-import type {ReactNode} from 'react';
+import type {AnchorHTMLAttributes, ReactNode} from 'react';
 import {useEffect} from 'react';
 
 import './Menu.scss';
@@ -43,7 +44,7 @@ export const menu = hoistCmp.factory({
     model: false,
     className: 'xh-menu',
 
-    render({menuItems, context, onDismiss, title, ...props}, ref) {
+    render({menuItems, context, onDismiss, ...props}, ref) {
         const impl = useLocalModel(MenuLocalModel),
             items = impl.parseMenuItems(menuItems, context, onDismiss);
 
@@ -54,17 +55,10 @@ export const menu = hoistCmp.factory({
         return vbox({
             ref,
             ...props,
-            children: [
-                div({
-                    omit: !title,
-                    className: 'xh-menu__title',
-                    children: title
-                }),
-                vbox({
-                    className: 'xh-menu__list',
-                    children: items
-                })
-            ]
+            children: vbox({
+                className: 'xh-menu__list',
+                children: items
+            })
         });
     }
 });
@@ -107,22 +101,51 @@ class MenuLocalModel extends HoistModel {
                 if (!isMenuItem(item)) return item;
 
                 // Process items
-                const {text, icon, className, actionFn, hidden, active, keepMenuOpen, testId} =
-                        item,
+                const {
+                        text,
+                        icon,
+                        className,
+                        actionFn,
+                        disabled,
+                        href,
+                        target,
+                        hidden,
+                        active,
+                        keepMenuOpen,
+                        rightElement,
+                        testId
+                    } = item,
                     labelItems = icon ? [icon, hspacer(10), text] : [text];
 
-                return div({
+                // An item with an `href` is a link, so a long-press offers the browser's link menu.
+                const isLink = href && !disabled,
+                    itemFactory: ElementFactory<AnchorHTMLAttributes<HTMLElement>> = isLink
+                        ? a
+                        : div;
+
+                return itemFactory({
                     key: idx,
+                    href: isLink ? href : null,
+                    target: isLink ? target : null,
                     className: classNames(
                         'xh-menu__list__item',
                         idx === pressedIdx ? 'xh-menu__list__item--pressed' : null,
                         active ? 'xh-menu__list__item--active' : null,
                         className
                     ),
-                    children: div({
-                        className: 'xh-menu__list__item__content',
-                        children: labelItems
-                    }),
+                    children: [
+                        div({
+                            className: 'xh-menu__list__item__content',
+                            children: labelItems
+                        }),
+                        div({
+                            omit: rightElement == null,
+                            className: 'xh-menu__list__item__right',
+                            onClick: stopRightElementControlEvent,
+                            onTouchStart: stopRightElementControlEvent,
+                            children: rightElement
+                        })
+                    ],
                     omit: hidden,
                     [TEST_ID]: testId,
                     onTouchStart: () => (this.pressedIdx = idx),

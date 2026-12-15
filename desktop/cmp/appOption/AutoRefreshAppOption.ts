@@ -4,10 +4,10 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {SwitchInputProps} from '@xh/hoist/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import type {AppOptionSpec} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
-import type {SwitchInputProps} from '@xh/hoist/desktop/cmp/input';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
 import '@xh/hoist/desktop/register';
 

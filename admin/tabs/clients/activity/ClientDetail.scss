@@ -5,20 +5,18 @@
     border-bottom: var(--xh-border-solid);
     padding: var(--xh-spacing);
 
-    h2 {
-      flex: 1;
-      font-weight: normal;
-      margin: 0;
-
-      .xh-icon {
-        font-size: 0.8em;
-        margin-right: 0.3em;
-      }
-    }
-
     &__meta {
       flex: none;
       align-items: flex-end;
+    }
+  }
+
+  &__title {
+    flex: 1;
+
+    .xh-icon {
+      font-size: 0.8em;
+      margin-right: 0.3em;
     }
   }
 }

@@ -8,7 +8,7 @@
 import {div, img, p, vframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import './IdlePanel.scss';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import idleImage from './IdlePanelImage.png';

@@ -5,15 +5,15 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {form} from '@xh/hoist/cmp/form';
 import {filler, vframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dialog} from '@xh/hoist/kit/blueprint';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {getTestId} from '@xh/hoist/utils/js';
 import {startCase} from 'lodash';
 import {groupField} from './editpanels/GroupField';
@@ -35,7 +35,7 @@ export const saveAsDialog = hoistCmp.factory<SaveAsDialogModel>({
             title: `Save as...`,
             className,
             isOpen: true,
-            style: {width: 550},
+            width: 550,
             canOutsideClickClose: false,
             onClose: () => model.close(),
             children: formPanel({testId})
@@ -50,15 +50,15 @@ const formPanel = hoistCmp.factory<SaveAsDialogModel>({
             visOptions = getVisibilityOptions(parent),
             visInfo = getVisibilityInfo(parent, visibility);
 
-        // Blueprint's Dialog does not pass `data-testid` through, so tag the panel within it.
-        // The form takes the same testId to derive one for each field.
+        // The panel takes the testId, so tests can target the dialog's content. The form takes
+        // the same testId to derive one for each field.
         return panel({
             testId,
             children: form({
                 testId,
                 fieldDefaults: {
                     commitOnChange: true,
-                    inline: true,
+                    labelSide: 'left',
                     minimal: true
                 },
                 children: vframe({

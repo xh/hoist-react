@@ -4,13 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {tabContainer, TabContainerModel, type TabSwitcherMenuContext} from '@xh/hoist/cmp/tab';
-import type {MenuItem, MenuItemLike, MenuToken} from '@xh/hoist/core';
+import {
+    tabContainer,
+    type TabContainerConfig,
+    TabContainerModel,
+    type TabSwitcherMenuContext
+} from '@xh/hoist/cmp/tab';
+import {type MenuItem, type MenuItemLike, type MenuToken, XH} from '@xh/hoist/core';
 import {tabSwitcher} from '@xh/hoist/desktop/cmp/tab';
 import '@xh/hoist/desktop/register';
 import {wait} from '@xh/hoist/promise';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -20,6 +25,78 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
  */
 describe('TabSwitcher', () => {
     beforeAll(() => initTestAppAsync());
+
+    describe('tab strip', () => {
+        const renderStrip = () => {
+            const model = new TabContainerModel({
+                tabs: [
+                    {id: 'alpha', title: 'Alpha', content: () => null},
+                    {id: 'beta', title: 'Beta', content: () => null, disabled: true},
+                    {id: 'gamma', title: 'Gamma', content: () => null}
+                ]
+            });
+            onTestFinished(() => model.destroy());
+            render(tabSwitcher({model}));
+            return {model, tabs: screen.getAllByRole('tab')};
+        };
+
+        it('renders a tablist of tabs, with only the active one in the tab order', () => {
+            const {model, tabs} = renderStrip();
+            expect(screen.getByRole('tablist')).toBeTruthy();
+            expect(tabs.map(it => it.getAttribute('data-tab-id'))).toEqual([
+                'alpha',
+                'beta',
+                'gamma'
+            ]);
+            expect(tabs.map(it => it.getAttribute('aria-selected'))).toEqual([
+                'true',
+                'false',
+                'false'
+            ]);
+            expect(tabs.map(it => it.getAttribute('aria-disabled'))).toEqual([
+                'false',
+                'true',
+                'false'
+            ]);
+            expect(tabs[0].tabIndex).toBe(0);
+            expect(tabs[2].tabIndex).toBe(-1);
+            expect(tabs[0].id).toBe(`xh-tab-title_${model.xhId}_alpha`);
+        });
+
+        it('activates a tab on click, but not a disabled one', () => {
+            const {model, tabs} = renderStrip();
+            fireEvent.click(tabs[1]);
+            expect(model.activeTabId).toBe('alpha');
+            fireEvent.click(tabs[2]);
+            expect(model.activeTabId).toBe('gamma');
+        });
+
+        it('moves focus with the arrow keys, skipping disabled tabs', () => {
+            const {tabs} = renderStrip();
+            tabs[0].focus();
+            fireEvent.keyDown(tabs[0], {key: 'ArrowRight'});
+            expect(document.activeElement).toBe(tabs[2]);
+        });
+
+        it('activates the focused tab on Enter', () => {
+            const {model, tabs} = renderStrip();
+            fireEvent.keyPress(tabs[2], {key: 'Enter', charCode: 13});
+            expect(model.activeTabId).toBe('gamma');
+        });
+
+        it("shows or hides a tab's remove button when showRemoveAction changes", () => {
+            const {model, tabs} = renderStrip(),
+                removeButton = () => tabs[2].querySelector('button'),
+                gamma = model.findTab('gamma');
+            expect(removeButton()).toBeNull();
+
+            act(() => (gamma.showRemoveAction = true));
+            expect(removeButton()).not.toBeNull();
+
+            act(() => (gamma.showRemoveAction = false));
+            expect(removeButton()).toBeNull();
+        });
+    });
 
     describe('with enableOverflow', () => {
         // Guards #4982: a scrolling panel around the switcher jumped on every tab change.
@@ -40,6 +117,49 @@ describe('TabSwitcher', () => {
 
             await wait(50);
             expect(strip.scrollBy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('closing a tab', () => {
+        const renderClosable = (beforeRemoveTabFn?: TabContainerConfig['beforeRemoveTabFn']) => {
+            const model = new TabContainerModel({
+                tabs: [
+                    {id: 'alpha', title: 'Alpha', content: () => null, showRemoveAction: true},
+                    {id: 'beta', title: 'Beta', content: () => null, showRemoveAction: true}
+                ],
+                beforeRemoveTabFn
+            });
+            onTestFinished(() => model.destroy());
+            render(tabSwitcher({model}));
+            return model;
+        };
+        const middleClick = (title: string) =>
+            fireEvent(
+                screen.getByText(title),
+                new MouseEvent('auxclick', {button: 1, bubbles: true})
+            );
+        const tabIds = (model: TabContainerModel) => model.tabs.map(it => it.id);
+
+        it('asks beforeRemoveTabFn on the remove button or a middle-click', async () => {
+            const beforeRemoveTabFn = vi.fn(tab => tab.id === 'beta'),
+                model = renderClosable(beforeRemoveTabFn);
+
+            fireEvent.click(screen.getByText('Alpha').parentElement.querySelector('button'));
+            middleClick('Beta');
+
+            await waitFor(() => expect(tabIds(model)).toEqual(['alpha']));
+            expect(beforeRemoveTabFn.mock.calls.map(([tab]) => tab.id)).toEqual(['alpha', 'beta']);
+        });
+
+        it('reports a failing beforeRemoveTabFn and keeps the tab', async () => {
+            const handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {}),
+                model = renderClosable(() => Promise.reject(new Error('boom')));
+            onTestFinished(() => handleException.mockRestore());
+
+            middleClick('Alpha');
+
+            await waitFor(() => expect(handleException).toHaveBeenCalledOnce());
+            expect(tabIds(model)).toEqual(['alpha', 'beta']);
         });
     });
 
@@ -95,7 +215,7 @@ function renderOverflowSwitcher(betaLeft: number) {
     const model = createModel('static'),
         {container} = render(tabSwitcher({model, enableOverflow: true})),
         strip = container.querySelector<HTMLElement>('.xh-tab-switcher__scroll'),
-        beta = container.querySelector<HTMLElement>('.bp6-tab[data-tab-id=beta]');
+        beta = container.querySelector<HTMLElement>('.xh-tab-list__tab[data-tab-id=beta]');
 
     vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue(rect(0, 100));
     vi.spyOn(beta, 'getBoundingClientRect').mockReturnValue(rect(betaLeft, betaLeft + 50));
@@ -103,9 +223,9 @@ function renderOverflowSwitcher(betaLeft: number) {
     return {model, strip};
 }
 
-/** A 30px-tall box from `left` to `right`, the height of a tab strip and its tabs. */
+/** A 28px-tall box from `left` to `right`, the height of a tab strip and its tabs. */
 function rect(left: number, right: number): DOMRect {
-    return {left, right, top: 0, bottom: 30} as DOMRect;
+    return {left, right, top: 0, bottom: 28} as DOMRect;
 }
 
 function createModel(
@@ -126,6 +246,7 @@ function createModel(
 /** Right-click a tab, open a submenu, and click one of its items. */
 async function clickSubmenuItem(tabTitle: string, submenuTestId: string, itemTestId: string) {
     fireEvent.contextMenu(await screen.findByText(tabTitle));
-    fireEvent.mouseEnter(await screen.findByTestId(submenuTestId));
+    const submenuItem = await screen.findByTestId(submenuTestId);
+    fireEvent.mouseEnter(submenuItem.closest('.xh-popover__target-wrapper'));
     fireEvent.click(await screen.findByTestId(itemTestId));
 }

@@ -128,13 +128,13 @@ export class ConnPoolMonitorModel extends BaseInstanceModel {
                     {
                         name: 'Size',
                         data: sizeSeries,
-                        color: '#1976d2',
+                        color: 'var(--xh-chart-color-1)',
                         step: true
                     },
                     {
                         name: 'Active',
                         data: activeSeries,
-                        color: '#ef6c00',
+                        color: 'var(--xh-chart-color-2)',
                         step: true
                     }
                 ]);

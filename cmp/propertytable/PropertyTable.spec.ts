@@ -152,6 +152,16 @@ describe('PropertyTable', () => {
         expect(list.getAttribute('data-testid')).toBe('trade-detail');
     });
 
+    it('sets a fixed label width from labelWidth, in px for a number', () => {
+        const width = (labelWidth: number | string) =>
+            render(propertyTable({entries: [{label: 'A', value: 1}], labelWidth}))
+                .container.querySelector<HTMLElement>('dl')
+                .style.getPropertyValue('--xh-property-table-label-width');
+
+        expect(width(120)).toBe('120px');
+        expect(width('9em')).toBe('9em');
+    });
+
     it('aligns labels and values right only when the label is on the left', () => {
         const props = {
                 entries: [{label: 'A', value: 1}],

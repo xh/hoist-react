@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {jsonRenderer, yesNoRenderer} from '@xh/hoist/admin/AdminUtils';
-import {badgeRenderer} from '@xh/hoist/admin/columns';
+import {idRenderer} from '@xh/hoist/admin/columns';
 import {restDetailPanel} from '@xh/hoist/admin/detail/RestDetailPanel';
 import {formFieldSet} from '@xh/hoist/cmp/form';
 import {hbox} from '@xh/hoist/cmp/layout';
@@ -42,7 +42,7 @@ export const jsonBlobDetailPanel = hoistCmp.factory<JsonBlobModel>({
                             hbox(
                                 formField({
                                     field: 'token',
-                                    readonlyRenderer: badgeRenderer,
+                                    readonlyRenderer: idRenderer,
                                     flex: 1
                                 }),
                                 formField({

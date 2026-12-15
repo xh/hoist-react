@@ -34,6 +34,10 @@
         color: var(--xh-grid-group-text-color);
         background-color: var(--xh-grid-group-bg);
 
+        // Items zero `cellHorizontalPadding`, but ag-Grid pads group rows with that same param.
+        // Restore the standard grid padding so the expand/collapse chevron is not flush left.
+        --ag-cell-horizontal-padding: var(--xh-grid-cell-padding-inline);
+
         .ag-group-expanded,
         .ag-group-contracted {
           color: var(--xh-grid-group-text-color);

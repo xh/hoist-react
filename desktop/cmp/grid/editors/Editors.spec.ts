@@ -97,6 +97,21 @@ describe('DateEditor', () => {
             expect(gridModel.store.getById(1).data.tradeDate).toEqual(LocalDate.get('2026-03-01'))
         );
     });
+
+    it('closes only the calendar on Escape, and ends the edit on a second Escape', async () => {
+        const {gridModel} = await renderGridAsync(),
+            input = await startEditAsync(gridModel, 'tradeDate');
+
+        fireEvent.keyDown(input, {key: 'ArrowDown'});
+        await waitFor(() => expect(calendar()).not.toBeNull());
+
+        fireEvent.keyDown(input, {key: 'Escape'});
+        await waitFor(() => expect(calendar()).toBeNull());
+        expect(gridModel.isEditing).toBe(true);
+
+        fireEvent.keyDown(input, {key: 'Escape'});
+        await waitFor(() => expect(gridModel.isEditing).toBe(false));
+    });
 });
 
 describe('BooleanEditor', () => {
@@ -167,6 +182,21 @@ async function startEditWithKeyAsync(gridModel: GridModel, colKey: string, key: 
         expect(input?.closest('.xh-inline-editor')).not.toBeNull();
     });
     return input;
+}
+
+// Start editing a cell, and return the focused input.
+async function startEditAsync(gridModel: GridModel, colKey: string) {
+    gridModel.agApi.startEditingCell({rowIndex: 0, colKey});
+    let input: HTMLInputElement;
+    await waitFor(() => {
+        input = document.activeElement as HTMLInputElement;
+        expect(input?.closest('.xh-inline-editor')).not.toBeNull();
+    });
+    return input;
+}
+
+function calendar(): Element {
+    return document.querySelector('.xh-date-input__popover, .rdp-root');
 }
 
 // Give the editor time to handle the key that started the edit, when asserting it did nothing.

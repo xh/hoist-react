@@ -6,23 +6,24 @@
  */
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {div, htmlButton} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
+import {div} from '@xh/hoist/cmp/layout';
+import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {Icon} from '@xh/hoist/icon';
 import {computed} from '@xh/hoist/mobx';
-import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
-import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
+import {apiDeprecated, getTestId, TEST_ID} from '@xh/hoist/utils/js';
+import {getLayoutStyle, getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {capitalize, filter, isEmpty} from 'lodash';
 import type {KeyboardEvent} from 'react';
+import {swatch} from './impl/Swatch';
 import './IntentInput.scss';
 
 export const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
 
-export interface IntentInputProps extends HoistProps, HoistInputProps {
-    /** True to render in a compact mode with reduced sizing for space-constrained contexts. */
+export interface IntentInputProps extends HoistProps, HoistInputProps, LayoutProps {
+    /** @deprecated Use `size: 'compact'` instead. */
     compact?: boolean;
 
     /**
@@ -44,6 +45,12 @@ export interface IntentInputProps extends HoistProps, HoistInputProps {
      * their accessible label, so an unlabelled control remains identifiable.
      */
     showNames?: boolean;
+
+    /**
+     * Size of the swatches and names. Defaults to the size of a compact toolbar or panel header
+     * that holds it, else `standard`.
+     */
+    size?: ComponentSize;
 }
 
 /**
@@ -61,7 +68,14 @@ export const [IntentInput, intentInput] = hoistCmp.withFactory<IntentInputProps>
     displayName: 'IntentInput',
     className: 'xh-intent-input',
     render(props, ref) {
-        return useHoistInputModel(cmp, props, ref, IntentInputModel);
+        apiDeprecated('compact', {
+            test: props.compact,
+            v: 'v94',
+            msg: "Use size: 'compact' instead.",
+            source: 'IntentInput'
+        });
+        const size = useInputSize(props.size ?? (props.compact ? 'compact' : null));
+        return useHoistInputModel(cmp, props, ref, IntentInputModel, size);
     }
 });
 (IntentInput as any).hasLayoutSupport = true;
@@ -142,6 +156,7 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
         // Consumed by this component
         compact,
         showNames,
+        size,
         testId,
         domAttrs,
         // Remainder passed to the container div
@@ -152,61 +167,28 @@ const cmp = hoistCmp.factory<IntentInputModel>(({model, className, ...props}, re
 
     return div({
         ...rest,
-        className: classNames(
-            className,
-            compact && 'xh-intent-input--compact',
-            showNames && 'xh-intent-input--with-names'
-        ),
+        className: classNames(className, showNames && 'xh-intent-input--with-names'),
         ref,
         role: 'radiogroup',
         onFocus: model.onFocus,
         onBlur: model.onBlur,
         onKeyDown: disabled ? null : model.onKeyDown,
-        ...getLayoutProps(props),
+        style: getLayoutStyle(props),
         [TEST_ID]: testId,
         ...domAttrs,
-        children: model.options.map(intent => {
-            const isSelected = renderValue === intent,
-                isNull = intent == null,
-                name = isNull ? 'None' : capitalize(intent);
-
-            return htmlButton({
+        children: model.options.map(intent =>
+            swatch({
                 key: intent ?? 'none',
-                type: 'button',
-                className: classNames(
-                    'xh-intent-input__swatch',
-                    `xh-intent-input__swatch--${intent ?? 'none'}`,
-                    isSelected && 'xh-intent-input__swatch--selected'
-                ),
+                color: intent,
+                name: intent == null ? 'None' : capitalize(intent),
+                selected: renderValue === intent,
+                showName: showNames,
                 role: 'radio',
-                'aria-checked': isSelected,
-                'aria-label': name,
-                title: name,
                 disabled,
                 tabIndex,
                 onClick: () => model.onSwatchClick(intent),
-                [TEST_ID]: getTestId(testId, intent ?? 'none'),
-                children: [
-                    div({
-                        className: 'xh-intent-input__swatch__fill',
-                        // Check is always rendered, and hidden via `visibility` when unselected.
-                        // Omitting it instead would change the swatch's baseline, which shifts
-                        // baseline-aligned siblings (e.g. an inline FormField label) on every
-                        // selection change - see the note in IntentInput.scss.
-                        children: Icon.check({
-                            className: classNames(
-                                'xh-intent-input__swatch__check',
-                                !isSelected && 'xh-intent-input__swatch__check--hidden'
-                            )
-                        })
-                    }),
-                    div({
-                        omit: !showNames,
-                        className: 'xh-intent-input__swatch__name',
-                        children: name
-                    })
-                ]
-            });
-        })
+                testId: getTestId(testId, intent ?? 'none')
+            })
+        )
     });
 });

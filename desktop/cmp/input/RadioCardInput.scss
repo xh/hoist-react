@@ -120,7 +120,7 @@
   // feedback intact.
   @each $severity in (invalid, warning, info) {
     &.xh-input--#{$severity} &__card:not(#{&}__card--selected, :hover) {
-      border: var(--xh-form-field-#{$severity}-border);
+      border: var(--xh-input-#{$severity}-border);
     }
   }
 }

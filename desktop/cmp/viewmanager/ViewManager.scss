@@ -18,7 +18,7 @@
     // Group row targeted by an in-flight row drag. Important to beat the grid's own row
     // background rules (clear-background, tree highlights).
     .ag-row.xh-view-manager__drop-target {
-      background-color: var(--xh-intent-primary-trans2) !important;
+      background-color: var(--xh-intent-primary-tint-strong) !important;
     }
 
     // Grip glyph swapped in via the grid's `icons` option - see ManageDialog.ts. Muted tone to
@@ -69,7 +69,7 @@
       }
 
       &__hint {
-        font-size: 11px;
+        font-size: var(--xh-font-size-small);
         opacity: 0.75;
       }
 
@@ -77,7 +77,7 @@
       &--armed {
         border-style: dashed;
         border-color: var(--xh-intent-primary);
-        background: var(--xh-intent-primary-trans1);
+        background: var(--xh-intent-primary-tint);
         color: var(--xh-intent-primary-text-color);
       }
 
@@ -85,7 +85,7 @@
       &--hot {
         border-style: solid;
         border-color: var(--xh-intent-primary);
-        background: var(--xh-intent-primary-trans2);
+        background: var(--xh-intent-primary-tint-strong);
         color: var(--xh-intent-primary-text-color);
         font-weight: 600;
       }
@@ -150,7 +150,7 @@
           background-color: var(--xh-bg);
           border: 1px solid var(--xh-border-color);
           border-radius: 0.15em;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+          box-shadow: var(--xh-box-shadow-small);
           transform: rotate(calc((var(--card-i) - (var(--card-n) - 1) / 2) * var(--card-angle)));
           transform-origin: 50% 150%;
 
@@ -170,7 +170,7 @@
 
       .xh-form-field {
         &--readonly {
-          &:not(.xh-form-field--inline) {
+          &.xh-form-field--label-top {
             .xh-form-field__label {
               border-bottom: var(--xh-border-solid);
             }
@@ -270,8 +270,8 @@
       gap: var(--xh-spacing-half);
       padding: var(--xh-spacing);
 
-      // Blueprint's input group is inline-block by default - stretch it to the popover width.
-      .bp6-input-group {
+      // Stretch the input group to the popover width.
+      .xh-input-group {
         width: 100%;
       }
     }

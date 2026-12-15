@@ -6,6 +6,7 @@
  */
 import {div, filler, hbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
+import {TEST_ID} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';
 import type {Intent} from '@xh/hoist/core';
@@ -13,6 +14,7 @@ import type {PanelProps} from '../Panel';
 
 interface PanelHeaderProps extends PanelProps {
     intent?: Intent;
+    titleTestId?: string;
 }
 
 /**
@@ -26,7 +28,7 @@ export const panelHeader = hoistCmp.factory<PanelHeaderProps>({
     memo: false,
     observer: false,
 
-    render({className, title, icon, intent, headerItems = []}) {
+    render({className, title, icon, intent, titleTestId, headerItems = []}) {
         headerItems = headerItems ?? [];
         if (!title && !icon && isEmpty(headerItems)) return null;
 
@@ -40,6 +42,7 @@ export const panelHeader = hoistCmp.factory<PanelHeaderProps>({
                 title
                     ? div({
                           className: 'xh-panel-header__title',
+                          [TEST_ID]: titleTestId,
                           children: title
                       })
                     : filler(),

@@ -4,11 +4,14 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {hbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {dockContainerImpl as desktopDockContainerImpl} from '@xh/hoist/dynamics/desktop';
+import classNames from 'classnames';
 import {DockContainerModel} from './DockContainerModel';
+import './impl/Dock.scss';
+import {dockView} from './impl/DockView';
 
 export interface DockContainerProps extends HoistProps<DockContainerModel> {
     /** True to style docked headers with reduced padding and font-size. */
@@ -35,7 +38,14 @@ export interface DockContainerProps extends HoistProps<DockContainerModel> {
 export const [DockContainer, dockContainer] = hoistCmp.withFactory<DockContainerProps>({
     model: uses(DockContainerModel),
     className: 'xh-dock-container',
-    render(props, ref) {
-        return desktopDockContainerImpl(props, ref);
+    render({model, className, compactHeaders, ...props}, ref) {
+        return hbox({
+            ref,
+            className: classNames(className, `xh-dock-container--${model.direction}`),
+            ...props,
+            children: model.views.map(viewModel =>
+                dockView({key: viewModel.xhId, model: viewModel, compactHeaders})
+            )
+        });
     }
 });

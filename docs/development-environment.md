@@ -77,6 +77,8 @@ application (via Rsbuild and its dev server).
   https://nodejs.dev/ or use a tool (recommended) such as Homebrew or NVM (node-version-manager) to
   install and update your local node versions.
 - Ensure that node is on your path via `node --version`.
+- Each `@xh/hoist-dev-utils` release sets a minimum Node version - see
+  [Version Compatibility](./version-compatibility.md#reverse-lookup-hoist-dev-utils--hoist-react).
 
 ### Package manager (pnpm, yarn, or npm)
 
@@ -106,6 +108,29 @@ rely on it to provision pnpm.
 - To move a project to a newer pnpm, run `pnpm self-update` (latest) or
   `pnpm self-update <version>` in the project root. It rewrites the `packageManager` pin. Commit
   the change.
+
+### Hoist CLI (`@xh/hoist-cli`)
+
+`@xh/hoist-cli` provides two commands for local development:
+
+- `xh-server` starts, stops and checks an app's Grails and Rsbuild dev servers. It runs them in
+  the background, and gives each checkout or worktree of an app its own pair of ports.
+- `xh-checkouts` sets the local checkouts of hoist-react, hoist-core and other libraries that an
+  app builds against. See
+  [Running Against a Local Checkout](./compilation-notes.md#running-against-a-local-checkout).
+
+Install it once per machine with `npm install -g @xh/hoist-cli`. An app on `@xh/hoist-dev-utils`
+17 or later also has both commands in `client-app/node_modules/.bin`. From anywhere in the app:
+
+```bash
+xh-server start      # start both servers
+xh-server wait       # return when both are up
+xh-server status     # their state, ports and checkouts
+xh-server stop
+```
+
+See [Dev servers with xh-server](https://github.com/xh/hoist-dev-utils#dev-servers-with-xh-server)
+in the hoist-dev-utils README for every command and option.
 
 ## JetBrains IntelliJ
 

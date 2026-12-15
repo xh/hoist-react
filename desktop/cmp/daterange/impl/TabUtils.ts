@@ -26,9 +26,3 @@ export const clickable = (onClick: () => void) =>
               }
           }
         : {role: 'button', 'aria-disabled': true};
-
-/**
- * Spread arbitrary `data-*` attributes onto a plain element spec. Needed only for attributes
- * `ElementSpec` does not declare - `data-testid` is declared, so pass that as `[TEST_ID]` directly.
- */
-export const dataAttrs = (attrs: Record<string, string>) => attrs as object;

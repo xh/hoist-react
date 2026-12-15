@@ -8,9 +8,11 @@ sessions on this repo. They no-op in local sessions.
   `pnpm typecheck` work out of the box. Degrades gracefully (with a warning) if the environment
   is missing the configuration below.
 * **`setup-toolbox.sh`** - on-demand (not run at session start). Clones `xh/toolbox` as a sibling
-  of this checkout and writes a `toolbox/.env` for a fully self-contained run - transient H2
-  in-memory database and form-based login, no MySQL or OAuth required. Enables live verification
-  of hoist-react changes via `./gradlew bootRun` + `pnpm startWithHoist`.
+  of this checkout, installs its client dependencies, and lists this checkout in
+  `toolbox/xh-checkouts.local.json`, so Toolbox builds hoist-react from this source. Enables live
+  verification of hoist-react changes with `xh-server start --agent-login`, a fully
+  self-contained run - transient H2 in-memory database and form-based login, no MySQL or OAuth
+  required.
 
 ## Required environment configuration (claude.ai/code)
 
@@ -98,7 +100,7 @@ repo.grails.org
 |--------|-----------|----------------------------|
 | `npm.fontawesome.com` | FontAwesome Pro registry metadata (`pnpm install` - both repos) | **No - must add** |
 | `dl.fontawesome.com` | FontAwesome Pro tarballs - the registry 307-redirects downloads here | **No - must add** |
-| `central.sonatype.com` | Maven snapshots, e.g. `hoist-core` SNAPSHOT builds (Toolbox server) | **No - must add** |
+| `central.sonatype.com` | Maven snapshots, e.g. `hoist-core` SNAPSHOT builds (Toolbox server) and their docs index (Toolbox client) | **No - must add** |
 | `repo.grails.org` | Grails framework artifacts (Toolbox server) | **No - must add** |
 | `registry.npmjs.org` | npm packages (`pnpm install` - both repos) | Yes |
 | `github.com` | `git clone` of `xh/toolbox` (`setup-toolbox.sh`) | Yes |
@@ -164,43 +166,30 @@ populate under any configuration, including for repos that *are* in scope:
 GitHubService [ERROR] | Failure fetching commits for hoist-react | api.github.com/graphql : null
 ```
 
-**Recommendation: set `APP_TOOLBOX_GIT_HUB_ACCESS_TOKEN=none`.** `GitHubService` skips all work
-when `gitHubAccessToken` is `none`, logging a single warning instead of attempting 4 repos x 2
-doomed GraphQL calls. Note that *unsetting* the variable does not achieve this - `ConfigService`
-then creates the config from its BootStrap default of `realTokenGoesHere`, which is not `none`, so
-the service runs anyway and merely fails faster. Measured startup cost of the GitHub refresh:
-
-| `APP_TOOLBOX_GIT_HUB_ACCESS_TOKEN` | Behaviour | Cost |
-|------------------------------------|-----------|------|
-| A real PAT | 8 calls, hang, then `CancellationException` | ~182s |
-| Unset | 8 calls, fast `401 Bad credentials` | ~1.1s |
-| `none` | No calls at all - clean skip warning | none |
-
-Setting it to `none` also keeps a real PAT out of the environment config, where the proxy's
-credential injection means it would go unused anyway.
-
-The Docs tab is a *separate* code path that falls back to REST, so it would fail the same way for
-any repo not in the session's scope:
+**Recommendation: leave `APP_TOOLBOX_GIT_HUB_ACCESS_TOKEN` unset.** The `gitHubAccessToken`
+config defaults to `none` on the fresh H2 database. `GitHubService` then makes no calls and logs
+one line:
 
 ```
-DocsService [ERROR] | Failed to resolve hoist-core content source
-  | GitHub API returned 403 for https://api.github.com/repos/xh/hoist-core/tarball/develop
+GitHubService [INFO] | GitHub integration disabled - no "gitHubAccessToken" config set. Expected for local and throwaway databases.
 ```
 
-That fallback is avoided rather than fixed. `DocsService.resolveSource` prefers a **local sibling
-checkout** over GitHub whenever `isLocalDevelopment` is set, so it is enough to have
-`../hoist-core/docs/README.md` on disk - which is why `setup-toolbox.sh` clones `xh/hoist-core`
-alongside `xh/toolbox`. Plain `git clone` from `github.com` is already allowlisted, so this needs no
-API access at all. Both sources then resolve from disk, exactly as they do on a developer's laptop:
+Do not set a real PAT. With one, the service makes 8 GraphQL calls that hang for about 182s
+before a `CancellationException`. The proxy's credential injection also means the token would go
+unused.
 
-```
-LocalContentSource [INFO] | Using local content source: /workspace/hoist-react
-LocalContentSource [INFO] | Using local content source: /workspace/hoist-core
-```
+The Docs tab does not use the GitHub API. Toolbox's `pnpm start` exports the docs to static files
+before the dev server starts:
 
-Do not reach for repo scope here. It is the more costly option and not a targeted one - the proxy
-injects its own credential for every allowlisted repo, so scope granted for the app is equally
-available to the agent driving the session. There is no app-only grant.
+- hoist-react's docs come from the checkout in `xh-checkouts.local.json`, which
+  `setup-toolbox.sh` sets to this repo.
+- hoist-core's docs index comes from Maven: Sonatype's snapshot repository at
+  `central.sonatype.com` for a snapshot build, Maven Central for a release. Both are in the
+  allowlist table above.
+
+If the export fails, `pnpm start` logs a warning and still starts, and the docs viewers show the
+docs as unavailable. Node ignores `HTTPS_PROXY` unless `NODE_USE_ENV_PROXY=1` is set, so set it if
+the Maven fetch fails behind the sandbox proxy.
 
 ### The running app is not reachable from a browser
 
@@ -210,10 +199,11 @@ screenshots. Chromium is pre-installed at `/opt/pw-browsers` with `PLAYWRIGHT_BR
 already pointing at it - do not run `playwright install`. The `playwright` npm package itself is
 not present in either repo and needs a one-off `npm i playwright` in a scratch directory.
 
-Poll the dev server for readiness rather than waiting on a line in its log:
+Wait for both servers with `xh-server wait` rather than polling or watching a log. It returns when
+they are up, and fails fast with a log tail if one exits:
 
 ```bash
-curl -s -m 30 -o /dev/null -w '%{http_code}' http://localhost:3000/app
+pnpm exec xh-server wait
 ```
 
 Expect a first-compile time of roughly 60-90s.

@@ -18,16 +18,9 @@
     width: 80vw;
   }
 
-  .xh-badge-col {
-    --xh-badge-font-size: 0.9em;
-    background-color: var(--xh-intent-primary-darker);
-    font-family: var(--xh-font-family-mono);
-  }
-
-  // Value type badges - fixed width keeps a column of mixed types from looking ragged.
-  .xh-value-type-badge {
-    --xh-badge-font-size: 0.85em;
-    --xh-badge-font-weight: normal;
+  // Value type chips - fixed width keeps a column of mixed types from looking ragged.
+  .xh-value-type-chip {
+    justify-content: center;
     width: 64px;
   }
 }

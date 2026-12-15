@@ -12,11 +12,11 @@ import {
     type TestSupportProps
 } from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
-import {menu as bpMenu} from '@xh/hoist/kit/blueprint';
 import {TEST_ID} from '@xh/hoist/utils/js';
+import {swallowContextMenu} from '@xh/hoist/cmp/menu/impl/Menus';
 import {isEmpty} from 'lodash';
-import type {MouseEvent} from 'react';
-import {MENU_DEFAULTS, type MenuDefaults, parseMenuItems} from './impl/MenuItems';
+import {menuList} from './impl/MenuImpl';
+import {parseMenuItems} from './impl/MenuItems';
 
 export interface MenuProps extends HoistProps, TestSupportProps {
     /** Items to display. */
@@ -37,17 +37,16 @@ export interface MenuProps extends HoistProps, TestSupportProps {
  * This component accepts only the base `'-'` separator token. `Grid` and `Chart` carry richer
  * token vocabularies, which they resolve through their own menu APIs.
  */
-export const [Menu, menu] = hoistCmp.withFactory<MenuProps, MenuDefaults>({
+export const [Menu, menu] = hoistCmp.withFactory<MenuProps>({
     displayName: 'Menu',
     className: 'xh-menu',
-    defaults: MENU_DEFAULTS,
     model: false,
 
     render({menuItems, context, className, testId}) {
         const items = parseMenuItems(menuItems, {context});
         return isEmpty(items)
             ? null
-            : bpMenu({
+            : menuList({
                   className,
                   children: items,
                   onContextMenu: swallowContextMenu,
@@ -55,15 +54,3 @@ export const [Menu, menu] = hoistCmp.withFactory<MenuProps, MenuDefaults>({
               });
     }
 });
-
-export type {MenuDefaults};
-
-/**
- * A right-click on a menu should neither show the browser menu nor reach a context menu on the
- * component beneath. The popover renders in a portal, but React events still bubble up the tree.
- * @internal
- */
-export function swallowContextMenu(e: MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-}

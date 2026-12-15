@@ -5,8 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {XH} from '@xh/hoist/core';
-import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
-import {beforeAll, describe, expect, it} from 'vitest';
+import {TrackService} from '@xh/hoist/svc';
+import {hoistCore, hoistError, initTestAppAsync} from '@xh/hoist/test-support';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * Activity tracking via `XH.track()`, sent in batches to hoist-core. The Admin Console's activity
@@ -51,6 +52,28 @@ describe('TrackService', () => {
                 },
                 expect.objectContaining({msg: 'Viewed Orders', severity: 'INFO'})
             ]);
+        });
+    });
+
+    describe('background push', () => {
+        it('logs a failed push, without reporting it or alerting the user', async () => {
+            // Fixed in 92.0.0 - a failed push was an unhandled promise rejection. It must not be
+            // reported to the server, as that report is itself a track entry.
+            hoistCore.route('POST', 'xh/track', () =>
+                hoistError(500, {message: 'Could not track'})
+            );
+            // A new instance, so its debounce starts under the fake timers.
+            const svc = new TrackService();
+            onTestFinished(() => svc.destroy());
+            vi.useFakeTimers();
+
+            svc.track('Viewed Orders');
+            await vi.advanceTimersByTimeAsync(10_000);
+            await vi.waitFor(() => expect(hoistCore.requestsTo('xh/track')).toHaveLength(1));
+            await vi.advanceTimersByTimeAsync(30_000);
+
+            expect(hoistCore.requestsTo('xh/track')).toHaveLength(1);
+            expect(XH.appContainerModel.exceptionDialogModel.displayData).toBeFalsy();
         });
     });
 

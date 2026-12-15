@@ -77,11 +77,19 @@ const cube = new Cube({
 | `'MEDIAN'` | Median of non-null values over all leaves |
 | `'UNIQUE'` | The value shared by all children, or null if they differ |
 | `'SINGLE'` | The value of the only child, or null if there is more than one |
-| `'NULL'` | Always null - for fields that should not be aggregated |
+| `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
+| `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
 | `WeightedAverageAggregator` | Average weighted by a second field, e.g. price by quantity |
 | `SumIfSameAggregator` | Total only if all leaves with a value share a second field, such as a currency |
+| `MaxByAggregator` | The value of the leaf with the greatest value of a second field, such as the latest price by date |
+| `MinByAggregator` | The value of the leaf with the least value of a second field |
+| `KeyedUniqueAggregator` | A value that belongs to a coarser key than its leaves, such as a fund's NAV on each position - see [Keyed Values](#keyed-values) |
+
+Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
+rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
+falls back to a default aggregator when none is set.
 
 `WeightedAverageAggregator` takes the name of its weight field, so is instantiated per field rather
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
@@ -89,10 +97,88 @@ reads the weight from each leaf's source record, so the weight field need not be
 updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
 field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
 
+`MaxByAggregator` and `MinByAggregator` give the value of the leaf with the greatest or least value
+of a second field, read from each leaf's source record: `new MaxByAggregator('date')` gives the
+latest price, and `new MaxByAggregator(['date', 'time'])` orders by several fields in turn. Leaves
+tied for the winning sort value give their value if they agree, and null if they disagree.
+
 A field is never aggregated at or below the level at which it is applied as a dimension - rows
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
 `MIN`, `MAX` and `UNIQUE` remain meaningful for such a field; `SUM` and `AVG` do not. To average a
 field you also group by, add a second measure field over the same value.
+
+## Keyed Values
+
+A value copied onto leaves from a coarser key - a fund's NAV on each of its positions, as a join
+writes it - must not be summed, or each fund counts once per position. Give the field a
+`KeyedUniqueAggregator` with the fields that identify its key:
+
+```typescript
+{
+    name: 'nav',
+    aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'SUM'})
+}
+```
+
+Each key takes the unique value of its leaves, or null if they disagree. Every group row, the root
+included, then follows one rule:
+
+* A row with a structural key shows the key's value. A key is structural where the View's shape
+  fixes it: on a row grouped by the key or under such a row - a fund row, or a sector row under a
+  fund - and on any row of a View whose filter pins the key, such as `fund = 'A'`. With
+  `useNonStructuralKey: true`, so does any row whose leaves happen to share one key - a sector that
+  holds a single fund.
+* Any other row combines its keys' values once each with `acrossKeys` - `SUM` for the NAV
+  of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
+
+A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
+AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not
+sum to their parent: each fund row under a trader shows the whole fund's NAV.
+
+`useNonStructuralKey` matters only without `acrossKeys`, which gives a single key's value
+either way. It tests the key and not the value, so two funds with the same NAV still count as two -
+where `UNIQUE` would show the value they share. If the data source sends the value apart from the
+leaves, copy it onto them before loading the Cube.
+
+## External Aggregates
+
+Some measures only the data source can roll up, such as VaR, or a return over a window. Give such a
+field the `'EXTERNAL'` aggregator, and pass its group values to the Cube as `ExternalAggregate`s:
+each one a `dims` object of the dimension values that define a group, and the `values` for that
+group by field name. `{dims: {}}` is the grand total.
+
+```typescript
+await cube.loadExternalAggregatesAsync(
+    [
+        {dims: {}, values: {var95: 1.4e6}},
+        {dims: {fund: 'Alpha'}, values: {var95: 9.1e5}},
+        {dims: {fund: 'Alpha', strategy: 'Macro'}, values: {var95: 4.2e5}}
+    ],
+    {riskAsOf: Date.now()}
+);
+```
+
+* A group row reads the entry for the dimensions applied at its level, in any order - the
+  `{fund, strategy}` entry above serves a View grouped by strategy, then fund, too. Leaf rows keep
+  their own values. A row with no entry shows null.
+* External values come from their own source, apart from the data. `loadExternalAggregatesAsync()`
+  replaces them all, and `updateExternalAggregatesAsync()` merges into existing entries field by
+  field. An update with a null value removes it. Loading or updating the data leaves them as they
+  are.
+* When both arrive together, load them in one update with
+  `cube.loadAsync({data, info, externalAggregates, externalInfo})`.
+* Each source keeps its own keys in `Cube.info`. A load of the data replaces only the info given
+  with the data, and a load of external aggregates only theirs. Give the two distinct keys, such
+  as `asOf` and `riskAsOf`.
+* `View.groupShape` describes what a View reads: the dimensions of each grouping level, and the
+  `filterDims` its filter fixes for every group row. Each value it reads is keyed by `filterDims`
+  plus the row's own dimension values - use it to ask the data source for what the View needs.
+  A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
+  leaves the group rows null.
+* In a pivoted View, a pivot cell reads the entry for its group row's dimensions plus the pivot
+  dimensions down to the cell, for example `{fund: 'Alpha', region: 'US'}` for the US cell of the
+  Alpha row. `View.groupShape.cellGroupings` lists these. A cell for an empty pivot value reads the
+  entry with null for that dimension.
 
 ## Custom Aggregators
 
@@ -136,6 +222,9 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
+* **Override `dependsOnFilter` to return true if the aggregate reads the fields the query's
+  filter pins**, as `KeyedUniqueAggregator` and `EXTERNAL` do. Rows a View reuses then re-aggregate
+  when the pins change. Other filter changes leave them as they are.
 
 ## Querying with Views
 
@@ -309,6 +398,10 @@ all, and a blank pivot value forms its own path, with `isEmpty` set and a null `
 `cellFields` keep their identity while the pivot structure is unchanged, so a consumer can track
 them to decide when to rebuild columns, which is what `CubeGridModel` does.
 
+A dimension can be on both axes. A row grouped on it fills only the cell for its own value, while
+the rows above it break down across all the values. For example, group by `fund` and `region` and
+pivot on `region` to show each fund's regions as columns, with one row for each region below it.
+
 **Loading a store.** Cell fields are discovered from the data, so a connected Store has to learn
 them as paths come and go. `CubeGridModel` handles this for its own Store; read `result` directly
 to consume a pivoted View without a grid.
@@ -325,12 +418,12 @@ custom - works on them unchanged, and a leaf propagates each tick up both its gr
 cell. Cost scales with populated cells, not rows times paths. The planner behind this is
 `PivotStructure` in `data/cube/pivot/impl`, with its correctness properties pinned by its spec.
 
-**Limits.** Pivoting is not supported together with `bucketSpecFn` and `includeLeaves`, and a
-dimension cannot appear on both axes. `maxPivotPaths` (default 100) declines the result when a
-pivot dimension is wider than intended: the View publishes the reason as `ViewResult.exception`
-and empties its rows and stores, and a `CubeGrid` renders an `ErrorMessage` in its place. Pick a
-lower-cardinality dimension or raise the cap deliberately. Any routine `HoistException` thrown in
-the View's pipeline, such as from an app aggregator, is handled the same way.
+**Limits.** Pivoting is not supported together with `bucketSpecFn` and `includeLeaves`.
+`maxPivotPaths` (default 100) declines the result when a pivot dimension is wider than intended: the
+View publishes the reason as `ViewResult.exception` and empties its rows and stores, and a
+`CubeGrid` renders an `ErrorMessage` in its place. Pick a lower-cardinality dimension or raise the
+cap deliberately. Any routine `HoistException` thrown in the View's pipeline, such as from an app
+aggregator, is handled the same way.
 
 To render a View, pivoted or not, see [`/cmp/cubegrid/`](../../cmp/cubegrid/README.md).
 

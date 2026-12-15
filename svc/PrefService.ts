@@ -39,7 +39,7 @@ export class PrefService extends HoistService {
         this.addReaction({
             track: () => XH.pageState,
             run: () => {
-                if (!XH.pageIsVisible) this.pushPendingAsync();
+                if (!XH.pageIsVisible) this.pushPendingInBackground();
             }
         });
         return this.loadPrefsAsync(ctx);
@@ -200,7 +200,12 @@ export class PrefService extends HoistService {
     //-------------------
     @debounced(5 * SECONDS)
     private pushPendingBuffered() {
-        void this.pushPendingAsync();
+        this.pushPendingInBackground();
+    }
+
+    // Log and report a failed save, but do not alert the user - they did not ask for this save.
+    private pushPendingInBackground() {
+        this.pushPendingAsync().catchDefault({showAlert: false});
     }
 
     private async loadPrefsAsync(ctx: CallContextLike) {

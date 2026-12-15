@@ -114,7 +114,8 @@ and clear naming keeps them distinct.
 |----------|------|-------------|
 | `type` | `string` | Unique discriminator for this class of views (required) |
 | `typeDisplayName` | `string` | User-facing name (e.g., "view", "dashboard"). Defaults to `type`. |
-| `instance` | `string` | For multiple managers of same type in one app |
+| `instance` | `string` | For multiple managers of same type in one app. For one created per tab or session, set `persistCurrentView: false`. |
+| `persistCurrentView` | `boolean` | `false` to keep this instance's current view off the server |
 | `enableDefault` | `boolean` | Allow selecting in-code default state |
 | `enableAutoSave` | `boolean` | Allow auto-save for owned views |
 | `enableGlobal` | `boolean` | Enable global (admin-managed) views |

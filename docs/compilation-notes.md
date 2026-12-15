@@ -18,28 +18,52 @@ directly unless implementing custom build requirements.
 
 ## Running Against a Local Checkout
 
-Inline mode builds an app against local checkouts in place of the installed packages. A library
-change then shows up in the app as you make it.
+An app can build against local checkouts in place of the installed packages. A library change then
+shows up in the app as you make it. This works for hoist-react, hoist-core and companion packages
+that ship as source, such as `@xh/hoist-chat-kit`.
 
-Apps run inline Hoist through two `package.json` scripts: `startWithHoist` for the dev server and
-`testWithHoist` for unit tests. By default, the hoist-react checkout is a sibling of the app's
-repo, at `../../hoist-react` from `client-app`.
+Each app repo lists its checkouts in `xh-checkouts.local.json`, a gitignored file at the repo
+root. The file maps a package id to a checkout path, relative to the file:
 
-Two environment variables change what the build and tests use:
+```json
+{
+    "@xh/hoist": "../hoist-react-worktrees/my-feature",
+    "io.xh:hoist-core": "../hoist-core"
+}
+```
 
-| Variable | Use | Dev-utils |
-|---|---|---|
-| `XH_HOIST_REACT_PATH` | Absolute path to another hoist-react checkout, for example a worktree on a paired branch | 16.3+ |
-| `XH_INLINE_PACKAGES` | Comma-separated names of companion packages that ship as source, such as `@xh/hoist-chat-kit`, each with an optional `=/absolute/path`. Needs no script - set it for any start or test command. | 16.4+ |
+Edit the file with the `xh-checkouts` command:
 
-Set both in the shell, not in a dotenv file. Dotenv values reach neither the scripts' install step
-nor the test run. Production builds ignore both. The build banner shows the path and branch of
-each checkout it uses.
+```bash
+xh-checkouts set hoist-react       # a paired worktree, else the sibling ../hoist-react
+xh-checkouts set hoist-react ../hoist-react-worktrees/my-feature
+xh-checkouts show                  # each checkout, its path and its branch
+xh-checkouts remove hoist-react    # back to the installed release
+```
+
+Then run the app as usual. Every tool that builds the app reads the same file:
+
+| Tool | What it does with the file |
+|---|---|
+| `pnpm start` | Builds each npm package from its checkout |
+| `pnpm test` | Runs the unit tests against each npm checkout |
+| `xh-checkouts typecheck` | Type-checks against each npm checkout |
+| `./gradlew bootRun` | Includes each Gradle checkout, such as hoist-core, through `settings.gradle` |
+
+A running dev server keeps the checkouts it started with, so restart it after a change. Production
+builds ignore the file. Set `XH_CHECKOUTS=off` to ignore it for one run. The build banner shows the
+path and branch of each checkout it uses.
+
+`xh-checkouts` ships in `@xh/hoist-cli`, with `xh-server`, a command that starts, stops and checks
+an app's two dev servers in the background. Apps get both commands through hoist-dev-utils 17 or
+later. Run `npm install -g @xh/hoist-cli` to put them on your `PATH`.
 
 See the hoist-dev-utils README sections
-[Inline Hoist](https://github.com/xh/hoist-dev-utils#inline-hoist) and
-[Inline packages](https://github.com/xh/hoist-dev-utils#inline-packages) for script setup, shared
-dependencies, and type checks against a checkout.
+[Local checkouts](https://github.com/xh/hoist-dev-utils#local-checkouts) and
+[Dev servers with xh-server](https://github.com/xh/hoist-dev-utils#dev-servers-with-xh-server) for
+app setup, shared dependencies, and type checks against a checkout. To move an app from the
+`startWithHoist` and `testWithHoist` scripts of hoist-dev-utils 16, see its
+[v17 upgrade notes](https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v17-upgrade-notes.md).
 
 ## Why This Approach?
 

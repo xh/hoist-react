@@ -94,8 +94,9 @@ export abstract class HoistBase {
     persistWith: PersistOptions = null;
 
     /**
-     * Optional prefix applied to span names produced for this object.
-     * When non-null, the string "[prefix]." is pre-pended to the supplied span name.
+     * Optional prefix applied to span and metric names produced by this object's `runner()`.
+     * When non-null, the string "[prefix]." is prepended to the supplied name, unless the name
+     * already starts with it or the call passes `useNamePrefix: false`.
      */
     telemetryPrefix: string = null;
 
@@ -177,6 +178,7 @@ export abstract class HoistBase {
     addReaction(...specs: ReactionSpec[]): IReactionDisposer | IReactionDisposer[] {
         const disposers = specs.map(s => {
             if (!s) return null;
+            if (this.isDestroyed) return NOOP_DISPOSER;
             let {track, when, run, debounce, ...rest} = s;
             throwIf(
                 (track && when) || (!track && !when),
@@ -219,6 +221,7 @@ export abstract class HoistBase {
     ): IReactionDisposer | Array<IReactionDisposer> {
         const disposers = specs.map(s => {
             if (!s) return null;
+            if (this.isDestroyed) return NOOP_DISPOSER;
             if (isFunction(s)) s = {run: s};
             let {run, ...opts} = s;
 
@@ -372,6 +375,8 @@ export interface AutoRunSpec extends IAutorunOptions {
 // Implementation
 // Externalized to make private, obj is the instance
 //--------------------------------------------------
+const NOOP_DISPOSER = (() => {}) as IReactionDisposer;
+
 const comparers = {
     identity: compareIdentity,
     default: compareDefault,

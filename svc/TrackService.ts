@@ -30,7 +30,7 @@ export class TrackService extends HoistService {
         this.addReaction({
             track: () => XH.pageState,
             run: () => {
-                if (!XH.pageIsVisible) this.pushPendingAsync();
+                if (!XH.pageIsVisible) this.pushPendingInBackground();
             }
         });
     }
@@ -132,7 +132,13 @@ export class TrackService extends HoistService {
     //------------------
     @debounced(10 * SECONDS)
     private pushPendingBuffered() {
-        void this.pushPendingAsync();
+        this.pushPendingInBackground();
+    }
+
+    // Log a failed push only. An error reported to the server is itself a track entry, so
+    // reporting this one would queue another push.
+    private pushPendingInBackground() {
+        this.pushPendingAsync().catchDefault({showAlert: false, logOnServer: false});
     }
 
     private toServerJson(options: TrackOptions): PlainObject {

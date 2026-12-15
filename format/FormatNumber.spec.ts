@@ -26,6 +26,7 @@ import {
     quantityTextRenderer,
     quantityRenderer
 } from '@xh/hoist/format';
+import type {CellClassParams} from '@xh/hoist/kit/ag-grid';
 import {isValidElement, type ReactNode} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
@@ -125,6 +126,17 @@ describe('fmtNumber', () => {
         ] as const)('formats %s with %o as "%s"', (v, opts, expected) => {
             expect(fmtNumber(v, opts)).toBe(expected);
         });
+
+        it.each([
+            [999, 0, '999'],
+            [1000, 0, '1,000'],
+            [123456.5, 1, '123,456.5'],
+            [1234567, 0, '1,234,567'],
+            [999999.5, 0, '1,000,000'],
+            [-12345678.9, 1, '-12,345,678.9']
+        ] as const)('groups %s with precision %s as "%s"', (v, precision, expected) => {
+            expect(fmtNumber(v, {precision})).toBe(expected);
+        });
     });
 
     describe('rounding', () => {
@@ -156,6 +168,29 @@ describe('fmtNumber', () => {
                 expect(fmtNumber(v, {precision: p})).toBe(expected);
             }
         );
+
+        // The digits are built by hand within 15 significant digits. They must stay those of Intl,
+        // which rounds a tie on the decimal digits of a value rather than its stored binary form.
+        it('matches Intl.NumberFormat on ties at every precision', () => {
+            const intParts = ['0', '7', '42', '999', '1234', '98765', '1234567'],
+                mismatches = [];
+            for (let precision = 0; precision <= 12; precision++) {
+                const places = '0123456789012'.slice(0, precision);
+                for (const intPart of intParts) {
+                    if (intPart.length + precision >= 15) continue;
+                    const v = Number(`${intPart}.${places}5`);
+                    for (const zeroPad of [true, false]) {
+                        const expected = new Intl.NumberFormat('en-US', {
+                                minimumFractionDigits: zeroPad ? precision : 0,
+                                maximumFractionDigits: precision
+                            }).format(v),
+                            actual = fmtNumber(v, {precision: precision as any, zeroPad});
+                        if (actual !== expected) mismatches.push({v, precision, zeroPad, actual});
+                    }
+                }
+            }
+            expect(mismatches).toEqual([]);
+        });
 
         it('rounds a percent that scaling by 100 left one float step from a tie', () => {
             expect(fmtPercent(0.0045, {precision: 1})).toBe('0.5%');
@@ -543,16 +578,17 @@ describe('parseNumber', () => {
  * and must never receive markup, which it would show as "[object Object]".
  */
 describe('numberTextRenderer and friends', () => {
-    it('reject options that need markup at compile time', () => {
-        // Each line is a compile error - `pnpm typecheck` fails if one stops being one.
+    it('reject options that need markup', () => {
+        // Each line is a compile error - `pnpm typecheck` fails if one stops being one. Options
+        // that would yield markup also throw at runtime, for options built from config.
         // @ts-expect-error - tooltip
-        numberTextRenderer({tooltip: true});
+        expect(() => numberTextRenderer({tooltip: true})).toThrow('tooltip');
         // @ts-expect-error - withSignGlyph
-        numberTextRenderer({withSignGlyph: true});
+        expect(() => numberTextRenderer({withSignGlyph: true})).toThrow('withSignGlyph');
         // @ts-expect-error - labelCls
         millionsTextRenderer({label: true, labelCls: 'x'});
         // @ts-expect-error - asHtml
-        percentTextRenderer({asHtml: true});
+        expect(() => percentTextRenderer({asHtml: true})).toThrow('asHtml');
         // @ts-expect-error - an element for nullDisplay
         numberTextRenderer({nullDisplay: span('-')});
         // @ts-expect-error - an element for zeroDisplay
@@ -561,9 +597,9 @@ describe('numberTextRenderer and friends', () => {
         // Options shared with a renderer, passed by variable or spread, fail to compile too.
         const rendererOpts = {precision: 2 as const, withSignGlyph: true};
         // @ts-expect-error - withSignGlyph, by variable
-        numberTextRenderer(rendererOpts);
+        expect(() => numberTextRenderer(rendererOpts)).toThrow('withSignGlyph');
         // @ts-expect-error - withSignGlyph, by spread
-        numberTextRenderer({...rendererOpts, ledger: true});
+        expect(() => numberTextRenderer({...rendererOpts, ledger: true})).toThrow('withSignGlyph');
     });
 
     it('reject a colorSpec with inline styles', () => {
@@ -576,8 +612,8 @@ describe('numberTextRenderer and friends', () => {
             {cellClassRules} = numberTextRenderer({colorSpec});
 
         expect(html(numberRenderer({colorSpec})(-5))).toBe('<span class="my-neg">-5</span>');
-        expect(cellClassRules['my-neg']({value: -5})).toBe(true);
-        expect(cellClassRules['my-pos']({value: -5})).toBe(false);
+        expect(cellClassRules['my-neg']({value: -5} as CellClassParams)).toBe(true);
+        expect(cellClassRules['my-pos']({value: -5} as CellClassParams)).toBe(false);
     });
 
     it('accept the unit options of quantityTextRenderer', () => {

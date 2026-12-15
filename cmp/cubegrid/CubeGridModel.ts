@@ -7,6 +7,7 @@
 import type {
     ColumnGroupSpec,
     ColumnSpec,
+    ColumnState,
     GridConfig,
     GridEnsureVisibleOptions,
     GridFilterBindTarget,
@@ -24,7 +25,7 @@ import {HoistModel, managed} from '@xh/hoist/core';
 import type {Cube, QueryConfig, Store, StoreRecordOrId, View} from '@xh/hoist/data';
 import {action, bindableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty, isEqual, isFunction, keyBy, pick} from 'lodash';
+import {countBy, find, isEmpty, isEqual, isFunction, keyBy, map, pick} from 'lodash';
 import type {CubeGridPivotConfig} from './CubeGridPivotModel';
 import {CubeGridPivotModel} from './CubeGridPivotModel';
 
@@ -52,12 +53,24 @@ export interface CubeGridConfig {
     query?: QueryConfig;
 
     /**
-     * Columns for the fixed region, as on {@link GridConfig.columns}. Bind them to the view's
-     * fields - a measure's bare name is its row summary, whether or not the query pivots. When
-     * none is a tree column, a label column for the row dimensions is placed first. Pivot columns,
-     * if any, follow this region.
+     * Columns as on {@link GridConfig.columns}. Bind them to the view's fields - a measure's bare
+     * name is its row summary, whether or not the query pivots. When none is a tree column, a label
+     * column for the row dimensions is placed first. Include the token `'pivot'` once, at the top
+     * level, to place the pivot columns there. Without it, they follow all the columns given. Users
+     * can move columns across the pivot columns, and the grid persists where they sit.
      */
-    columns?: Array<ColumnSpec | ColumnGroupSpec>;
+    columns?: Array<ColumnSpec | ColumnGroupSpec | 'pivot'>;
+
+    /**
+     * Overrides for the default label column, merged over its spec - such as a `renderer` or
+     * `width`. A renderer receives `cubeLabel`, the label as text - read
+     * `record.data.cubeLabelValue` for the typed value, and `cubeDimension` for the dimension it
+     * groups by. Ignored when `columns` include a tree column.
+     *
+     * Named "Label" in the column chooser, unless `displayName` is set. Its header and header
+     * tooltip show the row dimensions.
+     */
+    labelColumnSpec?: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     /**
      * Config for the underlying GridModel. `store`, `treeMode` and `columns` are managed by this
@@ -82,8 +95,8 @@ export interface CubeGridConfig {
 
 /**
  * Grid presentation of a Cube {@link View} - a tree grid of group rows with the app's own columns,
- * and when the query sets {@link QueryConfig.pivot}, a column group per pivot path appended to
- * their right, with optional docked summaries.
+ * and when the query sets {@link QueryConfig.pivot}, a column group per pivot path, with optional
+ * docked summaries. The pivot groups follow the app's columns, or sit at its `'pivot'` token.
  *
  * Owns everything downstream of the view: the Store, the {@link GridModel} and the column
  * hierarchy, rebuilt when `result.paths` changes identity. Owns the view too when created from
@@ -96,7 +109,8 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     /** View supplying this grid's data. Not swappable. */
     readonly view: View;
 
-    @bindableRef accessor columns: Array<ColumnSpec | ColumnGroupSpec>;
+    @bindableRef accessor columns: Array<ColumnSpec | ColumnGroupSpec | 'pivot'>;
+    @bindableRef accessor labelColumnSpec: Omit<Partial<ColumnSpec>, 'field' | 'isTreeColumn'>;
 
     //------------------------
     // Child Models
@@ -107,7 +121,15 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     @managed readonly gridModel: GridModel;
     @managed readonly pivotModel: CubeGridPivotModel;
 
-    constructor({view, cube, query, columns = [], gridConfig, pivotConfig}: CubeGridConfig) {
+    constructor({
+        view,
+        cube,
+        query,
+        columns = [],
+        labelColumnSpec = null,
+        gridConfig,
+        pivotConfig
+    }: CubeGridConfig) {
         super();
 
         throwIf(
@@ -118,6 +140,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.view = view ?? this.markManaged(cube.createView({query, connect: true}));
 
         this.columns = columns;
+        this.labelColumnSpec = labelColumnSpec;
         this.pivotModel = new CubeGridPivotModel(pivotConfig ?? {}, this);
 
         this.store = this.view.createStore({connect: true});
@@ -128,7 +151,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.initPersistWhenReady();
 
         // Rebuilds react first, so a pivot option change re-autosizes the rebuilt columns.
-        this.addReaction(this.columnsReaction(), this.regionsReaction());
+        this.addReaction(this.columnsReaction(), this.pivotSlotReaction());
         this.pivotModel.initWidths();
     }
 
@@ -201,7 +224,12 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     private columnsReaction(): ReactionSpec {
         return {
             equals: 'shallow',
-            track: () => [this.view.result.paths, this.columns, ...this.pivotModel.regionDeps],
+            track: () => [
+                this.view.result.paths,
+                this.columns,
+                this.labelColumnSpec,
+                ...this.pivotModel.regionDeps
+            ],
             run: () => this.rebuildColumns()
         };
     }
@@ -226,7 +254,7 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     // Each row dimension. The root, if any, loads as the summary record, not a tree level. Read on
     // use, so it follows the query.
     private get rowLevelLabels(): string[] {
-        return this.query.dimensions.map(it => it.displayName);
+        return map(this.query.dimensions, 'displayName');
     }
 
     // In a header menu, `expandCollapse` expands the pivot columns, and shows only over them. It
@@ -275,9 +303,9 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
     }
 
     // `setColumns` resets column and group state. Cell field names and path keys are stable ids,
-    // so prior state carries over: fixed columns keep their order, and pivot columns keep their
-    // width but take the order of the build, since that order is the view's, not the user's. Any
-    // fixed column dragged into the pivot region returns to its own.
+    // so prior state carries over: the app's columns and the slot keep their order, and pivot
+    // columns keep their width but take the order of the build, since that order is the view's,
+    // not the user's.
     @action
     private rebuildColumns() {
         const {gridModel, pivotModel} = this,
@@ -296,30 +324,45 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
                     ...pick(priorById[it.colId], 'width', 'manuallySized')
                 }));
 
-        gridModel.setColumnState([...fixed, ...pivot]);
+        gridModel.setColumnState(this.atPivotSlot([...fixed, ...pivot], false));
         gridModel.setColumnGroupState(columnGroupState);
         this.initPersistWhenReady();
     }
 
-    // The column chooser's own drag knows nothing of ag-Grid's position lock, so a fixed column
-    // dropped among the pivot columns there is put back as soon as the state lands.
-    private regionsReaction(): ReactionSpec {
+    // Keeps the pivot columns together at the slot as users move columns, in the grid or the
+    // column chooser.
+    private pivotSlotReaction(): ReactionSpec {
         return {
             track: () => this.gridModel.columnState,
-            run: () => this.enforceRegions()
+            run: () => this.keepPivotAtSlot()
         };
     }
 
     @action
-    private enforceRegions() {
+    private keepPivotAtSlot() {
         const {gridModel} = this,
-            {colIds} = this.pivotModel,
             {columnState} = gridModel,
-            ordered = [
-                ...columnState.filter(it => !colIds.has(it.colId)),
-                ...columnState.filter(it => colIds.has(it.colId))
-            ];
+            ordered = this.atPivotSlot(columnState, true);
         if (!isEqual(ordered, columnState)) gridModel.setColumnState(ordered);
+    }
+
+    // Column state with the pivot columns together in view order, right after the slot. With
+    // `followBlock`, the slot first moves to where the pivot columns start, so a column moved
+    // across them stays where it was dropped, and one dropped among them lands after them.
+    private atPivotSlot(state: ColumnState[], followBlock: boolean): ColumnState[] {
+        const pivotIds = this.pivotModel.colIds,
+            isPivot = (it: ColumnState) => pivotIds.has(it.colId),
+            isSlot = (it: ColumnState) => it.colId === PIVOT_SLOT_ID,
+            isOther = (it: ColumnState) => !isPivot(it) && !isSlot(it),
+            slot = find(state, isSlot),
+            blockStart = followBlock ? state.findIndex(isPivot) : -1,
+            end = blockStart >= 0 ? blockStart : state.indexOf(slot),
+            others = state.filter(isOther),
+            idx = state.slice(0, end).filter(isOther).length,
+            byId = keyBy(state, 'colId'),
+            pivots = [...pivotIds].map(id => byId[id]).filter(Boolean);
+        if (!slot) return state;
+        return [...others.slice(0, idx), slot, ...pivots, ...others.slice(idx)];
     }
 
     // Persisted state names pivot columns, which exist only once a pivoted view has paths.
@@ -331,27 +374,37 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this._pendingPersistWith = null;
     }
 
+    // The app's columns with the pivot slot and region at the `'pivot'` token, or after them all.
+    // A default label column goes first unless the app supplied a tree column. The slot is always
+    // built, so its position persists even while the query does not pivot.
     private buildColumns(): Array<ColumnSpec | ColumnGroupSpec> {
-        return [...this.buildFixedColumns(), ...this.pivotModel.buildRegion()];
-    }
-
-    // The app's columns, with a default label column first unless the app supplied a tree column.
-    private buildFixedColumns(): Array<ColumnSpec | ColumnGroupSpec> {
         const {columns} = this,
-            hasTreeCol = columns.some(it => 'isTreeColumn' in it && it.isTreeColumn);
-        return hasTreeCol ? columns : [this.buildLabelColumn(), ...columns];
+            withSlot = columns.includes('pivot') ? columns : [...columns, 'pivot' as const],
+            hasTreeCol = columns.some(
+                it => it !== 'pivot' && 'isTreeColumn' in it && it.isTreeColumn
+            );
+        throwIf(countBy(columns)['pivot'] > 1, "CubeGrid `columns` may include 'pivot' only once.");
+        return [
+            ...(hasTreeCol ? [] : [this.buildLabelColumn()]),
+            ...withSlot.flatMap(it =>
+                it === 'pivot' ? [buildPivotSlot(), ...this.pivotModel.buildRegion()] : [it]
+            )
+        ];
     }
 
     private buildLabelColumn(): ColumnSpec {
         return {
-            field: 'cubeLabel',
-            isTreeColumn: true,
             pinned: 'left',
-            headerName: () => this.query.dimensions.map(it => it.displayName).join(' › '),
+            headerName: () => this.rowLevelLabels.join(' › '),
+            displayName: 'Label',
             // Sort on the raw value behind the stringified label. A field, not a function, so
             // `GridTransactionManager` can prove a tick leaves row order alone.
             sortValue: 'cubeLabelValue',
-            renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v)
+            renderer: v => (isEmpty(v) || v === 'null' ? '(empty)' : v),
+            ...this.labelColumnSpec,
+            agOptions: {headerTooltip: true, ...this.labelColumnSpec?.agOptions},
+            field: 'cubeLabel',
+            isTreeColumn: true
         };
     }
 
@@ -362,4 +415,19 @@ export class CubeGridModel extends HoistModel implements GridLikeModel {
         this.view?.disconnectStore(this.store);
         super.destroy();
     }
+}
+
+// Hidden placeholder for the pivot columns, which the grid keeps right after it.
+const PIVOT_SLOT_ID = 'xhPivotSlot';
+
+function buildPivotSlot(): ColumnSpec {
+    return {
+        colId: PIVOT_SLOT_ID,
+        hidden: true,
+        excludeFromChooser: true,
+        excludeFromExport: true,
+        resizable: false,
+        sortable: false,
+        filterable: false
+    };
 }

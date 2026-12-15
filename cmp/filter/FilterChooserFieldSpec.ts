@@ -44,6 +44,8 @@ export class FilterChooserFieldSpec extends BaseFilterFieldSpec {
     valueParser: FilterChooserValueParser;
     example: string;
 
+    private valuesUpdated: number;
+
     /** @internal */
     constructor({valueRenderer, valueParser, example, ...rest}: FilterChooserFieldSpecConfig) {
         super(rest);
@@ -52,24 +54,9 @@ export class FilterChooserFieldSpec extends BaseFilterFieldSpec {
         this.valueParser = this.parseValueParser(valueParser);
         this.example = this.parseExample(example);
 
-        if (
-            !this.hasExplicitValues &&
-            this.source &&
-            this.sourceField &&
-            (this.enableValues || this.forceSelection)
-        ) {
-            this.addReaction({
-                track: () => this.source.lastUpdated,
-                run: () => this.loadValues(),
-                // Debounced primarily to minimize impact on UI responsiveness when using this model
-                // with a large number of records and/or auto-suggest enabled fields.
-                debounce: 100,
-                fireImmediately: true
-            });
-        }
-
+        //  Ensure we have values, or can load them for forceSelection
         throwIf(
-            !this.values && this.forceSelection,
+            this.forceSelection && !this.values && !(this.enableValues && this.sourceField),
             `Must provide lookup values for field '${this.field}', or set forceSelection to false.`
         );
 
@@ -127,8 +114,13 @@ export class FilterChooserFieldSpec extends BaseFilterFieldSpec {
         return valueParser;
     }
 
+    /** Reload values from the source, only if it has changed since the last load. */
     loadValuesFromSource() {
-        this.values = this.source.getValuesForFieldFilter(this.field);
+        const {source, sourceField} = this;
+        if (!sourceField || (this.values && this.valuesUpdated === source.lastUpdated)) return;
+
+        this.values = source.getValuesForFieldFilter(this.field);
+        this.valuesUpdated = source.lastUpdated;
     }
 }
 

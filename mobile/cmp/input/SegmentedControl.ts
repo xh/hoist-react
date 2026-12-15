@@ -12,9 +12,9 @@ import type {
 } from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {hbox, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import type {HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/mobile/register';
 import {computed} from '@xh/hoist/mobx';
 import {getLayoutProps, getNonLayoutProps} from '@xh/hoist/utils/react';
@@ -22,19 +22,20 @@ import classNames from 'classnames';
 import {filter, isObject} from 'lodash';
 import './SegmentedControl.scss';
 
-export interface SegmentedControlProps extends HoistProps, HoistInputProps {
+export interface SegmentedControlProps extends HoistProps, HoistInputProps, LayoutProps {
     /**
-     * True (default) to render all segments at an equal width when {@link fill} is enabled,
-     * dividing the available width into equal parts regardless of label length - the conventional
-     * segmented-control appearance. Set false to instead size each segment to its content and
-     * share only the leftover space, so a longer label yields a wider segment. No effect when
-     * `fill` is false. Either way, a label too wide for its segment truncates with an ellipsis.
+     * True (default) to give every segment an equal share of a stretched control, whatever its
+     * label length. Set false to size each segment to its label and share only the leftover space.
+     * Applies only when the control stretches - see `fill`. A label too wide for its segment
+     * truncates with an ellipsis.
      */
     equalSegmentWidths?: boolean;
 
     /**
-     * True (default) to stretch the control to fill available width. Set false to size the control
-     * to its options. See `equalSegmentWidths` for how the filled width is divided up.
+     * True (default) to stretch the control across a parent that stacks it, such as a form, a vbox
+     * or a block. Its segments then share that width, as `equalSegmentWidths` sets. In a row, such
+     * as a toolbar or an hbox, the control keeps its content width either way. Set false to size
+     * the control to its options in any parent.
      */
     fill?: boolean;
 
@@ -82,8 +83,7 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps {
  *
  * Similar to ButtonGroupInput but driven by an `options` prop (like Select) rather than Button
  * children, and with stronger visual differentiation between selected and unselected states.
- * The mobile counterpart to the desktop SegmentedControl, built on Hoist's mobile Button
- * (no Blueprint dependency).
+ * The mobile counterpart to the desktop SegmentedControl, built on Hoist's mobile Button.
  */
 export const [SegmentedControl, segmentedControl] = hoistCmp.withFactory<SegmentedControlProps>({
     displayName: 'SegmentedControl',
@@ -113,7 +113,8 @@ class SegmentedControlModel extends HoistInputModel {
         return options.map((o: any, idx: number) => {
             const key = String(idx);
             if (isObject(o)) {
-                const {label, value, icon, disabled, intent, testId} = o as SegmentedControlOption;
+                const {label, value, icon, disabled, intent, testId, tooltip} =
+                    o as SegmentedControlOption;
                 return {
                     value: this.toInternal(value),
                     label: label ?? (icon ? '' : String(value)),
@@ -121,6 +122,7 @@ class SegmentedControlModel extends HoistInputModel {
                     disabled,
                     intent,
                     testId,
+                    tooltip,
                     _key: key
                 };
             } else {
@@ -194,7 +196,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
         // rather than hard-clipping mid-character. Pass null for icon-only options so the Button
         // renders the icon alone (an empty span would suppress that).
         const label = opt.label
-            ? span({className: 'xh-segmented-control-option__label', children: opt.label})
+            ? span({className: 'xh-segmented-control__option-text', children: opt.label})
             : null;
 
         return button({
@@ -204,11 +206,12 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
             disabled: disabled || opt.disabled,
             minimal: true,
             className: classNames(
-                'xh-segmented-control-option',
-                selected && 'xh-segmented-control-option--selected',
-                optIntent && `xh-segmented-control-option--${optIntent}`
+                'xh-segmented-control__option',
+                selected && 'xh-segmented-control__option--selected',
+                optIntent && `xh-segmented-control__option--intent-${optIntent}`
             ),
             onClick: () => model.onValueChange(opt._key),
+            tooltip: opt.tooltip,
             testId: optTestId
         });
     });

@@ -36,6 +36,15 @@ describe('RouterModel', () => {
         });
     });
 
+    describe('matching a URL', () => {
+        it('ignores a trailing slash before a query with undeclared params, on a route with child routes', () => {
+            const model = createModel(undefined, '/app/grids/?tab=all&asOf=1');
+
+            expect(model.currentState.name).toBe('default.grids');
+            expect(model.currentState.params).toEqual({tab: 'all', asOf: '1'});
+        });
+    });
+
     describe('hasRoute', () => {
         it('matches fully qualified names only, for leaf and parent routes alike', () => {
             const model = createModel();
@@ -108,7 +117,7 @@ describe('RouterModel', () => {
     });
 });
 
-// A started RouterModel, at its 'default' route.
+// A started RouterModel, at `startPath`.
 function createModel(
     routes: HoistRoute[] = [
         {
@@ -122,12 +131,13 @@ function createModel(
                 }
             ]
         }
-    ]
+    ],
+    startPath: string = '/app'
 ): RouterModel {
     const model = new RouterModel();
     model.addRoutes(routes);
     model.router.setOption('defaultRoute', 'default');
-    model.router.start('/app');
+    model.router.start(startPath);
     onTestFinished(() => {
         model.router.stop();
         model.destroy();

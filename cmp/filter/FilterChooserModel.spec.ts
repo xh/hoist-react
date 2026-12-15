@@ -81,28 +81,41 @@ describe('FilterChooserModel', () => {
         });
 
         it('suggests values from its source store as the store data changes', async () => {
-            vi.useFakeTimers();
+            vi.useFakeTimers(); // Store.lastUpdated must advance between loads.
             const store = createStore([{id: 1, region: 'US'}]),
                 model = create({valueSource: store, fieldSpecs: ['region']});
-            await vi.advanceTimersByTimeAsync(100);
 
             expect(labels(await model.queryAsync('Region ='))).toEqual(['Region = US']);
 
+            vi.advanceTimersByTime(1);
             store.loadData([{id: 2, region: 'JP'}]);
-            await vi.advanceTimersByTimeAsync(100);
 
             expect(labels(await model.queryAsync('Region ='))).toEqual(['Region = JP']);
         });
 
+        // #5061 - each update rescanned every record for every spec, even with the control idle.
+        it('reads values from its source store only when queried after a change', async () => {
+            vi.useFakeTimers();
+            const store = createStore([{id: 1, region: 'US'}]),
+                scan = vi.spyOn(store, 'getValuesForFieldFilter'),
+                model = create({valueSource: store, fieldSpecs: ['region']});
+
+            store.loadData([{id: 2, region: 'JP'}]);
+            await vi.advanceTimersByTimeAsync(1000);
+            expect(scan).not.toHaveBeenCalled();
+
+            await model.queryAsync('Region =');
+            await model.queryAsync('Region = J');
+            expect(scan).toHaveBeenCalledOnce();
+        });
+
         // v82.0.4 (9b50d1cb1, #4308) - a null value threw, silently killing the dropdown.
         it('suggests blank filters for a field with null values in its source', async () => {
-            vi.useFakeTimers();
             const store = createStore([
                     {id: 1, region: 'US'},
                     {id: 2, region: null}
                 ]),
                 model = create({valueSource: store, fieldSpecs: ['region']});
-            await vi.advanceTimersByTimeAsync(100);
 
             expect(labels(await model.queryAsync('Region ='))).toEqual([
                 'Region = US',

@@ -9,7 +9,7 @@ import {form} from '@xh/hoist/cmp/form';
 import {div, filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button, restoreDefaultsButton} from '@xh/hoist/mobile/cmp/button';
+import {button, restoreDefaultsButton} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/mobile/cmp/form';
 import {mask} from '@xh/hoist/cmp/mask';
 import './OptionsDialog.scss';

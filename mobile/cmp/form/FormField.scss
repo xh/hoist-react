@@ -10,6 +10,7 @@
     font-style: var(--xh-form-field-label-font-style);
     font-weight: var(--xh-form-field-label-font-weight);
     text-transform: var(--xh-form-field-label-text-transform);
+    letter-spacing: var(--xh-form-field-label-letter-spacing);
 
     // Borders + padding (not inline)
     border-bottom: var(--xh-form-field-label-border-bottom);
@@ -30,12 +31,17 @@
       display: block;
     }
 
-    // Used for sizeable children that should fill the FormField
+    // Used for sizeable children. Inputs fill it from `--xh-input-width`, and a multi-line input
+    // grows to fill a field taller than its own height.
     &--flex {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: stretch;
+
+      > .xh-text-area {
+        flex: 1 1 auto;
+      }
     }
   }
 
@@ -61,16 +67,9 @@
     }
   }
 
-  &--invalid .xh-form-field__label {
+  // The label keeps its own color. The required marker, outline and message carry the error.
+  &--invalid .xh-form-field__required-indicator {
     color: var(--xh-form-field-invalid-text-color);
-  }
-
-  &--warning .xh-form-field__label {
-    color: var(--xh-form-field-warning-text-color);
-  }
-
-  &--info .xh-form-field__label {
-    color: var(--xh-form-field-info-text-color);
   }
 
   &.xh-form-field--readonly {

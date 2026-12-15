@@ -2,7 +2,11 @@
 // roots because the meta tooltip is portaled to body, outside the chooser.
 .xh-col-chooser,
 .xh-col-chooser__meta-tip {
-  --column-chooser-text-color-alt: color-mix(in srgb, var(--xh-gray) 60%, black);
+  --column-chooser-text-color-alt: color-mix(
+    in oklch,
+    var(--xh-text-color-muted),
+    var(--xh-text-color)
+  );
 
   --column-chooser-match-bg: var(--xh-bg-highlight-alt);
   --column-chooser-match-color: var(--xh-black);
@@ -16,7 +20,6 @@
   .xh-col-chooser,
   .xh-col-chooser__meta-tip {
     --column-chooser-text-color-alt: var(--xh-gray);
-    --column-chooser-match-color: black;
     --column-chooser-match-row-bg: #{color-mix(
         in srgb,
         var(--xh-bg-highlight-alt) 12%,
@@ -74,10 +77,10 @@
       align-items: center;
       gap: var(--xh-spacing-half);
       white-space: nowrap;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-size: var(--xh-caps-font-size);
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
       color: var(--xh-blue-gray);
     }
 
@@ -93,10 +96,10 @@
       padding: 0;
       font-size: var(--xh-grid-font-size);
 
-      // Match the per-row action checkbox, which uses the lighter primary tone - not the base tone the
-      // Icon `intent` prop applies.
+      // Match the per-row action checkboxes, which are minimal intent buttons and so take the intent
+      // text color. The Icon `intent` prop applies the fill color.
       .xh-intent-primary {
-        color: var(--xh-intent-primary-lighter);
+        color: var(--xh-intent-primary-text-color);
       }
     }
 
@@ -115,7 +118,9 @@
 
     // `alwaysShowVerticalScroll` (see ColChooser.ts) also forces the fake scrollbar's track visible;
     // reset the viewport to `auto` so the bar paints only on real overflow, gutter width intact.
-    .ag-body-vertical-scroll-viewport {
+    // Skip ag-grid's scrollbar probe, which shares the viewport class: under `auto` it measures 0,
+    // and ag-grid then treats scrollbars as overlays and drops the gutter.
+    .ag-body-vertical-scroll-viewport:not(.ag-scrollbar-probe) {
       overflow-y: auto !important;
     }
   }
@@ -159,7 +164,7 @@
     // Set vars rather than properties - the Hoist grid theme rules win on selector specificity, but a
     // var set here cascades into them.
     &.xh-col-chooser__bucket--drag-over {
-      --xh-grid-bg: var(--xh-intent-primary-trans1);
+      --xh-grid-bg: var(--xh-intent-primary-tint);
       --xh-grid-empty-text-color: var(--xh-intent-primary);
       border-color: var(--xh-intent-primary);
     }
@@ -278,7 +283,7 @@
 
     &__meta {
       margin-left: var(--xh-spacing-half);
-      font-size: 10px;
+      font-size: var(--xh-font-size-small);
       cursor: default;
       color: var(--column-chooser-text-color-alt);
 
@@ -287,9 +292,9 @@
         cursor: pointer;
       }
 
-      // Blueprint's element-qualified `span.bp6-popover-target {display: inline-block}` outranks a lone
-      // class, so chain the popover class here to win and actually center the glyph.
-      &.bp6-popover-target {
+      // The base popover styles' element-qualified `span.xh-popover__target-wrapper` rule outranks a
+      // lone class, so chain the target class here to win and actually center the glyph.
+      &.xh-popover__target-wrapper {
         display: inline-flex;
         align-items: center;
       }
@@ -297,9 +302,9 @@
   }
 }
 
-// Blueprint portals the popover to the document body, so these rules must live outside .xh-col-chooser.
+// The popover portals to the document body, so these rules must live outside .xh-col-chooser.
 // Colors, border and radius come from the standard `--xh-tooltip-*` styling.
-.xh-col-chooser__meta-popover.bp6-tooltip .bp6-popover-content {
+.xh-col-chooser__meta-popover.xh-tooltip .xh-popover__content {
   padding: 0;
 }
 
@@ -327,10 +332,10 @@
 
   &__group {
     flex: none;
-    font-size: 10px;
+    font-size: var(--xh-font-size-small);
     font-weight: 600;
     color: var(--xh-text-color-muted);
-    background: var(--xh-intent-neutral-trans2);
+    background: var(--xh-intent-neutral-tint-strong);
     padding: 2px 6px;
     border-radius: 3px;
   }

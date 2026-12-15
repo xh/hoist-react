@@ -19,7 +19,7 @@ export class SizingModeModel extends HoistModel {
     @observable accessor sizingMode: SizingMode = null;
 
     @action
-    setSizingMode(sizingMode: SizingMode) {
+    setSizingMode(sizingMode: SizingMode, persist = true) {
         throwIf(
             !values(SizingMode).includes(sizingMode),
             `Sizing mode "${sizingMode}" not recognised.`
@@ -41,7 +41,7 @@ export class SizingModeModel extends HoistModel {
                 return;
             }
 
-            XH.setPref('xhSizingMode', {...pref, [platform]: sizingMode});
+            if (persist) XH.setPref('xhSizingMode', {...pref, [platform]: sizingMode});
         } else {
             this.logWarn(`Missing required JSON pref 'xhSizingMode' - add via Admin Console.`);
         }
@@ -52,7 +52,8 @@ export class SizingModeModel extends HoistModel {
             platform = this.getPlatform(),
             sizingMode = isPlainObject(pref) ? pref[platform] : null;
 
-        this.setSizingMode(sizingMode ?? 'standard');
+        // Apply without saving - a user with no saved mode would otherwise be pinned to the default.
+        this.setSizingMode(sizingMode ?? 'standard', false);
     }
 
     //---------------------

@@ -37,22 +37,43 @@ export abstract class ParentRow extends BaseRow {
     // aggregate row above them. Keys the View's per-level field lists.
     protected depth: number = null;
 
-    // Values of the dimensions applied at this row, retained only to hand to a `canAggregateFn`.
-    protected appliedDimensions: PlainObject = null;
-
     /** True if this row's children have been hidden from results by the Query's `lockFn`. */
     locked: boolean = false;
 
     /**
      * True if this row sat out a generation without receiving updates, so {@link reuse} must
      * re-aggregate rather than take unchanged children as proof its aggregates are current. Set by
-     * `PivotCells` only - a plain View keeps discarded rows' parent links live.
+     * `PivotCells`, and by a View whose filter pins change under a `dependsOnFilter` field - a plain
+     * View otherwise keeps discarded rows' parent links live.
      */
     staleAggs: boolean = false;
 
-    /** The dimension or bucket by which this row groups its children, and its value here. */
-    protected abstract get dimOrBucketName(): string;
-    protected abstract get dimOrBucketVal(): any;
+    /**
+     * The dimension or bucket by which this row groups its children, and its value here.
+     * @internal
+     */
+    abstract get dimOrBucketName(): string;
+
+    /** @internal */
+    abstract get dimOrBucketVal(): any;
+
+    /**
+     * Names of the dimensions applied at this row or above - empty for a summary row.
+     * @internal
+     */
+    get appliedDimNames(): Set<string> {
+        return this.view._appliedDimNamesByDepth[this.depth];
+    }
+
+    /**
+     * Values of the dimensions applied at this row or above, by name - empty for a summary row.
+     * @internal
+     */
+    get appliedDims(): PlainObject {
+        const ret = {};
+        this.appliedDimNames.forEach(name => (ret[name] = this.data[name]));
+        return ret;
+    }
 
     // Aggregation field lists for this row's depth; pivot cell rows override with narrower ones.
     protected get aggFields(): CubeField[] {
@@ -83,12 +104,6 @@ export abstract class ParentRow extends BaseRow {
     protected initData(appliedDimensions: PlainObject, depth: number) {
         Object.assign(this.data, appliedDimensions);
         this.depth = depth;
-
-        // Needed to re-evaluate any `canAggregateFn` - clone, as the View mutates its copy as it
-        // moves across sibling groups.
-        if (!isEmpty(this.canAggregateFnFields)) {
-            this.appliedDimensions = {...appliedDimensions};
-        }
 
         this.recomputeCanAggregate();
 
@@ -167,10 +182,14 @@ export abstract class ParentRow extends BaseRow {
 
     /** Re-evaluate this row's `canAggregateFn` fields, returning any that changed - else null. */
     private recomputeCanAggregate(): string[] {
+        const fields = this.canAggregateFnFields;
+        if (isEmpty(fields)) return null;
+
+        const dims = this.appliedDims;
         let changes = null;
-        this.canAggregateFnFields.forEach(field => {
+        fields.forEach(field => {
             const {name} = field,
-                can = this.evalCanAggregate(field),
+                can = this.evalCanAggregate(field, dims),
                 results = (this.canAggResults ??= {});
             if (results[name] === can) return;
 
@@ -200,6 +219,19 @@ export abstract class ParentRow extends BaseRow {
         return changed;
     }
 
+    /**
+     * Re-aggregate the given fields in place, returning true if any value changed.
+     * @internal
+     */
+    refreshAggregates(fields: CubeField[]): boolean {
+        let changed = false;
+        fields.forEach(field => {
+            if (this.aggFieldNames.has(field.name) && this.recomputeAggregate(field))
+                changed = true;
+        });
+        return changed;
+    }
+
     // Re-aggregate a single field in place, returning true if anything our parent aggregates over
     // changed - the published value, or the aggregator state a parent composes from, which may
     // differ behind an unchanged value.
@@ -223,16 +255,13 @@ export abstract class ParentRow extends BaseRow {
         return true;
     }
 
-    private evalCanAggregate(field: CubeField): boolean {
-        const {canAggregateFn} = field;
-        return (
-            !canAggregateFn ||
-            canAggregateFn(
-                this.dimOrBucketName,
-                this.dimOrBucketVal,
-                this.appliedDimensions,
-                this.view._aggContext
-            )
+    /** Run a field's `canAggregateFn` for this row, given its applied dimension values. */
+    protected evalCanAggregate(field: CubeField, dims: PlainObject): boolean {
+        return field.canAggregateFn(
+            this.dimOrBucketName,
+            this.dimOrBucketVal,
+            dims,
+            this.view._aggContext
         );
     }
 }
@@ -251,12 +280,12 @@ export class AggregateRow extends ParentRow {
     readonly dim: CubeField = null;
     readonly dimName: string = null;
 
-    protected get dimOrBucketName(): string {
+    get dimOrBucketName(): string {
         return this.dimName;
     }
 
     // Value of `dim` on `data`, never aggregated over - or 'Total' for a dimension-less summary.
-    protected get dimOrBucketVal(): any {
+    get dimOrBucketVal(): any {
         return this.dim ? this.data[this.dimName] : this.dimName;
     }
 
@@ -300,11 +329,11 @@ export class BucketRow extends ParentRow {
     readonly bucketSpec: BucketSpec = null;
     readonly bucketVal: any = null;
 
-    protected get dimOrBucketName(): string {
+    get dimOrBucketName(): string {
         return this.bucketSpec.name;
     }
 
-    protected get dimOrBucketVal(): any {
+    get dimOrBucketVal(): any {
         return this.bucketVal;
     }
 

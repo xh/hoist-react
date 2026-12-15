@@ -49,6 +49,18 @@ export abstract class Aggregator {
     }
 
     /**
+     * Does this aggregator read the fields the View's query filter pins? False by default.
+     *
+     * A filter pins a field with an `=` clause on a single value, alone or joined to other clauses
+     * by AND. True has a View re-aggregate the rows it reuses when those pins change - e.g.
+     * `KeyedUniqueAggregator`, which shows a key's value on a View filtered to that key. Changing
+     * a clause that pins nothing, such as a range or a list of values, does not re-aggregate.
+     */
+    get dependsOnFilter(): boolean {
+        return false;
+    }
+
+    /**
      * Aggregate values
      * @param rows - current rows in aggregation.  Will never be empty.
      * @param fieldName - name of field to perform the aggregation on.

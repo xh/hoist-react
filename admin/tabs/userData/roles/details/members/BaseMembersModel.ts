@@ -5,12 +5,12 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {RowDoubleClickedEvent} from '@xh/hoist/kit/ag-grid';
+import {chip} from '@xh/hoist/cmp/chip';
 import type {ColumnRenderer, ColumnTooltipFn} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import {hbox} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, lookup, managed} from '@xh/hoist/core';
-import {tag} from '@xh/hoist/kit/blueprint';
 import classNames from 'classnames';
 import {partition, sortBy, uniq} from 'lodash';
 import type {ReactNode} from 'react';
@@ -72,15 +72,14 @@ export abstract class BaseMembersModel extends HoistModel {
 
     protected sourcesRenderer: ColumnRenderer = (sources: string[]) => {
         return hbox({
-            className: 'roles-renderer',
+            className: 'xh-tags-renderer roles-renderer',
             children: sources.map(role => {
                 const isThisRole = role === this.selectedRole.name;
-                return tag({
+                return roleTag({
                     className: classNames(
                         'roles-renderer__role',
                         !isThisRole && 'roles-renderer__role--effective'
                     ),
-                    minimal: true,
                     children: isThisRole ? '<Direct>' : role,
                     onDoubleClick: isThisRole ? null : () => this.roleModel.selectRoleAsync(role)
                 });
@@ -145,4 +144,17 @@ export abstract class BaseMembersModel extends HoistModel {
         const data = role ? this.getGridData(role) : [];
         this.gridModel.loadData(data);
     }
+}
+
+/**
+ * A chip naming a role, styled as a `tagsRenderer` tag.
+ * @internal
+ */
+export function roleTag(props: {
+    className?: string;
+    children: string;
+    title?: string;
+    onDoubleClick?: () => void;
+}) {
+    return chip({...props, minimal: true});
 }

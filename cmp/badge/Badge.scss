@@ -23,6 +23,11 @@
   background-color: var(--xh-badge-bg);
   color: var(--xh-badge-text-color);
 
+  &--colored {
+    background-color: var(--_color);
+    color: var(--_color-label-color);
+  }
+
   &--compact {
     font-size: 0.5em;
   }

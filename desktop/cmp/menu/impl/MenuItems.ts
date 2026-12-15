@@ -11,8 +11,6 @@ import {
     type MenuContext,
     type MenuItemLike
 } from '@xh/hoist/core';
-import {menuDivider, menuItem} from '@xh/hoist/kit/blueprint';
-import type {MenuItemProps} from '@blueprintjs/core';
 import {wait} from '@xh/hoist/promise';
 import {filterConsecutiveMenuSeparators} from '@xh/hoist/utils/impl';
 import {TEST_ID} from '@xh/hoist/utils/js';
@@ -23,46 +21,22 @@ import {
 } from '@xh/hoist/cmp/menu/impl/Menus';
 import {clone, isEmpty} from 'lodash';
 import type {ReactNode} from 'react';
-
-export interface MenuDefaults {
-    /**
-     * Milliseconds a submenu stays open after the pointer leaves its parent item. Default 300.
-     *
-     * Blueprint's `MenuItem` hardcodes this to 0, so a submenu closes the moment the pointer
-     * leaves the parent item's row. A diagonal move toward an entry lower in the submenu then
-     * crosses a sibling item and dismisses the submenu, which is the standard failure of
-     * hover-driven submenus. Hoist restores Blueprint's own `Popover` default of 300.
-     *
-     * Raise it to make a diagonal easier, at the cost of a submenu that lingers longer after a
-     * deliberate move away. Set 0 to restore the Blueprint behavior.
-     */
-    submenuHoverCloseDelay?: number;
-}
-
-/**
- * Backs {@link Menu.defaults}. Held here so that every caller of `parseMenuItems` reads the same
- * object, including the components that do not render `Menu` themselves.
- * @internal
- */
-export const MENU_DEFAULTS: MenuDefaults = {
-    submenuHoverCloseDelay: 300
-};
+import {menuDivider, menuItem, type MenuItemElementProps} from './MenuImpl';
 
 export interface ParseMenuItemsOptions {
     /** Contextual data passed to each item's `prepareFn` and `actionFn`. */
     context?: MenuContext;
 
     /** Props for the popover that hosts a submenu, merged over the Hoist defaults. */
-    submenuPopoverProps?: MenuItemProps['popoverProps'];
+    submenuPopoverProps?: MenuItemElementProps['popoverProps'];
 }
 
 /**
- * Parse MenuItem configs into Blueprint MenuItems.
+ * Parse MenuItem configs into menu item elements.
  *
  * The {@link Menu} and {@link ContextMenu} components share this function. Note that Hoist does
- * not apply it to every menu-like component. In particular, the `menu` component re-exported from
- * Blueprint does not use it. See https://github.com/xh/hoist-react/issues/2400 for the remaining
- * standardization work.
+ * not apply it to every menu-like component. See https://github.com/xh/hoist-react/issues/2400 for
+ * the remaining standardization work.
  *
  * @internal
  */
@@ -71,13 +45,10 @@ export function parseMenuItems(
     opts: ParseMenuItemsOptions = {}
 ): ReactNode[] {
     const {context, submenuPopoverProps} = opts;
-    // Read at call time, so an app that sets `Menu.defaults` at bootstrap takes effect.
+    // Close once the pointer leaves the submenu's path. Its safe polygon covers a diagonal move.
     const popoverProps = {
-        hoverCloseDelay: MENU_DEFAULTS.submenuHoverCloseDelay,
+        hoverCloseDelay: 0,
         openOnTargetFocus: false,
-        // A portal keeps a submenu clear of the popover holding its parent menu, which clips its
-        // content to its rounded corners. It also positions correctly in a menu at the cursor.
-        usePortal: true,
         ...submenuPopoverProps
     };
 
@@ -106,14 +77,17 @@ export function parseMenuItems(
             const {actionFn} = item;
 
             // Create menuItem from config
-            const cfg: ElementSpec<MenuItemProps> = {
+            const cfg: ElementSpec<MenuItemElementProps> = {
                 text: item.text,
                 icon: item.icon,
                 intent: item.intent,
                 className: item.className,
                 onClick: actionFn ? e => wait().then(() => actionFn(e, context)) : null, // do async to allow menu to close
+                href: item.href,
+                target: item.target,
                 disabled: item.disabled,
                 active: item.active,
+                rightElement: item.rightElement,
                 shouldDismissPopover: !item.keepMenuOpen,
                 [TEST_ID]: item.testId
             };

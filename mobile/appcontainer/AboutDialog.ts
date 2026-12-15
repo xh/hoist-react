@@ -8,7 +8,7 @@ import {AboutDialogModel} from '@xh/hoist/appcontainer/AboutDialogModel';
 import {filler} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import './AboutDialog.scss';
 import {dialogPanel} from '@xh/hoist/mobile/cmp/panel';
 

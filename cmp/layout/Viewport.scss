@@ -15,4 +15,14 @@
 // to ensure that we don't allow app content to be obscured by the notch, bottom task switcher, etc.
 .xh-mobile .xh-viewport {
   padding: var(--xh-safe-area-inset);
+
+  // Fill the area inside the safe-area padding with the page surface, so a full-screen state such
+  // as lockout does not sit on `--xh-viewport-bg`. Inset shadows paint that color in the padding.
+  background-color: var(--xh-bg);
+  background-clip: content-box;
+  box-shadow:
+    inset 0 var(--xh-safe-area-inset-top) var(--xh-viewport-bg),
+    inset 0 calc(-1 * var(--xh-safe-area-inset-bottom)) var(--xh-viewport-bg),
+    inset var(--xh-safe-area-inset-left) 0 var(--xh-viewport-bg),
+    inset calc(-1 * var(--xh-safe-area-inset-right)) 0 var(--xh-viewport-bg);
 }

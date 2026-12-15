@@ -15,13 +15,12 @@ import type {
     TestSupportProps
 } from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
-import {cardHeaderImpl as desktopCardHeaderImpl} from '@xh/hoist/dynamics/desktop';
-import {cardHeaderImpl as mobileCardHeaderImpl} from '@xh/hoist/dynamics/mobile';
 import {mergeDeep, TEST_ID, warnIf} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {type ReactElement, type ReactNode, useRef} from 'react';
 import {CardModel} from './CardModel';
+import {cardHeader} from './impl/CardHeader';
 import './Card.scss';
 
 export interface CardProps<M extends CardModel = CardModel>
@@ -32,7 +31,7 @@ export interface CardProps<M extends CardModel = CardModel>
     intent?: Intent;
     /** The title to display. */
     title?: ReactNode;
-    /** Tooltip to show when hovering over the inline header. */
+    /** Tooltip to show when hovering over the inline header. Desktop only. */
     tooltip?: ReactElement | string;
     /** Additional props to pass to the inner box hosting the content. */
     contentBoxProps?: BoxProps;
@@ -92,8 +91,6 @@ export const [Card, card] = hoistCmp.withFactory<CardProps>({
         } else {
             classes.push(`xh-card--intent-none`);
         }
-
-        const cardHeader = XH.isMobileApp ? mobileCardHeaderImpl : desktopCardHeaderImpl;
 
         const content: ReactNode = (() => {
             switch (renderMode) {

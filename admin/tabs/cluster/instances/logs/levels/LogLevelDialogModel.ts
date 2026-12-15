@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textInput} from '@xh/hoist/cmp/input';
 import {exportFilenameWithDate} from '@xh/hoist/admin/AdminUtils';
 import {AppModel} from '@xh/hoist/admin/AppModel';
 import * as Col from '@xh/hoist/admin/columns/Rest';
@@ -12,7 +13,7 @@ import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import type {LoadSpec} from '@xh/hoist/core';
 import {HoistModel, managed, lookup} from '@xh/hoist/core';
 import type {FieldSpec} from '@xh/hoist/data';
-import {segmentedControl, textInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {RestGridModel} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
 import {isNil} from 'lodash';

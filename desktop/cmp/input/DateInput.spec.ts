@@ -93,6 +93,26 @@ describe('DateInput', () => {
         });
     });
 
+    describe('layout', () => {
+        function renderRoot(props: Partial<DateInputProps> = {}): HTMLElement {
+            const model = new FormModel();
+            onTestFinished(() => model.destroy());
+            const {container, unmount} = render(dateInput({model, bind: 'value', ...props}));
+            onTestFinished(unmount);
+            return container.querySelector<HTMLElement>('.xh-date-input__wrapper');
+        }
+
+        // jsdom does not resolve the width, which the browser computes from the font and tokens.
+        it('sets a natural width for its format', () => {
+            const width = (props: object) =>
+                    renderRoot(props).style.getPropertyValue('--xh-input-natural-width'),
+                day = width({}),
+                minute = width({timePrecision: 'minute'});
+            expect(day).not.toBe('');
+            expect(minute).not.toBe(day);
+        });
+    });
+
     describe('value types', () => {
         it('publishes a LocalDate when valueType is localDate', async () => {
             const {model} = await openPickerAsync({

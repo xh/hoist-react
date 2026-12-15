@@ -1,0 +1,95 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+// The input box: the fill, radius and edge that every text-like input draws, in each state. The
+// edge is an inset box-shadow in every state, so a state change never moves the content.
+
+// Include it in the rule for the element that draws the box. Pass the selector that marks that
+// element as focused and as disabled: `:focus` and `:disabled` for a native field, or the classes
+// a component sets, such as `.xh-select__control--is-focused`.
+
+// The state selectors sit in `:where()`, so rest, focus and disabled weigh the same as the rule
+// that includes the mixin, and a host can override the box at that weight. A host declaration after
+// the include comes later in the output, so it also overrides the disabled state. Set the text
+// color here, not in the host, and scope a host's cursor to the enabled box. Hover keeps its weight,
+// so it shows over a host's plain override, as it does on every input.
+@mixin input-box($focused, $disabled) {
+  background: var(--xh-input-bg);
+  color: var(--xh-input-text-color);
+  // No border or outline, except in forced colors below. Set here, so they come before that rule.
+  border: none;
+  outline: none;
+  border-radius: var(--xh-input-border-radius);
+
+  // A validation state on the input root sets `--_input-edge` and `--_input-focus`. See
+  // HoistInput.scss.
+  &:where(:not(#{$focused})) {
+    box-shadow: var(--_input-edge, var(--xh-input-box-shadow));
+  }
+
+  // A stronger edge on hover shows that the input is live before it takes focus. Touch screens
+  // skip it, because a hover state sticks after a tap. A validation edge stays.
+  @media (hover: hover) {
+    &:hover:not(#{$focused}, #{$disabled}) {
+      box-shadow: var(--_input-edge, var(--xh-input-hover-box-shadow));
+    }
+  }
+
+  &:where(#{$focused}) {
+    box-shadow: var(--_input-focus, var(--xh-input-focused-box-shadow));
+  }
+
+  &:where(#{$disabled}) {
+    background-color: var(--xh-input-disabled-bg);
+    color: var(--xh-input-disabled-text-color);
+    cursor: not-allowed;
+  }
+
+  // OS contrast themes (forced colors) drop box-shadows, so the box draws a border and a focus
+  // outline in system colors, which suit light and dark contrast themes alike.
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+
+    // Important, as react-select sets its control's outline with `!important`.
+    &:where(#{$focused}) {
+      outline: 2px solid Highlight !important;
+      outline-offset: -2px;
+    }
+
+    &:where(#{$disabled}) {
+      border-color: GrayText;
+    }
+  }
+}
+
+// Content at the left or right edge of the box: icons and buttons in a row, inset from the edge,
+// with `--xh-icon-gap` between them and before the text. Icons draw at 1em. The text beside an
+// edge element drops its own padding on that side.
+@mixin edge-element($side) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--xh-icon-gap);
+
+  @if $side == left {
+    padding: 0 var(--xh-icon-gap) 0 var(--xh-input-icon-inset);
+  } @else {
+    padding: 0 var(--xh-input-icon-inset) 0 var(--xh-icon-gap);
+  }
+
+  .xh-icon {
+    --fa-width: auto;
+    color: var(--xh-text-color-muted);
+  }
+}
+
+// A clickable item in an edge element. It lays out at its content's size, with a click area that
+// overlaps the gap, so the gap stays the visible space between it and the text.
+@mixin edge-control {
+  margin: calc(var(--xh-icon-gap) / -2);
+  padding: calc(var(--xh-icon-gap) / 2);
+}

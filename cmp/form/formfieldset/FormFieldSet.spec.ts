@@ -4,12 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {textInput} from '@xh/hoist/cmp/input';
 import {form, formFieldSet, FormFieldSetModel, FormModel} from '@xh/hoist/cmp/form';
 import {div} from '@xh/hoist/cmp/layout';
 import {type ElementFactory, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, render} from '@testing-library/react';
 import {createRef, type ReactNode} from 'react';

@@ -4,9 +4,9 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {TextInputProps} from '@xh/hoist/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {hoistCmp} from '@xh/hoist/core';
-import type {TextInputProps} from '@xh/hoist/desktop/cmp/input';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
 import '@xh/hoist/desktop/register';
 import type {EditorProps} from './EditorProps';
 import './Editors.scss';

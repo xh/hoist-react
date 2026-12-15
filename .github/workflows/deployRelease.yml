@@ -56,7 +56,7 @@ jobs:
         - name: Validate release version
           # Pinned to commit SHA of xh/hoist-dev-utils master at time of pinning.
           # Bumped by Dependabot when newer versions of the action are released.
-          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
@@ -64,7 +64,7 @@ jobs:
         # Fails unless CHANGELOG.md holds this version and no changelog fragments are left, so a
         # release cannot start before `pnpm changelog release` has run.
         - name: Check changelog
-          uses: xh/hoist-dev-utils/.github/actions/check-changelog@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/check-changelog@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
           with:
               release: ${{ inputs.version }}
 
@@ -149,12 +149,41 @@ jobs:
         # the correct release version — the tag is just a pointer to the source commit.
         # Checkout is required to be called with `fetch-depth: 0` and `fetch-tags: true`.
         - name: Create tag and GitHub release
-          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
           env:
               GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        # The publish step returns as soon as npm accepts the tarball, but the new version may not
+        # resolve from the registry for some minutes. Poll until it does, so the run is not done
+        # until an app can install the release. `npm view` can list a new version while its tarball
+        # still returns 404, so the check also downloads the tarball's headers.
+        #
+        # After 30 minutes the step warns rather than fails: the release is already published,
+        # tagged and on GitHub. The step timeout and `continue-on-error` are a backstop for a hung
+        # `npm view`.
+        - name: Wait for release to be resolvable on npm
+          timeout-minutes: 35
+          continue-on-error: true
+          env:
+              VERSION: ${{ inputs.version }}
+          run: |
+              echo "Waiting for @xh/hoist@$VERSION to resolve..."
+              until TARBALL=$(npm view "@xh/hoist@$VERSION" dist.tarball 2>/dev/null) &&
+                    [ -n "$TARBALL" ] &&
+                    curl -sfI --max-time 30 "$TARBALL" >/dev/null; do
+                  if [ "$SECONDS" -ge 1800 ]; then
+                      MSG="@xh/hoist@$VERSION did not resolve on npm within 30 minutes."
+                      echo "::warning::$MSG"
+                      printf '\n⚠️ %s\n' "$MSG" >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  echo "Not yet available - retrying in 10s"
+                  sleep 10
+              done
+              echo "Confirmed: @xh/hoist@$VERSION resolves on npm"
 
         - name: Write job summary
           # Best-effort only - a summary glitch must never fail an otherwise-good release.

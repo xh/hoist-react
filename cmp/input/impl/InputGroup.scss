@@ -1,0 +1,182 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+@use 'InputBox';
+@use 'InputRoot';
+
+// The input box: a row of an optional left element, the native input and an optional right
+// element. Edge content sits `--xh-input-icon-inset` from the edge, with `--xh-icon-gap` between
+// items and before the text.
+.xh-input-group {
+  // The ring shows for the input's own focus, not for a focused button at either edge.
+  @include InputBox.input-box(':has(> .xh-input-group__input:focus)', '.xh-input-group--disabled');
+
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: var(--xh-input-height);
+  transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
+
+  // A press anywhere in the box focuses the input, so the whole box shows the text cursor.
+  &:where(:not(.xh-input-group--disabled)) {
+    cursor: text;
+  }
+
+  // Autofill and 1Password tint the box, in the selection color. See the input's rules below.
+  &:has(> .xh-input-group__input:is(:autofill, [data-com-onepassword-filled])) {
+    background-color: var(--xh-bg-highlight);
+  }
+
+  &--round,
+  &--round .xh-button {
+    border-radius: calc(var(--xh-input-height) / 2);
+  }
+
+  &__input {
+    appearance: none;
+    // A percentage width keeps the native input's own width when the box sizes to its content,
+    // yet lets the box shrink below it in a narrow row. The input then shrinks beside the edges.
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 var(--xh-input-padding-x);
+    border: none;
+    background: transparent;
+
+    // The box draws the focus ring. Set at this weight so a global `:focus` outline loads in
+    // either order without a second ring.
+    &,
+    &:focus {
+      outline: none;
+    }
+
+    color: inherit;
+    // Follow the surrounding font size, as in compact toolbars and grids.
+    font-size: inherit;
+    font-weight: 400;
+
+    &::placeholder {
+      color: var(--xh-input-placeholder-text-color);
+      opacity: 1;
+    }
+
+    // The browser's own search clear control and icon. Hoist inputs show their own.
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      display: none;
+    }
+
+    // Chrome paints an autofilled input with an opaque tint, which would cover the box edge and
+    // focus ring. Hold the tint off the input and show it on the box instead.
+    &:autofill {
+      transition: background-color 0s 600000s;
+      // Safari forces black autofill text, unreadable on a dark theme's tint. The text fill
+      // paints over that forced color.
+      -webkit-text-fill-color: var(--xh-input-text-color);
+    }
+
+    // 1Password tints a filled input in a way CSS can't override. Clip the input inside the box
+    // edge and focus ring (2px at most), so the tint can't cover them.
+    &[data-com-onepassword-filled] {
+      clip-path: inset(2px);
+    }
+
+    &:disabled {
+      color: var(--xh-input-disabled-text-color);
+      cursor: not-allowed;
+
+      &::placeholder {
+        color: var(--xh-input-disabled-text-color);
+      }
+    }
+  }
+
+  // An element pads in the gap before the text, so the text drops its own padding on that side.
+  &__left-element + &__input {
+    padding-left: 0;
+  }
+
+  &__input:has(+ .xh-input-group__right-element) {
+    padding-right: 0;
+  }
+
+  &__left-element,
+  &__right-element {
+    // Buttons take the input's font, so their icons and text size with the input at every size
+    // and in any parent font, as the input's other edge content does. This is deliberate.
+    .xh-button {
+      @include InputBox.edge-control;
+
+      min-width: 0;
+      min-height: 0;
+      font-size: inherit;
+    }
+
+    // Text buttons fill the box height, less a small margin, so they sit inside its edge.
+    .xh-button:has(> .xh-button__text) {
+      align-self: stretch;
+      height: auto;
+      margin-block: 3px;
+      padding-block: 0;
+    }
+  }
+
+  &__left-element {
+    @include InputBox.edge-element(left);
+  }
+
+  &__right-element {
+    @include InputBox.edge-element(right);
+  }
+
+  // Minimal buttons at the right edge stay muted until the input takes focus.
+  &:not(:has(> .xh-input-group__input:focus)) &__right-element .xh-button--minimal {
+    &:not(:hover, :focus) {
+      color: var(--xh-text-color-muted);
+    }
+
+    &:disabled {
+      color: oklch(from var(--xh-text-color-muted) l c h / 0.6) !important;
+    }
+  }
+}
+
+.xh-dark
+  .xh-input-group:not(:has(> .xh-input-group__input:focus))
+  .xh-input-group__right-element
+  .xh-button--minimal {
+  &:not(:hover, :focus, :disabled) {
+    color: oklch(from var(--xh-text-color-muted) calc(l + 0.24) calc(c - 0.011) h);
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .xh-input-group__input:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: var(--xh-input-disabled-text-color);
+  }
+}
+
+// TextInput and NumberInput roots take their layout props, and the box fills the root.
+.xh-text-input,
+.xh-numeric-input {
+  @include InputRoot.input-group-root;
+}
+
+// On touch, an edge icon button gets a tap area as wide as the box is tall, extended into the
+// padding around it, so the icon keeps its place.
+.xh-mobile .xh-input-group :is(.xh-input-group__left-element, .xh-input-group__right-element) {
+  .xh-button:not(:has(> .xh-button__text)) {
+    --_tap-pad: calc((var(--xh-input-height) - 1em) / 2);
+
+    align-self: stretch;
+    height: auto;
+    margin: 0 calc(-1 * var(--_tap-pad));
+    padding: 0 var(--_tap-pad);
+  }
+}

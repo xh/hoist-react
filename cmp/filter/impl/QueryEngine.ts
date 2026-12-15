@@ -52,9 +52,12 @@ export class QueryEngine {
             //-----------------------------------------------------------------------
             // We respond in five primary states, described and implemented below.
             //-----------------------------------------------------------------------
-            if (!q) {
-                return this.whenNoQuery();
-            } else if (q.field && !q.op) {
+            if (!q) return this.whenNoQuery();
+
+            // Load values on demand - specs rescan their source only if it changed since last query.
+            this.fieldSpecs.forEach(it => it.loadValues());
+
+            if (q.field && !q.op) {
                 return castArray(this.openSearching(q));
             } else if (q.field && q.op === 'is') {
                 return castArray(this.withIsSearchingOnField(q));

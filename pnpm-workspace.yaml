@@ -44,6 +44,10 @@ savePrefix: '^'
 # Exempt XH's own packages - hoist-dev-utils SNAPSHOTs may be consumed minutes after publish.
 minimumReleaseAgeExclude:
   - '@xh/*'
+  - ag-charts-types@15.0.0
+  - ag-grid-community@37.0.0
+  - ag-grid-react@37.0.0
+  - ag-stack@37.0.0
 
 # Advisories that `pnpm audit` skips, so they do not fail the CI audit step. Comment each entry with
 # the advisory, its dependency path, why it is not exploitable here, and when to remove it.

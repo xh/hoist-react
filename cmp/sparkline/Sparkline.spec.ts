@@ -7,8 +7,6 @@
 import {span} from '@xh/hoist/cmp/layout';
 import {sparkline} from '@xh/hoist/cmp/sparkline';
 import type {SparklineProps} from '@xh/hoist/cmp/sparkline';
-import * as desktopImpls from '@xh/hoist/dynamics/desktop';
-import {installDesktopImpls} from '@xh/hoist/dynamics/desktop';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {createRef} from 'react';
@@ -50,7 +48,7 @@ describe('Sparkline', () => {
             fireEvent.mouseEnter(root);
             await new Promise(resolve => setTimeout(resolve, 150));
             expect(document.querySelector('.xh-sparkline').className).not.toContain(
-                'popover-target'
+                'xh-popover__target-wrapper'
             );
         });
 
@@ -77,7 +75,7 @@ describe('Sparkline', () => {
 
             const root = container.querySelector<HTMLElement>('.xh-sparkline');
             expect(root.parentElement).toBe(container);
-            expect(root.className).toContain('popover-target');
+            expect(root.className).toContain('xh-popover__target-wrapper');
             expect(root.style.width).toBe('100%');
             expect(ref.current).toBe(root);
         });
@@ -90,24 +88,8 @@ describe('Sparkline', () => {
             await vi.waitFor(() => expect(tooltip).toHaveBeenCalled());
 
             expect(document.querySelector('.xh-sparkline').className).not.toContain(
-                'popover-target'
+                'xh-popover__target-wrapper'
             );
-        });
-
-        it('shows no tooltip and builds no content without the desktop impl', () => {
-            const installed = {...desktopImpls};
-            installDesktopImpls({...installed, sparklineTooltipImpl: null});
-            try {
-                const tooltip = vi.fn(() => 'Up 4%'),
-                    plain = renderRoot({data: [1, 2]}),
-                    withTip = renderRoot({data: [1, 2], tooltip});
-
-                fireEvent.mouseEnter(withTip);
-                expect(withTip.outerHTML).toBe(plain.outerHTML);
-                expect(tooltip).not.toHaveBeenCalled();
-            } finally {
-                installDesktopImpls(installed);
-            }
         });
     });
 

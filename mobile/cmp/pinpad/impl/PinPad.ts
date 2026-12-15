@@ -8,7 +8,7 @@ import {div, frame, h1, hbox, p, span, vbox, vframe} from '@xh/hoist/cmp/layout'
 import {PinPadModel} from '@xh/hoist/cmp/pinpad';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon/Icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import '@xh/hoist/mobile/register';
 import {isNumber} from 'lodash';
 

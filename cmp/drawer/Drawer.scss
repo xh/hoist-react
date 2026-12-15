@@ -1,0 +1,120 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+@use '../dialog/impl/DialogLayer';
+
+@include DialogLayer.dialog-layer('xh-drawer');
+
+// The container covers the window, so each side below can dock the drawer to an edge of it.
+.xh-drawer__container {
+  position: fixed;
+  inset: 0;
+}
+
+.xh-drawer {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+
+  .xh-drawer__header {
+    border-radius: 0;
+  }
+}
+
+// Each side docks flush to its edge, spans the window along it, keeps clear of device safe areas
+// on the edges it touches, and draws a border on its inner edge only.
+$border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
+
+.xh-drawer--left .xh-drawer {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-right: $border;
+  padding: var(--xh-safe-area-inset-top) 0 var(--xh-safe-area-inset-bottom)
+    var(--xh-safe-area-inset-left);
+}
+
+.xh-drawer--right .xh-drawer {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-left: $border;
+  padding: var(--xh-safe-area-inset-top) var(--xh-safe-area-inset-right)
+    var(--xh-safe-area-inset-bottom) 0;
+}
+
+.xh-drawer--top .xh-drawer {
+  top: 0;
+  left: 0;
+  right: 0;
+  border-bottom: $border;
+  padding: var(--xh-safe-area-inset-top) var(--xh-safe-area-inset-right) 0
+    var(--xh-safe-area-inset-left);
+}
+
+.xh-drawer--bottom .xh-drawer {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: $border;
+  padding: 0 var(--xh-safe-area-inset-right) var(--xh-safe-area-inset-bottom)
+    var(--xh-safe-area-inset-left);
+}
+
+// With `inline`, the drawer covers its parent element, as an inline mask does, and clips to it.
+// It keeps clear of no safe areas, as its parent does that.
+.xh-drawer__overlay.xh-drawer--inline {
+  position: absolute;
+  overflow: hidden;
+
+  .xh-drawer__backdrop,
+  .xh-drawer__container {
+    position: absolute;
+  }
+
+  .xh-drawer {
+    padding: 0;
+  }
+}
+
+// With `animate`, the drawer slides in from its side and the backdrop fades in. Both stay hidden
+// in every status but `open`, so the first style computed is the hidden one and the slide plays.
+// A closing drawer no longer takes clicks.
+.xh-drawer--animate {
+  .xh-drawer {
+    transition: transform 200ms ease;
+  }
+
+  .xh-drawer__backdrop {
+    transition: opacity 200ms ease;
+  }
+
+  &:not([data-status='open']) .xh-drawer__backdrop {
+    opacity: 0;
+  }
+
+  &[data-status='close'],
+  &[data-status='close'] .xh-drawer {
+    pointer-events: none;
+  }
+
+  &.xh-drawer--left:not([data-status='open']) .xh-drawer {
+    transform: translateX(-100%);
+  }
+
+  &.xh-drawer--right:not([data-status='open']) .xh-drawer {
+    transform: translateX(100%);
+  }
+
+  &.xh-drawer--top:not([data-status='open']) .xh-drawer {
+    transform: translateY(-100%);
+  }
+
+  &.xh-drawer--bottom:not([data-status='open']) .xh-drawer {
+    transform: translateY(100%);
+  }
+}

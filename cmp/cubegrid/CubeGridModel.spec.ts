@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
+import type {ColumnHeaderNameFn, ColumnOrGroup, ColumnSpec, GridModel} from '@xh/hoist/cmp/grid';
 import {ColumnGroup} from '@xh/hoist/cmp/grid';
 import {ColumnWidthCalculator} from '@xh/hoist/cmp/grid/impl/ColumnWidthCalculator';
 import {getAgGridMenuItems} from '@xh/hoist/cmp/grid/impl/MenuSupport';
@@ -22,8 +22,9 @@ import type {PivotDimensionSpec} from './Types';
 
 /**
  * CubeGridModel is the grid for any Cube view. These tests pin its layout contract: the app's
- * fixed columns come first, with a default label column unless the app supplies a tree column,
- * and pivot path groups are appended to the right only when the query pivots. They also pin view
+ * columns come first, with a default label column unless the app supplies a tree column, and pivot
+ * path groups follow them only when the query pivots - or sit at the app's `'pivot'` token, a
+ * hidden slot that users can move columns across. They also pin view
  * ownership - a view created from `cube` and `query` dies with the model, a supplied one does not.
  */
 describe('CubeGridModel', () => {
@@ -72,6 +73,87 @@ describe('CubeGridModel', () => {
                 isTreeColumn: true,
                 pinned: 'left'
             });
+        });
+
+        it('names the label column Label in the column chooser, whatever the row dimensions', () => {
+            const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
+                chooserName = () => model.gridModel.getColumn('cubeLabel').chooserName;
+            expect(chooserName()).toBe('Label');
+
+            model.view.updateQuery({dimensions: null, includeLeaves: true});
+            expect(chooserName()).toBe('Label');
+        });
+
+        it('shows the label column header text, the row dimensions, as its tooltip', () => {
+            const model = createModel({query: {...PLAIN_QUERY, dimensions: ['region', 'sector']}}),
+                agSpec = () => model.gridModel.getColumn('cubeLabel').getAgSpec(),
+                // The header as ag-Grid displays it - what a `true` headerTooltip shows.
+                displayed = () => (agSpec().headerValueGetter as (params: unknown) => string)(null);
+            expect(agSpec().headerTooltip).toBe(true);
+            expect(displayed()).toBe('Region › Sector');
+
+            model.view.updateQuery({dimensions: ['book']});
+            expect(displayed()).toBe('Book');
+        });
+
+        it('merges labelColumnSpec agOptions with the label column header tooltip', () => {
+            const agSpecWith = (agOptions: PlainObject) =>
+                createModel({query: PLAIN_QUERY, labelColumnSpec: {agOptions}})
+                    .gridModel.getColumn('cubeLabel')
+                    .getAgSpec();
+            expect(agSpecWith({cellClass: 'x'})).toMatchObject({
+                cellClass: 'x',
+                headerTooltip: true
+            });
+            expect(agSpecWith({headerTooltip: 'Positions'}).headerTooltip).toBe('Positions');
+        });
+
+        it('names the label column after a labelColumnSpec displayName', () => {
+            // The header stays on the row dimensions.
+            const {gridModel} = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {displayName: 'Position'}
+                }),
+                column = gridModel.getColumn('cubeLabel');
+            expect(column.chooserName).toBe('Position');
+            const headerName = column.headerName as ColumnHeaderNameFn;
+            expect(headerName({column, gridModel, agParams: null})).toBe('Region');
+        });
+
+        it('merges labelColumnSpec over the default label column, and follows a change to it', () => {
+            const model = createModel({
+                    query: PLAIN_QUERY,
+                    labelColumnSpec: {
+                        renderer: (v, {record}) => `${record.data.cubeDimension}: ${v}`,
+                        width: 200
+                    }
+                }),
+                {gridModel} = model,
+                record = gridModel.store.records.find(it => it.data.cubeLabel === 'US'),
+                render = () => {
+                    const column = gridModel.getColumn('cubeLabel');
+                    return column.renderer('US', {record, column, gridModel});
+                };
+            expect(gridModel.getColumn('cubeLabel')).toMatchObject({
+                width: 200,
+                isTreeColumn: true,
+                pinned: 'left'
+            });
+            expect(render()).toBe('region: US');
+
+            // The type leaves out `field` and `isTreeColumn` - a spec that gets past it still loses.
+            const spec: Partial<ColumnSpec> = {
+                field: 'other',
+                isTreeColumn: false,
+                headerName: 'Group'
+            };
+            model.labelColumnSpec = spec;
+
+            expect(gridModel.getColumn('cubeLabel')).toMatchObject({
+                isTreeColumn: true,
+                headerName: 'Group'
+            });
+            expect(render()).toBe('US');
         });
 
         it('lets a fixed tree column replace the default label column', () => {
@@ -163,22 +245,25 @@ describe('CubeGridModel', () => {
                 {gridModel, pivotModel} = model;
 
             expect(gridModel.getColumnGroup(PIVOT_GROUP_ID)).toBeFalsy();
-            expect(gridModel.columns.slice(1).map(it => [groupIdOf(it), it.groupShowMode])).toEqual(
-                [
-                    ['Energy', undefined],
-                    ['Tech', undefined]
-                ]
-            );
+            expect(
+                gridModel.columns
+                    .slice(1)
+                    .filter(it => groupIdOf(it) !== PIVOT_SLOT)
+                    .map(it => [groupIdOf(it), it.groupShowMode])
+            ).toEqual([
+                ['Energy', undefined],
+                ['Tech', undefined]
+            ]);
 
             const withSummary = createModel({
                 query: NESTED_QUERY,
                 pivotConfig: {showRootGroup: false, dimensionDefaults: {showSummary: 'right'}}
             });
-            expect(map(withSummary.gridModel.columns.slice(1), groupIdOf)).toEqual([
-                'Energy',
-                'Tech',
-                'pivot:summary'
-            ]);
+            expect(
+                map(withSummary.gridModel.columns.slice(1), groupIdOf).filter(
+                    it => it !== PIVOT_SLOT
+                )
+            ).toEqual(['Energy', 'Tech', 'pivot:summary']);
             expect(withSummary.gridModel.getColumnGroup('pivot:summary').groupShowMode).toBeNull();
 
             // Bindable - turning it back on restores the root.
@@ -451,7 +536,8 @@ describe('CubeGridModel', () => {
                 savedColIds = () =>
                     XH.localStorageService
                         .get('cubeGridSpecStale')
-                        .grid.columns.map(it => it.colId),
+                        .grid.columns.map(it => it.colId)
+                        .filter(it => it !== PIVOT_SLOT),
                 first = autoDestroy(
                     new CubeGridModel({
                         cube: createCube([...TRADES, trade(99, 'US', 'Health', 'A', 1)]),
@@ -479,14 +565,15 @@ describe('CubeGridModel', () => {
             ]);
         });
 
-        it('keeps pivot columns in view order across a rebuild, with widths and fixed order kept', () => {
+        it('keeps pivot columns in view order across a rebuild, with widths and user moves kept', () => {
             const model = createModel({query: PIVOT_QUERY, columns: [{field: 'avg'}]}),
                 {gridModel} = model,
                 stateFor = (colId: string) => find(gridModel.columnState, {colId});
 
             expect(gridModel.getColumn('Tech>>sum').movable).toBe(false);
 
-            // Simulate a drag that reverses the pivot block and pulls `avg` after it.
+            // Simulate a drag that reverses the pivot block and moves `avg` across it - the block
+            // returns to view order, and `avg` stays where the user put it.
             gridModel.setColumnState([
                 stateFor('cubeLabel'),
                 {...stateFor('Tech>>sum'), width: 321},
@@ -495,18 +582,18 @@ describe('CubeGridModel', () => {
             ]);
             model.columns = [{field: 'avg'}, {field: 'sum'}];
 
-            expect(gridModel.columnState.map(it => it.colId)).toEqual([
+            expect(stateIds(gridModel)).toEqual([
                 'cubeLabel',
-                'avg',
                 'sum',
                 'Energy>>sum',
                 'Tech>>sum',
-                'measureSummary>>sum'
+                'measureSummary>>sum',
+                'avg'
             ]);
             expect(stateFor('Tech>>sum').width).toBe(321);
         });
 
-        it('puts a fixed column dropped among the pivot columns back in its region', () => {
+        it('moves a fixed column dropped among the pivot columns to after them', () => {
             const model = createModel({query: PIVOT_QUERY, columns: [{field: 'avg'}]}),
                 {gridModel} = model,
                 stateFor = (colId: string) => find(gridModel.columnState, {colId});
@@ -517,13 +604,202 @@ describe('CubeGridModel', () => {
                 stateFor('avg'),
                 stateFor('Tech>>sum')
             ]);
-            expect(gridModel.columnState.map(it => it.colId)).toEqual([
+            expect(stateIds(gridModel)).toEqual([
                 'cubeLabel',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it("places the pivot columns at the 'pivot' token, and keeps them there on a rebuild", async () => {
+            const cube = createCube(TRADES),
+                model = autoDestroy(
+                    new CubeGridModel({
+                        cube,
+                        query: PIVOT_QUERY,
+                        columns: [{field: 'qty'}, 'pivot', {field: 'avg'}]
+                    })
+                ),
+                {gridModel} = model;
+
+            expect(stateIds(gridModel, true)).toEqual([
+                'cubeLabel',
+                'qty',
+                PIVOT_SLOT,
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+
+            await cube.loadDataAsync([...TRADES, trade(99, 'US', 'Health', 'A', 1)]);
+
+            expect(stateIds(gridModel)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Health>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it("builds a hidden slot after the app's columns without a 'pivot' token, pivoted or not", () => {
+            const plain = createModel({query: PLAIN_QUERY, columns: [{field: 'qty'}]}),
+                pivoted = createModel({query: PIVOT_QUERY, columns: [{field: 'qty'}]});
+
+            expect(stateIds(plain.gridModel, true)).toEqual(['cubeLabel', 'qty', PIVOT_SLOT]);
+            expect(find(plain.gridModel.columnState, {colId: PIVOT_SLOT}).hidden).toBe(true);
+            expect(stateIds(pivoted.gridModel, true).slice(0, 3)).toEqual([
+                'cubeLabel',
+                'qty',
+                PIVOT_SLOT
+            ]);
+        });
+
+        it('lets users move columns across the pivot columns, in either direction', () => {
+            const model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [{field: 'qty'}, 'pivot', {field: 'avg'}]
+                }),
+                {gridModel} = model,
+                stateFor = (colId: string) => find(gridModel.columnState, {colId});
+
+            // Simulate a drag of `avg` to the front, and of `qty` to the end - the slot stays put.
+            gridModel.setColumnState([
+                stateFor('avg'),
+                stateFor('cubeLabel'),
+                stateFor(PIVOT_SLOT),
+                stateFor('Energy>>sum'),
+                stateFor('Tech>>sum'),
+                stateFor('measureSummary>>sum'),
+                stateFor('qty')
+            ]);
+
+            expect(stateIds(gridModel, true)).toEqual([
                 'avg',
+                'cubeLabel',
+                PIVOT_SLOT,
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'qty'
+            ]);
+        });
+
+        it('moves the slot to the pivot columns when a drag lands a column between them', () => {
+            const model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [{field: 'qty'}, {field: 'avg'}]
+                }),
+                {gridModel} = model,
+                stateFor = (colId: string) => find(gridModel.columnState, {colId});
+
+            // A header drag of `avg` to just before the pivot columns can land it after the slot.
+            gridModel.setColumnState([
+                stateFor('cubeLabel'),
+                stateFor('qty'),
+                stateFor(PIVOT_SLOT),
+                stateFor('avg'),
+                stateFor('Energy>>sum'),
+                stateFor('Tech>>sum'),
+                stateFor('measureSummary>>sum')
+            ]);
+
+            expect(stateIds(gridModel, true)).toEqual([
+                'cubeLabel',
+                'qty',
+                'avg',
+                PIVOT_SLOT,
                 'Energy>>sum',
                 'Tech>>sum',
                 'measureSummary>>sum'
             ]);
+        });
+
+        it('restores the pivot columns where the user moved them, from persisted state', async () => {
+            const persistWith = {localStorageKey: 'cubeGridPivotSlot', debounce: 0},
+                columns: CubeGridModel['columns'] = [{field: 'qty'}, {field: 'avg'}],
+                first = autoDestroy(
+                    new CubeGridModel({
+                        cube: createCube(TRADES),
+                        query: PIVOT_QUERY,
+                        columns,
+                        gridConfig: {persistWith}
+                    })
+                ),
+                stateFor = (colId: string) => find(first.gridModel.columnState, {colId});
+            first.gridModel.setColumnState([
+                stateFor('cubeLabel'),
+                stateFor('qty'),
+                stateFor(PIVOT_SLOT),
+                stateFor('Energy>>sum'),
+                stateFor('Tech>>sum'),
+                stateFor('measureSummary>>sum'),
+                stateFor('avg')
+            ]);
+            await wait();
+
+            const emptyCube = createCube([]),
+                second = autoDestroy(
+                    new CubeGridModel({
+                        cube: emptyCube,
+                        query: PIVOT_QUERY,
+                        columns,
+                        gridConfig: {persistWith}
+                    })
+                );
+            await emptyCube.loadDataAsync([...TRADES, trade(99, 'US', 'Health', 'A', 1)]);
+
+            expect(stateIds(second.gridModel)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Health>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it('keeps the pivot columns where the user moved them while the query stops pivoting', () => {
+            const model = createModel({
+                    query: PIVOT_QUERY,
+                    columns: [{field: 'qty'}, {field: 'avg'}]
+                }),
+                {gridModel} = model,
+                stateFor = (colId: string) => find(gridModel.columnState, {colId});
+            gridModel.setColumnState([
+                stateFor('cubeLabel'),
+                stateFor('qty'),
+                stateFor(PIVOT_SLOT),
+                stateFor('Energy>>sum'),
+                stateFor('Tech>>sum'),
+                stateFor('measureSummary>>sum'),
+                stateFor('avg')
+            ]);
+
+            model.view.updateQuery({pivot: null});
+            expect(stateIds(gridModel, true)).toEqual(['cubeLabel', 'qty', PIVOT_SLOT, 'avg']);
+            model.view.updateQuery({pivot: PIVOT_QUERY.pivot});
+
+            expect(stateIds(gridModel)).toEqual([
+                'cubeLabel',
+                'qty',
+                'Energy>>sum',
+                'Tech>>sum',
+                'measureSummary>>sum',
+                'avg'
+            ]);
+        });
+
+        it("rejects more than one 'pivot' token", () => {
+            expect(() =>
+                createModel({query: PIVOT_QUERY, columns: ['pivot', {field: 'qty'}, 'pivot']})
+            ).toThrow("may include 'pivot' only once");
         });
 
         it('rebuilds when the fixed columns change', () => {
@@ -1281,9 +1557,19 @@ function groupIdOf(it: ColumnOrGroup): string {
 }
 
 /** Leaf column ids in display order, descending through groups. */
+// Leaf colIds of the built columns, skipping the hidden pivot slot.
 function colIds(cols: ColumnOrGroup[]): string[] {
-    return cols.flatMap(it => (it instanceof ColumnGroup ? colIds(it.children) : it.colId));
+    return cols
+        .flatMap(it => (it instanceof ColumnGroup ? colIds(it.children) : it.colId))
+        .filter(it => it !== PIVOT_SLOT);
 }
+
+// ColIds in column state order, skipping the hidden pivot slot unless `withSlot`.
+function stateIds(gridModel: GridModel, withSlot = false): string[] {
+    return gridModel.columnState.map(it => it.colId).filter(it => withSlot || it !== PIVOT_SLOT);
+}
+
+const PIVOT_SLOT = 'xhPivotSlot';
 
 /** A column's export name, resolving the function form. */
 function exportNameOf(gridModel: GridModel, colId: string) {

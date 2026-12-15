@@ -21,6 +21,8 @@ curated set of FA Pro icons and provides:
   prop
 - **Intent coloring**: apply `primary`, `success`, `warning`, or `danger` intent for consistent
   semantic styling
+- **Color**: draw an icon in a registered color or any CSS color with `color`, and in its muted
+  shade with `muted`
 - **Size control**: FA size values from `2xs` through `10x`
 - **FA animation props**: Hoist passes `spin`, `pulse`, `beat`, `bounce`, `rotation`, `flip`, and
   other FontAwesome props to the underlying `FontAwesomeIcon` component
@@ -94,6 +96,11 @@ Icon.upload()    // → Icon.arrowUpFromBracket()
 Icon.check({intent: 'success'})
 Icon.warning({intent: 'danger'})
 Icon.infoCircle({intent: 'primary'})
+
+// Color takes a color name or any CSS color, and wins over intent. Muted draws the muted shade.
+Icon.circle({color: 'teal'})
+Icon.circle({color: 'rates', muted: true})
+Icon.warning({intent: 'warning', muted: true})
 
 // The standard icon for an intent - info, success, warning or danger. Null for no intent.
 Icon.forIntent('warning')
@@ -177,6 +184,8 @@ Icon.star({prefix: 'fat'})      // thin stroke
 Icon.fileIcon({filename: 'report.pdf'})    // → filePdf with xh-file-icon-pdf
 Icon.fileIcon({filename: 'data.xlsx'})     // → fileExcel with xh-file-icon-excel
 Icon.fileIcon({filename: 'photo.jpg'})     // → fileImage
+Icon.fileIcon({filename: 'notes.md'})      // → fileMarkdown
+Icon.fileIcon({filename: 'config.json'})   // → fileCode
 Icon.fileIcon({filename: 'unknown.xyz'})   // → file (generic fallback)
 ```
 
@@ -195,8 +204,10 @@ Use `Icon.placeholder()` to create an empty element that uses the same space as 
 align items in menus or lists where only some items have icons:
 
 ```typescript
-menuItem({icon: Icon.check(), text: 'Option A'}),
-menuItem({icon: Icon.placeholder(), text: 'Option B'})  // aligned with A
+menuItems: [
+    {icon: Icon.check(), text: 'Option A'},
+    {icon: Icon.placeholder(), text: 'Option B'} // aligned with A
+]
 ```
 
 ## Registering Custom Icons
@@ -445,6 +456,8 @@ code. A picker still offers it when it is listed in `icons`.
 | `iconName`  | `IconName`           | Deprecated - use `faName`. Will be removed in v91                                                              |
 | `prefix`    | `HoistIconPrefix`    | Weight variant: `'far'` (regular, default), `'fas'` (solid), `'fal'` (light), `'fat'` (thin), `'fab'` (brands) |
 | `intent`    | `Intent`             | Applies `xh-intent-{intent}` CSS class for semantic coloring                                                   |
+| `color`     | `ColorName`          | Color name or CSS color, drawn as the color's base. Takes precedence over `intent`. See `Colors` in `@xh/hoist/core` |
+| `muted`     | `boolean`            | Draws the muted shade of the color or intent, or the muted text color with neither                             |
 | `title`     | `string`             | Tooltip text rendered as SVG `<title>`                                                                         |
 | `size`      | `string`             | FA size: `'2xs'` through `'10x'`                                                                               |
 | `asHtml`    | `boolean`            | Return raw SVG string instead of React element                                                                 |
@@ -496,7 +509,7 @@ Icon.icon({faName: 'file-invoice-dollar'})
 ### Using Non-FontAwesome Icon Libraries
 
 Always use FontAwesome icons, through Hoist's `Icon` singleton or an app-level `Icons.ts` of
-registered icons. Do not take icons from other libraries, such as Blueprint or Material icons,
+registered icons. Do not take icons from other libraries, such as Material icons,
 unless the app explicitly says to. Mixing icon libraries breaks the consistent visual language that
 FA provides. FontAwesome Pro's catalog is large enough to cover almost any use case. If you cannot
 find the right icon in Hoist's set, register a custom one from the FA Pro packages. Do not use a

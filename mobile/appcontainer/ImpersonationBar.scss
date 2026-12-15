@@ -1,7 +1,7 @@
 .xh-impersonation-bar {
   align-items: center;
   background-color: var(--xh-blue-dark);
-  color: white;
+  color: var(--xh-white);
   display: flex;
   padding-left: var(--xh-spacing);
 
@@ -10,21 +10,21 @@
   }
 
   .xh-select {
-    border-color: transparent;
     flex: 1;
 
+    // Dark wash, which reads on the bar fill.
     &__control {
-      background-color: rgb(0, 0, 0, 0.3);
+      background-color: rgb(from var(--xh-shadow-color) r g b / 0.3);
     }
 
     &__single-value,
     &__input {
-      color: white;
+      color: var(--xh-white);
     }
   }
 
   .xh-button {
-    color: white !important;
+    color: var(--xh-white) !important;
     margin: var(--xh-spacing-half);
   }
 }

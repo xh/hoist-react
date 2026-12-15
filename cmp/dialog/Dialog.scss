@@ -1,0 +1,79 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+@use './impl/DialogLayer';
+
+@include DialogLayer.dialog-layer('xh-dialog');
+
+// The space above and below a dialog in the window.
+$margin: 32px;
+
+// The container centers the dialog and keeps it clear of device safe areas. The overlay scrolls a
+// dialog whose minimum height is taller than the window.
+.xh-dialog__overlay {
+  overflow: auto;
+}
+
+.xh-dialog__container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--xh-safe-area-inset);
+  user-select: none;
+  // Internal, not a theme var: the height of the window inside its safe areas. The dialog takes
+  // its height limit from this.
+  --xh-dialog-fill-height: calc(
+    100dvh - var(--xh-safe-area-inset-top) - var(--xh-safe-area-inset-bottom)
+  );
+}
+
+.xh-dialog {
+  width: 500px;
+  max-width: calc(100% - 2 * var(--xh-spacing));
+  // At most the window height less its margins. A panel inside shrinks to fit and keeps its bbar on
+  // screen.
+  max-height: calc(var(--xh-dialog-fill-height) - 2 * $margin);
+  margin: $margin 0;
+  border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
+  border-radius: var(--xh-popup-border-radius);
+  user-select: text;
+}
+
+// On mobile the dialog is a card that fades in, with wider side margins. It clips its children to
+// its large corners.
+.xh-mobile {
+  .xh-dialog {
+    max-width: calc(100% - 2 * var(--xh-spacing-double));
+    overflow: hidden;
+  }
+
+  // A panel and its toolbars sit on the card surface, without a line above the bbar.
+  .xh-dialog:not(.xh-dialog-panel) {
+    --xh-panel-bg: var(--xh-popup-bg);
+    --xh-toolbar-bg: var(--xh-popup-bg);
+    --xh-toolbar-border-color: transparent;
+  }
+
+  .xh-dialog,
+  .xh-dialog__backdrop {
+    animation: xh-dialog-fade-in 150ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xh-dialog,
+    .xh-dialog__backdrop {
+      animation: none;
+    }
+  }
+}
+
+@keyframes xh-dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -19,10 +19,9 @@ import {mask} from '@xh/hoist/cmp/mask';
 import type {BannerProps} from '@xh/hoist/desktop/cmp/banner';
 import {banner} from '@xh/hoist/desktop/cmp/banner';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {useContextMenu, useHotkeys} from '@xh/hoist/desktop/hooks';
+import {type HotkeyConfig, useContextMenu, useHotkeys} from '@xh/hoist/desktop/hooks';
 import '@xh/hoist/desktop/register';
-import type {HotkeyConfig} from '@xh/hoist/kit/blueprint';
-import {logWarn} from '@xh/hoist/utils/js';
+import {getTestId, logWarn} from '@xh/hoist/utils/js';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {castArray, isString, omitBy} from 'lodash';
@@ -61,7 +60,7 @@ export interface PanelProps<M extends PanelModel = PanelModel>
     contextMenu?: ContextMenuSpec;
 
     /**
-     * Specification of hotkeys as prescribed by blueprint.
+     * Keyboard shortcuts for the panel, listed in the hotkeys dialog (press `?`).
      * @see useHotkeys() for more information on accepted values for this prop.
      */
     hotkeys?: HotkeyConfig[];
@@ -249,7 +248,11 @@ export const [Panel, panel] = hoistCmp.withFactory<PanelProps, PanelDefaults>({
 
         // Apply error boundary to content *excluding* header and affordances.
         if (errorBoundaryModel) {
-            coreContents = errorBoundary({model: errorBoundaryModel, children: coreContents});
+            coreContents = errorBoundary({
+                model: errorBoundaryModel,
+                testId: getTestId(testId, 'error'),
+                children: coreContents
+            });
         }
 
         // 3) Prepare core layout with header above core.  This is what layout props are trampolined to
@@ -264,7 +267,8 @@ export const [Panel, panel] = hoistCmp.withFactory<PanelProps, PanelDefaults>({
                     collapsedIcon,
                     className: headerClassName,
                     intent: headerIntent,
-                    headerItems
+                    headerItems,
+                    titleTestId: getTestId(testId, 'title')
                 }),
                 coreContents,
                 parseLoadDecorator(maskProp, 'mask', contextModel),

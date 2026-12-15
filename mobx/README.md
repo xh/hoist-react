@@ -34,6 +34,7 @@ The following are re-exported from MobX and mobx-react-lite:
 | `toJS` | mobx | Convert observable data to plain JavaScript |
 | `extendObservable` | mobx | Add observable properties to an existing object |
 | `untracked` | mobx | Read observables without creating a dependency |
+| `createAtom` | mobx | Let non-observable data signal reads and changes to MobX |
 | `compareStructural`, `compareShallow`, `compareIdentity`, `compareDefault` | mobx | Built-in equality comparers for computed values and reactions |
 | `isObservableProp` | mobx | Check if a property is observable |
 | `observer` | mobx-react-lite | HOC that makes React components reactive to observable changes |
@@ -218,6 +219,37 @@ Not every getter needs `@computed`. Plain getters are re-evaluated on every acce
 MobX tracking overhead. Prefer plain getters when the output always changes whenever the input
 changes (see [Common Pitfalls](#unnecessary-computed-on-simple-transformations) below) or when
 the derivation is trivial and accessed from a single reactive context.
+
+## Tracking Non-Observable Data with `createAtom`
+
+Use `createAtom` when data lives in a plain structure but readers still need to react when it
+changes. A common case is a service cache kept as a plain `Map`. Making it observable would track
+every lookup and wrap each entry in a proxy. One atom stands in for the whole cache instead:
+
+```typescript
+import {HoistService} from '@xh/hoist/core';
+import {createAtom} from '@xh/hoist/mobx';
+import {forEach} from 'lodash';
+
+export class PriceService extends HoistService {
+    private prices = new Map<string, number>();
+    private pricesAtom = createAtom('PriceService.prices');
+
+    getPrice(id: string): number {
+        this.pricesAtom.reportObserved();
+        return this.prices.get(id);
+    }
+
+    updatePrices(prices: Record<string, number>) {
+        forEach(prices, (price, id) => this.prices.set(id, price));
+        this.pricesAtom.reportChanged();
+    }
+}
+```
+
+A `@computed` getter, `observer` component, or reaction that calls `getPrice()` re-runs after
+each `reportChanged()`. That call does not need to run in an action. This replaces the pattern of
+bumping an observable counter and reading it in each getter that depends on the cache.
 
 ## Common Pitfalls
 

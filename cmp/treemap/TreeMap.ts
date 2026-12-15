@@ -207,7 +207,11 @@ class TreeMapLocalModel extends HoistModel {
         // instead create when it becomes visible
         if (parentDims.width === 0 || parentDims.height === 0) return;
 
-        assign(config.chart, parentDims, {renderTo: chartElem});
+        // Highcharts observes the element it renders into, and never stops observing it, even
+        // once the chart is destroyed. Each build gets its own element, dropped with the chart.
+        const renderTo = document.createElement('div');
+        chartElem.appendChild(renderTo);
+        assign(config.chart, parentDims, {renderTo});
         this.withDebug(['Creating new TreeMap', `${newData.length} records`], () => {
             this.chart = Highcharts.chart(config);
         });
@@ -279,6 +283,7 @@ class TreeMapLocalModel extends HoistModel {
     destroyHighChart() {
         this.chart?.destroy();
         this.chart = null;
+        this.chartRef.current?.replaceChildren();
     }
 
     //----------------------
@@ -309,6 +314,8 @@ class TreeMapLocalModel extends HoistModel {
             colorAxis: {
                 min: 0,
                 max: 1,
+                // A fixed red to green heat scale for each theme. Highcharts blends between the
+                // stops, so they are literal colors, not theme vars.
                 stops: [
                     [0, darkTheme ? '#CC0000' : '#640000'], // Max negative
                     [0.4, darkTheme ? '#0E0909' : '#f7f2f2'], // Min negative

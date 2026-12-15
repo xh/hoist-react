@@ -9,7 +9,7 @@ import {div} from '@xh/hoist/cmp/layout';
 import {TabModel} from '@xh/hoist/cmp/tab';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
 import '@xh/hoist/mobile/register';
-import {TEST_ID} from '@xh/hoist/utils/js';
+import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
 import {elementFromContent} from '@xh/hoist/utils/react';
 import {useRef} from 'react';
 import './Tabs.scss';
@@ -44,7 +44,10 @@ export const tab = hoistCmp.factory({
             children: div({
                 [TEST_ID]: testId,
                 className,
-                children: errorBoundary(elementFromContent(content))
+                children: errorBoundary({
+                    testId: getTestId(testId, 'error'),
+                    children: elementFromContent(content)
+                })
             })
         });
     }

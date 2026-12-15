@@ -7,7 +7,8 @@
 import type {DateRangePickerLocalModel} from './DateRangePickerLocalModel';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, type Intent} from '@xh/hoist/core';
-import {button, type ButtonProps} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId} from '@xh/hoist/utils/js';
 import {sectionHeader} from './TabUtils';

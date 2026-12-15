@@ -230,6 +230,7 @@ function plural(n: number, noun: string): string {
 //------------------------
 // Assets
 //------------------------
+// The report is a standalone page with no Hoist theme loaded, so it sets its own colors.
 const CSS = `
 :root {
   --bg: #f6f7f9; --panel: #fff; --text: #1d232b; --muted: #687384; --border: #e2e6eb;

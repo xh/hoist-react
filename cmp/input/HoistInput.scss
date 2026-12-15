@@ -5,28 +5,89 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+// A FormField's input slot fills, so an input in a FormField fills the field, in a row or not. The
+// slot can shrink below its input's natural width.
+.xh-form-field__inner {
+  --xh-input-width: var(--xh-input-fill-width);
+
+  min-width: 0;
+}
+
 .xh-input {
+  // A validation state sets the input's edge and focus ring here, on the root. Every input box
+  // reads them: InputGroup, TextArea, Select, the trigger inputs and the control indicators. The
+  // triggers' outline and the controls' ring take the focus color. The
+  // edge is an inset shadow, so a state never moves the content. Each root resets them, so a
+  // nested input does not take its parent's state.
+  --_input-edge: initial;
+  --_input-focus: initial;
+  --_input-focus-color: initial;
+
+  @each $state in (invalid, warning, info) {
+    &.xh-input--#{$state} {
+      --_input-edge: var(--xh-input-#{$state}-box-shadow);
+      --_input-focus: inset
+        0
+        0
+        0
+        var(--xh-input-focused-border-width)
+        var(--xh-input-#{$state}-border-color);
+      --_input-focus-color: var(--xh-input-#{$state}-border-color);
+    }
+  }
+
   // Override browser user agent styles on input elements.
   input {
     font-family: var(--xh-input-font-family);
     font-feature-settings: var(--xh-input-font-feature-settings);
   }
+}
 
-  &.xh-input--invalid {
-    input {
-      border: var(--xh-form-field-invalid-border);
+// An input's size: a class on its root sets the input and control tokens, and the font. Every
+// part of the input reads them. A standard input has no class and takes its parent's font, except
+// for an explicit standard input in a compact or large row, which resets the font.
+@each $size in (compact, large) {
+  .xh-input--#{$size} {
+    --xh-input-height: var(--xh-input-#{$size}-height);
+    --xh-input-padding-x: var(--xh-input-#{$size}-padding-x);
+    --xh-input-icon-inset: var(--xh-input-#{$size}-icon-inset);
+    --xh-icon-gap: var(--xh-input-#{$size}-icon-gap);
+    --xh-input-natural-width: var(--xh-input-#{$size}-natural-width);
+    --xh-control-indicator-size: var(--xh-control-#{$size}-indicator-size);
+    --xh-control-indicator-margin-top: var(--xh-control-#{$size}-indicator-margin-top);
+    --xh-control-indicator-end-margin-top: var(--xh-control-#{$size}-indicator-end-margin-top);
+    --xh-control-label-gap: var(--xh-control-#{$size}-label-gap);
+
+    font-size: var(--xh-input-#{$size}-font-size);
+  }
+}
+
+.xh-input--standard {
+  font-size: var(--xh-font-size);
+}
+
+// Mobile inputs take the 16px input font, so iOS does not zoom in on focus. Their native fields
+// draw no edge of their own.
+:where(.xh-mobile) .xh-input {
+  input,
+  textarea {
+    font-family: var(--xh-font-family);
+    font-size: var(--xh-input-font-size);
+    font-weight: 400;
+    color: var(--xh-text-color);
+    border: none !important;
+    outline: none !important;
+    text-align: inherit;
+
+    &::placeholder {
+      color: var(--xh-input-placeholder-text-color);
+      opacity: 1;
     }
   }
 
-  &.xh-input--warning {
-    input {
-      border: var(--xh-form-field-warning-border);
-    }
-  }
-
-  &.xh-input--info {
-    input {
-      border: var(--xh-form-field-info-border);
-    }
+  &:not(.xh-input-label):not(.xh-button-group):not(.xh-switch-input):not(.xh-check-box):not(
+      .xh-radio-input
+    ) {
+    font-size: var(--xh-input-font-size);
   }
 }
