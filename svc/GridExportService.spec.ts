@@ -6,7 +6,7 @@
  */
 import {type GridConfig, GridModel} from '@xh/hoist/cmp/grid';
 import {XH} from '@xh/hoist/core';
-import {initTestAppAsync, noContent, server, xhUrl} from '@xh/hoist/test-support';
+import {hoistCore, initTestAppAsync, noContent, server, xhUrl} from '@xh/hoist/test-support';
 import {http} from 'msw';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -17,7 +17,10 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
  * hoist-core version accepts.
  */
 describe('GridExportService', () => {
-    beforeAll(() => initTestAppAsync());
+    beforeAll(async () => {
+        hoistCore.environment.hoistCoreVersion = '46.0.0';
+        await initTestAppAsync();
+    });
 
     describe('getExportSheet', () => {
         it('builds the header row, then summary rows, then records', () => {
@@ -81,11 +84,11 @@ describe('GridExportService', () => {
             expect(XH.gridExportService.getExportSheet(noColumns)).toBeNull();
         });
 
-        it('rejects a CSV sheet', () => {
+        it('uses excelTable for a grid that exports CSV', () => {
             const gridModel = createGridModel({exportOptions: {type: 'csv'}});
             gridModel.loadData([{id: 1, name: 'Alpha', qty: 10}]);
 
-            expect(() => XH.gridExportService.getExportSheet(gridModel)).toThrow(/excelTable/);
+            expect(XH.gridExportService.getExportSheet(gridModel).type).toBe('excelTable');
         });
     });
 
@@ -102,10 +105,10 @@ describe('GridExportService', () => {
                 [
                     XH.gridExportService.getExportSheet(positions, {
                         name: 'Positions',
-                        report: 'Daily'
+                        tabColor: '#4472C4'
                     }),
                     {gridModel: empty, name: 'Empty'},
-                    {gridModel: trades, name: 'Trades', report: 'Daily', type: 'excel'}
+                    {gridModel: trades, name: 'Trades', type: 'excel'}
                 ],
                 {filename: 'daily-report'}
             );
@@ -114,9 +117,9 @@ describe('GridExportService', () => {
             const [params] = posted;
             expect(params.filename).toBe('daily-report');
             expect(params.meta).toBeUndefined();
-            expect(params.sheets.map(it => [it.name, it.type, it.report])).toEqual([
-                ['Positions', 'excelTable', 'Daily'],
-                ['Trades', 'excel', 'Daily']
+            expect(params.sheets.map(it => [it.name, it.type, it.tabColor])).toEqual([
+                ['Positions', 'excelTable', '#4472C4'],
+                ['Trades', 'excel', null]
             ]);
             expect(params.sheets[1].rows[1]).toEqual({data: ['Beta', '20'], depth: 1});
         });
@@ -133,6 +136,23 @@ describe('GridExportService', () => {
 
             expect(posted).toHaveLength(0);
             expect(warn).toHaveBeenCalledWith('No data found to export.');
+        });
+
+        it('throws without sending data when hoist-core is too old for workbooks', async () => {
+            const posted = captureExports(),
+                gridModel = createGridModel(),
+                {environmentService} = XH,
+                get = environmentService.get.bind(environmentService),
+                spy = vi
+                    .spyOn(environmentService, 'get')
+                    .mockImplementation(key => (key === 'hoistCoreVersion' ? '45.0.0' : get(key)));
+            onTestFinished(() => spy.mockRestore());
+            gridModel.loadData([{id: 1, name: 'Alpha', qty: 10}]);
+
+            await expect(
+                XH.gridExportService.exportWorkbookAsync([{gridModel, name: 'Positions'}])
+            ).rejects.toThrow(/requires hoist-core/);
+            expect(posted).toHaveLength(0);
         });
     });
 

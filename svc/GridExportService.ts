@@ -10,7 +10,7 @@ import {HoistService, XH} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {isLocalDate, SECONDS} from '@xh/hoist/utils/datetime';
-import {downloadBlob, throwIf, withDefault} from '@xh/hoist/utils/js';
+import {checkMinVersion, downloadBlob, throwIf, withDefault} from '@xh/hoist/utils/js';
 import {
     castArray,
     countBy,
@@ -32,6 +32,9 @@ import {span, a} from '@xh/hoist/cmp/layout';
 import {wait} from '@xh/hoist/promise';
 import type {GridModel, Column} from '@xh/hoist/cmp/grid';
 import type {FieldType, StoreRecord} from '@xh/hoist/data';
+
+// The first hoist-core version that renders the multi-sheet `sheets` payload.
+const WORKBOOK_MIN_HOIST_CORE_VERSION = '46.0.0-SNAPSHOT';
 
 /**
  * Exports Grid data to either Excel or CSV via Hoist's server-side export capabilities.
@@ -60,29 +63,24 @@ export class GridExportService extends HoistService {
      * precedence. The sheet holds the same columns, values, formats and rows as that grid's own
      * Excel export.
      *
-     * The type follows the grid's `exportOptions.type`, as its export button does. The grid's
-     * "Export to Excel" context menu item always uses 'excelTable', so a grid that sets
-     * `exportOptions.type: 'excel'` gets a plain sheet here but a table from that menu item. Pass
-     * `opts.type` to choose.
+     * The type defaults to the grid's `exportOptions.type` when that is an Excel type, and to
+     * 'excelTable' otherwise. The grid's "Export to Excel" context menu item always uses
+     * 'excelTable', so a grid with `exportOptions.type: 'excel'` gets a plain sheet here.
      *
      * @returns the sheet, or null if the grid has no records or no exportable columns.
      */
     getExportSheet(gridModel: GridModel, opts: ExportSheetOptions = {}): ExportSheet {
         const {exportOptions} = gridModel,
-            type = withDefault<ExportOptions['type']>(opts.type, exportOptions.type, 'excelTable'),
+            gridType = exportOptions.type === 'csv' ? null : exportOptions.type,
+            type = opts.type ?? gridType ?? 'excelTable',
             columns = withDefault(opts.columns, exportOptions.columns, 'VISIBLE');
-
-        throwIf(
-            type === 'csv',
-            `A workbook sheet must be of type 'excel' or 'excelTable'. This grid exports CSV by default - set type on the sheet.`
-        );
 
         const sheet = this.buildSheet(gridModel, type, columns);
         if (!sheet || isEmpty(sheet.meta)) return null;
         return {
             name: opts.name ?? null,
-            type: type as ExcelExportType,
-            report: opts.report ?? null,
+            type,
+            tabColor: opts.tabColor ?? null,
             ...sheet
         };
     }
@@ -94,8 +92,8 @@ export class GridExportService extends HoistService {
      * {@link getExportSheet}, or specs that name a GridModel. Null entries and grids with nothing to
      * export are skipped. If no sheet has data, no file is produced.
      *
-     * Requires a hoist-core version that renders multi-sheet workbooks - see
-     * `docs/version-compatibility.md`. An older server fails the export.
+     * Requires hoist-core 46 or later. Against an older server, this throws before sending any
+     * data.
      */
     async exportWorkbookAsync(
         sheets: Array<ExportSheet | ExportSheetSpec>,
@@ -112,8 +110,8 @@ export class GridExportService extends HoistService {
             filename = 'export',
             type = 'excelTable',
             columns = 'VISIBLE',
-            track = false,
-            timeout = 30 * SECONDS
+            track,
+            timeout
         }: ExportOptions,
         ctx: CallContext
     ) {
@@ -132,7 +130,7 @@ export class GridExportService extends HoistService {
                 params: {filename, type, meta, rows},
                 filename,
                 fileExt: this.getFileExtension(type),
-                sheets: [sheet],
+                cellCount: meta.length * rows.length,
                 trackData: {rows: rows.length, columns: meta.length},
                 track,
                 timeout
@@ -143,11 +141,21 @@ export class GridExportService extends HoistService {
 
     private async doExportWorkbookAsync(
         sheets: Array<ExportSheet | ExportSheetSpec>,
-        {filename = 'export', track = false, timeout = 30 * SECONDS}: ExportWorkbookOptions,
+        {filename = 'export', track, timeout}: ExportWorkbookOptions,
         ctx: CallContext
     ) {
-        const exportSheets = compact(sheets).flatMap(it =>
-            'gridModel' in it ? compact([this.getExportSheet(it.gridModel, it)]) : [it]
+        const hcVersion = XH.environmentService.get('hoistCoreVersion');
+        throwIf(
+            !checkMinVersion(hcVersion, WORKBOOK_MIN_HOIST_CORE_VERSION),
+            `Exporting a workbook requires hoist-core >= ${WORKBOOK_MIN_HOIST_CORE_VERSION}. Version ${hcVersion} detected.`
+        );
+
+        const exportSheets: ExportSheet[] = compact(
+            sheets.map(it =>
+                it && 'gridModel' in it
+                    ? this.getExportSheet(it.gridModel, it)
+                    : (it as ExportSheet)
+            )
         );
 
         if (isEmpty(exportSheets)) {
@@ -160,7 +168,7 @@ export class GridExportService extends HoistService {
                 params: {filename, sheets: exportSheets},
                 filename,
                 fileExt: '.xlsx',
-                sheets: exportSheets,
+                cellCount: sumBy(exportSheets, ({meta, rows}) => meta.length * rows.length),
                 trackData: {
                     sheets: exportSheets.length,
                     rows: sumBy(exportSheets, it => it.rows.length)
@@ -178,15 +186,15 @@ export class GridExportService extends HoistService {
             params,
             filename,
             fileExt,
-            sheets,
+            cellCount,
             trackData,
-            track,
-            timeout
+            track = false,
+            timeout = 30 * SECONDS
         }: {
             params: PlainObject;
             filename: string;
             fileExt: string;
-            sheets: Array<{meta: unknown[]; rows: unknown[]}>;
+            cellCount: number;
             trackData: PlainObject;
             track: ExportOptions['track'];
             timeout: number;
@@ -196,8 +204,7 @@ export class GridExportService extends HoistService {
         // Show separate 'started' toasts for larger (i.e. slower) exports. The server keeps sheets
         // formatted while their combined cell count fits within the streaming threshold, so some
         // sheet loses its formatting exactly when the total exceeds it.
-        const config = XH.configService.get('xhExportConfig', {}),
-            cellCount = sumBy(sheets, ({meta, rows}) => meta.length * rows.length);
+        const config = XH.configService.get('xhExportConfig', {});
 
         let startToast = null;
         if (cellCount > withDefault(config.streamingCellThreshold, 100000)) {
@@ -566,12 +573,8 @@ export interface ExportSheet {
     /** Export type for this sheet. */
     type: ExcelExportType;
 
-    /**
-     * Report this sheet belongs to. Sheets of one report share a tab colour. In a workbook with
-     * more than one report, the server also names each of its sheets `Report - Name`, shortening a
-     * long report to fit Excel's 31 character limit.
-     */
-    report?: string;
+    /** Tab colour, as a hex string such as '#4472C4'. */
+    tabColor?: string;
 
     /** One entry per exported column, in column order. */
     meta: ExportColumnMeta[];
@@ -624,13 +627,10 @@ export interface ExportSheetOptions {
     /** Sheet name. */
     name?: string;
 
-    /** Report the sheet belongs to - see {@link ExportSheet.report}. */
-    report?: string;
+    /** Tab colour, as a hex string such as '#4472C4'. */
+    tabColor?: string;
 
-    /**
-     * Export type. Defaults to the grid's `exportOptions.type`, then 'excelTable'. The grid's
-     * "Export to Excel" context menu item always uses 'excelTable', whatever its `exportOptions`.
-     */
+    /** Export type. Defaults to the grid's `exportOptions.type` if an Excel type, else 'excelTable'. */
     type?: ExcelExportType;
 
     /** Columns to include. Defaults to the grid's `exportOptions.columns`, then 'VISIBLE'. */

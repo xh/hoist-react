@@ -486,26 +486,25 @@ await XH.gridExportService.exportAsync(gridModel, {
 - Custom export values via column `exportValue` property
 
 **Multi-grid workbooks:** `exportWorkbookAsync()` exports several grids to one Excel file, one sheet
-per grid, in the order given. Each sheet matches that grid's own Excel export. It requires a
-hoist-core version that renders multi-sheet workbooks - see the
-[version compatibility](../docs/version-compatibility.md) doc.
+per grid, in the order given. Each sheet matches that grid's own Excel export. It requires
+hoist-core 46 or later, and throws against an older server.
 
 ```typescript
 await XH.gridExportService.exportWorkbookAsync(
     [
-        {gridModel: positionsGridModel, name: 'Positions', report: 'Daily Risk'},
-        {gridModel: tradesGridModel, name: 'Trades', report: 'Daily Risk', type: 'excel'}
+        {gridModel: positionsGridModel, name: 'Daily Risk - Positions', tabColor: '#4472C4'},
+        {gridModel: tradesGridModel, name: 'Daily Risk - Trades', tabColor: '#4472C4', type: 'excel'}
     ],
     {filename: 'daily-risk'}
 );
 ```
 
-- Each sheet has its own `type`, `'excel'` or `'excelTable'`. CSV cannot be a sheet. A sheet built
-  from a grid takes the grid's `exportOptions.type`, as its export button does. The grid's "Export
-  to Excel" context menu item always uses `'excelTable'`, so set `type` on the sheet to match it.
-- `report` labels the report a sheet belongs to. Sheets of one report share a tab colour. In a
-  workbook with more than one report, each sheet is also named `Report - Name`, with a long report
-  shortened to fit Excel's 31 character sheet names.
+- Each sheet has its own `type`, `'excel'` or `'excelTable'`. A sheet built from a grid takes the
+  grid's `exportOptions.type` when that is an Excel type, and `'excelTable'` otherwise. The grid's
+  "Export to Excel" context menu item always uses `'excelTable'`, so set `type` on the sheet to
+  match it.
+- `tabColor` sets a sheet's tab colour, as a hex string. The server makes each `name` safe for
+  Excel and unique within the workbook, and cuts it to Excel's 31 characters.
 - Grids with no records or no exportable columns are skipped. If none has data, no file is produced.
 - `getExportSheet(gridModel, opts)` returns one grid's sheet without exporting it, or null. Its
   `ExportSheet` type documents the payload that hoist-core renders, for apps that pass sheets on to
