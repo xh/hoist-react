@@ -27,6 +27,10 @@ export const loginPanel = hoistCmp.factory({
         const {loginMessage, loginPanelIcon, clientAppName} = XH.appSpec,
             {warning, loginInProgress} = model;
 
+        const onKeyDown = ev => {
+            if (ev.key === 'Enter') model.submitAsync();
+        };
+
         return viewport(
             panel({
                 className: 'xh-login',
@@ -55,6 +59,7 @@ export const loginPanel = hoistCmp.factory({
                                         enablePasswordManagers: true,
                                         autoCapitalize: 'none',
                                         commitOnChange: true,
+                                        onKeyDown,
                                         testId: 'xh-login-username'
                                     })
                                 }),
@@ -67,6 +72,7 @@ export const loginPanel = hoistCmp.factory({
                                         autoComplete: 'current-password',
                                         enablePasswordManagers: true,
                                         commitOnChange: true,
+                                        onKeyDown,
                                         testId: 'xh-login-password'
                                     })
                                 }),

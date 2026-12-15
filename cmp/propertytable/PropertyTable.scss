@@ -7,14 +7,18 @@
 
 .xh-property-table {
   display: grid;
-  // Each column is a label track and a value track. A label track is as wide as its widest label,
-  // up to the max label width and never more than half of the column.
+  // Each column is a label track and a value track. A label track takes the `labelWidth` prop if
+  // set. Otherwise it is as wide as its widest label, up to the max label width and never more than
+  // half of the column.
   grid-template-columns: repeat(
     var(--xh-property-table-columns, 1),
-    fit-content(
-        min(
-          var(--xh-property-table-label-max-width),
-          calc(50% / var(--xh-property-table-columns, 1))
+    var(
+        --xh-property-table-label-width,
+        fit-content(
+          min(
+            var(--xh-property-table-label-max-width),
+            calc(50% / var(--xh-property-table-columns, 1))
+          )
         )
       )
       minmax(0, 1fr)

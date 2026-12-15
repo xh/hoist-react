@@ -5,22 +5,24 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {textInput} from '@xh/hoist/cmp/input';
-import {naSpan, valOrNa} from '@xh/hoist/admin/AdminUtils';
-import {badgeRenderer, elapsedRenderer} from '@xh/hoist/admin/columns';
-import {form} from '@xh/hoist/cmp/form';
+import {naSpan} from '@xh/hoist/admin/AdminUtils';
+import {idRenderer, elapsedRenderer} from '@xh/hoist/admin/columns';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
-import {a, br, div, filler, h3, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
+import {a, br, div, filler, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
+import type {PropertyTableEntry} from '@xh/hoist/cmp/propertytable';
+import {propertyTable} from '@xh/hoist/cmp/propertytable';
+import {heading} from '@xh/hoist/cmp/text';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
-import {formField} from '@xh/hoist/desktop/cmp/form';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
 import {jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {dateTimeSecRenderer} from '@xh/hoist/format';
+import {fmtDateTimeSec} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon/Icon';
 import {isNil} from 'lodash';
+import type {ReactElement} from 'react';
 import {ActivityDetailModel} from './ActivityDetailModel';
 
 export const activityDetailView = hoistCmp.factory({
@@ -71,89 +73,88 @@ const detailRecPanel = hoistCmp.factory<ActivityDetailModel>(({model}) => {
 });
 
 const detailRecForm = hoistCmp.factory<ActivityDetailModel>(({model}) => {
-    const {hasSelection, formModel} = model;
-    return hasSelection
-        ? form({
-              fieldDefaults: {labelSide: 'left', readonlyRenderer: valOrNa},
-              children: hframe(
-                  div({
-                      className: 'xh-admin-activity-detail__form',
-                      style: {flex: 1},
-                      children: [
-                          h3(Icon.info(), 'Activity'),
-                          formField({field: 'severity', label: 'Severity'}),
-                          formField({
-                              field: 'username',
-                              readonlyRenderer: username => {
-                                  if (!username) return naSpan();
-                                  const {impersonating} = formModel.values,
-                                      impSpan = impersonating
-                                          ? span({
-                                                className: 'xh-text-color-accent',
-                                                children: ` (impersonating ${impersonating})`
-                                            })
-                                          : null;
-                                  return span(username, impSpan);
-                              }
-                          }),
-                          formField({field: 'clientAppCode'}),
-                          formField({field: 'category'}),
-                          formField({field: 'msg'}),
-                          formField({
-                              field: 'elapsed',
-                              readonlyRenderer: elapsedRenderer,
-                              omit: isNil(formModel.values.elapsed)
-                          }),
-                          formField({
-                              field: 'dateCreated',
-                              readonlyRenderer: dateTimeSecRenderer({})
-                          }),
-                          formField({
-                              field: 'correlationId',
-                              readonlyRenderer: badgeRenderer,
-                              omit: !formModel.values.correlationId
-                          }),
-                          h3(Icon.idBadge(), 'Session IDs'),
-                          formField({
-                              field: 'loadId',
-                              readonlyRenderer: badgeRenderer,
-                              omit: !formModel.values.loadId
-                          }),
-                          formField({
-                              field: 'tabId',
-                              readonlyRenderer: badgeRenderer,
-                              omit: !formModel.values.tabId
-                          }),
-                          formField({
-                              field: 'instance',
-                              label: 'Server',
-                              readonlyRenderer: badgeRenderer,
-                              omit: !formModel.values.instance
-                          }),
+    const {selectedData: data} = model;
+    if (!data)
+        return placeholder(Icon.detail(), 'Select an activity tracking record to view details.');
 
-                          h3(Icon.desktop(), 'Client App / Browser'),
-                          formField({
-                              field: 'appVersion',
-                              readonlyRenderer: appVersion => {
-                                  if (!appVersion) return naSpan();
-                                  const {appEnvironment} = formModel.values;
-                                  return `${appVersion} (${appEnvironment})`;
-                              }
-                          }),
-                          formField({field: 'device', label: 'Device'}),
-                          formField({field: 'browser'}),
-                          formField({field: 'userAgent'}),
-                          formField({
-                              field: 'url',
-                              readonlyRenderer: hyperlinkVal
-                          })
-                      ]
-                  }),
-                  additionalDataPanel()
-              )
-          })
-        : placeholder(Icon.detail(), 'Select an activity tracking record to view details.');
+    const {impersonating, appVersion, appEnvironment} = data;
+    return hframe(
+        div({
+            className: 'xh-admin-activity-detail__props',
+            children: [
+                section(Icon.info(), 'Activity', [
+                    {label: 'Severity', value: data.severity},
+                    {
+                        label: 'User',
+                        value: data.username
+                            ? span(
+                                  data.username,
+                                  impersonating
+                                      ? span({
+                                            className: 'xh-text-color-accent',
+                                            children: ` (impersonating ${impersonating})`
+                                        })
+                                      : null
+                              )
+                            : null
+                    },
+                    {label: 'Client App', value: data.clientAppCode},
+                    {label: 'Category', value: data.category},
+                    {label: 'Message', value: data.msg},
+                    {
+                        label: 'Elapsed',
+                        value: elapsedRenderer(data.elapsed),
+                        omit: isNil(data.elapsed)
+                    },
+                    {label: 'Timestamp', value: fmtDateTimeSec(data.dateCreated)},
+                    {
+                        label: 'Correlation ID',
+                        value: idRenderer(data.correlationId),
+                        omit: !data.correlationId
+                    }
+                ]),
+                section(Icon.idBadge(), 'Session IDs', [
+                    {label: 'Load ID', value: idRenderer(data.loadId), omit: !data.loadId},
+                    {label: 'Tab ID', value: idRenderer(data.tabId), omit: !data.tabId},
+                    {label: 'Server', value: idRenderer(data.instance), omit: !data.instance}
+                ]),
+                section(Icon.desktop(), 'Client App / Browser', [
+                    {
+                        label: 'Version',
+                        value: appVersion ? `${appVersion} (${appEnvironment})` : null
+                    },
+                    {label: 'Device', value: data.device},
+                    {label: 'Browser', value: data.browser},
+                    {label: 'User Agent', value: data.userAgent},
+                    {
+                        label: 'URL',
+                        value: data.url
+                            ? a({href: data.url, children: data.url, target: '_blank'})
+                            : null
+                    }
+                ])
+            ]
+        }),
+        additionalDataPanel()
+    );
 });
+
+function section(icon: ReactElement, title: string, entries: PropertyTableEntry[]) {
+    return [
+        heading({
+            level: 4,
+            className: 'xh-admin-activity-detail__heading',
+            children: [icon, title]
+        }),
+        propertyTable({
+            className: 'xh-admin-activity-detail__table',
+            columns: 1,
+            dividers: true,
+            nullDisplay: naSpan(),
+            entries
+        })
+    ];
+}
 
 const additionalDataPanel = hoistCmp.factory<ActivityDetailModel>(({model}) => {
     const item = model.formattedData
@@ -174,10 +175,13 @@ const additionalDataPanel = hoistCmp.factory<ActivityDetailModel>(({model}) => {
           });
 
     return panel({
-        flex: 1,
-        className: 'xh-border-left',
+        modelConfig: {side: 'right', defaultSize: '50%', minSize: 250, collapsible: false},
         children: [
-            h3(Icon.json(), 'Additional Data'),
+            heading({
+                level: 4,
+                className: 'xh-admin-activity-detail__heading',
+                children: [Icon.json(), 'Additional Data']
+            }),
             item,
             toolbar(
                 textInput({
@@ -202,5 +206,3 @@ const additionalDataPanel = hoistCmp.factory<ActivityDetailModel>(({model}) => {
         ]
     });
 });
-
-const hyperlinkVal = v => (v ? a({href: v, children: v, target: '_blank'}) : '-');

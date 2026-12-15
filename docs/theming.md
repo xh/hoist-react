@@ -52,7 +52,7 @@ one step higher. L is the OKLCH lightness of the step.
 | 6    | Defined border, tracks              | 0.8     | Border, tracks                      | 0.37   |
 | 7    | Control outline                     | 0.63    | Control outline                     | 0.53   |
 | 8    | Muted text                          | 0.51    | Muted text                          | 0.72   |
-| 9    | Secondary text                      | 0.45    | Secondary text                      | 0.8    |
+| 9    | Label text                          | 0.45    | Label text                          | 0.8    |
 | 10   | Body text                           | 0.31    | Body text                           | 0.94   |
 | 11   | Strong text                         | 0.24    | Strong text                         | 0.98   |
 
@@ -189,7 +189,7 @@ built-in groups. Relabel a group for every picker with `Colors.registerGroup()`,
 `Colors.registerGroup({name: 'app', label: 'Brand'})`. Call it at startup, from the app or from a
 package that several apps share.
 
-The `color` prop of `Chip`, `Badge` and `Icon` takes a name, or any CSS color. A name gives the
+The `color` prop of `Chip`, `Badge`, `Icon`, `Text` and `Heading` takes a name, or any CSS color. A name gives the
 family's vars. Any other color gets a family derived from it, so its text is still lit for each
 theme. An unknown name that is not a CSS color logs a warning, and the component draws no color.
 
@@ -339,8 +339,10 @@ Each size is a whole number of pixels. A size is a variable of its own: it does 
 | `--xh-font-size-small`   | 11px    | 13px   | Captions and caps labels                     |
 
 Component vars read these sizes, such as `--xh-title-font-size` and `--xh-button-compact-font-size`.
-A few components set a size between two steps: desktop `FormField` labels, field messages and
-tooltips are 12px, and large desktop buttons and inputs are 14px.
+A few sizes sit between two steps. The label text type, which `FormField` labels read, is 12px on
+desktop. Large desktop buttons and inputs are 14px. See the [text types](../cmp/text/README.md) for
+the sizes of headings, labels, descriptions, captions and code. Headings, plain h-tags included,
+read a size and a weight for each level from the `--xh-heading-*` vars.
 
 `--xh-line-height` sets the line height of desktop body text. It is a ratio, `calc(18 / 13)`, which
 gives 18px lines for 13px text. A ratio follows the text size of each element.

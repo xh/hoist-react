@@ -59,15 +59,6 @@ body.xh-app {
     }
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5 {
-    color: var(--xh-text-color-headings);
-    margin: var(--xh-spacing) 0;
-  }
-
   .xh-title-tip {
     cursor: pointer;
   }
@@ -81,6 +72,59 @@ body.xh-app {
     & *:not(input):not(textarea) {
       user-select: none !important;
     }
+  }
+
+  // Text types. Before the color classes, so a color class wins over a type's color. The two-class
+  // modifiers win over any type class, Hoist's or an app's.
+  .xh-text--label {
+    font-size: var(--xh-text-label-font-size);
+    font-weight: var(--xh-text-label-font-weight);
+    color: var(--xh-text-label-text-color);
+  }
+
+  .xh-text--description {
+    display: block;
+    font-size: var(--xh-text-description-font-size);
+    line-height: var(--xh-text-description-line-height);
+    color: var(--xh-text-description-text-color);
+  }
+
+  .xh-text--caption {
+    font-size: var(--xh-text-caption-font-size);
+    color: var(--xh-text-caption-text-color);
+    white-space: nowrap;
+  }
+
+  .xh-text--code {
+    font-family: var(--xh-text-code-font-family);
+    font-size: var(--xh-text-code-font-size);
+  }
+
+  .xh-text.xh-text--unmuted { color: var(--xh-text-color); }
+  .xh-text.xh-text--muted { color: var(--xh-text-color-muted); }
+  .xh-text.xh-text--colored { color: var(--_color-text-color); }
+  .xh-text.xh-text--colored.xh-text--muted { color: var(--_color-muted-text-color); }
+
+  .xh-text--truncate {
+    display: inline-block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  :is(.xh-text--description, .xh-heading).xh-text--truncate {
+    display: block;
+  }
+
+  .xh-text--clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--xh-text-lines);
+    overflow: hidden;
+    white-space: normal;
   }
 
   // Colors - color families
@@ -160,6 +204,7 @@ body.xh-app {
   .xh-font-family-mono { font-family: var(--xh-font-family-mono); }
   .xh-font-size-large { font-size: var(--xh-font-size-large-relative); }
   .xh-font-size-small { font-size: var(--xh-font-size-small-relative); }
+  // After the text types, so caps restyles any of them.
   .xh-caps {
     font-size: var(--xh-caps-font-size);
     font-weight: var(--xh-caps-font-weight);
@@ -210,4 +255,28 @@ body.xh-app {
     letter-spacing: var(--xh-caps-letter-spacing);
     text-transform: var(--xh-caps-text-transform);
   }
+}
+
+// Headings by level, plain h-tags and `heading()` alike, at tag specificity so any app rule on a
+// heading wins.
+:where(.xh-app) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--xh-heading-font-family);
+  line-height: var(--xh-heading-line-height);
+  color: var(--xh-heading-text-color);
+}
+
+@for $level from 1 through 6 {
+  :where(.xh-app) h#{$level} {
+    font-size: var(--xh-heading-#{$level}-font-size);
+    font-weight: var(--xh-heading-#{$level}-font-weight);
+  }
+}
+
+:where(.xh-app) :is(h1, h2, h3, h4, h5, h6):where(:not(.xh-heading)) {
+  margin: var(--xh-heading-margin);
+}
+
+// No outer margin, at zero specificity, so an app class can space a heading.
+:where(.xh-heading) {
+  margin: 0;
 }
