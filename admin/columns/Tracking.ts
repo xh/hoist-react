@@ -9,7 +9,7 @@ import {RangeAggregator} from '@xh/hoist/admin/tabs/activity/aggregators/RangeAg
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import type {TrackSeverity} from '@xh/hoist/core';
-import {fmtDate, fmtSpan, numberRenderer} from '@xh/hoist/format';
+import {fmtDate, numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 
@@ -207,27 +207,6 @@ export const entryId: ColumnSpec = {
     chooserGroup: 'Core Data',
     width: 100,
     align: 'right'
-};
-
-export const error: ColumnSpec = {
-    field: {
-        name: 'error',
-        type: 'string'
-    },
-    chooserGroup: 'Errors',
-    width: 250,
-    autosizeMaxWidth,
-    renderer: e => fmtSpan(e, {className: 'xh-text--code'})
-};
-
-export const errorMessage: ColumnSpec = {
-    field: {
-        name: 'errorMessage',
-        type: 'string'
-    },
-    chooserGroup: 'Errors',
-    width: 250,
-    autosizeMaxWidth
 };
 
 export const errorName: ColumnSpec = {
