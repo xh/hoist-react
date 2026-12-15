@@ -424,7 +424,6 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 // unsaved at send or return - its pending write will land after this fetch.
                 const hadUnsavedState = this.hasUnsavedState,
                     {views, state, manageGlobal} = await dataAccess.fetchDataAsync(ctx);
-                if (loadSpec.isStale) return;
                 runInAction(() => {
                     this.views = views;
                     this.serverManageGlobal = manageGlobal ?? null;
@@ -440,11 +439,11 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                         this.loadViewAsync(view.token, this.pendingValue, ctx);
                     }
                 }
-            })
-            .catch(e => {
-                if (loadSpec.isStale) return;
-                this.handleException(e, {showAlert: false});
             });
+    }
+
+    override handleLoadException(e: unknown) {
+        this.handleException(e, {showAlert: false});
     }
 
     async selectViewAsync(
