@@ -140,6 +140,9 @@ export class LoadSupport extends HoistBase implements Loadable {
                 }
             })
             .finally(() => {
+                // A superseded load leaves state to the newer one, even if it returned normally.
+                skipped ||= loadSpec.shouldAbort;
+
                 // For non-skipped, update state in transaction
                 if (!skipped) {
                     runInAction(() => {
