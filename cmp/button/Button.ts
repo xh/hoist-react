@@ -71,13 +71,13 @@ export interface ButtonProps<M extends HoistModel = null>
     size?: ComponentSize;
 
     text?: ReactNode;
-    /** Native browser tooltip, set as the button's `title` attribute. */
+    /** The button's native `title` attribute. Use `tooltip` for a hint users see. */
     title?: string;
     value?: any;
 
     /**
      * Tooltip shown on hover or keyboard focus - its text, or a config for richer content and
-     * options such as `intent` and `position`. Use `title` instead for the browser's own tooltip.
+     * options such as `intent` and `position`.
      *
      * Desktop only. A mobile button shows no tooltip, but its text still names an icon-only
      * button for assistive tech.

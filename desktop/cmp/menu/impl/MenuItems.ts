@@ -23,29 +23,6 @@ import {clone, isEmpty} from 'lodash';
 import type {ReactNode} from 'react';
 import {menuDivider, menuItem, type MenuItemElementProps} from './MenuImpl';
 
-export interface MenuDefaults {
-    /**
-     * Milliseconds a submenu stays open after the pointer leaves its parent item. Default 300.
-     *
-     * With no delay, a submenu closes the moment the pointer leaves the parent item's row. A
-     * diagonal move toward an entry lower in the submenu then crosses a sibling item and dismisses
-     * the submenu, which is the standard failure of hover-driven submenus.
-     *
-     * Raise it to make a diagonal easier, at the cost of a submenu that lingers longer after a
-     * deliberate move away. Set 0 to close submenus at once.
-     */
-    submenuHoverCloseDelay?: number;
-}
-
-/**
- * Backs {@link Menu.defaults}. Held here so that every caller of `parseMenuItems` reads the same
- * object, including the components that do not render `Menu` themselves.
- * @internal
- */
-export const MENU_DEFAULTS: MenuDefaults = {
-    submenuHoverCloseDelay: 300
-};
-
 export interface ParseMenuItemsOptions {
     /** Contextual data passed to each item's `prepareFn` and `actionFn`. */
     context?: MenuContext;
@@ -68,9 +45,9 @@ export function parseMenuItems(
     opts: ParseMenuItemsOptions = {}
 ): ReactNode[] {
     const {context, submenuPopoverProps} = opts;
-    // Read at call time, so an app that sets `Menu.defaults` at bootstrap takes effect.
+    // Close once the pointer leaves the submenu's path. Its safe polygon covers a diagonal move.
     const popoverProps = {
-        hoverCloseDelay: MENU_DEFAULTS.submenuHoverCloseDelay,
+        hoverCloseDelay: 0,
         openOnTargetFocus: false,
         ...submenuPopoverProps
     };

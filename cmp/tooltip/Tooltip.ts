@@ -33,6 +33,13 @@ export interface TooltipProps extends Pick<
     | 'testId'
     | 'usePortal'
 > {
+    /**
+     * 'hover' (default) stays open while the pointer moves onto the tooltip, so its content can be
+     * selected or clicked. 'hover-target' closes as the pointer leaves the target, and lets the
+     * pointer pass through. Defaults to 'hover-target' with an `anchor`.
+     */
+    interactionKind?: 'hover' | 'hover-target';
+
     /** Intent to color the tooltip with. */
     intent?: Intent;
 
@@ -47,8 +54,7 @@ const TOOLTIP_OFFSET = 11;
  * A short label that appears while the pointer rests on its target, or while the target has
  * keyboard focus. Pass the target as the single child and the label as `content`.
  *
- * A desktop button takes its own `tooltip` prop, as text or a config, and needs no wrapper. For the
- * browser's native tooltip, set `title` instead.
+ * A desktop button takes its own `tooltip` prop, as text or a config, and needs no wrapper.
  */
 export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
     displayName: 'Tooltip',
@@ -56,12 +62,15 @@ export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
     model: false,
 
     render(props) {
-        const {intent, compact, popoverClassName, ...rest} = props;
+        const {intent, compact, popoverClassName, ...rest} = props,
+            interactionKind = props.interactionKind ?? (props.anchor ? 'hover-target' : 'hover');
         return popoverImpl({
             hoverOpenDelay: 100,
             hoverCloseDelay: 0,
+            // Above, so it stays off neighbors in a toolbar and out of the pointer's way down.
+            position: 'top',
             ...rest,
-            interactionKind: 'hover-target',
+            interactionKind,
             autoFocus: false,
             offset: {mainAxis: TOOLTIP_OFFSET},
             popupRole: 'tooltip',
