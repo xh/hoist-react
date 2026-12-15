@@ -57,12 +57,12 @@ none, so its layout spaces it.
 
 | Level | Desktop | Mobile | Weight |
 |-------|---------|--------|--------|
-| 1     | 24px    | 36px   | 600    |
-| 2     | 20px    | 30px   | 600    |
-| 3     | 16px    | 24px   | 600    |
+| 1     | 24px    | 28px   | 600    |
+| 2     | 20px    | 24px   | 600    |
+| 3     | 16px    | 20px   | 600    |
 | 4     | 14px    | 18px   | 500    |
-| 5     | 13px    | 18px   | 500    |
-| 6     | 12px    | 18px   | 500    |
+| 5     | 13px    | 16px   | 500    |
+| 6     | 12px    | 14px   | 500    |
 
 The shared `--xh-heading-*` vars set the font family, text color, weight, line height and margin of
 every level. Each level sets `--xh-heading-{level}-font-size` and `--xh-heading-{level}-font-weight`.

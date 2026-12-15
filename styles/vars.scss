@@ -547,8 +547,8 @@ body {
   --xh-chip-text-color: var(--xh-white);
 
   &:where(.xh-mobile) {
-    --xh-chip-compact-font-size: 13px;
-    --xh-chip-compact-height: 22px;
+    --xh-chip-compact-font-size: 12px;
+    --xh-chip-compact-height: 20px;
     --xh-chip-large-font-size: 16px;
     --xh-chip-large-height: 32px;
     --xh-chip-standard-font-size: 14px;
@@ -654,12 +654,13 @@ body {
     --xh-input-height: 36px;
     --xh-input-label-font-size: var(--xh-font-size);
     --xh-text-label-font-size: var(--xh-input-label-font-size);
-    --xh-heading-1-font-size: 36px;
-    --xh-heading-2-font-size: 30px;
-    --xh-heading-3-font-size: 24px;
+    // Same steps as desktop around mobile's 16px body text: h3 near the large size, h5 at body size.
+    --xh-heading-1-font-size: 28px;
+    --xh-heading-2-font-size: 24px;
+    --xh-heading-3-font-size: 20px;
     --xh-heading-4-font-size: 18px;
-    --xh-heading-5-font-size: 18px;
-    --xh-heading-6-font-size: 18px;
+    --xh-heading-5-font-size: 16px;
+    --xh-heading-6-font-size: 14px;
   }
 
 
