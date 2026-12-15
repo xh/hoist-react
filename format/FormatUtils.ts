@@ -22,14 +22,18 @@ export const RENDERER_SOURCE = Symbol('rendererSource');
  * a function that takes only a value, for convenient use with e.g. grid cell rendering.
  *
  * @param formatter - an existing formatter method.
+ * @param textRenderer - creates the plain-text form of a renderer from its config, carried by the
+ *      renderer as `textRenderer` for find and filter fields to match on.
  * @returns - a configurable renderer.
  */
 export function createRenderer<V = any, C = PlainObject, R = any>(
-    formatter: (v: V, obj?: C) => R
-): (obj?: C) => (v: V) => R {
+    formatter: (v: V, obj?: C) => R,
+    textRenderer?: (obj?: C) => TextRenderer<V>
+): (obj?: C) => ((v: V) => R) & {textRenderer?: TextRenderer<V>} {
     return function (config) {
         const ret = (v: V) => formatter(v, config);
         ret[RENDERER_SOURCE] = {formatter, opts: config};
+        if (textRenderer) ret.textRenderer = textRenderer(config);
         return ret;
     };
 }

@@ -313,13 +313,19 @@ In `cells` mode:
   A step expands any collapsed row or column group that hides the match. A header match is
   outlined, and clears the cell ranges.
 
-`StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
-value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields
-match on the text their column shows, as a raw date does not read as one. Matching raw values
-keeps a search over a large grid fast, as no cell is rendered.
+`StoreFilterField` and `GridFindField`, in both modes, match a query against what each cell shows,
+as Google Sheets does. A column with a `textRenderer` matches its text, so a number matches as
+formatted: `1,234.50` or `(5,625)`, not `1234.5`. Commas between digits are optional, so `1234` also
+finds `1,234`. A `renderer` from a Hoist factory such as `numberRenderer` carries the same text
+without its markup, and matches on it. So does a `format` with markup options. Other columns match
+the raw value - a custom React `renderer` is never rendered to match.
 
-Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched,
-dates included.
+Each field keeps the text it reads until it loses focus. Searches after the first in a large grid
+are fast, and so is a filter rerun when unchanged records reload. Set `matchRawValues` on either
+field to match raw values only, which skips formatting for speed on a very large grid.
+
+Without a grid, as for a `StoreFilterField` bound only to a store, raw values are matched, and a
+date matches as `YYYY-MM-DD`.
 
 In either mode, **Ctrl+F** (Cmd+F on Mac) focuses a field set with `enableHotkey`, in place of
 the browser's find. The focused component and any app key handlers see the key first, and one
