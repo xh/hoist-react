@@ -487,7 +487,7 @@ await XH.gridExportService.exportAsync(gridModel, {
 
 **Multi-grid workbooks:** `exportWorkbookAsync()` exports several grids to one Excel file, one sheet
 per grid, in the order given. Each sheet matches that grid's own Excel export. It requires
-hoist-core 46 or later, and throws against an older server.
+hoist-core 45.2 or later, and throws against an older server.
 
 ```typescript
 await XH.gridExportService.exportWorkbookAsync(

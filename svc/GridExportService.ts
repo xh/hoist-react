@@ -34,7 +34,7 @@ import type {GridModel, Column} from '@xh/hoist/cmp/grid';
 import type {FieldType, StoreRecord} from '@xh/hoist/data';
 
 // The first hoist-core version that renders the multi-sheet `sheets` payload.
-const WORKBOOK_MIN_HOIST_CORE_VERSION = '46.0.0-SNAPSHOT';
+const WORKBOOK_MIN_HOIST_CORE_VERSION = '45.2.0';
 
 /**
  * Exports Grid data to either Excel or CSV via Hoist's server-side export capabilities.
@@ -92,7 +92,7 @@ export class GridExportService extends HoistService {
      * {@link getExportSheet}, or specs that name a GridModel. Null entries and grids with nothing to
      * export are skipped. If no sheet has data, no file is produced.
      *
-     * Requires hoist-core 46 or later. Against an older server, this throws before sending any
+     * Requires hoist-core 45.2 or later. Against an older server, this throws before sending any
      * data.
      */
     async exportWorkbookAsync(
@@ -201,9 +201,8 @@ export class GridExportService extends HoistService {
         },
         ctx: CallContext
     ) {
-        // Show separate 'started' toasts for larger (i.e. slower) exports. The server keeps sheets
-        // formatted while their combined cell count fits within the streaming threshold, so some
-        // sheet loses its formatting exactly when the total exceeds it.
+        // Show separate 'started' toasts for larger (i.e. slower) exports. Over the streaming
+        // threshold, the server drops formatting from every sheet.
         const config = XH.configService.get('xhExportConfig', {});
 
         let startToast = null;
