@@ -501,6 +501,10 @@ columns: [
 Cell and header tooltips open just below the pointer. To place them elsewhere, set AG Grid's
 `tooltipAnchor`, `tooltipPosition` and `tooltipOffset` in `agOptions`.
 
+They open after about 200ms. To change that, set `tooltipShowDelay` for the first tooltip and
+`tooltipSwitchShowDelay` for the next ones as the pointer moves between cells. AG Grid adds 100ms to
+the second when the last tooltip is still open.
+
 Hoist styles the tooltip content it renders itself - a plain value or string, and the validation
 messages shown on an editable cell - with `xh-grid-tooltip-frame` (background, border, radius,
 padding, max-width) and `xh-grid-tooltip--prewrap` (honors `\n` line breaks while still wrapping at
