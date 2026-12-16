@@ -107,8 +107,10 @@ re-colors its chips. See [Theming](../../docs/theming.md).
 
 ## Common Pitfalls
 
-- **The text truncates, but only when the chip is constrained.** Set `maxWidth`, or place it in a
-  container that limits it, and pass `title` so the full text shows on hover.
+- **The text truncates, but only when the chip is constrained.** A chip is never wider than its
+  container, but it does not shrink to make room for its siblings in an `hbox`. Set `maxWidth` to
+  limit it, or `flexShrink: 1` to let it give way to them. Pass `title` so the full text shows on
+  hover.
 - **A chip with a `size` does not follow its container.** In a grid cell it stays the same size in
   every sizing mode, and in a compact toolbar it keeps its own size. Leave `size` unset for a chip
   that fits where it sits.

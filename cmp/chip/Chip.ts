@@ -80,8 +80,9 @@ export interface ChipProps extends HoistProps, BoxProps {
  * A compact label for a status, category or value - alone, in a row of chips, or in a grid cell.
  * It can be clickable, toggled with `active`, and removable.
  *
- * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
- * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
+ * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. A chip
+ * keeps its full width beside its siblings. Set `maxWidth` to limit it, or `flexShrink: 1` to let it
+ * give way to them. Its text then truncates with an ellipsis, so set `title` for the full text.
  *
  * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
  */
