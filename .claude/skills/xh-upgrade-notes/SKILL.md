@@ -181,17 +181,12 @@ Difficulty levels: `🎉 TRIVIAL`, `🟢 LOW`, `🟠 MEDIUM`, `🔴 HIGH`.
 
 ### Update the Version Compatibility Guide
 
-Add or update the upgrade notes link in the corresponding row of the compatibility matrix in
-`docs/version-compatibility.md`. Find the row for the target version and add a link in the
-Upgrade column:
+Make sure the compatibility matrix in `docs/version-compatibility.md` has a row for the target
+version. If not, add one from the template row in that doc. Do not link the upgrade notes from the
+row: the doc gives their path once, above the matrix. Also update the reverse lookup table
+(hoist-core → hoist-react) if a new core minimum is introduced.
 
-```markdown
-| {NN}.x | -- | | {CORE}.x | Notes | [Notes](./upgrade-notes/v{NN}-upgrade-notes.md) |
-```
-
-If the row already has an empty Upgrade column, add the link. If the row doesn't exist yet,
-this is a new release — add it following the existing pattern. Also update the reverse lookup
-table (hoist-core → hoist-react) if a new core minimum is introduced.
+Follow the rules for Notes cells in that doc's "Maintaining This Document" section.
 
 **If the Min Core Required value changes, update `MIN_HOIST_CORE_VERSION` in `core/XH.ts` to
 match.** That constant is what `EnvironmentService` enforces at app startup. The CHANGELOG entry
