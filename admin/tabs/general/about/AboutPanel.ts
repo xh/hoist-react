@@ -9,6 +9,7 @@ import type {ReactElement, ReactNode} from 'react';
 import {a, div, hbox, p, vbox} from '@xh/hoist/cmp/layout';
 import type {PropertyTableEntry} from '@xh/hoist/cmp/propertytable';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
+import type {HeadingProps} from '@xh/hoist/cmp/text';
 import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {fmtDateTime} from '@xh/hoist/format';
@@ -34,7 +35,7 @@ export const aboutPanel = hoistCmp.factory(() => {
         children: vbox({
             className: 'xh-admin-about-panel__content',
             children: [
-                section(Icon.info(), 'About this Application', [
+                section(2, Icon.info(), 'About this Application', [
                     ['App Name / Code', `${get('appName')} / ${get('appCode')}`],
                     ['Environment', get('appEnvironment')],
                     ['Instance Name', XH.environmentService.serverInstance],
@@ -50,13 +51,13 @@ export const aboutPanel = hoistCmp.factory(() => {
                 hbox({
                     className: 'xh-admin-about-panel__versions',
                     children: [
-                        section(Icon.server(), 'Server', [
+                        section(3, Icon.server(), 'Server', [
                             ['UI Server', `${get('appVersion')} (build ${get('appBuild')})`],
                             ['Hoist Core', get('hoistCoreVersion')],
                             ['Grails', get('grailsVersion')],
                             ['Java', get('javaVersion')]
                         ]),
-                        section(Icon.desktop(), 'Client', [
+                        section(3, Icon.desktop(), 'Client', [
                             ['JS Client', `${get('clientVersion')} (build ${get('clientBuild')})`],
                             ['Hoist React', hrVersion],
                             ['React', get('reactVersion')],
@@ -74,7 +75,12 @@ export const aboutPanel = hoistCmp.factory(() => {
 //------------------
 // Implementation
 //------------------
-function section(icon: ReactElement, title: string, rows: [string, ReactNode][]) {
+function section(
+    level: HeadingProps['level'],
+    icon: ReactElement,
+    title: string,
+    rows: [string, ReactNode][]
+) {
     const entries: PropertyTableEntry[] = rows.map(([label, value]) => ({
         label,
         value: value || null
@@ -84,7 +90,7 @@ function section(icon: ReactElement, title: string, rows: [string, ReactNode][])
         className: 'xh-admin-about-panel__card',
         children: [
             heading({
-                level: 3,
+                level,
                 className: 'xh-admin-about-panel__card-header',
                 children: [icon, title]
             }),
