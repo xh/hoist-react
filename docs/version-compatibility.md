@@ -171,6 +171,7 @@ taking its current major alongside a hoist-react upgrade is low-cost and always 
 
 | hoist-react | Min Dev-Utils Required | Recommended Dev-Utils | Notes |
 |---|---|---|---|
+| 93.0 | 17.0 | 17.0 | `ChangelogService` needs the markdown release notes that dev-utils 17 writes. |
 | 92.0 | -- | 17.0 | Blueprint removed. dev-utils 17 drops the Blueprint icon stubs and requires hoist-react 92, so upgrade both together. dev-utils 16 still builds 92, but logs `Could not resolve @blueprintjs/icons`. dev-utils 17 also raises its Node floor and changes how apps run against local checkouts - see its row in the [reverse lookup](#reverse-lookup-hoist-dev-utils--hoist-react). |
 | 89.0 | -- | 16.1 | App unit tests with `@xh/hoist/test-support` compile through `configureVitest()`, added in dev-utils 16.1. Builds still work with 16.0. |
 | 88.0 | 16.0 | 16.0 | TC39 decorators, build-wide - neither side pairs with the other's syntax, so upgrade both together. |
