@@ -1212,7 +1212,7 @@ body {
   // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
     --xh-popup-border-radius: 14px;
-    --xh-popup-border-width: 0;
+    --xh-popup-border-width: 0px;
     --xh-popup-title-bg: var(--xh-popup-bg);
     --xh-popup-title-border-color: transparent;
     --xh-popup-title-font-weight: 600;
