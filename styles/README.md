@@ -561,7 +561,7 @@ take other defaults on mobile. Drawers and popovers read them too:
 |----------|----------------|
 | `--xh-popup-bg` | `--xh-neutral-4` in dark theme, a raised surface. Unchanged in light theme |
 | `--xh-popup-border-radius` | `14px` |
-| `--xh-popup-border-width` | `0` |
+| `--xh-popup-border-width` | `0px` |
 | `--xh-popup-title-bg` | `--xh-popup-bg` |
 | `--xh-popup-title-border-color` | `transparent` |
 | `--xh-popup-title-text-color` | `--xh-text-color` |
