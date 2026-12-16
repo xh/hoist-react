@@ -65,6 +65,21 @@ button({
 })
 ```
 
+## Open delay
+
+How long a tooltip waits depends on what it is for:
+
+| Tooltip | Opens after | Why |
+|---|---|---|
+| `Tooltip` | 100ms | The user hovers to read it |
+| Icon-only button or segment | 200ms | It is the only label |
+| Grid cell or header | About 200ms | Many cells have one, so it must not flash |
+| Button or segment with text | 500ms | It only adds detail, and the user is about to click |
+| Tab | 1,000ms | It only adds detail to the tab title |
+
+Set `hoverOpenDelay` to change it, on a `Tooltip` or in a button's `tooltip` config. For a grid, see
+[Grid tooltips](../grid/README.md#tooltips).
+
 ## Common Pitfalls
 
 - **Prefer a desktop button's `tooltip` prop to wrapping it.** It adds no wrapper element, and it

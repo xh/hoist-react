@@ -6,7 +6,7 @@
  */
 import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
 import {
-    BUTTON_TOOLTIP_OPEN_DELAY,
+    buttonTooltipOpenDelay,
     tooltipTargetHandlers
 } from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import type {
@@ -386,7 +386,7 @@ const segmentedControlImpl = hoistCmp.factory<SegmentedControlImplProps>({
 
                     return tooltipCmp({
                         key: optValue,
-                        hoverOpenDelay: BUTTON_TOOLTIP_OPEN_DELAY,
+                        hoverOpenDelay: buttonTooltipOpenDelay(!isBlankNode(text)),
                         ...tooltipConfig,
                         renderTarget: renderButton
                     });
