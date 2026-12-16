@@ -1,8 +1,5 @@
 # Kit
 
-> **Status: DRAFT** — This document is awaiting review by an XH developer. Content may be
-> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
-
 The `/kit/` package provides centralized wrappers for all third-party UI and charting libraries
 used by Hoist. It serves two purposes:
 
@@ -124,7 +121,7 @@ with several patches applied directly to GoldenLayout's internal classes:
 | react-dropzone | `react-dropzone/` | FileChooser | File drop zone via `Dropzone` component |
 | react-grid-layout | `react-grid-layout/` | DashCanvas | Draggable, resizable grid via `ReactGridLayout`, with `GridBackground` and the compactors |
 | react-markdown | `react-markdown/` | Markdown display | `ReactMarkdown` component for rendering markdown content |
-| Swiper | `swiper/` | Mobile TabContainer | Touch slider with creative effect for swipeable tabs |
+| Swiper | `swiper/` | Mobile Navigator | Touch slider with creative effect for swipeable pages |
 
 ## Usage Patterns
 

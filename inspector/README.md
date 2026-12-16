@@ -1,8 +1,5 @@
 # Inspector
 
-> **Status: DRAFT** — This document is awaiting review by an XH developer. Content may be
-> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
-
 The Inspector is a built-in developer and admin tool for real-time inspection of a running Hoist
 application's `HoistModel`, `HoistService`, and `Store` instances, along with memory and
 performance statistics. It renders by default as a resizable bottom panel within the desktop

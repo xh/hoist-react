@@ -215,6 +215,8 @@ override async initAsync(ctx: InitContext) {
 
 ```typescript
 class AnalyticsService extends HoistService {
+    config: PlainObject;
+
     override async initAsync(ctx: InitContext) {
         try {
             this.config = await XH.fetchJson({url: 'analytics/config'}, ctx);
@@ -286,11 +288,15 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 Hoist creates each service class once and installs it as a camelCase property on `XH`:
 
 ```typescript
-class OrderService extends HoistService {...}
-// After installation: XH.orderService
+class OrderService extends HoistService {
+    static instance: OrderService;
+    ...
+}
+// After installation: XH.orderService, or OrderService.instance
 ```
 
-The service is also available as a static singleton on its own class via `OrderService.instance`.
+Hoist also sets the new service on a static `instance` property of its class. `HoistService` does
+not declare that property. Declare it on your class, as shown, to get typed access.
 
 ## LoadSupport Deep Dive
 
@@ -408,8 +414,8 @@ not load. Catch any failure there that should not block the rest of the app.
 
 ### TabContainer Refresh Contexts
 
-`TabContainerModel` creates a separate `RefreshContextModel` for each tab. Inactive tabs can then
-defer or skip refreshes, based on their `refreshMode`. See the
+Each `TabModel` has its own `refreshContextModel`, a `ManagedRefreshContextModel` that applies the
+tab's `refreshMode`. Inactive tabs can then defer or skip refreshes. See the
 [Tab documentation](../cmp/tab/README.md) for details.
 
 ### AutoRefreshService

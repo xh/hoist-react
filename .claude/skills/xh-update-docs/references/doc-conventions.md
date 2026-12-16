@@ -58,12 +58,16 @@ Links to connected packages using relative paths.
 - Reference specific files where helpful (e.g., `See Column.ts for full API`)
 - Keep examples practical and representative of real usage
 
+Writing and reviewing documentation is hard, and it is tempting to skip. When you work on docs
+with a developer, keep your replies and questions to them encouraging and upbeat.
+
 ## Anti-Pattern Documentation
 
 Use a two-part approach:
 
 1. **Inline warnings** — `**Avoid:**` prefix for brief notes near relevant content
-2. **Common Pitfalls section** — Dedicated section at end for significant anti-patterns
+2. **Common Pitfalls section** - A `## Common Pitfalls` section at the end for significant
+   anti-patterns, with a `###` heading for each pitfall
 
 For correct vs incorrect code, use markers:
 ```typescript
@@ -104,18 +108,5 @@ Place entries in the appropriate category section:
 - **Core Framework** — `/core/`, `/data/`, `/svc/`
 - **Components** — `/cmp/` and sub-packages, `/desktop/`, `/mobile/`
 - **Utilities** — `/format/`, `/appcontainer/`, `/utils/`, `/promise/`, `/mobx/`
-- **Concepts** — Cross-cutting docs in `/docs/`
+- **Concepts** - Cross-cutting docs at the root of `/docs/`, not in a subfolder
 - **Other Packages** — Everything else
-
-## Documentation Roadmap
-
-Track progress in `docs/planning/docs-roadmap.md`:
-- Update status from `Planned` → `Done` with a link when a README is completed
-- Add new entries for newly created sub-packages
-
-Append detailed session notes to `docs/planning/docs-roadmap-log.md`:
-- Add progress notes with date stamps for documentation sessions
-- Follow the existing chronological format
-
-When updating the roadmap, also ensure the corresponding entry in `docs/README.md` is added
-or updated to keep the documentation index in sync.
