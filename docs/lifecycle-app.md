@@ -1,18 +1,23 @@
 # Application Lifecycle: Initialization
 
 Every Hoist React application starts from an entry point file that calls `XH.renderApp()`. This
-document explains how an app goes from a file in the `apps/` folder to a fully running application,
-covering the entry point system, `AppSpec` configuration, and the initialization sequence.
+document explains how an app goes from that file to a running application. It covers entry points,
+the `AppSpec` config, and the initialization sequence.
 
 > This is Part 1 of the Lifecycle documentation, covering **application initialization**.
-> Part 2 — [Models, Services, and Load/Refresh](./lifecycle-models-and-services.md) — covers
+> Part 2, [Models, Services, and Load/Refresh](./lifecycle-models-and-services.md), covers
 > the runtime lifecycles of models and services (`onLinked`, `doLoadAsync`, `initAsync`, etc.).
 
 ## The `apps/` Folder — Entry Points and Bundles
 
-Each file in a project's `client-app/src/apps/` directory defines an entry point for an Rsbuild
-bundle. The build system (`hoist-dev-utils`) reads this folder to determine what bundles to build —
-**one file = one independently deployable application bundle**.
+Each file in a project's `client-app/src/apps/` directory is the entry point for one client app. The
+build system (`hoist-dev-utils`) reads this folder and creates a bundle for each file, with its own
+HTML page. The filename sets the URL path, so `app.ts` is served at `/app/`.
+
+A project's client apps are separate in the browser, but they are not separate deployments. They
+share one codebase, one version, and one Hoist server. A single build produces all of the bundles,
+and they deploy together. See [Build and Deploy](./build-and-deploy-app.md) for how nginx serves
+them.
 
 Common entry point files include:
 
@@ -22,14 +27,14 @@ Common entry point files include:
 | `admin.ts` | Hoist Admin Console |
 | `mobile.ts` | Mobile variant of the application |
 
-A project can define as many entry points as needed. Toolbox, for example, includes `app.ts`,
-`admin.ts`, `mobile.ts`, `contact.ts`, `portfolio.ts`, `fileManager.ts`, `news.ts`, `recalls.ts`,
-and `todo.ts` — each producing a standalone application bundle.
+A project can define as many entry points as needed. Toolbox, for example, has one for each of its
+standalone example apps.
 
 ## `XH.renderApp()`
 
-Every entry point file calls `XH.renderApp()` to start a Hoist application. This method accepts a
-config object matching the `AppSpec` class shape.
+Every entry point file calls `XH.renderApp()` to start a Hoist application, or its wrapper
+[`XH.renderAdminApp()`](#xhrenderadminapp) to start the Admin Console. Both accept a config object
+matching the `AppSpec` class shape.
 
 ### A Typical Entry Point
 
@@ -44,20 +49,20 @@ import {AuthModel} from '../core/AuthModel';
 
 XH.renderApp({
     clientAppCode: 'app',
-    clientAppName: 'Toolbox',
+    clientAppName: 'My App',
     componentClass: AppComponent,
     modelClass: AppModel,
     containerClass: AppContainer,
     authModelClass: AuthModel,
     isMobileApp: false,
     enableLogout: true,
-    checkAccess: () => true
+    checkAccess: 'ACCESS_APP'
 });
 ```
 
-The five required properties — `componentClass`, `modelClass`, `containerClass`, `isMobileApp`, and
-`checkAccess` — define the root component and model, the platform container, and the access control
-rule. The remaining properties are optional and default to sensible values.
+Five properties are required: `componentClass`, `modelClass`, `containerClass`, `isMobileApp`, and
+`checkAccess`. They define the root component and model, the platform container, and the access
+control rule. The remaining properties are optional and default to sensible values.
 
 ### AppSpec Properties
 
@@ -65,49 +70,34 @@ rule. The remaining properties are optional and default to sensible values.
 |----------|----------|-------------|
 | `componentClass` | Yes | Root `hoistCmp` for the application. Despite the name, functional components are expected. |
 | `modelClass` | Yes | Root `HoistAppModel` class (reference to class, not an instance). |
-| `containerClass` | Yes | Platform container — import from `@xh/hoist/desktop/appcontainer` or `@xh/hoist/mobile/appcontainer`. Nearly all apps use the default `AppContainer` shipped with Hoist. |
+| `containerClass` | Yes | Platform container. Import from `@xh/hoist/desktop/appcontainer` or `@xh/hoist/mobile/appcontainer`. Nearly all apps use the default `AppContainer` shipped with Hoist. |
 | `isMobileApp` | Yes | `true` for mobile apps, `false` for desktop. |
-| `checkAccess` | Yes | A role string (e.g. `'ACCESS_APP'`) or a function `(user) => boolean \| {hasAccess, message}`. |
+| `checkAccess` | Yes | A role string (for example `'ACCESS_APP'`) or a function `(user) => boolean \| {hasAccess, message}`. |
 | `clientAppCode` | No | Short code identifying this client app. Defaults to the Rsbuild config `appCode`. |
 | `clientAppName` | No | Display name for this client app. Defaults to the Rsbuild config `appName`. |
-| `authModelClass` | No | Custom `HoistAuthModel` subclass for OAuth or other auth flows. Defaults to `HoistAuthModel` (suitable only for transparent SSO like NTLM). |
-| `enableLoginForm` | No | `true` to show a login form when not authenticated. Default `false` — most apps use OAuth/SSO. |
-| `enableLogout` | No | `true` to show logout options. Default `false`. |
-| `loginMessage` | No | Custom message displayed on the login form. |
-| `lockoutMessage` | No | Custom message shown when a user is denied access. |
-| `lockoutPanel` | No | Custom component to display when user is denied access. |
-| `disableWebSockets` | No | `true` to disable built-in WebSocket support. Default `false`. |
-| `enableXssProtection` | No | `true` to enable field-level XSS protection across all Stores. Default `false`. |
-| `showBrowserContextMenu` | No | `true` to allow the native browser context menu. Default `false`. |
-| `trackAppLoad` | No | `true` (default) to log a track statement with init timing after app load. |
+| `authModelClass` | No | Custom `HoistAuthModel` subclass for OAuth or other auth flows. Defaults to `HoistAuthModel`, which suits only transparent SSO like NTLM or the built-in login form. |
+| `enableLoginForm` | No | `true` to show a login form when not authenticated. Default `false`, as most apps use OAuth/SSO. |
 
-See `core/AppSpec.ts` for the full class definition with detailed doc comments.
+`AppSpec` also has options for logout, custom login and lockout content, WebSockets, XSS protection,
+and more. See `core/AppSpec.ts` for the full list with detailed doc comments.
 
 ## What Happens When `renderApp()` Is Called
 
-`XH.renderApp()` delegates to `AppContainerModel.renderApp()`, which executes the following:
+`XH.renderApp()` delegates to `AppContainerModel.renderApp()`, which does the following:
 
 ### 1. Clear the Preload Spinner
 
-The static `preflight.js` script (included in the HTML page) displays a loading spinner while
-JavaScript bundles download. `renderApp()` hides this spinner and removes the preload error handler.
+The HTML page displays a loading spinner while JavaScript bundles download. `renderApp()` hides it.
 
 ### 2. Create the AppSpec
 
-If the config object is not already an `AppSpec` instance, one is created from the provided config.
-This validates that all required properties are present.
+If the config object is not already an `AppSpec` instance, Hoist creates one from it. The `AppSpec`
+constructor throws if a required property is missing.
 
 ### 3. Render the Container
 
-A React root is created on the `#xh-root` DOM element and the `containerClass` (typically
-`AppContainer`) is rendered with the `AppContainerModel` as its model.
-
-```typescript
-// From AppContainerModel.renderApp()
-const root = createRoot(document.getElementById('xh-root'));
-const rootView = createElement(appSpec.containerClass, {model: this});
-root.render(rootView);
-```
+Hoist creates a React root on the `#xh-root` DOM element. It then renders the `containerClass`
+(typically `AppContainer`) with the `AppContainerModel` as its model.
 
 ### 4. AppContainer Mounts and Triggers `initAsync()`
 
@@ -118,55 +108,64 @@ application through a series of states:
 PRE_AUTH → AUTHENTICATING → INITIALIZING_HOIST → INITIALIZING_APP → RUNNING
 ```
 
-Each state transition is observable, and the `AppContainer` component renders appropriate UI for
-each state — a loading mask during initialization, a login panel if required, a lockout panel if
-access is denied, or the full application once running.
+Each state transition is observable, and the `AppContainer` component renders the UI for the current
+state:
+
+- A loading mask during initialization
+- A login panel, if required
+- A lockout panel, if the user is denied access
+- The full application, once running
+- A suspended panel, if the app is suspended
 
 ### The Initialization Sequence in Detail
 
-**PRE_AUTH** — Entry state. CSS classes are added to `document.body` to enable platform-specific
-styling (e.g. `xh-app`, `xh-standard` or `xh-mobile`). Mobile-specific viewport configuration is
-applied. `FetchService` is installed (required by all subsequent server communication).
+**PRE_AUTH** - Entry state. Hoist installs the services it needs to trace the load and to make
+server requests. It also adds CSS classes to `document.body` for platform-specific styling, such as
+`xh-app` and either `xh-standard` or `xh-mobile`.
 
-**AUTHENTICATING** — The `AuthModel` is instantiated and `completeAuthAsync()` is called. For
-OAuth-based apps, this typically resolves immediately if the user is already authenticated via SSO.
-If the user is not authenticated and `enableLoginForm` is `true`, the app transitions to
-`LOGIN_REQUIRED` instead.
+**AUTHENTICATING** - Hoist creates the `AuthModel` and calls `completeAuthAsync()`. OAuth-based apps
+override this method to run their login flow. See [Authentication](./authentication.md). If the
+method returns no user, the next step depends on `enableLoginForm`:
 
-**INITIALIZING_HOIST** — Core Hoist services are installed in a specific order:
-1. `IdentityService` — installs user identity and checks `checkAccess`. If access is denied, the
-   app transitions to `ACCESS_DENIED` and stops.
-2. `LocalStorageService`, `SessionStorageService`
-3. `EnvironmentService`, `ConfigService`, `PrefService`, `JsonBlobService`
-4. `TrackService`
-5. Remaining services: `AlertBannerService`, `AutoRefreshService`, `ChangelogService`,
-   `ClientHealthService`, `IdleService`, `InspectorService`, `GridAutosizeService`,
-   `GridExportService`, `WebSocketService`
-6. Internal AppContainerModel sub-models are initialized (theme, sizing, refresh context, etc.)
+- If `true`, the app transitions to `LOGIN_REQUIRED`. Initialization resumes after the user logs in.
+- If `false`, the app transitions to `LOAD_FAILED`.
 
-**INITIALIZING_APP** — The application's `HoistAppModel` is instantiated (from the `modelClass`
-provided in the AppSpec) and its `initAsync()` method is called. This is where applications
-perform their own startup logic — loading initial data, configuring routing, etc.
+Once the user is authenticated, Hoist installs `IdentityService` and runs `checkAccess`. If access
+is denied, the app transitions to `ACCESS_DENIED` and stops.
 
-**RUNNING** — The app is fully initialized. The `AppContainer` renders the application's root
-`componentClass` within the standard app chrome (impersonation bar, version bar, load mask,
-exception dialog, etc.).
+**INITIALIZING_HOIST** - Hoist installs its built-in services in phases, so that later services can
+use earlier ones. Local storage comes first, then environment, configs, and preferences, then
+activity tracking, then all others. Hoist then initializes its internal models, such as those for
+theme and sizing. All built-in services are ready before any app code in the next state runs. See
+`AppContainerModel.completeInitAsync()` for the exact order.
+
+**INITIALIZING_APP** - Hoist creates the application's `HoistAppModel` from the `modelClass` in the
+AppSpec and calls its `initAsync()` method. Applications do their own startup work there, such as
+installing app services and loading initial data. Hoist then starts the router with the routes
+returned by the model's `getRoutes()` method.
+
+**RUNNING** - The app is fully initialized. The `AppContainer` renders the application's root
+`componentClass` within the standard app chrome, such as the impersonation bar, banners, version
+bar, and load mask.
 
 ### Terminal States
+
+The app leaves the main sequence when it enters one of these states. `LOGIN_REQUIRED` is the only
+one that returns to it.
 
 | State | Trigger |
 |-------|---------|
 | `LOGIN_REQUIRED` | User not authenticated and `enableLoginForm: true` |
 | `ACCESS_DENIED` | `checkAccess` returned `false` / user lacks required role |
-| `LOAD_FAILED` | An exception during initialization |
-| `SUSPENDED` | App suspended due to idle timeout, forced server update, or auth expiration |
+| `LOAD_FAILED` | An exception during initialization, or user not authenticated and `enableLoginForm: false` |
+| `SUSPENDED` | App suspended due to idle timeout, a forced suspension from the server, or a required app update. Apps can also call `XH.suspendApp()`, for example when auth expires. |
 
 See `core/types/AppState.ts` for the full state enumeration.
 
 ## `XH.renderAdminApp()`
 
 `renderAdminApp()` is a convenience wrapper for projects that include the Hoist Admin Console. It
-calls `renderApp()` with defaults appropriate for the admin app:
+calls `renderApp()` with defaults for the admin app:
 
 - `clientAppCode: 'admin'`
 - `clientAppName: '${appName} Admin'`
@@ -193,31 +192,31 @@ XH.renderAdminApp({
 });
 ```
 
-Note that `componentClass`, `containerClass`, and `modelClass` are still required — Hoist does not
-default these to avoid importing admin-only code into non-admin bundles.
+`componentClass`, `containerClass`, and `modelClass` are still required. Hoist does not provide
+defaults for them, because that would import admin-only code into non-admin bundles.
 
 ## The Bootstrap File
 
-Every entry point begins with `import '../Bootstrap'`. This `Bootstrap.ts` file (located at
-`client-app/src/Bootstrap.ts`) runs setup code that must execute before `renderApp()`:
+Every entry point imports `../Bootstrap`. All of a project's client apps share this one file,
+`client-app/src/Bootstrap.ts`. It holds their common setup code:
 
-- **AG Grid and Highcharts registration** — Imports and registers the AG Grid modules and
+- **AG Grid and Highcharts registration** - Imports and registers the AG Grid modules and
   Highcharts chart modules used by the application, including any enterprise license keys.
-- **Service declarations** — Uses TypeScript interface merging to declare the application's custom
-  services on `XHApi`, enabling typed access via `XH.myService`.
-- **User type extensions** — Extends the `HoistUser` interface with app-specific properties.
+- **Icon, format, and color registration** - Imports the app modules that register custom icons,
+  formats, and colors with Hoist.
+- **Service declarations** - Uses TypeScript interface merging to declare the application's custom
+  services on `XHApi`, for typed access via `XH.myService`.
+- **User type extensions** - Extends the `HoistUser` interface with app-specific properties.
 
-This import must come first (or at least before `XH.renderApp()`) to ensure all registrations and
-type augmentations are in place before the framework initializes.
+Import this file first in each entry point, so that its setup runs before other app modules load.
 
 ### Import `@xh/hoist/core` First
 
 Within `Bootstrap.ts`, import `@xh/hoist/core` before any other Hoist module, including app modules
 that import Hoist themselves. Hoist's packages import each other in cycles that resolve only when
-`core` loads first. If another package loads first - `@xh/hoist/icon` via an app's icon
-registrations, for example - the app crashes at startup with an error such as
-`TypeError: span is not a function`. Typecheck, lint and app-level cycle checks do not catch this,
-because the cycles are inside Hoist.
+`core` loads first. If a package such as `@xh/hoist/icon` loads before it, the app crashes at
+startup with an error such as `TypeError: span is not a function`. Typecheck, lint and app-level
+cycle checks do not catch this, because the cycles are inside Hoist.
 
 ```typescript
 // Bootstrap.ts
@@ -232,7 +231,7 @@ import './core/Icons'; // App modules that import Hoist come after core
 | File | Contents |
 |------|----------|
 | `core/AppSpec.ts` | `AppSpec` class definition with all property docs |
-| `core/XH.ts` | `renderApp()` and `renderAdminApp()` methods (lines ~410-432) |
+| `core/XH.ts` | `renderApp()` and `renderAdminApp()` methods |
 | `appcontainer/AppContainerModel.ts` | `renderApp()` implementation, `initAsync()`, `completeInitAsync()` |
 | `core/types/AppState.ts` | `AppState` enumeration |
 | `desktop/appcontainer/AppContainer.ts` | Desktop `AppContainer` component |

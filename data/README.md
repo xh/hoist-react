@@ -698,7 +698,7 @@ const requireIfActive = ({value}, allValues) => {
 
 // Async constraint (e.g. server-side validation)
 const uniqueEmail = async ({value}) => {
-    const exists = await XH.fetchJson({url: 'api/checkEmail', params: {email: value}});
+    const exists = await XH.fetchJson({url: 'checkEmail', params: {email: value}});
     return exists ? 'Email already in use' : null;
 };
 ```

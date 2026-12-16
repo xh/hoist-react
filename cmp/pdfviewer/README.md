@@ -46,7 +46,7 @@ class DocDetailModel extends HoistModel {
     });
 
     showDoc(docId: string) {
-        this.pdfViewerModel.setSource(`api/docs/${docId}/content`);
+        this.pdfViewerModel.setSource(`docs/${docId}/content`);
     }
 }
 

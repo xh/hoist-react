@@ -411,18 +411,20 @@ tab.showRemoveAction = false; // Hide the close button, such as for a pinned tab
 TabContainer integrates with Hoist's refresh system via `RefreshContextModel`:
 
 ```typescript
-class MyTabPanelModel extends HoistModel {
+class OrdersTabModel extends HoistModel {
+    @managed gridModel = new GridModel({columns: [...]});
+
     override async doLoadAsync(loadSpec: LoadSpec) {
         // Called based on tab's refreshMode
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-        this.setData(data);
+        const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
+        this.gridModel.loadData(orders);
     }
 }
 
 // In TabContainer config
 {
-    id: 'panel',
-    content: () => myTabPanel(),
+    id: 'orders',
+    content: () => ordersTab(),
     refreshMode: 'onShowLazy'  // Refresh when shown if stale
 }
 ```

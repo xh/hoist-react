@@ -796,7 +796,7 @@ with `Async`:
 ```typescript
 async doLoadAsync(loadSpec: LoadSpec) {
     const data = await XH.fetchService
-        .fetchJson({url: 'api/users'})
+        .fetchJson({url: 'users'})
         .catchDefault();
     this.store.loadData(data);
 }
@@ -811,7 +811,7 @@ category — they produce side effects, not return values:
 ```typescript
 // ✅ Side-effect method — just await, no return
 async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchService.fetchJson({url: 'api/users'});
+    const data = await XH.fetchService.fetchJson({url: 'users'});
     this.store.loadData(data);
 }
 ```
@@ -822,7 +822,7 @@ API contract:
 ```typescript
 // ✅ Method's job is to produce and return a value
 async fetchUsersAsync(): Promise<User[]> {
-    return XH.fetchService.fetchJson({url: 'api/users'});
+    return XH.fetchService.fetchJson({url: 'users'});
 }
 ```
 
@@ -842,7 +842,7 @@ async doLoadAsync(loadSpec: LoadSpec) {
     const data = await this.runner({loadSpec})
         .linkTo(this.loadTask)
         .track({category: 'Users', message: 'Loaded users'})
-        .fetchJson({url: 'api/users'});
+        .fetchJson({url: 'users'});
     this.store.loadData(data);
 }
 ```
@@ -968,8 +968,8 @@ const result = withDebug('Processing records', () => {
 });
 
 // Async — logs duration including await time
-const data = await withDebug('Loading grid data', async () => {
-    return XH.fetchService.fetchJson({url: 'api/data'});
+const orders = await withDebug('Loading orders', async () => {
+    return XH.fetchJson({url: 'orders'});
 });
 ```
 

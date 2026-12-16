@@ -514,7 +514,7 @@ class UserEditorModel extends HoistModel {
         if (!isValid) return;
 
         const data = this.formModel.getData();
-        await XH.postJson({url: 'api/users', body: data});
+        await XH.postJson({url: 'users', body: data});
     }
 }
 ```

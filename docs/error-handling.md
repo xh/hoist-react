@@ -85,7 +85,7 @@ effect in promise chains.
 ```typescript
 // In a try/catch block
 try {
-    await XH.postJson({url: 'api/trades', body: tradeData});
+    await XH.postJson({url: 'trades', body: tradeData});
     XH.successToast('Trade submitted');
 } catch (e) {
     XH.handleException(e);
@@ -194,7 +194,7 @@ still captures failures:
 this.runner({loadSpec})
     .linkTo(this.loadTask)                 // mask UI while loading
     .track('Loaded positions')             // track timing, including failures
-    .fetchJson({url: 'api/positions'})     // terminal
+    .fetchJson({url: 'positions'})     // terminal
     .catchDefault();                       // handle errors last
 ```
 
@@ -235,18 +235,18 @@ and auto-refresh failures.
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
     try {
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+        const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
 
         // Always check for stale loads after async calls
         if (loadSpec.isStale) return;
 
-        runInAction(() => this.data = data);
+        runInAction(() => this.orders = orders);
     } catch (e) {
         // Silently skip stale and auto-refresh failures
         if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
 
         // Clear stale data so the UI reflects the failed state
-        runInAction(() => this.data = []);
+        runInAction(() => this.orders = []);
 
         // Report the error
         XH.handleException(e);
@@ -259,7 +259,7 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 A `LoadSpec` becomes stale when a newer load has been requested. This commonly happens when:
 
 - A user changes a filter or selection while a previous load is still in-flight
-- Auto-refresh triggers while the user is manually refreshing
+- The user refreshes manually while an auto-refresh is still running
 - A reaction fires multiple times in quick succession
 
 After any `await`, check `loadSpec.isStale` before updating state. In the catch block, check
@@ -274,7 +274,7 @@ is often better than a modal dialog -- the error is shown without blocking the r
 ```typescript
 catch (e) {
     if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-    runInAction(() => this.data = []);
+    runInAction(() => this.orders = []);
     XH.handleException(e, {alertType: 'toast'});
 }
 ```
@@ -368,7 +368,7 @@ internally, its callers lose the ability to make those choices.
 // ✅ Do: let the exception propagate to the caller
 class PortfolioService extends HoistService {
     async loadPositionsAsync(portfolioId: string) {
-        return XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+        return XH.fetchJson({url: 'positions', params: {portfolioId}});
     }
 }
 
@@ -376,7 +376,7 @@ class PortfolioService extends HoistService {
 class PortfolioService extends HoistService {
     async loadPositionsAsync(portfolioId: string) {
         try {
-            return XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+            return XH.fetchJson({url: 'positions', params: {portfolioId}});
         } catch (e) {
             XH.handleException(e);  // caller never knows the load failed
         }
@@ -390,7 +390,7 @@ clean up internal state), it should re-throw after doing so:
 ```typescript
 async loadPositionsAsync(portfolioId: string) {
     try {
-        return await XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+        return await XH.fetchJson({url: 'positions', params: {portfolioId}});
     } catch (e) {
         console.debug('Position load failed for portfolio:', portfolioId);
         throw e;  // re-throw so the caller can handle
@@ -622,14 +622,14 @@ path. Any code that follows will continue to run with `undefined` in place of th
 ```typescript
 // ❌ Don't: data will be undefined after a failed fetch, causing a confusing follow-on error
 async doLoadAsync(loadSpec) {
-    const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec}).catchDefault();
+    const data = await XH.fetchJson({url: 'trades'}, {loadSpec}).catchDefault();
     runInAction(() => this.trades = data.trades);  // TypeError: Cannot read property of undefined
 }
 
 // ✅ Do: use try/catch when subsequent code depends on the result
 async doLoadAsync(loadSpec) {
     try {
-        const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec});
+        const data = await XH.fetchJson({url: 'trades'}, {loadSpec});
         if (loadSpec.isStale) return;
         runInAction(() => this.trades = data.trades);
     } catch (e) {
@@ -652,14 +652,14 @@ failure before `track()` sees it:
 ```typescript
 // ❌ Don't: catchDefault() runs first, so track() records a success
 this.runner()
-    .track('Loaded data')
-    .run(ctx => XH.fetchJson({url: 'api/data'}, ctx).catchDefault());
+    .track('Loaded positions')
+    .run(ctx => XH.fetchJson({url: 'positions'}, ctx).catchDefault());
 
 // ✅ Do: catchDefault last, on the promise the chain returns
 this.runner()
     .linkTo(this.loadTask)
-    .track('Loaded data')
-    .fetchJson({url: 'api/data'})
+    .track('Loaded positions')
+    .fetchJson({url: 'positions'})
     .catchDefault();
 ```
 

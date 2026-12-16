@@ -155,10 +155,8 @@ import {TaskObserver} from '@xh/hoist/core';
 // In a model
 loadTask = TaskObserver.trackLast();
 
-async loadDataAsync() {
-    return XH.fetchService
-        .fetchJson({url: 'api/data'})
-        .linkTo(this.loadTask);
+async fetchPositionsAsync() {
+    return XH.fetchJson({url: 'positions'}).linkTo(this.loadTask);
 }
 
 // With a message shown on the mask
@@ -247,18 +245,28 @@ fetchAsync()
 
 > See [Telemetry & Observability](../docs/telemetry.md) for the full `Runner` chain reference.
 
-The most common load pattern in Hoist applications — load data, mask the UI, and track for
-monitoring. Compose these via the fluent `Runner` chain on `HoistBase`, which wraps the promise
-extensions documented above (managed `doLoadAsync()` errors are handled by `LoadSupport`):
+The most common load pattern in Hoist applications: load data, mask the UI, and track for monitoring.
+Compose these via the fluent `Runner` chain on `HoistBase`, which wraps the promise extensions
+documented above.
+
+Catch errors in `doLoadAsync()` yourself. `LoadSupport` records an exception on `lastLoadException`
+and logs it to the console, but it does not show it to the user. See
+[Error Handling in doLoadAsync](../docs/error-handling.md#error-handling-in-doloadasync).
 
 ```typescript
 async doLoadAsync(loadSpec) {
-    const data = await this.runner({loadSpec})
-        .linkTo(this.loadTask)
-        .track({category: 'Portfolio', message: 'Loaded positions'})
-        .fetchJson({url: 'api/positions'});
+    try {
+        const data = await this.runner({loadSpec})
+            .linkTo(this.loadTask)
+            .track({category: 'Portfolio', message: 'Loaded positions'})
+            .fetchJson({url: 'positions'});
+        if (loadSpec.isStale) return;
 
-    runInAction(() => this.updatePositions(data));
+        runInAction(() => this.updatePositions(data));
+    } catch (e) {
+        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
+        XH.handleException(e);
+    }
 }
 ```
 
@@ -284,8 +292,8 @@ this.submitOrderAsync()
 ```typescript
 this.runner()
     .linkTo(this.loadTask)
-    .track('Loaded data')
-    .fetchJson({url: 'api/data'})
+    .track('Loaded positions')
+    .fetchJson({url: 'positions'})
     .catchDefault();
 ```
 

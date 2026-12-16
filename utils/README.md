@@ -191,7 +191,7 @@ maturity.diff(LocalDate.today(), 'days');
 
 // Serializes as 'YYYY-MM-DD' via toJSON() — pass directly in fetch params
 const startDate = LocalDate.today().startOfMonth();
-XH.fetchJson({url: 'api/trades', params: {startDate}});
+XH.fetchJson({url: 'trades', params: {startDate}});
 ```
 
 ## JavaScript Utilities

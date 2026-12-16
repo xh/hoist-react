@@ -373,7 +373,7 @@ delegates to it.
 
 ```typescript
 try {
-    await XH.postJson({url: 'api/trades', body: tradeData});
+    await XH.postJson({url: 'trades', body: tradeData});
     XH.successToast('Trade submitted');
 } catch (e) {
     XH.handleException(e);

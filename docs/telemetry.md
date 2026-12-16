@@ -177,7 +177,7 @@ viewable in the Admin Console. Choose the form that fits the call site:
 await this.runner().track({category: 'Export', message: 'Exported report'}).run(fn);
 
 // As a FetchService option — convenient for a one-off tracked request:
-await XH.fetchJson({url: 'api/report', track: 'Generated report'});
+await XH.fetchJson({url: 'reports/dailyPnl', track: 'Generated daily P&L report'});
 
 // As a Promise extension — for a standalone async op with no Runner chain:
 await this.processRecordsAsync(records).track('Processed records');
@@ -214,17 +214,25 @@ seam (`doLoadAsync`'s `loadSpec` carries the span) and within the chain's termin
 thread manually when nesting further work.
 
 ```typescript
-// ✅ Do: thread the ctx into nested fetches/runners so they nest under the span
-await this.runner({loadSpec}).span('load').run(async ctx => {
-    const ids = await XH.fetchJson({url: 'api/ids'}, ctx);
-    await this.runner(ctx).span('detail').run(c => this.loadDetailAsync(ids, c));
-});
+// ✅ Do: pass ctx to each nested fetch and runner, so their spans nest under 'loadPortfolio'
+async doLoadAsync(loadSpec: LoadSpec) {
+    await this.runner({loadSpec}).span('loadPortfolio').run(async ctx => {
+        const positions = await XH.fetchJson({url: 'portfolio/positions'}, ctx),
+            prices = await this.loadPricesAsync(positions, ctx);
+        this.showPositions(positions, prices);
+    });
+}
 
-// ❌ Don't: drop ctx — the fetch/child starts a NEW root span, detached from 'load'
-await this.runner({loadSpec}).span('load').run(async ctx => {
-    const ids = await XH.fetchJson({url: 'api/ids'});           // orphaned
-    await this.runner().span('detail').run(...);                // orphaned
-});
+async loadPricesAsync(positions: Position[], ctx: CallContext) {
+    const symbols = positions.map(it => it.symbol);
+    return this.runner(ctx)
+        .span('loadPrices')
+        .fetchJson({url: 'portfolio/prices', params: {symbols}});
+}
+
+// ❌ Don't: drop ctx - each call starts a new root span, detached from 'loadPortfolio'
+const positions = await XH.fetchJson({url: 'portfolio/positions'});
+return this.runner().span('loadPrices').fetchJson({url: 'portfolio/prices', params: {symbols}});
 ```
 
 **Avoid:** building a synchronous "current span" global to dodge the threading. It would be
@@ -260,10 +268,10 @@ argument:
 
 ```typescript
 // ❌ Don't (removed in v88)
-await XH.fetchJson({url: 'api/data', loadSpec});
+await XH.fetchJson({url: 'portfolio/positions', loadSpec});
 
 // ✅ Do
-await XH.fetchJson({url: 'api/data'}, {loadSpec});
+await XH.fetchJson({url: 'portfolio/positions'}, {loadSpec});
 ```
 
 Note that `TraceService.withSpan()` remains as the low-level API for advanced use - only the

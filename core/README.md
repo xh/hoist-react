@@ -184,7 +184,7 @@ class UserListModel extends HoistModel {
     // Opt into managed loading by implementing this template method
     override async doLoadAsync(loadSpec: LoadSpec) {
         try {
-            const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+            const users = await XH.fetchJson({url: 'users'}, {loadSpec});
             runInAction(() => this.users = users);
         } catch (e) {
             XH.handleException(e);
@@ -248,11 +248,13 @@ override async doLoadAsync(loadSpec: LoadSpec) {
         // Lightweight refresh - skip expensive operations
     }
 
-    // Check if a newer load has been triggered (useful for long-running loads)
+    // Pass loadSpec to fetch calls, so Hoist can tell when they belong to an auto-refresh
+    const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
+
+    // Discard the result if a newer load started while this one was waiting
     if (loadSpec.isStale) return;
 
-    // Pass loadSpec to fetch calls for consistent tracking
-    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    this.gridModel.loadData(orders);
 }
 ```
 
@@ -313,7 +315,7 @@ class TradeService extends HoistService {
 
     // Service API
     async submitTradeAsync(trade: Trade): Promise<TradeResult> {
-        return XH.postJson({url: 'api/trades', body: trade});
+        return XH.postJson({url: 'trades', body: trade});
     }
 }
 ```
@@ -767,8 +769,8 @@ XH.viewportSize         // {width, height} (observable)
 
 **Data Access and common Service API aliases**
 ```typescript
-await XH.fetchJson({url: 'api/users'});
-await XH.postJson({url: 'api/users', body: newUser});
+await XH.fetchJson({url: 'users'});
+await XH.postJson({url: 'users', body: newUser});
 XH.getConf('featureEnabled', false);  // Server config
 XH.getPref('gridPageSize', 50);       // User preference
 ```
@@ -875,7 +877,7 @@ the user's query.
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
     try {
-        const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+        const users = await XH.fetchJson({url: 'users'}, {loadSpec});
         runInAction(() => this.users = users);
     } catch (e) {
         // Stale or auto-refresh failures can often be ignored silently

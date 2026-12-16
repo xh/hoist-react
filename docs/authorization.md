@@ -206,7 +206,7 @@ class ReportModel extends HoistModel {
         if (!XH.getUser().hasRole('DELETE_REPORTS')) {
             throw XH.exception('Insufficient permissions to delete reports.');
         }
-        await XH.postJson({url: 'api/reports/delete', body: {id: report.id}});
+        await XH.postJson({url: 'reports/delete', body: {id: report.id}});
     }
 }
 ```
