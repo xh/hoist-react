@@ -7,8 +7,8 @@ focus. It presents itself to assistive tech with the `tooltip` role, and works o
 mobile.
 
 A tooltip is a hover [`Popover`](../popover/README.md) with tooltip defaults and styling. The
-`Popover` props it accepts behave as documented there. It opens above its target, which keeps it
-off the next button in a toolbar, and below when there is no room above.
+`Popover` props it accepts behave as documented there. It opens below its target, so that it
+reads after the thing it explains. It opens above when there is no room below.
 
 ## Choosing an interaction kind
 
