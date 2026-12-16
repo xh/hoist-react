@@ -271,8 +271,9 @@ class MyModel extends HoistModel {
 
 ### `declare config`
 
-Models use TypeScript's `declare` keyword to narrow the inherited `config` property to their
-specific config type. This is always the first member in the class body:
+If a component can create a model from its `modelConfig` prop, declare the type of that config on the
+model. `declare config` types the `modelConfig` prop and has no effect at runtime. Make it the first
+member in the class body:
 
 ```typescript
 export class PanelModel extends HoistModel {
@@ -281,6 +282,9 @@ export class PanelModel extends HoistModel {
     // ... rest of class
 }
 ```
+
+Leave it out of all other models, such as a model that your code always creates with `new`. The
+constructor already types the config there.
 
 ### `readonly`
 

@@ -46,8 +46,6 @@ export interface SelectionRouteConfig {
 export class SelectionRouteModel extends HoistModel {
     override xhImpl = true;
 
-    declare config: SelectionRouteConfig;
-
     private readonly gridModel: GridModel;
     private readonly route: string;
     private readonly param: string;
