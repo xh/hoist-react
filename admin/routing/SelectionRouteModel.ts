@@ -14,7 +14,10 @@ export interface SelectionRouteConfig {
     /** Full name of the tab's route, which must declare `param` as a query param. */
     route: string;
 
-    /** Route param that holds the key of the selected record. */
+    /**
+     * Route param that holds the key of the selected record. Use a key that stays the same across
+     * reloads, and across environments if possible.
+     */
     param: string;
 
     /** Name that describes a record in this grid, for use in messages. */
@@ -22,9 +25,9 @@ export interface SelectionRouteConfig {
 
     /**
      * Returns the value that identifies a record in the route, or null for a record that has no
-     * link. Use a value that stays the same across reloads, and across environments if possible.
+     * link. Defaults to the value of the field named by `param`.
      */
-    getKey: (record: StoreRecord) => string;
+    getKey?: (record: StoreRecord) => string;
 
     /**
      * True to clear the grid's filter if it hides the record in the route. Set for a grid that
@@ -57,7 +60,7 @@ export class SelectionRouteModel extends HoistModel {
         route,
         param,
         unit,
-        getKey,
+        getKey = it => it.data[param],
         clearFilter = false
     }: SelectionRouteConfig) {
         super();

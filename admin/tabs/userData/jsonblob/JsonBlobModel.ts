@@ -124,8 +124,7 @@ export class JsonBlobModel extends HoistModel {
             gridModel: this.gridModel.gridModel,
             route: 'default.general.jsonBlobs',
             param: 'token',
-            unit: 'JSON Blob',
-            getKey: it => it.data.token
+            unit: 'JSON Blob'
         });
     }
 

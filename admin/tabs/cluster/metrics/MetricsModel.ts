@@ -171,8 +171,7 @@ export class MetricsModel extends BaseAdminTabModel {
             gridModel: this.gridModel,
             route: 'default.general.metrics',
             param: 'name',
-            unit: 'Metric',
-            getKey: it => it.data.name
+            unit: 'Metric'
         });
     }
 

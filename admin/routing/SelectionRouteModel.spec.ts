@@ -195,8 +195,7 @@ function createLoaded(): GridModel {
             gridModel,
             route: ROUTE,
             param: 'name',
-            unit: 'Config',
-            getKey: it => it.data.name
+            unit: 'Config'
         });
     onTestFinished(() => {
         routeModel.destroy();

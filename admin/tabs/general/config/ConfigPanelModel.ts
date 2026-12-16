@@ -179,8 +179,7 @@ export class ConfigPanelModel extends HoistModel {
             gridModel: this.gridModel.gridModel,
             route: 'default.general.config',
             param: 'name',
-            unit: 'Config',
-            getKey: it => it.data.name
+            unit: 'Config'
         });
     }
 

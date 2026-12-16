@@ -136,8 +136,7 @@ export class ClusterObjectsModel extends HoistModel {
             gridModel: this.gridModel,
             route: 'default.general.objects',
             param: 'name',
-            unit: 'Object',
-            getKey: it => it.data.name
+            unit: 'Object'
         });
     }
 
