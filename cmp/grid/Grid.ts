@@ -285,11 +285,7 @@ export class GridLocalModel extends HoistModel {
                 agColumnHeader: props => columnHeader({...props, gridModel: model}),
                 agColumnGroupHeader: props => columnGroupHeader({...props, gridModel: model})
             },
-            // Open every tooltip after 200ms, so they do not flash up as the pointer crosses the grid.
-            // The switch delay applies when moving from one cell to another. It is 100 because AG Grid
-            // first waits another 100ms for the last tooltip to close.
-            tooltipShowDelay: 200,
-            tooltipSwitchShowDelay: 100,
+            tooltipShowDelay: 0,
             // Below the pointer, not above the cell as AG Grid defaults. The horizontal offset keeps
             // the tooltip from catching the pointer as the user scans down a column.
             tooltipAnchor: 'pointer',
