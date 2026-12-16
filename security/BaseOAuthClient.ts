@@ -16,7 +16,18 @@ import type {AccessTokenSpec, AuthMethod, TokenMap} from './Types';
 import {Timer} from '@xh/hoist/utils/async';
 import {MINUTES, olderThan, ONE_MINUTE, SECONDS} from '@xh/hoist/utils/datetime';
 import {genRandomId, isJSON, logError, throwIf} from '@xh/hoist/utils/js';
-import {compact, find, forEach, head, isEmpty, isObject, keys, pickBy, union} from 'lodash';
+import {
+    compact,
+    find,
+    forEach,
+    head,
+    isEmpty,
+    isEqual,
+    isObject,
+    keys,
+    pickBy,
+    union
+} from 'lodash';
 
 export type LoginMethod = 'REDIRECT' | 'POPUP';
 
@@ -125,7 +136,7 @@ export abstract class BaseOAuthClient<
     /** ID Scopes */
     protected idScopes: string[];
 
-    /** Specification for Access Tokens */
+    /** Specifications for access tokens, from config and {@link addAccessTokenSpec}. */
     protected accessSpecs: Record<string, S>;
 
     /** Method of last successful authentication for this client, if any. */
@@ -156,7 +167,7 @@ export abstract class BaseOAuthClient<
         throwIf(!config.clientId, 'Missing OAuth clientId. Please review your configuration.');
 
         this.idScopes = union(['openid', 'email'], config.idScopes);
-        this.accessSpecs = this.config.accessTokens ?? {};
+        this.accessSpecs = {...this.config.accessTokens};
     }
 
     /**
@@ -216,6 +227,29 @@ export abstract class BaseOAuthClient<
         throwIf(!this.accessSpecs[key], `No access token spec configured for key "${key}"`);
 
         return this.getWithRetry(() => this.loadAccessTokenAsync(key, true));
+    }
+
+    /**
+     * Add an access token spec after construction, e.g. for an API the app learns about only after
+     * login. Equivalent to an entry in {@link BaseOAuthClientConfig.accessTokens}, but does not
+     * itself request the token - call {@link getAccessTokenAsync} with the same key to do so.
+     *
+     * The original login did not ask for scopes added here, so the provider may require another
+     * interactive login to grant them. See "Adding Specs at Runtime" in the package README.
+     *
+     * @param key - key for the token. Adding an equal spec under an existing key has no effect, but
+     *      a different spec throws.
+     * @param spec - spec for the token, as supported by this client.
+     */
+    addAccessTokenSpec(key: string, spec: S): void {
+        const {accessSpecs} = this,
+            existing = accessSpecs[key];
+        throwIf(
+            existing && !isEqual(existing, spec),
+            `A different access token spec is already configured for key "${key}"`
+        );
+
+        accessSpecs[key] = spec;
     }
 
     /**

@@ -12,6 +12,7 @@ import {
     InteractionRequiredAuthError,
     LogLevel
 } from '@azure/msal-browser';
+import {Token} from '@xh/hoist/security';
 import type {MsalClientConfig} from '@xh/hoist/security/msal';
 import {MsalClient} from '@xh/hoist/security/msal';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -179,6 +180,39 @@ describe('MsalClient', () => {
                 'api://trades/.default'
             ]);
             expect(request.extraScopesToConsent).toEqual(['api://reports/.default']);
+        });
+
+        it('asks for consent to a spec added after login when its token needs interaction', async () => {
+            const msal = fakeMsal({accounts: [JDOE]}),
+                client = createClient({reloginEnabled: true}),
+                scopes = ['api://reports/read'];
+            await client.initAsync();
+            let consented = false;
+            msal.acquireTokenSilent.mockImplementation(async req => {
+                if (req.scopes[0] === scopes[0] && !consented) {
+                    throw new InteractionRequiredAuthError('consent_required', 'cid');
+                }
+                return {idToken: jwt(60 * MINUTES), accessToken: jwt(60 * MINUTES)};
+            });
+            msal.acquireTokenPopup.mockImplementation(async req => {
+                consented = req.extraScopesToConsent.includes(scopes[0]);
+                return {account: JDOE};
+            });
+
+            client.addAccessTokenSpec('reports', {scopes, extraScopesToConsent: scopes});
+
+            expect(await client.getAccessTokenAsync('reports')).toBeInstanceOf(Token);
+            expect(msal.acquireTokenPopup).toHaveBeenCalledOnce();
+        });
+
+        it('adds the loginScopes of a spec added before init to the first login', async () => {
+            const msal = fakeMsal(),
+                client = createClient({loginMethodDesktop: 'POPUP'});
+            client.addAccessTokenSpec('graph', {scopes: ['User.Read'], loginScopes: ['User.Read']});
+
+            await client.initAsync();
+
+            expect(msal.acquireTokenPopup.mock.lastCall[0].scopes).toContain('User.Read');
         });
 
         it('forces a refresh at init only, when initRefreshTokenExpirationOffsetSecs is set', async () => {

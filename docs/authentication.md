@@ -266,6 +266,9 @@ Each entry produces a separately scoped access token that can be fetched by name
 as soon as oauth flow complete); set `fetchMode: 'lazy'` for tokens that may not be needed in every
 session to avoid incurring extra init overhead requesting and refreshing that token.
 
+If the app learns which APIs it needs only after login, add their specs with `addAccessTokenSpec()`.
+See [Adding Specs at Runtime](../security/README.md#adding-specs-at-runtime).
+
 ## Token Management
 
 ### ID Tokens vs Access Tokens
