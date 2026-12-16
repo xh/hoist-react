@@ -17,9 +17,11 @@ import {beforeAll, beforeEach, describe, expect, it, onTestFinished, vi} from 'v
 import {SelectionRouteModel} from './SelectionRouteModel';
 
 /**
- * The link between a grid in the Admin Console and the route of its tab, which lets admins share a
- * URL that opens on one record. Mistakes here open the wrong record, leave a URL that does not
- * match the screen, or drop the multiple selections that bulk actions rely on.
+ * SelectionRouteModel keeps the selected record in an Admin Console grid in sync with the URL, so
+ * that admins can share a link to a record. These tests check that:
+ *  - a link selects the right record, or tells the user why it cannot
+ *  - selecting a single record puts it in the URL
+ *  - selecting several records does not lose the selection, which bulk actions need
  */
 describe('SelectionRouteModel', () => {
     beforeAll(() => initTestAppAsync({modelClass: AdminRoutesAppModel}));
