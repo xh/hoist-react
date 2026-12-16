@@ -8,6 +8,7 @@ import {textArea} from '@xh/hoist/cmp/input';
 import {exportFilenameWithDate} from '@xh/hoist/admin/AdminUtils';
 import {AppModel} from '@xh/hoist/admin/AppModel';
 import * as Col from '@xh/hoist/admin/columns';
+import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import {br, fragment, hbox, hspacer, span} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
@@ -35,6 +36,8 @@ export class ConfigPanelModel extends HoistModel {
 
     @managed
     gridModel: RestGridModel;
+
+    @managed private selectionRouteModel: SelectionRouteModel;
 
     @managed
     @observableRef
@@ -170,6 +173,14 @@ export class ConfigPanelModel extends HoistModel {
             },
             menuActions: [addAction, editAction, cloneAction, deleteAction, '-', regroupAction],
             toolbarActions: [addAction, editAction, cloneAction, deleteAction]
+        });
+
+        this.selectionRouteModel = new SelectionRouteModel({
+            gridModel: this.gridModel.gridModel,
+            route: 'default.general.config',
+            param: 'name',
+            unit: 'Config',
+            getKey: it => it.data.name
         });
     }
 

@@ -6,6 +6,7 @@
  */
 import {AppModel} from '@xh/hoist/admin/AppModel';
 import {exportFilenameWithDate} from '@xh/hoist/admin/AdminUtils';
+import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import {BaseAdminTabModel} from '@xh/hoist/admin/tabs/BaseAdminTabModel';
 import {GridModel, tagsRenderer} from '@xh/hoist/cmp/grid';
 import * as Col from '@xh/hoist/cmp/grid/columns';
@@ -31,6 +32,7 @@ export class MetricsModel extends BaseAdminTabModel {
     @managed gridModel: GridModel;
     @managed groupingChooserModel: GroupingChooserModel;
     @managed detailGridModel: GridModel;
+    @managed private selectionRouteModel: SelectionRouteModel;
     @managed private timer: Timer;
 
     @bindable accessor sourceFilter: SourceFilter = 'all';
@@ -164,6 +166,14 @@ export class MetricsModel extends BaseAdminTabModel {
                 run: () => this.loadDetailGrid()
             }
         );
+
+        this.selectionRouteModel = new SelectionRouteModel({
+            gridModel: this.gridModel,
+            route: 'default.general.metrics',
+            param: 'name',
+            unit: 'Metric',
+            getKey: it => it.data.name
+        });
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {

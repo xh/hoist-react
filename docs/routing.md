@@ -409,6 +409,14 @@ Key points in this pattern:
 - Guard against the current route not matching the expected base — this prevents the reaction
   from interfering when the user has navigated elsewhere
 
+If the grid uses `selModel: 'multiple'`, do not clear the selection when the route has no record.
+`selectedId` is null while several records are selected, so the model removes the record from the
+route. If the route reaction then calls `clearSelection()`, the user loses the selection.
+
+The Admin Console shows this pattern on its multi-select grids. For example, the Config tab puts the
+name of the selected config in its route, as in `/admin/general/config?name=xhEmailFilter`. See
+[`SelectionRouteModel`](../admin/routing/SelectionRouteModel.ts).
+
 ### Dismissing Dialogs on Route Change
 
 Hoist's built-in dialog models (messages, options, about, feedback, changelog) all observe

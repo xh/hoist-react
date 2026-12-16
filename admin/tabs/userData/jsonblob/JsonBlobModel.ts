@@ -8,6 +8,7 @@ import {textArea} from '@xh/hoist/cmp/input';
 import {exportFilenameWithDate} from '@xh/hoist/admin/AdminUtils';
 import {AppModel} from '@xh/hoist/admin/AppModel';
 import * as Col from '@xh/hoist/admin/columns';
+import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import type {LoadSpec} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {FieldSpec} from '@xh/hoist/data';
@@ -29,6 +30,8 @@ export class JsonBlobModel extends HoistModel {
 
     @managed
     gridModel: RestGridModel;
+
+    @managed private selectionRouteModel: SelectionRouteModel;
 
     @managed
     @observableRef
@@ -115,6 +118,14 @@ export class JsonBlobModel extends HoistModel {
                 {field: 'lastUpdated'},
                 {field: 'lastUpdatedBy'}
             ]
+        });
+
+        this.selectionRouteModel = new SelectionRouteModel({
+            gridModel: this.gridModel.gridModel,
+            route: 'default.general.jsonBlobs',
+            param: 'token',
+            unit: 'JSON Blob',
+            getKey: it => it.data.token
         });
     }
 
