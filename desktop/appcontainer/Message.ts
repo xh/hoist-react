@@ -61,6 +61,13 @@ const inputsCmp = hoistCmp.factory<MessageModel>(({model}) => {
     const {formModel, input, extraConfirmLabel} = model;
     if (!formModel) return null;
 
+    const onKeyDown = (evt: KeyboardEvent) => {
+        if (evt.key !== 'Enter') return;
+        // Closing returns focus to the button that opened this message, which Enter would click.
+        evt.preventDefault();
+        model.doConfirmAsync();
+    };
+
     const children = [];
     if (formModel.getField('value')) {
         children.push(
@@ -73,9 +80,7 @@ const inputsCmp = hoistCmp.factory<MessageModel>(({model}) => {
                     textInput({
                         autoFocus: true,
                         selectOnFocus: true,
-                        onKeyDown: evt => {
-                            if (evt.key === 'Enter') model.doConfirmAsync();
-                        }
+                        onKeyDown
                     })
                 )
             })
@@ -90,9 +95,7 @@ const inputsCmp = hoistCmp.factory<MessageModel>(({model}) => {
                 children: textInput({
                     autoFocus: true,
                     selectOnFocus: true,
-                    onKeyDown: evt => {
-                        if (evt.key === 'Enter') model.doConfirmAsync();
-                    }
+                    onKeyDown
                 })
             })
         );
