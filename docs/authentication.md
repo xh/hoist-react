@@ -121,8 +121,12 @@ login via Google, GitHub, Microsoft, or Auth0's own user database.
 |----------|-------------|
 | `clientId` | App GUID registered with Auth0 |
 | `domain` | Auth0 domain for your tenant |
-| `audience` | API identifier (required for JWT access tokens) |
+| `audience` | Optional audience for login and ID token requests. See the note below. |
 | `authZeroClientOptions` | Deep-merged overrides for the underlying `Auth0ClientOptions`. |
+
+Set `audience` to the API of a single access token to get that token in the same login request.
+Each entry in `accessTokens` needs its own `audience`, so that Auth0 issues a JWT and not an
+opaque token.
 
 **Init flow** — Auth0 tries:
 
@@ -235,12 +239,14 @@ export class AuthModel extends HoistAuthModel {
 ```
 
 When calling external business APIs that require a separate access token with different scopes,
-fetch the token directly from the OAuth client using a named access token spec:
+fetch the token directly from the OAuth client using a named access token spec. `AuthModel` here
+is your app's own `HoistAuthModel` subclass, which holds the `client`:
 
 ```typescript
 class ApiService extends HoistService {
     async fetchDealsAsync() {
-        const token = await XH.authModel.client.getAccessTokenAsync('dealsApi');
+        const {client} = XH.authModel as AuthModel;
+        const token = await client.getAccessTokenAsync('dealsApi');
         return XH.fetchJson({
             url: 'https://deals-api.example.com/v1/deals',
             headers: {Authorization: `Bearer ${token.value}`}
@@ -281,8 +287,9 @@ via `expiresWithin()` and decoded payload access.
 ### Automatic Refresh
 
 When `autoRefreshSecs` is configured, `BaseOAuthClient` creates a `Timer` that periodically
-refreshes all tokens. The timer runs every 2 seconds and checks if enough time has elapsed since
-the last refresh attempt. Tokens approaching expiry are force-refreshed (bypassing cache).
+refreshes the ID token, all eager access tokens, and any lazy access tokens already loaded. The
+timer runs every 2 seconds and checks if enough time has elapsed since the last refresh attempt.
+Tokens approaching expiry are force-refreshed (bypassing cache).
 
 ### Re-Login on Expiration
 
@@ -315,10 +322,11 @@ The `HoistUser` object provides:
 ### Access Control via `checkAccess`
 
 `AppSpec.checkAccess` determines whether the authenticated user can access the application. It
-runs during `INITIALIZING_HOIST`, after `IdentityService` installs the user. It can be:
+runs after `IdentityService` installs the user and before the app enters `INITIALIZING_HOIST`.
+It can be:
 
 - A role string: `checkAccess: 'APP_USER'` — user must have this role
-- A function: `checkAccess: (user) => user.hasRole('APP_USER') || user.isHoistAdmin`
+- A function: `checkAccess: (user: HoistUser) => user.hasRole('APP_USER') || user.isHoistAdmin`
 - The function can return `{hasAccess: boolean, message: string}` for custom lockout messages
 
 If access is denied, the app transitions to `ACCESS_DENIED` and displays the lockout panel.
@@ -326,8 +334,9 @@ If access is denied, the app transitions to `ACCESS_DENIED` and displays the loc
 ### Impersonation
 
 Administrators with the `HOIST_IMPERSONATOR` role (and the `xhEnableImpersonation` config set to
-`true`) can impersonate other users. A built-in `ImpersonationBar` is shown automatically in
-`AppContainer` and can be toggled with the **Shift+I** global hotkey.
+`true`) can impersonate other users. `AppContainer` includes a built-in
+`ImpersonationBar`. It is hidden until an eligible admin opens it with the **Shift+I** hotkey
+(desktop), and it stays visible while impersonation is active.
 
 When impersonation is active, the app reloads and runs as the target user — their roles, prefs,
 and settings are all in effect. `IdentityService` tracks both identities:

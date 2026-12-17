@@ -34,7 +34,7 @@ the cross-platform package.
 │   └── Dialogs (About, Changelog, Feedback, Options)
 │
 ├── /cmp/             # Desktop-specific components
-│   ├── Input components (Select, DateInput, NumberInput, etc.)
+│   ├── Input components (DateInput, Picker, Slider, CodeInput, etc.)
 │   ├── Panel, Toolbar, Button variants
 │   ├── Grid extensions (editors, column chooser, filters)
 │   ├── Dash (dashboard/canvas system)
@@ -144,7 +144,7 @@ formField({
 scenarios where `Select` with its tag-picker style is too wide. It renders as a button that opens
 a popover checklist, with built-in multi-select summarization.
 
-Set `compact: true` to scale both the trigger button and popover list for use in compact toolbars
+Set `size: 'compact'` to scale both the trigger button and popover list for use in compact toolbars
 or other even tighter layouts.
 
 ```typescript
@@ -171,7 +171,7 @@ import {iconPicker} from '@xh/hoist/desktop/cmp/input';
 
 formField({
     field: 'icon',
-    children: iconPicker({compact: true})
+    children: iconPicker({size: 'compact'})
 })
 
 // Render the persisted choice
@@ -185,7 +185,7 @@ See [`/icon/README.md`](../icon/README.md) for icon registration and the full `I
 Desktop panel with title bar, toolbars, and collapsible behavior:
 
 ```typescript
-import {refreshButton} from '@xh/hoist/cmp/button';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
 import {exportButton} from '@xh/hoist/desktop/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 
@@ -193,7 +193,7 @@ panel({
     title: 'User Details',
     icon: Icon.user(),
     tbar: toolbar(refreshButton(), exportButton()),
-    bbar: toolbar(filler(), saveButton()),
+    bbar: toolbar(filler(), button({text: 'Save', icon: Icon.check(), intent: 'primary'})),
     children: [userForm()]
 })
 ```
@@ -201,7 +201,7 @@ panel({
 **Panel features:**
 - Title bar with icon
 - Top bar (`tbar`) and bottom bar (`bbar`)
-- Collapsible with animated transitions
+- Collapsible and resizable
 - Mask support for loading states
 
 See [`/desktop/cmp/panel/README.md`](./cmp/panel/README.md) for detailed Panel documentation
@@ -216,6 +216,7 @@ the right side, and `'-'` (shortcut for `toolbarSep()`) for visual dividers.
 ```typescript
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {filler} from '@xh/hoist/cmp/layout';
+import {storeFilterField} from '@xh/hoist/cmp/store';
 
 toolbar({
     children: [
@@ -223,7 +224,7 @@ toolbar({
         button({text: 'Edit', icon: Icon.edit()}),
         '-',        // separator token — shorthand for toolbarSep()
         filler(),
-        searchField()
+        storeFilterField()
     ]
 })
 ```
@@ -260,15 +261,19 @@ Desktop-specific grid features:
 - **Context menus** - Right-click actions on rows/cells
 
 ```typescript
-import {grid} from '@xh/hoist/desktop/cmp/grid';
+import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {textEditor, numberEditor} from '@xh/hoist/desktop/cmp/grid';
 
 const gridModel = new GridModel({
     colChooserModel: true,
     filterModel: true,
     columns: [
-        {field: 'name', editable: true, editor: textEditor()},
-        {field: 'value', editable: true, editor: numberEditor({min: 0})}
+        {field: 'name', editable: true, editor: textEditor},
+        {
+            field: 'value',
+            editable: true,
+            editor: props => numberEditor({...props, inputProps: {min: 0}})
+        }
     ]
 });
 
@@ -316,6 +321,16 @@ const dashModel = new DashContainerModel({
         {id: 'chart', title: 'Chart', content: () => chartPanel()},
         {id: 'grid', title: 'Grid', content: () => gridPanel()},
         {id: 'summary', title: 'Summary', content: () => summaryPanel()}
+    ],
+    initialState: [
+        {
+            type: 'row',
+            content: [
+                {type: 'view', id: 'chart'},
+                {type: 'view', id: 'grid'},
+                {type: 'view', id: 'summary'}
+            ]
+        }
     ]
 });
 
@@ -329,8 +344,7 @@ See [`/desktop/cmp/dash/README.md`](./cmp/dash/README.md) for complete dashboard
 Tabbed interface:
 
 ```typescript
-import {tabContainer} from '@xh/hoist/desktop/cmp/tab';
-import {TabContainerModel} from '@xh/hoist/cmp/tab';
+import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 
 const tabModel = new TabContainerModel({
     tabs: [
@@ -387,15 +401,13 @@ leftRightChooser({model})
 | `/contextmenu/` | Right-click context menu support |
 | `/daterange/` | Date range picker - presets, relative lookbacks, months and years, custom ranges (see [Date Range README](../cmp/daterange/README.md)) |
 | `/filechooser/` | File selection input |
-| `/filter/` | Filter chooser and filter editor |
+| `/filter/` | Filter chooser |
 | `/form/` | FormField wrapper for desktop inputs |
 | `/grouping/` | Grouping chooser UI |
 | `/modalsupport/` | Panel modal pop-out support (see [Panel README](./cmp/panel/README.md#modal-support)) |
 | `/record/` | Record action buttons and menus |
 | `/rest/` | REST data editor grid |
-| `/store/` | Store filter field component |
 | `/viewmanager/` | View save/load UI |
-| `/zoneGrid/` | Zone mapper for ZoneGrid columns |
 
 ## Dialogs
 
@@ -549,7 +561,8 @@ const MyComponent = hoistCmp({
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {button} from '@xh/hoist/cmp/button';
-import {grid} from '@xh/hoist/desktop/cmp/grid';
+import {grid} from '@xh/hoist/cmp/grid';
+import {storeFilterField} from '@xh/hoist/cmp/store';
 
 const userListPanel = hoistCmp.factory({
     model: uses(UserListModel),

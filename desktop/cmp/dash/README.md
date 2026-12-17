@@ -37,8 +37,9 @@ The two implementations have different layout models and are suited to different
 
 **DashContainer** is fully space-filling — it does not scroll. Widgets divide the available space
 using relative sizing in both dimensions, and can be stacked into tabsets. It devotes minimal space
-to UI chrome (no padding between widgets, tabs instead of individual headers), making it a good fit
-for **space-constrained layouts** such as detail panels docked to the bottom or side of a screen.
+to UI chrome (a small gap between widgets, set by `margin`, and tabs instead of individual
+headers), making it a good fit for **space-constrained layouts** such as detail panels docked to
+the bottom or side of a screen.
 
 **DashCanvas** is space-filling horizontally but widgets have explicit heights (defaulted by the
 developer, then driven by user resizing), with configurable snapping points for width (`columns`)
@@ -51,7 +52,7 @@ dashboards** and similar use cases where users benefit from viewing multiple wid
 | **Scrolling** | No — fills available space | Vertical scroll |
 | **Widget sizing** | Relative in both dimensions | Grid-snapped width, fixed-height rows |
 | **Stacking/tabs** | Yes — widgets can share a stack | No — all widgets visible |
-| **Chrome overhead** | Minimal — no inter-widget padding | Per-widget panel headers and margins |
+| **Chrome overhead** | Minimal - small gap between widgets | Per-widget panel headers and margins |
 | **Best for** | Detail panels, constrained layouts | Primary dashboards, reporting tools |
 
 When in doubt, **favor DashCanvas** — it is the more modern library and generally the more flexible
@@ -91,7 +92,7 @@ DashViewModel (base class)
 ├── titleDetails: string          # Dynamic suffix (not persisted)
 ├── fullTitle: string             # Computed: title + titleDetails
 ├── icon: ReactElement            # Display icon (customizable)
-├── isActive: boolean             # Currently visible?
+├── isActive: boolean             # Currently visible? (DashContainer only)
 ├── viewState: PlainObject        # Custom state for the view (persisted)
 ├── extraMenuItems: MenuItemLike[]# Extra context menu items for this view
 └── refreshContextModel           # For coordinated refresh
@@ -416,7 +417,7 @@ Both dash types share these base properties on their ViewSpecs:
 | `title` | `string` | Default display title. Defaults to `startCase(id)`. |
 | `icon` | `ReactElement` | Display icon. |
 | `groupName` | `string` | Group name for the "Add" menu - specs with the same group are nested into a submenu. Separate names with `/` to nest groups, e.g. `Charts/Line`. Each group is listed where its first spec appears. |
-| `omit` | `Thunkable<boolean>` | Skip this spec entirely. References in state are quietly dropped. Useful for role-based exclusion. Default `false`. |
+| `omit` | `Thunkable<boolean>` | Skip this spec entirely. References in state are skipped, with a logged warning. Useful for role-based exclusion. Default `false`. |
 | `unique` | `boolean` | Only one instance allowed at a time. Default `false`. |
 | `allowAdd` | `boolean` | Can add new instances via the menu. Existing instances in state are still loaded. Default `true`. |
 | `allowRemove` | `boolean` | Can remove instances. Default `true`. |
@@ -441,12 +442,12 @@ A primary interaction with `DashViewModel` within application code is to use it 
 | `title` | Display title — `@bindable`, persisted. Initialized from viewSpec. |
 | `titleDetails` | Dynamic suffix appended after `title`. Not persisted. |
 | `fullTitle` | Computed: `title` + `titleDetails`, space-separated. |
-| `icon` | Display icon — `@bindable`. Initialized from viewSpec. |
-| `viewState` | `PlainObject` for custom view-specific state — `@bindable`, persisted. |
-| `isActive` | Whether the view is currently visible (e.g. the active tab in a stack). |
+| `icon` | Display icon - `@bindableRef`. Initialized from viewSpec. |
+| `viewState` | `PlainObject` for custom view-specific state - `@bindableRef`, persisted. |
+| `isActive` | Whether the view is currently visible (e.g. the active tab in a stack). DashContainer only. Undefined on a DashCanvas. |
 | `extraMenuItems` | `MenuItemLike[]` for additional context menu items specific to this view. |
-| `renderMode` | Resolved from viewSpec, falling back to the container model. |
-| `refreshMode` | Resolved from viewSpec, falling back to the container model. |
+| `renderMode` | DashContainer only. Resolved from viewSpec, falling back to the container model. |
+| `refreshMode` | DashContainer only. Resolved from viewSpec, falling back to the container model. |
 
 **Key methods:**
 
@@ -576,8 +577,13 @@ class MetricWidgetModel extends HoistModel {
 
 ### Context Menus
 
-Right-click on tabs (DashContainer) or widget headers (DashCanvas) shows a context menu for adding,
-removing, and renaming views. The menu respects all locking and permission flags.
+Right-click on a DashContainer tab shows a context menu for adding, removing, and renaming views.
+
+On a DashCanvas, right-click on the canvas background shows a menu with Add and Refresh. Each
+widget header has a menu button that offers Add, Remove, Rename, Replace, and Duplicate. Set
+`hideMenuButton` on the viewSpec to hide it.
+
+The menus respect all locking and permission flags.
 
 Custom menu items can be added at two levels:
 
@@ -678,7 +684,8 @@ override onLinked() {
 ### Conditional ViewSpecs
 
 Use `omit` to conditionally include viewSpecs based on user roles or other runtime conditions.
-`omit` is `Thunkable`, so it can be a static boolean or a function evaluated at render time:
+`omit` is `Thunkable`, so it can be a static boolean or a function. The model calls a function
+once, when it is constructed. Later changes to the values the function reads have no effect:
 
 ```typescript
 viewSpecs: [
@@ -693,6 +700,12 @@ viewSpecs: [
 ### Dashboard in a Model
 
 ```typescript
+import {
+    DashContainerModel,
+    DashContainerViewSpec,
+    DashContainerViewState
+} from '@xh/hoist/desktop/cmp/dash';
+
 class WorkspaceModel extends HoistModel {
     @managed dashModel = new DashContainerModel({
         viewSpecs: this.buildViewSpecs(),
@@ -709,7 +722,7 @@ class WorkspaceModel extends HoistModel {
         ];
     }
 
-    private get defaultLayout() {
+    private get defaultLayout(): DashContainerViewState[] {
         return [{
             type: 'row',
             content: [
@@ -731,6 +744,12 @@ For dashboards that support named, saveable, and shareable views, persist throug
 `XH.appModel`:
 
 ```typescript
+import {
+    DashContainerModel,
+    DashContainerViewSpec,
+    DashContainerViewState
+} from '@xh/hoist/desktop/cmp/dash';
+
 class WorkspaceModel extends HoistModel {
     @managed dashModel: DashContainerModel;
 
@@ -753,7 +772,7 @@ class WorkspaceModel extends HoistModel {
         ];
     }
 
-    private get defaultLayout() {
+    private get defaultLayout(): DashContainerViewState[] {
         return [{
             type: 'row',
             content: [

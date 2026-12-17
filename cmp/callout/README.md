@@ -12,7 +12,7 @@ Hoist has three components that look alike. Choose by where the message sits:
 - **Callout** - a block inside a body of content, read along with the content around it. It has
   no buttons and does not close.
 - **`Banner`** - a status strip in app or panel chrome, edge to edge, with optional close and
-  action buttons. Show one with `Panel.banner`, or with `XH.showBanner()` on desktop. See
+  action buttons. Show one with `Panel.banner`, or app-wide with `XH.showBanner()`. See
   [Panel Banners](../../desktop/cmp/panel/README.md#banners).
 - **`Card`** - a bordered container that groups other components under a header, and can
   collapse. Use it for a section, not for a message.

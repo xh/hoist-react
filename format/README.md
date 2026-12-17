@@ -50,13 +50,14 @@ Formatter functions take a **value** and optional **options**, returning formatt
 Use them in render methods, tooltips, and anywhere you have a value in hand:
 
 ```typescript
+import {span} from '@xh/hoist/cmp/layout';
 import {fmtNumber, fmtPercent, fmtDate} from '@xh/hoist/format';
 
 // Inline formatting in a component
 span(fmtNumber(totalRevenue, {precision: 0, prefix: '$'}))
 
 // In a tooltip or label
-const label = `Change: ${fmtPercent(pctChange, {precision: 0, colorSpec: true, withSignGlyph: true})}`;
+const label = `Change: ${fmtPercent(pctChange, {precision: 0, withPlusSign: true})}`;
 
 // Date formatting
 const dateStr = fmtDate(trade.settleDate);
@@ -82,7 +83,7 @@ const columns = [
 ];
 ```
 
-Every formatter function has a corresponding renderer factory:
+Each `fmt*` number and date formatter in this table has a renderer factory:
 
 | Formatter | Renderer Factory |
 |-----------|-----------------|
@@ -375,7 +376,7 @@ Real-world example — a currency column with ledger formatting:
 
 ```typescript
 import {numberTextRenderer} from '@xh/hoist/format';
-import {ExcelFormat} from '@xh/hoist/cmp/grid';
+import {ColumnSpec, ExcelFormat} from '@xh/hoist/cmp/grid';
 
 const ccyValueCol: ColumnSpec = {
     align: 'right',
@@ -463,7 +464,7 @@ When `precision` is a fixed number, `zeroPad` defaults to `true`. When `precisio
 
 ### Rounding
 
-Digits come from the browser's `Intl.NumberFormat`, fixed to `en-US`. Values round half away from
+Digits match `Intl.NumberFormat` for `en-US`. Values round half away from
 zero on their decimal digits, for both signs: `2.5` gives `3`, `-2.5` gives `-3`, and `1.005` at 2
 places gives `1.01`. Near a tie, Hoist shifts the decimal point before it rounds, which absorbs most
 float error from arithmetic. So `fmtPercent(0.0045, {precision: 1})` gives `"0.5%"`, although
@@ -490,6 +491,7 @@ fmtBillions(1200000000, {precision: 2, label: true}) // "1.20b"
 Example of a market value column, in millions:
 
 ```typescript
+import {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {millionsTextRenderer, fmtNumberTooltip} from '@xh/hoist/format';
 
 const mktValCol: ColumnSpec = {
@@ -519,8 +521,8 @@ thresholds are active.
 
 #### `fmtPrice(v, opts?)`
 
-Formats a market price with intelligent precision — 2 decimal places for values under 1000,
-0 for larger values.
+Formats a market price with intelligent precision. When `precision` is not set, it uses 2 decimal
+places if the absolute value is non-zero and under 1000, and 0 otherwise.
 
 ```typescript
 fmtPrice(42.5)     // "42.50"
@@ -651,6 +653,7 @@ The formatter classifies dates into three buckets:
 
 ```typescript
 import {fmtCompactDate, compactDateTextRenderer} from '@xh/hoist/format';
+import {LocalDate} from '@xh/hoist/utils/datetime';
 
 // Assuming today is 2026-02-08:
 fmtCompactDate(new Date('2026-02-08T15:45:00'))  // "3:45pm"    (same day → time only)
@@ -702,7 +705,7 @@ fmtJson(jsonString, {space: 4}) // 4-space indent
 
 ### `capitalizeWords(str)`
 
-Capitalizes the first letter of each space-separated word.
+Capitalizes the first letter of each space-separated word and lower-cases the rest.
 
 ## Common Patterns
 
@@ -713,7 +716,7 @@ module, pairing formatters with matching `ExcelFormat` values for consistent dis
 
 ```typescript
 import {numberTextRenderer, dateTextRenderer} from '@xh/hoist/format';
-import {ExcelFormat} from '@xh/hoist/cmp/grid';
+import {ColumnSpec, ExcelFormat} from '@xh/hoist/cmp/grid';
 
 // Shared column definitions
 export const hoursCol: ColumnSpec = {
@@ -735,9 +738,10 @@ Applications often wrap `fmtNumber` in app-specific functions that add domain co
 (currency prefixes, custom scaling thresholds, masking):
 
 ```typescript
-// App-specific money formatter with scaling
+import {span} from '@xh/hoist/cmp/layout';
 import {fmtNumber, NumberFormatOptions} from '@xh/hoist/format';
 
+// App-specific money formatter with scaling
 export function fmtMoney(v: number, opts: NumberFormatOptions = {}) {
     if (v == null) v = 0;
     return v >= 1000000
@@ -803,10 +807,11 @@ const dayOfWeekCol: ColumnSpec = {
 
 Hoist does not yet offer built-in localization, but it is on the roadmap. Today it assumes English
 and US conventions: its own UI text (buttons, menus, prompts) is English, `fmtDate()` uses MomentJS's
-default `en` locale, `fmtNumber()` uses `Intl.NumberFormat` fixed to `en-US`, and the calendars of
-both desktop and mobile `DateInput` are fixed to date-fns' `en-US` locale. Each of these libraries -
-along with ag-Grid and Highcharts - supports other locales, so localizing a Hoist app is
-achievable, but it means coordinating all of them and is not yet a turnkey setting.
+default `en` locale, `fmtNumber()` formats digits as `Intl.NumberFormat` does for `en-US`, and the
+calendars of both desktop and mobile `DateInput` default to the `en-US` locale. An app can pass
+another `locale` in `dayPickerProps`. Each of these libraries - along with ag-Grid and Highcharts -
+supports other locales, so localizing a Hoist app is achievable, but it means coordinating all of
+them and is not yet a turnkey setting.
 
 ## Related Packages
 

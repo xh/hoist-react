@@ -12,10 +12,12 @@ item renderer or the surrounding layout, as in `GroupingChooser`.
 
 It is built on [dnd-kit](https://dndkit.com) (`@dnd-kit/react`), which Hoist wraps in
 [`/kit/dnd-kit/`](../../kit/README.md). Use the kit directly only for layouts a list can't express,
-such as dragging between two lists. Its `dragDropProvider` applies the same sensors and plugins as
-this list, and it exports the helpers the list uses: `DND_TRANSITION` for `useSortable`, `moveItem`
-for the live order and `stopDragKeys` for a handle's `onKeyDown`. Give each sortable a `data.label`
-and `data.count`, which the screen reader announcements read.
+such as dragging between two lists. Its `dragDropProvider` applies Hoist's default sensors and
+plugins. The list uses the same ones, except that `handle: 'item'` uses `DND_CLICKABLE_SENSORS` and
+its instructions add the Alt-arrow move. The kit also exports the helpers the list uses:
+`DND_TRANSITION` for `useSortable`, `moveItem` for the live order and `stopDragKeys` for a handle's
+`onKeyDown`. Give each sortable a `data.label` and `data.count`, which the screen reader
+announcements read.
 
 ## Usage
 
@@ -56,9 +58,10 @@ throws if a key is missing or repeated.
   users should grab.
 
 A drag starts when a pointer holds a handle for 200ms, or when a mouse moves 4px, whichever comes
-first. Either way the item lifts at once, which is the cue that it is held. A quick click on a
-handle or row still clicks. On touch only the hold starts a drag, so a finger can still scroll the
-list.
+first. Either way the item lifts at once, which is the cue that it is held. With `handle: 'item'`,
+a mouse starts a drag only when it moves 4px, so a slow click on a row still clicks. A quick click
+on a handle or row still clicks. On touch only the hold starts a drag, so a finger can still
+scroll the list.
 
 ### Keyboard
 

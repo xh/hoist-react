@@ -303,6 +303,15 @@ important guidelines to internalize:
   only to remove them. Other Unicode characters (arrows, symbols, accented letters, etc.) are fine
   in code comments when they aid clarity.
 
+## Documentation
+
+Docs are part of the product. Developers and AI agents act on them as written, so a change to
+public behavior is not done until its docs match: the package README, the doc comments, and any
+concept doc that describes the behavior.
+
+Read [`docs/doc-conventions.md`](docs/doc-conventions.md) before you write or change a doc. Check
+every statement and sample against the source before you commit it.
+
 ## Git Workflow
 
 **Branching, committing, and pushing all require an explicit ask - never do them unprompted.**

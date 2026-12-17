@@ -6,8 +6,10 @@ The `/promise/` package extends the global `Promise` prototype with Hoist-specif
 error handling, activity tracking, UI masking, and timeouts. It also provides standalone utility
 functions for starting and managing promise chains.
 
-All extensions are chainable and preserve the original promise's resolved value — they add
-cross-cutting behavior without changing the data flowing through the chain.
+The `track`, `linkTo`, `tap`, `wait` and `timeout` extensions are chainable and preserve the
+original promise's resolved value. They add cross-cutting behavior without changing the data
+flowing through the chain. `thenAction` resolves with its callback's result. The `catch` variants
+pass a fulfilled value through and resolve with their handler's result when they catch an error.
 
 ```
 /promise/
@@ -44,10 +46,10 @@ interval. Rejects with a timeout exception if the condition is not met in time:
 import {waitFor} from '@xh/hoist/promise';
 
 // Wait for a model to finish loading
-await waitFor(() => model.loadCompleted, {interval: 100, timeout: 10000});
+await waitFor(() => model.lastLoadCompleted != null, {interval: 100, timeout: 10000});
 
 // Defaults: interval=50ms, timeout=5000ms
-await waitFor(() => document.querySelector('.my-element'));
+await waitFor(() => !!document.querySelector('.my-element'));
 ```
 
 ### resolve / never
@@ -95,14 +97,15 @@ this.refreshCacheAsync()
 Selectively catch exceptions by name or predicate, re-throwing anything that doesn't match:
 
 ```typescript
-// Catch by predicate — handler is optional, omit to silently swallow
+// Catch by predicate - handler is optional, omit to silently swallow.
+// The selector receives an `unknown` value, so cast it to read its properties.
 fetchAsync()
-    .catchWhen(e => e.isFetchAborted);        // swallow aborts, return undefined
+    .catchWhen(e => (e as FetchException).isFetchAborted);   // swallow aborts, return undefined
 
 // Catch by predicate with handler
 fetchAsync()
     .catchWhen(
-        e => e.httpStatus === 404,
+        e => (e as FetchException).httpStatus === 404,
         () => this.showNotFound()
     );
 
@@ -112,11 +115,13 @@ fetchAsync()
 
 // Catch with default handler, only for matching exceptions
 fetchAsync()
-    .catchDefaultWhen(e => e.isFetchAborted, {showAlert: false});
+    .catchDefaultWhen(e => (e as FetchException).httpStatus === 404, {alertType: 'toast'});
 ```
 
+`FetchException` is exported from `@xh/hoist/svc`.
+
 The `selector` parameter accepts:
-- A function `(e) => boolean` — filter by any exception property
+- A function `(e: unknown) => boolean` - filter by any exception property
 - A string or array of strings — match against `e.name`
 
 ### Activity Tracking
@@ -140,8 +145,8 @@ this.savePositionAsync(positionId)
     });
 ```
 
-Routine exceptions (those marked `isRoutine`) are not tracked. Elapsed time is automatically
-nulled out if an interactive re-login occurred during the promise's execution.
+Routine exceptions (those marked `isRoutine`) are not tracked. Elapsed time is nulled out if
+an interactive re-login that took more than 2 seconds completed during the promise's execution.
 
 ### UI Masking
 
@@ -156,7 +161,7 @@ import {TaskObserver} from '@xh/hoist/core';
 loadTask = TaskObserver.trackLast();
 
 async fetchPositionsAsync() {
-    return XH.fetchJson({url: 'positions'}).linkTo(this.loadTask);
+    return this.runner().linkTo(this.loadTask).fetchJson({url: 'positions'});
 }
 
 // With a message shown on the mask
@@ -224,8 +229,8 @@ fetchAsync()
     });
 ```
 
-**Avoid:** Using `thenAction` when you can use `async/await` inside an `@action` method instead
-— it's more readable and doesn't require special handling.
+**Avoid:** Using `thenAction` when you can use `async/await` with `runInAction()` for the writes
+after each `await` instead - it's more readable. See the Standard Load Pattern below.
 
 ### Pass-through
 
@@ -277,10 +282,12 @@ Handle expected errors gracefully while letting unexpected ones bubble to the de
 ```typescript
 this.submitOrderAsync()
     .catchWhen('ValidationException', e => {
-        this.showValidationErrors(e.details);
+        this.showValidationErrors((e as HoistException).message);
     })
     .catchDefault();  // everything else gets standard handling
 ```
+
+`HoistException` is a type exported from `@xh/hoist/exception`.
 
 ## Common Pitfalls
 
@@ -302,8 +309,10 @@ sees it, so tracking records a success.
 
 ### `thenAction` vs `async/await`
 
-Inside an `@action`-decorated `async` method, all synchronous code between `await` calls runs
-within an action context automatically. `thenAction` is only needed in raw `.then()` chains.
+`@action` on an `async` method covers only the code before its first `await`. Wrap observable
+writes after an `await` in `runInAction()` or call a separate `@action` method. Assigning a
+`@bindable` property needs no wrapper, because its setter already runs in an action. `thenAction`
+is the equivalent for a raw `.then()` chain.
 
 ### `@managed` on TaskObserver
 

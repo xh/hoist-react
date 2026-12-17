@@ -10,12 +10,12 @@ applications. These are organized into five sub-packages by domain:
 ├── async/       # Async iteration, Timer
 ├── datetime/    # Time constants, LocalDate
 ├── js/          # Language helpers, decorators, logging, DOM, versioning
-├── react/       # React hooks, layout props, class names, observable refs
+├── react/       # React hooks, layout props, ref composition, portals, observable refs
 └── impl/        # Internal helpers (not for application use)
 ```
 
-All public exports are available via their sub-package path (e.g. `@xh/hoist/utils/js`) or
-through the top-level `@xh/hoist/utils/support` barrel export.
+All public exports are available via their sub-package path, for example
+`@xh/hoist/utils/js`.
 
 ## Async Utilities
 
@@ -24,13 +24,16 @@ Import from `@xh/hoist/utils/async`.
 ### Timer
 
 `Timer` is a promise-aware recurring task runner designed for polling, auto-refresh, and
-scheduled operations. It prevents overlapping executions and handles failures gracefully.
+scheduled operations. It prevents overlapping executions and keeps running after a failed run.
+A run that times out is not cancelled, so the next run can overlap it.
 
 Timer implements `destroy()` and should typically be installed on a `@managed` model property
 so it is automatically cancelled when the owning model is destroyed.
 
 ```typescript
-import {Timer, SECONDS} from '@xh/hoist/utils/support';
+import {managed} from '@xh/hoist/core';
+import {Timer} from '@xh/hoist/utils/async';
+import {SECONDS} from '@xh/hoist/utils/datetime';
 
 // Poll for updates every 30 seconds — @managed ensures cleanup
 @managed timer = Timer.create({
@@ -40,7 +43,7 @@ import {Timer, SECONDS} from '@xh/hoist/utils/support';
     delay: true        // wait one interval before first run
 });
 
-// Dynamic interval from an AppConfig key — re-evaluated after each run
+// Dynamic interval from an AppConfig key - re-read on each timer heartbeat
 Timer.create({
     runFn: () => this.syncAsync(),
     interval: 'syncIntervalSecs',   // looked up via XH.configService
@@ -90,7 +93,8 @@ Named constants for common duration calculations. Use these with `Timer`, `older
 and other duration-based APIs:
 
 ```typescript
-import {SECONDS, MINUTES, HOURS, ONE_MINUTE, ONE_HOUR} from '@xh/hoist/utils/datetime';
+import {Timer} from '@xh/hoist/utils/async';
+import {MINUTES, SECONDS, olderThan} from '@xh/hoist/utils/datetime';
 
 Timer.create({runFn: myFn, interval: 30, intervalUnits: SECONDS});
 
@@ -111,7 +115,7 @@ if (olderThan(lastFetch, 5 * MINUTES)) { /* ... */ }
 Check if a timestamp has aged past a threshold:
 
 ```typescript
-import {olderThan, ONE_MINUTE} from '@xh/hoist/utils/datetime';
+import {olderThan, MINUTES} from '@xh/hoist/utils/datetime';
 
 // Returns true if lastRefresh is more than 5 minutes ago (or null)
 if (olderThan(lastRefresh, 5 * MINUTES)) {
@@ -155,9 +159,11 @@ import {LocalDate} from '@xh/hoist/utils/datetime';
 const maturity = LocalDate.get('2025-09-15');
 const sameDay = LocalDate.get('20250915');       // YYYYMMDD also supported
 
-// from() — accepts any moment-parseable input, including ISO timestamps.
-// Use when parsing dates from external sources where the format may vary
-const fromTimestamp = LocalDate.from('2025-09-15T14:30:00Z');  // time/zone discarded
+// from() - accepts any moment-parseable input, including ISO timestamps.
+// A timestamp becomes the calendar day of that instant in the browser's time zone,
+// which can differ from the date written in the string. Use get() with the date part
+// when you want the date as written
+const fromTimestamp = LocalDate.from('2025-09-15T14:30:00Z');  // browser-local day
 
 // Convenience factories
 const today = LocalDate.today();
@@ -241,10 +247,10 @@ prepending the class name as a source label:
 ```typescript
 // In a HoistModel or HoistService — class name prepended automatically
 this.logInfo('Loaded', positions.length, 'positions');
-// → [PortfolioModel] | Loaded | 2847 | positions
+// → [PortfolioModel [7]] | Loaded | 2847 | positions
 
-this.logWarn('Stale data — last refresh was', minutesAgo, 'minutes ago');
-// → [PortfolioModel] | Stale data — last refresh was | 12 | minutes ago
+this.logWarn('Stale data - last refresh was', minutesAgo, 'minutes ago');
+// → [PortfolioModel [7]] | Stale data - last refresh was | 12 | minutes ago
 
 this.logDebug('Filter applied:', filter);
 // → (no output at default log level — zero overhead)
@@ -258,7 +264,7 @@ both sync and async functions, logging elapsed time on completion:
 ```typescript
 // Time an async operation — returns the awaited result
 const summary = await this.withInfo('Computing summary', () => this.computeSummaryAsync());
-// → [PortfolioModel] | Computing summary | 342ms
+// → [PortfolioModel [7]] | Computing summary | 342ms
 
 // withDebug for lower-priority sync timing — no logging overhead at default level
 this.withDebug('Filtering records', () => {
@@ -301,7 +307,7 @@ The logging functions can also be imported directly for use outside of `HoistBas
 Pass a source label as the last argument:
 
 ```typescript
-import {logInfo, logWarn, withInfo} from '@xh/hoist/utils/js';
+import {logInfo, warnIf} from '@xh/hoist/utils/js';
 
 logInfo('Cache cleared', 'MyCacheHelper');
 // → [MyCacheHelper] | Cache cleared
@@ -333,7 +339,7 @@ General-purpose helpers for objects, arrays, and strings:
 ```typescript
 import {observeResize, consumeEvent, elemWithin, scrollIntoViewWithin} from '@xh/hoist/utils/js';
 
-// Observe element resizing with debounce
+// Observe element resizing with debounce. In components, use the useOnResize hook instead
 const observer = observeResize(
     (rect) => this.updateLayout(rect),
     myElement,
@@ -348,6 +354,9 @@ if (elemWithin(event.target, 'xh-grid-cell')) { /* ... */ }
 
 // Scroll a list just far enough to show an item, without moving the page around it
 scrollIntoViewWithin(itemEl, listEl, 'smooth');
+
+// Stop observing when finished
+observer.disconnect();
 ```
 
 ### Version Utilities
@@ -442,13 +451,13 @@ class PriceFeedModel extends HoistModel {
 }
 ```
 
-Both hooks can be composed together via `composeRefs` when a component needs to track
-both resize and visibility:
+Compose both hooks with `useComposedRefs` when a component needs to track both resize and
+visibility. Use `composeRefs` only where hooks are not available:
 
 ```typescript
-import {composeRefs} from '@xh/hoist/utils/react';
+import {useComposedRefs, useOnResize, useOnVisibleChange} from '@xh/hoist/utils/react';
 
-const ref = composeRefs(
+const ref = useComposedRefs(
     useOnVisibleChange(v => model.visible = v),
     useOnResize(({width}) => model.width = width)
 );
@@ -467,7 +476,8 @@ const layoutStyle = getLayoutProps(props);   // {flex: '1', padding: '10px', ...
 const restProps = getNonLayoutProps(props);   // everything else
 ```
 
-Numeric layout prop values are automatically converted to pixel strings (e.g. `10` → `'10px'`).
+Numeric margin, padding, gap and dimension values become pixel strings (for example `10` →
+`'10px'`). Numeric flex values become unitless strings.
 The result is a style object. Apply it as the `style` of a DOM element, or spread it onto a
 component that handles layout props. Never spread it onto a DOM element factory like `div`.
 

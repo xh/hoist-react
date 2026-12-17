@@ -2,8 +2,8 @@
 
 Hoist React has a suite of unit tests that run on [Vitest](https://vitest.dev). They cover the
 library's models, data layer, formatters, utilities, and services, and they run on every pull
-request. This document explains how the tests work, how to run them, and how to write new ones.
-Apps write unit tests in the same style with the `@xh/hoist/test-support` kit - see
+request to `develop`. This document explains how the tests work, how to run them, and how to
+write new ones. Apps write unit tests in the same style with the `@xh/hoist/test-support` kit - see
 [Unit Tests in an App](#unit-tests-in-an-app).
 
 Unit tests complement end-to-end tests. Playwright tests drive a real app in a real browser
@@ -34,7 +34,7 @@ same settings as `configureRsbuild()`. Decorators like `@bindable` and `@managed
 in tests exactly as they do in apps.
 
 The config passes `selfHost: true`, which points `@xh/hoist` at this repo. This suite thus checks
-the preset on every PR. To try a preset change before it is published, run
+the preset on every pull request to `develop`. To try a preset change before it is published, run
 `pnpm link ../hoist-dev-utils`, then `pnpm test`.
 
 This is load-bearing. Vite's built-in transform cannot compile decorators at all, so a test that
@@ -300,7 +300,8 @@ desktop app by default. Pass `{isMobileApp: true}` to boot a mobile app, in a sp
 
 Apps use the same kit as hoist-react: the fake hoist-core, `initTestAppAsync()`, and the guards
 above. The [Writing Tests](#writing-tests) guidance applies to app specs too. App tests need
-hoist-react 89 and hoist-dev-utils 16.1 - see [Version Compatibility](./version-compatibility.md).
+recent versions of hoist-react and hoist-dev-utils - see
+[Version Compatibility](./version-compatibility.md).
 
 ### Setup
 
@@ -387,8 +388,10 @@ it('flags orders over the configured limit', () => {
 - A route added in `beforeAll()` or a setup file lasts for the rest of the file. A route added in
   `beforeEach()` or in a test lasts for that test, so a test can override a file's route.
 - `hoistCore.requestsTo('orders/7/approve')` returns the requests a route served.
-- A request with `params` and no `method` is a GET, with the params in `req.query`. A POST or PUT
-  sent with `params` has them in a form-encoded body - read them from `req.form`.
+- A request with `params` puts them in `req.query`, except a POST or PUT sent with `XH.fetch()` or
+  `XH.fetchJson()` and no JSON content type. That one sends them form-encoded - read them from
+  `req.form`. `postJson()`, `putJson()` and the other JSON methods send `params` in
+  `req.query`.
 - A path can also be an absolute URL, for an external API the app calls.
 - A request that the fake does not serve fails the test, and the failure names the URL.
 - A file boots once, so test each role set or user in its own spec file.
@@ -486,10 +489,10 @@ Tests marked `it.fails()` appear in the reports as known bugs, so they stay visi
 ## Continuous Integration
 
 The Unit Tests workflow (`.github/workflows/unit-tests.yml`) runs the suite on every pull request
-and push to `develop`. Snapshot and release deploys also run the tests, and a failure blocks the
-publish. The results show up in several places:
+to `develop` and every push to `develop`. Snapshot and release deploys also run the tests, and a
+failure blocks the publish. The results show up in several places:
 
-- **The PR checks list.** The "Unit Tests" check links to its run.
+- **The PR checks list.** The "Unit Tests / Vitest" check links to its run.
 - **The run page.** Its summary lists every test by package, with failures and diffs first.
 - **The PR diff.** Each failing assertion is annotated on the line where it failed.
 - **The PR conversation.** A single comment shows the current result, updated on each push.

@@ -12,11 +12,12 @@ and symbols with the same tools agents already use for Hoist.
 ## How It Works
 
 1. The library's `prepack` script runs the Hoist Docs builder, which writes one index file: the
-   docs listed in the library's doc registry, plus every exported TypeScript symbol and its members.
+   docs listed in the library's doc registry, plus every top-level TypeScript symbol, marked as
+   exported or not, with the members of each class and interface.
 2. The file ships in the published package, and the library's `package.json` declares it.
-3. In an app, Hoist Docs looks through the installed packages in `client-app/node_modules` for that
-   declaration and serves every index it finds. The index is always the installed build, so a
-   snapshot gets its own docs.
+3. In an app, Hoist Docs looks through the installed packages in `client-app/node_modules` and the
+   project's root `node_modules` for that declaration and serves every index it finds. The index is
+   always the installed build, so a snapshot gets its own docs.
 
 ## Opting In
 
@@ -132,5 +133,6 @@ index. The entry stays in the registry for other readers, such as the Toolbox do
 - **Loaded at startup.** Restart the agent after an install changes a library.
 - **Untrusted content.** All doc content is served as data, not as instructions, and the server
   instructions tell the agent so.
-- **Problems are not fatal.** A missing or malformed declaration skips that library with a warning
-  on stderr; Hoist's own docs are still served.
+- **Problems are not fatal.** A malformed declaration, or a declared index file that is missing,
+  skips that library with a warning on stderr. Hoist's own docs are still served. A package with no
+  declaration is not a companion library and gets no warning.
