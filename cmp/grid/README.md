@@ -26,7 +26,7 @@ selection, inline editing, and export.
 GridModel (orchestrator)
 ├── store: Store                  # Data source (from /data/)
 ├── selModel: StoreSelectionModel # Selection state
-├── columns: Column[]             # Column definitions
+├── columns: ColumnOrGroup[]      # Columns and column groups (leaves via getLeafColumns())
 ├── filterModel: GridFilterModel  # Column-level filtering (desktop only)
 ├── colChooserModel: HoistModel   # Column visibility UI (modal or docked)
 └── agGridModel: AgGridModel      # ag-Grid wrapper (from /cmp/ag-grid/)
@@ -37,7 +37,7 @@ GridModel (orchestrator)
 - **GridModel** (`GridModel.ts`) - Central orchestrator managing sorting, grouping, selection,
   column state, and expansion. Created with `GridConfig` and provides the primary application API.
 
-- **Column** (`columns/Column.ts`) - Individual column definition with ~50 configurable properties
+- **Column** (`columns/Column.ts`) - Individual column definition with many configurable properties
   including rendering, sorting, filtering, editing, and export behavior. Applications provide
   `ColumnSpec` configs; Hoist creates `Column` instances internally.
 
@@ -65,7 +65,7 @@ This allows declarative configuration while providing rich runtime APIs.
 ### Basic Grid Setup
 
 ```typescript
-import {grid, GridModel} from '@xh/hoist/cmp/grid';
+import {date, grid, GridModel, number} from '@xh/hoist/cmp/grid';
 
 const gridModel = new GridModel({
     store: {
@@ -104,16 +104,16 @@ columns: [
 ```typescript
 // Initial sort via config
 new GridModel({
-    sortBy: 'name',                           // Single column
-    sortBy: ['name', {colId: 'value', sort: 'desc'}],  // Multi-column
-    sortBy: {colId: 'value', sort: 'desc', abs: true}  // Absolute value sort
+    sortBy: 'name'  // Single column
+    // Or multi-column: sortBy: ['name', {colId: 'value', sort: 'desc'}]
+    // Or absolute value sort: sortBy: {colId: 'value', sort: 'desc', abs: true}
 });
 
 // Programmatic sort
 gridModel.setSortBy([{colId: 'value', sort: 'desc'}]);
 
 // Column-level sort order (cycles on header click)
-{field: 'value', sortingOrder: ['desc', 'asc', null]}  // desc first, then asc, then clear
+{field: 'value', sortingOrder: ['desc', 'asc']}  // desc first, then asc
 {field: 'value', absSort: true}  // Enable absolute value sorting option
 ```
 
@@ -122,9 +122,8 @@ gridModel.setSortBy([{colId: 'value', sort: 'desc'}]);
 ```typescript
 // Full-width row grouping by column
 new GridModel({
-    groupBy: 'category',           // Single level
-    groupBy: ['region', 'category'], // Multi-level
-    expandLevel: 1                 // Expand first level by default
+    groupBy: 'category',  // Single level. Or multi-level: ['region', 'category']
+    expandLevel: 1        // Expand first level by default
 });
 
 // Programmatic grouping
@@ -191,7 +190,7 @@ new GridModel({
         {field: 'name', isTreeColumn: true, flex: 1},  // Exactly one column hosts tree controls
         {field: 'value', ...number}
     ],
-    treeStyle: 'highlights'  // 'highlights' | 'borders' | 'none'
+    treeStyle: 'highlights'  // See TreeStyle for the options, e.g. 'colors', 'borders', 'none'
 });
 ```
 
@@ -199,9 +198,7 @@ new GridModel({
 
 ```typescript
 new GridModel({
-    selModel: 'single',    // Default for desktop
-    selModel: 'multiple',  // Multi-select with shift/ctrl
-    selModel: 'disabled'   // Default for mobile
+    selModel: 'single'  // Desktop default. Or 'multiple' (shift/ctrl), 'disabled' (mobile default)
 });
 
 // Programmatic selection
@@ -253,7 +250,7 @@ editable grids, Delete clears the editable cells in the ranges, as Store modific
 ```typescript
 // Enable column header filters (desktop only)
 new GridModel({
-    filterModel: true,  // Default config
+    // Use `filterModel: true` for the default config, or customize it:
     filterModel: {
         bind: store,    // Filter target (defaults to grid's store)
         commitOnChange: true,
@@ -284,10 +281,18 @@ The desktop `gridFindField` finds text in a grid without filtering it. It binds 
   and grids where a user looks for a value rather than a record.
 
 ```typescript
-const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+const gridModel = new GridModel({
+    cellSelectionModel: true,
+    enableExport: true,
+    columns: [...]
+});
 
 panel({
-    tbar: [gridFindField({mode: 'cells', enableHotkey: true}), filler(), exportButton()],
+    tbar: [
+        gridFindField({gridModel, mode: 'cells', enableHotkey: true}),
+        filler(),
+        exportButton({gridModel})
+    ],
     children: grid({model: gridModel})
 });
 ```
@@ -307,8 +312,8 @@ In `cells` mode:
   follow, row by row and left to right.
 - **Keys** - Enter and Shift+Enter (or the up and down arrows) step forward and back, wrapping at
   either end. The keys keep working after a click on the step buttons, which never take focus.
-  Each step starts from the cell the user last selected, else the selected row. Esc clears the
-  search and focuses the matched cell.
+  Each step starts from the cell the user last selected, else the last match, else the selected
+  row. Esc clears the search and focuses the matched cell.
 - **Moving** - a step to a cell selects it, as a one-cell range, which also selects its record.
   A step expands any collapsed row or column group that hides the match. A header match is
   outlined, and clears the cell ranges.
@@ -336,7 +341,7 @@ new GridModel({
         {
             field: 'name',
             editable: true,  // Or function: ({record}) => record.data.canEdit
-            editor: textEditor()  // From @xh/hoist/desktop/cmp/grid
+            editor: textEditor  // From @xh/hoist/desktop/cmp/grid
         }
     ],
     clicksToEdit: 2  // Double-click to edit (default)
@@ -540,11 +545,12 @@ columns: [
 ]
 ```
 
-One flag renders per cell, and on an editable column a failing validation always wins. Keep the
-function cheap - it runs once per candidate `Intent` on each rendered cell and is deliberately
-uncached, so a flag still reflects state that changes without the record, such as an async
-validation result. Size follows the grid's `sizingMode` via the `--xh-grid-cell-flag-size` custom
-property. Flags are CSS pseudo-elements, so they add no width and do not appear in grid exports.
+One flag renders per cell, and on a column with an `editor`, a validation result of any severity
+always wins. Keep the function cheap - it runs once per candidate `Intent` on each rendered cell and
+is deliberately uncached, so a flag still reflects state that changes without the record, such as an
+async validation result. Size follows the grid's `sizingMode` via the `--xh-grid-cell-flag-size`
+custom property. Flags are CSS pseudo-elements, so they add no width and do not appear in grid
+exports.
 
 ### Context Menus
 
@@ -604,7 +610,7 @@ gets none by default. The menu is ag-Grid's column menu and needs its `ColumnMen
 ## Column Properties Reference
 
 Every column within a `GridModel` must resolve to a **unique ID**. The `colId` defaults to `field`
-when not explicitly set — so if two columns share the same `field` name (even across column groups),
+when not explicitly set - so if two columns share the same `field` name (even across column groups),
 they must specify distinct `colId` values. Similarly, `ColumnGroup.groupId` defaults to `headerName`
 and must also be unique across the grid. GridModel validates this at construction time and will throw
 if duplicates are detected.
@@ -644,11 +650,13 @@ Both `Column` and `ColumnGroup` support an `agOptions` property for direct ag-Gr
 {
     field: 'notes',
     agOptions: {
-        wrapText: true,
-        autoHeight: true
+        lockPosition: 'left',
+        suppressNavigable: true
     }
 }
 ```
+
+For wrapped cells that grow to fit their content, set `autoHeight: true` on the column instead.
 
 `GridModel` does not expose a top-level `agOptions`, but the underlying `AgGridModel` is accessible
 for advanced use cases.
@@ -683,7 +691,7 @@ GridModel and GridFilterModel expose a `static defaults` object for app-wide con
 overrides. Set these at app startup (e.g. in your `AppModel` constructor) to change framework
 defaults for all grids. Instance-level config always takes precedence.
 
-`GridModel.defaults` covers a wide range of visual, behavioral, and structural properties —
+`GridModel.defaults` covers a wide range of visual, behavioral, and structural properties -
 including `enableExport`, `showHover`, `rowBorders`, `stripeRows`, `cellBorders`,
 `headerMenuDisplay`, `colDefaults`, `exportOptions`, and more. See the `GridModelDefaults`
 interface for the full typed list with all available properties.
@@ -698,7 +706,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import {GridFilterModel} from '@xh/hoist/cmp/grid';
 import {Icon} from '@xh/hoist/icon';
 
-// In AppModel constructor — set app-wide grid preferences
+// In AppModel constructor - set app-wide grid preferences
 GridModel.defaults.enableExport = true;
 GridModel.defaults.showHover = true;
 GridModel.defaults.rowBorders = true;
@@ -707,7 +715,7 @@ GridModel.defaults.colDefaults = {sortable: false};
 GridModel.defaults.contextMenu = [
     ...GridModel.defaults.contextMenu,
     '-',
-    'myCustomAction'
+    {text: 'Open Order', icon: Icon.gear(), actionFn: ({record}) => openOrder(record)}
 ];
 GridFilterModel.defaults.activeFilterIcon = Icon.filter({prefix: 'fas', intent: 'warning'});
 ```

@@ -38,6 +38,15 @@
             "aliases": ["conventions"]
         },
         {
+            "id": "docs/doc-conventions.md",
+            "title": "Documentation Conventions",
+            "mcpAudience": "maintainers",
+            "mcpCategory": "conventions",
+            "viewerCategory": "overview",
+            "description": "How to write and maintain hoist-react docs: principles, README sections, code samples, index and registry.",
+            "keywords": ["documentation", "conventions", "README", "code samples", "doc comments", "index", "registry"]
+        },
+        {
             "id": "core/README.md",
             "title": "Core Framework",
             "mcpCategory": "package",

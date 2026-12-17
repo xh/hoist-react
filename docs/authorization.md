@@ -77,9 +77,13 @@ Hoist defines several built-in roles that control access to framework-level feat
 These roles are used by the framework itself. Applications should define their own roles for
 business-level authorization (see [Best Practices](#best-practices-for-role-design) below).
 
-**`HOIST_ADMIN` does not grant application-level permissions.** It controls access to the Admin
-Console only — it does not automatically include other roles or confer blanket access to business
-features. Avoid using it as a proxy for "can do anything." Keeping `HOIST_ADMIN` scoped to its
+**`HOIST_ADMIN` is not a proxy for business-level permissions.** It does not confer blanket access
+to business features, and Hoist assigns it no application roles. With the built-in role module, it does
+by default imply `HOIST_ADMIN_READER` and `HOIST_IMPERSONATOR`. Admins can then impersonate when
+`xhEnableImpersonation` is `true`. `HOIST_ADMIN` is also the default role for writing global
+JsonBlobs, including ViewManager global views, unless `xhJsonBlobConfig.globalWriteRoles` names
+other roles. See [ViewManager Global View Management](#viewmanager-global-view-management).
+Avoid using it as a proxy for "can do anything." Keeping `HOIST_ADMIN` scoped to its
 intended purpose allows technical staff to retain Admin Console access for monitoring and
 troubleshooting in production, without granting them the ability to take business actions that
 should be reserved for authorized business users.
@@ -109,9 +113,11 @@ XH.renderApp({
 or an object with a custom denial message:
 
 ```typescript
+import {HoistUser, XH} from '@xh/hoist/core';
+
 XH.renderApp({
     // ...
-    checkAccess: (user) => {
+    checkAccess: (user: HoistUser) => {
         if (user.hasRole('APP_USER') || user.isHoistAdmin) return true;
         return {
             hasAccess: false,
@@ -123,8 +129,9 @@ XH.renderApp({
 
 If access is denied, the app transitions to `ACCESS_DENIED` and displays a lockout panel. The
 default message reads `User needs the role "ROLE_NAME" to access this application.` when using
-the string form. Customize via `AppSpec.lockoutMessage` or `AppSpec.lockoutPanel` for a fully
-custom component.
+the string form. To replace the denial message, return `{hasAccess: false, message}` from a
+`checkAccess` function. `AppSpec.lockoutMessage` adds an extra paragraph below the denial message.
+Use `AppSpec.lockoutPanel` for a fully custom component.
 
 The built-in Admin Console uses `checkAccess: 'HOIST_ADMIN_READER'` by default, configured via
 `XH.renderAdminApp()`.
@@ -206,7 +213,7 @@ class ReportModel extends HoistModel {
         if (!XH.getUser().hasRole('DELETE_REPORTS')) {
             throw XH.exception('Insufficient permissions to delete reports.');
         }
-        await XH.postJson({url: 'api/reports/delete', body: {id: report.id}});
+        await XH.postJson({url: 'reports/delete', body: {id: report.id}});
     }
 }
 ```
@@ -229,7 +236,7 @@ const gridModel = new GridModel({
 
 ### ViewManager Global View Management
 
-Hoist Core v42+ decides on the server who may create and manage global views, using roles set
+Hoist Core decides on the server who may create and manage global views, using roles set
 per view `type` in the `xhJsonBlobConfig.globalWriteRoles` soft config.
 `ViewManagerModel.manageGlobal` reflects the server's answer, so apps configure the role there
 rather than with a client-side role check. See
@@ -305,10 +312,10 @@ The Admin Console's role detail panel shows both direct and inherited (effective
 - **Users tab** — All effective users, with their source (direct assignment, directory group, or
   inherited from another role)
 - **Dir. Groups tab** — All effective directory groups (when directory group support is enabled)
-- **Granted To tab** — Roles that grant this role to their members (i.e., roles that include
-  this role as a member)
-- **Inheriting From tab** — Roles that this role inherits from (i.e., roles assigned as members
-  of this role)
+- **Granted To tab** - Roles assigned as members of this role, directly or through inheritance.
+  Their users also get this role.
+- **Inheriting From tab** - Roles that include this role as a member. Users with this role also
+  get those roles.
 
 A visual **role graph** is also provided, showing the inheritance tree for the selected role.
 
@@ -342,11 +349,15 @@ Gate config values support three forms:
 | Syntax | Meaning | Example Config Value |
 |--------|---------|---------------------|
 | `username` | Individual user | `jsmith,mjones` |
-| `*` | All users (wildcard) | `*` |
+| `*` | All users (whole value only) | `*` |
 | `[otherGate]` | Include users from another gate | `jsmith,[powerUsers]` |
 
 Gate names referenced via bracket syntax must contain only alphanumeric characters, underscores,
 and hyphens (matching the pattern `/\[([\w-]+)\]/`).
+
+The `*` wildcard must be the entire config value. Inside a list, such as `jsmith,*`, it matches no
+one. Usernames match exactly, including case. Gate references must not form a cycle, because
+gates that reference each other overflow the stack for any user not listed directly.
 
 The bracket syntax enables gate composition — a gate can reference other gates by name, creating
 a simple inheritance mechanism:
@@ -527,8 +538,9 @@ is not client-visible, `XH.getConf()` will not find it and `hasGate()` will sile
 
 ### Confusing Roles and Gates
 
-Do not use gates as a substitute for proper role management — they lack audit trails, directory
-group integration, and inheritance. Conversely, do not create formal roles for one-off feature
+Do not use gates as a substitute for proper role management. They lack detailed audit entries (a
+config edit is logged, but the entry holds only the config id, not the old or new value), directory group integration, and a real role
+hierarchy. Conversely, do not create formal roles for one-off feature
 toggles that are better served by a gate.
 
 ### Checking Roles Too Early

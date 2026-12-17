@@ -8,7 +8,7 @@ import {textInput} from '@xh/hoist/cmp/input';
 import {naSpan} from '@xh/hoist/admin/AdminUtils';
 import {idRenderer, elapsedRenderer} from '@xh/hoist/admin/columns';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
-import {a, br, div, filler, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
+import {a, br, div, filler, fragment, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
 import type {PropertyTableEntry} from '@xh/hoist/cmp/propertytable';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {heading} from '@xh/hoist/cmp/text';
@@ -140,7 +140,7 @@ const detailRecForm = hoistCmp.factory<ActivityDetailModel>(({model}) => {
 });
 
 function section(icon: ReactElement, title: string, entries: PropertyTableEntry[]) {
-    return [
+    return fragment(
         heading({
             level: 4,
             className: 'xh-admin-activity-detail__heading',
@@ -153,7 +153,7 @@ function section(icon: ReactElement, title: string, entries: PropertyTableEntry[
             nullDisplay: naSpan(),
             entries
         })
-    ];
+    );
 }
 
 const additionalDataPanel = hoistCmp.factory<ActivityDetailModel>(({model}) => {

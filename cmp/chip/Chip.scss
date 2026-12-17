@@ -22,6 +22,9 @@
   align-items: center;
   gap: var(--xh-chip-gap);
   box-sizing: border-box;
+  // Hold full width in a flex row, where a crowd of chips would otherwise all shrink until none are
+  // readable. With `min-width: 0`, a chip given `flexShrink: 1` can still shrink and truncate.
+  flex: none;
   min-width: 0;
   max-width: 100%;
   height: var(--xh-chip-height);

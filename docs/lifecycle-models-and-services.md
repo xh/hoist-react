@@ -1,23 +1,28 @@
 # Lifecycles: Models, Services, and Load/Refresh
 
-This is Part 2 of the Lifecycle documentation, covering the lifecycle of **models and services**
-after the app is running. For the app initialization sequence — how a Hoist app goes from entry
-point to `RUNNING` state — see [Part 1: Application Lifecycle](./lifecycle-app.md).
+This is Part 2 of the Lifecycle documentation, covering the lifecycles of **models and services**.
+For how a Hoist app goes from its entry point to the `RUNNING` state, see
+[Part 1: Application Lifecycle](./lifecycle-app.md).
 
-Once the app is running, Hoist manages three core lifecycles:
+Hoist manages three core lifecycles:
 
-- **HoistModel** — created, linked to a component, loaded, refreshed, destroyed on unmount
-- **HoistService** — created, initialized during startup, loaded/refreshed, lives for app lifetime
-- **LoadSupport** — the shared loading/refresh infrastructure used by both
+- **HoistModel** - created, linked to a component, loaded, refreshed, destroyed on unmount
+- **HoistService** - created and initialized during startup, loaded/refreshed, lives for the app
+  lifetime
+- **LoadSupport** - the shared loading/refresh infrastructure used by both
 
 ## HoistModel Lifecycle
 
-A HoistModel progresses through a well-defined sequence of phases. Understanding this sequence is
-essential for knowing where to place initialization code, reactions, and cleanup logic.
+A linked HoistModel goes through a fixed sequence of phases. The sequence tells you where to put
+initialization code, reactions, and cleanup logic.
 
 ```
 Construction → Linking (onLinked) → Post-Link (afterLinked, initial load) → Refresh → Destruction
 ```
+
+A model is **linked** if Hoist creates it for a component, for example via `creates()` or
+`useLocalModel()`. A model that your own code creates is not linked. It has the construction and
+destruction phases only, so its owner must load it and destroy it.
 
 ### Construction
 
@@ -26,10 +31,10 @@ The constructor runs before the model is associated with any component. At this 
 - `LoadSupport` is auto-created if the class overrides `doLoadAsync()`
 - MobX observables declared with `@observable` or `@bindable` are active
 - Persistence decorators (`@persist`) read from the backing store and apply saved values
-- `lookupModel()` is **not yet available** — the model is not yet linked
+- `lookupModel()` and `@lookup` properties are **not yet available**
 
-This is the right place for creating child models, stores, and other infrastructure that doesn't
-depend on the component hierarchy:
+Create child models, stores, and other objects here if they do not depend on the component
+hierarchy:
 
 ```typescript
 class OrderPanelModel extends HoistModel {
@@ -47,12 +52,12 @@ class OrderPanelModel extends HoistModel {
 ### Linking (`onLinked`)
 
 When the owning component renders for the first time, Hoist links the model to the component
-hierarchy. The linking sequence (implemented in `core/model/Hooks.ts`) is:
+hierarchy:
 
-1. `_modelLookup` is set — `lookupModel()` becomes available
-2. `@lookup`-decorated properties are resolved from the ancestor hierarchy
-3. `componentProps` is set from the component's current props
-4. **`onLinked()` is called**
+1. `lookupModel()` becomes available.
+2. Hoist resolves `@lookup` properties from the ancestor hierarchy. It throws if it finds no match.
+3. Hoist sets `componentProps` from the component's current props.
+4. Hoist calls **`onLinked()`**.
 
 `onLinked()` runs **during the first render** of the linked component. Use it for work that
 requires access to parent models or component props:
@@ -63,6 +68,8 @@ class DetailPanelModel extends HoistModel {
 
     @managed dashModel: DashContainerModel;
     @managed panelModel: PanelModel;
+
+    @bindable accessor selectedId: StoreRecordId = null;
 
     override onLinked() {
         const {persistWith} = this.parentModel;
@@ -88,7 +95,7 @@ class DetailPanelModel extends HoistModel {
 ```
 
 Key points about `onLinked()`:
-- Runs synchronously during render — avoid heavy async work
+- Runs synchronously during render, so avoid expensive work
 - `lookupModel()` and `@lookup` properties are available
 - `componentProps` are set and readable
 - Safe to create child models that depend on the parent hierarchy
@@ -102,9 +109,8 @@ After the first render completes, Hoist runs a `useEffect` that:
 2. Calls `loadAsync()` if the model has `LoadSupport` (i.e. overrides `doLoadAsync()`)
 3. Registers the model with the nearest `RefreshContextModel` for future refresh cycles
 
-`afterLinked()` runs after the component has mounted — equivalent to `useEffect` timing. Use it
-for work that should happen after the DOM is painted, such as reactions that depend on rendered
-state:
+`afterLinked()` runs after the component has mounted, with the same timing as `useEffect`. Use it
+for work that depends on rendered state:
 
 ```typescript
 override afterLinked() {
@@ -116,41 +122,39 @@ override afterLinked() {
 }
 ```
 
-Note the use of `fireImmediately: true` above — this causes the reaction's `run` function to
-execute once immediately with the current value of the tracked expression, rather than waiting for
-it to change. This is useful for syncing initial state (e.g. setting a badge count from an
-already-populated observable) without duplicating initialization logic outside the reaction.
+With `fireImmediately: true`, the reaction also runs once at the start with the current value of the
+tracked expression. Use it to sync initial state, such as a badge count, without repeating the logic
+outside the reaction.
 
-In practice, `onLinked()` is used more frequently than `afterLinked()`. Most reactions and child
-model creation can happen in `onLinked()`. Use `afterLinked()` when you specifically need
+Most reactions and child models belong in `onLinked()`. Use `afterLinked()` only when you need
 post-render timing.
 
 ### Loading (`doLoadAsync`)
 
-If a model overrides `doLoadAsync()`, Hoist automatically creates a `LoadSupport` instance and
-calls `loadAsync()` after linking. The `doLoadAsync()` method receives a `LoadSpec` describing
-the load:
+If a model overrides `doLoadAsync()`, Hoist creates a `LoadSupport` instance for it. If the model is
+linked, Hoist also calls `loadAsync()` after linking. The `doLoadAsync()` method receives a
+`LoadSpec` describing the load:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
     const data = await XH.fetchJson(
-        {url: 'api/orders'},
+        {url: 'orders'},
         {loadSpec} // Pass to FetchService for auto-refresh awareness
     );
-    if (loadSpec.isStale) return;  // A newer load was triggered — discard results
+    if (loadSpec.isStale) return;  // A newer load was triggered - discard results
 
     this.gridModel.loadData(data);
 }
 ```
 
-**Never call `doLoadAsync()` directly** — always use `loadAsync()`, `refreshAsync()`, or
+**Never call `doLoadAsync()` directly.** Always use `loadAsync()`, `refreshAsync()`, or
 `autoRefreshAsync()`, which create `LoadSpec` instances and route through `LoadSupport`.
 
 See [LoadSupport Deep Dive](#loadsupport-deep-dive) below for details on `LoadSpec` properties.
 
 ### Destruction
 
-When the owning component unmounts, Hoist destroys the model by calling `destroy()`. The base
+When a component unmounts, Hoist calls `destroy()` on its linked model. The base
 `HoistBase.destroy()` implementation:
 
 1. Marks the instance as destroyed (`isDestroyed = true`)
@@ -159,9 +163,9 @@ When the owning component unmounts, Hoist destroys the model by calling `destroy
 3. Calls `XH.safeDestroy()` on all objects registered via `markManaged()`
 4. Calls `XH.safeDestroy()` on all properties decorated with `@managed`
 
-This cascade ensures child models, stores, and other resources are cleaned up automatically. If one
-object's `destroy()` throws, the error is logged and the rest are still destroyed. The
-`@managed` decorator is the primary mechanism for declaring ownership:
+This cascade cleans up child models, stores, and other resources automatically. If one object's
+`destroy()` throws, Hoist logs the error and still destroys the rest. Use the `@managed` decorator
+to declare ownership:
 
 ```typescript
 class ReportModel extends HoistModel {
@@ -169,33 +173,32 @@ class ReportModel extends HoistModel {
     @managed store: Store;
     @managed cubeView: View;
 
-    // NOT @managed — this ViewManagerModel is owned by AppModel, not this model
+    // NOT @managed - this ViewManagerModel is owned by AppModel, not this model
     viewManagerModel: ViewManagerModel;
 }
 ```
 
-**Avoid:** Overriding `destroy()` to manually clean up resources that `@managed` and
-`addReaction()` / `addAutorun()` already handle. The base implementation covers the vast majority
-of cases.
+**Avoid:** Overriding `destroy()` to clean up resources that `@managed` and `addReaction()` /
+`addAutorun()` already handle.
 
 ## HoistService Lifecycle
 
-Services share much of the same loading/refresh infrastructure as models but differ in key ways:
+Services share the same loading infrastructure as models but differ in key ways:
 
 | Aspect | HoistModel | HoistService |
 |--------|-----------|--------------|
 | Creation | Component mount or app code | `XH.installServicesAsync()` during startup |
 | Count | Many instances, matching component tree | One singleton per class |
 | Initialization | `onLinked()` / `afterLinked()` | `initAsync()` during app startup |
-| Component access | `componentProps`, `lookupModel()` | None — not linked to components |
-| Destruction | On component unmount | Typically lives for app lifetime |
+| Component access | `componentProps`, `lookupModel()` | None |
+| Destruction | On component unmount, if linked | Typically lives for app lifetime |
 | Access pattern | Via props, context, or `lookupModel()` | Via `XH.myService` |
 
 ### `initAsync()`
 
-Services are initialized during app startup via `XH.installServicesAsync()`. Each service's
-`initAsync()` is called after construction. Services within a single `installServicesAsync()` call
-are initialized concurrently — use separate `await`ed calls to enforce ordering:
+`XH.installServicesAsync()` constructs each service, then calls its `initAsync()`. Apps call it
+during startup. Services within a single `installServicesAsync()` call initialize concurrently. To
+enforce an order, use separate `await`ed calls:
 
 ```typescript
 // In AppModel.initAsync()
@@ -212,11 +215,13 @@ override async initAsync(ctx: InitContext) {
 
 ```typescript
 class AnalyticsService extends HoistService {
-    override async initAsync() {
+    config: AnalyticsConfig;
+
+    override async initAsync(ctx: InitContext) {
         try {
-            this.config = await XH.fetchJson({url: 'analytics/config'});
+            this.config = await XH.fetchJson({url: 'analytics/config'}, ctx);
         } catch (e) {
-            // Non-fatal — analytics can degrade gracefully
+            // Non-fatal - analytics can degrade gracefully
             this.logWarn('Failed to load analytics config', e);
             this.config = DEFAULT_CONFIG;
         }
@@ -226,31 +231,33 @@ class AnalyticsService extends HoistService {
 
 ### Load Support
 
-Services participate in the same `LoadSupport` system as models — override `doLoadAsync()` to
-enable loading. However, unlike models, **services are not bound to a component and are not
-automatically registered with a `RefreshContextModel`**. This means a service's `doLoadAsync()`
-will not run on app refresh or auto-refresh unless the app explicitly calls `loadAsync()` on it.
+Services use the same `LoadSupport` system as models. Override `doLoadAsync()` to enable loading.
+However, **services are not bound to a component, so Hoist never loads them or registers them with a
+`RefreshContextModel`**. A service's `doLoadAsync()` runs only if the app calls `loadAsync()` on it.
 
-The standard practice is to wire service loads into `AppModel.doLoadAsync()`, passing the
-received `loadSpec` through so that staleness tracking, auto-refresh awareness, and load masking
-work correctly end-to-end:
+The standard practice is to call service loads from `AppModel.doLoadAsync()`. Pass the `loadSpec`
+through, so that staleness tracking, auto-refresh handling, and load masking work end-to-end:
 
 ```typescript
-// In AppModel — wire service loads into the app-level refresh cycle
+// In AppModel - wire service loads into the app-level refresh cycle
 override async doLoadAsync(loadSpec: LoadSpec) {
     await XH.pricingService.loadAsync(loadSpec);
     await XH.portfolioService.loadAsync(loadSpec);
 }
 ```
 
-The service itself simply implements `doLoadAsync()` like a model:
+**Hoist calls `AppModel.doLoadAsync()` on each app refresh, but not at startup.** If your services
+need an initial load, call `this.loadAsync(ctx)` from `AppModel.initAsync()` after you install them.
+See [the full example below](#appmodel-with-phased-service-installation).
+
+The service implements `doLoadAsync()` like a model:
 
 ```typescript
 class PricingService extends HoistService {
     prices: Map<string, number> = new Map();
 
-    override async initAsync() {
-        // One-time setup (e.g. register config keys, set up WebSocket listeners)
+    override async initAsync(ctx: InitContext) {
+        // One-time setup, such as WebSocket subscriptions
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
@@ -260,8 +267,8 @@ class PricingService extends HoistService {
 }
 ```
 
-As with `initAsync()`, the same tiered approach applies to loading — call services sequentially
-when later loads depend on earlier results, or group independent loads together:
+Order service loads as you order service installs. Load services one at a time when later loads
+depend on earlier results, and group independent loads together:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
@@ -278,20 +285,24 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 
 ### Singleton Pattern
 
-Each service class is instantiated once and installed as a camelCase property on `XH`:
+Hoist creates each service class once and installs it as a camelCase property on `XH`:
 
 ```typescript
-class OrderService extends HoistService {...}
-// After installation: XH.orderService
+class OrderService extends HoistService {
+    static instance: OrderService;
+    ...
+}
+// After installation: XH.orderService, or OrderService.instance
 ```
 
-The service is also available as a static singleton on its own class via `OrderService.instance`.
+Hoist also sets the new service on a static `instance` property of its class. `HoistService` does
+not declare that property. Declare it on your class, as shown, to get typed access.
 
 ## LoadSupport Deep Dive
 
-`LoadSupport` is the shared infrastructure that powers `loadAsync()`, `refreshAsync()`, and
-`autoRefreshAsync()` on both models and services. It is automatically created when a class
-overrides `doLoadAsync()`.
+`LoadSupport` is the shared infrastructure behind `loadAsync()`, `refreshAsync()`, and
+`autoRefreshAsync()` on both models and services. Hoist creates it when a class overrides
+`doLoadAsync()`.
 
 ### LoadSpec Properties
 
@@ -300,8 +311,8 @@ Every call to `doLoadAsync()` receives a `LoadSpec` with these properties:
 | Property | Type | Description |
 |----------|------|-------------|
 | `isRefresh` | `boolean` | `true` if triggered by refresh (manual or auto). `false` for initial load. |
-| `isAutoRefresh` | `boolean` | `true` if triggered by the auto-refresh timer. Implies `isRefresh`. |
-| `isFirstLoad` | `boolean` | `true` if this is the first load (loadNumber === 0). |
+| `isAutoRefresh` | `boolean` | `true` if triggered by `autoRefreshAsync()`, as the auto-refresh timer does. Implies `isRefresh`. |
+| `isFirstLoad` | `boolean` | `true` if this is the first load. |
 | `isStale` | `boolean` | `true` if a newer load has been **requested** since this one started. |
 | `isObsolete` | `boolean` | `true` if a newer load has **successfully completed** since this one started. |
 | `meta` | `PlainObject` | Application-specific metadata attached to the load request. |
@@ -314,7 +325,7 @@ Every call to `doLoadAsync()` receives a `LoadSpec` with these properties:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const rawData = await XH.fetchJson({url: 'api/positions'}, {loadSpec});
+    const rawData = await XH.fetchJson({url: 'positions'}, {loadSpec});
     if (loadSpec.isStale) return;  // A newer load is already in progress
 
     const enriched = await this.enrichDataAsync(rawData);
@@ -324,14 +335,14 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 }
 ```
 
-- **`isStale`** — a newer `loadAsync()` has started. The current load's results may be superseded.
-- **`isObsolete`** — a newer `loadAsync()` has completed successfully. The current load's results
-  are definitely superseded.
+- **`isStale`** - a newer load has started. The current load's results may be superseded.
+- **`isObsolete`** - a newer load has completed successfully. The current load's results are
+  definitely superseded.
 
 ### Load Observer
 
-`LoadSupport` creates a `TaskObserver` (`loadObserver`) that tracks the pending state of loads.
-This is commonly used to mask UI during loading:
+`LoadSupport` creates a `TaskObserver` (`loadObserver`) that tracks whether a load is pending. It
+does not track auto-refreshes. Use it to mask UI during loading:
 
 ```typescript
 panel({
@@ -344,13 +355,12 @@ panel({
 })
 ```
 
-The `mask: 'onLoad'` prop on `panel` covers the entire panel including its toolbar. The `mask()`
-component rendered as a sibling of the grid covers only the panel's content area, allowing the
-toolbar to remain interactive during a long-running calculation.
+The `mask: 'onLoad'` prop on `panel` covers the entire panel, including its toolbar. The `mask()`
+component, as a sibling of the grid, covers only the panel's content area. The toolbar stays
+interactive during a long-running calculation.
 
-> **Note:** `mask: 'onLoad'` requires the panel's context model to have `LoadSupport` — i.e. it
-> must implement `doLoadAsync()`. See the [pitfall below](#using-mask-onload-without-loadsupport)
-> for details.
+> **Note:** `mask: 'onLoad'` requires the panel's context model to implement `doLoadAsync()`. See
+> the [pitfall below](#using-mask-onload-without-loadsupport) for details.
 
 ### Load Metadata
 
@@ -366,12 +376,12 @@ toolbar to remain interactive during a long-running calculation.
 
 When `autoRefreshAsync()` is called, `LoadSupport` applies special handling:
 
-1. If a user-triggered load is already pending (`loadObserver.isPending`), the auto-refresh is
-   **skipped entirely** — it would be redundant.
-2. Auto-refresh loads are **not linked** to `loadObserver` — they don't trigger load masks. This
-   prevents background refreshes from disrupting the user.
-3. Application code might switch on `loadSpec.isAutoRefresh` and decline to perform certain kinds
-   of data refreshing, modify exception handling, and/or apply a longer timeout.
+1. If another load is already pending on `loadObserver`, it **skips** the auto-refresh as redundant.
+2. It does **not link** auto-refresh loads to `loadObserver`, so they do not trigger load masks or
+   disrupt the user.
+
+Application code can also check `loadSpec.isAutoRefresh`, for example to skip expensive work, change
+exception handling, or apply a longer timeout.
 
 ## Refresh System
 
@@ -379,64 +389,58 @@ Hoist provides a coordinated refresh system that cascades through the component 
 
 ### RefreshContextModel
 
-`RefreshContextModel` maintains a list of registered `Loadable` targets. When its `refreshAsync()`
-is called, it calls `loadAsync()` on all registered targets via `loadAllAsync()`, which uses
-`Promise.allSettled` — a failure in one target does not block others.
+`RefreshContextModel` keeps a list of registered targets. Its `refreshAsync()` calls `loadAsync()`
+on all of them concurrently. A failure in one target does not block the others.
 
-Linked models with `LoadSupport` are automatically registered with their nearest
-`RefreshContextModel` when they mount, and unregistered when they unmount.
+If a linked model has `LoadSupport`, Hoist registers it with the nearest `RefreshContextModel` when
+its component mounts, and unregisters it on unmount.
 
 ### RootRefreshContextModel
 
 The top-level `RootRefreshContextModel` (available as `XH.refreshContextModel`) adds one key
-behavior: **AppModel loads first, then registered targets load in parallel**. This is wired into
-the built-in refresh button included by default in the top `AppBar` (disable via the
-`AppBar.hideRefreshButton` prop).
+behavior: **AppModel loads first, then registered targets load in parallel**. The built-in refresh
+button in the `AppBar` triggers this refresh. To hide the button, set `AppBar.hideRefreshButton`.
 
 ```
 XH.refreshAppAsync()
   → RootRefreshContextModel.refreshAsync()
-    → 1. AppModel.loadAsync(loadSpec)           // Sequential — completes first
-    → 2. loadAllAsync(registeredTargets, loadSpec)  // Parallel — all at once
+    → 1. AppModel.loadAsync(loadSpec)           // Sequential - completes first
+    → 2. loadAllAsync(registeredTargets, loadSpec)  // Parallel - all at once
 ```
 
-This ordering ensures that app-wide services refreshed in `AppModel.doLoadAsync()` have updated
-data before individual models refresh.
+With this order, services refreshed in `AppModel.doLoadAsync()` have updated data before individual
+models refresh. If `AppModel.doLoadAsync()` throws, the refresh stops and the registered targets do
+not load. Catch any failure there that should not block the rest of the app.
 
 ### TabContainer Refresh Contexts
 
-`TabContainerModel` creates a separate `RefreshContextModel` for each tab. This enables efficient
-refresh handling — inactive tabs can defer or skip refreshes based on their `refreshMode`
-configuration. See the [Tab documentation](../cmp/tab/README.md) for details.
+Each `TabModel` has its own `refreshContextModel`, a `ManagedRefreshContextModel` that applies the
+tab's `refreshMode`. Inactive tabs can then defer or skip refreshes. See the
+[Tab documentation](../cmp/tab/README.md) for details.
 
 ### AutoRefreshService
 
 `AutoRefreshService` provides built-in app-wide auto-refresh via the root `RefreshContextModel`.
-When active, it periodically triggers `autoRefreshAsync()` on the root context, cascading through
-`AppModel.doLoadAsync()` (and its wired services) down to every mounted model with `LoadSupport`.
+When active, it periodically calls `autoRefreshAsync()` on the root context. That loads the
+`AppModel` and its wired services, then all registered models, subject to the `refreshMode` of
+inactive tabs.
 
-Auto-refresh requires two things to be active:
+Auto-refresh requires two settings:
 
-1. **A refresh interval for the client app** — configured via the `xhAutoRefreshIntervals` JSON
-   soft config. Intervals are specified in seconds and keyed by `clientAppCode`, allowing different
-   refresh rates for different client apps within the same project:
+1. **A refresh interval for the client app.** Set it in the `xhAutoRefreshIntervals` JSON soft
+   config, in seconds and keyed by `clientAppCode`. Different client apps within the same project
+   can have different rates:
    ```json
-   {"myApp": 120, "tradeBlotter": 15}
+   {"app": 120, "tradeBlotter": 15}
    ```
 
-2. **The user's `xhAutoRefreshEnabled` preference** — a boolean pref that defaults to `false`.
-   Apps can add an `AutoRefreshAppOption` to the global options dialog to let users toggle this,
-   or set a default pref value server-side if per-user customization is not desired.
+2. **The user's `xhAutoRefreshEnabled` preference.** Hoist Core creates this boolean pref with a
+   default of `true`. To let users toggle it, add an `autoRefreshAppOption()` to the options
+   returned by `AppModel.getAppOptions()`.
 
-The service runs a 1-second timer that checks whether enough time has elapsed since the last
-completed load. It skips auto-refresh when:
-
-- The page is not visible (`XH.pageIsVisible` is `false`)
-- A user-triggered load is already pending
-- The configured interval has not yet elapsed since the last load completed
-
-This means manual refreshes reset the auto-refresh countdown, and slow-loading apps won't pile up
-overlapping refresh cycles.
+The interval counts from the end of the last app-wide refresh, so a manual refresh resets it. The
+service does not refresh while the page is hidden or while another app-wide refresh is in progress.
+Slow-loading apps therefore do not pile up overlapping refreshes.
 
 ## Common Patterns
 
@@ -464,11 +468,9 @@ class OrderListModel extends HoistModel {
             if (loadSpec.isStale) return;
             this.gridModel.loadData(orders);
         } catch (e) {
-            if (loadSpec.isStale) return;  // Don't alert user for a superseded load
+            // Don't alert the user, or clear good data, for a superseded or background load
+            if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
             this.gridModel.clear();
-            // Passing loadSpec to fetchJson above means the exception already
-            // carries auto-refresh context — ExceptionHandler will automatically
-            // suppress alerts and server logging for auto-refresh failures.
             XH.handleException(e, {alertType: 'toast'});
         }
     }
@@ -484,7 +486,7 @@ class DetailModel extends HoistModel {
 
     override onLinked() {
         this.panelModel = new PanelModel({
-            persistWith: this.masterModel.persistWith,
+            persistWith: {...this.masterModel.persistWith, path: 'detailPanel'},
             defaultSize: 350,
             side: 'bottom'
         });
@@ -494,6 +496,10 @@ class DetailModel extends HoistModel {
             run: () => this.loadAsync(),
             debounce: 200
         });
+    }
+
+    override async doLoadAsync(loadSpec: LoadSpec) {
+        // Load details for this.masterModel.selectedRecord
     }
 }
 ```
@@ -511,7 +517,10 @@ class AppModel extends HoistAppModel {
         // Phase 2: domain services (can initialize concurrently)
         await XH.installServicesAsync([OrderService, TradeService], ctx);
 
-        // Phase 3: set up application UI
+        // Phase 3: initial load of service data - a failure here blocks app startup
+        await this.loadAsync(ctx);
+
+        // Phase 4: set up application UI
         this.tabModel = new TabContainerModel({
             route: 'default',
             track: true,
@@ -520,8 +529,7 @@ class AppModel extends HoistAppModel {
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        // Services must be explicitly loaded here — they are not in the
-        // RefreshContextModel and will not load on app refresh otherwise.
+        // Services are not in the RefreshContextModel, so load them here.
         // Pass loadSpec through for staleness tracking and auto-refresh awareness.
         await XH.lookupService.loadAsync(loadSpec);
         await Promise.all([
@@ -554,14 +562,14 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 
 ### Calling `lookupModel()` Before Linking
 
-`lookupModel()` and `@lookup` properties are only available during or after `onLinked()`. Calling
-them in the constructor will warn and return `null`:
+`lookupModel()` and `@lookup` properties are only available during or after `onLinked()`. In the
+constructor, `lookupModel()` warns and returns `null`, and `@lookup` properties are not set:
 
 ```typescript
 // ❌ Don't: lookupModel is not available during construction
 constructor() {
     super();
-    const parent = this.lookupModel(ParentModel);  // null — not linked yet
+    const parent = this.lookupModel(ParentModel);  // null - not linked yet
 }
 
 // ✅ Do: use onLinked() for hierarchy-dependent work
@@ -572,9 +580,8 @@ override onLinked() {
 
 ### Calling `doLoadAsync()` Directly
 
-Always use `loadAsync()`, `refreshAsync()`, or `autoRefreshAsync()` — never call `doLoadAsync()`
-directly. The wrapper methods create `LoadSpec` instances and route through `LoadSupport` for
-proper tracking, masking, and staleness detection:
+A direct call to `doLoadAsync()` bypasses the tracking, masking, and staleness detection in
+`LoadSupport`:
 
 ```typescript
 // ❌ Don't: bypasses LoadSupport
@@ -587,14 +594,15 @@ this.refreshAsync();
 
 ### Triggering `loadAsync` from a Reaction Without a Closure
 
-When calling `loadAsync()` from a reaction's `run` function, wrap it in a closure. The reaction
-passes its tracked value as an argument, which `loadAsync()` would misinterpret as a `LoadSpec`:
+When you call `loadAsync()` from a reaction, wrap it in a closure. Otherwise the reaction passes its
+tracked value to `loadAsync()` as a load config. Hoist logs an error and ignores the value if it is
+a primitive or an array, but it cannot detect other objects:
 
 ```typescript
 // ❌ Don't: reaction passes tracked value to loadAsync as first arg
 this.addReaction({
     track: () => this.filterModel.value,
-    run: this.loadAsync  // Tracked value passed as LoadSpec — throws error
+    run: this.loadAsync  // Tracked value passed as load config
 });
 
 // ✅ Do: wrap in closure
@@ -606,8 +614,8 @@ this.addReaction({
 
 ### Forgetting `@managed` on Owned Child Models
 
-Child models and stores created by a model should be decorated with `@managed` to ensure they
-are destroyed when the parent is destroyed. Without it, resources leak:
+Decorate child models and stores created by a model with `@managed`, so that Hoist destroys them
+with their parent. Without it, resources leak:
 
 ```typescript
 // ❌ Don't: gridModel will not be destroyed when this model is destroyed
@@ -617,15 +625,13 @@ gridModel: GridModel;
 @managed gridModel: GridModel;
 ```
 
-Do **not** use `@managed` on models that are owned elsewhere — such as a `ViewManagerModel`
-owned by `AppModel` but referenced by many child models.
+Do **not** use `@managed` on models that are owned elsewhere, such as a `ViewManagerModel` owned by
+`AppModel` but referenced by many child models.
 
 ### Not Wiring Service Loads into `AppModel.doLoadAsync()`
 
-Services are not bound to components and are not registered with a `RefreshContextModel`. If you
-don't explicitly call `service.loadAsync(loadSpec)` from `AppModel.doLoadAsync()`, the service's
-`doLoadAsync()` will **never run** — not on app refresh, not on auto-refresh, not when the user
-clicks the refresh button:
+If nothing calls `loadAsync()` on a service, its `doLoadAsync()` **never runs**. That includes app
+refresh, auto-refresh, and the refresh button:
 
 ```typescript
 // ❌ Don't: service has doLoadAsync() but is never wired into the refresh cycle
@@ -635,7 +641,7 @@ class PricingService extends HoistService {
     }
 }
 // AppModel.doLoadAsync() doesn't call XH.pricingService.loadAsync()
-// → PricingService.doLoadAsync() never runs after init
+// → PricingService.doLoadAsync() never runs
 
 // ✅ Do: wire the service into AppModel.doLoadAsync()
 class AppModel extends HoistAppModel {
@@ -647,8 +653,8 @@ class AppModel extends HoistAppModel {
 
 ### Not Checking `isStale` After Async Calls
 
-Long-running loads can be superseded by newer ones (e.g. user changes a filter while data is
-loading). Without staleness checks, out-of-order returns could cause old data to overwrite new:
+A newer load can supersede a long-running one, for example if the user changes a filter while data
+is loading. Without staleness checks, old data can overwrite new data:
 
 ```typescript
 // ❌ Don't: stale data may overwrite fresh data from a newer load
@@ -667,13 +673,13 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 
 ### Using `mask: 'onLoad'` Without LoadSupport
 
-`mask: 'onLoad'` on a `panel` resolves by looking up the `loadObserver` on the nearest context
-model. If that model does not override `doLoadAsync()` — and therefore has no `LoadSupport` or
-`loadObserver` — the mask silently fails: no mask appears, and a warning is logged to the console.
-Either implement `doLoadAsync()` on the model, or bind the mask to a specific `TaskObserver`:
+`mask: 'onLoad'` on a `panel` uses the `loadObserver` of the nearest context model. If that model
+does not override `doLoadAsync()`, it has no `loadObserver`. No mask appears, and Hoist logs a
+warning to the console. Either implement `doLoadAsync()` on the model, or bind the mask to a
+specific `TaskObserver`:
 
 ```typescript
-// ❌ Don't: model has no doLoadAsync — mask: 'onLoad' will silently do nothing
+// ❌ Don't: model has no doLoadAsync, so mask: 'onLoad' only logs a warning
 panel({
     mask: 'onLoad',
     children: grid()
@@ -690,14 +696,13 @@ panel({
 
 | File | Contents |
 |------|----------|
-| `core/HoistBase.ts` | Base class — `destroy()`, `addAutorun()`, `addReaction()`, `@managed`, `markPersist()` |
-| `core/model/HoistModel.ts` | Model base — `onLinked()`, `afterLinked()`, `doLoadAsync()`, `lookupModel()` |
-| `core/HoistService.ts` | Service base — `initAsync()`, `doLoadAsync()`, singleton pattern |
-| `core/HoistAppModel.ts` | App model — `initAsync()`, `doLoadAsync()`, `getRoutes()`, `getAppOptions()` |
-| `core/load/LoadSupport.ts` | Managed loading — `loadAsync()`, `refreshAsync()`, `loadObserver`, staleness tracking |
-| `core/load/LoadSpec.ts` | Load metadata — `isRefresh`, `isAutoRefresh`, `isStale`, `isObsolete`, `isFirstLoad` |
-| `core/model/RefreshContextModel.ts` | Refresh coordination — target registration, cascading refresh |
-| `core/model/RootRefreshContextModel.ts` | Root refresh — AppModel-first ordering |
-| `core/model/CreatesSpec.ts` | `creates()` function for component-owned model creation |
-| `core/model/ModelLookup.ts` | Model resolution hierarchy — parent/child lookup |
-| `core/model/Hooks.ts` | Linking implementation — `useModelLinker`, `useLocalModel`, `useContextModel` |
+| `core/HoistBase.ts` | Base class for models and services |
+| `core/HoistBaseDecorators.ts` | `@managed` and `@persist` |
+| `core/HoistService.ts` | Service base class |
+| `core/HoistAppModel.ts` | App model base class |
+| `core/model/HoistModel.ts` | Model base class |
+| `core/model/Hooks.ts` | Model linking and `useLocalModel()` |
+| `core/model/RefreshContextModel.ts` | Refresh coordination |
+| `core/model/RootRefreshContextModel.ts` | AppModel-first app refresh |
+| `core/load/LoadSupport.ts` | Managed loading |
+| `core/load/LoadSpec.ts` | Load metadata |

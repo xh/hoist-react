@@ -66,7 +66,8 @@ Hoist provides six `PersistenceProvider` implementations:
 
 Stores state in the browser's `localStorage` via `LocalStorageService`. Values are scoped to the
 browser and domain — they persist across sessions and browser restarts but are not available on
-other devices. Keys are automatically namespaced by the app code.
+other devices. Keys are namespaced by app code and username. If browser storage is unavailable,
+values stay in memory and are lost when the page closes.
 
 Best for: column widths, panel sizes, UI preferences that don't need to roam between devices.
 
@@ -81,6 +82,9 @@ Best for: temporary state that should reset on each visit, like expanded/collaps
 
 Stores state in a Hoist Preference (JSON type) via `PrefService`. Values are saved to the server
 and associated with the current user — they survive everything and are available from any device.
+
+The preference must already exist on the server, with a JSON value that is an object, such as
+`{}`. Otherwise Hoist logs an error and nothing persists.
 
 Best for: important user preferences that should roam, like default groupings or filter settings.
 
@@ -111,8 +115,9 @@ including the widget state persistence pattern with `onLinked()` and `markPersis
 
 ### Custom
 
-Provides app-defined `getData` / `setData` functions for full control over storage. The functions
-receive and return plain objects.
+Provides app-defined `getData` / `setData` functions for full control over storage. `getData`
+returns the whole store object. It returns `{}` when the store is empty, never `null`. `setData`
+receives that whole object back, with each target's state keyed by its `path`.
 
 ## Configuration
 
@@ -214,11 +219,12 @@ constructor config and managing their own `PersistenceProvider` instances intern
 
 ### GridModel
 
-The most sophisticated built-in persistence, with four independently configurable aspects:
+The most sophisticated built-in persistence, with five independently configurable aspects:
 
 | Aspect | Path | What's Persisted |
 |--------|------|------------------|
 | `persistColumns` | `grid.columns` | Column visibility, order, width, pinned state |
+| `persistColumnGroups` | `grid.columnGroups` | Column group expand/collapse state |
 | `persistSort` | `grid.sortBy` | Sort columns and directions |
 | `persistGrouping` | `grid.groupBy` | Row grouping columns |
 | `persistExpandToLevel` | `grid.expandLevel` | Expand level for grouped/tree data |
@@ -304,9 +310,13 @@ new TabContainerModel({
         persistActiveTabId: true,      // Persist last-active tab
         persistFavoriteTabIds: true     // Persist favorited tabs
     },
+    switcher: {mode: 'dynamic'},       // Required for favorite tabs. Desktop only.
     tabs: [...]
 });
 ```
+
+Favorite tabs need a dynamic switcher. Without one, `persistFavoriteTabIds` has no effect. With
+one, favorite tabs persist by default.
 
 **Note:** `persistActiveTabId` must be `false` (or omitted) when using route-based tabs (`route`
 config), as the route already determines the active tab.
@@ -328,9 +338,10 @@ new PanelModel({
 
 ### GroupingChooserModel
 
-Persists the selected grouping dimensions and optionally favorite groupings. When
-`persistFavorites` is configured, the component automatically enables UI for saving, loading, and
-managing favorite groupings — no additional setup required.
+Persists the selected grouping dimensions and favorite groupings. Favorites persist by default
+whenever `persistWith` is set, in the same store as the value. The component then enables UI for
+saving, loading, and managing favorite groupings. No additional setup is required. Pass
+`persistFavorites: false` to opt out.
 
 The `persistFavorites` option can use a different backing store than the value itself. This is a
 useful pattern when you have multiple choosers across different views that share the same
@@ -350,7 +361,8 @@ new GroupingChooserModel({
 
 ### FilterChooserModel
 
-Persists the active filter selections and optionally favorite filters. The same split-store
+Persists the active filter selections and favorite filters. Favorites persist by default, in the
+same store as the value, and `persistFavorites: false` opts out. The same split-store
 pattern can be used here — filter value persists per-instance, favorites shared across views:
 
 ```typescript
@@ -365,8 +377,10 @@ new FilterChooserModel({
 
 ## Configuration Inheritance
 
-The `persistWith` property on `HoistBase` establishes default persistence options for the model
-and its children. Child components can inherit these defaults and override specific settings.
+The `persistWith` property on `HoistBase` sets default options for the model's own `@persist` and
+`markPersist()` properties. `HoistBase` does not pass these options to child models. A parent shares
+its defaults by passing `this.persistWith`, or a `persistOptions()` extension of it, in each child's
+config.
 
 ### How `persistOptions()` Works
 
@@ -383,8 +397,8 @@ the parent defaults with the child overrides using this rule:
 later-wins semantics (`persistOptions(defaults, override1, override2)` — rightmost wins). Null
 or undefined arguments are skipped, which is useful when an override is conditional.
 
-This means a model can set `persistWith` once and all its child models inherit the same backing
-store, each using a different `path` to namespace their state:
+This means a model can set `persistWith` once and pass it to all its child models. They share the
+same backing store, each using a different `path` to namespace their state:
 
 ```typescript
 class ReportModel extends HoistModel {
@@ -392,11 +406,12 @@ class ReportModel extends HoistModel {
 
     @managed gridModel: GridModel;
     @managed filterModel: FilterChooserModel;
+    @managed detailFilterModel: FilterChooserModel;
     @managed groupingModel: GroupingChooserModel;
 
     constructor() {
         super();
-        // All children inherit the ViewManager provider but use their own paths
+        // All children share the ViewManager provider but use their own paths
         this.gridModel = new GridModel({
             persistWith: this.persistWith,  // grid.columns, grid.sortBy, etc.
             columns: [...]
@@ -526,7 +541,7 @@ For models using `persistWith` in their constructor config (like `GridModel`):
 `ViewManagerModel` requires async initialization before it can be used as a persistence provider.
 Models that use ViewManager persistence should create the `ViewManagerModel` in `AppModel.initAsync()`
 and pass it to child models after it's ready. See
-[Initialize in AppModel](../cmp/viewmanager/README.md#initialize-in-appmodel) in the
+[Creating a ViewManagerModel](../cmp/viewmanager/README.md#creating-a-viewmanagermodel) in the
 ViewManager README for the standard setup pattern.
 
 ## Common Patterns
@@ -634,7 +649,7 @@ active tab, so persisting it would conflict. The model logs a warning if both ar
 | `core/persist/provider/ViewManagerProvider.ts` | ViewManager saved views provider |
 | `core/persist/provider/DashViewProvider.ts` | Dashboard widget state provider |
 | `core/persist/provider/CustomProvider.ts` | App-defined getData/setData provider |
-| `cmp/grid/impl/InitPersist.ts` | GridModel persistence setup (columns, sort, grouping, expandLevel) |
+| `cmp/grid/impl/InitPersist.ts` | GridModel persistence setup (columns, column groups, sort, grouping, expandLevel) |
 | `cmp/form/FormModel.ts` | FormModel persistence (field values, Date/LocalDate serialization) |
 | `cmp/tab/TabContainerModel.ts` | TabContainerModel persistence (activeTabId, favoriteTabIds) |
 | `desktop/cmp/panel/PanelModel.ts` | PanelModel persistence (collapsed, size) |

@@ -29,8 +29,8 @@ Exception thrown
 2. Alert ── Show a modal dialog or toast to the user (unless suppressed)
     │
     ▼
-3. Log ──── Console log (error or debug level, based on showAsError)
-            Server-side log via TrackService (unless suppressed)
+3. Log ──── Console log (error or debug level, based on showAsError), before the alert
+            Server-side log via TrackService (unless suppressed), after the alert
 ```
 
 ### Step 1: Exception Creation
@@ -74,8 +74,8 @@ dialog, allowing the user to inspect and report the error without being blocked 
 Exceptions are always logged to the browser console -- at `error` level for unexpected errors
 and `debug` level for routine ones. Server-side logging via `TrackService` is enabled by default
 for unexpected errors, sending a sanitized exception payload to the Hoist server where it appears
-in the Admin Console's activity tracking log. Users can also manually report errors by clicking
-"Show/Report Details" and providing an optional message.
+in the Admin Console's activity tracking log. Users can also report unexpected errors from the
+details view by entering a message and clicking Send.
 
 ## XH.handleException()
 
@@ -85,7 +85,7 @@ effect in promise chains.
 ```typescript
 // In a try/catch block
 try {
-    await XH.postJson({url: 'api/trades', body: tradeData});
+    await XH.postJson({url: 'trades', body: tradeData});
     XH.successToast('Trade submitted');
 } catch (e) {
     XH.handleException(e);
@@ -133,6 +133,10 @@ These defaults mean that most code can simply call `XH.handleException(e)` witho
 get the right behavior. Auto-refresh failures are silently logged. Aborted fetches (from
 `autoAbortKey` or manual abort) are silently dropped. Session mismatches force a reload.
 
+A session mismatch always uses the title "Session Mismatch" and a fixed message. The server sends
+`SessionMismatchException` as a routine exception, so over fetch it also takes the routine
+defaults.
+
 ### Changing the App-Wide Default Alert Type
 
 By default, exceptions display as modal dialogs. To make toasts the default across the entire
@@ -153,15 +157,16 @@ for errors that warrant a modal.
 `ExceptionHandler` provides two additional methods for re-displaying exceptions that have already
 been handled, without triggering duplicate logging:
 
-- `XH.exceptionHandler.showException(exception, options?)` -- Shows an exception dialog or toast
-  without logging to the console or server. Useful for deferred display of a previously handled
-  exception.
+- `XH.exceptionHandler.showException(exception, options?)` -- Shows the exception dialog without
+  logging to the console or server. Useful for deferred display of a previously handled exception.
 - `XH.exceptionHandler.showExceptionDetails(exception, options?)` -- Opens the exception details
   view directly, bypassing the initial alert. This is used internally by `ErrorBoundary` to let
   users inspect caught rendering errors.
 
-Both methods accept the same `ExceptionHandlerOptions` as `XH.handleException()` for controlling
-the display.
+Both methods accept `ExceptionHandlerOptions`. Display and redaction options apply, such as
+`title`, `message`, `showAsError`, `requireReload` and `redactPaths`. `showException` always shows
+the modal dialog, so `alertType` and `showAlert` have no effect on it. `logOnServer` has no effect
+on either method.
 
 ## Promise.catchDefault()
 
@@ -193,8 +198,8 @@ still captures failures:
 ```typescript
 this.runner({loadSpec})
     .linkTo(this.loadTask)                 // mask UI while loading
-    .track('Loaded positions')             // track timing, including failures
-    .fetchJson({url: 'api/positions'})     // terminal
+    .track('Loaded positions')             // track timing, including non-routine failures
+    .fetchJson({url: 'positions'})     // terminal
     .catchDefault();                       // handle errors last
 ```
 
@@ -202,11 +207,12 @@ Applying `catchDefault()` before `.track()` would swallow the failure before tra
 
 ### catchDefaultWhen
 
-Selectively apply default handling only for exceptions matching a predicate:
+Selectively apply default handling only for exceptions matching a selector. The selector is a
+predicate, or an exception name or list of names:
 
 ```typescript
 this.submitOrderAsync()
-    .catchDefaultWhen(e => e.isFetchAborted, {showAlert: false});
+    .catchDefaultWhen('ValidationException', {alertType: 'toast'});
 ```
 
 ### catchWhen + catchDefault
@@ -217,7 +223,7 @@ handler:
 ```typescript
 this.submitOrderAsync()
     .catchWhen('ValidationException', e => {
-        this.showValidationErrors(e.details);
+        this.showValidationErrors((e as HoistException).message);
     })
     .catchDefault();  // everything else gets standard handling
 ```
@@ -235,18 +241,18 @@ and auto-refresh failures.
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
     try {
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+        const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
 
         // Always check for stale loads after async calls
         if (loadSpec.isStale) return;
 
-        runInAction(() => this.data = data);
+        runInAction(() => this.orders = orders);
     } catch (e) {
         // Silently skip stale and auto-refresh failures
         if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
 
         // Clear stale data so the UI reflects the failed state
-        runInAction(() => this.data = []);
+        runInAction(() => this.orders = []);
 
         // Report the error
         XH.handleException(e);
@@ -259,7 +265,7 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 A `LoadSpec` becomes stale when a newer load has been requested. This commonly happens when:
 
 - A user changes a filter or selection while a previous load is still in-flight
-- Auto-refresh triggers while the user is manually refreshing
+- The user refreshes manually while an auto-refresh is still running
 - A reaction fires multiple times in quick succession
 
 After any `await`, check `loadSpec.isStale` before updating state. In the catch block, check
@@ -274,7 +280,7 @@ is often better than a modal dialog -- the error is shown without blocking the r
 ```typescript
 catch (e) {
     if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-    runInAction(() => this.data = []);
+    runInAction(() => this.orders = []);
     XH.handleException(e, {alertType: 'toast'});
 }
 ```
@@ -286,8 +292,9 @@ a load failure inline rather than popping up a modal or toast. The component sho
 its surrounding chrome (title, toolbar) so the user can adjust their query or take other actions
 -- only the _content area_ should be replaced with an error message.
 
-`LoadSupport` tracks the most recent load failure on `model.lastLoadException`. The component's
-render function can check this property and swap in an `errorMessage` component:
+`LoadSupport` tracks the most recent load failure on `model.lastLoadException`. It sets this
+property only when the exception leaves `doLoadAsync`. The component's render function can check
+the property and swap in an `errorMessage` component:
 
 ```typescript
 import {errorMessage} from '@xh/hoist/cmp/error';
@@ -334,12 +341,13 @@ succeed, which is a feature rather than a gap.
 When using the inline pattern, handle the error in the model's `doLoadAsync` with
 `showAlert: false` to
 suppress the modal/toast (the inline `errorMessage` provides the user-facing feedback), but still
-log to the server for admin visibility:
+log to the server for admin visibility. Rethrow after handling, so that `lastLoadException` is set:
 
 ```typescript
 catch (e) {
     if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
     XH.handleException(e, {showAlert: false});
+    throw e;
 }
 ```
 
@@ -368,7 +376,7 @@ internally, its callers lose the ability to make those choices.
 // ✅ Do: let the exception propagate to the caller
 class PortfolioService extends HoistService {
     async loadPositionsAsync(portfolioId: string) {
-        return XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+        return XH.fetchJson({url: 'positions', params: {portfolioId}});
     }
 }
 
@@ -376,7 +384,7 @@ class PortfolioService extends HoistService {
 class PortfolioService extends HoistService {
     async loadPositionsAsync(portfolioId: string) {
         try {
-            return XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+            return await XH.fetchJson({url: 'positions', params: {portfolioId}});
         } catch (e) {
             XH.handleException(e);  // caller never knows the load failed
         }
@@ -390,7 +398,7 @@ clean up internal state), it should re-throw after doing so:
 ```typescript
 async loadPositionsAsync(portfolioId: string) {
     try {
-        return await XH.fetchJson({url: 'api/positions', params: {portfolioId}});
+        return await XH.fetchJson({url: 'positions', params: {portfolioId}});
     } catch (e) {
         console.debug('Position load failed for portfolio:', portfolioId);
         throw e;  // re-throw so the caller can handle
@@ -428,8 +436,8 @@ throw XH.exception({
 ```
 
 When `isRoutine` is `true`, the handler defaults change:
-- `showAsError` defaults to `false` -- title shows "Alert" instead of "Error", primary styling
-  instead of danger
+- `showAsError` defaults to `false` -- title shows "Alert" instead of "Error", and a toast uses
+  the `primary` intent instead of `danger`
 - `logOnServer` defaults to `false` -- no server-side log entry
 - Console logging uses `debug` level instead of `error`
 - The "Show/Report Details" button is hidden (since `showAsError` is false)
@@ -464,10 +472,12 @@ errorBoundary({
 });
 ```
 
-Hoist automatically wraps key structural components with `ErrorBoundary`, including Panel
-contents, Tab pages, DashContainer widgets, DashCanvas widgets, DockView widgets, mobile
-Navigator pages, and the top-level AppContainer. This means a rendering failure in one tab or
-dashboard widget will not crash the entire application.
+Hoist automatically wraps key structural components with `ErrorBoundary`, including tab pages,
+dashboard widgets, mobile Navigator pages, and the top-level AppContainer. This means a rendering
+failure in one tab or dashboard widget will not crash the entire application.
+
+Desktop `Panel` contents are not wrapped by default. Set `errorBoundary: true` on the
+`PanelModel`, or pass an `ErrorBoundaryConfig`, to opt in.
 
 The `ErrorBoundaryModel` provides two methods for programmatic use:
 - `handleError(e)` -- Process the exception (via `XH.handleException` with the configured
@@ -482,7 +492,8 @@ exception payload to the Hoist server via `TrackService`. This entry appears in 
 Console's activity tracking log with a `'Client Error'` category.
 
 The logged payload includes:
-- Exception name, message, and stack trace
+- Exception name and message, plus the stack trace when the exception has one. Fetch failures and
+  timeouts have none.
 - HTTP status and server details (for fetch exceptions)
 - Distributed trace ID, when tracing is enabled (for correlation with server-side traces)
 - Fetch request details (URL, params, headers -- with sensitive values redacted)
@@ -490,6 +501,10 @@ The logged payload includes:
 - App version, username, and browser metadata
 - Whether the user was shown an alert
 - An optional user-provided message (via the "Report" dialog)
+
+Activity tracking must be enabled for the server to log errors. `TrackService` also drops the
+payload if its JSON exceeds `maxDataLength` in the `xhActivityTrackingConfig` soft config. The
+default is 2000 characters.
 
 > **Routing client errors to a chat system:** Because reported errors land server-side as
 > `'Client Error'` track entries, a Grails service can forward them to a realtime chat system
@@ -622,14 +637,14 @@ path. Any code that follows will continue to run with `undefined` in place of th
 ```typescript
 // ❌ Don't: data will be undefined after a failed fetch, causing a confusing follow-on error
 async doLoadAsync(loadSpec) {
-    const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec}).catchDefault();
+    const data = await XH.fetchJson({url: 'trades'}, {loadSpec}).catchDefault();
     runInAction(() => this.trades = data.trades);  // TypeError: Cannot read property of undefined
 }
 
 // ✅ Do: use try/catch when subsequent code depends on the result
 async doLoadAsync(loadSpec) {
     try {
-        const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec});
+        const data = await XH.fetchJson({url: 'trades'}, {loadSpec});
         if (loadSpec.isStale) return;
         runInAction(() => this.trades = data.trades);
     } catch (e) {
@@ -652,14 +667,14 @@ failure before `track()` sees it:
 ```typescript
 // ❌ Don't: catchDefault() runs first, so track() records a success
 this.runner()
-    .track('Loaded data')
-    .run(ctx => XH.fetchJson({url: 'api/data'}, ctx).catchDefault());
+    .track('Loaded positions')
+    .run(ctx => XH.fetchJson({url: 'positions'}, ctx).catchDefault());
 
 // ✅ Do: catchDefault last, on the promise the chain returns
 this.runner()
     .linkTo(this.loadTask)
-    .track('Loaded data')
-    .fetchJson({url: 'api/data'})
+    .track('Loaded positions')
+    .fetchJson({url: 'positions'})
     .catchDefault();
 ```
 
@@ -687,14 +702,14 @@ XH.handleException(e, {
 | [`core/ExceptionHandler.ts`](../core/ExceptionHandler.ts) | Central handler -- `handleException()`, `logOnServerAsync()`, option defaults, sanitization |
 | [`core/XH.ts`](../core/XH.ts) | `XH.handleException()` and `XH.exception()` convenience aliases |
 | [`exception/Exception.ts`](../exception/Exception.ts) | `Exception.create()` factory -- normalizes thrown values into `HoistException` |
-| [`exception/Types.ts`](../exception/Types.ts) | `HoistException`, `FetchException`, and `TimeoutException` interfaces |
+| [`exception/Types.ts`](../exception/Types.ts) | `HoistException` and `TimeoutException` interfaces |
 | [`promise/Promise.ts`](../promise/Promise.ts) | `catchDefault()`, `catchWhen()`, `catchDefaultWhen()` prototype extensions |
 | [`appcontainer/ExceptionDialogModel.ts`](../appcontainer/ExceptionDialogModel.ts) | Model for the exception display dialog |
 | [`desktop/appcontainer/ExceptionDialog.ts`](../desktop/appcontainer/ExceptionDialog.ts) | Desktop exception dialog view |
 | [`cmp/error/ErrorBoundary.ts`](../cmp/error/ErrorBoundary.ts) | React error boundary wrapper |
 | [`cmp/error/ErrorMessage.ts`](../cmp/error/ErrorMessage.ts) | Inline error display component |
 | [`core/load/LoadSupport.ts`](../core/load/LoadSupport.ts) | Managed loading -- tracks `lastLoadException` |
-| [`svc/FetchService.ts`](../svc/FetchService.ts) | HTTP request service -- creates structured fetch exceptions |
+| [`svc/FetchService.ts`](../svc/FetchService.ts) | HTTP request service -- creates structured fetch exceptions, and defines the `FetchException` interface |
 
 ## Related Documentation
 

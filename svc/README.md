@@ -4,7 +4,7 @@
 |---------|-------------|
 | [Overview](#overview) | Purpose and principles of Hoist's built-in singleton services |
 | [Architecture](#architecture) | Service hierarchy, installation, and access via XH |
-| [Built-in Services](#built-in-services) | Reference for all 19 built-in services by category |
+| [Built-in Services](#built-in-services) | Reference for the built-in services by category |
 | [Configuration Keys Reference](#configuration-keys-reference) | Soft config keys controlling service behavior |
 | [User Preference Keys Reference](#user-preference-keys-reference) | Per-user preference keys used by services |
 | [Creating Custom Services](#creating-custom-services) | How to create and install application services |
@@ -37,7 +37,7 @@ HoistBase
     ├── TrackService        - Activity tracking
     ├── TraceService        - Distributed tracing
     ├── WebSocketService    - Bidirectional messaging
-    └── ... (19 built-in services total)
+    └── ...
 ```
 
 ### Service Installation
@@ -61,7 +61,7 @@ class AppModel extends HoistAppModel {
 
 ```typescript
 // Preferred: Use XH convenience methods where they exist
-XH.fetchJson({url: 'api/data'});
+XH.fetchJson({url: 'trades'});
 XH.getConf('featureEnabled');
 XH.getPref('gridPageSize');
 XH.track('User exported data');
@@ -99,7 +99,7 @@ XH.prefService.pushAsync('key', v);  // No alias - use service directly
 Managed HTTP requests with enhancements over the native Fetch API.
 
 **Key Features:**
-- Automatic correlation IDs for request tracking
+- Optional correlation IDs for request tracking
 - W3C `traceparent` headers on requests to the app's own server, when tracing is enabled
 - Configurable timeouts (default 30 seconds)
 - Auto-abort of duplicate requests via `autoAbortKey`
@@ -108,22 +108,23 @@ Managed HTTP requests with enhancements over the native Fetch API.
 
 ```typescript
 // Basic JSON request
-const users = await XH.fetchJson({url: 'api/users'});
+const users = await XH.fetchJson({url: 'users'});
 
 // POST with body
-await XH.postJson({url: 'api/users', body: {name: 'John', role: 'admin'}});
+await XH.postJson({url: 'users', body: {name: 'John', role: 'admin'}});
 
 // With timeout and abort key (cancels previous request with same key)
-const results = await XH.fetchJson({
-    url: 'api/search',
+const customers = await XH.fetchJson({
+    url: 'customers/search',
     params: {query: searchTerm},
     timeout: 60000,
-    autoAbortKey: 'search'
+    autoAbortKey: 'customerSearch'
 });
 
-// Pass loadSpec for consistent tracking in doLoadAsync()
+// Pass loadSpec in doLoadAsync(), as the second argument
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    const trades = await XH.fetchJson({url: 'trades'}, {loadSpec});
+    this.gridModel.loadData(trades);
 }
 ```
 
@@ -131,17 +132,18 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 
 | Option | Type | Description                                                                           |
 |--------|------|---------------------------------------------------------------------------------------|
-| `url` | string | Request URL (relative URLs appended to `XH.baseUrl`)                                  |
+| `url` | string | Request URL. Hoist prepends `XH.baseUrl` (`/api/` by default) to relative URLs, so omit that prefix. |
 | `body` | any | Request body                                                                          |
 | `method` | string | HTTP method - defaults to `GET`, with or without `params`                             |
-| `params` | object | Query string parameters, or a form-encoded body for a `POST` or `PUT`                 |
+| `params` | object | Query string parameters. `fetch` and `fetchJson` send a form-encoded body for `method: 'POST'` or `'PUT'` |
 | `headers` | object | Additional headers                                                                    |
 | `timeout` | number | Timeout in ms (default 30000)                                                         |
 | `autoAbortKey` | string | Cancel previous requests with same key. For `fetchNdjson`, covers the whole stream    |
 | `fetchOpts` | object | Options for the native `fetch()`. A `signal` here also aborts the request, alongside Hoist's own |
 | `propagateTrace` | boolean | Send a `traceparent` header when tracing is enabled. Overrides `FetchService.defaults.propagateTrace` |
-| `loadSpec` | LoadSpec | Metadata for tracking                                                                 |
-| `span` | Span | Parent span for tracing. Typically supplied via a `Runner` chain (`runner.fetchJson(...)`) rather than set directly |
+
+See `FetchOptions` in `FetchService.ts` for the full list. `loadSpec` and `span` are not options. Pass
+them in the second argument, as in the example above.
 
 **App-Level Defaults (`FetchService.defaults`):**
 
@@ -222,7 +224,7 @@ XH.getUser().roles;  // string[]
 XH.identityService.authUsername;
 XH.identityService.isImpersonating;
 
-// Impersonation (requires HOIST_IMPERSONATOR role) - no alias
+// Impersonation (requires HOIST_IMPERSONATOR role and the xhEnableImpersonation config) - no alias
 await XH.identityService.impersonateAsync('targetUser');
 await XH.identityService.endImpersonateAsync();
 ```
@@ -279,14 +281,17 @@ XH.track({
 
 ##### Server-Side Filtering: `xhActivityTrackingConfig`
 
-The client always sends all tracked entries to the server. The server then decides what to persist
-based on the `xhActivityTrackingConfig` soft config (editable in the Admin Console). Key properties:
+The client sends each tracked entry to the server, unless tracking is disabled, the entry belongs to
+an auto-refresh load, no user is logged in, or the entry repeats a `oncePerSession` entry. The
+server then decides what to persist based on the `xhActivityTrackingConfig` soft config (editable in
+the Admin Console). Key properties:
 
 | Property | Default | Description |
 |----------|---------|-------------|
+| `enabled` | `true` | Master switch for activity tracking. When false, no entries are tracked |
 | `levels` | `[{username: '*', category: '*', severity: 'INFO'}]` | Rules controlling which entries are persisted |
 | `maxDataLength` | `2000` | Max chars of JSON data per entry; oversized data is dropped with a warning |
-| `logData` | `false` | Whether to log primitive data values server-side |
+| `logData` | `false` | Log entry `data` to the server log as well. `true`, or a list of keys to log. Nested maps log as dotted keys |
 | `clientHealthReport` | `{intervalMins: -1}` | Config for periodic health report submissions; `-1` disables |
 | `maxRows` | `{default: 10000, options: [...]}` | Row limits for the Admin Console activity viewer |
 
@@ -329,7 +334,7 @@ category while all other entries continue to require INFO or above.
 Client-side distributed tracing — creates spans for user actions and fetch calls, injects
 `traceparent` headers on requests to the app's own server, and batches completed spans for export to the
 Hoist server. Exceptions thrown during traced operations include a `traceId` for correlation
-with server-side traces. Controlled by the `xhTraceConfig` soft config. Requires hoist-core 37+.
+with server-side traces. Controlled by the `xhTraceConfig` soft config.
 
 Spans are sampled at creation time using `xhTraceConfig.sampleRules` — an ordered list of
 tag-matching rules with glob pattern support. Child spans inherit their parent's sampling
@@ -351,18 +356,21 @@ await this.runner().span('loadPortfolio').run(async ctx => {
 });
 
 // Issue a fetch under a span, no manual span management.
-const data = await this.runner().span('loadPortfolio').fetchJson({url: 'api/portfolio'});
+const portfolio = await this.runner().span('loadPortfolio').fetchJson({url: 'portfolio'});
 
 // Continue an existing context (e.g. from a doLoadAsync loadSpec) and nest a child span.
 async doLoadAsync(loadSpec) {
-    const data = await this.runner({loadSpec})
-        .span('refData')
-        .fetchJson({url: 'api/ref'});
+    const trades = await this.runner({loadSpec})
+        .span('loadTrades')
+        .fetchJson({url: 'trades'});
+    this.gridModel.loadData(trades);
 }
 
 // Forward a CallContext received from an upstream caller.
-async fetchUserAsync(ctx: CallContext) {
-    return this.runner(ctx).span('user').fetchJson({url: 'api/user'});
+async fetchPositionsAsync(portfolioId: string, ctx: CallContext) {
+    return this.runner(ctx)
+        .span('fetchPositions')
+        .fetchJson({url: 'positions', params: {portfolioId}});
 }
 
 // Compose with logging - times completion via withInfo/withDebug as appropriate.
@@ -374,27 +382,41 @@ await this.runner().span({name: 'loadPortfolio', tags: {portfolioId: id}}).run(a
 
 **SpanConfig** (passed to `.span()`):
 
-| Option | Type      | Description                                                                  |
-|--------|-----------|------------------------------------------------------------------------------|
-| `name` | string    | Span name (required)                                                         |
-| `kind` | SpanKind  | `'internal'` \| `'client'` \| `'server'` \| `'producer'` \| `'consumer'`     |
-| `tags` | PlainObject | Key-value attributes on the span                                           |
+| Option          | Type          | Description                                                          |
+|-----------------|---------------|----------------------------------------------------------------------|
+| `name`          | string        | Span name (required)                                                 |
+| `kind`          | SpanKind      | `'internal'` \| `'client'` \| `'server'` \| `'producer'` \| `'consumer'` |
+| `tags`          | PlainObject   | Key-value attributes on the span                                     |
+| `parent`        | Span \| string | A live `Span`, or a W3C `traceparent` string from another channel     |
+| `useNamePrefix` | boolean       | False to use `name` as given, without the caller's `telemetryPrefix`. Default true |
 
-The framework wires `parent` and `caller` automatically from the `Runner` chain — `parent`
-comes from the chain's `CallContext` (with `span` derived from `loadSpec.span` when not set
-explicitly), `caller` defaults to the `HoistBase` that started the chain (driving the
-`code.namespace` tag).
+`parent` defaults to the span in the chain's `CallContext`, which comes from `loadSpec.span` when
+the context has no span. The framework sets `caller` from the `HoistBase` that started the chain.
+It drives the `code.namespace` tag.
 
 The `fetch*` methods on `FetchService` (and the convenience aliases `XH.fetch()`,
 `XH.fetchJson()`, `XH.postJson()`) also accept an optional `CallContextLike` as a second
 argument — useful when threading context through a fetch without an enclosing `Runner` chain:
 
 ```typescript
-const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-``` To join a trace started upstream (e.g. a
-`traceparent` propagated via WebSocket / SSE / queue messages), pass the string to a span
-created directly via `XH.traceService.withSpan({name, parent: traceparent}, fn)` — the new
-span adopts the remote `traceId`, `parentSpanId`, and `sampled` decision.
+const positions = await XH.fetchJson({url: 'positions'}, {loadSpec});
+```
+
+To join a trace started upstream, such as a `traceparent` propagated via WebSocket, SSE or queue
+messages, pass the string as `parent`. The new span adopts the remote `traceId`, `parentSpanId`,
+and `sampled` decision.
+
+```typescript
+await this.runner().span({name: 'handleUpdate', parent: traceparent}).run(async ctx => { ... });
+```
+
+#### MetricsService
+**File**: `MetricsService.ts` | **Access**: `XH.metricsService`
+
+Records client-side timers and counters by name and optional tags. It batches them to the server,
+where hoist-core registers them with its Micrometer registry. Apps should generally use the
+`Runner` `counter()` and `timer()` methods instead of calling this service directly. See
+[Telemetry & Observability](../docs/telemetry.md).
 
 #### ClientHealthService
 **File**: `ClientHealthService.ts` | **Access**: `XH.clientHealthService`
@@ -469,10 +491,12 @@ via `EnvironmentService`.
 #### GridExportService
 **File**: `GridExportService.ts` | **Access**: `XH.gridExportService`
 
-Exports grid data to Excel or CSV format.
+Exports grid data to Excel or CSV format. Apps usually export through `GridModel.exportAsync()`. It
+requires `enableExport` and merges the grid's `exportOptions` under the options passed.
+`GridExportService.exportAsync()` is the lower-level call behind it.
 
 ```typescript
-await XH.gridExportService.exportAsync(gridModel, {
+await gridModel.exportAsync({
     filename: 'users-export',
     type: 'excel',           // 'excel' | 'excelTable' | 'csv'
     columns: 'VISIBLE'       // 'VISIBLE' | 'ALL' | string[]
@@ -515,14 +539,20 @@ await XH.gridExportService.exportWorkbookAsync(
 #### GridAutosizeService
 **File**: `GridAutosizeService.ts` | **Access**: `XH.gridAutosizeService`
 
-Calculates optimal column widths based on content (more sophisticated than native ag-Grid).
+Calculates optimal column widths based on content (more sophisticated than native ag-Grid). It is
+the engine behind `GridModel.autosizeAsync()`, which apps should call instead. `GridModel` supplies
+the autosize option defaults and skips hidden, flex and non-autosizable columns.
+`GridAutosizeService.autosizeAsync()` applies no defaults.
 
 ```typescript
-await XH.gridAutosizeService.autosizeAsync(gridModel, ['name', 'status'], {
-    fillMode: 'right',  // 'none' | 'all' | 'left' | 'right'
-    includeCollapsedChildren: false
-});
+// Autosize specific columns
+await gridModel.autosizeAsync({columns: ['name', 'status']});
+
+// Autosize all columns and fill the remaining width
+await gridModel.autosizeAsync({fillMode: 'right'});  // 'none' | 'all' | 'left' | 'right'
 ```
+
+`GridModel` sets `fillMode` to `'none'` when `columns` is given, so a call uses one or the other.
 
 ### Persistence
 
@@ -540,7 +570,7 @@ const blob = await XH.jsonBlobService.createAsync({
 });
 
 // Retrieve by token
-const blob = await XH.jsonBlobService.getAsync(token);
+const fetched = await XH.jsonBlobService.getAsync(token);
 
 // List by type
 const filters = await XH.jsonBlobService.listAsync({type: 'savedFilter'});
@@ -634,7 +664,7 @@ See `/core/README.md` for the full guide on creating services. Quick example:
 
 ```typescript
 import {HoistService, XH} from '@xh/hoist/core';
-import {observable} from '@xh/hoist/mobx';
+import {observableRef, runInAction} from '@xh/hoist/mobx';
 
 export class PortfolioService extends HoistService {
     @observableRef accessor portfolios: Portfolio[] = [];
@@ -645,7 +675,7 @@ export class PortfolioService extends HoistService {
     }
 
     async loadPortfoliosAsync() {
-        const data = await XH.fetchJson({url: 'api/portfolios'});
+        const data = await XH.fetchJson({url: 'portfolios'});
         runInAction(() => this.portfolios = data);
     }
 
@@ -665,12 +695,12 @@ XH.portfolioService.getPortfolio('abc123');
 
 ### Using FetchService in doLoadAsync
 
-Always pass `loadSpec` to fetch calls for consistent tracking:
+Always pass `loadSpec` to fetch calls. See [why](#forgetting-loadspec-in-fetch-calls) below:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-    runInAction(() => this.data = data);
+    const trades = await XH.fetchJson({url: 'trades'}, {loadSpec});
+    runInAction(() => this.trades = trades);
 }
 ```
 
@@ -682,13 +712,13 @@ FetchService integrates with TrackService via the `track` option. This records t
 ```typescript
 // Simple form - just a message
 const data = await XH.fetchJson({
-    url: 'api/portfolios',
+    url: 'portfolios',
     track: 'Loaded portfolios'
 });
 
 // Full form - with category and additional data
 const report = await XH.fetchJson({
-    url: 'api/reports/generate',
+    url: 'reports/generate',
     method: 'POST',
     params: {reportId, format},
     track: {
@@ -702,7 +732,9 @@ const report = await XH.fetchJson({
 The `track` option automatically captures:
 - Elapsed time for the request
 - Correlation ID (if enabled on the request)
-- LoadSpec metadata (if provided)
+
+The request is not tracked when it belongs to an auto-refresh load. Pass `loadSpec` as the second
+argument so Hoist can tell.
 
 ### Activity Tracking with Promise.track()
 
@@ -759,9 +791,9 @@ async searchAsync() {
 
     try {
         const results = await XH.fetchJson({
-            url: 'api/search',
-            params: {q: this.searchQuery},
-            autoAbortKey: 'search'  // Cancels previous search if still pending
+            url: 'customers/search',
+            params: {query: this.searchQuery},
+            autoAbortKey: 'customerSearch'  // Cancels previous search if still pending
         });
         runInAction(() => this.results = results);
     } catch (e) {
@@ -810,17 +842,18 @@ class MyModel extends HoistModel {
 `XH.fetchJson()` throws on HTTP errors. Handle exceptions appropriately:
 
 ```typescript
-// ❌ Wrong: Unhandled exception crashes the app
-const data = await XH.fetchJson({url: 'api/data'});
+// ❌ Wrong: no handling if the request fails
+const trades = await XH.fetchJson({url: 'trades'});
 
 // ✅ Correct: Handle in doLoadAsync with proper error handling
 override async doLoadAsync(loadSpec: LoadSpec) {
     try {
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-        runInAction(() => this.data = data);
+        const trades = await XH.fetchJson({url: 'trades'}, {loadSpec});
+        if (loadSpec.isStale) return;
+        runInAction(() => this.trades = trades);
     } catch (e) {
         if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-        runInAction(() => this.data = []);
+        runInAction(() => this.trades = []);
         XH.handleException(e, {alertType: 'toast'});
     }
 }
@@ -829,47 +862,55 @@ override async doLoadAsync(loadSpec: LoadSpec) {
 ### Omitting `method` on a Fetch That Should POST
 
 A request with no `method` is a GET, so its `params` go on the URL. Set `method: 'POST'` on a call
-that changes data, sends a password or other sensitive value, or sends large params. A POST sends
-`params` as a form-encoded body, which keeps them out of the URL and server logs.
+that changes data, sends a password or other sensitive value, or sends large params. With `fetch` or
+`fetchJson`, a POST or PUT sends `params` as a form-encoded body, which keeps them out of the URL and
+server logs. `postJson` and the other JSON helpers always put `params` on the URL. With those, send
+sensitive values in `body`.
 
 ```typescript
 // ❌ Wrong: a GET that puts the password in the URL
-await XH.fetchJson({url: 'api/login', params: {username, password}});
+await XH.fetchJson({url: 'account/changePassword', params: {newPassword}});
 
 // ✅ Correct: a POST that sends the params in the body
-await XH.fetchJson({url: 'api/login', method: 'POST', params: {username, password}});
+await XH.fetchJson({url: 'account/changePassword', method: 'POST', params: {newPassword}});
 ```
 
 ### Using Native `fetch` Instead of FetchService
 
 Hoist apps should use `FetchService` (via `XH.fetch()`, `XH.fetchJson()`, `XH.postJson()`) rather
-than the browser's native `fetch` API. FetchService provides automatic correlation IDs, configurable
-timeouts, request deduplication via `autoAbortKey`, integrated activity tracking, rich exception
-handling with server-side details, and `loadSpec` support for stale request management. Bypassing
-it means losing all of these benefits.
+than the browser's native `fetch` API. FetchService provides the app's default headers, optional
+correlation IDs, configurable timeouts, cancellation via `autoAbortKey`, activity tracking, tracing,
+and exceptions with server-side details. Native `fetch` has none of these.
 
 ```typescript
 // ❌ Wrong: Native fetch bypasses all FetchService enhancements
-const response = await fetch('/api/data');
-const data = await response.json();
+const response = await fetch('/api/trades');
+const trades = await response.json();
 
 // ✅ Correct: Use FetchService via XH convenience methods
-const data = await XH.fetchJson({url: 'api/data'});
+const trades = await XH.fetchJson({url: 'trades'});
 ```
 
 ### Forgetting loadSpec in Fetch Calls
 
-Without `loadSpec`, requests aren't tracked and can't be cancelled when loads become stale:
+Without `loadSpec`, Hoist cannot tell that a request belongs to an auto-refresh. It then shows an
+alert if the request fails, and records activity for each background call that sets `track`. The
+request's trace span is also detached from its load.
+
+`loadSpec` does not cancel a stale request. Check `loadSpec.isStale` after the call, or set
+`autoAbortKey` to cancel the earlier request.
 
 ```typescript
 // ❌ Missing loadSpec
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchJson({url: 'api/data'});  // No tracking
+    const trades = await XH.fetchJson({url: 'trades'});
+    this.gridModel.loadData(trades);
 }
 
 // ✅ Include loadSpec
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    const trades = await XH.fetchJson({url: 'trades'}, {loadSpec});
+    this.gridModel.loadData(trades);
 }
 ```
 
@@ -922,7 +963,7 @@ class TradeService extends HoistService {
 // ✅ Correct: Service handles data, caller handles UI
 class TradeService extends HoistService {
     async submitTradeAsync(trade: Trade) {
-        return XH.postJson({url: 'api/trades', body: trade});
+        return XH.postJson({url: 'trades', body: trade});
     }
 }
 

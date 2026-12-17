@@ -1,8 +1,5 @@
 # Inspector
 
-> **Status: DRAFT** — This document is awaiting review by an XH developer. Content may be
-> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
-
 The Inspector is a built-in developer and admin tool for real-time inspection of a running Hoist
 application's `HoistModel`, `HoistService`, and `Store` instances, along with memory and
 performance statistics. It renders by default as a resizable bottom panel within the desktop
@@ -72,8 +69,10 @@ present, the Inspector defaults to enabled for all users.
 
 The Inspector can be toggled via:
 
-1. **Version bar button** — Desktop apps display a version bar at the bottom of the screen. When
-   the Inspector is enabled, the version bar includes a toggle button
+1. **Version bar button** - Desktop apps can display a version bar at the bottom of the screen.
+   By default, it shows outside Production and for Hoist admins. The `xhShowVersionBar` preference
+   overrides this with `auto`, `always` or `never`. When the Inspector is enabled, the version bar
+   includes a toggle button
 2. **Programmatic** — `XH.inspectorService.activate()` / `XH.inspectorService.deactivate()` /
    `XH.inspectorService.toggleActive()`
 
@@ -131,8 +130,9 @@ The Instances panel is a split layout with:
 
 ### Instance Grid Features
 
-- **Grouping** — Toggle "Show in Groups" to group by type (Models, Services, Stores)
-- **XH impl filtering** — Toggle "Show XH Impl" to show/hide Hoist's internal framework instances
+- **Grouping** - Toggle "Grouped" to group by type (Models, Services, Cubes, Views, Stores).
+  With "Favorites" on, favorites with no live instance appear in a "Not Alive" group
+- **XH impl filtering** - Toggle "xhImpl" to show/hide Hoist's internal framework instances
   (marked with `xhImpl = true`)
 - **Favorites** — Star any instance with an `xhName` to pin it, then toggle "Favorites" to show
   only pinned instances. Keyed by `{className}:{xhName}` and persisted, so the same set of objects
@@ -146,12 +146,14 @@ The Instances panel is a split layout with:
 
 - **Observable tracking** — Observable properties (via `@observable`, `@bindable`) are marked with
   an eye icon and their values update reactively in the grid
-- **Getter evaluation** — Getter properties show as `get(?)` by default to avoid side effects.
-  Click to evaluate on demand, or use "Load All Getters" to evaluate all at once
-- **Watchlist** — Star properties to pin them to a persistent "Watchlist" group that aggregates
-  watched properties across multiple instances
-- **Filtering** — Toggle filters for: own properties only, observable properties only, hide
-  underscore-prefixed properties
+- **Getter evaluation** - Unevaluated getters show `get(?)` as their type and a `(...)` link as
+  their value, to avoid side effects. Click the link or double-click the row to evaluate on demand,
+  or use "Load getters" to evaluate all at once
+- **Watchlist** - Star properties to pin them to a "Watchlist" group that aggregates watched
+  properties across multiple instances and stays visible as the selection changes. The watchlist
+  is not saved across reloads
+- **Filtering** - Toggle filters for: own properties only ("Own only"), observable properties only
+  (eye "only"), and underscore-prefixed properties ("_ props", hidden by default)
 - **Navigation** — When a property value is a HoistModel, HoistService, Store, Cube, or View,
   clicking its value navigates to that instance in the instances grid
 - **Console logging** — Double-click a property or use the action button to log its value to the
@@ -196,11 +198,12 @@ The "Restore Defaults" button in the Inspector header clears all persisted state
 
 The Inspector is most useful during active development:
 
-1. Enable the Inspector via the version bar toggle
+1. Enable the Inspector via the version bar toggle, or `XH.inspectorService.toggleActive()` where
+   the version bar is hidden
 2. Navigate your app normally — watch the Stats chart for model count trends
 3. If model count grows without bound on navigation, you may have a model leak
 4. Select a suspicious instance in the Instances grid to inspect its properties
-5. Add key properties to the Watchlist for persistent monitoring
+5. Add key properties to the Watchlist to keep watching them as the selection changes
 6. Use sync run filtering to isolate instances created during a specific action
 
 ### Detecting Model Leaks
@@ -220,7 +223,8 @@ navigation step, then inspect their class names to determine which component is 
 ### Heap Memory Only Available in Chromium
 
 The `performance.memory` API used by the Stats view is non-standard and only available in
-Chromium-based browsers (Chrome, Edge). In Firefox or Safari, heap-related columns will be empty.
+Chromium-based browsers (Chrome, Edge). In Firefox or Safari, the heap columns show 0mb and NaN%,
+and the heap chart series has no useful data.
 
 ### Inspector Overhead
 
@@ -232,7 +236,7 @@ the Inspector when not actively debugging.
 
 Evaluating getters in the Properties grid can trigger side effects if the getter performs
 computation, network requests, or state mutations. The Inspector avoids evaluating getters
-automatically for this reason — they show as `get(?)` until explicitly triggered.
+automatically for this reason. They show a `(...)` link until explicitly triggered.
 
 ## Related Packages
 

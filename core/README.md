@@ -10,7 +10,7 @@
 | [Components and hoistCmp](#components-and-hoistcmp) | Functional components with MobX reactivity, model wiring, and defaults |
 | [Element Factories](#element-factories) | Declarative JS-native alternative to JSX |
 | [XH Singleton](#xh-singleton) | Top-level API entry point for the framework |
-| [Decorators Reference](#decorators-reference) | Quick reference for all Hoist and MobX decorators |
+| [Decorators Reference](#decorators-reference) | Quick reference for common Hoist and MobX decorators |
 | [Common Patterns](#common-patterns) | Constructor boilerplate, async naming, multiple models, error handling |
 | [Common Pitfalls](#common-pitfalls) | Frequently encountered issues and how to avoid them |
 
@@ -98,7 +98,7 @@ export class MyModel extends HoistModel {
 ```
 
 **Avoid:** Applying `@managed` to objects that don't implement `destroy()`. Objects that should
-typically be managed include HoistModels, Stores, Cubes, and CubeViews.
+typically be managed include HoistModels, Stores, Cubes, and cube `View`s.
 
 **State Persistence** (see [Persistence concept doc](../docs/persistence.md) for full details)
 ```typescript
@@ -184,7 +184,7 @@ class UserListModel extends HoistModel {
     // Opt into managed loading by implementing this template method
     override async doLoadAsync(loadSpec: LoadSpec) {
         try {
-            const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+            const users = await XH.fetchJson({url: 'users'}, {loadSpec});
             runInAction(() => this.users = users);
         } catch (e) {
             XH.handleException(e);
@@ -205,7 +205,8 @@ Linked models can access ancestor models in the component hierarchy:
 
 ```typescript
 class ChildModel extends HoistModel {
-    // Decorator form - injected during onLinked
+    // Decorator form - set when the model links, before onLinked().
+    // Throws if no match - use lookupModel() for optional parents.
     @lookup(ParentModel) parentModel: ParentModel;
 
     // Or programmatic form
@@ -248,11 +249,13 @@ override async doLoadAsync(loadSpec: LoadSpec) {
         // Lightweight refresh - skip expensive operations
     }
 
-    // Check if a newer load has been triggered (useful for long-running loads)
+    // Pass loadSpec to fetch calls, so Hoist can tell when they belong to an auto-refresh
+    const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
+
+    // Discard the result if a newer load started while this one was waiting
     if (loadSpec.isStale) return;
 
-    // Pass loadSpec to fetch calls for consistent tracking
-    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    this.gridModel.loadData(orders);
 }
 ```
 
@@ -313,7 +316,7 @@ class TradeService extends HoistService {
 
     // Service API
     async submitTradeAsync(trade: Trade): Promise<TradeResult> {
-        return XH.postJson({url: 'api/trades', body: trade});
+        return XH.postJson({url: 'trades', body: trade});
     }
 }
 ```
@@ -442,7 +445,7 @@ export const statusBadge = hoistCmp.factory({
 uses(GridModel)                                    // Require GridModel
 uses(GridModel, {optional: true})                  // GridModel or null
 uses(GridModel, {createDefault: true})             // Create if not found
-uses(GridModel, {createFromConfig: true})          // Create from modelConfig prop
+uses(GridModel, {createFromConfig: false})         // Ignore modelConfig prop
 uses('*')                                          // Accept any model from context
 ```
 
@@ -450,9 +453,14 @@ uses('*')                                          // Accept any model from cont
 
 When a component specifies `uses(ModelClass)`, the model is resolved in this order:
 
-1. **Explicit prop** - A model instance passed directly via the `model` prop
-2. **Context lookup** - Search ancestor components for a matching published model
-3. **Default creation** - If `createDefault: true`, create a new instance as fallback
+1. **`modelConfig` prop** - A plain object, used to create a model when `createFromConfig` is on
+   (the default)
+2. **Explicit prop** - A model instance passed directly via the `model` prop
+3. **Context lookup** - Search ancestor components for a matching published model
+4. **Default creation** - If `createDefault: true`, create a new instance as fallback
+
+The component owns a model created in step 1 or 4. Hoist links it to the component and destroys it
+on unmount.
 
 Context lookup is enabled by default (`fromContext: true`), and `creates()` components publish
 their models to context by default (`publishMode: 'default'`). This means child components can
@@ -476,7 +484,7 @@ class PortfolioPanelModel extends HoistModel {
 }
 
 // Component renders grid() - no model prop needed!
-const [PortfolioPanel, portfolioPanel] = hoistCmp.withFactory({
+export const portfolioPanel = hoistCmp.factory({
     model: creates(PortfolioPanelModel),
     render() {
         return panel({
@@ -488,7 +496,7 @@ const [PortfolioPanel, portfolioPanel] = hoistCmp.withFactory({
 ```
 
 This works because:
-1. `PortfolioPanelModel` is published to context when `PortfolioPanel` renders
+1. `PortfolioPanelModel` is published to context when `portfolioPanel` renders
 2. `grid()` uses `uses(GridModel)` internally and searches context for a GridModel
 3. Context lookup traverses ancestor models' public properties, finding `gridModel`
 
@@ -636,19 +644,14 @@ of children therefore needs no keys, and React does not warn about missing ones.
 
 A container component takes children and renders them inside its own elements. The factory call
 and the render function use the same standard React prop: `children`. Destructure `children` from
-props and pass it on to the inner factory. Hoist's own library components work this way. From
-`cmp/layout/Box.ts`:
+props and pass it on to the inner factory. Hoist's own library components work this way. This
+sample is simplified from `cmp/layout/Box.ts`, without its layout prop handling:
 
 ```typescript
 export const [Box, box] = hoistCmp.withFactory<BoxComponentProps>({
-    render(props, ref) {
-        let [layoutProps, {children, model, testId, ...restProps}] = splitLayoutProps(props);
-
-        return div({
-            ref,
-            ...restProps,
-            children
-        });
+    render({children, model, ...restProps}, ref) {
+        // Destructure `model` so it does not reach the DOM.
+        return div({ref, ...restProps, children});
     }
 });
 ```
@@ -760,15 +763,15 @@ application state, and common operations.
 **Application State**
 ```typescript
 XH.appCode              // Application identifier
-XH.appState             // 'PRE_AUTH' | 'INITIALIZING' | 'RUNNING' | 'SUSPENDED'
-XH.darkTheme            // Current theme (observable)
+XH.appState             // AppState value, e.g. 'INITIALIZING_APP', 'RUNNING' (see AppState)
+XH.darkTheme            // True if dark theme is active (observable)
 XH.viewportSize         // {width, height} (observable)
 ```
 
 **Data Access and common Service API aliases**
 ```typescript
-await XH.fetchJson({url: 'api/users'});
-await XH.postJson({url: 'api/users', body: newUser});
+await XH.fetchJson({url: 'users'});
+await XH.postJson({url: 'users', body: newUser});
 XH.getConf('featureEnabled', false);  // Server config
 XH.getPref('gridPageSize', 50);       // User preference
 ```
@@ -776,7 +779,7 @@ XH.getPref('gridPageSize', 50);       // User preference
 **User Interaction**
 
 ```typescript
-import {SECONDS} from '@xh/hoist/utils';
+import {SECONDS} from '@xh/hoist/utils/datetime';
 
 XH.successToast('Saved successfully');
 XH.toast({message: 'Some message that might take time to absorb', timeout: 30 * SECONDS});
@@ -796,13 +799,18 @@ XH.popRoute();
 
 | Decorator | Package | Purpose |
 |-----------|---------|---------|
-| `@observable` | mobx | Mark property as observable state |
-| `@computed` | mobx | Mark getter as derived/cached value |
-| `@action` | mobx | Mark method as state-modifying action |
+| `@observable` | @xh/hoist/mobx | Mark property as observable state |
+| `@observableRef` | @xh/hoist/mobx | Mark property as observable by reference only |
+| `@computed` | @xh/hoist/mobx | Mark getter as derived/cached value |
+| `@action` | @xh/hoist/mobx | Mark method as state-modifying action |
 | `@bindable` | @xh/hoist/mobx | Observable + auto-generated setter |
+| `@bindableRef` | @xh/hoist/mobx | Like `@bindable`, but observes the reference only |
 | `@managed` | @xh/hoist/core | Mark for automatic cleanup |
 | `@persist` | @xh/hoist/core | Sync with persistence provider |
+| `@persist.with` | @xh/hoist/core | Like `@persist`, with custom `PersistOptions` |
 | `@lookup` | @xh/hoist/core | Inject ancestor model (linked models) |
+
+Hoist re-exports the MobX decorators from `@xh/hoist/mobx`. Import them from there.
 
 ## Common Patterns
 
@@ -850,7 +858,7 @@ class ComparisonPanelModel extends HoistModel {
     }
 }
 
-const [ComparisonPanel, comparisonPanel] = hoistCmp.withFactory({
+export const comparisonPanel = hoistCmp.factory({
     model: creates(ComparisonPanelModel),
     render({model}) {
         return hbox(
@@ -875,7 +883,7 @@ the user's query.
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
     try {
-        const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+        const users = await XH.fetchJson({url: 'users'}, {loadSpec});
         runInAction(() => this.users = users);
     } catch (e) {
         // Stale or auto-refresh failures can often be ignored silently

@@ -8,7 +8,8 @@ and npm publishing. All workflow definitions live in `.github/workflows/`.
 Runs automatically on pushes and pull requests to `develop`. Includes two independent jobs:
 
 - **Lint** — installs dependencies via `pnpm install --frozen-lockfile`, then runs `pnpm lint` and
-  `pnpm typecheck` as distinct steps. Also gates on a clean production-dependency audit
+  `pnpm typecheck` as distinct steps. Also runs `pnpm check:vendored`, which fails if files copied
+  from dependencies drift from their source. Also gates on a clean production-dependency audit
   (`pnpm audit --prod --audit-level high`). Skipped on scheduled runs.
 - **CodeQL** — runs GitHub's CodeQL security analysis for JavaScript/TypeScript. Runs on push, PR,
   and on a weekly schedule.
@@ -16,7 +17,8 @@ Runs automatically on pushes and pull requests to `develop`. Includes two indepe
 ## Unit Tests (`unit-tests.yml`)
 
 Runs the library's unit tests on pushes and pull requests to `develop`, and on demand for any
-branch via `workflow_dispatch`. It reports as a "Unit Tests" check on each PR, separate from lint.
+branch via `workflow_dispatch`. It reports as a "Vitest" check, the job in the Unit Tests
+workflow, on each PR, separate from lint.
 
 - The run page shows a summary of every test, grouped by package, with any failures and their
   diffs first. Failing assertions are also annotated inline on the PR diff.
@@ -56,7 +58,8 @@ How it works:
   `xh/toolbox`, which rebuilds and redeploys Toolbox against the new snapshot. The dispatch
   authenticates as the org-owned **XH Build Bot** GitHub App via a short-lived installation token
   minted by `actions/create-github-app-token`, scoped to the toolbox repo with Contents: write.
-  Toolbox runs triggered this way show `xh-build-bot[bot]` as the actor.
+  Toolbox runs triggered this way show `xh-build-bot[bot]` as the actor. If the poll times out, the
+  run warns and skips the Toolbox dispatch.
 
 ## Versioning
 
@@ -95,18 +98,22 @@ The workflow validates the version strictly (semver format, no duplicate tags, c
 relative to existing tags), runs lint and unit tests, then:
 
 1. Sets the version in `package.json`.
-2. Publishes to npm (with the default `latest` dist-tag).
+2. Publishes to npm. A standard release takes the default `latest` dist-tag. A hotfix publishes
+   with the `hotfix` dist-tag, so it does not move `latest`.
 3. Creates and pushes a `vX.Y.Z` git tag.
-4. Creates a GitHub Release with auto-generated notes. Hotfixes are marked as not-latest so they
-   don't supplant the most recent mainline release.
+4. Creates a GitHub Release. When `CHANGELOG.md` has an entry for the version, the notes start with
+   it, followed by GitHub's generated notes. Hotfixes are marked as not-latest so they don't
+   supplant the most recent mainline release.
 5. Polls npm until the release resolves and its tarball downloads (30 minute limit). A release is
    not done until an app can install it. On timeout the run warns rather than fails.
 
 ## Unpublish Snapshots (`unpublishSnapshots.yml`)
 
-Removes old SNAPSHOT pre-release versions from npm. **Manually triggered** via `workflow_dispatch`.
-This is run periodically to clean up snapshot versions from older major releases (typically ~N-2 and
-below), keeping the npm registry tidy without affecting current or recent development lines.
+Removes old SNAPSHOT pre-release versions from npm. Triggered manually via `workflow_dispatch`.
+
+**This workflow is disabled.** Its first step fails the run before anything is unpublished. npm
+blocks unpublish from the token type that `NPM_TOKEN` is. See
+[issue #4646](https://github.com/xh/hoist-react/issues/4646).
 
 Inputs:
 
@@ -124,10 +131,12 @@ checking weekly.
 
 | Name | Type | Used By | Purpose |
 |------|------|---------|---------|
-| `FONTAWESOME_PACKAGE_TOKEN` | Secret | CI, Snapshot, Release | Auth token for the Font Awesome Pro npm registry (`npm.fontawesome.com`) |
-| `NPM_TOKEN` | Secret | Unpublish | Auth token for the npm public registry. Snapshot and Release publish via OIDC trusted publishing instead |
-| `XH_BUILD_BOT_PRIVATE_KEY` | Secret | Snapshot | Private key for the XH Build Bot GitHub App, used to mint the Toolbox dispatch token |
-| `XH_BUILD_BOT_CLIENT_ID` | Variable | Snapshot | Client ID of the XH Build Bot GitHub App |
+| `FONTAWESOME_PACKAGE_TOKEN` | Secret | CI, Unit Tests, Snapshot, Release | Auth token for the Font Awesome Pro npm registry (`npm.fontawesome.com`). Dependabot reads a separate copy from the Dependabot secrets |
+| `NPM_TOKEN` | Secret | Unpublish (disabled) | Auth token for the npm public registry. Snapshot and Release publish via OIDC trusted publishing instead |
+| `XH_BUILD_BOT_PRIVATE_KEY` | Secret | Snapshot, Context7 | Private key for the XH Build Bot GitHub App, used to mint installation tokens |
+| `XH_BUILD_BOT_CLIENT_ID` | Variable | Snapshot, Context7 | Client ID of the XH Build Bot GitHub App |
+| `CONTEXT7_API_KEY` | Secret | Context7 | API key for the Context7 docs refresh |
+| `ANTHROPIC_API_KEY` | Secret | Claude | API key for the Claude workflow |
 | `GITHUB_TOKEN` | Secret | Release | Provided automatically by GitHub Actions; used for `gh release create` |
 
 The XH Build Bot app is registered under the xh GitHub org and installed org-wide. Its credentials
@@ -135,6 +144,8 @@ The XH Build Bot app is registered under the xh GitHub org and installed org-wid
 "GitHub App: XH Build Bot". To rotate, generate a new private key on the app's settings page, update
 the 1Password item and the `XH_BUILD_BOT_PRIVATE_KEY` secret here and in hoist-core, then revoke the
 old key.
+
+To rotate the Font Awesome token, also update the copy in the Dependabot secrets.
 
 Font Awesome Pro packages are sourced from the official Font Awesome registry at
 `npm.fontawesome.com` (configured in `.npmrc`). The `FONTAWESOME_PACKAGE_TOKEN` secret is appended

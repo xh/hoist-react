@@ -10,7 +10,7 @@
 | [Exception Handling](#exception-handling) | Centralized error logging, reporting, and display |
 | [App Options Dialog](#app-options-dialog) | User-configurable preferences UI |
 | [Theme](#theme) | Light, dark, and system-matching theme management |
-| [Sizing Mode](#sizing-mode) | UI density control: compact, standard, large |
+| [Sizing Mode](#sizing-mode) | UI density control: tiny, compact, standard, large |
 | [Viewport & Device Detection](#viewport--device-detection) | Browser dimensions, orientation, and device classification |
 | [About Dialog & Changelog](#about-dialog--changelog) | App info display and release notes |
 | [Feedback Dialog](#feedback-dialog) | User feedback collection via TrackService |
@@ -27,10 +27,10 @@ lifecycle, modal dialogs, toast notifications, alert banners, theming, routing, 
 detection. Every Hoist app renders within an `AppContainer`, and all of the features described
 here are accessed through `XH` singleton convenience methods.
 
-`AppContainerModel` is the root coordinator, created automatically when the app calls
-`XH.renderApp()`. It manages sub-models that provide the UI services described below, while
-desktop and mobile platform packages provide corresponding views that render these shared models
-with platform-appropriate components.
+`AppContainerModel` is the root coordinator. XH creates it as `XH.appContainerModel`.
+`XH.renderApp()` passes it the app spec and mounts the container. It manages sub-models that
+provide the UI services described below, while desktop and mobile platform packages provide
+corresponding views that render these shared models with platform-appropriate components.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ with platform-appropriate components.
 │
 │   # Theme & Display
 ├── ThemeModel.ts             # Light/dark/system theme management
-├── SizingModeModel.ts        # UI density: compact/standard/large
+├── SizingModeModel.ts        # UI density: tiny/compact/standard/large
 ├── ViewportSizeModel.ts      # Browser viewport dimensions and orientation
 └── UserAgentModel.ts         # Device detection (phone/tablet/desktop)
 ```
@@ -81,8 +81,9 @@ methods return a `Promise` that resolves when the user responds, making them ide
 
 ### `XH.message(config)`
 
-The generic modal dialog API — all other message methods delegate to it. Returns
-`Promise<boolean>` that resolves to `true` on confirm, `false` on cancel.
+The generic modal dialog API — all other message methods delegate to it. Returns a `Promise`
+that resolves to `true` on confirm, or to the input value when `input` is set. It resolves to
+`false` on cancel.
 
 A message that the user dismisses, or that closes without a choice, also resolves to `false`. A
 route change, a later message with the same `messageKey`, or a destroy closes a message this way.
@@ -125,8 +126,8 @@ const confirmed = await XH.confirm({
 });
 if (!confirmed) return;
 
-// Custom button text and intent for a destructive action
-const confirmed = await XH.confirm({
+// Custom button text, icon and intent
+const markAsSent = await XH.confirm({
     message: fragment(
         p('This will mark the selected invoice as sent.'),
         p('This action cannot be undone.')
@@ -176,7 +177,7 @@ const value = await XH.prompt({
     title: 'Set Target Price',
     input: {
         initialValue: currentPrice,
-        rules: [{check: (v) => v > 0, message: 'Must be positive'}]
+        rules: [({value}) => (value > 0 ? null : 'Must be positive')]
     }
 });
 
@@ -223,6 +224,7 @@ XH.alert({
 | `input` | `MessageSpecInput` | Input config for prompt dialogs (see below) |
 | `extraConfirmText` | `string` | Text the user must type to enable the confirm button |
 | `extraConfirmLabel` | `ReactNode` | Custom label for the extra-confirm field (defaults to `"Enter '...' to confirm:"`) |
+| `suppress` | `boolean \| MessageSuppressSpec` | Shows a checkbox, labelled "Don't show this message again" by default. If the user ticks it and confirms, later calls with the same `messageKey` return the saved response with no dialog, until it expires. Requires `messageKey` |
 | `onConfirm` | `() => void` | Callback fired on confirm (in addition to Promise resolution) |
 | `onCancel` | `() => void` | Callback fired on cancel (in addition to Promise resolution) |
 | `dismissable` | `boolean` | Whether Escape or clicking outside closes the dialog. Defaults to `true` when cancel button is present |
@@ -373,7 +375,7 @@ delegates to it.
 
 ```typescript
 try {
-    await XH.postJson({url: 'api/trades', body: tradeData});
+    await XH.postJson({url: 'trades', body: tradeData});
     XH.successToast('Trade submitted');
 } catch (e) {
     XH.handleException(e);
@@ -389,7 +391,7 @@ try {
 | `alertType` | `'dialog' \| 'toast'` | How to display the error. Default `'dialog'` |
 | `showAlert` | `boolean` | Display an alert to the user at all. Default `true` (except for auto-refresh and aborted fetch exceptions) |
 | `showAsError` | `boolean` | Treat as an unexpected error (affects styling and logging). Default `true` for most exceptions |
-| `logOnServer` | `boolean` | Send the exception to the server for Admin Console review. Default `true` when `showAsError` is `true` |
+| `logOnServer` | `boolean` | Send the exception to the server for Admin Console review. Default `true` when `showAsError` is `true`, except for auto-refresh load exceptions |
 | `requireReload` | `boolean` | Force a reload button instead of a dismiss button — for unrecoverable errors |
 | `redactPaths` | `string[]` | Additional values to redact - see [Error Handling](../docs/error-handling.md#sensitive-data-redaction) |
 
@@ -407,8 +409,8 @@ XH.handleException(e, {
 });
 ```
 
-The exception dialog includes a "Report" button that lets users send error details (with an
-optional message) to the server for admin review.
+For unexpected errors, the exception dialog has a "Show/Report Details" button. The details view
+lets the user send the error to the server with a required message.
 
 ## App Options Dialog
 
@@ -468,13 +470,13 @@ The sizing mode controls UI density — useful for users who prefer larger touch
 compact information density. Managed via the `xhSizingMode` JSON preference (per-platform):
 
 ```typescript
-XH.sizingMode;              // Current mode: 'compact' | 'standard' | 'large'
+XH.sizingMode;              // Current mode: 'tiny' | 'compact' | 'standard' | 'large'
 XH.setSizingMode('large');  // Change mode (persisted per-platform)
 ```
 
-Applied via `xh-compact`, `xh-standard`, or `xh-large` CSS classes on the document body. The
-primary built-in consumer is `GridModel`, which adjusts row heights and font sizes based on
-sizing mode. Applications can also respond to these classes in their own stylesheets.
+Applied via `xh-tiny`, `xh-compact`, `xh-standard`, or `xh-large` CSS classes on the document
+body. The primary built-in consumer is `GridModel`, which adjusts row heights and font sizes based
+on sizing mode. Applications can also respond to these classes in their own stylesheets.
 
 ## Viewport & Device Detection
 
@@ -503,8 +505,10 @@ XH.isDesktop;    // boolean
 `XH.showAboutDialog()` displays app info (name, version, environment, user) populated by
 `HoistAppModel.getAboutDialogItems()`. Values are click-to-copy.
 
-`XH.showChangelog()` displays release notes, powered by `ChangelogService`. Requires the
-`xhChangelogConfig` soft config to be set up.
+`XH.showChangelog()` displays release notes, powered by `ChangelogService`. It needs a
+`CHANGELOG.md` that the build turns into the changelog, and it works on desktop only. The
+`xhChangelogConfig` soft config is optional. Use it to disable the changelog, exclude versions or
+categories, or limit it to roles.
 
 ## Feedback Dialog
 
@@ -519,7 +523,8 @@ XH.showFeedbackDialog({message: 'Pre-filled text'});  // With preset message
 ## Impersonation
 
 The impersonation bar allows authorized admins (`HOIST_IMPERSONATOR` role) to act as another
-user for debugging and support. `XH.showImpersonationBar()` opens the bar.
+user for debugging and support. The `xhEnableImpersonation` config must also be `true`.
+`XH.showImpersonationBar()` opens the bar. It throws if the user cannot impersonate.
 
 See the [Authentication concept doc](../docs/authentication.md#impersonation) for details
 on identity handling during impersonation, and `IdentityService` in
@@ -547,7 +552,7 @@ override getRoutes() {
 ```
 
 Route state is observable via `XH.routerState`. `TabContainerModel` integrates with routing
-automatically when configured with `route: true` — see
+automatically when `route` is set to a base route name, such as `route: 'default'`. See
 [`/cmp/tab/README.md`](../cmp/tab/README.md).
 
 ## Login Panel
@@ -568,8 +573,9 @@ tab ID. It also provides quick-access icons for the About Dialog, Hoist Inspecto
 Console.
 
 Visibility is controlled by the `xhShowVersionBar` preference (`'auto'`, `'always'`, or
-`'never'`). In `'auto'` mode, it shows in non-Production environments and for Hoist admin users.
-Apps can disable it entirely by overriding `HoistAppModel.supportsVersionBar`.
+`'never'`). In `'auto'` mode, it shows in non-Production environments and for users with the
+`HOIST_ADMIN_READER` role. Apps can disable it entirely by overriding
+`HoistAppModel.supportsVersionBar`.
 
 ## Related Packages
 

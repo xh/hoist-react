@@ -1,8 +1,5 @@
 # Chart Package
 
-> **Status: DRAFT** - This document is awaiting review by an XH developer. Content may be
-> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
-
 ## Overview
 
 The chart package draws charts with [Highcharts][highcharts]. It offers two kinds of model:
@@ -18,8 +15,8 @@ To pick a declarative model, look at how the rows map to points:
 
 | Model | One point per | Use it for |
 |-------|---------------|------------|
-| Time series | Time and series. Two rows at one time are an error. | Values over time: prices, balances, metrics. |
-| Category | Category and series. Rows with the same category merge. | Values by name: P&L by sector, a breakdown. |
+| Time series | Time and series. Two rows at one time log a warning. | Values over time: prices, balances, metrics. |
+| Category | Category and series. The last row for a category wins. | Values by name: P&L by sector, a breakdown. |
 | XY (scatter) | Row. Rows never merge. | The relationship between two measures: risk against return, a yield curve. |
 
 `TimeSeriesChartModel`, `CategoryChartModel` and `XYChartModel` are declarative models. An app builds each one
@@ -42,6 +39,7 @@ loaded base Highcharts only shows an error placeholder and logs an error once.
 
 ```typescript
 import {chart, ChartModel} from '@xh/hoist/cmp/chart';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 
 const chartModel = new ChartModel({
     highchartsConfig: {
@@ -72,7 +70,7 @@ Use a raw `ChartModel` for chart types and options that no declarative model cov
 
 ### Copy and export
 
-`ChartModel` and both declarative models share two methods, for an app's own buttons or menus:
+`ChartModel` and the three declarative models share two methods, for an app's own buttons or menus:
 
 | Method | Effect |
 |--------|--------|
@@ -136,7 +134,7 @@ class PerformanceModel extends HoistModel {
     });
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const rows = await XH.fetchJson({url: 'api/fundPerformance'}, {loadSpec});
+        const rows = await XH.fetchJson({url: 'fundPerformance'}, {loadSpec});
         this.chartModel.store.loadData(rows);
     }
 
@@ -224,7 +222,7 @@ Each series reads one numeric `field` from the store. A series spec takes:
 | `splitColors` | Colors of some split values, by value: `{AAPL: 'series2'}`. See [Colors](#colors). |
 | `pane`, `axis` | Where the series draws. See [Panes and axes](#panes-and-axes). |
 | `color` | A `ChartColor`. See [Colors](#colors). |
-| `colorBy` | `'sign'` draws values below zero in the negative color. |
+| `colorBy` | `'sign'` draws values at or above zero in the positive color, or in `color` if set, and values below zero in the negative color. |
 | `lineWidth`, `dashStyle` | Line style. `dashStyle` is `solid`, `dash` or `dot`. |
 | `excludeFromRebase` | True to keep raw values while the chart rebases. |
 | `format` | Tooltip format. Default the format of the series' axis. |
@@ -276,8 +274,9 @@ series: [
 ```
 
 A target must not be linked itself, and it must split by the same field as the linked series, or
-not split at all. `showSeries()` and `hideSeries()` act on the target. The model logs a bad link,
-and the series then draws on its own.
+not split at all. Call `showSeries()` and `hideSeries()` with the target's id. Called with a linked series' id,
+they log a warning and change nothing. The model logs a bad link, and the series then draws on
+its own.
 
 ### Panes and axes
 
@@ -580,7 +579,7 @@ class SectorPnlModel extends HoistModel {
     });
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const rows = await XH.fetchJson({url: 'api/sectorPnl'}, {loadSpec});
+        const rows = await XH.fetchJson({url: 'sectorPnl'}, {loadSpec});
         this.chartModel.store.loadData(rows);
     }
 
@@ -683,7 +682,8 @@ not apply. A waterfall, a line and a sign-colored series have colors of their ow
 as a line over stacked columns, does not stack. With `'percent'`, the axis of the stacked series
 shows percent labels, and tooltips add each value's share.
 
-`colorBy: 'sign'` draws values below zero in the negative color. On a waterfall, rises take the
+`colorBy: 'sign'` draws values at or above zero in the positive color, or in `color` if set, and
+values below zero in the negative color. On a waterfall, rises take the
 positive color, falls the negative color and sums the neutral color.
 
 An axis with `type: 'logarithmic'` draws a log scale. A series on it skips values at or below
@@ -767,6 +767,7 @@ axis holds numbers or dates.
 
 ```typescript
 import {xyChart, XYChartModel} from '@xh/hoist/cmp/chart';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 
 const model = new XYChartModel({
     store: {
@@ -843,8 +844,8 @@ Highcharts sizes bubbles from the smallest size in the data to the largest, so a
 draws as one of the smallest bubbles. Size by a field that holds a magnitude, such as gross
 exposure. Scatter markers draw at partial opacity, so points that overlap stay visible.
 
-The Toolbox demo draws 1,500 points across three series. Points go to Highcharts as plain arrays,
-so a series is not held to the point limit Highcharts sets on point objects.
+Points go to Highcharts as plain arrays, so a series is not held to the point limit Highcharts
+sets on point objects.
 
 A store load replaces the points of the live chart. The model finds a point's record by its
 position, and Highcharts would keep a point it matched to new data at its old position. Points do
