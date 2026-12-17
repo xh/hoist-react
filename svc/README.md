@@ -813,16 +813,16 @@ class MyModel extends HoistModel {
 // ❌ Wrong: Unhandled exception crashes the app
 const data = await XH.fetchJson({url: 'api/data'});
 
-// ✅ Correct: Handle in doLoadAsync with proper error handling
+// ✅ Correct: Fetch in doLoadAsync, and LoadSupport passes any error to handleLoadException()
 override async doLoadAsync(loadSpec: LoadSpec) {
-    try {
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-        runInAction(() => this.data = data);
-    } catch (e) {
-        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-        runInAction(() => this.data = []);
-        XH.handleException(e, {alertType: 'toast'});
-    }
+    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    runInAction(() => this.data = data);
+}
+
+// Override to clean up or to change how the error shows
+override handleLoadException(e: unknown) {
+    runInAction(() => this.data = []);
+    XH.handleException(e, {alertType: 'toast'});
 }
 ```
 

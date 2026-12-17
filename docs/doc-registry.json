@@ -405,7 +405,7 @@
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
             "description": "Model, service, and load/refresh lifecycles after app startup.",
-            "keywords": ["HoistModel", "onLinked", "afterLinked", "doLoadAsync", "destroy", "cleanup", "HoistService", "initAsync", "LoadSupport", "LoadSpec", "RefreshContextModel", "@managed", "loadAsync", "refreshAsync"]
+            "keywords": ["HoistModel", "onLinked", "afterLinked", "doLoadAsync", "destroy", "cleanup", "HoistService", "initAsync", "LoadSupport", "LoadSpec", "RefreshContextModel", "@managed", "loadAsync", "refreshAsync", "abortIfNeeded", "skipStaleLoads"]
         },
         {
             "id": "docs/authentication.md",
@@ -445,7 +445,7 @@
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
             "description": "Centralized exception handling, display, and logging.",
-            "keywords": ["XH.handleException", "ExceptionDialog", "catchDefault", "alertType", "toast", "requireReload", "ErrorBoundary", "error boundary", "exception logging"]
+            "keywords": ["XH.handleException", "ExceptionDialog", "catchDefault", "alertType", "toast", "requireReload", "ErrorBoundary", "error boundary", "exception logging", "handleLoadException", "skipAutoRefreshErrors"]
         },
         {
             "id": "docs/telemetry.md",

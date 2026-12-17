@@ -226,58 +226,61 @@ See [`/promise/README.md`](../promise/README.md) for the full promise extensions
 
 ## Error Handling in doLoadAsync
 
-Models and services that implement `doLoadAsync()` participate in Hoist's managed loading system.
-Error handling within these methods follows a consistent pattern that accounts for stale loads
-and auto-refresh failures.
+Models and services that implement `doLoadAsync()` take part in Hoist's managed loading.
+`LoadSupport` catches any exception that `doLoadAsync()` throws and passes it to the model's
+`handleLoadException()` hook. The default hook calls `XH.handleException(e)`, which alerts the user
+and logs the error on the server. `loadAsync()` resolves rather than rejects, so do not chain
+`.catch()` or `.catchDefault()` onto it.
 
 ### The Standard Pattern
 
+Most implementations need no try/catch. Fetch with the `loadSpec`, then apply the result:
+
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
-    try {
-        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
-
-        // Always check for stale loads after async calls
-        if (loadSpec.isStale) return;
-
-        runInAction(() => this.data = data);
-    } catch (e) {
-        // Silently skip stale and auto-refresh failures
-        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-
-        // Clear stale data so the UI reflects the failed state
-        runInAction(() => this.data = []);
-
-        // Report the error
-        XH.handleException(e);
-    }
+    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    runInAction(() => (this.data = data));
 }
 ```
 
-### Why Check loadSpec.isStale?
-
-A `LoadSpec` becomes stale when a newer load has been requested. This commonly happens when:
-
-- A user changes a filter or selection while a previous load is still in-flight
-- Auto-refresh triggers while the user is manually refreshing
-- A reaction fires multiple times in quick succession
-
-After any `await`, check `loadSpec.isStale` before updating state. In the catch block, check
-both `isStale` and `isAutoRefresh` -- a failed auto-refresh should not show an error dialog
-because it would interrupt the user for a background operation they did not initiate.
-
-### Choosing alertType in doLoadAsync
-
-For models that display as a sub-panel rather than the main content area, `alertType: 'toast'`
-is often better than a modal dialog -- the error is shown without blocking the rest of the app:
+To act on a failure, override `handleLoadException()`. It runs only for a failure worth showing,
+so it can clear stale data and choose how to alert:
 
 ```typescript
-catch (e) {
-    if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-    runInAction(() => this.data = []);
+override handleLoadException(e: unknown, loadSpec: LoadSpec) {
+    // Clear stale data so the UI reflects the failed state
+    runInAction(() => (this.data = []));
     XH.handleException(e, {alertType: 'toast'});
 }
 ```
+
+### Superseded and Auto-Refresh Loads
+
+A load is superseded when a newer load starts before it finishes. This commonly happens when:
+
+- A user changes a filter or selection while a previous load is still in flight
+- Auto-refresh triggers while the user is manually refreshing
+- A reaction fires multiple times in quick succession
+
+`LoadSupport` skips these failures, so they never reach `handleLoadException()`:
+
+- **Superseded loads.** When a fetch that carries a superseded `loadSpec` returns, `FetchService`
+  throws a `LoadAbortedException`, so the stale result never reaches your state. A superseded load
+  also leaves `lastLoadException` alone, even if it returns normally.
+- **Auto-refresh errors.** A failed auto-refresh does not alert, because it would interrupt the
+  user for a background operation they did not start.
+
+Two `Loadable` flags control this, and both default to `true`. Set `skipStaleLoads` to `false` to
+apply the results of a load after a newer one starts. A load that a newer load has completed is
+always skipped. Set `skipAutoRefreshErrors` to `false` to pass auto-refresh errors to
+`handleLoadException()`. For async work other than a fetch, see
+[Staleness Checking](./lifecycle-models-and-services.md#staleness-checking).
+
+### Choosing alertType for Load Errors
+
+For models that display as a sub-panel rather than the main content area, `alertType: 'toast'`
+is often better than a modal dialog. It shows the error without blocking the rest of the app. Set
+it in `handleLoadException()`, as in [The Standard Pattern](#the-standard-pattern).
 
 ### Displaying Errors Inline with ErrorMessage and lastLoadException
 
@@ -331,26 +334,21 @@ no part of the UI that should be taken down. In those cases, a modal dialog (or 
 appropriate -- the deliberate interruption ensures the user notices that their action did not
 succeed, which is a feature rather than a gap.
 
-When using the inline pattern, handle the error in the model's `doLoadAsync` with
-`showAlert: false` to
-suppress the modal/toast (the inline `errorMessage` provides the user-facing feedback), but still
-log to the server for admin visibility:
+When using the inline pattern, override `handleLoadException()` to pass `showAlert: false`. The
+inline `errorMessage` gives the user feedback, and the error is still logged on the server for
+admins. `LoadSupport` still sets `lastLoadException`, which the component reads:
 
 ```typescript
-catch (e) {
-    if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
+override handleLoadException(e: unknown) {
     XH.handleException(e, {showAlert: false});
 }
 ```
 
-### doLoadAsync Without try/catch
+### try/catch Inside doLoadAsync
 
-Note that `doLoadAsync()` does not _require_ a try/catch block. If your load implementation
-simply fetches data and assigns it without needing to clean up stale state or customize error
-display, the exception will propagate up through `LoadSupport`, which tracks it on
-`lastLoadException`. However, an unhandled exception from `doLoadAsync` will not be shown to the
-user or logged to the server -- it will only appear in the browser console. For this reason,
-most non-trivial implementations should include explicit error handling.
+Catch an exception inside `doLoadAsync()` only to recover from it, for example by falling back to
+cached data. A caught exception never reaches `handleLoadException()` or `lastLoadException`. If
+you catch one only to clean up, rethrow it so that `LoadSupport` still reports it.
 
 ## Let Exceptions Propagate from Services
 
@@ -576,39 +574,53 @@ catch (e) {
 }
 ```
 
-### Forgetting isStale / isAutoRefresh Checks in doLoadAsync
+### Catching Load Errors Inside doLoadAsync
 
-Without these checks, a stale load failure will show an error dialog for data the user no longer
-cares about, or an auto-refresh failure will interrupt the user's current work:
+A try/catch in `doLoadAsync()` hides the error from `LoadSupport`. The error skips
+`handleLoadException()`, and `lastLoadException` stays `null`:
 
 ```typescript
-// ❌ Don't: auto-refresh failure pops up an error dialog
-catch (e) {
-    XH.handleException(e);
+// ❌ Don't: the error never reaches LoadSupport
+override async doLoadAsync(loadSpec: LoadSpec) {
+    try {
+        const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+        runInAction(() => (this.data = data));
+    } catch (e) {
+        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
+        XH.handleException(e);
+    }
 }
 
-// ✅ Do: skip alerts for background and stale operations
-catch (e) {
-    if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-    XH.handleException(e);
+// ✅ Do: let the error reach LoadSupport, which skips superseded and auto-refresh loads
+override async doLoadAsync(loadSpec: LoadSpec) {
+    const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+    runInAction(() => (this.data = data));
 }
+```
+
+### Chaining catch onto loadAsync
+
+`loadAsync()` resolves even when the load fails, so a `.catch()` or `.catchDefault()` chained onto
+it never runs. Handle the failure in `handleLoadException()` instead:
+
+```typescript
+// ❌ Don't: the handler never runs
+model.loadAsync().catchDefault();
+
+// ✅ Do: call loadAsync() alone, and override handleLoadException() on the model
+model.loadAsync();
 ```
 
 ### Not Clearing Stale Data on Error
 
 When a load fails, the UI may still be displaying data from a previous successful load. If the
-user's query has changed, this stale data is misleading:
+user's query has changed, this stale data is misleading. The default `handleLoadException()`
+alerts, but leaves the data as it was:
 
 ```typescript
-// ❌ Don't: grid shows old data after a failed reload with new filters
-catch (e) {
-    XH.handleException(e);
-}
-
 // ✅ Do: clear the grid so the UI reflects the actual state
-catch (e) {
-    if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-    gridModel.clear();
+override handleLoadException(e: unknown) {
+    this.gridModel.clear();
     XH.handleException(e);
 }
 ```
@@ -626,16 +638,10 @@ async doLoadAsync(loadSpec) {
     runInAction(() => this.trades = data.trades);  // TypeError: Cannot read property of undefined
 }
 
-// ✅ Do: use try/catch when subsequent code depends on the result
+// ✅ Do: let the error propagate, so LoadSupport passes it to handleLoadException()
 async doLoadAsync(loadSpec) {
-    try {
-        const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec});
-        if (loadSpec.isStale) return;
-        runInAction(() => this.trades = data.trades);
-    } catch (e) {
-        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
-        XH.handleException(e);
-    }
+    const data = await XH.fetchJson({url: 'api/trades'}, {loadSpec});
+    runInAction(() => this.trades = data.trades);
 }
 ```
 

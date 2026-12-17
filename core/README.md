@@ -248,11 +248,12 @@ override async doLoadAsync(loadSpec: LoadSpec) {
         // Lightweight refresh - skip expensive operations
     }
 
-    // Check if a newer load has been triggered (useful for long-running loads)
-    if (loadSpec.isStale) return;
-
-    // Pass loadSpec to fetch calls for consistent tracking
+    // Pass loadSpec to fetch calls - a superseded load aborts when its fetch returns
     const data = await XH.fetchJson({url: 'api/data'}, {loadSpec});
+
+    // After other async work, abort if a newer load has started
+    const enriched = await this.enrichAsync(data);
+    loadSpec.abortIfNeeded();
 }
 ```
 
@@ -868,30 +869,30 @@ Use explicit model props when:
 
 ### Error Handling
 
-Exception handling in `doLoadAsync()` should account for cases where failure is expected or
-acceptable, and should clean up any stale state to avoid displaying data that no longer matches
-the user's query.
+`LoadSupport` passes any exception from `doLoadAsync()` to the model's `handleLoadException()`
+hook, which calls `XH.handleException(e)` by default. It skips superseded loads and auto-refresh
+errors first. Override the hook to change how the error shows, or to clean up stale state. A
+cleared view does not show data that no longer matches the user's query:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
-    try {
-        const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
-        runInAction(() => this.users = users);
-    } catch (e) {
-        // Stale or auto-refresh failures can often be ignored silently
-        if (loadSpec.isStale || loadSpec.isAutoRefresh) return;
+    const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+    runInAction(() => this.users = users);
+}
 
-        // Clear any stale data so UI reflects the failed state
-        runInAction(() => this.users = []);
+override handleLoadException(e: unknown, loadSpec: LoadSpec) {
+    // Clear any stale data so UI reflects the failed state
+    runInAction(() => this.users = []);
 
-        // Call to handleException visually alerts users and reports to server for tracking
-        XH.handleException(e, {
-            message: 'Failed to load users',
-            alertType: 'toast'
-        });
-    }
+    // Call to handleException visually alerts users and reports to server for tracking
+    XH.handleException(e, {
+        message: 'Failed to load users',
+        alertType: 'toast'
+    });
 }
 ```
+
+See [Error Handling in doLoadAsync](../docs/error-handling.md#error-handling-in-doloadasync).
 
 ## Common Pitfalls
 

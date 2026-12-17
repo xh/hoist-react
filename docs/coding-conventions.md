@@ -795,9 +795,7 @@ with `Async`:
 
 ```typescript
 async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchService
-        .fetchJson({url: 'api/users'})
-        .catchDefault();
+    const data = await XH.fetchJson({url: 'api/users'}, {loadSpec});
     this.store.loadData(data);
 }
 ```

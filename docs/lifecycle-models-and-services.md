@@ -135,13 +135,15 @@ the load:
 override async doLoadAsync(loadSpec: LoadSpec) {
     const data = await XH.fetchJson(
         {url: 'api/orders'},
-        {loadSpec} // Pass to FetchService for auto-refresh awareness
+        {loadSpec} // Pass to FetchService - a superseded load aborts when its fetch returns
     );
-    if (loadSpec.isStale) return;  // A newer load was triggered — discard results
-
     this.gridModel.loadData(data);
 }
 ```
+
+If `doLoadAsync()` throws, `LoadSupport` passes the error to the model's `handleLoadException()`
+hook, which alerts by default. See
+[Error Handling in doLoadAsync](./error-handling.md#error-handling-in-doloadasync).
 
 **Never call `doLoadAsync()` directly** — always use `loadAsync()`, `refreshAsync()`, or
 `autoRefreshAsync()`, which create `LoadSpec` instances and route through `LoadSupport`.
@@ -304,29 +306,37 @@ Every call to `doLoadAsync()` receives a `LoadSpec` with these properties:
 | `isFirstLoad` | `boolean` | `true` if this is the first load (loadNumber === 0). |
 | `isStale` | `boolean` | `true` if a newer load has been **requested** since this one started. |
 | `isObsolete` | `boolean` | `true` if a newer load has **successfully completed** since this one started. |
+| `shouldAbort` | `boolean` | `true` if `isObsolete`, or if `isStale` and the target's `skipStaleLoads` is `true`. |
 | `meta` | `PlainObject` | Application-specific metadata attached to the load request. |
 | `loadNumber` | `number` | Sequential index of this load (0-based). |
 
 ### Staleness Checking
 
-`isStale` and `isObsolete` are the key tools for handling concurrent loads. Check them after any
-`await` to avoid overwriting newer data with stale results:
+`isStale` and `isObsolete` describe loads that run at the same time. `LoadSupport` uses them, so
+`doLoadAsync()` rarely needs to check them itself:
+
+- **`isStale`** - a newer `loadAsync()` has started. The current load's results may be superseded.
+- **`isObsolete`** - a newer `loadAsync()` has completed successfully. The current load's results
+  are definitely superseded.
+
+When a fetch that carries the `loadSpec` returns, `FetchService` calls `loadSpec.abortIfNeeded()`.
+If `shouldAbort` is `true`, that throws a `LoadAbortedException`, which `LoadSupport` skips
+quietly. After other async work, call `abortIfNeeded()` yourself, so that stale results do not
+overwrite newer data:
 
 ```typescript
 override async doLoadAsync(loadSpec: LoadSpec) {
+    // Aborts here if a newer load started while the fetch ran
     const rawData = await XH.fetchJson({url: 'api/positions'}, {loadSpec});
-    if (loadSpec.isStale) return;  // A newer load is already in progress
 
     const enriched = await this.enrichDataAsync(rawData);
-    if (loadSpec.isStale) return;  // Check again after second async call
+    loadSpec.abortIfNeeded(); // Check again after non-fetch async work
 
     this.gridModel.loadData(enriched);
 }
 ```
 
-- **`isStale`** — a newer `loadAsync()` has started. The current load's results may be superseded.
-- **`isObsolete`** — a newer `loadAsync()` has completed successfully. The current load's results
-  are definitely superseded.
+A superseded load leaves `lastLoadException` and `lastLoadCompleted` alone, however it ends.
 
 ### Load Observer
 
@@ -359,8 +369,8 @@ toolbar to remain interactive during a long-running calculation.
 | Property | Type | Description |
 |----------|------|-------------|
 | `lastLoadRequested` | `Date` | When the most recent load was triggered |
-| `lastLoadCompleted` | `Date` | When the most recent load finished (success or failure) |
-| `lastLoadException` | `any` | The exception from the last load, or `null` if it succeeded |
+| `lastLoadCompleted` | `Date` | When the most recent load finished (success or failure). Skipped loads do not count. |
+| `lastLoadException` | `any` | The exception from the last load, or `null` if it succeeded. Skipped loads do not count. |
 
 ### Auto-Refresh Skip Logic
 
@@ -370,8 +380,10 @@ When `autoRefreshAsync()` is called, `LoadSupport` applies special handling:
    **skipped entirely** — it would be redundant.
 2. Auto-refresh loads are **not linked** to `loadObserver` — they don't trigger load masks. This
    prevents background refreshes from disrupting the user.
-3. Application code might switch on `loadSpec.isAutoRefresh` and decline to perform certain kinds
-   of data refreshing, modify exception handling, and/or apply a longer timeout.
+3. Errors raised during an auto-refresh skip `handleLoadException()`, unless the target sets
+   `skipAutoRefreshErrors` to `false`.
+4. Application code might switch on `loadSpec.isAutoRefresh` and decline to perform certain kinds
+   of data refreshing, or apply a longer timeout.
 
 ## Refresh System
 
@@ -459,18 +471,15 @@ class OrderListModel extends HoistModel {
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        try {
-            const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
-            if (loadSpec.isStale) return;
-            this.gridModel.loadData(orders);
-        } catch (e) {
-            if (loadSpec.isStale) return;  // Don't alert user for a superseded load
-            this.gridModel.clear();
-            // Passing loadSpec to fetchJson above means the exception already
-            // carries auto-refresh context — ExceptionHandler will automatically
-            // suppress alerts and server logging for auto-refresh failures.
-            XH.handleException(e, {alertType: 'toast'});
-        }
+        const orders = await XH.fetchJson({url: 'orders'}, {loadSpec});
+        this.gridModel.loadData(orders);
+    }
+
+    // Called only for a failure worth showing - superseded loads and auto-refresh
+    // errors are skipped before it runs.
+    override handleLoadException(e: unknown) {
+        this.gridModel.clear();
+        XH.handleException(e, {alertType: 'toast'});
     }
 }
 ```
@@ -543,8 +552,6 @@ override async doLoadAsync(loadSpec: LoadSpec) {
     }
 
     const data = await XH.fetchJson({url: 'positions/full'}, {loadSpec});
-    if (loadSpec.isStale) return;
-
     this.lastDataTimestamp = data.lastModified;
     this.gridModel.loadData(data.rows);
 }
@@ -645,25 +652,27 @@ class AppModel extends HoistAppModel {
 }
 ```
 
-### Not Checking `isStale` After Async Calls
+### Not Passing `loadSpec` to Fetch Calls
 
-Long-running loads can be superseded by newer ones (e.g. user changes a filter while data is
-loading). Without staleness checks, out-of-order returns could cause old data to overwrite new:
+Long-running loads can be superseded by newer ones, for example when a user changes a filter while
+data is loading. A fetch without the `loadSpec` cannot abort, so old data can overwrite new:
 
 ```typescript
 // ❌ Don't: stale data may overwrite fresh data from a newer load
 override async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchJson({url: 'positions'}, {loadSpec});
+    const data = await XH.fetchJson({url: 'positions'});
     this.gridModel.loadData(data);  // Might be stale!
 }
 
-// ✅ Do: check isStale after each await
+// ✅ Do: pass loadSpec, so a superseded load aborts when its fetch returns
 override async doLoadAsync(loadSpec: LoadSpec) {
     const data = await XH.fetchJson({url: 'positions'}, {loadSpec});
-    if (loadSpec.isStale) return;
     this.gridModel.loadData(data);
 }
 ```
+
+After async work other than a fetch, call `loadSpec.abortIfNeeded()`. See
+[Staleness Checking](#staleness-checking).
 
 ### Using `mask: 'onLoad'` Without LoadSupport
 
