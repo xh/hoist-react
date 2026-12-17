@@ -55,9 +55,9 @@ popover({
 })
 ```
 
-An anchored click popover closes itself on a press outside it or on Escape, and reports it through
-`onInteraction`. An anchored hover popover has no target to leave, so it closes only when the app
-sets `isOpen` to false.
+An anchored click popover asks to close on a press outside it or on Escape, through
+`onInteraction`. Set `isOpen` to false there, as in the sample. An anchored hover popover has no
+target to leave, so the app must set `isOpen` to false itself.
 
 ## Closing
 
@@ -66,6 +66,9 @@ closes only the innermost of nested popovers, and returns focus to its target.
 
 A click on any element with the class `xh-popover-dismiss` inside the content closes the popover.
 Menu items use this to close the menu that holds them. A click on a disabled element does not.
+
+A controlled popover closes when the app sets `isOpen` to false. Its close requests reach the app
+through `onInteraction`.
 
 Presses inside overlays opened from within a popover do not close it. That covers nested popovers,
 select dropdowns, AG Grid popups and other overlays, which each mount their own layer on the
@@ -76,7 +79,7 @@ page after the popover's.
 The target sits inside a wrapper element, `xh-popover__target-wrapper`, which takes
 `xh-popover__target-wrapper--open` while the popover is open. The target itself carries
 `xh-popover__target`. While an uncontrolled click popover is open, the target also takes
-`xh-popover__target--active`, so a button that opens a menu looks pressed with no code of its own.
+`xh-popover__target--active`, so a button that opens one looks pressed with no code of its own.
 A controlled popover (one passed `isOpen`) does not set it - pass `active` to its button instead.
 
 ## Portals
@@ -90,15 +93,14 @@ element.
 On mobile, a popover has no arrow, is fixed in place, and is covered by a transparent backdrop
 while open. A tap outside it closes it without reaching the element beneath. Set `backdrop: true`
 to dim the page behind it, as `MenuButton` does on mobile. The target sits inside an outer `div`
-that carries the popover's `className`, as with mobile's earlier popover.
+that carries the popover's `className`.
 
 ## Common Pitfalls
 
-- **App CSS on `bp6-popover*` classes no longer applies.** The popover renders only its
-  `xh-popover__*` classes. Move app CSS to them - the v92 class codemod does this.
+- **Style the `xh-popover__*` classes.** The popover renders no `bp6-popover*` classes, so CSS on
+  those matches nothing.
 - **Changing the route closes popovers.** A popover whose content changes the route closes with
   the change. Keep route changes out of popover content that should stay open.
-- **`popoverModifiers` on `DateInput` has no effect.** It passed Popper.js options to Blueprint.
-  Use `popoverPosition` and `popoverBoundary` instead.
-- **Popper.js `modifiers` in `popoverProps` have no effect.** Set `offset` for the distance from
-  the target, as in `menuButton({popoverProps: {offset: {mainAxis: 4}}})`.
+- **Set the distance from the target with `offset`**, as in
+  `menuButton({popoverProps: {offset: {mainAxis: 4}}})`. Use `position` and `boundary` to place
+  the popover.

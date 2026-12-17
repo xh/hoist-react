@@ -13,7 +13,7 @@ requests never conflict over `CHANGELOG.md` and a late merge cannot land under a
 ```markdown
 ### 🎁 New Features
 
-* Added `Callout.dismissible`, which shows a close button. The dismissed state persists with
+* Added `Widget.closable`, which shows a close button. The closed state persists with
   `persistWith`.
 ```
 

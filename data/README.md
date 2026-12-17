@@ -48,7 +48,7 @@ The package also includes:
 Store                                    Cube
 ├── fields: Field[]                      ├── fields: CubeField[]
 ├── records: StoreRecord[]               ├── store: Store (source data)
-├── rootRecords: StoreRecord[]           └── views: View[]
+├── rootRecords: StoreRecord[]           └── (connected Views, tracked internally)
 ├── summaryRecords: StoreRecord[]
 ├── filter: Filter                       View
 ├── validator: StoreValidator            ├── query: Query (dimensions, filters)
@@ -58,7 +58,7 @@ StoreRecord
 ├── id: StoreRecordId
 ├── data: PlainObject            // Current field values - read by field name only
 ├── committedData: PlainObject   // Last committed state
-├── digest: unknown              // Snapshot used to detect unchanged raw data
+├── digest: string | number      // Snapshot used to detect unchanged raw data
 ├── parent / children            // Tree navigation
 └── validationState              // Per-record validation
 
@@ -96,7 +96,7 @@ const store = new Store({
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `fields` | `Array<string \| FieldSpec \| Field>` | - | Schema definition |
+| `fields` | `Array<string \| FieldSpec \| Field>` | - | Schema definition. Required when you construct a Store directly |
 | `fieldDefaults` | `Omit<FieldSpec, 'name'>` | - | Defaults applied to all fields |
 | `idSpec` | `string \| Function` | `'id'` | Property name or function to derive record IDs |
 | `data` | `PlainObject[]` | - | Initial data to load |
@@ -141,7 +141,8 @@ store.loadData([
 ]);
 ```
 
-**`updateData(rawData | transaction)`** - Transactional updates that preserve local modifications:
+**`updateData(rawData | transaction)`** - Transactional adds, updates and removes. Unlike
+`loadData()`, it keeps local modifications on records the transaction does not touch:
 
 ```typescript
 // Simple array form - adds or updates based on ID match
@@ -159,15 +160,14 @@ store.updateData({
 ```
 
 `updateData()` returns a `StoreChangeLog` reporting the changes it actually applied, or null if it
-made none. Note that `remove` holds the removed `StoreRecord`s, not their ids - a removed record is
+made none. Any of `add`, `update` and `remove` may be absent. Note that
+`remove` holds the removed `StoreRecord`s, not their ids - a removed record is
 no longer resolvable against the Store. Read `record.id` where you need ids. `modifyRecords()`
 returns a `StoreChangeLog` in the same form.
 
 ```typescript
-const changes = store.updateData(rawData);
-if (changes) {
-    console.log(changes.add.length, changes.update.length, changes.remove.length);
-}
+const {add = [], update = [], remove = []} = store.updateData(rawData) ?? {};
+console.log(add.length, update.length, remove.length);
 ```
 
 #### Declaring changed fields
@@ -360,7 +360,7 @@ record.allAncestors;        // All ancestors (unfiltered)
 record.depth;               // Nesting level (0 for roots)
 record.treePath;            // Array of ancestor IDs, ending with this record's own
 
-// Iteration variants, to avoid allocating intermediate arrays
+// Callback variants - unfiltered by default. Pass `true` as the second arg to respect the filter
 record.forEachChild(fn);
 record.forEachDescendant(fn);
 record.forEachAncestor(fn);
@@ -426,13 +426,13 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 | `'auto'` | No parsing (default) | Pass-through |
 | `'string'` | Text values | Converts to string |
 | `'number'` | Floating point | Parses numeric strings |
-| `'int'` | Integer | Parses and rounds |
-| `'bool'` | Boolean | Handles 'true'/'false' strings |
+| `'int'` | Integer | Parses and truncates toward zero. Non-finite values become null |
+| `'bool'` | Boolean | Coerces with JS truthiness (`!!value`). The string 'false' becomes true, so send real booleans |
 | `'date'` | Date/time | Parses to Date object |
 | `'localDate'` | Date only | Parses to LocalDate |
-| `'json'` | JSON data | Parses JSON strings |
-| `'tags'` | String array | Splits comma-separated |
-| `'pwd'` | Password | Marks as sensitive |
+| `'json'` | JSON data | Pass-through, like `'auto'`. A JSON string stays a string |
+| `'tags'` | String array | Wraps a single value in an array and converts each item to a string. Does not split strings |
+| `'pwd'` | Password | Converts to string, like `'string'`. A type hint for UI such as `RestForm`, which masks it |
 
 ## Filter System
 
@@ -471,7 +471,7 @@ import {FieldFilter} from '@xh/hoist/data';
 ```
 
 `FieldFilter.OPERATORS` lists every supported operator. Hoist logs a console warning when a filter
-names a field the target Store does not declare.
+names a field the target Store does not declare, and ignores the filter, so every record passes.
 
 #### Multi-Value Matching with Array Values
 
@@ -538,13 +538,16 @@ import {CompoundFilter} from '@xh/hoist/data';
 Custom filtering via a developer-supplied test function:
 
 ```typescript
-import {FunctionFilter} from '@xh/hoist/data';
-
 // Cannot be serialized - use for dynamic/complex logic
-store.setFilter(new FunctionFilter({
-    testFn: record => record.data.salary > record.data.minSalary
-}));
+store.setFilter(record => record.data.salary > record.data.minSalary);
+
+// Or supply a key, to identify the filter later
+store.setFilter({key: 'belowMin', testFn: record => record.data.salary < record.data.minSalary});
 ```
+
+Hoist wraps a bare function in a `FunctionFilter` with the key `'default'`. Do not call the
+`FunctionFilter` constructor directly. Pass the function or config to `setFilter()`, or to
+`parseFilter()`.
 
 ### Filter Utilities
 
@@ -613,7 +616,7 @@ Validation with sync and async constraints, at three severity levels.
 Rules live on Fields and consist of constraints with optional conditions:
 
 ```typescript
-import {required, numberIs, lengthIs} from '@xh/hoist/data';
+import {Store, required, validEmail, numberIs, lengthIs} from '@xh/hoist/data';
 
 const store = new Store({
     fields: [
@@ -666,7 +669,8 @@ const store = new Store({
 | `isValidJson` | Valid JSON format |
 | `constrainAll(constraint)` | Apply constraint to each array element |
 
-Constraints other than `required` pass null and empty values. Pair a constraint with `required`
+Constraints other than `required` pass null values. `lengthIs({min})` still rejects an empty
+string, and `validEmails({minCount})` rejects null or empty. Pair a constraint with `required`
 where a value must be present.
 
 ### Custom Constraints
@@ -739,13 +743,16 @@ store.validator.isValid;           // Boolean
 store.validator.errors;            // Record id → (field name → string[])
 store.validator.errorCount;        // Total errors
 store.validator.isPending;         // Async validation in progress?
-await store.validateAsync();       // Recompute all, resolve to true if valid
+await store.validateAsync();       // Recompute uncommitted records, resolve to true if valid
 
 // Record-level validation
 record.isValid;
 record.errors;                     // Field name → string[]
 record.validationResults;          // Field name → ValidationResult[]
 ```
+
+Store validates uncommitted (added or modified) records only. Committed records report `'Unknown'`
+when any Field has rules.
 
 By default, Store validates only the records affected by a change. Set `validationIsComplex: true`
 to validate every uncommitted record on every add, modify, or remove. Use this where a rule on one
@@ -758,6 +765,7 @@ Stores are the primary data source for GridModel:
 ```typescript
 import {GridModel} from '@xh/hoist/cmp/grid';
 import {numberEditor} from '@xh/hoist/desktop/cmp/grid';
+import {required} from '@xh/hoist/data';
 
 const gridModel = new GridModel({
     // Inline store config
@@ -769,7 +777,7 @@ const gridModel = new GridModel({
     },
     columns: [
         {field: 'name', flex: 1},
-        {field: 'salary', width: 120, editable: true, editor: numberEditor()}
+        {field: 'salary', width: 120, editable: true, editor: numberEditor}
     ]
 });
 
@@ -826,10 +834,11 @@ shape via `loadData()`.
 
 ```typescript
 // Include children when parent matches
-store.filterIncludesChildren = true;
+store.setFilterIncludesChildren(true);
 
 // Or set during construction
 new Store({
+    fields: ['name', 'salary'],
     filterIncludesChildren: true
 });
 ```
@@ -837,7 +846,7 @@ new Store({
 ### Summary Records
 
 Summary records hold aggregated totals or other derived data, displayed separately from regular
-records (e.g. in a grid's pinned footer row).
+records (e.g. in a pinned row at the top or bottom of a grid).
 
 ```typescript
 // Option 1: Load summary via second argument to loadData
@@ -851,6 +860,7 @@ store.summaryRecord;   // Convenience getter for the single-summary case
 
 // Option 2: Use loadRootAsSummary for nested data structures
 const store = new Store({
+    fields: ['name', 'salary'],
     loadRootAsSummary: true
 });
 
@@ -928,24 +938,28 @@ Each hit skips raw data processing, parsing, and record creation.
 
 ```typescript
 const store = new Store({
+    fields: ['name', 'salary'],
     digestSpec: 'lastUpdated' // digest is a raw property, e.g. a server-provided stamp
 });
 
 const store = new Store({
+    fields: ['name', 'salary'],
     digestSpec: raw => raw.type + '|' + raw.seq // or derived - primitive values only
 });
 
 ```
 
 Digests must be primitives (`string` or `number`), compared via `===`. Build composite keys as
-strings, and a null digest never matches. A provider that caches and re-supplies its own row objects
-should stamp each row with a revision it bumps on every mutation and digest that - a stamp is the
-only signal that distinguishes an unchanged row from one mutated in place.
+strings. A null digest opts that row out of digest reuse, and Store compares its field values
+instead. A provider that caches and re-supplies its own row objects should stamp each row with a
+revision it bumps on every mutation and digest that - a stamp is the only signal that distinguishes
+an unchanged row from one mutated in place.
 
 This config applies to `updateData()` as well, where Store drops an unchanged-digest update as a
 no-op and so preserves any uncommitted local modifications on that record. An update with a changed
-digest builds a new record and overwrites local modifications, as updates always do. `loadData()`
-misses still fall back to the standard fieldwise comparison.
+digest builds a new record and overwrites local modifications, as updates always do. A digest
+mismatch always builds a new record, even if the field values are equal. Only rows with a null
+digest fall back to fieldwise comparison.
 
 Do not combine `digestSpec` with a `processRawData` function that depends on external state, as
 Store bypasses that function for reused records.
@@ -1010,6 +1024,7 @@ it to `0` to disable patching, so every change rebuilds the affected collections
 
 ```typescript
 const store = new Store({
+    fields: ['name', 'salary'],
     experimental: {maxPatchRatio: 0} // disable patching - every change copies the full collection
 });
 ```
@@ -1222,7 +1237,7 @@ const newest = maxBy(store.records, r => r.data.seq);
 resolvable against the Store:
 
 ```typescript
-const {remove} = store.updateData(transaction);
+const remove = store.updateData(transaction)?.remove ?? [];
 
 // ❌ Wrong: remove holds records, and getById() cannot resolve them anyway
 remove.forEach(id => console.log(store.getById(id).data.name));
@@ -1241,7 +1256,7 @@ class MyModel extends HoistModel {
     // ❌ Problem: Hoist cannot serialize a FunctionFilter for persistence
     @observableRef
     @persist
-    accessor filter: Filter = new FunctionFilter({testFn: r => r.data.custom > 0});
+    accessor filter: Filter = parseFilter({key: 'custom', testFn: r => r.data.custom > 0});
 
     // ✅ Correct: FieldFilter/CompoundFilter are serializable
     @observableRef
@@ -1252,7 +1267,7 @@ class MyModel extends HoistModel {
 
 ## Related Packages
 
-- [`/core/`](../core/README.md) - HoistModel, HoistBase - base classes Store extends
+- [`/core/`](../core/README.md) - HoistBase, the base class Store extends. HoistModel, the base class of models that own Stores
 - [`/data/cube/`](cube/README.md) - Cube, View, Query - multi-dimensional aggregation
 - [`/cmp/grid/`](../cmp/grid/README.md) - GridModel consumes Store for data display
 - [`/cmp/form/`](../cmp/form/README.md) - FormModel uses similar Field and validation patterns

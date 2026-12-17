@@ -51,12 +51,12 @@ underlying `div`:
 
 ```typescript
 // From cmp/layout/Box.ts
-let [layoutProps, {children, model, testId, ...restProps}] = splitLayoutProps(props);
+let [layoutProps, {children, model, testId, domAttrs, ...restProps}] = splitLayoutProps(props);
 
 restProps = mergeDeep(
     {style: {display: 'flex', overflow: 'hidden', position: 'relative'}},
     {style: layoutProps},
-    {[TEST_ID]: testId},   // TEST_ID = 'data-testid'
+    {[TEST_ID]: testId, ...domAttrs},   // TEST_ID = 'data-testid'
     restProps
 );
 ```
@@ -71,10 +71,12 @@ Components that render a single native element, or delegate to a third-party wid
 
 ```typescript
 // From cmp/button/Button.ts
-return createElement(isMobile ? 'div' : 'button', {
+const elProps = {
     [TEST_ID]: testId,
     // ...other props
-});
+};
+
+return htmlButton({...elProps, className: classes, children: content});
 ```
 
 This pattern is used by `Button`, `ButtonGroup`, `AppBar`, `Badge`, `Checkbox`, `SwitchInput`,
@@ -172,7 +174,8 @@ then further generates sub-testIds for its child input and readonly display:
 The validation message shows the first message, and adds "(...)" when there are more. A tooltip on
 it lists them all. A `minimal` field shows no message below the input. Its messages show only in a
 tooltip, which opens while the pointer rests on the input or the input has focus. Mobile has no
-validation tooltip, and a mobile `minimal` field shows no messages.
+validation tooltip and no "(...)", so it shows only the first message. A mobile `minimal` field
+shows no messages.
 
 ```typescript
 form({
@@ -206,10 +209,13 @@ overrides any auto-generated value from the parent `Form`.
 
 ### Checkbox, SwitchInput and RadioInput (Native Input)
 
-These inputs put their testId on the native `<input>`, which is invisible. It covers the drawn
-indicator, so a pointer press there lands on the input itself. Playwright's `check()`, `uncheck()`
-and `click()` work on the testId element, and `toBeChecked()` reads its state. `RadioInput` gives
-each option's native input its own testId, as described below.
+`Checkbox` and `SwitchInput` put their testId on the native `<input>`, which is invisible. It
+covers the drawn indicator, so a pointer press there lands on the input itself. Playwright's
+`check()`, `uncheck()` and `click()` work on the testId element, and `toBeChecked()` reads its
+state.
+
+`RadioInput` puts its own testId on the `radiogroup` div that wraps the options. Use each option's
+testId with `check()` and `toBeChecked()`, as described below.
 
 ### TextInput (Clear Button)
 
@@ -227,7 +233,8 @@ When `TextInput` has `enableClear` and a `testId`, the clear button receives
 ### Select (Menu)
 
 `Select` generates a testId for its dropdown menu: `${testId}-menu`. It also generates
-`${testId}-clear-btn` for the clear indicator button (when the select is clearable).
+`${testId}-clear-btn` for the clear indicator button (when the select is clearable). Both apply on
+desktop and mobile.
 
 ### RadioInput (Options)
 
@@ -397,7 +404,9 @@ XH.getModelByTestId<GridModel>('positions-grid');  // returns the GridModel inst
 ```
 
 This method queries the `InstanceManager`, which automatically registers models for a small set
-of supported model types when their component receives a `testId`:
+of supported model types when their component receives a `testId`. Registration matches the exact
+class name, so an app subclass of a listed model, such as a `TradeGridModel` that extends
+`GridModel`, is not registered:
 
 | Supported Model Type |
 |---|
@@ -430,6 +439,7 @@ behavior under test, making test suites both faster to execute and easier to mai
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {grid} from '@xh/hoist/cmp/grid';
 import {button} from '@xh/hoist/cmp/button';
+import {Icon} from '@xh/hoist/icon';
 
 panel({
     testId: 'positions-panel',
@@ -448,7 +458,8 @@ panel({
 ### Forms with Automatic TestIds
 
 ```typescript
-import {form, formField} from '@xh/hoist/desktop/cmp/form';
+import {form} from '@xh/hoist/cmp/form';
+import {formField} from '@xh/hoist/desktop/cmp/form';
 import {numberInput, select, textArea} from '@xh/hoist/cmp/input';
 
 form({
@@ -539,7 +550,7 @@ full list of components that support this.
 ## Cross-Platform Support
 
 The `testId` infrastructure described in this document applies to **both desktop and mobile
-toolkits**. Mobile `FormField`, `TabContainer`, and input components now support `testId`
+toolkits**. Mobile `FormField`, `TabContainer`, and input components support `testId`
 propagation at the primary element level.
 
 **What's supported:**
@@ -558,11 +569,8 @@ propagation at the primary element level.
 **Platform-specific differences:**
 
 -   **DateInput sub-testIds** — Desktop generates `${testId}-clear` and `${testId}-picker` for
-    clear/picker buttons. Mobile generates `${testId}-clear-btn` for the clear button; no picker
-    sub-testId is provided as the mobile DateInput uses the OS-native date picker.
--   **Select sub-testIds** — Desktop generates `${testId}-menu` and `${testId}-clear-btn` for the
-    dropdown menu and clear indicator. Mobile Select uses the react-select library which manages
-    these elements, so these sub-testIds are not available on mobile.
+    clear/picker buttons. Mobile generates `${testId}-clear-btn` for the clear button. The mobile
+    DateInput opens a Hoist day-picker dialog, and its picker button gets no testId.
 -   **Tab remove buttons** — Desktop tabs can have remove buttons (`${testId}-switcher-${tabId}-remove-btn`).
     Mobile tabs do not have this feature.
 
@@ -628,9 +636,9 @@ ambiguous selectors and unreliable test results.
 
 `XH.getModelByTestId()` only finds models of types registered with `InstanceManager`:
 `GridModel`, `DataViewModel`, `FormModel`, `TabModel`, `TabContainerModel`, and
-`ViewManagerModel`. Calling it with a
-`testId` assigned to a `Button` or `Panel` will return `null`, because those components do not
-register their models (or have no models at all).
+`ViewManagerModel`. The match is on the exact class name, so a subclass of one of these does not
+register. Calling it with a `testId` assigned to a `Button` or `Panel` will return `undefined`,
+because those components do not register their models (or have no models at all).
 
 ## Key Source Files
 

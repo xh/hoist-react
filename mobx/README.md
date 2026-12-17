@@ -16,7 +16,8 @@ three purposes:
 ```
 
 All Hoist code imports MobX APIs from `@xh/hoist/mobx` rather than directly from `mobx`.
-This ensures the `enforceActions` configuration is applied and `@bindable` support is available.
+This module applies the `enforceActions` configuration when it loads and is the only place
+`@bindable` is available.
 
 ## Re-exported APIs
 
@@ -199,9 +200,9 @@ class TaskListModel extends HoistModel {
 
 ### @computedStruct
 
-By default, `@computed` uses reference equality (`===`) to compare old and new results. For
-getters that return new object or array instances on each evaluation, use `@computedStruct` to
-compare by structural equality instead:
+By default, `@computed` compares old and new results with `Object.is` (`compareDefault`), which
+is reference equality for objects. For getters that return new object or array instances on each
+evaluation, use `@computedStruct` to compare by structural equality instead:
 
 ```typescript
 @computedStruct
@@ -308,8 +309,9 @@ within the value. To trigger reactions, you must replace the entire value with a
 
 TC39 `accessor` fields become getter/setter pairs on the class prototype. Unlike plain class
 fields, they do not appear in `Object.keys()`, `JSON.stringify()`, `{...spread}`, or `for...in`
-loops. Code that iterates model properties to discover observable state must use MobX APIs
-(e.g. `getObservableKeys()`) instead of `Object.keys()`.
+loops. Code that discovers observable state by iterating a model must walk the prototype chain
+with `Object.getOwnPropertyNames()` and keep the keys where `isObservableProp(model, key)` is
+true. MobX's own `keys()` also misses them. See `ModelLookup` in `/core/model/` for an example.
 
 ### Unnecessary `@computed` on simple transformations
 
@@ -344,8 +346,9 @@ genuinely changes less often than its inputs.
 
 ### Importing from `mobx` directly
 
-Always import from `@xh/hoist/mobx`. Importing directly from `mobx` bypasses Hoist's
-`enforceActions` configuration and `@bindable` support.
+Always import from `@xh/hoist/mobx`. It is the one import path for MobX in Hoist, and `@bindable`
+and `@bindableRef` exist only there. It also applies the `enforceActions` setting, which is global
+once the module has loaded.
 
 ## Related Packages
 

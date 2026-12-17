@@ -2,9 +2,9 @@
 
 Hoist's icon system provides a factory-based API to render [FontAwesome](https://fontawesome.com/)
 (FA) Pro icons in an application. Applications do not import FA icon definitions in each file that
-uses them. They use the `Icon` singleton, a central catalog of 200+ direct icon factories and ~40
-semantic aliases. Hoist registers all of them with the FA library in four weight variants (regular,
-solid, light, thin). Apps add their own icons to that catalog with `Icon.register()`.
+uses them. They use the `Icon` singleton, a central catalog of direct icon factories and semantic
+aliases. Hoist registers all of them with the FA library in four weight variants (regular, solid,
+light, thin). Apps add their own icons to that catalog with `Icon.register()`.
 
 ## Overview
 
@@ -12,8 +12,8 @@ Icons are a core visual element in Hoist UIs. They appear in buttons, toolbars, 
 menus, tabs, tree nodes, toast messages, and more. The `Icon` singleton gives standard access to a
 curated set of FA Pro icons and provides:
 
-- **Named factory methods**: 200+ direct factories (`Icon.check()`, `Icon.gear()`, `Icon.user()`,
-  etc.) plus ~40 semantic aliases
+- **Named factory methods**: direct factories (`Icon.check()`, `Icon.gear()`, `Icon.user()`, etc.)
+  plus semantic aliases. Call `Icon.getCatalog()` for the full list
 - **Semantic aliases**: `Icon.add()`, `Icon.edit()`, `Icon.delete()`, `Icon.search()`,
   `Icon.save()`, and `Icon.refresh()` delegate to specific visual icons, which gives apps a
   consistent vocabulary
@@ -26,8 +26,9 @@ curated set of FA Pro icons and provides:
 - **Size control**: FA size values from `2xs` through `10x`
 - **FA animation props**: Hoist passes `spin`, `pulse`, `beat`, `bounce`, `rotation`, `flip`, and
   other FontAwesome props to the underlying `FontAwesomeIcon` component
-- **Fixed-width default**: all icons get the `fa-fw` (fixed-width) and `xh-icon` CSS classes
-  automatically, which keeps spacing consistent in menus, buttons, and toolbars
+- **Fixed-width default**: all icons get the `xh-icon` CSS class. FontAwesome 7 draws every icon at
+  a fixed width (its `--fa-width` property), which keeps spacing consistent in menus, buttons, and
+  toolbars
 - **HTML mode**: render as raw SVG strings for non-React contexts, for example Highcharts tooltips
 - **File-type icons**: `Icon.fileIcon({filename})` maps extensions to matching icons
 - **Custom icon registration**: `Icon.register()` imports an app's own FA icons, installs
@@ -99,7 +100,7 @@ Icon.infoCircle({intent: 'primary'})
 
 // Color takes a color name or any CSS color, and wins over intent. Muted draws the muted shade.
 Icon.circle({color: 'teal'})
-Icon.circle({color: 'rates', muted: true})
+Icon.circle({color: 'rates', muted: true})  // an app color, registered with Colors.register()
 Icon.warning({intent: 'warning', muted: true})
 
 // The standard icon for an intent - info, success, warning or danger. Null for no intent.
@@ -147,7 +148,7 @@ Spinner.defaults.prefix = 'far';
 registered with `Icon.register()` works too. It also takes an icon element, such as
 `Icon.circleNotch()`. A name the catalog does not know renders Hoist's default spinner.
 
-| Default                        | Type                       | Default          | Description                  |
+| Property                       | Type                       | Default          | Description                  |
 |--------------------------------|----------------------------|------------------|------------------------------|
 | `Spinner.defaults.icon`        | `string \| ReactElement`   | `'spinnerThird'` | Icon name or element         |
 | `Spinner.defaults.prefix`      | `HoistIconPrefix`          | `'fal'`          | FA icon weight/prefix        |
@@ -269,7 +270,7 @@ Hoist merges `className` values instead of replacing them:
 ```typescript
 export const approvedIcon = Icon.register({
     name: 'approved',
-    faName: 'circle-check',
+    faName: 'check-circle',
     props: {intent: 'success'}
 });
 
@@ -281,11 +282,13 @@ This example uses `faName` in place of `defs`. That form gives an app-specific n
 already registered with FA, typically one of Hoist's own, with no import required.
 
 A glyph that is already in the catalog keeps its own name and label, and the registered name becomes
-an alias for it. Baked-in props apply only to the factory that the registration returns, which
-`Icon.get('approved')` also resolves to. A lookup by FA name, such as `Icon.get('circle-check')`,
-renders the plain glyph, as does `IconPicker` by default. The registration's `keywords` make the
-glyph easier to find in a picker, and its `displayName` labels the registered name wherever that
-name is offered on its own, as with `valueField: 'name'` (see below).
+an alias for it. To alias a Hoist icon, `faName` must match the FA name that its Hoist factory uses.
+`Icon.getCatalogEntry('checkCircle').faName` returns it. Baked-in props apply only to the factory
+that the registration returns, which `Icon.get('approved')` also resolves to. A lookup by FA name,
+such as `Icon.get('check-circle')`, renders the plain glyph, as does `IconPicker` by default. The
+registration's `keywords` make the glyph easier to find in a picker, and its `displayName` labels
+the registered name wherever that name is offered on its own, as with `valueField: 'name'` (see
+below).
 
 ### Overriding Hoist's Icons
 
@@ -298,7 +301,7 @@ import {faArrowRotateRight} from '@fortawesome/pro-regular-svg-icons';
 Icon.register({name: 'refresh', defs: [faArrowRotateRight], replace: true});
 ```
 
-Hoist's ~40 semantic aliases (`refresh`, `add`, `delete`, `save`, ...) are the natural targets
+Hoist's semantic aliases (`refresh`, `add`, `delete`, `save`, ...) are the natural targets
 here. They exist to give apps one place to change the icon for a concept.
 
 The intent icons work the same way. `Icon.forIntent()` renders the `intentPrimary`,
@@ -440,7 +443,8 @@ form as selected, so switching `valueField` does not orphan existing values.
 
 Useful props:
 
-- `compact` for dense layouts
+- `size: 'compact'` for dense layouts. Inside a compact toolbar or panel header, the picker is
+  compact by default
 - `columns` to size the grid
 - `prefix` to render the grid in a specific weight
 - `icons` to restrict the offering to a curated subset
@@ -453,7 +457,6 @@ code. A picker still offers it when it is listed in `icons`.
 | Prop        | Type                 | Description                                                                                                    |
 |-------------|----------------------|----------------------------------------------------------------------------------------------------------------|
 | `faName`    | `IconName`           | FA icon name (for example `'check'`, `'cog'`). Required for `Icon.icon()`, provided automatically by named factories |
-| `iconName`  | `IconName`           | Deprecated - use `faName`. Will be removed in v91                                                              |
 | `prefix`    | `HoistIconPrefix`    | Weight variant: `'far'` (regular, default), `'fas'` (solid), `'fal'` (light), `'fat'` (thin), `'fab'` (brands) |
 | `intent`    | `Intent`             | Applies `xh-intent-{intent}` CSS class for semantic coloring                                                   |
 | `color`     | `ColorName`          | Color name or CSS color, drawn as the color's base. Takes precedence over `intent`. See `Colors` in `@xh/hoist/core` |
@@ -480,7 +483,8 @@ Icon.check()
 // ❌ Don't: Import FA icons directly for icons Hoist already provides
 import {faCheck} from '@fortawesome/pro-regular-svg-icons';
 
-// ❌ Don't: Add icons to the FA library by hand - Hoist can't see them
+// ❌ Don't: Add icons to the FA library by hand - they get no catalog entry, and IconPicker
+//    never offers them
 import {library} from '@fortawesome/fontawesome-svg-core';
 library.add(faFileInvoiceDollar);
 

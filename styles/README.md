@@ -19,7 +19,7 @@ functions that generate default values at compile time.
 |------|---------|
 | `vars.scss` | Defines all `--xh-*` CSS custom properties on `body`, with light/dark/mobile variants |
 | `XH.scss` | Global stylesheet - imports vars, sets up base `body.xh-app` styles, defines utility classes |
-| `helpers.scss` | Small SCSS utility functions (inline SVG encoding) used internally |
+| `helpers.scss` | SCSS mixins that generate the color and intent var families and their utility classes |
 
 ## CSS Custom Properties
 
@@ -41,7 +41,7 @@ body.xh-app {
     --xh-toolbar-compact-min-size: 32px;
     --xh-form-field-label-text-color: var(--xh-text-color-muted);
     --xh-form-field-label-font-size: var(--xh-font-size-small);
-    --xh-form-field-label-text-transform: uppercase;
+    --xh-form-field-label-font-weight: 600;
 
     // Dark theme specific overrides
     &.xh-dark {
@@ -50,11 +50,16 @@ body.xh-app {
 }
 ```
 
-Component SCSS files read these variables for all themeable properties. Hoist declares every
-default on `body`, with the specificity of a bare `body` selector. Its dark-theme and mobile
+Component SCSS files read these variables for all themeable properties. `vars.scss` declares the
+defaults on `body`, with the specificity of a bare `body` selector. Its dark-theme and mobile
 variants sit inside `:where()`, for example `body:where(.xh-dark)`, which adds no specificity. An
-app override on `body.xh-app` therefore beats every framework default without relying on
-stylesheet order. This holds in light and dark themes, and on desktop and mobile.
+app override on `body.xh-app` therefore beats these defaults without relying on stylesheet order.
+This holds in light and dark themes, and on desktop and mobile.
+
+Some components redeclare a variable on a size or mode class. Examples are `.xh-input--compact`,
+`.xh-toolbar--compact`, and chips inside `.xh-ag-grid--compact`. An override on `body.xh-app` does
+not reach the variable in that context. Override the variable that the class reads, such as
+`--xh-input-compact-height`, or set the variable on that class.
 
 Where to set overrides:
 
@@ -153,7 +158,7 @@ Conventions within that grammar:
   holds a ratio that scales other values (`--xh-shadow-alpha-mult`).
 * **No platform or theme in names** - dark and mobile values use the same variable, redefined
   under `.xh-dark` / `.xh-mobile`. A variable that only one platform uses still carries no
-  platform prefix, for example `--xh-input-height`, which is mobile only.
+  platform prefix, for example `--xh-input-font-size`, which only mobile sets.
 * **No units in names** - sizes carry their unit in the value (see [Units](#units)).
 
 ### Variable Categories
@@ -176,7 +181,7 @@ The `vars.scss` file organizes its CSS custom properties into these categories:
 | **Shadows** | `--xh-shadow-color`, `--xh-box-shadow*` | `--xh-shadow-color`, `--xh-box-shadow-small`, `--xh-box-shadow-large` |
 | **Component-Specific** | `--xh-{component}-*` | `--xh-grid-bg`, `--xh-panel-title-bg`, `--xh-toolbar-min-size` |
 
-These components have their own variable sets:
+For example, these components have their own variable sets:
 
 * AppBar, Badge, Button, Card, Chart, Checkbox, Radio and Switch controls, Chip, Form Field, Input,
   Loading Indicator, Mask, Menu, Popover, Popup, Scrollbar, Tab, Title, Toolbar, Tooltip, and
@@ -205,8 +210,8 @@ body.xh-app { --xh-spacing: 8; }
 ```
 
 Only true ratios are unitless: the `-mult` scale factors, line-height ratios, opacities, font
-weights, and the neutral ramp seeds. In development mode, Hoist logs a warning at startup if a
-size variable resolves to a bare number.
+weights, and the neutral ramp seeds. In development mode, Hoist logs a warning at startup if one of
+the size variables that were unitless before v91 resolves to a bare number in the current theme.
 
 ### Theme Colors
 
@@ -395,7 +400,7 @@ when it does the job. The table lists every class:
 | Category | Classes | Effect |
 |----------|---------|--------|
 | **Color families** | `.xh-<color>`, `-muted`, `-light`, `-dark`, `-text-color`, `-muted-text-color`, for `positive`, `negative`, `accent`, `blue`, `green`, `teal`, `purple`, `pink`, `red`, `orange`, `yellow` and `intent-primary`, `intent-success`, `intent-warning`, `intent-danger` | The matching member of the [color family](../docs/theming.md#color-families) as the color. The base and fill shades are for icons and graphics. Text reads `-text-color` or `-muted-text-color`. |
-| **Grays** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-transparent` | The matching `--xh-*` var as the color |
+| **Grays** | `.xh-black`, `.xh-white`, `.xh-gray`, `.xh-gray-dark`, `.xh-gray-light`, `.xh-blue-gray`, `.xh-blue-gray-dark`, `.xh-blue-gray-light`, `.xh-transparent` | The matching `--xh-*` var as the color. `.xh-transparent` sets `color: transparent`. |
 | **Theme text** | `.xh-text-color`, `.xh-text-color-accent`, `.xh-text-color-muted` | Theme text colors |
 | **Intent backgrounds** | `.xh-bg-intent-primary`, `.xh-bg-intent-success`, `.xh-bg-intent-warning`, `.xh-bg-intent-danger` | Intent background with its label color as the text |
 | **Pos/Neg** | `.xh-pos-val`, `.xh-neg-val`, `.xh-neutral-val` | Colors for positive, negative and zero values |
@@ -412,10 +417,10 @@ when it does the job. The table lists every class:
 | **Margin** | `.xh-margin`, `.xh-margin-half`, `.xh-margin-double`, `.xh-margin-top`, `.xh-margin-right`, `.xh-margin-bottom`, `.xh-margin-left`, `.xh-margin-lr`, `.xh-margin-tb`, `.xh-margin-none` | Margin from `--xh-spacing` |
 | **Patterns** | `.xh-tiled-bg` | Lightly tiled background, with a dark theme variant |
 
-Each class reads a CSS var, so it follows the active theme. Every class except `.xh-tiled-bg` is
-scoped under `body.xh-app`. That scope beats a single-class component rule. The classes do not use
-`!important`, so an inline style wins over them. This includes layout props such as `padding` on a
-`Box`.
+Most classes read a CSS var, so they follow the active theme. The file icon colors are fixed brand
+colors. Every class except `.xh-tiled-bg` is scoped under `body.xh-app`. That scope beats a
+single-class component rule. The classes do not use `!important`, so an inline style wins over
+them. This includes layout props such as `padding` on a `Box`.
 
 When two classes set the same property, the one later in `XH.scss` wins. The `-none` classes come
 last in their groups, so `xh-pad xh-pad-none` has no padding. Classes that set different properties
@@ -446,8 +451,7 @@ Hoist uses a limited subset of SCSS features on purpose:
 | **Nesting** | Extensively - for BEM selectors and scoping | `&__header { ... }` |
 | **`&` parent selector** | Core to BEM pattern | `&--collapsed`, `&__content` |
 | **`@use` / `@import`** | Module imports | `@use 'vars';`, `@use 'sass:math';` |
-| **Functions** | Rare, for string helpers | `inline-svg()` in `helpers.scss` |
-| **`@mixin` / `@include`** | Sparingly, for reusable patterns | Grid border mixins |
+| **`@mixin` / `@include`** | For shared patterns | The color-family mixins in `helpers.scss`, the input root mixins |
 | **`@for` loops** | Rare, for generating depth-based styles | Tree grid row-level backgrounds |
 | **`calc()`** | Frequently, with CSS vars | `calc(var(--xh-spacing) * 2)` |
 
@@ -457,8 +461,7 @@ Hoist uses a limited subset of SCSS features on purpose:
 |---------|-------------|
 | **SCSS `$variables`** | CSS custom properties provide runtime theming. SCSS vars are compile-time only |
 | **`@extend`** | Can cause specificity issues and unexpected selector output |
-| **`%placeholders`** | Not used - `@extend` is avoided |
-| **`@each` loops** | Complexity not warranted |
+| **`%placeholders`** | Not used, except for a badge style in the panel splitter - `@extend` is otherwise avoided |
 | **Deep nesting** | Kept shallow to maintain readable, low-specificity output |
 
 The guiding principle: use SCSS for developer convenience, such as nesting and `&` selectors. Use
@@ -529,7 +532,7 @@ such as a grid. For this reason a popover takes a stronger border, with a dark h
 | `--xh-popover-border-radius` | `--xh-popup-border-radius` |
 | `--xh-popover-border-width` | `--xh-popup-border-width` |
 | `--xh-popover-box-shadow` | `--xh-popup-box-shadow`, with a dark halo in dark theme |
-| `--xh-popover-backdrop-bg` | Mobile `Popover` with `backdrop: true` only |
+| `--xh-popover-backdrop-bg` | Dims the page behind a `Popover` with `backdrop: true`, on desktop and mobile |
 
 Set the popup vars to change dialogs, drawers and popovers together. Set the popover vars to change
 popovers alone. To change one popover, set the popover vars on its `popoverClassName`. Popovers render

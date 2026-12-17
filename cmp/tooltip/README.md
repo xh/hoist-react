@@ -87,4 +87,6 @@ Set `hoverOpenDelay` to change it, on a `Tooltip` or in a button's `tooltip` con
 - **Expect clicks in a tooltip to stop there.** A click inside a tooltip does not reach the
   components that hold it, such as the tab whose title shows the tooltip.
 - **Style tooltips with the `--xh-tooltip-*` CSS variables**, or target the `xh-tooltip` class. For
-  long content, set `--xh-tooltip-max-height`. Past that height the tooltip scrolls.
+  long content, set `--xh-tooltip-max-height`. Past that height the tooltip scrolls. The tooltip
+  look, `intent`, `compact` and the `--xh-tooltip-*` variables apply on desktop only. On mobile a
+  tooltip takes the plain popover look.

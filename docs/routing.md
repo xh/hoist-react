@@ -1,7 +1,5 @@
 # Routing
 
-> **Status: DRAFT** — This document is awaiting review by the XH team. Content may be incomplete or inaccurate.
-
 ## Overview
 
 Hoist provides client-side routing via `RouterModel`, a lightweight wrapper around
@@ -61,7 +59,7 @@ class AppModel extends HoistAppModel {
 |----------|------|-------------|
 | `name` | `string` | Unique identifier for the route segment. Route names are dot-separated: `'default.dashboard'` |
 | `path` | `string` | URL path segment. Prepended to the parent's path to form the full URL |
-| `children` | `Route[]` | Nested child routes |
+| `children` | `HoistRoute[]` | Nested child routes |
 | `omit` | `Thunkable<boolean>` | Hoist extension — if `true`, the route is excluded from registration. Can be a function evaluated at registration time |
 
 ### Route Naming Conventions
@@ -173,7 +171,10 @@ override getRoutes(): HoistRoute[] {
 ```
 
 Note that `omit` is evaluated once at route registration time (during app startup) — it is not
-reactive. For dynamic tab visibility based on changing conditions, use `TabConfig.omit` instead.
+reactive. `TabConfig.omit` is also evaluated once, when the container sets its tabs, so it is not
+a reactive alternative. To block a tab as conditions change, call `TabModel.setDisabled()`. On
+desktop, a container without `route` also supports `setTabs()`, `addTab()` and `removeTab()`. A
+routed container, and any mobile container, throws on these after construction.
 
 ## XH Routing API
 
@@ -222,10 +223,10 @@ Navigate to a route by its fully qualified name. This is a shortcut to `XH.route
 XH.navigate('default.grids.standard');
 
 // Navigate with parameters
-XH.navigate('default.other.simpleRouting.recordId', {recordId: 123});
+XH.navigate('default.simpleRouting.recordId', {recordId: 123});
 
 // Replace the current history entry (no new back-button step)
-XH.navigate('default.other.simpleRouting', {}, {replace: true});
+XH.navigate('default.simpleRouting', {}, {replace: true});
 ```
 
 ### `XH.appendRoute()` and `XH.popRoute()`
@@ -243,8 +244,9 @@ XH.popRoute();
 XH.appendRoute('detail', {recordId: 123});
 ```
 
-These are particularly useful in mobile apps, where `NavigatorModel` uses `appendRoute` and
-`popRoute` to push and pop pages on the navigation stack.
+Mobile app code uses these methods to push and pop pages on the navigation stack.
+`NavigatorBackButton` calls `popRoute()` by default. `NavigatorModel` rebuilds its page stack from
+`XH.routerState`.
 
 ## TabContainerModel Route Integration
 
@@ -345,7 +347,7 @@ can be deep-linked via URL:
 
 ```typescript
 class DetailPanelModel extends HoistModel {
-    private readonly BASE_ROUTE = 'default.other.simpleRouting';
+    private readonly BASE_ROUTE = 'default.simpleRouting';
 
     @managed gridModel = new GridModel({...});
 
@@ -409,6 +411,14 @@ Key points in this pattern:
 - Guard against the current route not matching the expected base — this prevents the reaction
   from interfering when the user has navigated elsewhere
 
+If the grid uses `selModel: 'multiple'`, do not clear the selection when the route has no record.
+`selectedId` is null while several records are selected, so the model removes the record from the
+route. If the route reaction then calls `clearSelection()`, the user loses the selection.
+
+The Admin Console shows this pattern on its multi-select grids. For example, the Config tab puts the
+name of the selected config in its route, as in `/admin/general/config?name=xhEmailFilter`. See
+[`SelectionRouteModel`](../admin/routing/SelectionRouteModel.ts).
+
 ### Dismissing Dialogs on Route Change
 
 Hoist's built-in dialog models (messages, options, about, feedback, changelog) all observe
@@ -443,8 +453,9 @@ XH.popRoute();
 XH.navigate('default.grids.gridDetail', {id: 123});
 ```
 
-Note that `TabContainerModel` routing is **not supported on mobile** — the model will log a
-warning if `route` is set in a mobile app context.
+Note that `TabContainerModel` routing is **not supported on mobile**. If `route` is set in a
+mobile app, the model logs a warning, tab activation through the model stops working, and
+`persistWith` and `track` are ignored. Leave `route` unset on mobile.
 
 ## Direct Router5 Access
 
@@ -460,7 +471,7 @@ XH.router.isActive('default.grids');
 const state = XH.router.getState();
 
 // Build a URL path from a route name and params (e.g. for links)
-const path = XH.router.buildPath('default.other.simpleRouting.recordId', {recordId: 123});
+const path = XH.router.buildPath('default.simpleRouting.recordId', {recordId: 123});
 ```
 
 `buildPath()` and `buildUrl()` throw if no route has the given name. If the name is computed or
@@ -475,7 +486,8 @@ Applications should prefer the `XH` convenience methods for standard navigation 
 
 When using `TabContainerModel` with routing, each tab's `id` must exactly match the `name` of
 the corresponding child route in `getRoutes()`. Mismatches cause silent failures — the tabs
-render but clicking them does not update the URL, and navigating via URL does not activate tabs.
+render, but clicking a mismatched tab does nothing. The URL does not change and the tab does not
+activate.
 
 ```typescript
 // getRoutes() defines a child route named 'dashboard'
@@ -492,10 +504,11 @@ Setting `route` on a `TabContainerModel` without defining matching routes in `ge
 not cause an error, but URL-based navigation will silently fail. Every routed tab container
 needs a corresponding entry in the route hierarchy.
 
-### Route Parameter Values Are Always Strings
+### Route Parameters From a URL Are Strings
 
-Route parameters extracted from the URL are always strings, even if they represent numeric
-values. Remember to parse them:
+Route parameters parsed from a URL are strings, even if they represent numeric values. Parameters
+set through `XH.navigate()` keep the types the caller passed. Always coerce them, and do not
+compare them with `===` against a string:
 
 ```typescript
 const {recordId} = XH.routerState.params;
@@ -514,8 +527,9 @@ initial tab selection for routed containers.
 ### Mobile Apps Cannot Use TabContainer Routing
 
 `TabContainerModel` routing is a desktop-only feature. Mobile apps use `NavigatorModel` for
-route-driven navigation instead. Setting `route` on a mobile `TabContainerModel` will log a
-warning and have no effect.
+route-driven navigation instead. Setting `route` on a mobile `TabContainerModel` logs a
+warning, breaks tab activation, and skips `persistWith` and `track` setup. Leave `route` unset on
+mobile.
 
 ### Reactions on `routerState` Fire on Every Route Change
 
@@ -550,4 +564,4 @@ this.addReaction({
 - [`/cmp/tab/README.md`](../cmp/tab/README.md) — Full tab system documentation with routing integration details
 - [`/mobile/README.md`](../mobile/README.md) — Mobile navigation and routing patterns
 - [`/core/README.md`](../core/README.md) — XH singleton API including navigation convenience methods
-- [Lifecycle: App](./lifecycle-app.md) — App initialization sequence (routing starts after `INITIALIZING_APP`)
+- [Lifecycle: App](./lifecycle-app.md) - App initialization sequence (routing starts at the end of `INITIALIZING_APP`, after `AppModel.initAsync()` completes and before `RUNNING`)

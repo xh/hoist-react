@@ -34,7 +34,7 @@ FieldModels to input components with labels, validation display, and layout.
 
 ```
 FormModel
-├── fields: Record<string, FieldModel>     # All fields by name
+├── fields: Record<string, BaseFieldModel> # All fields by name
 ├── values: Proxy                          # Observable proxy to field values
 ├── disabled / readonly                    # Form-wide state
 ├── validationState                        # Aggregate validation
@@ -52,7 +52,6 @@ FieldModel (extends BaseFieldModel)
 
 SubformsFieldModel (extends BaseFieldModel)
 ├── value: FormModel[]                     # Array of nested FormModels
-├── subforms: FormConfig                   # Template for creating subforms
 └── Methods: add(), remove()               # Collection management
 
 FormFieldSetModel (extends CardModel)
@@ -71,7 +70,7 @@ The main entry point for form specification and state management.
 
 ```typescript
 import {FormModel} from '@xh/hoist/cmp/form';
-import {required, lengthIs, numberIs} from '@xh/hoist/data';
+import {required, lengthIs, numberIs, validEmail} from '@xh/hoist/data';
 
 const formModel = new FormModel({
     fields: [
@@ -103,7 +102,7 @@ const formModel = new FormModel({
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `fields` | `Array<FieldModel \| FieldConfig>` | Field definitions |
+| `fields` | `Array<BaseFieldModel \| BaseFieldConfig \| SubformsFieldModel \| SubformsFieldConfig>` | Field definitions |
 | `initialValues` | `PlainObject` | Initial values keyed by field name |
 | `disabled` | `boolean` | Disable all fields |
 | `readonly` | `boolean` | Make all fields read-only |
@@ -209,7 +208,9 @@ Individual field state and validation.
 }
 ```
 
-All config properties are observable and can be read or updated at runtime (e.g., `field.disabled = true`).
+`displayName` and `initialValue` are observable. Use `setDisabled()` and `setReadonly()` to change
+those states at runtime, e.g. `field.setDisabled(true)`. Use `init(value)` to set a new initial
+value. Set `name` and `rules` at construction.
 
 ### Validation Rules
 
@@ -389,13 +390,13 @@ form({
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `model` | `FormModel` | The form model (required) |
+| `model` | `FormModel` | The form model. Optional if a FormModel is in context, e.g. a field on the enclosing component's model. |
 | `fieldDefaults` | `Partial<FormFieldProps>` | Default props for child FormFields |
 | `testId` | `string` | Base testId for child fields |
 
 ## FormFieldSet
 
-A visual container for grouping related `FormField` components. FormFieldSet extends
+A visual container for grouping related `FormField` components. FormFieldSet renders a
 [Card](../card/Card.ts) to display aggregate validation state for all contained fields in an
 intent-colored header, with a tooltip on desktop.
 
@@ -414,6 +415,7 @@ import {form} from '@xh/hoist/cmp/form';
 import {formFieldSet, FormFieldSetModel} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {numberInput, textInput} from '@xh/hoist/cmp/input';
+import {Icon} from '@xh/hoist/icon';
 
 form({
     model: formModel,
@@ -487,7 +489,7 @@ billingModel.setReadonly(true);
 | Property | Type | Description |
 |----------|------|-------------|
 | `collapsible` | `boolean` | Can the set be collapsed? (false) |
-| `defaultCollapsed` | `boolean` | Initial collapsed state (false) |
+| `defaultCollapsed` | `boolean` | Initial collapsed state (false). Applies only when `collapsible` is true. |
 | `disabled` | `boolean` | Disable all descendant fields (false). Cascades through nested FormFieldSets. |
 | `readonly` | `boolean` | Make all descendant fields read-only (false). Cascades through nested FormFieldSets. |
 | `persistWith` | `PersistOptions` | Options for persisting collapsed state |
@@ -607,8 +609,8 @@ panel({
 })
 ```
 
-The `scrollable` prop sets `overflowY: 'auto'` on the inner content frame — toolbars remain fixed
-at the panel edges while form content scrolls independently. `padding: true` via `contentBoxProps`
+The `scrollable` prop sets `overflowY: 'auto'` and `display: 'block'` on the inner content frame.
+Toolbars remain fixed at the panel edges while form content scrolls independently. `padding: true` via `contentBoxProps`
 provides standard app spacing around the form without affecting toolbar alignment.
 
 See the [Panel README](../../desktop/cmp/panel/README.md#scrollable) for full documentation.
@@ -633,8 +635,9 @@ a DOM element. If you need an actual HTML `<form>` element (rare in Hoist apps),
 
 ## Related Packages
 
-- `/cmp/card/` - Card component that FormFieldSet extends
+- `/cmp/card/` - Card component that FormFieldSet renders
 - [`/data/`](../../data/README.md) - Validation constraints (`required`, `numberIs`, etc.) and Rule class
 - `/desktop/cmp/form/` - Desktop FormField component
 - `/mobile/cmp/form/` - Mobile FormField component
-- [`/cmp/input/`](../input/README.md) - Base input model and props; `/desktop/cmp/input/`, `/mobile/cmp/input/` for platform implementations
+- [`/cmp/input/`](../input/README.md) - Cross-platform inputs such as TextInput and Select, and the base input
+  model. `/desktop/cmp/input/` and `/mobile/cmp/input/` hold the platform-specific inputs.

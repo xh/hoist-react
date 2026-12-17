@@ -12,9 +12,9 @@ All four are composed through a single fluent entry point — the **`Runner`** c
 `HoistBase` — so the same call site can span, log, track, mask, and meter a unit of work without
 repetitive boilerplate.
 
-> **Scope.** This document covers the client-side APIs. Span sampling and export, metric
-> registration, and the server endpoints live in hoist-core — see its documentation for
-> server-side configuration. For the required/recommended hoist-core pairing, see
+> **Scope.** This document covers the client-side APIs. The `xhTraceConfig` soft config, span
+> export to the collector, metric registration, and the server endpoints live in hoist-core - see
+> its documentation for server-side configuration. For the required/recommended hoist-core pairing, see
 > [Version Compatibility](./version-compatibility.md).
 
 ## The Runner chain
@@ -71,7 +71,7 @@ The framework wires the span's `parent` (from the chain's context, or `loadSpec.
 
 Set `telemetryPrefix` on a `HoistBase` subclass to namespace every span and metric name its
 `runner()` chains emit. The prefix is prepended with a `.` separator. A name that already starts
-with the prefix is left as-is, so the prefix is never applied twice:
+with the prefix and a `.` is left as-is, so the prefix is not applied twice:
 
 ```typescript
 class PortfolioService extends HoistService {
@@ -115,16 +115,18 @@ and `xh.source` of `'hoist'` or `'app'`). Supply your own via `SpanConfig`:
 | `parent` | `Span \| string` | A live `Span` (in-process nesting) or a W3C `traceparent` string (remote). Usually omitted — nesting is derived from the call context. |
 | `useNamePrefix` | `boolean` | False to use `name` as given, without `telemetryPrefix`. Default true. |
 
-Exceptions thrown during a traced operation are stamped with the span's `traceId` for
-correlation with server-side traces.
+Exceptions thrown during a sampled traced operation are stamped with the span's `traceId` for
+correlation with server-side traces. With tracing off (the default) or for an unsampled trace, no
+`traceId` is added.
 
 ### Sampling
 
 Spans are sampled **at creation (head-based)** using `xhTraceConfig.sampleRules` — an ordered
 list of `{match, sampleRate}` rules. `match` is a map of tag keys to glob patterns (`*` = any,
 `foo*` = prefix, `*foo` = suffix, `*foo*` = contains); the reserved key `name` matches the span
-name. The first matching rule's `sampleRate` wins, falling back to a top-level `sampleRate`.
-Child spans inherit their root's decision.
+name. Globs apply to string tag values only. A rule whose tag is not set on the span does not
+match, even with `*`. The first matching rule's `sampleRate` wins, falling back to a top-level
+`sampleRate`. Child spans inherit their root's decision.
 
 ### Trace headers on fetch requests
 
@@ -277,11 +279,6 @@ await XH.fetchJson({url: 'portfolio/positions'}, {loadSpec});
 Note that `TraceService.withSpan()` remains as the low-level API for advanced use - only the
 `HoistBase` convenience wrapper was removed.
 
-### Expecting metrics without the server endpoint
-
-Recorded counters/timers silently go nowhere on hoist-core < 40.0.1. Treat client metrics as
-recommended-only until that pairing is in place.
-
 ## Reference implementations
 
 Two framework files model these patterns end-to-end:
@@ -295,6 +292,5 @@ Two framework files model these patterns end-to-end:
 
 - [`/svc/`](../svc/README.md) — `FetchService`, `TraceService`, `MetricsService`, `TrackService`.
 - [`/core/`](../core/README.md) — `HoistBase.runner()`, `telemetryPrefix`.
-- [`/promise/`](../promise/README.md) — the `linkTo` / `track` / `catchDefault` extensions the
-  Runner composes.
+- [`/promise/`](../promise/README.md) - the `linkTo` / `track` extensions the Runner composes.
 - [Version Compatibility](./version-compatibility.md) — hoist-core pairing for tracing/metrics.
