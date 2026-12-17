@@ -10,7 +10,7 @@ Pre-commit skill to ensure documentation index files, the MCP document registry,
 and cross-references stay consistent after editing READMEs or concept docs.
 
 This skill syncs indexes and links — it does not write or rewrite documentation content. See
-`xh-update-docs` for creating or updating doc content.
+`docs/doc-conventions.md` for how to write doc content.
 
 ## Step 1: Discover Documentation Files
 
