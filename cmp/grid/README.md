@@ -503,6 +503,9 @@ columns: [
 
 ### Tooltips
 
+Cell and header tooltips open just below the pointer. To place them elsewhere, set AG Grid's
+`tooltipAnchor`, `tooltipPosition` and `tooltipOffset` in `agOptions`.
+
 Hoist styles the tooltip content it renders itself - a plain value or string, and the validation
 messages shown on an editable cell - with `xh-grid-tooltip-frame` (background, border, radius,
 padding, max-width) and `xh-grid-tooltip--prewrap` (honors `\n` line breaks while still wrapping at
