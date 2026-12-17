@@ -61,8 +61,9 @@ A button has one of three styles:
 Set `minimal` or `outlined`, or change the default for an app with `Button.defaults.minimal`. An
 `intent` colors any style.
 
-`active` draws a button pressed in, as for a toggle that is on. A button that opens a click
-popover, such as a `MenuButton`, takes the active look while its popover is open.
+`active` draws a button pressed in, as for a toggle that is on. A button that is the target of
+an uncontrolled click `popover` takes the active look while the popover is open. A `MenuButton`
+does not, because it controls its own popover.
 
 ## Sizes
 
@@ -82,9 +83,9 @@ Each size reads CSS variables, so an app can tune them:
 | `standard` | `--xh-button-height`, `--xh-button-padding`, `--xh-button-minimal-padding`, `--xh-button-font-size` |
 | `large` | `--xh-button-large-height`, `-padding`, `-minimal-padding`, `-font-size` |
 
-A compact button is 24px tall, with the compact font, `--xh-font-size-compact` (11px on
-desktop). A large desktop button is 38px tall, with 14px text. Compact inputs match compact
-buttons. See [Input Size](../input/README.md#input-size).
+On desktop, a compact button is 24px tall, with the compact font, `--xh-font-size-compact`
+(11px). A large button is 38px tall, with 14px text. Mobile sets its own values for the same
+variables. Compact inputs match compact buttons. See [Input Size](../input/README.md#input-size).
 
 To tune compact density, set `--xh-button-compact-height` and `--xh-font-size-compact` on
 `body.xh-app`. Compact inputs, toolbars and panel headers follow. See
@@ -119,7 +120,7 @@ time the menu opens.
 
 ```typescript
 menuButton({
-    icon: Icon.ellipsisV(),
+    icon: Icon.ellipsisVertical(),
     menuItems: [
         {text: 'Edit', icon: Icon.edit(), actionFn: () => model.edit()},
         {text: 'Delete', icon: Icon.delete(), actionFn: () => model.deleteAsync()}
@@ -154,4 +155,4 @@ The component and its props are the same on desktop and mobile, and both render 
 ## Related
 
 - [`/cmp/tooltip/`](../tooltip/README.md) - the `Tooltip` a button's `tooltip` prop shows.
-- [`/desktop/cmp/menu/`](../../desktop/README.md) - the desktop `Menu` that `MenuButton` renders.
+- [`/desktop/cmp/menu/`](../../desktop/cmp/menu/Menu.ts) - the desktop `Menu` that `MenuButton` renders.

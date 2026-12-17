@@ -22,13 +22,12 @@ the cross-platform package.
 │   └── /suspend/ (IdlePanel, SuspendPanel)
 │
 └── /cmp/             # Mobile-specific components
-    ├── Input components (Select, DateInput, NumberInput, etc.)
+    ├── Input components (DateInput, ButtonGroupInput, CheckboxButton, SegmentedControl, Label)
     ├── Navigator (page-based navigation with pull-to-refresh)
     ├── Panel, DialogPanel, Header/AppBar, Toolbar
     ├── Buttons (mobile-only: NavigatorBack, ColChooser, ExpandCollapse, ExpandToLevel, ZoneMapper)
-    ├── Grid/Tab implementations, PinPad
-    ├── Mask, Error display
-    └── Form, Grouping, Store filter, ZoneGrid mapper
+    ├── Form, Grouping
+    └── Internal implementations of /cmp/ components (Tab, Grid column chooser, PinPad, etc.)
 ```
 
 ## Relationship to /cmp/
@@ -37,14 +36,14 @@ Mobile components extend cross-platform models and components:
 
 | Cross-platform (`/cmp/`) | Mobile (`/mobile/cmp/`) |
 |--------------------------|-------------------------|
-| GridModel | Grid component with touch selection |
-| TabContainerModel | TabContainer with swipeable tabs |
+| GridModel | `Grid` from `/cmp/grid/`, with the mobile column chooser and selection disabled by default |
+| TabContainerModel | TabContainer with a tab switcher docked top or bottom |
 | FormModel, FieldModel | FormField with mobile inputs |
-| Store, StoreFilterField | SearchInput for filtering |
+| Store, StoreFilterField | StoreFilterField renders a TextInput that filters as you type |
 | Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons | Shared as-is - see [`/cmp/button/`](../cmp/button/README.md) |
 
-**Example:** Grid uses `GridModel` from `/cmp/grid/` but renders with mobile-appropriate
-selection behavior (disabled by default) and touch-optimized scrolling.
+**Example:** Mobile apps use the cross-platform `Grid` and `GridModel` from `/cmp/grid/`. On
+mobile, Grid disables selection by default and uses the mobile column chooser.
 
 ## AppContainer
 
@@ -140,15 +139,16 @@ The Navigator supports swipe-back gestures for backward navigation.
 Mobile form inputs with touch-optimized styling. `TextInput`, `TextArea`, `NumberInput`,
 `SearchInput`, `Select`, `Checkbox`, `SwitchInput` and `RadioInput` are shared with desktop. Import them from
 [`/cmp/input/`](../cmp/input/README.md). This package does not export them. In a mobile app the
-text inputs fill their parent's width by default, and the controls draw larger.
+text inputs fill a parent that stacks them, such as a FormField, and take their natural width in
+a row, such as a toolbar. The controls draw larger.
 
 | Component | Description |
 |-----------|-------------|
 | `TextInput` | Single-line text entry |
 | `TextArea` | Multi-line text entry |
 | `NumberInput` | Numeric input with a decimal keyboard |
-| `DateInput` | Date picker with native mobile controls |
-| `Select` | Selection from a dropdown list. Type-to-search is off by default, so a tap does not open the keyboard. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
+| `DateInput` | Calendar picker (react-day-picker) shown in a modal dialog |
+| `Select` | Selection from a dropdown list. Type-to-search is off by default, so a tap does not open the keyboard. A select with `queryFn` always accepts typed queries. Supports `enableFullscreen` for full-screen selection on small devices, and async `queryFn` for server-side filtering |
 | `Checkbox` | Checkbox control |
 | `CheckboxButton` | Button-style checkbox |
 | `SwitchInput` | Toggle switch |
@@ -170,10 +170,7 @@ formField({
 })
 
 // Search input for filtering
-searchInput({
-    value: model.searchQuery,
-    onCommit: v => model.setSearchQuery(v)
-})
+searchInput({bind: 'searchQuery'})
 ```
 
 ### Panel (`/cmp/panel/`)
@@ -205,18 +202,19 @@ useful for detail views or modal editing workflows.
 Page/panel header with title and action buttons:
 
 ```typescript
-import {menuButton} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {Icon} from '@xh/hoist/icon';
 import {appBar} from '@xh/hoist/mobile/cmp/header';
 
 appBar({
     title: 'Dashboard',
-    leftItems: [backButton()],
-    rightItems: [menuButton()]
+    rightItems: [button({icon: Icon.add(), onClick: () => model.addOrder()})]
 })
 ```
 
 AppBar also provides built-in back, refresh, and app menu buttons that can be shown/hidden
-via `hideBackButton`, `hideRefreshButton`, and `hideAppMenuButton` props.
+via `hideBackButton`, `hideRefreshButton`, and `hideAppMenuButton` props. Use `backButtonProps`
+to customize the back button.
 
 ### Button (`/cmp/button/`)
 
@@ -251,8 +249,7 @@ Tabbed interface with a switcher of buttons docked above or below the content (`
 {orientation: 'top' | 'bottom'}`, default `'bottom'`):
 
 ```typescript
-import {tabContainer} from '@xh/hoist/mobile/cmp/tab';
-import {TabContainerModel} from '@xh/hoist/cmp/tab';
+import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 
 const tabModel = new TabContainerModel({
     tabs: [
@@ -302,7 +299,7 @@ opens its menu in a popover over a backdrop:
 import {menuButton} from '@xh/hoist/cmp/button';
 
 menuButton({
-    icon: Icon.ellipsisV(),
+    icon: Icon.ellipsisVertical(),
     menuItems: [
         {text: 'Edit', icon: Icon.edit(), actionFn: edit},
         {text: 'Delete', icon: Icon.delete(), actionFn: del}
@@ -334,14 +331,12 @@ popover({
 | `/appOption/` | App-wide configuration options (theme, sizing mode, auto-refresh) |
 | `/button/grid/` | Mobile grid buttons: `colChooserButton`, `expandCollapseButton`, `expandToLevelButton`. `colAutosizeButton` and `expandCycleButton` are shared, in `/cmp/button/` |
 | `/button/zoneGrid/` | `zoneMapperButton` for ZoneGrid column configuration |
-| `/error/` | Error message display |
 | `/form/` | FormField wrapper for mobile inputs |
-| `/grid/` | Mobile grid with column chooser |
 | `/grouping/` | Grouping chooser UI |
-| `/mask/` | Loading mask overlay |
-| `/pinpad/` | Numeric PIN entry pad |
-| `/store/` | Store filter field component |
-| `/zoneGrid/` | Zone mapper for ZoneGrid columns |
+
+The mobile `/error/`, `/grid/`, `/menu/`, `/pdfviewer/`, `/pinpad/`, `/store/` and `/zoneGrid/`
+folders hold internal implementations only. Apps reach them through the cross-platform components
+in `/cmp/`.
 
 ## Platform Differences
 
@@ -392,9 +387,9 @@ const appModel = new TabContainerModel({
 ```typescript
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {searchInput} from '@xh/hoist/cmp/input';
-import {grid} from '@xh/hoist/mobile/cmp/grid';
+import {grid} from '@xh/hoist/cmp/grid';
 
 const userListPage = hoistCmp.factory({
     model: uses(UserListModel),

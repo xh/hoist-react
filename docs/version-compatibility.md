@@ -3,9 +3,9 @@
 Hoist applications are built on a pairing of **hoist-react** (client) and **hoist-core** (server),
 plus **hoist-dev-utils** (the Rsbuild build tooling consumed by apps as a devDependency). These
 libraries evolve together but are versioned independently. Running a mismatched combination can
-cause failures that are difficult to diagnose — error messages typically don't indicate a version
-mismatch. hoist-core mismatches surface at runtime; hoist-dev-utils mismatches surface at build /
-dev-server time.
+cause failures that are difficult to diagnose. A hoist-core below the required minimum stops the
+app at startup with a clear message. hoist-core mismatches surface at runtime; hoist-dev-utils
+mismatches surface at build / dev-server time.
 
 This document provides a single reference for which hoist-core and hoist-dev-utils versions are
 required, recommended, or tested with each hoist-react release.
@@ -76,6 +76,7 @@ hoist-react major you cross (v73 on).
 
 | hoist-react | Min Core Required | Recommended Core | Max Core Tested | Notes |
 |---|---|---|---|---|
+| 93.0 | -- | 45.2 | | Multi-sheet workbook export (`GridExportService.exportWorkbookAsync`) needs core 45.2 |
 | 92.0 | 45.0.0 | 45.0 | 45.0 | No new hoist-core requirement |
 | 91.0 | 45.0.0 | 45.0 | 45.0 | Released together with hoist-core 45 - upgrade both |
 | 90.0 | -- | 44.0 | 44.1 | Admin connection pool purge buttons fail below core 44 |
@@ -246,9 +247,13 @@ A brief orientation to the major epochs of hoist-react / hoist-core development:
 
 ### Running hoist-core below the required minimum
 
-Error messages from a version mismatch typically don't indicate the root cause. Symptoms range from
-missing API endpoints (404 errors) to subtle data format incompatibilities. Always check this
-matrix before investigating other causes.
+A hoist-core below Min Core Required stops the app at startup. The error message names the
+hoist-core version that hoist-react requires.
+
+Other mismatches do not fail this way. A core below Recommended Core can lack the endpoints a
+feature needs. A core above Max Core Tested can bring changes this release was not tested with.
+Their symptoms range from missing API endpoints (404 errors) to subtle data format
+incompatibilities. Always check this matrix before investigating other causes.
 
 ### Confusing "required" vs "recommended"
 

@@ -37,6 +37,8 @@ heading({caps: true, children: 'Positions'});
 | `caption`     | Metadata next to a name: a count, a date, a version  | Small, muted, one line                          | `span`  |
 | `code`        | Ids, field names, inline code                        | Mono, 0.9em                                     | `span`  |
 
+The Default look column gives the defaults of the `--xh-text-{type}-*` vars. See [Styling](#styling).
+
 A caption and a description share a small, muted look but play different roles. A caption is
 short metadata that sits inline, next to the name it describes: `12 positions`, `Updated 2 minutes
 ago`. A description is a sentence or two that explains something, on its own line below a heading
@@ -66,8 +68,8 @@ none, so its layout spaces it.
 
 The shared `--xh-heading-*` vars set the font family, text color, weight, line height and margin of
 every level. Each level sets `--xh-heading-{level}-font-size` and `--xh-heading-{level}-font-weight`.
-Levels 4 to 6 sit 100 lighter than `--xh-heading-font-weight`, so one change to that var moves every
-level.
+The table shows their defaults. Levels 4 to 6 sit 100 lighter than `--xh-heading-font-weight`, so
+one change to that var moves every level.
 
 ## Props
 

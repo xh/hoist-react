@@ -128,7 +128,7 @@ color writes a dark text color of its own.
 The named colors have one base for both themes. Each base has lightness 0.54 and chroma 0.16, except
 teal at chroma 0.09, the most that sRGB holds for teal at that lightness. Orange (0.68, chroma 0.17)
 and yellow (0.8) are lighter, so they read as orange and yellow and take a black label. As icons on
-the light page they fall under 3:1, so use them as fills.
+the light page, yellow falls under 3:1 and orange only just clears it, so use them as fills.
 
 The utility classes match the var names. `.xh-<color>`, `-muted`, `-light` and `-dark` set `color`
 to a fill shade, for an icon or graphic. `.xh-<color>-text-color` and `-muted-text-color` set text.
@@ -226,7 +226,8 @@ Use them for icons. For intent-colored text, see [Color Families](#color-familie
 
 The `neutral` intent is different. Its five shades, `--xh-intent-neutral` and its `-darker`,
 `-darkest`, `-lighter` and `-lightest`, are each set on their own with the ramp seeds. It has no
-`-text-color`. Standard buttons use it.
+`-text-color`. Banners and the hover tint of minimal header buttons read it. Standard buttons read
+their own `--xh-button-bg*` vars.
 
 ## Contrast Rules
 
@@ -331,12 +332,12 @@ together, so change one only for a specific need of the app.
 Each size is a whole number of pixels. A size is a variable of its own: it does not scale from
 `--xh-font-size`.
 
-| Var                      | Desktop | Mobile | Use for                                      |
-|--------------------------|---------|--------|----------------------------------------------|
-| `--xh-font-size`         | 13px    | 16px   | Body text, standard buttons and inputs       |
-| `--xh-font-size-large`   | 16px    | 19px   | Panel and dialog titles                      |
-| `--xh-font-size-compact` | 11px    | 14px   | Compact buttons, inputs and toolbars         |
-| `--xh-font-size-small`   | 11px    | 13px   | Captions and caps labels                     |
+| Var                      | Desktop | Mobile | Use for                                         |
+|--------------------------|---------|--------|-------------------------------------------------|
+| `--xh-font-size`         | 13px    | 16px   | Body text, standard buttons and inputs          |
+| `--xh-font-size-large`   | 16px    | 19px   | Desktop titles, mobile large buttons and inputs |
+| `--xh-font-size-compact` | 11px    | 14px   | Compact buttons, inputs and toolbars            |
+| `--xh-font-size-small`   | 11px    | 13px   | Captions and caps labels                        |
 
 Component vars read these sizes, such as `--xh-title-font-size` and `--xh-button-compact-font-size`.
 A few sizes sit between two steps. The label text type, which `FormField` labels read, is 12px on
@@ -348,7 +349,8 @@ read a size and a weight for each level from the `--xh-heading-*` vars.
 gives 18px lines for 13px text. A ratio follows the text size of each element.
 
 For emphasis, Hoist uses medium weight (500) on regular text: grid headers, `FormField` labels and
-caps labels. Panel and dialog titles are regular weight at the large size.
+caps labels. On desktop, panel and dialog titles are regular weight at the large size. On mobile,
+titles take the body size, and dialog titles are weight 600.
 
 **Rule for Hoist styles:** read a size var. Do not multiply `--xh-font-size` to make a new size,
 because the result is a fraction of a pixel. If no var fits, write a whole pixel value in a
@@ -390,8 +392,9 @@ Text and padding are CSS vars: `--xh-grid-font-size`, `--xh-grid-cell-padding-in
 `AgGrid.GROUP_ROW_HEIGHTS` and `AgGrid.HEADER_HEIGHTS`, each with a `_MOBILE` twin. Mobile grids
 have their own text sizes and taller rows.
 
-Tiny and compact grids track their text tighter, with `--xh-grid-tiny-letter-spacing` and
-`--xh-grid-compact-letter-spacing` at `-0.02em`. This recovers some width at the small size.
+On desktop, tiny and compact grids track their text tighter, with `--xh-grid-tiny-letter-spacing`
+and `--xh-grid-compact-letter-spacing` at `-0.02em`. This recovers some width at the small size.
+Mobile grids use normal spacing.
 
 ### Glyph Forms
 
@@ -445,7 +448,8 @@ To give compact grids their own text size, set `--xh-grid-compact-font-size`. Se
 `--xh-grid-large-font-size` the same way for large grids.
 
 To make dialog titles heavier than panel titles, set `--xh-popup-title-font-weight`. To change
-both, set `--xh-title-font-weight`.
+both, set `--xh-title-font-weight`. On mobile, dialog titles are weight 600 and do not read
+`--xh-title-font-weight`. Set `--xh-popup-title-font-weight` to change them.
 
 ## Shadows
 
@@ -475,8 +479,8 @@ level has a dark value of its own. Platform changes nothing: mobile reads the sa
 maps to a level, as a component color maps to a ramp step:
 
 - `--xh-popup-box-shadow` reads `large`. Dialogs and drawers read it.
-- `--xh-popover-box-shadow` reads `--xh-popup-box-shadow`, as every popover var reads its popup
-  twin.
+- `--xh-popover-box-shadow` reads `--xh-popup-box-shadow`, as the popover bg and border radius
+  default to their popup twins.
 - `--xh-pdf-viewer-page-shadow` reads the default level.
 - `--xh-tooltip-shadow` is a filter, so it chains the default level's two layers as
   `drop-shadow()` functions.
@@ -532,5 +536,5 @@ These read a var, but at a fixed alpha rather than a ramp step:
   a named color fill reads its `-label-color`. White-alpha washes, links and focus rings on an
   intent fill read `--xh-white` at an alpha, because they read on any intent color.
 
-The six `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
+The `--xh-base-*` vars, which style the shared desktop controls, do follow the seeds. They live
 in `desktop/styles/Base.scss`, not `vars.scss`, and exist on desktop only.

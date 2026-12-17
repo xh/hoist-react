@@ -10,9 +10,10 @@ the `AppSpec` config, and the initialization sequence.
 
 ## The `apps/` Folder — Entry Points and Bundles
 
-Each file in a project's `client-app/src/apps/` directory is the entry point for one client app. The
-build system (`hoist-dev-utils`) reads this folder and creates a bundle for each file, with its own
-HTML page. The filename sets the URL path, so `app.ts` is served at `/app/`.
+Each `.ts` or `.js` file in a project's `client-app/src/apps/` directory is the entry point for one
+client app, except `*.spec.*` and `*.test.*` files, which the build skips. The build system
+(`hoist-dev-utils`) reads this folder and creates a bundle for each entry point, with its own HTML
+page. The filename sets the URL path, so `app.ts` is served at `/app/`.
 
 A project's client apps are separate in the browser, but they are not separate deployments. They
 share one codebase, one version, and one Hoist server. A single build produces all of the bundles,
@@ -148,7 +149,7 @@ returned by the model's `getRoutes()` method.
 `componentClass` within the standard app chrome, such as the impersonation bar, banners, version
 bar, and load mask.
 
-### Terminal States
+### Off-Sequence States
 
 The app leaves the main sequence when it enters one of these states. `LOGIN_REQUIRED` is the only
 one that returns to it.
@@ -179,7 +180,7 @@ import '../Bootstrap';
 
 import {XH} from '@xh/hoist/core';
 import {AppComponent} from '@xh/hoist/admin/AppComponent';
-import {AppModel} from '../admin/AppModel';
+import {AppModel} from '@xh/hoist/admin/AppModel';
 import {AppContainer} from '@xh/hoist/desktop/appcontainer';
 import {AuthModel} from '../core/AuthModel';
 
@@ -194,6 +195,9 @@ XH.renderAdminApp({
 
 `componentClass`, `containerClass`, and `modelClass` are still required. Hoist does not provide
 defaults for them, because that would import admin-only code into non-admin bundles.
+
+The admin `AppComponent` expects the admin `AppModel`. An app that customizes the Admin Console can
+pass its own model class, but that class must extend `AppModel` from `@xh/hoist/admin/AppModel`.
 
 ## The Bootstrap File
 
