@@ -215,7 +215,7 @@ override async initAsync(ctx: InitContext) {
 
 ```typescript
 class AnalyticsService extends HoistService {
-    config: PlainObject;
+    config: AnalyticsConfig;
 
     override async initAsync(ctx: InitContext) {
         try {
