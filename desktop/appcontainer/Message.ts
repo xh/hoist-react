@@ -14,7 +14,7 @@ import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {dialog} from '@xh/hoist/cmp/dialog';
-import {withDefault} from '@xh/hoist/utils/js';
+import {consumeEvent, withDefault} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import './Message.scss';
 
@@ -64,7 +64,7 @@ const inputsCmp = hoistCmp.factory<MessageModel>(({model}) => {
     const onKeyDown = (evt: KeyboardEvent) => {
         if (evt.key !== 'Enter') return;
         // Closing returns focus to the button that opened this message, which Enter would click.
-        evt.preventDefault();
+        consumeEvent(evt);
         model.doConfirmAsync();
     };
 
