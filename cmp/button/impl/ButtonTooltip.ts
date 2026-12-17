@@ -9,10 +9,7 @@ import {forEach, isFunction} from 'lodash';
 import type {SyntheticEvent} from 'react';
 
 /**
- * Open delay for a button's tooltip. Short on an icon-only button, where the tooltip is its only
- * label. Longer on a button with text, where the tooltip only adds detail and the user is usually
- * about to click. Both are longer than a standalone tooltip's, so tooltips do not flash up as the
- * pointer crosses a toolbar.
+ * Open delay for a button's tooltip. Shorter on an icon-only button, where it is the only label.
  * @internal
  */
 export function buttonTooltipOpenDelay(hasText: boolean): number {

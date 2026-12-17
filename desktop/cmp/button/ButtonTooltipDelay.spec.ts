@@ -10,7 +10,6 @@ import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
-/** A tooltip that is the only label opens sooner than one that adds detail to visible text. */
 describe('Button tooltip open delay', () => {
     beforeAll(() => initTestAppAsync());
     beforeEach(() => {
