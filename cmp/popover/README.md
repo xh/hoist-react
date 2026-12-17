@@ -79,7 +79,7 @@ page after the popover's.
 The target sits inside a wrapper element, `xh-popover__target-wrapper`, which takes
 `xh-popover__target-wrapper--open` while the popover is open. The target itself carries
 `xh-popover__target`. While an uncontrolled click popover is open, the target also takes
-`xh-popover__target--active`, so a button that opens a menu looks pressed with no code of its own.
+`xh-popover__target--active`, so a button that opens one looks pressed with no code of its own.
 A controlled popover (one passed `isOpen`) does not set it - pass `active` to its button instead.
 
 ## Portals
