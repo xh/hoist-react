@@ -41,7 +41,7 @@ body.xh-app {
     --xh-toolbar-compact-min-size: 32px;
     --xh-form-field-label-text-color: var(--xh-text-color-muted);
     --xh-form-field-label-font-size: var(--xh-font-size-small);
-    --xh-form-field-label-text-transform: uppercase;
+    --xh-form-field-label-font-weight: 600;
 
     // Dark theme specific overrides
     &.xh-dark {
@@ -462,7 +462,6 @@ Hoist uses a limited subset of SCSS features on purpose:
 | **SCSS `$variables`** | CSS custom properties provide runtime theming. SCSS vars are compile-time only |
 | **`@extend`** | Can cause specificity issues and unexpected selector output |
 | **`%placeholders`** | Not used, except for a badge style in the panel splitter - `@extend` is otherwise avoided |
-| **`@each` loops** | Only for generating repeated declarations, such as the color families and input sizes |
 | **Deep nesting** | Kept shallow to maintain readable, low-specificity output |
 
 The guiding principle: use SCSS for developer convenience, such as nesting and `&` selectors. Use
