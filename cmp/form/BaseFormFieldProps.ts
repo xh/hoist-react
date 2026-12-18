@@ -29,7 +29,7 @@ export interface BaseFormFieldProps extends HoistProps<FieldModel>, BoxProps {
      * Renders the field's input in edit mode. Called with the input FormField has set up - bound
      * to the field, sized, and given the id the label points at - and returns what to show: the
      * input itself, a wrapper around it, or something else in its place, such as a chip for a
-     * value the input can't edit. A replacement that should stay reachable by the label and by
+     * value the input cannot edit. A replacement that should stay reachable by the label and by
      * `FieldModel.focus()` takes `id: input.props.id` and `ref: model.boundInputRef`.
      *
      * Wrap the input on every call or on none: switching between a wrapped and a bare input
@@ -63,7 +63,7 @@ export interface BaseFormFieldProps extends HoistProps<FieldModel>, BoxProps {
     /**
      * Per-field buttons or menus, such as a reset. With the label on the left, they follow the
      * input in its row. With the label on top, they sit at the right end of the label's row. Shown
-     * only while the field isn't readonly. A function is called with the field's model on each
+     * only while the field is not readonly. A function is called with the field's model on each
      * render, so `fieldDefaults` can give every field its own. FormField keys the elements and does
      * not disable them with the field - read `model.disabled`. Defaulted from containing Form - set
      * null on a field to turn off a form-wide default.

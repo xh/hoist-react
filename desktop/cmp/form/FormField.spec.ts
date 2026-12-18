@@ -126,7 +126,7 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
             error.mockRestore();
         });
 
-        it('render only while the field is not readonly', () => {
+        it('renders only while the field is not readonly', () => {
             const {el, formModel} = renderItemsForm({rightItems: [reset]});
             expect(el.querySelector('.reset')).not.toBeNull();
 
@@ -135,7 +135,7 @@ describe('FormField rightItems and inputRenderer (desktop)', () => {
             expect(el.classList).not.toContain('xh-form-field--right-items');
         });
 
-        it('come from fieldDefaults, and a field turns them off with null', () => {
+        it('comes from fieldDefaults, and a field turns it off with null', () => {
             const {container} = renderItemsForms(
                 {rightItems: [reset]},
                 formField({field: 'title', children: textInput()}),
@@ -330,8 +330,8 @@ describe('FormField layout from its container (desktop)', () => {
         expect(isMinimal(own.input)).toBe(true);
     });
 
-    it("maps deprecated labelSide: 'left' to labelSide 'left', and inline: false to unset", () => {
-        expect(labelSideOf(renderField(inBody, {labelSide: 'left'}).field)).toEqual([
+    it("maps deprecated inline: true to labelSide 'left', and inline: false to unset", () => {
+        expect(labelSideOf(renderField(inBody, {inline: true}).field)).toEqual([
             'xh-form-field--label-left'
         ]);
         expect(labelSideOf(renderField(inToolbar, {inline: false}).field)).toEqual([
