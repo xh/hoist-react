@@ -489,13 +489,13 @@ describe('fmtQuantity', () => {
         expect(fmtQuantity(1200000000, {...strOpts, label: false})).toBe('1.20');
     });
 
-    it('applies precision to a compacted value and wholePrecision to a whole one', () => {
+    it('applies precision to a compacted value and unscaledPrecision to an unscaled one', () => {
         const opts = {...strOpts, precision: 3 as const};
         expect(fmtQuantity(1243000, opts)).toBe('1.243m');
         expect(fmtQuantity(999999, opts)).toBe('999,999');
         expect(fmtQuantity(1234.56, opts)).toBe('1,235');
-        expect(fmtQuantity(1234.56, {...opts, wholePrecision: 1})).toBe('1,234.6');
-        expect(fmtQuantity(999999.96, {...opts, wholePrecision: 1})).toBe('1.000m');
+        expect(fmtQuantity(1234.56, {...opts, unscaledPrecision: 1})).toBe('1,234.6');
+        expect(fmtQuantity(999999.96, {...opts, unscaledPrecision: 1})).toBe('1.000m');
     });
 
     // 86.2.0 (#4454): lossless compacts into m/b units only when no digits are lost.

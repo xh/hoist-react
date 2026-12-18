@@ -90,7 +90,7 @@ export interface QuantityFormatRefOptions
             | 'useMillions'
             | 'useBillions'
             | 'useTrillions'
-            | 'wholePrecision'
+            | 'unscaledPrecision'
             | 'lossless'
         > {}
 

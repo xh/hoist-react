@@ -141,13 +141,13 @@ export interface QuantityFormatOptions extends NumberFormatOptions {
     useTrillions?: boolean;
 
     /**
-     * Decimal places of a value too small for any enabled unit. Default 0. `precision` sets the
-     * places of a value in a unit, and defaults to 2.
+     * Decimal places of an unscaled value, one too small for any enabled unit or that `lossless`
+     * leaves unscaled. Default 0. `precision` sets the places of a value in a unit, default 2.
      */
-    wholePrecision?: Precision;
+    unscaledPrecision?: Precision;
 
     /**
-     * True to compact into a unit only when no precision is lost, else render the value whole.
+     * True to compact into a unit only when no precision is lost, else render it unscaled.
      * Default false.
      */
     lossless?: boolean;
@@ -314,7 +314,7 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render a quantity value, compacting it into the largest enabled unit it fills: thousands (k),
  * millions (m), billions (b) or trillions (t). Millions and billions are enabled by default.
- * `precision` sets the places of a value in a unit, and `wholePrecision` those of any other.
+ * `precision` sets the places of a value in a unit, and `unscaledPrecision` those of any other.
  *
  * A value that would round to 1,000 of one unit takes the next enabled unit: `1.00b`, not
  * `1,000.00m`. A string `label` follows the unit, as in `1.20b USD` for `label: ' USD'`.
@@ -334,7 +334,7 @@ export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode 
         lossless: false
     });
 
-    const {precision, wholePrecision = 0, lossless, label} = opts,
+    const {precision, unscaledPrecision = 0, lossless, label} = opts,
         units = QUANTITY_UNITS.filter(it => opts[it.option]),
         absV = Math.abs(v),
         unitPrecision = withDefault(precision, lossless ? null : 2);
@@ -349,13 +349,13 @@ export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode 
     // Take the next unit if rounding fills it.
     const next = units[units.indexOf(unit) + 1],
         size = unit?.size ?? 1,
-        places = unit ? unitPrecision : wholePrecision;
+        places = unit ? unitPrecision : unscaledPrecision;
     if (next && absV < next.size && places !== null) {
         const rounded = round(absV / size, parsePrecision(absV / size, places)) * size;
         if (rounded >= next.size) unit = next;
     }
 
-    if (!unit) return fmtNumber(v, {...opts, precision: wholePrecision});
+    if (!unit) return fmtNumber(v, {...opts, precision: unscaledPrecision});
 
     opts.precision = unitPrecision;
     if (label === true) {
