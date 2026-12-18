@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {forOwn, isEqual, max, mean, min, sum} from 'lodash';
+import {forOwn, isEqual, max, min, sum} from 'lodash';
 import {FieldFilter} from '../../filter/FieldFilter';
 import {flattenFilter} from '../../filter/Utils';
 import type {ViewLeafRow, ViewRow} from '../ViewRow';
@@ -13,7 +13,7 @@ import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
 /** How {@link KeyedUniqueAggregator} combines the values of a row's keys. */
-export type AcrossKeysToken = 'SUM' | 'AVG' | 'MIN' | 'MAX';
+export type AcrossKeysToken = 'SUM' | 'MIN' | 'MAX';
 
 export interface KeyedUniqueAggregatorConfig {
     /** Fields that identify the key the value belongs to, such as `['fund']`. */
@@ -97,8 +97,6 @@ export class KeyedUniqueAggregator extends Aggregator {
         switch (this.acrossKeys) {
             case 'SUM':
                 return sum(values);
-            case 'AVG':
-                return mean(values);
             case 'MIN':
                 return min(values);
             case 'MAX':

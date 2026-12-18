@@ -182,7 +182,6 @@ describe('KeyedUniqueAggregator', () => {
         });
 
         it.each([
-            ['AVG', 600],
             ['MIN', 300],
             ['MAX', 1000]
         ] as const)('combine with %s', (acrossKeys, expected) => {
