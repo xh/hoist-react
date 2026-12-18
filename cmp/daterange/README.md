@@ -12,7 +12,8 @@ period and its dates, opening a popover with a tab for each way of choosing a pe
   month, quarter, or year, or a custom range of dates
 - Resolution against a live anchor day, so a persisted "month to date" stays month to date - and
   rolls over at midnight without app involvement
-- A comparable prior range for every selection, for period-over-period comparisons
+- A comparable prior range for period-over-period comparisons, except for `all` and unbounded
+  ranges
 - Stepping back and forth through periods without a selection losing what it is
 - Ready-made `FieldFilterSpec`s for filtering a Store, Cube View, or server query
 - Built-in presets, app-defined presets, and a business-day mode for single-day navigation
@@ -30,7 +31,7 @@ the Hoist symbol tools surface.
 ```
 DateRangePickerModel
 ├── value: DateRangeSelection          # The applied period, always normalized
-├── anchorDay: DateRangeAnchorDay      # How the anchor date is determined - live by default
+├── anchorDay: AnchorDay               # How the anchor date is determined - live by default
 ├── anchorDate, minDate, maxDate       # The dates selections resolve against
 ├── today                              # The reader's current day - what "Today" means
 ├── businessDayMode, isBusinessDay     # Single-day handling
@@ -155,11 +156,12 @@ the `presets` config.
 | `wtd`, `mtd`, `qtd`, `ytd` | Start of the unit containing the anchor, through the anchor | `MTD`, ... |
 | `prev7Days`, `prev30Days`, `prev90Days` | Rolling window ending on the anchor | `Prev 7 Days`, ... |
 | `prev3Months`, `prev6Months`, `prev12Months` | Rolling window ending on the anchor | `Prev 3 Months`, ... |
-| `prevWeek`, `prevMonth`, `prevQuarter`, `prevYear` | The full unit before the one containing the anchor | The period: `Aug 2026`, `Q2 2026`, `2025` |
+| `prevWeek` | The full week before the one containing the anchor | `Prev Week` |
+| `prevMonth`, `prevQuarter`, `prevYear` | The full unit before the one containing the anchor | The period: `Aug 2026`, `Q2 2026`, `2025` |
 | `all` | `minDate` (or unbounded) through `maxDate` | `All` |
 
-`DEFAULT_DATE_RANGE_PRESETS` is `anchorDay`, `mtd`, `qtd`, `ytd`, `prev7Days`, `prev30Days`,
-`prev90Days`, `prev12Months`, `prevMonth`, and `prevYear`.
+The default `presets` is `DEFAULT_DATE_RANGE_PRESETS`. It mixes to-date, rolling, and
+previous-period presets.
 
 Labels say "Prev" rather than "Last" because the anchor date need not be today: "Prev 7 Days" is
 true whatever the anchor is, where "Last 7 Days" quietly claims the window ends now. Only
@@ -201,7 +203,8 @@ A relative selection is `count` units ending on the anchor date. Units are `days
 ### Prior Ranges
 
 `priorRange` is the comparable range immediately before `currentRange`, for period-over-period
-comparison. It is `null` when the current range is unbounded.
+comparison. It is `null` when the current range is unbounded, and always for the
+`all` preset.
 
 | Selection | Prior range |
 |-----------|-------------|
@@ -209,11 +212,16 @@ comparison. It is `null` when the current range is unbounded.
 | Previous-unit presets (`prevMonth`, ...) | The unit before that |
 | Lookbacks in weeks, months, quarters, or years | The same span `count` units earlier, matching the equivalent presets |
 | Lookbacks in days, and `custom` | The preceding window of equal length in days |
-| Single days in `businessDayMode` | The previous business day |
+| Single-day presets and 1-day lookbacks in `businessDayMode` | The previous business day |
 | `month`, `quarter`, `year` | The previous month, quarter, or year, clamped the same way if the current one is |
 
-The same logic drives stepping, so the prior period is always one step back. An app that wants
-the prior MTD as the *selected* value can set `{kind: 'preset', token: 'mtd', offset: -1}`.
+For presets and lookbacks, the same logic drives stepping, so the prior period is one step back.
+An app that wants the prior MTD as the *selected* value can set
+`{kind: 'preset', token: 'mtd', offset: -1}`.
+
+Two cases differ. A month, quarter, or year clamped to `maxDate` compares against the same
+partial span one unit earlier, but a step goes to the whole previous unit. A custom single day
+has the previous calendar day as its prior, even in `businessDayMode`, but steps by business day.
 
 ### Filters
 
@@ -238,8 +246,10 @@ query body. `getRangeFilter(range, field)` builds filters for any range and fiel
 - **Custom** selections step by their length in days, or by business day when a single day in
   `businessDayMode`.
 
-Steps clamp to `minDate` and `maxDate`. `canStepBack` and `canStepForward` drive the component's
-step buttons, and the trigger's left and right arrow keys.
+Steps never leave `minDate` and `maxDate`. Month, quarter, year, and multi-day custom steps
+clamp to them. A preset, relative, or business-day single-day step that would cross one is not
+allowed. `canStepBack` and `canStepForward` drive the component's step buttons, and the
+trigger's left and right arrow keys.
 
 Once stepped, the trigger's dates locate the range, so the label describes only its shape: a
 rolling window reads as its length (`7 Days`, `3 Months`), a previous-unit preset as the period it
@@ -279,15 +289,16 @@ anchorDay: () => {
 
 The `anchorDay` preset labels itself `Today` only when the anchor date is the reader's current day
 - the browser's, always, whatever zone the anchor is drawn from. Otherwise it reads `As Of`, and the
-trigger shows the date. So on the Friday evening above the picker reads `As Of | 2026-09-07` until
+trigger shows the date. So on the Friday evening above the picker reads `As Of | Mon Sep 7` until
 Monday morning, when it reads `Today`. Likewise a user whose browser is a day ahead of an
 `'appDay'` anchor sees `As Of` with the app's date rather than a "Today" that is not theirs.
 
 **`businessDayMode`** is for users who think in calendar-length windows but stand on business
-days. It has two effects and no others: a live `anchorDay` (`'localDay'` or `'appDay'`) snaps back
-to the most recent business day per `isBusinessDay`, and single-day selections step by business
-day. Seven days is still seven days, and a month is still a month. A pinned or computed
-`anchorDay` is honored verbatim - a month-end that falls on a Sunday stays the 31st.
+days. It makes single days business-day aware. A live `anchorDay` (`'localDay'` or `'appDay'`)
+snaps back to the most recent business day per `isBusinessDay`. The `prevDay` preset resolves to
+the previous business day. Single-day selections step by business day. Seven days is still seven
+days, and a month is still a month. A pinned or computed `anchorDay` is honored verbatim - a
+month-end that falls on a Sunday stays the 31st.
 
 Nothing beyond `maxDate` is selectable: later months and days are disabled in the popover, and
 month and year selections spanning `maxDate` are clamped to it, so the current year covers Jan 1
@@ -401,7 +412,7 @@ new DateRangePickerModel({
 new DateRangePickerModel({
     anchorDay: 'appDay',
     businessDayMode: true,
-    isBusinessDay: d => d.isWeekday && !XH.holidayService.isHoliday(d),
+    isBusinessDay: d => d.isWeekday && !isHoliday(d), // isHoliday is app-defined
     presets: ['anchorDay', 'prevDay', 'wtd', 'mtd', 'qtd', 'ytd', 'prevMonth']
 });
 ```
@@ -418,8 +429,8 @@ Friday to Thursday and back.
 - **Presets are per model.** A persisted preset token that is not in the model's `presets` fails
   validation and falls back to the default. Keep the configured list stable across versions, or
   accept that users will see the default after a change.
-- **`all` can be unbounded.** Without `minDate`, its start is `null`, `priorRange` is `null`, and
-  `currentRangeFilter` has one entry.
+- **`all` has no prior range.** `priorRange` is always `null` for it, and `priorRangeFilter` is
+  empty. Without `minDate`, its start is also `null`, and `currentRangeFilter` has one entry.
 - **A computed `anchorDay` runs often.** It is re-evaluated every few seconds. Keep it to clock
   reads and observable reads - derive anything expensive once, store it on an observable, and read
   that.

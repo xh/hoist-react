@@ -4,12 +4,12 @@
 
 The `/cmp/cubegrid/` package renders a Cube View as a grid: group rows down a tree column, the
 app's own columns beside it, and - when the View's query pivots - one column group per pivot path
-appended to the right, with a column per measure inside each group. It is a specialized
-presentation of the standard `Grid`, in the same way `ZoneGrid` and `DataView` are -
+appended to the right. With several measures, each group holds a column per measure. It is a
+specialized presentation of the standard `Grid`, in the same way `ZoneGrid` and `DataView` are -
 `CubeGridModel` owns a `GridModel` and keeps its store and columns in step with the View.
 
 **Key features:**
-- One model for any cube-backed grid - the store, tree mode, label column and summary row are
+- One model for any cube-backed grid - the store, tree mode, label column and summary record are
   wired for you, with or without pivoting
 - Columns derived from the data when pivoting - a new pivot value becomes a new column group,
   appended after the app's columns
@@ -27,6 +27,9 @@ data layer, including how cells are named and how they stay current.
 
 This guide covers how the pieces fit together. For every configuration key and prop with its
 defaults, see the JSDoc on `CubeGridConfig`, `CubeGridPivotConfig` and `CubeGridProps`.
+
+The model also sets some `gridConfig` defaults of its own: `colChooserModel`, `stripeRows` and
+`rowBorders` are on, and `emptyText` is `No data`. Anything in `gridConfig` overrides them.
 
 ## Architecture
 
@@ -50,8 +53,9 @@ CubeGridModel
 │   ├── linkedSizing                   # One width per measure: true|false|{headerFitMaxWidth}
 │   ├── expandLevel                    # Pivot header level, as expandLevel for rows
 │   └── expandToLevel(), expandAll(), collapseAll()
-├── showSummary                        # The grid's summary row, delegated - needs includeRoot
-└── rebuildColumns()                   # Runs when result.paths, `columns` or a pivot option changes
+└── showSummary                        # The grid's summary row, delegated - needs includeRoot
+
+(Columns rebuild when result.paths, `columns`, `labelColumnSpec` or a pivot option changes.)
 
 CubeGrid                               # Renders gridModel; layout props and agOptions
 ```
@@ -110,14 +114,15 @@ with a chart. The app then owns the View's lifecycle, and two models may bind to
 
 ### A Grid Without Pivoting
 
-Leave `pivot` off the query and the model is a plain cube grid: tree-mode, summary row following
-`includeRoot`, and the columns the app lists. This replaces the `GridModel` + `createView({stores})`
-wiring that cube-backed grids used to need.
+Leave `pivot` off the query and the model is a plain cube grid: tree-mode, the columns the app
+lists, and a summary row when the query has `includeRoot` and `gridConfig.showSummary` is set. This
+replaces the `GridModel` + `createView({stores})` wiring that cube-backed grids used to need.
 
 ```typescript
 new CubeGridModel({
     cube,
     query: {dimensions: ['fund', 'trader'], includeRoot: true},
+    gridConfig: {showSummary: 'top'},
     columns: [
         {field: 'mktVal', format: {name: 'millions', precision: 2, label: true}},
         {field: 'pnl', format: {name: 'number', precision: 0, colorSpec: true}}
@@ -127,7 +132,7 @@ new CubeGridModel({
 
 ### Fixed Columns and Pivot Columns
 
-The grid has two regions, always in this order:
+The grid has two regions:
 
 1. **Fixed columns** - `columns`, written by the app exactly as for a `GridModel`, in the order
    given. Unless one of them sets `isTreeColumn`, a label column for the row dimensions is placed
@@ -136,14 +141,28 @@ The grid has two regions, always in this order:
    Bind the fixed columns to the View's fields: a row attribute carried by a `UNIQUE` or `SINGLE`
    aggregator, a leaf field, or a measure. A measure's bare field name is its row summary, so
    `{field: 'mktVal'}` shows market value once even when the query pivots P&L by region.
-2. **Pivot columns** - derived from `result.paths` when the query pivots, one group per path with a
-   column per `pivot.measures` entry, configured through `pivotConfig.measures`. One group spans the
-   region, titled by the first pivot dimension (`By Region`), with every dimension and measure in its
-   tooltip (`Mkt Val, Pnl by Region › Sector`). Both name fields by their `shortDisplayName`.
+2. **Pivot columns** - derived from `result.paths` when the query pivots, one group per path. With
+   several measures, each group has a column per `pivot.measures` entry, configured through
+   `pivotConfig.measures`. One group spans the region, titled by the first pivot dimension
+   (`By Region`), with every dimension and measure in its tooltip
+   (`Mkt Val, Pnl by Region › Sector`). With a single measure, the title names it too
+   (`Pnl by Region`). Both name fields by their `shortDisplayName`.
    `showRootGroup: false` drops that group to save a header row, so the top-level path groups head
    the region and it no longer collapses to the row summary - which then shows only if the first
    dimension's `showSummary` asks for it. Multiple measures outermost keep their roots, as those
    name the measures.
+
+The pivot columns follow the fixed columns. To place them elsewhere, put the token `'pivot'` in
+`columns` where they belong, once and at the top level. The columns after it follow the pivot
+columns, for summaries computed across the pivot, say:
+
+```typescript
+columns: [{field: 'book'}, 'pivot', {field: 'pnlRank', headerName: 'Rank'}]
+```
+
+The token becomes a hidden column, `xhPivotSlot`, and the pivot columns always sit right after it.
+The grid builds it even when the query does not pivot, after all the fixed columns if `columns`
+has no token, so its position persists with the rest of the column state.
 
 Column groups in the pivot region expand and collapse from their headers. Each pivot dimension has a
 summary that aggregates its values: the first dimension's is the row summary, which the region
@@ -213,12 +232,12 @@ columns together and holds until the next autosize. Set `headerFitMaxWidth: 0` t
 alone, or `linkedSizing: false` to size each column on its own, as in any grid. Set
 `valueRenderer` to shorten labels.
 
-Users reorder the fixed columns and the grid persists that through its normal column state. Pivot
-columns are not movable: their order is the view's, set through `sortBy`, in the same way row
-order is set through the query rather than dragged. The regions never interleave. A header drag
-cannot drop a fixed column inside the pivot block, a drop made through the column chooser is moved
-back as soon as it lands, and a rebuild keeps each pivot column's width while taking its position
-from the build.
+Users reorder the fixed columns and the grid persists that through its normal column state. They
+can move a fixed column across the pivot block in either direction, and the block keeps its place
+among the fixed columns from then on. A column dropped inside the block moves to just after it.
+Pivot columns are not movable: their order is the view's, set through `sortBy`, in the same way
+row order is set through the query rather than dragged. A rebuild keeps each pivot column's width
+while taking its order from the view.
 
 ### Reconfiguring
 
@@ -238,9 +257,11 @@ view.updateQuery({pivot: null});
 ```
 
 `updateQuery` replaces the whole `pivot` block, so spread the current one to change a single member.
-Presentation settings change on the models - `columns` on the CubeGridModel and every pivot option
-on its `pivotModel` are bindable, as are the grid's own on `gridModel`. Dimension and measure
-settings are objects, replaced whole. `showSummary` delegates to the grid.
+Presentation settings change on the models - `columns` and `labelColumnSpec` on the CubeGridModel
+and every pivot option on its `pivotModel` except `expandLevel` are bindable, as are the grid's own
+on `gridModel`. `expandLevel` changes only through `expandToLevel()`, `expandAll()` and
+`collapseAll()`. Dimension and measure settings are objects, replaced whole. `showSummary`
+delegates to the grid.
 
 ```typescript
 switchInput({bind: 'measuresOutermost', model: cubeGridModel.pivotModel, label: 'Measures first'})
@@ -251,7 +272,8 @@ pivotModel.dimensionDefaults = {...pivotModel.dimensionDefaults, showSummary: 'l
 
 ### Pivot Columns and Cell Fields
 
-Each cell the View publishes becomes one column, bound to its synthetic field name:
+Each cell the View publishes becomes one column, bound to its synthetic field name. The headers
+below are for the default layout with two or more measures:
 
 | Column | Field on the row | Header |
 |--------|------------------|--------|
@@ -261,12 +283,15 @@ Each cell the View publishes becomes one column, bound to its synthetic field na
 | Cell for `US` › `Tech` | `US>>Tech>>pnl` | `US` › `Tech` › `Pnl` |
 
 The field name is also the column's `colId`, so column state persists across rebuilds for paths that
-remain in the data, and a path that leaves and returns comes back at its default width. A summary
+remain in the data. A path that leaves and returns takes its measure's current shared width with
+`linkedSizing` (the default), or its configured width with `linkedSizing: false`. A summary
 column binds the same cell under a `summary>>` colId, so a fixed column can show the row summary
 for a measure as well. With a dimension's `showCollapsedLabel: false`, a collapsed group's summary
-has no label over it and its own `collapsed>>` colIds. Every path is a group headed by its value
-with a column per measure beneath, even with a single measure, so the measure name stays visible
-beside the fixed columns.
+has no label over it and its own `collapsed>>` colIds. With two or more measures in the default
+layout, every leaf path is a group headed by its value with a column per measure beneath, so the
+measure name stays visible beside the fixed columns. With a single measure, or with
+`measuresOutermost`, a leaf path is one column headed by its value. The measure name then heads the
+root group (`Pnl by Region`).
 
 `pivotConfig.measures` holds one entry per measure, its `field` naming the measure and its `column`
 the column config applied to every pivot column generated for it, over any in
@@ -292,15 +317,15 @@ By Region                           Pnl by Region
 └── Total: Pnl | MktVal             MktVal ...
 ```
 
-Each measure is a root group, headed by its column's `headerName` and the first pivot dimension
-(`Pnl by Region`), that collapses to its own row summary - there is no group over the whole region,
-so `PIVOT_GROUP_ID` is not present and the header is one level shallower. Every pivot dimension
-shows in the measure's tooltip. Group ids carry the
-measure, as `pnl::pivot` and `pnl::US`, so each measure expands on its own. Summaries still belong
-to their dimensions, so the first dimension's settings govern each measure's row summary. Leaf paths
-head their columns directly, and each summary is a single column under its own `measureSummary>>`
-colId, so `showCollapsedLabel` has no effect. Cell colIds are the same either way, so their state
-carries over when the option changes.
+Each measure is a root group, headed by the `shortDisplayName` of the measure and of the first
+pivot dimension (`Pnl by Region`). A column `headerName` does not change it. The group collapses to
+its own row summary - there is no group over the whole region, so `PIVOT_GROUP_ID` is not present
+and the header is one level shallower. Every pivot dimension shows in the measure's tooltip. Group
+ids carry the measure, as `pnl::pivot` and `pnl::US`, so each measure expands on its own. Summaries
+still belong to their dimensions, so the first dimension's settings govern each measure's row
+summary. Leaf paths head their columns directly, and each summary is a single column under its own
+`measureSummary>>` colId, so `showCollapsedLabel` has no effect. Cell colIds are the same either
+way, so their state carries over when the option changes.
 
 ### Sorting the Pivot Axis
 
@@ -335,7 +360,9 @@ are different operations and both are useful.
 
 Export is leaf-columns-only, and a pivot column's header repeats under every path, so each pivot
 column exports under its path labels and header joined - `US › Tech › P&L`, `Total › P&L`. The
-header is the column's `headerName`, or the field's display name when the header is an element.
+header is the column's `headerName` when the app sets one that resolves to a string, and the
+measure's full display name otherwise, even when the column shows the short name. With measures
+outermost, a leaf column ends with its path label instead, as the measure heads the root.
 `exportName` is reserved on pivot columns, since one shared with the fixed columns would repeat.
 
 ## Related Packages

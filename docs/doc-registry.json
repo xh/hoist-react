@@ -38,6 +38,15 @@
             "aliases": ["conventions"]
         },
         {
+            "id": "docs/doc-conventions.md",
+            "title": "Documentation Conventions",
+            "mcpAudience": "maintainers",
+            "mcpCategory": "conventions",
+            "viewerCategory": "overview",
+            "description": "How to write and maintain hoist-react docs: principles, README sections, code samples, index and registry.",
+            "keywords": ["documentation", "conventions", "README", "code samples", "doc comments", "index", "registry"]
+        },
+        {
             "id": "core/README.md",
             "title": "Core Framework",
             "mcpCategory": "package",
@@ -182,6 +191,14 @@
             "viewerCategory": "components",
             "description": "Compact label for a status, category or value - filled, minimal or outlined, clickable, toggleable and removable - and when to use it rather than a Badge.",
             "keywords": ["Chip", "chip", "tag", "pill", "label", "status", "category", "removable", "toggle", "filter chip", "intent", "color", "Badge"]
+        },
+        {
+            "id": "cmp/text/README.md",
+            "title": "Text Package",
+            "mcpCategory": "package",
+            "viewerCategory": "components",
+            "description": "Text and Heading - named text types (label, description, caption, code) and headings by level, with intent, color, muted, caps, truncate and lineClamp, their vars, and the matching classes.",
+            "keywords": ["Text", "Heading", "text", "heading", "typography", "type", "label", "description", "caption", "code", "level", "h1", "h2", "h3", "muted", "caps", "truncate", "lineClamp", "ellipsis", "font size", "--xh-heading", "--xh-text"]
         },
         {
             "id": "cmp/callout/README.md",
@@ -452,8 +469,8 @@
             "title": "Theming",
             "mcpCategory": "concept",
             "viewerCategory": "concepts",
-            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
-            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
+            "description": "Color system behind the light and dark themes - neutral ramp, surfaces, intent colors, color families and the Colors registry, contrast rules - with recipes to re-tint a theme or change an intent color. Also type sizes, line height, bar and grid row heights, and grid glyph forms.",
+            "keywords": ["theme", "theming", "dark mode", "neutral ramp", "--xh-neutral-hue", "--xh-neutral-tint", "--xh-bg-alt", "intent colors", "--xh-intent-primary", "color families", "named colors", "Colors", "Colors.register", "color-family", "semantic aliases", "ColorInput", "text-color", "contrast", "OKLCH", "font size", "--xh-font-size", "--xh-line-height", "typography", "density", "row height", "sizing mode", "--xh-grid-font-feature-settings"]
         },
         {
             "id": "docs/test-automation.md",

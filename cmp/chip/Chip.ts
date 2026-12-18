@@ -9,8 +9,9 @@ import {isString} from 'lodash';
 import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
 
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
-import type {BoxProps, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
+import type {BoxProps, ColorName, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
@@ -31,11 +32,10 @@ export interface ChipProps extends HoistProps, BoxProps {
     intent?: Intent;
 
     /**
-     * Any CSS color, for categories the intents don't cover - e.g. `'var(--xh-purple)'`. Takes
-     * precedence over `intent`. A filled chip labels it in white, so the color must be dark
-     * enough for that.
+     * A registered color name or any CSS color, for categories the intents do not cover, such as
+     * `'purple'`. Takes precedence over `intent`. See {@link Colors}.
      */
-    color?: string;
+    color?: ColorName;
 
     /** True for a light tint of the chip's color, with text in that color. */
     minimal?: boolean;
@@ -80,8 +80,9 @@ export interface ChipProps extends HoistProps, BoxProps {
  * A compact label for a status, category or value - alone, in a row of chips, or in a grid cell.
  * It can be clickable, toggled with `active`, and removable.
  *
- * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. Its text
- * truncates with an ellipsis when constrained, e.g. by `maxWidth`, so set `title` for the full text.
+ * Renders inline with no outer margin. In a flex container such as an `hbox`, set a `gap`. A chip
+ * keeps its full width beside its siblings. Set `maxWidth` to limit it, or `flexShrink: 1` to let it
+ * give way to them. Its text then truncates with an ellipsis, so set `title` for the full text.
  *
  * Use a `Badge` for a count or marker attached to other content, and a `Button` for a command.
  */
@@ -118,7 +119,8 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
             ] = splitLayoutProps(props),
             layoutSize = useLayoutContext().size,
             size = ownSize ?? layoutSize,
-            clickable = !!onClick && !disabled;
+            clickable = !!onClick && !disabled,
+            colorVars = colorRegistry.getStyleVars(color ?? intent);
 
         const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
             onKeyDown?.(e);
@@ -151,7 +153,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
             {
                 className: classNames(
                     className,
-                    color ? 'xh-chip--custom' : intent && `xh-chip--intent-${intent}`,
+                    colorVars && 'xh-chip--colored',
                     minimal && 'xh-chip--minimal',
                     outlined && 'xh-chip--outlined',
                     active && 'xh-chip--active',
@@ -161,7 +163,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     disabled && 'xh-chip--disabled'
                 )
             },
-            {style: {...style, ...layoutProps, ...(color ? {'--xh-chip-color': color} : null)}},
+            {style: {...style, ...layoutProps, ...colorVars}},
             {[TEST_ID]: testId, ...domAttrs},
             restProps
         );

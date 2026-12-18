@@ -448,15 +448,17 @@ function getValidationTooltipContent(
     validationResults: ValidationResult[],
     fieldTestId: string
 ): ReactElement {
-    const testId = getTestId(fieldTestId, 'validation-tooltip');
-    if (isEmpty(validationResults)) {
-        return null;
-    } else if (validationResults.length === 1) {
-        return span({[TEST_ID]: testId, children: first(validationResults).message});
+    if (isEmpty(validationResults)) return null;
+
+    const testId = getTestId(fieldTestId, 'validation-tooltip'),
+        {message, severity} = first(validationResults),
+        className = `xh-form-field__validation-tooltip xh-form-field__validation-tooltip--${severity}`;
+
+    if (validationResults.length === 1) {
+        return span({className, [TEST_ID]: testId, children: message});
     } else {
-        const severity = first(validationResults).severity;
         return ul({
-            className: `xh-form-field__validation-tooltip xh-form-field__validation-tooltip--${severity}`,
+            className,
             [TEST_ID]: testId,
             children: validationResults.map((it, idx) => li({key: idx, children: it.message}))
         });

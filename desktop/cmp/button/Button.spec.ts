@@ -96,12 +96,14 @@ describe('Button', () => {
         expect(el.hasAttribute('title')).toBe(false);
 
         fireEvent.pointerEnter(el);
+        fireEvent.mouseEnter(el);
         act(() => vi.advanceTimersByTime(400));
         expect(screen.queryByRole('tooltip')).toBeNull();
         act(() => vi.advanceTimersByTime(100));
         expect(screen.getByRole('tooltip').textContent).toBe('Run it');
 
         fireEvent.pointerLeave(el);
+        fireEvent.mouseLeave(el);
         expect(screen.queryByRole('tooltip')).toBeNull();
     });
 
@@ -141,6 +143,7 @@ describe('Button', () => {
         expect(el.tabIndex).toBe(-1);
 
         fireEvent.pointerEnter(el);
+        fireEvent.mouseEnter(el);
         expect(onPointerEnter).toHaveBeenCalledOnce();
         expect((await screen.findByRole('tooltip')).textContent).toBe('Not now');
     });
@@ -166,6 +169,7 @@ describe('Button', () => {
         });
         render(button({text: 'Go', tooltip: '', testId: 'go'}));
         fireEvent.pointerEnter(screen.getByTestId('go'));
+        fireEvent.mouseEnter(screen.getByTestId('go'));
         act(() => vi.advanceTimersByTime(1000));
         expect(screen.queryByRole('tooltip')).toBeNull();
     });

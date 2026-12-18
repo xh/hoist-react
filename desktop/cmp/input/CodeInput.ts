@@ -39,7 +39,8 @@ import {
 } from '@codemirror/view';
 import type {HoistInputProps} from '@xh/hoist/cmp/input';
 import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
-import {box, div, filler, fragment, hbox, label, span, vbox} from '@xh/hoist/cmp/layout';
+import {box, div, filler, fragment, hbox, label, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps, LayoutProps, PlainObject, StyleProps} from '@xh/hoist/core';
 import {hoistCmp, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -748,7 +749,7 @@ const searchInputCmp = hoistCmp.factory<CodeInputModel>(({model}) => {
             className: classNames('xh-code-input__label', !fullScreen ? 'xh-no-pad' : null),
             children: matchCount
                 ? `${currentMatchIdx + 1} / ${matchCount}`
-                : span({children: '0 results', className: 'xh-text-color-muted'}),
+                : text({muted: true, children: '0 results'}),
             omit: !query
         }),
         button({

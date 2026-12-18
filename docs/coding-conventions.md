@@ -94,16 +94,16 @@ the general rule and then find it does not hold.
 If the pattern itself seems wrong, raise it as a separate change that covers the whole family. Do
 not improve a single member in passing.
 
-For example, `Grid` merges an app's `agOptions` over Hoist's defaults, so the app's value wins for
-any option, with no warning:
+For example, suppose a component merges an app's options over its defaults, so the app's value wins
+for every option:
 
 ```typescript
-// ❌ One option treated differently from every other agOptions override
-warnIf(agOptions.groupDefaultExpanded != null, 'groupDefaultExpanded is ignored.');
-this.agOptions = merge(defaults, omit(agOptions, 'groupDefaultExpanded'));
+// ❌ One option treated differently from every other option override
+warnIf(options.rowBuffer != null, 'rowBuffer is ignored.');
+this.options = merge(defaults, omit(options, 'rowBuffer'));
 
 // ✅ Same rule as every other option - the app's value wins
-this.agOptions = merge(defaults, agOptions);
+this.options = merge(defaults, options);
 ```
 
 When inlining or consolidating code, carry over every condition the old code checked. A merged
@@ -127,7 +127,7 @@ in code reviews or conventions discussions — the tooling handles them:
   `eslint-plugin-tsdoc` + Prettier integration
 - **`tsconfig.json`** - TypeScript: `noImplicitOverride`,
   `useDefineForClassFields`, `moduleResolution: "bundler"`, ES2022 target
-- **`.stylelintrc.json`** - SCSS linting (if present)
+- **`.stylelintrc`** - SCSS linting
 
 Run `pnpm lint` to check all rules. Run `pnpm lint:code` for JS/TS only or `pnpm lint:styles`
 for SCSS only. Type-checking is a separate gate — run `pnpm typecheck` (`tsc --noEmit`), which
@@ -254,7 +254,7 @@ Use single uppercase letters for generic type parameters (`T`, `S`, `M`). Use de
 when a class has multiple related type parameters:
 
 ```typescript
-class Store<T extends StoreRecord = StoreRecord> { ... }
+class Cache<T> { ... }
 ```
 
 ### `override` Keyword
@@ -272,7 +272,8 @@ class MyModel extends HoistModel {
 ### `declare config`
 
 Models use TypeScript's `declare` keyword to narrow the inherited `config` property to their
-specific config type. This is always the first member in the class body:
+specific config type. It comes first in the class body, after any static members. Add it when
+the model takes a config type:
 
 ```typescript
 export class PanelModel extends HoistModel {
@@ -289,7 +290,7 @@ Use `readonly` for properties set once in the constructor and never reassigned:
 ```typescript
 readonly collapsible: boolean;
 readonly resizable: boolean;
-readonly side: BoxSide;
+readonly side: Side;
 ```
 
 ### No `I` Prefix
@@ -312,15 +313,15 @@ interface IPanelConfig { ... }
 
 - **PascalCase** for files containing a primary class or component export (`GridModel.ts`,
   `Panel.ts`, `FetchService.ts`)
-- **camelCase** for utility files and internal helpers (`index.ts`, `impl/ResizeContainer.ts`)
+- **PascalCase** also for utility modules (`LangUtils.ts`)
+- **Lowercase** `index.ts` for package barrels
 
 ### Interfaces and Types
 
 - **`Config`** suffix for model/class constructor option types (`PanelConfig`, `GridConfig`)
 - **`Props`** suffix for React component prop types (`PanelProps`, `GridProps`)
-- **`Spec`** suffix for declarative configuration objects (`DashViewSpec`, `FieldSpec`,
-  `LoadSpec`)
-- **`Options`** suffix for optional parameter bundles (`GridAutosizeOptions`, `SearchOptions`)
+- **`Spec`** suffix for declarative configuration objects (`DashViewSpec`, `FieldSpec`)
+- **`Options`** suffix for optional parameter bundles (`GridAutosizeOptions`, `AddTabOptions`)
 
 ### Methods
 
@@ -516,8 +517,11 @@ a plain object.
 
 The `model` option in `hoistCmp.withFactory` declares how a component finds its model:
 
-- **`uses(ModelClass)`** — looks up or creates a model of the given class
-- **`uses(ModelClass, {fromContext: false})`** — always creates a new model (no context lookup)
+- **`uses(ModelClass)`** - takes the model from the `model` prop or from context. It also builds
+  one from a `modelConfig` prop. It does not create a model by default. Pass `createDefault: true`
+  for that.
+- **`uses(ModelClass, {fromContext: false})`** - skips the context lookup only
+- **`creates(ModelClass)`** - always creates and owns a new model
 - **`false`** — component has no model association
 
 Set `model: false` only when a component neither uses a model nor receives one as a prop. A
@@ -661,7 +665,7 @@ selectedRecord: StoreRecord | undefined;
 
 Use loose equality (`== null` / `!= null`) when checking for both `null` and `undefined`.
 This is an intentional exception to the general `===` preference — the codebase uses `== null`
-extensively (~700 occurrences) for concise null-or-undefined checking:
+extensively for concise null-or-undefined checking:
 
 ```typescript
 // ✅ Do: Loose equality for null/undefined checks
@@ -688,7 +692,7 @@ this.sortable = withDefault(sortable, true);
 
 ### Copyright Header
 
-Every `.ts` and `.js` source file begins with the copyright header:
+Every hoist-react source file begins with the copyright header:
 
 ```typescript
 /*
@@ -699,8 +703,7 @@ Every `.ts` and `.js` source file begins with the copyright header:
  */
 ```
 
-The year reflects the current copyright year. This header is required for all files in the
-hoist-react package. Application code does not use this header.
+The year reflects the current copyright year. Application code does not use this header.
 
 ### Section Dividers
 
@@ -795,9 +798,7 @@ with `Async`:
 
 ```typescript
 async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchService
-        .fetchJson({url: 'api/users'})
-        .catchDefault();
+    const data = await XH.fetchJson({url: 'users'}, {loadSpec});
     this.store.loadData(data);
 }
 ```
@@ -811,7 +812,7 @@ category — they produce side effects, not return values:
 ```typescript
 // ✅ Side-effect method — just await, no return
 async doLoadAsync(loadSpec: LoadSpec) {
-    const data = await XH.fetchService.fetchJson({url: 'api/users'});
+    const data = await XH.fetchService.fetchJson({url: 'users'});
     this.store.loadData(data);
 }
 ```
@@ -822,7 +823,7 @@ API contract:
 ```typescript
 // ✅ Method's job is to produce and return a value
 async fetchUsersAsync(): Promise<User[]> {
-    return XH.fetchService.fetchJson({url: 'api/users'});
+    return XH.fetchService.fetchJson({url: 'users'});
 }
 ```
 
@@ -842,7 +843,7 @@ async doLoadAsync(loadSpec: LoadSpec) {
     const data = await this.runner({loadSpec})
         .linkTo(this.loadTask)
         .track({category: 'Users', message: 'Loaded users'})
-        .fetchJson({url: 'api/users'});
+        .fetchJson({url: 'users'});
     this.store.loadData(data);
 }
 ```
@@ -968,8 +969,8 @@ const result = withDebug('Processing records', () => {
 });
 
 // Async — logs duration including await time
-const data = await withDebug('Loading grid data', async () => {
-    return XH.fetchService.fetchJson({url: 'api/data'});
+const orders = await withDebug('Loading orders', async () => {
+    return XH.fetchJson({url: 'orders'});
 });
 ```
 
@@ -989,9 +990,9 @@ syncFromStore() {
 Logs a deprecation warning (once per session) for APIs being phased out:
 
 ```typescript
-apiDeprecated('XH.appLoadModel', {
-    msg: 'Use XH.appLoadObserver instead',
-    v: '80'
+apiDeprecated('MyModel.oldProp', {
+    msg: 'Use newProp instead.',
+    v: 'v95'
 });
 ```
 
@@ -999,8 +1000,8 @@ apiDeprecated('XH.appLoadModel', {
 
 ### `===` Default
 
-Use strict equality (`===` / `!==`) for all comparisons except null checking. The codebase
-enforces this consistently.
+Use strict equality (`===` / `!==`) for all comparisons except null checking. This is a
+convention. No lint rule checks it.
 
 ### `== null` Exception
 

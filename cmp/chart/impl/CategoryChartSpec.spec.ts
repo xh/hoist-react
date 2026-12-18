@@ -247,6 +247,30 @@ describe('validateCategoryChartSpec', () => {
         ]);
     });
 
+    it('reports a log axis that holds a waterfall or a percent stack', () => {
+        const check = (spec: Partial<CategoryChartSpec>) =>
+            validateCategoryChartSpec({
+                categoryField: 'sector',
+                axes: [
+                    {id: 'pnl', type: 'logarithmic'},
+                    {id: 'ret', type: 'logarithmic'}
+                ],
+                series: [
+                    {id: 'pnl', field: 'pnl', axis: 'pnl'},
+                    {id: 'ret', field: 'ret', axis: 'ret', type: 'line'}
+                ],
+                ...spec
+            });
+        expect(check({})).toEqual([]);
+        expect(check({stacking: 'normal'})).toEqual([]);
+        expect(check({stacking: 'percent'})).toEqual([
+            'axes[0].type: a logarithmic axis cannot draw a waterfall or a percent stack'
+        ]);
+        expect(check({type: 'waterfall'})).toEqual([
+            'axes[0].type: a logarithmic axis cannot draw a waterfall or a percent stack'
+        ]);
+    });
+
     it('reports a bad chart type, stacking and colors', () => {
         const problems = validateCategoryChartSpec({
             categoryField: 'sector',

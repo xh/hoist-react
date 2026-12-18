@@ -164,7 +164,8 @@ export interface StoreConfig {
      *
      *   - string - the digest is the named raw property, e.g. a server-provided timestamp or
      *     sequence number.
-     *   - function - the digest is the returned value. Return null to disqualify a row from reuse.
+     *   - function - the digest is the returned value. Return null for a row to compare its field
+     *     values instead, as with no `digestSpec`.
      *
      * Digests must be primitives, compared via `===` - build composite keys as strings (e.g.
      * `raw => raw.type + '|' + raw.seq`) and digest timestamps as epoch ms, not `Date`s. A provider

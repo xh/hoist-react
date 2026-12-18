@@ -6,6 +6,7 @@
  */
 import {exportFilenameWithDate} from '@xh/hoist/admin/AdminUtils';
 import {AppModel} from '@xh/hoist/admin/AppModel';
+import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import {GridModel, tagsRenderer} from '@xh/hoist/cmp/grid';
 import {br, fragment} from '@xh/hoist/cmp/layout';
 import type {LoadSpec, PlainObject} from '@xh/hoist/core';
@@ -102,6 +103,8 @@ export class ClusterObjectsModel extends HoistModel {
         contextMenu: [this.clearHibernateCachesAction, '-', ...GridModel.defaults.contextMenu]
     });
 
+    @managed private selectionRouteModel: SelectionRouteModel;
+
     get selectedRecord(): StoreRecord {
         return this.gridModel.selectedRecord;
     }
@@ -127,6 +130,13 @@ export class ClusterObjectsModel extends HoistModel {
             track: () => [this.textFilter, this.hideUnchecked],
             run: this.applyFilters,
             fireImmediately: true
+        });
+
+        this.selectionRouteModel = new SelectionRouteModel({
+            gridModel: this.gridModel,
+            route: 'default.general.objects',
+            param: 'name',
+            unit: 'Object'
         });
     }
 

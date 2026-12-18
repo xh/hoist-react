@@ -6,7 +6,8 @@ The `/cmp/layout/` package provides foundational flexbox-based containers for bu
 layouts. These components handle positioning, sizing, and arrangement of content using CSS flexbox,
 forming the structural backbone of Hoist applications.
 
-All layout components export both a React component (PascalCase) and an element factory (camelCase).
+Each layout component exports both a React component (PascalCase) and an element factory
+(camelCase). The Tags factories and `hspacer` / `vspacer` are factories only.
 
 ## Core Components
 
@@ -99,9 +100,9 @@ hbox({
 // Flexible filler (flex: auto) - pushes items apart
 toolbar({
     children: [
-        saveButton(),
-        filler(),       // Stretches to push cancelButton to the right
-        cancelButton()
+        button({text: 'Save'}),
+        filler(),       // Stretches to push the Cancel button to the right
+        button({text: 'Cancel'})
     ]
 })
 
@@ -234,9 +235,11 @@ config objects with `children`.
 
 All layout components accept common sizing and flexbox CSS properties as **top-level props** rather
 than requiring nested `style` objects. This keeps component configuration clean and consistent with
-Hoist's declarative element factory pattern.
+Hoist's declarative element factory pattern. The frames, `spacer` and `filler` fix their own `flex`,
+and the V/H variants fix `flexDirection`. Those props passed to them are ignored.
 
-**Numeric values are automatically converted to pixels:**
+**Numbers for sizes, margins, padding and `gap` become pixels.** Flex numbers such as `flex: 1` or
+`flexGrow: 2` stay unitless. Give `flexBasis` a string with a unit, such as `'200px'`.
 
 ```typescript
 // Hoist style - clean and concise
@@ -258,7 +261,7 @@ string converted to pixels:
 
 ```typescript
 padding: '10 20'        // becomes '10px 20px'
-margin: '0 auto'        // preserved as-is (auto is not a number)
+margin: '0 auto'        // becomes '0px auto' - 'auto' is kept
 padding: '10 20 10 20'  // becomes '10px 20px 10px 20px'
 ```
 
@@ -318,9 +321,9 @@ one, a caller can pass `width: 150` and see it silently ignored.
    Never spread them onto a DOM element factory like `div` or `span`. React then renders each one
    as an HTML attribute, such as `width="150px"`, which CSS ignores.
 3. **Flag an input as sizeable.** Inputs set `(MyInput as any).hasLayoutSupport = true` after the
-   component definition. `FormField` reads this flag to size the input to the field. On desktop,
-   an input with no `width` or `flex` of its own gets `flex: 1`, so it fills the field. Set the
-   flag only on an input that applies its layout props as in step 2.
+   component definition. `FormField` reads this flag on desktop and mobile. It gives a flagged
+   input a slot that flexes to fill the field, and the input fills that slot unless it sets its own
+   `width` or `flex`. Set the flag only on an input that applies its layout props as in step 2.
 
 ```typescript
 const [layoutProps, restProps] = splitLayoutProps(props);

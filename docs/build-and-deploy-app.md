@@ -28,8 +28,10 @@ Docker-based deployments is clearly a popular one, and we have found containers 
 to bundle up and somewhat abstract away the two-part nature of full-stack Hoist UI applications.
 
 **Note:** the use of `appCode` throughout this section is a placeholder for the actual shortname
-assigned to your application. This is a short, camelCased variant of the longer `appName` and is set
-within the application source code via both the Gradle and Rsbuild configs.
+assigned to your application. This is a short, lowercase code with no spaces, dash-separated if
+needed (e.g. `portfolio-manager`). It should match the Gradle project name. The template sets the project name from `xhAppCode`.
+The longer, user-facing `appName` defaults from it. Set `appCode` in the application source code via both the Gradle and
+Rsbuild configs.
 
 ## Setup/Prep
 
@@ -62,16 +64,21 @@ into the build:
   to build any given running application.
 
 Both version and build can be left unspecified, in which case the version will default to the
-version specified within the app's `gradle.properties` file (the build tag is nullable). Our
-convention is to leave `gradle.properties` checked in with the next snapshot version and have the
-builds override via a Gradle `-P` option when doing a particular versioned build. This means that
-"snapshot" builds can simply leave the argument off, versioned builds can supply a version via a CI
-parameter, and `gradle.properties` only needs to change in source control when a new major release
-moves us to a new snapshot.
+version specified within the app's `gradle.properties` file (the build tag defaults to
+`UNKNOWN`). Our convention is to leave `gradle.properties` checked in with the next snapshot
+version and have the builds override via a Gradle `-P` option when doing a particular versioned
+build. This means that "snapshot" builds can simply leave the argument off, versioned builds can
+supply a version via a CI parameter, and `gradle.properties` only needs to change in source control
+when a new major release moves us to a new snapshot.
 
 A Gradle wrapper should be checked in with the project and used according to Gradle best practices.
 
+Later samples read `APP_VERSION`, `DOCKER_REGISTRY` and `APP_CODE` from the CI system. Set
+`APP_BUILD` before this step, so the server and client report the same build.
+
 ```bash
+# Use your CI system's commit variable in place of GIT_COMMIT (e.g. $GITHUB_SHA, $CI_COMMIT_SHA).
+APP_BUILD=${GIT_COMMIT:0:10}
 ./gradlew war -PxhAppVersion=$APP_VERSION -PxhAppBuild=$APP_BUILD
 ```
 
@@ -81,7 +88,8 @@ The output is a `appCode-appVersion.war` file within `/build/libs`.
 
 This step builds all the client-side assets (TS/CSS/static resources) with
 [Rsbuild](https://rsbuild.rs), taking the source and dependencies and producing concatenated,
-minified, and hashed files suitable for serving to browsers.
+minified, and hashed files suitable for serving to browsers. Production builds also write
+pre-compressed `.br` and `.gz` copies of the bundled assets.
 
 Each project has an `rsbuild.config.mjs` file checked into the root of its `client-app` directory.
 It calls `configureRsbuild()` from
@@ -98,8 +106,7 @@ at build-time.
 **Note:** this must run with `client-app` as its working directory:
 
 ```bash
-# Source commit hash from CI system (e.g. $GITHUB_SHA, $CI_COMMIT_SHA, etc.)
-APP_BUILD=${GIT_COMMIT:0:10}
+# APP_VERSION and APP_BUILD are the values used for the server build above.
 echo "Building $APP_VERSION $APP_BUILD"
 XH_APP_VERSION="$APP_VERSION" XH_APP_BUILD="$APP_BUILD" pnpm build
 ```
@@ -124,8 +131,9 @@ The Grails server component is deployed within a Tomcat container. The app shoul
 `/docker/tomcat/Dockerfile` (checked into source control) such as:
 
 ```dockerfile
-# Update the tag below to a fixed version for stability, or next to get a regularly updated build
-FROM xhio/xh-tomcat:next-tc10-jdk21
+# Use a Tomcat 11 image. The jdkNN in the tag must be at least `majorJavaVersion` in `gradle.properties`. Keep the two the same.
+# Pin a fixed version for stability, or use latest to get a regularly updated build.
+FROM xhio/xh-tomcat:latest-tc11-jdk25
 COPY setenv.sh bin/
 COPY *.war webapps/ROOT.war
 ```
@@ -180,8 +188,9 @@ The static JS resources are deployed within an nginx container. The app should h
 `/docker/nginx/Dockerfile` (checked into source control) such as:
 
 ```dockerfile
-# Update the tag below to a fixed version for stability, or next to get a regularly updated build
-FROM xhio/xh-nginx:next
+# Use a brotli variant. It serves the pre-compressed `.br` files that the client build writes.
+# Pin a fixed version for stability, or use latest to get a regularly updated build.
+FROM xhio/xh-nginx:latest-brotli
 COPY app.conf $XH_NGINX_CONFIG_PATH/
 COPY build/ $XH_NGINX_CONTENT_PATH/
 ```

@@ -10,7 +10,7 @@ import {XH} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement, Fragment} from 'react';
-import {beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 /**
  * How Hoist's Popover opens, closes and nests. Menus, pickers and choosers across desktop build on
@@ -255,12 +255,45 @@ describe('Popover', () => {
 
     it('opens while hovered, after its delay, when interactionKind is hover', async () => {
         render(withPopover({interactionKind: 'hover', hoverOpenDelay: 10, hoverCloseDelay: 10}));
+        const wrapper = screen.getByText('Open').closest('.xh-popover__target-wrapper');
 
-        fireEvent.mouseEnter(screen.getByText('Open'));
+        fireEvent.mouseEnter(wrapper);
         await screen.findByText('Body');
 
-        fireEvent.mouseLeave(screen.getByText('Open'));
+        fireEvent.mouseLeave(wrapper);
+        fireEvent.mouseMove(document.body);
         await waitFor(() => expect(screen.queryByText('Body')).toBeNull());
+    });
+
+    it('stays closed when it returns focus to its target, when interactionKind is hover', async () => {
+        render(
+            withPopover({
+                interactionKind: 'hover',
+                hoverOpenDelay: 0,
+                hoverCloseDelay: 0,
+                content: createElement('button', {type: 'button'}, 'Inside')
+            })
+        );
+        fireEvent.mouseEnter(screen.getByText('Open').closest('.xh-popover__target-wrapper'));
+        const inside = await screen.findByText('Inside'),
+            floating = inside.closest<HTMLElement>('.xh-popover__floating');
+        fireEvent.mouseEnter(floating);
+        act(() => inside.focus());
+
+        fireEvent.mouseLeave(floating);
+        await waitFor(() => expect(document.activeElement.textContent).toBe('Open'));
+        await new Promise(r => setTimeout(r, 20));
+        expect(screen.queryByText('Inside')).toBeNull();
+    });
+
+    it.each<[PopoverProps['interactionKind'], boolean]>([
+        ['hover-target', true],
+        ['hover', false]
+    ])('lets the pointer through a %s popover: %s', async (interactionKind, expected) => {
+        render(withPopover({interactionKind, defaultIsOpen: true}));
+
+        const floating = (await screen.findByText('Body')).closest('.xh-popover__floating');
+        expect(floating.classList.contains('xh-popover__floating--hover-target')).toBe(expected);
     });
 
     it('does not open while disabled', () => {
@@ -297,5 +330,76 @@ describe('Popover', () => {
         fireEvent.click(screen.getByText('Open'));
         await waitFor(() => expect(closed).toHaveBeenCalledOnce());
         expect(closed.mock.calls[0][0]).toBe(opened.mock.calls[0][0]);
+    });
+
+    describe('with anchor', () => {
+        // jsdom has no layout, so give the viewport a size for the popover to fit in.
+        beforeEach(() => {
+            const root = document.documentElement;
+            vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(1000);
+            vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(800);
+        });
+        afterEach(() => vi.restoreAllMocks());
+
+        const anchored = (anchor: PopoverProps['anchor']) =>
+            popover({
+                anchor,
+                isOpen: true,
+                minimal: true,
+                position: 'bottom-left',
+                content: createElement('div', null, 'Body')
+            });
+
+        // The popover is 0 x 0 in jsdom, so its corner is where it opens.
+        const corner = async () => {
+            const floating = (await screen.findByText('Body')).closest<HTMLElement>(
+                '.xh-popover__floating'
+            );
+            return waitFor(() => {
+                expect(floating.style.transform).not.toBe('');
+                return floating.style.transform;
+            });
+        };
+
+        it('opens at a point, with no target', async () => {
+            render(anchored({left: 100, top: 50}));
+
+            expect(await corner()).toBe('translate(100px, 50px)');
+            expect(document.querySelector('.xh-popover__target')).toBeNull();
+        });
+
+        it('opens beside a rect, and follows it as it changes', async () => {
+            const {rerender} = render(anchored({left: 100, top: 50, width: 20, height: 10}));
+            expect(await corner()).toBe('translate(100px, 60px)');
+
+            rerender(anchored({left: 100, top: 50, width: 20, height: 30}));
+            await waitFor(async () => expect(await corner()).toBe('translate(100px, 80px)'));
+        });
+
+        it('opens beside its target once its anchor is dropped for one', async () => {
+            const getRect = Element.prototype.getBoundingClientRect;
+            vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+                this: Element
+            ) {
+                const isTarget =
+                    this.id === 'target' || this.classList.contains('xh-popover__target-wrapper');
+                return isTarget
+                    ? DOMRect.fromRect({x: 300, y: 200, width: 40, height: 20})
+                    : getRect.call(this);
+            });
+            const {rerender} = render(anchored({left: 100, top: 50}));
+            expect(await corner()).toBe('translate(100px, 50px)');
+
+            rerender(
+                popover({
+                    isOpen: true,
+                    minimal: true,
+                    position: 'bottom-left',
+                    content: createElement('div', null, 'Body'),
+                    children: createElement('button', {id: 'target', type: 'button'}, 'Open')
+                })
+            );
+            await waitFor(async () => expect(await corner()).toBe('translate(300px, 220px)'));
+        });
     });
 });

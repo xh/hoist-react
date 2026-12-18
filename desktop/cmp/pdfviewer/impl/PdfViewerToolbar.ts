@@ -6,6 +6,7 @@
  */
 import {numberInput, select, textInput} from '@xh/hoist/cmp/input';
 import {filler, fragment, span} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {PdfFindInputModel} from '@xh/hoist/cmp/pdfviewer/impl/PdfFindInputModel';
 import {getZoomOptions} from '@xh/hoist/cmp/pdfviewer/impl/ZoomOptions';
 import type {PdfViewerToolbarModel} from '@xh/hoist/cmp/pdfviewer/impl/PdfViewerToolbarModel';
@@ -151,7 +152,7 @@ const find = hoistCmp.factory<PdfViewerToolbarModel>(({model}) => {
                 ? `${findMatchNumber} / ${findMatchCount}`
                 : isFinding
                   ? null
-                  : span({className: 'xh-text-color-muted', children: 'No results'}),
+                  : text({muted: true, children: 'No results'}),
             omit: !findQuery
         }),
         button({

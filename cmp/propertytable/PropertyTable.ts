@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import classNames from 'classnames';
-import {isEmpty} from 'lodash';
+import {isEmpty, isNumber} from 'lodash';
 import {useLayoutEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
@@ -56,6 +56,13 @@ export interface PropertyTableProps
      * aligned and as wide as the widest of them. Use `top` to stack each label above its value.
      */
     labelSide?: 'left' | 'top';
+
+    /**
+     * Width of each column of labels, when `labelSide` is `left`, as pixels or a CSS length. Omit
+     * to fit the widest label, up to `--xh-property-table-label-max-width`. Set the same width on
+     * tables stacked in one view so their values line up.
+     */
+    labelWidth?: number | string;
 
     /**
      * Side of its column each label aligns to, when `labelSide` is `left`. Default `left`. Use
@@ -132,6 +139,7 @@ export const [PropertyTable, propertyTable] = hoistCmp.withFactory<PropertyTable
                     className,
                     entries,
                     labelSide,
+                    labelWidth,
                     labelAlign,
                     valueAlign,
                     columns,
@@ -198,6 +206,9 @@ export const [PropertyTable, propertyTable] = hoistCmp.withFactory<PropertyTable
                 ],
                 {
                     '--xh-property-table-columns': columnCount,
+                    '--xh-property-table-label-width': isNumber(labelWidth)
+                        ? `${labelWidth}px`
+                        : labelWidth,
                     '--xh-property-table-rows': fillColumns ? rowCount : null
                 }
             ),

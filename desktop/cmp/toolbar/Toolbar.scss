@@ -163,6 +163,9 @@
 
       & > * {
         margin: 2px var(--xh-toolbar-item-spacing);
+        // An item's `flex` sizes its width in the bar, but would size its height in this column.
+        // Important, as layout props set `flex` inline.
+        flex: none !important;
       }
 
       .xh-separator {

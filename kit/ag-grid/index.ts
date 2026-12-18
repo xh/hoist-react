@@ -88,8 +88,8 @@ export type {
 export {useGridCellEditor, useGridMenuItem} from 'ag-grid-react';
 export {themeBalham} from 'ag-grid-community';
 
-const MIN_VERSION = '36.3.0';
-const MAX_VERSION = '36.*.*';
+const MIN_VERSION = '37.0.0';
+const MAX_VERSION = '37.*.*';
 
 /**
  * Expose application versions of ag-Grid to Hoist.

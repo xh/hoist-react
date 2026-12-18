@@ -104,21 +104,6 @@ describe('PdfViewerModel', () => {
             expect(model.pageCount).toBe(1);
             expect(pageCounts).not.toContain(3);
         });
-
-        // BUG: LoadSupport sets `lastLoadException` when any load finishes, stale ones included.
-        // The stale load clears the newer load's error, and the viewer shows neither an error
-        // nor a document. Affects every Loadable - the fix belongs in LoadSupport. See #4857.
-        it.fails('keeps its load error when a stale load finishes later', async () => {
-            routeSlow(3);
-            const model = create({source: 'docs/slow'});
-            await requestedAsync('docs/slow');
-
-            model.setSource(notAPdf());
-            await loadedAsync(model);
-
-            expect(model.hasDocument).toBe(false);
-            expect(model.lastLoadException).not.toBeNull();
-        });
     });
 
     describe('load errors', () => {

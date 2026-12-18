@@ -13,7 +13,7 @@
   padding: var(--xh-spacing-half) var(--xh-spacing-half) var(--xh-spacing-half) var(--xh-spacing);
   font-size: var(--xh-toolbar-font-size);
   color: var(--xh-text-color);
-  background-color: var(--xh-intent-neutral-trans1);
+  background-color: var(--xh-intent-neutral-tint);
 
   &__content {
     flex: 1;
@@ -82,7 +82,7 @@
   // Tinted (default) style - intent background tint with intent-colored icon.
   @each $intent in (primary, success, warning, danger) {
     &--#{$intent}:not(&--filled) {
-      background-color: var(--xh-intent-#{$intent}-trans1);
+      background-color: var(--xh-intent-#{$intent}-tint);
 
       .xh-banner__content > .xh-icon {
         color: var(--xh-intent-#{$intent});

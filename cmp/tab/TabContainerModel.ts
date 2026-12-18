@@ -9,7 +9,7 @@ import type {
     IDynamicTabSwitcherModel,
     TabContainerModelPersistOptions
 } from '@xh/hoist/cmp/tab/Types';
-import type {PlainObject, RefreshMode, RenderMode} from '@xh/hoist/core';
+import type {Awaitable, PlainObject, RefreshMode, RenderMode} from '@xh/hoist/core';
 import {
     HoistModel,
     managed,
@@ -111,6 +111,12 @@ export interface TabContainerConfig {
      */
     emptyText?: ReactNode;
 
+    /**
+     * Called when a user closes a tab with `showRemoveAction`, by its remove button or a
+     * middle-click. Return or resolve to false to keep the tab, e.g. if the user cancels a confirm.
+     */
+    beforeRemoveTabFn?: (tab: TabModel) => Awaitable<boolean>;
+
     /** @internal */
     xhImpl?: boolean;
 
@@ -148,6 +154,7 @@ export class TabContainerModel extends HoistModel {
     renderMode: RenderMode;
     refreshMode: RefreshMode;
     emptyText: ReactNode;
+    beforeRemoveTabFn: (tab: TabModel) => Awaitable<boolean>;
     switcherConfig: TabSwitcherConfig;
 
     @managed
@@ -176,6 +183,7 @@ export class TabContainerModel extends HoistModel {
             refreshMode = 'onShowLazy',
             persistWith,
             emptyText = 'No tabs to display.',
+            beforeRemoveTabFn = null,
             xhName = null,
             xhImpl = false,
             switcher = {mode: 'static'}
@@ -191,6 +199,7 @@ export class TabContainerModel extends HoistModel {
         this.refreshMode = refreshMode;
         this.defaultTabId = defaultTabId;
         this.emptyText = emptyText;
+        this.beforeRemoveTabFn = beforeRemoveTabFn;
         this.route = route;
         this.restoreTabRouteParams = restoreTabRouteParams;
         this.track = track;
@@ -297,6 +306,19 @@ export class TabContainerModel extends HoistModel {
         }
 
         this.setTabs(without(tabs, toRemove));
+    }
+
+    /**
+     * Remove a tab at the user's request, as its remove button and a middle-click do. Only a tab
+     * with `showRemoveAction` is removed, and only if `beforeRemoveTabFn` allows it.
+     */
+    async requestRemoveTabAsync(tab: TabModel | string) {
+        const target = find(this.tabs, t => t === tab || t.id === tab);
+        if (!target?.showRemoveAction) return;
+
+        const {beforeRemoveTabFn} = this;
+        if (beforeRemoveTabFn && !(await beforeRemoveTabFn(target))) return;
+        this.removeTab(target);
     }
 
     /**

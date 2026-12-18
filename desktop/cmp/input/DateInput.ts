@@ -30,7 +30,7 @@ import type {DayPickerProps} from '@xh/hoist/kit/react-day-picker';
 import {dayPicker} from '@xh/hoist/kit/react-day-picker';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
-import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
+import {type AnchorDay, isLocalDate, LocalDate, resolveAnchorDay} from '@xh/hoist/utils/datetime';
 import {apiDeprecated, consumeEvent, getTestId, withDefault} from '@xh/hoist/utils/js';
 import {getLayoutStyle} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
@@ -43,6 +43,9 @@ import './DateInput.scss';
 
 export interface DateInputProps extends HoistProps, LayoutProps, StyleProps, HoistInputProps {
     value?: Date | LocalDate;
+
+    /** The day to treat as today. Default `'localDay'`. See {@link AnchorDay}. */
+    anchorDay?: AnchorDay;
 
     /** True to commit eagerly whenever typed input parses to a new valid date. Default true. */
     commitOnChange?: boolean;
@@ -257,8 +260,12 @@ class DateInputModel extends HoistInputModel {
         return withDefault(this.componentProps.strictInputParsing, false);
     }
 
+    get today(): Date {
+        return resolveAnchorDay(this.componentProps.anchorDay).date;
+    }
+
     get todayInBounds(): boolean {
-        const today = resolveBoundDate(new Date());
+        const {today} = this;
         return today >= resolveBoundDate(this.minDate) && today <= resolveBoundDate(this.maxDate);
     }
 
@@ -374,7 +381,7 @@ class DateInputModel extends HoistInputModel {
         this.onPickerChange(day);
     };
 
-    onTodayClick = () => this.onDaySelect(new Date());
+    onTodayClick = () => this.onDaySelect(this.today);
 
     onPickerClear = () => this.onPickerChange(null);
 
@@ -577,6 +584,7 @@ const pickerPopover = hoistCmp.factory<DateInputProps & {model: DateInputModel}>
                         minDate,
                         maxDate,
                         initialMonth,
+                        today: model.today,
                         dayPickerProps: {captionLayout: 'dropdown', ...props.dayPickerProps},
                         onSelect: model.onDaySelect
                     })
@@ -584,6 +592,7 @@ const pickerPopover = hoistCmp.factory<DateInputProps & {model: DateInputModel}>
                 timePicker({
                     omit: !timePrecision,
                     value: renderValue,
+                    today: model.today,
                     precision: timePrecision,
                     onChange: model.onDateChange
                 }),

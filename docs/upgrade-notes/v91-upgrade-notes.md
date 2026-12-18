@@ -416,10 +416,10 @@ Grails action works as a GET without change. Add `method: 'POST'` to a call that
 
 ```typescript
 // Before v91 - a POST, because it sets params
-await XH.fetchJson({url: 'api/orders/cancel', params: {orderId}});
+await XH.fetchJson({url: 'orders/cancel', params: {orderId}});
 
 // v91 - set the method to keep it a POST
-await XH.fetchJson({url: 'api/orders/cancel', method: 'POST', params: {orderId}});
+await XH.fetchJson({url: 'orders/cancel', method: 'POST', params: {orderId}});
 ```
 
 A unit test that serves one of these reads with `hoistCore.route('POST', ...)` and checks `req.form`

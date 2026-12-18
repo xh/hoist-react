@@ -3,7 +3,8 @@
 ## Source Distribution Model
 
 Hoist React is published to NPM as raw TypeScript source—no precompiled bundles. The NPM package
-contains the TypeScript files, along with package metadata, and nothing is pre-transpiled.
+contains the TypeScript source, generated type declarations and the Hoist Docs index, along with
+package metadata. No JavaScript is emitted.
 
 ## Application Compilation Process
 

@@ -69,20 +69,6 @@
   // Row colors come from params - these are the states with no param equivalent: selected-row *text*
   // color, and group rows.
   .ag-row {
-    // ag-Grid sizes the scrolling container to its columns and fills the rest of the row with an
-    // `::after` filler. Row borders, the hover / selection overlay and the row drag drop line are
-    // all drawn on the cell containers, so grow the scrolling container into the filler to carry
-    // them across the full row when columns don't fill the grid.
-    &:where(:not(.ag-full-width-row)) {
-      > .ag-grid-scrolling-cells {
-        flex-grow: 1;
-      }
-
-      &::after {
-        flex-grow: 0;
-      }
-    }
-
     // On the row, so cells inherit it unless they carry a color class of their own.
     &.ag-row-selected {
       color: var(--xh-grid-row-selected-text-color);
@@ -117,8 +103,7 @@
     }
   }
 
-  // Row borders, from the `rowBorder` param. Regular rows draw theirs on the inner cell containers;
-  // full-width group rows are not split into containers and keep theirs on `.ag-row`.
+  // Row borders, from the `rowBorder` param, drawn by ag-Grid on `.ag-row`.
   &--row-borders {
     --ag-row-border: 1px solid var(--xh-grid-border-color);
 
@@ -190,9 +175,8 @@
     padding-left: var(--xh-grid-header-padding-inline);
     padding-right: var(--xh-grid-header-padding-inline);
 
-    // Data cells carry a 1px transparent l/r border that insets their content - match it here so
-    // header labels align with the cells below.
-    border-left: 1px solid transparent;
+    // Data cells carry a 1px right column border - match it here so header labels align with the
+    // cells below.
     border-right: 1px solid transparent;
 
     // Override ag-Grid defaults for the header separator to make it responsive to different header heights
@@ -203,10 +187,10 @@
     }
   }
 
-  // Workaround for ag-Grid 36: its column separator (`::before`) doubles up with a section's
-  // boundary border on the section's last column. Suppress it there so only the boundary shows.
-  .ag-grid-scrolling-cells .ag-header-cell:last-child::before,
-  .ag-grid-container-wrapper .ag-header-cell:last-child::before {
+  // ag-Grid's column separator (`::after`) doubles up with a section's boundary border on the
+  // section's last column. Suppress it there so only the boundary shows.
+  .ag-grid-scrolling-cells .ag-header-cell:last-child::after,
+  .ag-grid-container-wrapper .ag-header-cell:last-child::after {
     display: none;
   }
 
@@ -267,8 +251,7 @@
     --ag-column-border: 1px solid var(--xh-grid-border-color);
   }
 
-  // A transparent border, not `none`, so a focus or range border colors it without narrowing the
-  // cell and shifting its content.
+  // A transparent border, not `none`, so cells keep the same width with and without borders.
   &--no-cell-borders {
     --ag-column-border: 1px solid transparent;
   }
@@ -277,52 +260,6 @@
   // (and `--show-cell-focus` needs no rule at all).
   &--no-cell-focus {
     --ag-range-selection-border-color: transparent;
-
-    // ag-Grid's 1px focus border overrides the column, pinned and group borders, and re-adds the
-    // top/bottom borders that `--row-borders` removes. Restore them so focus doesn't shift cells.
-    .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      &.ag-cell-last-left-pinned {
-        border-right: var(--ag-pinned-column-border);
-      }
-
-      &.ag-cell-first-right-pinned {
-        border-left: var(--ag-pinned-column-border);
-      }
-
-      &.xh-cell--group-border-left {
-        @include group-border(left);
-      }
-
-      &.xh-cell--group-border-right {
-        @include group-border(right);
-      }
-    }
-
-    :where(.ag-ltr) .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-right: var(--ag-column-border);
-    }
-
-    :where(.ag-rtl) .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-left: var(--ag-column-border);
-    }
-
-    // Keep ag-Grid's hidden last-column border hidden when columns fill the grid.
-    :where(.ag-ltr)
-      :where(.ag-body-horizontal-content-no-gap)
-      .ag-column-last.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-right-color: transparent;
-    }
-
-    :where(.ag-rtl)
-      :where(.ag-body-horizontal-content-no-gap)
-      .ag-column-last.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-left-color: transparent;
-    }
-
-    &.xh-ag-grid--row-borders .ag-cell-focus:not(.ag-cell-range-selected):focus-within {
-      border-top: none;
-      border-bottom: none;
-    }
   }
 
   //------------------------

@@ -17,7 +17,6 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 **Library developers:** In addition to the docs below, see
 [`/CLAUDE.md`](../CLAUDE.md) for architecture patterns and AI assistant guidance, and
 [Coding Conventions](./coding-conventions.md) for detailed code style and naming conventions.
-See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage tracking and conventions.
 
 ## Quick Reference by Task
 
@@ -41,10 +40,10 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Let users reorder a list by drag or keyboard | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | Show the fields of a record as labeled values | [`/cmp/propertytable/`](../cmp/propertytable/README.md) |
 | Label a status, category or value, or show removable or toggle chips | [`/cmp/chip/`](../cmp/chip/README.md) |
+| Style a heading, label, description, caption or code text | [`/cmp/text/`](../cmp/text/README.md) |
 | Set off a note, caveat or warning within content | [`/cmp/callout/`](../cmp/callout/README.md) |
 | Add buttons, button groups, menu buttons and split buttons, on desktop or mobile | [`/cmp/button/`](../cmp/button/README.md) |
-| Show progress or usage against a limit as a bar | [`/cmp/tooltip/`](../cmp/tooltip/README.md) | Short label shown beside a target on hover or focus, a hover Popover with tooltip defaults | Tooltip, TooltipProps, content, intent, compact, position, targetTagName |
-| [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
+| Show progress or usage against a limit as a bar | [`/cmp/progressbar/`](../cmp/progressbar/README.md) |
 | Open content beside a target on click or hover | [`/cmp/popover/`](../cmp/popover/README.md) |
 | Show a form or other rich content in a modal dialog | [`/cmp/dialog/`](../cmp/dialog/README.md) |
 | Show a menu blade or side panel docked to the window edge | [`/cmp/drawer/`](../cmp/drawer/README.md) |
@@ -84,6 +83,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Serve a Hoist library's docs through Hoist Docs | [Companion Library Docs](./companion-library-docs.md) |
 | Customize colors, fonts, spacing, or theme | [`/styles/`](../styles/README.md) + [Theming](./theming.md) |
 | Follow XH coding conventions | [Coding Conventions](./coding-conventions.md)                                                                       |
+| Write or update documentation | [Documentation Conventions](./doc-conventions.md) |
 | Check hoist-react / hoist-core / hoist-dev-utils version compatibility | [Version Compatibility](./version-compatibility.md)                                              |
 | Upgrade to a new major hoist-react version | [Upgrade Notes](#upgrade-notes)                                                                                     |
 
@@ -108,12 +108,14 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | [`/cmp/form/`](../cmp/form/README.md) | Form infrastructure for data entry with validation | FormModel, FieldModel, SubformsFieldModel, validation rules, data binding |
 | [`/cmp/input/`](../cmp/input/README.md) | Base classes and interfaces for input components | HoistInputModel, change/commit lifecycle, value binding, focus management |
 | [`/cmp/chip/`](../cmp/chip/README.md) | Compact label for a status, category or value | Chip, intent, color, minimal, outlined, active, onRemove, Chip or Badge, keyboard |
+| [`/cmp/text/`](../cmp/text/README.md) | Text of a named type, and headings by level | Text, Heading, type, level, label, description, caption, code, muted, caps, truncate, lineClamp |
 | [`/cmp/callout/`](../cmp/callout/README.md) | Short note set off within content, tinted by its intent | Callout, intent, icon, title, Callout or Banner or Card, untrusted text |
 | [`/cmp/button/`](../cmp/button/README.md) | Buttons shared by desktop and mobile | Button, ButtonGroup, MenuButton, SplitButton, RefreshButton and other preconfigured buttons, size, loading, minimal, outlined, platform differences |
 | [`/cmp/layout/`](../cmp/layout/README.md) | Flexbox-based layout containers | Box, VBox, HBox, Frame, Viewport, Separator, LayoutProps, pixel conversion |
 | [`/cmp/dialog/`](../cmp/dialog/README.md) | Modal dialog over the app, for desktop and mobile | Dialog, DialogProps, onClose, panel content, bbar, scrollable, size, DialogPanel |
 | [`/cmp/drawer/`](../cmp/drawer/README.md) | Modal container docked to one side of the window, for desktop and mobile | Drawer, DrawerProps, side, size, animate, inline, DialogProps |
 | [`/cmp/popover/`](../cmp/popover/README.md) | Content that floats beside a target, opened by click or hover, built on Floating UI | Popover, PopoverProps, position, interactionKind, isOpen, onInteraction, xh-popover-dismiss |
+| [`/cmp/tooltip/`](../cmp/tooltip/README.md) | Short label shown beside a target on hover or focus, a hover Popover with tooltip defaults | Tooltip, TooltipProps, content, interactionKind, intent, compact, position, targetTagName |
 | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) | Container users reorder by drag or keyboard, with caller-rendered items | SortableList, onChange, bind, value, itemKey, handle, keyboard reorder, dnd-kit |
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |
@@ -152,9 +154,10 @@ Cross-cutting documentation that spans multiple packages:
 | [Routing](./routing.md) | Client-side routing via RouterModel (Router5 wrapper) | RouterModel, getRoutes, XH.routerState, XH.navigate, route parameters, TabContainerModel route integration, NavigatorModel |
 | [Error Handling](./error-handling.md) | Centralized exception handling, display, and logging | XH.handleException, ExceptionDialog, catchDefault, alertType, toast, requireReload, ErrorBoundary, doLoadAsync |
 | [Telemetry & Observability](./telemetry.md) | Client-side tracing, metrics, activity tracking, and timed logging composed via the Runner chain | Runner, CallContext, TraceService, MetricsService, span, traceparent, sampling, telemetryPrefix, metrics, activity tracking |
-| [Theming](./theming.md) | Color system behind the light and dark themes, with recipes to re-skin a theme. Type sizes and heights | neutral ramp, `--xh-neutral-hue`, `--xh-neutral-tint`, `--xh-bg`, `--xh-bg-alt`, intent colors, `-text-color`, contrast, dark theme, `--xh-font-size`, `--xh-line-height`, grid row heights |
+| [Theming](./theming.md) | Color system behind the light and dark themes, with recipes to re-skin a theme. Type sizes and heights | neutral ramp, `--xh-neutral-hue`, `--xh-neutral-tint`, `--xh-bg`, `--xh-bg-alt`, intent colors, color families, `Colors`, `-text-color`, contrast, dark theme, `--xh-font-size`, `--xh-line-height`, grid row heights |
 | [Test Automation](./test-automation.md) | Test automation support via testId selectors | testId, TestSupportProps, data-testid, getTestId, FormField auto-testId, XH.getModelByTestId |
 | [Coding Conventions](./coding-conventions.md) | Coding conventions for imports, naming, class structure, component patterns, null handling, async, error handling, logging, and CSS | conventions, code style, imports, naming, TypeScript, class structure, hoistCmp, exports, async, error handling, logging, CSS, BEM |
+| [Documentation Conventions](./doc-conventions.md) | How to write and maintain hoist-react docs: principles, README sections, code samples, index and registry | documentation, README, code samples, doc comments, index, registry |
 | [Version Compatibility](./version-compatibility.md) | Reference mapping hoist-react releases to required/recommended hoist-core and hoist-dev-utils versions | version matrix, hoist-core pairing, hoist-dev-utils pairing, node version, upgrade requirements, compatibility |
 
 ### Supporting Packages
@@ -169,10 +172,12 @@ Cross-cutting documentation that spans multiple packages:
 
 ### Other Packages
 
-Additional packages without dedicated READMEs — see [docs-roadmap.md](./planning/docs-roadmap.md)
-for planned coverage:
+Additional packages without dedicated READMEs:
 
-`/admin/`
+- `/admin/`
+- `/dynamics/` - platform-specific classes that cross-platform code binds at startup
+- `/exception/` - `HoistException`, covered in [Error Handling](./error-handling.md)
+- `/test-support/` - the `@xh/hoist/test-support` kit, covered in [Unit Testing](./unit-testing.md)
 
 ## DevOps and Environment
 
@@ -208,7 +213,7 @@ breaking changes, before/after code examples, and verification checklists.
 | [v90](./upgrade-notes/v90-upgrade-notes.md) | 2026-11-02 | 🟢 LOW | numbro removed (`formatConfig`), desktop `DateInput` on react-day-picker 10, Onsen UI removed from mobile, `Column.textRenderer` on built-in column specs, panel splitter redesign, renderer import paths, removed libraries |
 | [v89](./upgrade-notes/v89-upgrade-notes.md) | 2026-10-13 | 🟢 LOW | TypeScript 7 (strongly recommended), `GridFilterModelConfig.fieldSpecs` no longer an allow-list |
 | [v88](./upgrade-notes/v88-upgrade-notes.md) | 2026-09-28 | 🔴 HIGH | TC39 decorators (`accessor`, no `makeObservable`) + dev-utils 16 / Rsbuild, MobX 7 named exports, AG Grid 36 + Theming API, React 19.3, v86 scheduled removals |
-| [v87](./upgrade-notes/v87-upgrade-notes.md) | TBD | 🟠 MEDIUM | React 19 + Floating UI popovers, data-layer perf overhaul (`leafMap`, `getCubeLeaves`, `StoreRecord.data` access), new column chooser + `RowDragModule`, hoist-core >= 40.5.0 |
+| [v87](./upgrade-notes/v87-upgrade-notes.md) | 2026-08-25 | 🟠 MEDIUM | React 19 + Floating UI popovers, data-layer perf overhaul (`leafMap`, `getCubeLeaves`, `StoreRecord.data` access), new column chooser + `RowDragModule`, hoist-core >= 40.5.0 |
 | [v86](./upgrade-notes/v86-upgrade-notes.md) | 2026-06-12 | 🟠 MEDIUM | AG Grid 34→35, CodeInput → CodeMirror v6 (`mode`→`language`), FileChooser redesign, mobile DateInput native picker, `Runner` API + `withSpan` deprecation |
 | [v85](./upgrade-notes/v85-upgrade-notes.md) | 2026-04-23 | 🟢 LOW | `InitContext` on `HoistService.initAsync()` / `HoistAppModel.initAsync()`, nested app-load spans, Swiper 11→12 |
 | [v84](./upgrade-notes/v84-upgrade-notes.md) | 2026-04-15 | 🟢 LOW | FontAwesome v7, icon-based Spinner, `getClassName` removal, hoistCmp `defaults` |
@@ -228,9 +233,6 @@ breaking changes, before/after code examples, and verification checklists.
 
 - [`/CLAUDE.md`](../CLAUDE.md) — AI coding assistant guidance: architecture patterns and key
   dependencies
-- [`planning/`](./planning/) — Roadmaps and progress tracking for active library initiatives
-  (documentation, testing). Not indexed here — these are project management artifacts, not
-  hoist-react reference material.
 - [`/CHANGELOG.md`](../CHANGELOG.md) — Version history and release notes (v64+)
 - [`archive/CHANGELOG-archive.md`](./archive/CHANGELOG-archive.md) — Archived changelog for
   older versions (v63 and earlier)

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {MouseEvent} from 'react';
+import type {MouseEvent, ReactNode} from 'react';
 import type {
     ChartContextMenuSpec,
     ChartExportType,
@@ -14,7 +14,7 @@ import {getContextMenuItems} from '@xh/hoist/cmp/chart/impl/ChartContextMenuItem
 import {getUnescapedCsv} from '@xh/hoist/cmp/chart/impl/ChartCsv';
 import type {PlainObject, Some} from '@xh/hoist/core';
 import {HoistModel, XH} from '@xh/hoist/core';
-import {action, computed, observableRef} from '@xh/hoist/mobx';
+import {action, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
 import {castArray, cloneDeep, isEmpty, isFunction, isNil} from 'lodash';
 import {downloadBlob, mergeDeep} from '@xh/hoist/utils/js';
 
@@ -24,6 +24,12 @@ interface ChartConfig {
 
     /** The initial data series to be displayed. */
     series?: Some<any>;
+
+    /**
+     * Text/element to display over the chart while none of its series has a point. Defaults to
+     * null, in which case no empty text will be shown.
+     */
+    emptyText?: ReactNode;
 
     /**
      * True (default) to show default ContextMenu. Supported on desktop only.
@@ -96,6 +102,8 @@ export class ChartModel extends HoistModel {
 
     @observableRef accessor series: any[] = [];
 
+    @bindableRef accessor emptyText: ReactNode = null;
+
     contextMenu: ChartContextMenuSpec;
 
     /** @internal */
@@ -120,12 +128,19 @@ export class ChartModel extends HoistModel {
         return isEmpty(this.series);
     }
 
+    /** True if no series has a point to display. @internal */
+    @computed
+    get hasNoPoints(): boolean {
+        return this.series.every(it => isEmpty(it?.data));
+    }
+
     constructor(config?: ChartConfig) {
         super();
 
         const {
             highchartsConfig,
             series = [],
+            emptyText = null,
             contextMenu,
             highchartsConstructor = 'chart',
             escapedText = false,
@@ -138,6 +153,7 @@ export class ChartModel extends HoistModel {
         this.xhName = xhName;
         this.highchartsConfig = highchartsConfig;
         this.series = castArray(series);
+        this.emptyText = emptyText;
         this.contextMenu = this.parseContextMenu(contextMenu);
         this.highchartsConstructor = highchartsConstructor;
         this.escapedText = escapedText;

@@ -7,6 +7,7 @@
 
 import {box, fragment, hbox} from '@xh/hoist/cmp/layout';
 import {spinner} from '@xh/hoist/cmp/spinner';
+import type {PopoverPosition} from '@xh/hoist/cmp/popover';
 import {popover} from '@xh/hoist/cmp/popover';
 import type {HoistProps, MenuItemLike, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, uses} from '@xh/hoist/core';
@@ -49,6 +50,8 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
     showRevertButton?: ViewManagerStateButtonMode;
     /** Side relative to the menu on which save/revert buttons should render. Default 'right'. */
     buttonSide?: 'left' | 'right';
+    /** Position of the menu relative to the menu button. Default 'bottom'. */
+    menuPosition?: PopoverPosition;
     /**
      * Array of extra menu items. Can contain:
      *  + `MenuItems` or configs to create them.
@@ -105,6 +108,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
         showSaveButton = 'whenDirty',
         showRevertButton = 'never',
         buttonSide = 'right',
+        menuPosition = 'bottom',
         extraMenuItems = []
     }: ViewManagerProps) {
         const {loadObserver} = model,
@@ -151,7 +155,7 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
                           testId: getTestId(testId, 'menu')
                       }),
                 onOpening: () => model.refreshAsync(),
-                position: 'bottom',
+                position: menuPosition,
                 popoverClassName: 'xh-view-manager__popover'
             });
         return fragment(

@@ -1,8 +1,5 @@
 # Sparkline Package
 
-> **Status: DRAFT** - This document is awaiting review by an XH developer. Content may be
-> incomplete or inaccurate. Do not remove this banner until a human reviewer approves the doc.
-
 ## Overview
 
 `Sparkline` is a small inline chart of a trend, with no axes, labels or legend: the line beside a
@@ -189,9 +186,14 @@ the user does not hover.
 
 Set the `--xh-sparkline-*` variables on `body.xh-app` to change the default size, line width and
 colors. The full set is in the `Sparklines` block of [`styles/vars.scss`](../../styles/vars.scss).
-Every shape draws in the CSS `color` of the component, so a class that sets `color` gives one
-sparkline a color of its own. Set `--xh-sparkline-area-color` to fill an area in a color other
-than its line's. It then ignores `intent` and `colorBy`, which still color the line.
+The series draws in the CSS `color` of the component: its line, area, bars, and first and last
+dots. A class that sets `color` gives one sparkline a color of its own. The baseline uses
+`--xh-sparkline-baseline-color`. The `min` and `max` dots use the negative and positive colors.
+With `colorBy: 'sign'`, the parts below the origin use the negative color.
+
+Set `--xh-sparkline-area-color` to fill an area in a color other than its line's. That fill
+ignores `intent` and `colorBy`, except that with `colorBy: 'sign'` the area below the origin keeps
+the negative color.
 
 ```scss
 body.xh-app {

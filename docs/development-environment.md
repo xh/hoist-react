@@ -32,9 +32,9 @@ detailed information about the configuration and use of Hoist's Grails server.
 
 ### Java JDK
 
-Running the server-side of a Hoist project requires a Java JDK. Hoist Core supports a range of recent
-JDKs (e.g. 17, 21, 25), so the target version is set by the **application**, not by Hoist Core or
-Hoist React. By convention each Hoist app pins its version in a `majorJavaVersion` property in
+Running the server-side of a Hoist project requires a Java JDK. Hoist Core requires JDK 21 or
+later. Within that range, the target version is set by the **application**, not by Hoist React.
+By convention each Hoist app pins its version in a `majorJavaVersion` property in
 `gradle.properties`, which the Gradle Java toolchain in `build.gradle` consumes.
 
 Check your project's `gradle.properties` for the version it targets and install a matching JDK. (Note
@@ -43,8 +43,8 @@ common OpenJDK distribution should work; XH's GitHub Actions build runners use
 [Eclipse Temurin](https://adoptium.net/).
 
 The JDK version surfaces in the production runtime too: Hoist apps deploy on XH's `xhio/xh-tomcat`
-base image, whose tag pins both the Tomcat and JDK versions - e.g. the `jdk21` in
-`xhio/xh-tomcat:latest-tc10-jdk21` - in your project's `docker/tomcat/Dockerfile`. These should all
+base image, whose tag pins both the Tomcat and JDK versions - e.g. the `jdk25` in
+`xhio/xh-tomcat:latest-tc11-jdk25` - in your project's `docker/tomcat/Dockerfile`. These should all
 agree: your locally installed JDK, the `majorJavaVersion` in `gradle.properties`, and the JDK baked
 into the Tomcat container image should target the same major version.
 

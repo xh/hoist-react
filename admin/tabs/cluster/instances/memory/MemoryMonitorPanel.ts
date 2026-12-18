@@ -8,7 +8,8 @@ import {AppModel} from '@xh/hoist/admin/AppModel';
 import {MemoryMonitorModel} from '@xh/hoist/admin/tabs/cluster/instances/memory/MemoryMonitorModel';
 import {chart} from '@xh/hoist/cmp/chart';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
-import {code, filler, fragment, hbox, hspacer, span, vframe} from '@xh/hoist/cmp/layout';
+import {filler, fragment, hbox, hspacer, vframe} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {popover} from '@xh/hoist/cmp/popover';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -128,12 +129,9 @@ const instanceDisplay = hoistCmp.factory({
     render({instance}) {
         if (!instance) return null;
         return hbox(
-            code(instance.name),
+            text({type: 'code', children: instance.name}),
             hspacer(10),
-            span({
-                className: 'xh-text-color-muted xh-font-size-small',
-                children: fmtDate(instance.lastUpdated, 'MMM D h:mma')
-            })
+            text({type: 'caption', children: fmtDate(instance.lastUpdated, 'MMM D h:mma')})
         );
     }
 });

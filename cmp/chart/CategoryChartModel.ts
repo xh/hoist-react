@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {ReactNode} from 'react';
 import {isEmpty, isEqual, isFinite, isNil, keyBy, uniq, uniqBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';
 import type {Store, StoreConfig, StoreRecord} from '@xh/hoist/data';
@@ -31,6 +32,7 @@ import {
     categoryLabeler,
     type CategoryPoint,
     resolveCategoryAxes,
+    resolveCategoryLogAxes,
     resolveCategorySeriesLayout
 } from './impl/CategoryOptions';
 import {
@@ -135,6 +137,15 @@ export interface CategoryChartConfig {
 
     /** Called when a user clicks a point. */
     onPointClick?: (e: ChartPointEvent) => void;
+
+    /**
+     * Text/element to display over the chart while none of its series has a point. Defaults to
+     * null, in which case no empty text will be shown.
+     */
+    emptyText?: ReactNode;
+
+    /** True (default) to hide empty text until after the Store has been loaded at least once. */
+    hideEmptyTextBeforeLoad?: boolean;
 
     /** App-specific data, for use by the app. */
     appData?: PlainObject;
@@ -283,7 +294,8 @@ export class CategoryChartModel extends BaseStoreChartModel<
      * Store rows, partitioned into series and read as one point per category. A series skips
      * rows with no value, so one store can hold rows for several series. Where two rows of one
      * series share a category, the last row wins. The model logs a warning if their values
-     * differ.
+     * differ. On a log axis, a series skips values at or below zero, and the model logs a
+     * warning.
      */
     @computed
     protected override get data(): CategoryData {
@@ -310,12 +322,15 @@ export class CategoryChartModel extends BaseStoreChartModel<
                     hasFieldValue(rec, t) ||
                     (isWaterfall(t) && sumKind(rec, t) != null && !isSharedSum(rec, t))
             ),
+            {logAxes} = this,
             points: Record<string, CategoryPoint[]> = {},
-            duplicates: Record<string, number> = {};
+            duplicates: Record<string, number> = {},
+            skipped: Record<string, number> = {};
 
         series.forEach(s => {
             const seriesSpec = templatesById[s.templateId],
-                {type} = resolveCategorySeriesLayout(seriesSpec, spec, axes),
+                {type, axis} = resolveCategorySeriesLayout(seriesSpec, spec, axes),
+                isLog = logAxes.has(axis),
                 byCategory = new Map<string, StoreRecord>();
             s.rows.forEach(rec => {
                 const key = categoryLabel(rec.data[categoryField]),
@@ -336,8 +351,13 @@ export class CategoryChartModel extends BaseStoreChartModel<
             }
 
             const pts = categories.map(category => {
-                const rec = byCategory.get(categoryLabel(category));
-                return toPoint(category, rec, seriesSpec, type === 'waterfall');
+                const rec = byCategory.get(categoryLabel(category)),
+                    pt = toPoint(category, rec, seriesSpec, type === 'waterfall');
+                if (isLog && pt.value <= 0 && pt.value != null) {
+                    skipped[s.id] = (skipped[s.id] ?? 0) + 1;
+                    pt.value = null;
+                }
+                return pt;
             });
             // A pie holds only the categories that have a value.
             points[s.id] = type === 'pie' ? pts.filter(it => it.recordId != null) : pts;
@@ -345,6 +365,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
 
         this.logSplitLimits(splitCounts);
         this.logDuplicates(duplicates);
+        this.logSkippedOnLogAxis(skipped);
         return {series, splitCounts, categories, points};
     }
 
@@ -385,6 +406,7 @@ export class CategoryChartModel extends BaseStoreChartModel<
         return {
             spec: this.getSpec(),
             series: this.resolvedSeries,
+            logAxes: this.logAxes,
             categories: data.categories,
             points: data.points,
             pointColors: this.pointColors,
@@ -394,6 +416,21 @@ export class CategoryChartModel extends BaseStoreChartModel<
                 onPointClick: this.onPointClick ? this.handlers.onPointClick : null
             }
         };
+    }
+
+    /**
+     * Ids of the value axes that draw on a log scale. Read from the templates, not the resolved
+     * series, so a split series with no rows yet still counts.
+     */
+    @computed
+    private get logAxes(): Set<string> {
+        const spec = this.getSpec(),
+            axes = resolveCategoryAxes(spec);
+        return resolveCategoryLogAxes(
+            spec,
+            axes,
+            this.templates.map(t => resolveCategorySeriesLayout(t, spec, axes))
+        );
     }
 
     /** What `categoryColors` colors, if anything. */

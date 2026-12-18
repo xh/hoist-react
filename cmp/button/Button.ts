@@ -24,11 +24,12 @@ import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {forEach, isBoolean, isString} from 'lodash';
-import type {ButtonHTMLAttributes, ReactElement, ReactNode, Ref, SyntheticEvent} from 'react';
+import {isBoolean, isString} from 'lodash';
+import type {ButtonHTMLAttributes, ReactElement, ReactNode, Ref} from 'react';
 import {useContext} from 'react';
 import './Button.scss';
 import {ButtonGroupContext} from './impl/ButtonGroupContext';
+import {buttonTooltipOpenDelay, tooltipTargetHandlers} from './impl/ButtonTooltip';
 
 export interface ButtonProps<M extends HoistModel = null>
     extends
@@ -70,13 +71,13 @@ export interface ButtonProps<M extends HoistModel = null>
     size?: ComponentSize;
 
     text?: ReactNode;
-    /** Native browser tooltip, set as the button's `title` attribute. */
+    /** The button's native `title` attribute. Use `tooltip` for a hint users see. */
     title?: string;
     value?: any;
 
     /**
      * Tooltip shown on hover or keyboard focus - its text, or a config for richer content and
-     * options such as `intent` and `position`. Use `title` instead for the browser's own tooltip.
+     * options such as `intent` and `position`.
      *
      * Desktop only. A mobile button shows no tooltip, but its text still names an icon-only
      * button for assistive tech.
@@ -218,7 +219,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
         const renderButton = (targetProps?: PopoverTargetProps) =>
             htmlButton({
                 ...elProps,
-                ...(targetProps ? targetHandlers(targetProps, elProps) : null),
+                ...(targetProps ? tooltipTargetHandlers(targetProps, elProps) : null),
                 ref: targetProps ? composeRefs(ref as Ref<HTMLElement>, targetProps.ref) : ref,
                 className: classes,
                 children: content
@@ -229,42 +230,9 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
         if (isMobile || isBlankNode(tooltipConfig?.content as ReactNode)) return renderButton();
 
         return tooltipCmp({
-            hoverOpenDelay: TOOLTIP_OPEN_DELAY,
+            hoverOpenDelay: buttonTooltipOpenDelay(hasText),
             ...tooltipConfig,
             renderTarget: renderButton
         });
     }
 });
-
-//------------------------
-// Implementation
-//------------------------
-// Longer than a standalone tooltip's, so tooltips do not flash up as the pointer crosses a toolbar.
-const TOOLTIP_OPEN_DELAY = 500;
-
-// Tooltip handlers for the button, keyed by the button prop that runs each. Pointer rather than
-// mouse enter and leave, which React drops for a disabled button - so its tooltip still shows.
-const TOOLTIP_HANDLERS = {
-    onPointerEnter: 'onMouseEnter',
-    onPointerLeave: 'onMouseLeave',
-    onPointerDown: 'onPointerDown',
-    onFocus: 'onFocus',
-    onBlur: 'onBlur'
-};
-
-// The tooltip's hover and focus handlers, each run after any the app set on the button.
-function targetHandlers(targetProps: PopoverTargetProps, buttonProps: Record<string, any>) {
-    const ret = {};
-    forEach(TOOLTIP_HANDLERS, (tooltipName, name) => {
-        const tooltipFn = targetProps[tooltipName],
-            buttonFn = buttonProps[name];
-        if (!tooltipFn) return;
-        ret[name] = buttonFn
-            ? (e: SyntheticEvent) => {
-                  buttonFn(e);
-                  tooltipFn(e);
-              }
-            : tooltipFn;
-    });
-    return ret;
-}

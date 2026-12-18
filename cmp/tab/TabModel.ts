@@ -48,7 +48,11 @@ export interface TabConfig {
      */
     excludeFromSwitcher?: boolean;
 
-    /** Display an affordance to allow the user to remove this tab from its container.*/
+    /**
+     * Display an affordance to allow the user to remove this tab from its container. The desktop
+     * TabSwitcher also removes such a tab on a middle-click. See
+     * {@link TabContainerConfig.beforeRemoveTabFn} to confirm a removal.
+     */
     showRemoveAction?: boolean;
 
     /**
@@ -100,7 +104,7 @@ export class TabModel extends HoistModel {
     @bindableRef accessor tooltip: ReactNode;
     @observable accessor disabled: boolean;
     @bindable accessor excludeFromSwitcher: boolean;
-    showRemoveAction: boolean;
+    @bindable accessor showRemoveAction: boolean;
     group: string;
     content: Content;
 

@@ -1,6 +1,6 @@
 ---
 name: xh-update-doc-links
-description: Pre-commit documentation consistency check. Ensures docs/README.md index, docs/planning/docs-roadmap.md, and the MCP server's document registry (docs/doc-registry.json) stay in sync with documentation files on disk. Validates inter-doc links and enhances cross-references when new docs are added. Use this skill whenever adding, renaming, moving, or deleting any README or concept doc — and before committing documentation changes. Also use when asked to "update the docs index", "check doc links", or "sync the doc registry".
+description: Pre-commit documentation consistency check. Ensures the docs/README.md index and the MCP server's document registry (docs/doc-registry.json) stay in sync with documentation files on disk. Validates inter-doc links and enhances cross-references when new docs are added. Use this skill whenever adding, renaming, moving, or deleting any README or concept doc — and before committing documentation changes. Also use when asked to "update the docs index", "check doc links", or "sync the doc registry".
 tools: Read, Glob, Grep, Bash, Edit, Write
 ---
 
@@ -10,7 +10,7 @@ Pre-commit skill to ensure documentation index files, the MCP document registry,
 and cross-references stay consistent after editing READMEs or concept docs.
 
 This skill syncs indexes and links — it does not write or rewrite documentation content. See
-`xh-update-docs` for creating or updating doc content.
+`docs/doc-conventions.md` for how to write doc content.
 
 ## Step 1: Discover Documentation Files
 
@@ -25,16 +25,12 @@ Build a complete inventory of documentation files on disk.
 
 ## Step 2: Read Index Files
 
-Read the two index files and parse their current entries.
+Read the index file and parse its current entries.
 
 1. Read `docs/README.md` — focus on the **Package Documentation** section (the tables under
    "Core Framework", "Components", "Utilities", "Concepts", and "Other Packages").
    - Parse each table row to extract the package path and linked README path.
    - Parse the "Other Packages" paragraph to extract unlisted package names.
-
-2. Read `docs/planning/docs-roadmap.md` — parse all priority tables and the Concepts table.
-   - Extract each package path, description, and status value.
-   - Note which entries are `Planned`, `Drafted`, or `[Done](link)`.
 
 ## Step 3: Reconcile Indexes
 
@@ -56,18 +52,6 @@ For each README on disk:
 - **AGENTS.md directive:** Verify that `AGENTS.md` still contains the directive pointing
   to `docs/README.md` (the "Hoist Documentation" section). Do not re-add package tables
   to AGENTS.md.
-
-### docs-roadmap.md Reconciliation
-
-For each README on disk:
-- Check if it has an entry in `docs/planning/docs-roadmap.md` with the correct status.
-- **Status updates:** Change `Planned` → `[Done](../../path/README.md)` for newly completed docs.
-  Change `Drafted` → `[Done](../../path/README.md)` if appropriate.
-- **Missing entries:** Add entries for docs not yet on the roadmap.
-- **Progress notes:** When meaningful changes occur (new docs indexed, status promotions,
-  registry additions — not minor link fixes or cosmetic cleanups), append a progress note
-  entry for the current date to `docs/planning/docs-roadmap-log.md`. Follow the existing
-  chronological format.
 
 ## Step 4: Validate Inter-Doc Links
 
@@ -149,10 +133,9 @@ the single source of truth for the Hoist Docs index that ships in the package (b
 Output a summary organized into these sections:
 
 1. **Index Updates** — `docs/README.md` entries added, updated, or removed.
-2. **Roadmap Updates** — Status changes and new entries in `docs-roadmap.md`, progress notes appended to `docs-roadmap-log.md`.
-3. **Broken Links Fixed** — Source file, broken target or undefined label, and fix applied.
-4. **New Cross-Links Added** — Source file, target doc, and surrounding context.
-5. **Registry Updates** — Entries added, removed, or updated in `docs/doc-registry.json`, with `id` for each change.
-6. **Items Needing Review** — Ambiguities or items requiring human judgment.
+2. **Broken Links Fixed** — Source file, broken target or undefined label, and fix applied.
+3. **New Cross-Links Added** — Source file, target doc, and surrounding context.
+4. **Registry Updates** — Entries added, removed, or updated in `docs/doc-registry.json`, with `id` for each change.
+5. **Items Needing Review** — Ambiguities or items requiring human judgment.
 
 If no changes were needed in a category, note "None" for that section.

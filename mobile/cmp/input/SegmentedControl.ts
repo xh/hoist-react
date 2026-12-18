@@ -113,7 +113,8 @@ class SegmentedControlModel extends HoistInputModel {
         return options.map((o: any, idx: number) => {
             const key = String(idx);
             if (isObject(o)) {
-                const {label, value, icon, disabled, intent, testId} = o as SegmentedControlOption;
+                const {label, value, icon, disabled, intent, testId, tooltip} =
+                    o as SegmentedControlOption;
                 return {
                     value: this.toInternal(value),
                     label: label ?? (icon ? '' : String(value)),
@@ -121,6 +122,7 @@ class SegmentedControlModel extends HoistInputModel {
                     disabled,
                     intent,
                     testId,
+                    tooltip,
                     _key: key
                 };
             } else {
@@ -209,6 +211,7 @@ const cmp = hoistCmp.factory<SegmentedControlModel>(({model, className, ...props
                 optIntent && `xh-segmented-control__option--intent-${optIntent}`
             ),
             onClick: () => model.onValueChange(opt._key),
+            tooltip: opt.tooltip,
             testId: optTestId
         });
     });

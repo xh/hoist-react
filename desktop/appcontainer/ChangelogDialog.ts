@@ -84,7 +84,7 @@ const version = hoistCmp.factory<HoistProps & {version: ChangelogVersion}>(({ver
                 ]
             }),
             ...(!isEmpty(categories)
-                ? categories.map((cat, idx) => category({category: cat, version, key: idx}))
+                ? categories.map((cat, idx) => category({category: cat, key: idx}))
                 : [
                       div({
                           className: 'xh-changelog__version__no-category',
@@ -105,9 +105,7 @@ const versionTag = hoistCmp.factory<HoistProps & {text: string; intent: Intent}>
     })
 );
 
-const category = hoistCmp.factory<
-    HoistProps & {category: ChangelogCategory; version: ChangelogVersion}
->(({category, version}) => {
+const category = hoistCmp.factory<HoistProps & {category: ChangelogCategory}>(({category}) => {
     const {title, items} = category,
         style = title == null ? null : getCategoryStyle(title),
         // A title such as "🎁 New Features" brings its own emoji, so skip the icon.
@@ -127,13 +125,11 @@ const category = hoistCmp.factory<
                 items.map((item, idx) =>
                     li({
                         key: idx,
-                        children: version.isMarkdown
-                            ? markdown({
-                                  content: item,
-                                  lineBreaks: false,
-                                  reactMarkdownOptions: {components: {a: externalLink}}
-                              })
-                            : item
+                        children: markdown({
+                            content: item,
+                            lineBreaks: false,
+                            reactMarkdownOptions: {components: {a: externalLink}}
+                        })
                     })
                 )
             )

@@ -25,9 +25,10 @@ Hoist declares `pdfjs-dist` as an optional peer dependency. Add it to your app t
 pnpm add pdfjs-dist
 ```
 
-No bootstrap call or build config is needed. Hoist loads pdf.js the first time a viewer shows a
-document. The app bundler splits the library, its worker, and its CSS into separate chunks, so
-apps pay no bundle cost until then. Apps that never import this package do not need `pdfjs-dist`.
+No bootstrap call or build config is needed. Hoist loads pdf.js the first time a
+`PdfViewerModel` loads a document, whether or not a viewer is mounted. The app bundler splits the
+library, its worker, and its CSS into separate chunks, so apps pay no bundle cost until then. Apps
+that never import this package do not need `pdfjs-dist`.
 
 Hoist uses the pdf.js "legacy" build, which supports a wider range of browsers than its modern
 build.
@@ -38,6 +39,8 @@ Create the model in your own model, and render the component where the document 
 
 ```typescript
 import {pdfViewer, PdfViewerModel} from '@xh/hoist/cmp/pdfviewer';
+import {hoistCmp, HoistModel, managed} from '@xh/hoist/core';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 
 class DocDetailModel extends HoistModel {
     @managed pdfViewerModel = new PdfViewerModel({
@@ -46,7 +49,7 @@ class DocDetailModel extends HoistModel {
     });
 
     showDoc(docId: string) {
-        this.pdfViewerModel.setSource(`api/docs/${docId}/content`);
+        this.pdfViewerModel.setSource(`docs/${docId}/content`);
     }
 }
 
@@ -207,12 +210,10 @@ Pages keep their own colors in the dark theme, as in other PDF readers.
 
 ## Limitations
 
-- No print, thumbnails, outline sidebar, or annotation editing yet.
+- No print, thumbnails, outline sidebar, or annotation editing.
 - No gesture zoom. Pinch on touch devices and ctrl+wheel are not handled - pdf.js leaves these to
-  its full viewer app, which Hoist does not use. Use the toolbar zoom controls. Pinch zoom is
-  planned for when an app needs the viewer on mobile.
-- Password-protected documents show a load error. A password prompt is planned, through the
-  pdf.js `onPassword` callback.
+  its full viewer app, which Hoist does not use. Use the toolbar zoom controls.
+- Password-protected documents show a load error. The viewer has no password prompt.
 - CJK text in documents that do not embed their character maps can render incorrectly. Hoist
   does not bundle the pdf.js CMap files.
 - Documents load in full before display. pdf.js range requests and streaming are not used.

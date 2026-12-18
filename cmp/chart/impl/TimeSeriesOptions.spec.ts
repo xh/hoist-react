@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ResolvedTimeSeries, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
+import type {ResolvedTimeSeries, TimeSeriesRebase, TimeSeriesSpec} from '@xh/hoist/cmp/chart';
 import type {TimeSeriesChartSpec} from '@xh/hoist/cmp/chart/impl/TimeSeriesChartSpec';
 import {describe, expect, it} from 'vitest';
 import {
@@ -168,6 +168,26 @@ describe('TimeSeriesOptions', () => {
                 input({series: [resolved({id: 'a', excludeFromRebase: true})], rebase: 'percent'})
             );
             expect(s).toMatchObject({compare: null, custom: {xhRebase: null}});
+        });
+
+        it('draws a log axis as linear while a percent rebase is on and it holds a rebased series', () => {
+            const axisTypes = (rebase: TimeSeriesRebase, excludeFromRebase = false) =>
+                build({
+                    spec: {
+                        timeField: 'date',
+                        axes: [{id: 'log', type: 'logarithmic'}, {id: 'lin'}],
+                        series: []
+                    },
+                    series: [
+                        resolved({id: 'a', axis: 'log', excludeFromRebase}),
+                        resolved({id: 'b', axis: 'lin'})
+                    ],
+                    rebase
+                }).yAxis.map(it => it.type);
+            expect(axisTypes(null)).toEqual(['logarithmic', 'linear']);
+            expect(axisTypes('index100')).toEqual(['logarithmic', 'linear']);
+            expect(axisTypes('percent')).toEqual(['linear', 'linear']);
+            expect(axisTypes('percent', true)).toEqual(['logarithmic', 'linear']);
         });
 
         it('rebases values itself for a fixed rebaseFrom date', () => {

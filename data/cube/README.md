@@ -93,9 +93,11 @@ falls back to a default aggregator when none is set.
 
 `WeightedAverageAggregator` takes the name of its weight field, so is instantiated per field rather
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
-reads the weight from each leaf's source record, so the weight field need not be queried, and
-updates incrementally on a change to either field. `SumIfSameAggregator` takes the name of the
-field its leaves must share in the same way: `new SumIfSameAggregator('currency')`.
+reads the weight from each leaf's source record, so the weight field need not be queried, unless a
+View groups by the averaged field. Then query the weight field too, with `SUM`. The weight field
+must still be a Cube field. The aggregator updates incrementally on a change to either field.
+`SumIfSameAggregator` takes the name of the field its leaves must share in the same way:
+`new SumIfSameAggregator('currency')`.
 
 `MaxByAggregator` and `MinByAggregator` give the value of the leaf with the greatest or least value
 of a second field, read from each leaf's source record: `new MaxByAggregator('date')` gives the
@@ -165,6 +167,8 @@ await cube.loadExternalAggregatesAsync(
   replaces them all, and `updateExternalAggregatesAsync()` merges into existing entries field by
   field. An update with a null value removes it. Loading or updating the data leaves them as they
   are.
+* When both arrive together, load them in one update with
+  `cube.loadAsync({data, info, externalAggregates, externalInfo})`.
 * Each source keeps its own keys in `Cube.info`. A load of the data replaces only the info given
   with the data, and a load of external aggregates only theirs. Give the two distinct keys, such
   as `asOf` and `riskAsOf`.
@@ -172,7 +176,11 @@ await cube.loadExternalAggregatesAsync(
   `filterDims` its filter fixes for every group row. Each value it reads is keyed by `filterDims`
   plus the row's own dimension values - use it to ask the data source for what the View needs.
   A filter that is not all single-value `=` clauses on dimensions gives null `filterDims`, and
-  leaves the group rows null. Pivot cells read no external values.
+  leaves the group rows null.
+* In a pivoted View, a pivot cell reads the entry for its group row's dimensions plus the pivot
+  dimensions down to the cell, for example `{fund: 'Alpha', region: 'US'}` for the US cell of the
+  Alpha row. `View.groupShape.cellGroupings` lists these. A cell for an empty pivot value reads the
+  entry with null for that dimension.
 
 ## Custom Aggregators
 
@@ -248,12 +256,18 @@ are excluded by default.
 // Include a synthetic root node with grand totals across all data.
 // Pairs with GridConfig.showSummary and StoreConfig.loadRootAsSummary
 // to display a docked total row in grids.
+const store = new Store({
+    fields: [...],
+    loadRootAsSummary: true,
+    projectionOnly: true
+});
+
 const view = cube.createView({
     query: {
         dimensions: ['region', 'product'],
         includeRoot: true
     },
-    stores: new Store({loadRootAsSummary: true}),
+    stores: store,
     connect: true
 });
 
@@ -324,8 +338,9 @@ view.setFilter({field: 'year', op: '=', value: 2025});
 ```
 
 Query updates are highly incremental - the View caches its generated rows and republishes
-unchanged rows (and their record-reuse digests) across regrouping, refiltering, and field
-changes, so connected stores and grids only process rows that actually changed.
+unchanged rows (and their record-reuse digests) across regrouping, refiltering and dropped
+fields, so connected stores and grids only process rows that actually changed. Adding query
+fields, or changing `bucketSpecFn` or pivot measures, rebuilds the aggregate rows.
 
 **One-shot queries with `executeQuery`:**
 
@@ -341,8 +356,9 @@ const rows = cube.executeQuery({
     filter: {field: 'year', op: '=', value: 2024}
 });
 
-// Use the rows directly — e.g. extract the root for a grand total
-const grandTotal = rows.find(r => r.isRoot);
+// Use the rows directly, e.g. extract the root for a grand total. With `includeRoot`,
+// the root is the only top-level row.
+const [grandTotal] = rows;
 ```
 
 Use `createView()` when you need connected auto-updates or store integration;
@@ -392,9 +408,13 @@ all, and a blank pivot value forms its own path, with `isEmpty` set and a null `
 `cellFields` keep their identity while the pivot structure is unchanged, so a consumer can track
 them to decide when to rebuild columns, which is what `CubeGridModel` does.
 
-**Loading a store.** Cell fields are discovered from the data, so a connected Store has to learn
-them as paths come and go. `CubeGridModel` handles this for its own Store; read `result` directly
-to consume a pivoted View without a grid.
+A dimension can be on both axes. A row grouped on it fills only the cell for its own value, while
+the rows above it break down across all the values. For example, group by `fund` and `region` and
+pivot on `region` to show each fund's regions as columns, with one row for each region below it.
+
+**Loading a store.** Cell fields are discovered from the data. The View declares them on every
+connected Store itself, adding and removing them as paths come and go. A pivoted View can feed any
+connected Store, with or without a grid.
 
 **Updates.** A pivoted View ticks like any other: a value change adjusts the affected cells and
 totals in place, while a record moving between pivot paths rebuilds, the same as a change to a row
@@ -408,12 +428,13 @@ custom - works on them unchanged, and a leaf propagates each tick up both its gr
 cell. Cost scales with populated cells, not rows times paths. The planner behind this is
 `PivotStructure` in `data/cube/pivot/impl`, with its correctness properties pinned by its spec.
 
-**Limits.** Pivoting is not supported together with `bucketSpecFn` and `includeLeaves`, and a
-dimension cannot appear on both axes. `maxPivotPaths` (default 100) declines the result when a
-pivot dimension is wider than intended: the View publishes the reason as `ViewResult.exception`
-and empties its rows and stores, and a `CubeGrid` renders an `ErrorMessage` in its place. Pick a
-lower-cardinality dimension or raise the cap deliberately. Any routine `HoistException` thrown in
-the View's pipeline, such as from an app aggregator, is handled the same way.
+**Limits.** Pivoting is not supported when a query sets both `bucketSpecFn` and `includeLeaves`.
+Either one alone works. `maxPivotPaths` (default 100, null to disable) declines the result when the
+total number of pivot paths, summed over all pivot dimensions, exceeds it: the View publishes the
+reason as `ViewResult.exception` and empties its rows and stores, and a `CubeGrid` renders an
+`ErrorMessage` in its place. Pick a lower-cardinality dimension or raise the cap deliberately. Any
+routine `HoistException` thrown in the View's pipeline, such as from an app aggregator, is handled
+the same way.
 
 To render a View, pivoted or not, see [`/cmp/cubegrid/`](../../cmp/cubegrid/README.md).
 
@@ -447,10 +468,11 @@ const gridModel = new GridModel({store, treeMode: true, columns: [...]});
 
 **Option 2: Read `view.result` directly**
 
-The observable `ViewResult` contains hierarchical `ViewRowData` objects:
+The observable `ViewResult` contains hierarchical `ViewRowData` objects. This sample runs inside a
+model or other `HoistBase` subclass:
 
 ```typescript
-addReaction({
+this.addReaction({
     track: () => view.result,
     run: (result) => {
         const {rows, leafMap} = result;

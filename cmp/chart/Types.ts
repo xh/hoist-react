@@ -78,6 +78,8 @@ export type ChartFormatFn = (v: number, ctx: ChartFormatContext) => string;
  *  - `auto` - the next free palette slot.
  *  - `series1` to `series10` - a fixed palette slot.
  *  - `positive`, `negative`, `neutral` - Hoist's value colors.
+ *  - A name registered with `Colors`, such as `teal` or an app's color - the base of its family.
+ *    A registered name hides the CSS color keyword of the same name.
  * Any other value is used as a literal CSS color.
  */
 export type ChartColor =
@@ -132,7 +134,9 @@ export interface ValueAxisSpec extends AxisSpec {
     id: string;
     /** Default 'right' in a time series chart, 'left' in a category or XY chart. */
     side?: 'left' | 'right';
+    /** Ignored at or below zero on a log axis, which cannot draw it. */
     min?: number;
+    /** Ignored at or below zero on a log axis, which cannot draw it. */
     max?: number;
     /** Default 'linear'. */
     type?: 'linear' | 'logarithmic';

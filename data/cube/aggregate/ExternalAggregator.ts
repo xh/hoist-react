@@ -14,7 +14,8 @@ import {Aggregator} from './Aggregator';
  *
  * A group row reads the value given for the dimension values that define its leaves - see
  * {@link ExternalAggregate} and {@link View.groupShape}. The value is null if none was
- * given, and on bucket rows, pivot cells and Views whose filter cannot be expressed that way.
+ * given, and on bucket rows and Views whose filter cannot be expressed that way. A pivot cell reads
+ * the value for its group row's dimension values plus its pivot values.
  */
 export class ExternalAggregator extends Aggregator {
     override get dependsOnFilter() {

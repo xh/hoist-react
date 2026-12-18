@@ -13,7 +13,7 @@ requests never conflict over `CHANGELOG.md` and a late merge cannot land under a
 ```markdown
 ### 🎁 New Features
 
-* Added `Callout.dismissible`, which shows a close button. The dismissed state persists with
+* Added `Widget.closable`, which shows a close button. The closed state persists with
   `persistWith`.
 ```
 
@@ -230,10 +230,8 @@ Hoist *application* changelogs (e.g. in app repos that depend on `@xh/hoist`) fo
 conventions above. hoist-dev-utils parses the app's changelog into JSON at build time, and
 `ChangelogDialog` shows it to users as in-app release notes.
 
-Bullets in an application changelog can wrap and can hold sub-bullets, as library entries do. This
-needs `@xh/hoist-dev-utils` 16.6 or later. Older releases keep only the first line of each bullet
-and silently drop the rest. On those releases, write each bullet as a single unwrapped line.
+Bullets in an application changelog can wrap and can hold sub-bullets, as library entries do.
 
-An app on `@xh/hoist-dev-utils` 16.6 or later can also use changelog fragments. Run
-`pnpm exec xh-changelog init` from its `client-app/` folder. See the
+An app can also use changelog fragments. Run `pnpm exec xh-changelog init` from its `client-app/`
+folder. See the
 [hoist-dev-utils README](https://github.com/xh/hoist-dev-utils/blob/master/README.md#changelog-fragments).

@@ -11,8 +11,7 @@ import changelogJson from '@xh/app-changelog.json';
 import {find} from 'lodash';
 import {beforeAll, describe, expect, it} from 'vitest';
 
-// The changelog JSON that hoist-dev-utils writes from the app's CHANGELOG.md. Recent releases add
-// markdown `sections` to each version. Older ones supply only plain-text `parsed`.
+// The changelog JSON that hoist-dev-utils writes from the app's CHANGELOG.md.
 const CHANGELOG = {
     title: 'Changelog',
     versions: [
@@ -20,41 +19,22 @@ const CHANGELOG = {
             version: '3.0-SNAPSHOT',
             title: 'v3.0-SNAPSHOT - unreleased',
             date: null,
-            parsed: {_: ['Added Qux.'], 'New Features': ['Added Qux.']},
             sections: [{title: 'New Features', items: ['Added `Qux`.']}]
         },
         {
             version: '2.0.0',
             title: 'v2.0.0 - 2026-11-01',
             date: '2026-11-01',
-            parsed: {
-                _: ['Added Foo.', 'Upgraded Bar. • Removed Baz.', 'Hoist React v91.0'],
-                'New Features': ['Added Foo.'],
-                'Technical Notes': ['Upgraded Bar. • Removed Baz.']
-            },
             sections: [
                 {title: null, items: ['Hoist React v91.0']},
                 {title: 'New Features', items: ['Added `Foo`.']},
                 {title: 'Technical Notes', items: ['Upgraded `Bar`.\n* Removed `Baz`.']}
             ]
-        },
-        {
-            version: '1.0.0',
-            title: 'v1.0.0 - 2026-10-01',
-            date: '2026-10-01',
-            parsed: {
-                _: ['Added Foo.', 'Fixed Bar.'],
-                'New Features': ['Added Foo.'],
-                'Bug Fixes': ['Fixed Bar.']
-            }
         }
     ]
 };
 
-/**
- * Release notes as `ChangelogService` reads them from the build's changelog JSON, in both the
- * markdown form and the plain-text form that older hoist-dev-utils releases write.
- */
+/** Release notes as `ChangelogService` reads them from the build's changelog JSON. */
 describe('ChangelogService', () => {
     beforeAll(async () => {
         hoistCore.configs.xhChangelogConfig = {
@@ -67,23 +47,10 @@ describe('ChangelogService', () => {
         await initTestAppAsync();
     });
 
-    it('reads markdown sections when the build supplies them, minus excluded categories', () => {
-        const latest = getVersion('2.0.0');
-
-        expect(latest.isMarkdown).toBe(true);
-        expect(latest.categories).toEqual([
+    it('reads each section of a version as a category, minus excluded categories', () => {
+        expect(getVersion('2.0.0').categories).toEqual([
             {title: null, items: ['Hoist React v91.0']},
             {title: 'New Features', items: ['Added `Foo`.']}
-        ]);
-    });
-
-    it('falls back to plain-text items, without the catch-all, from an older build', () => {
-        const older = getVersion('1.0.0');
-
-        expect(older.isMarkdown).toBe(false);
-        expect(older.categories).toEqual([
-            {title: 'New Features', items: ['Added Foo.']},
-            {title: 'Bug Fixes', items: ['Fixed Bar.']}
         ]);
     });
 

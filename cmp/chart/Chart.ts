@@ -83,10 +83,17 @@ export const [Chart, chart] = hoistCmp.withFactory<ChartProps>({
             className,
             testId,
             ref,
-            children: div({
-                style: {margin: 'auto'},
-                ref: impl.chartRef
-            })
+            children: [
+                div({
+                    style: {margin: 'auto'},
+                    ref: impl.chartRef
+                }),
+                div({
+                    className: 'xh-chart__empty-text',
+                    omit: model.emptyText == null || !model.hasNoPoints,
+                    children: model.emptyText
+                })
+            ]
         });
 
         // Must check isMobileApp here because `useContextMenu` is not defined in mobile

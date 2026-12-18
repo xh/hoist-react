@@ -98,6 +98,7 @@ export const [AppMenuButton, appMenuButton] = hoistCmp.withFactory<AppMenuButton
             disabled,
             position: 'bottom-right',
             minimal: true,
+            offset: {mainAxis: 2},
             children: button({
                 icon: renderWithUserProfile ? null : Icon.menu(),
                 text: renderWithUserProfile ? userProfile({renderWithUserProfile}) : null,
