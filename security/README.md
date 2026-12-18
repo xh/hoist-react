@@ -42,7 +42,8 @@ HoistBase
 The abstract `BaseOAuthClient` manages the core OAuth lifecycle:
 
 1. **Initialization** (`initAsync`) — Attempts silent token load, falls back to interactive login
-2. **Login** (`loginAsync`) — Redirect or popup flow based on `loginMethod` config
+2. **Login** (`loginAsync`) - Redirect or popup flow based on the `loginMethodDesktop` and
+   `loginMethodMobile` config
 3. **Token acquisition** — `getIdTokenAsync()`, `getAccessTokenAsync(key)`, `getAllTokensAsync()`
 4. **Auto-refresh** — Optional background timer that keeps tokens fresh via provider cache
 5. **Re-login** — Optional interactive re-login (popup) when tokens expire and refresh fails
@@ -254,23 +255,24 @@ The `Token` class wraps a raw JWT string with convenience properties:
 | `decoded` | `PlainObject` | JWT payload decoded via `jwtDecode` |
 | `expiry` | `number` | Token expiration time in milliseconds |
 | `expiresWithin(interval)` | `boolean` | `true` if the token expires within the given interval (ms) |
-| `formattedExpiry` | `string` | Human-readable expiry (e.g. `'expires Feb 15 (in 2 hours)'`) |
+| `formattedExpiry` | `string` | Human-readable expiry (e.g. `'expires 3:15pm (2 hours from now)'`) |
 | `equals(other)` | `boolean` | Compare token values |
 
 ## Common Pitfalls
 
 ### Missing Audience with Auth0
 
-Auth0 returns **opaque** (non-JWT) access tokens when no `audience` is specified. Always provide
-an `audience` — both in `AuthZeroClientConfig.audience` and in each `AuthZeroTokenSpec.audience` —
-to receive proper JWT access tokens that can be decoded and validated.
+Auth0 returns **opaque** (non-JWT) access tokens when no `audience` is specified. Always set
+`audience` on each `AuthZeroTokenSpec` to receive proper JWT access tokens that can be decoded and
+validated. For a single-audience app, also set `AuthZeroClientConfig.audience` to the same value.
+See the config table above.
 
 ### Popup Blockers
 
 Both clients support popup-based login as an alternative to redirects. However, browsers commonly
-block popup windows by default. If using `loginMethod: 'POPUP'`, users may need to explicitly
-allow popups for the application's domain. The clients provide user-facing error messages when
-popup blocking is detected.
+block popup windows by default. If `loginMethodDesktop` or `loginMethodMobile` is `'POPUP'`,
+users may need to explicitly allow popups for the application's domain. The clients provide
+user-facing error messages when popup blocking is detected.
 
 Enterprise deployments can use Chrome's
 [`PopupsAllowedForUrls`](https://chromeenterprise.google/policies/popups-allowed-for-urls/)

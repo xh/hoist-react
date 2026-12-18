@@ -76,9 +76,7 @@ class ViewManagers {
         this.portfolioGridView = await ViewManagerModel.createAsync(
             {
                 type: 'portfolioGridView',
-                typeDisplayName: 'view',
-                enableGlobal: true,
-                enableSharing: true
+                typeDisplayName: 'view'
             },
             ctx
         );
@@ -113,15 +111,15 @@ and clear naming keeps them distinct.
 | Property | Type | Description |
 |----------|------|-------------|
 | `type` | `string` | Unique discriminator for this class of views (required) |
-| `typeDisplayName` | `string` | User-facing name (e.g., "view", "dashboard"). Defaults to `type`. |
+| `typeDisplayName` | `string` | User-facing name (e.g., "view", "dashboard"). Always lowercased. Defaults to `type` split into lowercase words, so `portfolioGridView` gives "portfolio grid view". |
 | `instance` | `string` | For multiple managers of same type in one app. For one created per tab or session, set `persistCurrentView: false`. |
-| `persistCurrentView` | `boolean` | `false` to keep this instance's current view off the server |
-| `enableDefault` | `boolean` | Allow selecting in-code default state |
-| `enableAutoSave` | `boolean` | Allow auto-save for owned views |
-| `enableGlobal` | `boolean` | Enable global (admin-managed) views |
-| `enableSharing` | `boolean` | Allow sharing personal views |
+| `persistCurrentView` | `boolean` | `false` to keep this instance's current view off the server. Defaults to `true`. |
+| `enableDefault` | `boolean` | Allow selecting in-code default state. Defaults to `true`. |
+| `enableAutoSave` | `boolean` | Allow auto-save for owned views. Defaults to `true`. |
+| `enableGlobal` | `boolean` | Allow users to create and manage global (admin-managed) views. Defaults to `true`. |
+| `enableSharing` | `boolean` | Allow sharing personal views. Defaults to `true`. |
 | `manageGlobal` | `boolean` | `false` to hide global view management even if the server allows it. Defaults to the server's answer - see [Global views](#sharing-and-visibility). |
-| `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh |
+| `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh. Defaults to `true`. |
 | `defaultDisplayName` | `string` | Label for in-code default option |
 | `globalDisplayName` | `string` | Label for global views |
 | `initialViewSpec` | `(views) => ViewInfo` | Function to select initial view |
@@ -215,8 +213,8 @@ await vmModel.deleteViewsAsync([viewInfo1, viewInfo2]);
 
 ### Sharing and Visibility
 
-Views support three ownership/visibility levels. Any or all of the sharing modes can be disabled
-via configuration.
+Views support three ownership/visibility levels. The `enableSharing` and `enableGlobal` flags
+control whether users can create and manage shared and global views.
 
 **Private views** (`isOwned: true, isShared: false`) - Owned by a user, visible only to them.
 This is the default when a user creates a new view.
@@ -224,16 +222,21 @@ This is the default when a user creates a new view.
 **Shared views** (`isOwned: true, isShared: true`) - Owned by a user who has opted to make them
 discoverable by other users. Other users can find and select shared views via the management
 dialog, but shared views do not appear on other users' menus by default - users must explicitly
-pin them for quick access. Only the owner can edit a shared view. Requires `enableSharing: true`.
+pin them for quick access. Only the owner can edit a shared view. Set `enableSharing: false` to
+stop users from sharing and managing shared views. Existing shared views still load, and pinned
+ones still show in the menu.
 
 **Global views** (`isGlobal: true, owner: null`) - Not owned by any user and visible to all.
 Global views are typically curated by administrators and represent canonical/standard
-configurations. They appear pinned on all users' menus by default (users can unpin them).
-Requires `enableGlobal: true`.
+configurations. They appear pinned on all users' menus by default (users can unpin them). Set
+`enableGlobal: false` to stop users from creating and managing global views. Existing global views
+still load, and pinned ones still show in the menu.
 
-The server decides who can create or edit global views. Hoist Core v42+ enforces this in
+The server decides who can create or edit global views. Hoist Core enforces this in
 `JsonBlobService`, using roles from the `xhJsonBlobConfig.globalWriteRoles` soft config. The config
-is keyed by view `type`, with `*` as the fallback, and defaults to `HOIST_ADMIN` only:
+is keyed by view `type`, with `*` as the fallback, and defaults to `HOIST_ADMIN` only. A type's
+list replaces the `*` list. In this example, add `HOIST_ADMIN` to the `portfolioGridView` list to
+keep admin access:
 
 ```json
 {
@@ -248,8 +251,7 @@ The server returns its answer for the current user with the model's views, and
 `ViewManagerModel.manageGlobal` reflects it - apps don't need to repeat the role on the client. The
 `manageGlobal` config can only restrict: set it to `false` to hide global view management on a
 particular model. That's mainly useful when several models share a `type`, since the server applies
-one role list per type. With Hoist Core before v42, the server sends no answer and `manageGlobal`
-falls back to the config value, defaulting to `false`.
+one role list per type.
 
 See the
 [hoist-core JsonBlob documentation](https://github.com/xh/hoist-core/blob/develop/docs/jsonblob.md#configuration)
@@ -258,8 +260,6 @@ for the full server-side access rules.
 ```typescript
 const vmModel = await ViewManagerModel.createAsync({
     type: 'portfolioGridView',
-    enableGlobal: true,
-    enableSharing: true,
     globalDisplayName: 'Acme Corp'  // Customizable label (default "global")
 });
 
@@ -290,7 +290,7 @@ vmModel.userUnpin(viewInfo);
 
 // Check pin state
 viewInfo.isPinned;       // Effective pinned state (user preference or default)
-viewInfo.isUserPinned;   // User's explicit preference, or null if using default
+viewInfo.isUserPinned;   // User's explicit preference, or undefined if using default
 ```
 
 ### Auto-Save
@@ -466,7 +466,7 @@ via `hideNewColumns`.
 class MyModelClass extends HoistModel {
     @computed
     get showGlobalViewBanner(): boolean {
-        return this.portfolioGridViewManager.view?.isGlobal;
+        return viewManagers.portfolioGridView.view?.isGlobal;
     }
 }
 ```
@@ -474,5 +474,6 @@ class MyModelClass extends HoistModel {
 ## Related Packages
 
 - [`/core/`](../../core/README.md) - PersistenceProvider, ViewManagerProvider interfaces
-- [`/svc/`](../../svc/README.md) - JsonBlobService for backend storage of views
+- [`/svc/`](../../svc/README.md) - `JsonBlob` type. Hoist Core's `ViewService` stores views as
+  JsonBlobs, via the `xhView` endpoints.
 - `/desktop/cmp/viewmanager/` - Desktop ViewManager UI component

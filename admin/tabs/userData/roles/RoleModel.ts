@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {getAppModel} from '@xh/hoist/admin/AdminUtils';
+import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import {RecategorizeDialogModel} from '@xh/hoist/admin/tabs/userData/roles/recategorize/RecategorizeDialogModel';
 import {FilterChooserModel} from '@xh/hoist/cmp/filter';
 import type {GridContextMenuItemLike} from '@xh/hoist/cmp/grid';
@@ -38,6 +39,7 @@ export class RoleModel extends HoistModel {
 
     @managed gridModel: GridModel;
     @managed filterChooserModel: FilterChooserModel;
+    @managed private selectionRouteModel: SelectionRouteModel;
     @managed readonly roleEditorModel = new RoleEditorModel(this);
     @managed recategorizeDialogModel = new RecategorizeDialogModel(this);
 
@@ -78,6 +80,15 @@ export class RoleModel extends HoistModel {
 
         this.gridModel = this.createGridModel();
         this.filterChooserModel = this.createFilterChooserModel();
+
+        this.selectionRouteModel = new SelectionRouteModel({
+            gridModel: this.gridModel,
+            route: 'default.general.roles',
+            param: 'name',
+            unit: 'Role',
+            getKey: it => (it.data.isGroupRow ? null : it.data.name),
+            clearFilter: true
+        });
 
         this.addReaction({
             track: () => this.showInGroups,

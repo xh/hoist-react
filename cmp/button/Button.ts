@@ -29,7 +29,7 @@ import type {ButtonHTMLAttributes, ReactElement, ReactNode, Ref} from 'react';
 import {useContext} from 'react';
 import './Button.scss';
 import {ButtonGroupContext} from './impl/ButtonGroupContext';
-import {BUTTON_TOOLTIP_OPEN_DELAY, tooltipTargetHandlers} from './impl/ButtonTooltip';
+import {buttonTooltipOpenDelay, tooltipTargetHandlers} from './impl/ButtonTooltip';
 
 export interface ButtonProps<M extends HoistModel = null>
     extends
@@ -230,7 +230,7 @@ export const [Button, button] = hoistCmp.withFactory<ButtonProps, ButtonDefaults
         if (isMobile || isBlankNode(tooltipConfig?.content as ReactNode)) return renderButton();
 
         return tooltipCmp({
-            hoverOpenDelay: BUTTON_TOOLTIP_OPEN_DELAY,
+            hoverOpenDelay: buttonTooltipOpenDelay(hasText),
             ...tooltipConfig,
             renderTarget: renderButton
         });

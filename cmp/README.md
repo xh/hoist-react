@@ -36,7 +36,7 @@ and use them identically on desktop and mobile. The platform-specific packages p
 components built with platform-appropriate UI libraries:
 
 - `/desktop/cmp/grid/` - Cell editors, column chooser dialog, filter UI
-- `/mobile/cmp/grid/` - Column chooser sheet
+- `/mobile/cmp/grid/` - Full-screen column chooser dialog
 
 The core grid functionality (sorting, grouping, selection, data binding) works the same everywhere.
 
@@ -168,7 +168,8 @@ techniques.
 | Sub-package | Description |
 |-------------|-------------|
 | `/form/` | Form container, field models, and FormFieldSet for grouped validation. [See README](./form/README.md) |
-| `/input/` | Base input model and props for platform inputs. [See README](./input/README.md) |
+| `/input/` | Inputs shared by desktop and mobile (TextInput, TextArea, NumberInput, SearchInput, Select, Checkbox, SwitchInput, RadioInput), plus the base input model and props. Platform-only inputs are in `desktop/cmp/input` and `mobile/cmp/input`. [See README](./input/README.md) |
+| `/button/` | Buttons shared by desktop and mobile: Button, ButtonGroup, MenuButton, SplitButton and common app buttons such as RefreshButton. [See README](./button/README.md) |
 
 ### Navigation
 
@@ -189,7 +190,7 @@ techniques.
 
 | Sub-package | Description |
 |-------------|-------------|
-| `/viewmanager/` | Save and restore named views with GridModel state. [See README](./viewmanager/README.md) |
+| `/viewmanager/` | Save and restore named views of persisted state - grids, dashboards or other stateful components. [See README](./viewmanager/README.md) |
 
 ### Feedback and Status
 
@@ -209,6 +210,7 @@ techniques.
 | Sub-package | Description |
 |-------------|-------------|
 | `/ag-grid/` | AgGridModel wrapper for ag-Grid integration |
+| `/clipboard/` | Copy text to the clipboard from a menu item (`clipboardMenuItem()`) |
 | `/clock/` | Real-time clock display |
 | `/dialog/` | Modal dialog over the app, for desktop and mobile (Dialog). [See README](./dialog/README.md) |
 | `/drawer/` | Modal container docked to one side of the window, for menu blades and side panels (Drawer). [See README](./drawer/README.md) |
@@ -218,6 +220,7 @@ techniques.
 | `/pinpad/` | PIN entry interface |
 | `/popover/` | Content that floats beside a target, opened by click or hover (Popover). [See README](./popover/README.md) |
 | `/relativetimestamp/` | Human-readable relative time display |
+| `/tooltip/` | Short label beside a target, shown on hover or keyboard focus (Tooltip). [See README](./tooltip/README.md) |
 | `/websocket/` | WebSocket indicator component |
 
 ## Key Sub-Packages
@@ -283,6 +286,7 @@ representation rather than tabular columns.
 
 ```typescript
 import {dataView, DataViewModel} from '@xh/hoist/cmp/dataview';
+import {div, img, span} from '@xh/hoist/cmp/layout';
 
 const dataViewModel = new DataViewModel({
     store: {fields: ['title', 'description', 'thumbnail']},
@@ -324,6 +328,7 @@ base styling. Children are arranged vertically in a flexbox container by default
 
 ```typescript
 import {card, CardModel} from '@xh/hoist/cmp/card';
+import {Icon} from '@xh/hoist/icon';
 
 // Simple static card - no model needed (created automatically)
 card({

@@ -7,8 +7,8 @@ focus. It presents itself to assistive tech with the `tooltip` role, and works o
 mobile.
 
 A tooltip is a hover [`Popover`](../popover/README.md) with tooltip defaults and styling. The
-`Popover` props it accepts behave as documented there. It opens above its target, which keeps it
-off the next button in a toolbar, and below when there is no room above.
+`Popover` props it accepts behave as documented there. It opens below its target, so that it
+reads after the thing it explains. It opens above when there is no room below.
 
 ## Choosing an interaction kind
 
@@ -65,6 +65,21 @@ button({
 })
 ```
 
+## Open delay
+
+How long a tooltip waits depends on what it is for:
+
+| Tooltip | Opens after | Why |
+|---|---|---|
+| `Tooltip` | 100ms | The user hovers to read it |
+| Icon-only button or segment | 200ms | It is the only label |
+| Grid cell or header | About 200ms | Many cells have one, so it must not flash |
+| Button or segment with text | 500ms | It only adds detail, and the user is about to click |
+| Tab | 1,000ms | It only adds detail to the tab title |
+
+Set `hoverOpenDelay` to change it, on a `Tooltip` or in a button's `tooltip` config. For a grid, see
+[Grid tooltips](../grid/README.md#tooltips).
+
 ## Common Pitfalls
 
 - **Prefer a desktop button's `tooltip` prop to wrapping it.** It adds no wrapper element, and it
@@ -72,4 +87,6 @@ button({
 - **Expect clicks in a tooltip to stop there.** A click inside a tooltip does not reach the
   components that hold it, such as the tab whose title shows the tooltip.
 - **Style tooltips with the `--xh-tooltip-*` CSS variables**, or target the `xh-tooltip` class. For
-  long content, set `--xh-tooltip-max-height`. Past that height the tooltip scrolls.
+  long content, set `--xh-tooltip-max-height`. Past that height the tooltip scrolls. The tooltip
+  look, `intent`, `compact` and the `--xh-tooltip-*` variables apply on desktop only. On mobile a
+  tooltip takes the plain popover look.

@@ -6,7 +6,7 @@
 | [Basic Usage](#basic-usage) | Minimal panel examples with titles, icons, and toolbars |
 | [Layout](#layout) | Internal vframe structure and content flow |
 | [contentBoxProps](#contentboxprops) | Controlling the inner content frame (padding, flex, scroll) |
-| [scrollable](#scrollable) | Convenience shorthand for vertical content scrolling |
+| [scrollable](#scrollable) | Vertical content scrolling with block layout |
 | [Toolbars](#toolbars) | tbar/bbar, separators, compact mode, and overflow menus |
 | [Panel + Grid Pattern](#panel--grid-pattern) | Common panel-wrapping-grid structure from real apps |
 | [Mask](#mask) | Loading overlays with TaskObserver and onLoad binding |
@@ -64,7 +64,7 @@ Panel's internal layout is a `vframe` (vertical flexbox). Content flows top-to-b
 │  tbar                    │
 ├──────────────────────────┤
 │                          │
-│  children (items/item)   │  ← contentBoxProps targets this area
+│  children                │  ← contentBoxProps targets this area
 │                          │
 ├──────────────────────────┤
 │  bbar                    │
@@ -74,6 +74,9 @@ Panel's internal layout is a `vframe` (vertical flexbox). Content flows top-to-b
 When no `width`, `height`, or `flex` is specified, Panel defaults to `flex: 'auto'`, allowing it to
 fill available space within its parent container.
 
+A panel that is collapsible, resizable, or shows a splitter ignores layout props such as `width`,
+`height`, and `flex`. It sizes from its `PanelModel`: `defaultSize`, then the user's resize.
+
 **Note:** Padding props (`padding`, `paddingTop`, etc.) are stripped from Panel. The header and
 toolbars are designed to be flush with the panel edges — use `contentBoxProps` to apply padding to
 the content area instead.
@@ -82,9 +85,9 @@ the content area instead.
 
 The `contentBoxProps` prop provides direct control over the inner frame that wraps Panel's children.
 This frame sits between the top and bottom toolbars and receives the CSS class
-`xh-panel__content`. It defaults to `flexDirection: 'column'` with `flex: 'auto'` and
-`overflow: 'hidden'` (the latter two inherited from the `frame()` layout primitive), matching
-Panel's standard vertical layout.
+`xh-panel__content`. It uses `flexDirection: 'column'` by default, matching Panel's standard
+vertical layout. The frame always has `flex: 'auto'`, which `contentBoxProps` cannot override. Its
+`overflow: 'hidden'` comes from `box()` and can be overridden.
 
 Use `contentBoxProps` to apply padding, change flex direction, enable scrolling, or add custom
 classes — without introducing extra wrapper elements or CSS overrides. Pass `className` within
@@ -118,13 +121,17 @@ This mirrors the `contentBoxProps` API available on `Card`.
 
 ## scrollable
 
-The `scrollable` prop is a convenience shorthand that sets `overflowY: 'auto'` on the content
-area, keeping the header and toolbars fixed while content scrolls vertically. This is equivalent
-to `contentBoxProps: {overflowY: 'auto'}` but reads more naturally for the common case:
+The `scrollable` prop sets `display: 'block'` and `overflowY: 'auto'` on the content frame, keeping
+the header and toolbars fixed while content scrolls vertically. Use it for flowing content such as
+long forms. The block display means flex sizing of children, such as `grid()`, no longer applies.
+
+To scroll while keeping the flex layout, use `contentBoxProps` instead:
 
 ```typescript
-// These are equivalent:
+// Block layout - for flowing content
 panel({scrollable: true, children: longForm()})
+
+// Flex layout is kept
 panel({contentBoxProps: {overflowY: 'auto'}, children: longForm()})
 ```
 
@@ -241,7 +248,7 @@ The `mask` prop displays a loading overlay on the panel. It accepts several form
 has load support. This is the simplest and most common pattern:
 
 ```typescript
-// Model implements doLoadAsync via @managed LoadSupport
+// Model overrides doLoadAsync - Hoist installs LoadSupport automatically
 panel({
     mask: 'onLoad',
     children: grid()
@@ -341,6 +348,10 @@ internally.
 `PanelModel` requires both `defaultSize` and `side` when `collapsible` or `resizable` is true.
 These tell the panel which dimension to control and which direction to collapse toward.
 
+Both flags default to `true`. The requirement applies to any `modelConfig` unless it sets
+`collapsible: false` and `resizable: false`. If a value is missing, the model logs an error and
+disables collapsing and resizing.
+
 ### Configuration
 
 ```typescript
@@ -389,7 +400,7 @@ panel({
 | `collapsible` | `true` | Can the panel be collapsed? |
 | `resizable` | `true` | Can the panel be resized by dragging? |
 | `side` | — | Side toward which the panel collapses/shrinks (`'top'`, `'bottom'`, `'left'`, `'right'`). Relates to the panel's position within a parent `hbox` or `vbox`. |
-| `defaultSize` | — | Default size in pixels (number) or percent (string, e.g. `'30%'`). Percentage is used for initial sizing only — once the user resizes, the size is stored in pixels (including when persisted). |
+| `defaultSize` | — | Default size in pixels (number) or percent (string, e.g. `'30%'`). Percentage is used for initial sizing only. Drag and keyboard resizes store pixels, including when persisted. A double-click reset restores `defaultSize` as given. |
 | `minSize` | `0` | Minimum resize size in pixels. |
 | `maxSize` | `null` | Maximum resize size in pixels. |
 | `defaultCollapsed` | `false` | Start collapsed? |
@@ -400,6 +411,11 @@ panel({
 | `renderMode` | `'lazy'` | How collapsed content is rendered: `'lazy'` (render once, preserve), `'always'`, or `'unmountOnHide'`. |
 | `refreshMode` | `'onShowLazy'` | How collapsed content is refreshed when re-expanded. |
 | `resizeWhileDragging` | `false` | Redraw panel continuously during resize drag. |
+| `modalSupport` | `false` | Enable the modal pop-out. Pass `true` or a `ModalSupportConfig`. See [Modal Support](#modal-support). |
+| `errorBoundary` | `false` | Wrap the panel content, excluding the header, in an `ErrorBoundary`. Pass `true` or an `ErrorBoundaryConfig`. |
+| `persistWith` | `null` | Options for persisting collapsed state and size. See [Persistence](#persistence). |
+| `showModalToggleButton` | `true` | Show a modal toggle button in the panel header. Applies only when `modalSupport` is set. See [Modal Controls](#modal-controls). |
+| `xhName` | `null` | Optional developer-facing name for the model, shown in logs and tools. |
 
 ### App-Level Defaults
 
@@ -422,7 +438,8 @@ in the table above.
 The splitter is a 1px line with an invisible 8px grab area (20px on touch screens). On hover, an
 accent line and a collapse button fade in.
 
-- Drag to resize. Double-click to reset to `defaultSize`.
+- Drag to resize. Double-click to reset to `defaultSize`, or, on a collapsible panel that is not
+  resizable, to toggle collapse.
 - Drag a collapsible panel below half its `minSize` (at least 24px) to collapse it. The line turns
   orange and the content dims to preview the collapse. Drag back to cancel.
 - The splitter is focusable. Arrow keys resize by 10px, or 50px with Shift. Enter toggles
@@ -501,8 +518,8 @@ panel({
 })
 ```
 
-Header items are hidden when the panel is collapsed — only the title, icon, and built-in
-collapse/modal toggle buttons are shown in the collapsed header.
+Header items are hidden when the panel is collapsed. The collapsed header shows only the title,
+icon, and the built-in collapse toggle button.
 
 ## headerIntent
 
@@ -595,8 +612,9 @@ panel({
 
 - `modalToggleButton()` — Place in a toolbar to give users a button to toggle modal state. Shows
   an "open external" icon inline and a "close" icon when in modal state.
-- `showModalToggleButton: true` (default when `modalSupport` is enabled) — Automatically adds a
-  toggle button to the panel header.
+- `showModalToggleButton` - A `modelConfig` option. It defaults to `true` when `modalSupport` is
+  set. The toggle button shows in the panel header, so the panel needs a `title`, `icon`, or
+  `headerItems`. Without a header, add `modalToggleButton()` to a toolbar.
 - Double-clicking the header while in modal state closes the modal.
 
 ### ModalSupportConfig Options
@@ -647,7 +665,7 @@ See [Collapsing and Resizing](#collapsing-and-resizing) for the full `PanelConfi
 
 Panel resolves `'onLoad'` by looking up the `loadObserver` on the nearest context model. If that
 model does not implement `doLoadAsync` (and therefore has no `loadObserver`), the mask will
-silently fail — no mask will appear, and a warning will be logged to the console. Ensure the model
+fail. No mask appears, and Panel logs a warning to the console. Ensure the model
 linked to the panel has LoadSupport enabled, or bind to a specific `TaskObserver` instead.
 
 ```typescript

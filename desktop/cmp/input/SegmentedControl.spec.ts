@@ -9,8 +9,8 @@ import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
+import {act, fireEvent, render, screen} from '@testing-library/react';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * How the desktop SegmentedControl shows and selects its options.
@@ -77,6 +77,34 @@ describe('SegmentedControl (desktop)', () => {
             'Delete',
             null
         ]);
+    });
+
+    it('opens the tooltip of an icon-only option sooner than one with text', async () => {
+        renderBound(null, {
+            options: [
+                {value: 'a', icon: Icon.add(), tooltip: 'Add'},
+                {value: 'b', label: 'Copy', tooltip: 'Copy it'}
+            ]
+        });
+        const [iconOnly, withText] = screen.getAllByRole('radio'),
+            isOpenAfter = async (ms: number) => {
+                await act(() => vi.advanceTimersByTimeAsync(ms));
+                return screen.queryByRole('tooltip') != null;
+            };
+        vi.useFakeTimers();
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+
+        fireEvent.mouseEnter(iconOnly);
+        expect(await isOpenAfter(250)).toBe(true);
+        fireEvent.mouseLeave(iconOnly);
+        fireEvent.mouseMove(document.body);
+        expect(await isOpenAfter(1000)).toBe(false);
+
+        fireEvent.mouseEnter(withText);
+        expect(await isOpenAfter(450)).toBe(false);
+        expect(await isOpenAfter(100)).toBe(true);
     });
 
     it('shows an option tooltip on hover, and keeps the roving tab order and arrow keys', async () => {

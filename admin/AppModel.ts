@@ -81,7 +81,7 @@ export class AppModel extends HoistAppModel {
                 path: '/general',
                 children: [
                     {name: 'about', path: '/about'},
-                    {name: 'config', path: '/config'},
+                    {name: 'config', path: '/config?name'},
                     {name: 'alertBanner', path: '/alertBanner'},
                     {
                         name: 'instances',
@@ -94,11 +94,11 @@ export class AppModel extends HoistAppModel {
                             {name: 'services', path: '/services'}
                         ]
                     },
-                    {name: 'metrics', path: '/metrics'},
-                    {name: 'objects', path: '/objects'},
-                    {name: 'jsonBlobs', path: '/jsonBlobs'},
+                    {name: 'metrics', path: '/metrics?name'},
+                    {name: 'objects', path: '/objects?name'},
+                    {name: 'jsonBlobs', path: '/jsonBlobs?token'},
                     {name: 'users', path: '/users'},
-                    {name: 'roles', path: '/roles'},
+                    {name: 'roles', path: '/roles?name'},
                     {name: 'prefs', path: '/prefs'}
                 ]
             },

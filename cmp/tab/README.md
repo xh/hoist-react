@@ -6,8 +6,9 @@ The `/cmp/tab/` package provides Hoist's tabbed interface system - components an
 organizing content into switchable views. The system supports routing integration, lazy rendering,
 smart refresh strategies, nested tab containers, and dynamic (user-configurable) tabs.
 
-Platform-specific TabContainer components in `/desktop/cmp/tab/` and `/mobile/cmp/tab/` render
-the tab UI while sharing the cross-platform models defined here.
+This package also defines the cross-platform `TabContainer` component. It renders the desktop or
+mobile implementation, which live in `/desktop/cmp/tab/` and `/mobile/cmp/tab/` and share the
+models defined here.
 
 ## Architecture
 
@@ -40,8 +41,7 @@ The main model for configuring and managing a tabbed interface.
 ### Basic Usage
 
 ```typescript
-import {TabContainerModel} from '@xh/hoist/cmp/tab';
-import {tabContainer} from '@xh/hoist/desktop/cmp/tab';  // or mobile
+import {TabContainerModel, tabContainer} from '@xh/hoist/cmp/tab';
 
 const tabModel = new TabContainerModel({
     tabs: [
@@ -154,17 +154,17 @@ Control when tab content is refreshed:
 
 | Mode | Description |
 |------|-------------|
-| `'onShowLazy'` | Refresh on show, skip if not stale (default) |
-| `'onShowAlways'` | Refresh every time tab is shown |
-| `'onLoadAlways'` | Refresh on load and every show |
-| `'never'` | Only refresh when explicitly requested |
+| `'always'` | Refresh on every request, even while the tab is hidden |
+| `'onShowLazy'` | Refresh on show only if a refresh was requested while hidden (default) |
+| `'onShowAlways'` | Refresh every time the tab is shown, whether or not a refresh was requested |
+| `'skipHidden'` | Ignore refresh requests while hidden. Do not refresh on show |
 
 ```typescript
 const tabModel = new TabContainerModel({
     refreshMode: 'onShowLazy',
     tabs: [
         {id: 'dashboard', content: dashboard, refreshMode: 'onShowAlways'},
-        {id: 'settings', content: settings, refreshMode: 'never'}
+        {id: 'settings', content: settings, refreshMode: 'skipHidden'}
     ]
 });
 ```
@@ -189,13 +189,16 @@ tabModel.prevTab;       // Previous enabled tab
 
 ### Dynamic Tabs
 
-Add, remove, and modify tabs at runtime:
+Add, remove, and modify tabs at runtime. `setTabs()`, `addTab()` and `removeTab()` throw if the
+container has a `route` and on mobile. `requestRemoveTabAsync()` throws there too when it removes
+a tab.
 
 ```typescript
 // Add a tab
 tabModel.addTab({
     id: 'newTab',
     title: 'New Tab',
+    showRemoveAction: true,   // Required for requestRemoveTabAsync() to remove it
     content: () => newTabPanel()
 }, {
     index: 2,                 // Insert position
@@ -206,7 +209,8 @@ tabModel.addTab({
 tabModel.removeTab('newTab');
 tabModel.removeTab(tabModel.findTab('newTab'));
 
-// Remove a tab at the user's request, as its close button and a middle-click do
+// Remove a tab at the user's request, as its close button and a middle-click do.
+// Removes only a tab with showRemoveAction.
 await tabModel.requestRemoveTabAsync('newTab');
 
 // Update tab title
@@ -238,7 +242,7 @@ The dynamic switcher enables users to customize their tab bar:
 - **Drag-and-drop reordering** - Users can reorder tabs by dragging
 - **Favorites** - Mark frequently-used tabs for quick access
 - **Overflow handling** - Smooth horizontal scrolling when tabs exceed available width
-- **Persistence** - Tab order and favorites persist across sessions
+- **Persistence** - Favorites, and their order, persist across sessions
 
 Recommended for any tab container, especially an app's primary navigation container, where a non-trivial
 number of tabs are available and/or some users might focus on particular tabs but not need others.
@@ -328,11 +332,12 @@ const tabModel = new TabContainerModel({
     tabs: [...],
     persistWith: {
         localStorageKey: 'mainTabs',
-        persistActiveTabId: true,        // Remember last active tab
-        persistFavoriteTabIds: true      // For dynamic switcher
+        persistActiveTabId: true  // Remember last active tab
     }
 });
 ```
+
+`persistFavoriteTabIds` defaults to `true` when the container has a dynamic switcher.
 
 **Note:** `persistActiveTabId` and `route` cannot both be used - routing takes precedence.
 
@@ -360,8 +365,11 @@ Configuration for individual tabs within a container.
 ### Content Types
 
 ```typescript
-// Function returning content (recommended for lazy rendering)
+// Function returning content
 {id: 'panel', content: () => myPanel()}
+
+// Element factory or component
+{id: 'overview', content: overviewPanel}
 
 // Direct element
 {id: 'static', content: myStaticElement}
@@ -384,6 +392,8 @@ Configuration for individual tabs within a container.
     }
 }
 ```
+
+Use `renderMode` to control when content mounts.
 
 ### TabModel Methods
 
@@ -425,7 +435,7 @@ class OrdersTabModel extends HoistModel {
 {
     id: 'orders',
     content: () => ordersTab(),
-    refreshMode: 'onShowLazy'  // Refresh when shown if stale
+    refreshMode: 'onShowLazy'  // Refresh on show if requested while hidden
 }
 ```
 
@@ -463,7 +473,7 @@ const tabModel = new TabContainerModel({
         {
             id: 'debug',
             content: debugPanel,
-            omit: XH.environmentService.isProduction
+            omit: () => XH.environmentService.isProduction()
         }
     ]
 });
@@ -513,8 +523,8 @@ tabModel.activeTabId = 'details';
 tabModel.setActiveTabId('details');
 ```
 
-`setActiveTabId()` handles routing updates, refresh triggers, and other side effects that direct
-property assignment would bypass. It can also be used as a bind target for UI controls (e.g.,
+`setActiveTabId()` handles routing updates, last-active tab tracking, and the disabled check that
+direct property assignment would bypass. It can also be used as a bind target for UI controls (e.g.,
 SegmentedControl) that need to switch tabs.
 
 ### Missing Route Definitions
@@ -540,6 +550,6 @@ getRoutes() {
 
 ## Related Packages
 
-- `/desktop/cmp/tab/` - Desktop TabContainer component and tab switcher
-- `/mobile/cmp/tab/` - Mobile TabContainer component with a docked button switcher
+- `/desktop/cmp/tab/` - Desktop tab switchers and the internal desktop TabContainer implementation
+- `/mobile/cmp/tab/` - Internal mobile TabContainer implementation with a docked button switcher
 - [`/core/`](../../core/README.md) - RefreshContextModel, RenderMode, RefreshMode

@@ -17,7 +17,6 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 **Library developers:** In addition to the docs below, see
 [`/CLAUDE.md`](../CLAUDE.md) for architecture patterns and AI assistant guidance, and
 [Coding Conventions](./coding-conventions.md) for detailed code style and naming conventions.
-See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage tracking and conventions.
 
 ## Quick Reference by Task
 
@@ -84,6 +83,7 @@ See [`docs-roadmap.md`](./planning/docs-roadmap.md) for documentation coverage t
 | Serve a Hoist library's docs through Hoist Docs | [Companion Library Docs](./companion-library-docs.md) |
 | Customize colors, fonts, spacing, or theme | [`/styles/`](../styles/README.md) + [Theming](./theming.md) |
 | Follow XH coding conventions | [Coding Conventions](./coding-conventions.md)                                                                       |
+| Write or update documentation | [Documentation Conventions](./doc-conventions.md) |
 | Check hoist-react / hoist-core / hoist-dev-utils version compatibility | [Version Compatibility](./version-compatibility.md)                                              |
 | Upgrade to a new major hoist-react version | [Upgrade Notes](#upgrade-notes)                                                                                     |
 
@@ -157,6 +157,7 @@ Cross-cutting documentation that spans multiple packages:
 | [Theming](./theming.md) | Color system behind the light and dark themes, with recipes to re-skin a theme. Type sizes and heights | neutral ramp, `--xh-neutral-hue`, `--xh-neutral-tint`, `--xh-bg`, `--xh-bg-alt`, intent colors, color families, `Colors`, `-text-color`, contrast, dark theme, `--xh-font-size`, `--xh-line-height`, grid row heights |
 | [Test Automation](./test-automation.md) | Test automation support via testId selectors | testId, TestSupportProps, data-testid, getTestId, FormField auto-testId, XH.getModelByTestId |
 | [Coding Conventions](./coding-conventions.md) | Coding conventions for imports, naming, class structure, component patterns, null handling, async, error handling, logging, and CSS | conventions, code style, imports, naming, TypeScript, class structure, hoistCmp, exports, async, error handling, logging, CSS, BEM |
+| [Documentation Conventions](./doc-conventions.md) | How to write and maintain hoist-react docs: principles, README sections, code samples, index and registry | documentation, README, code samples, doc comments, index, registry |
 | [Version Compatibility](./version-compatibility.md) | Reference mapping hoist-react releases to required/recommended hoist-core and hoist-dev-utils versions | version matrix, hoist-core pairing, hoist-dev-utils pairing, node version, upgrade requirements, compatibility |
 
 ### Supporting Packages
@@ -171,10 +172,12 @@ Cross-cutting documentation that spans multiple packages:
 
 ### Other Packages
 
-Additional packages without dedicated READMEs — see [docs-roadmap.md](./planning/docs-roadmap.md)
-for planned coverage:
+Additional packages without dedicated READMEs:
 
-`/admin/`
+- `/admin/`
+- `/dynamics/` - platform-specific classes that cross-platform code binds at startup
+- `/exception/` - `HoistException`, covered in [Error Handling](./error-handling.md)
+- `/test-support/` - the `@xh/hoist/test-support` kit, covered in [Unit Testing](./unit-testing.md)
 
 ## DevOps and Environment
 
@@ -210,7 +213,7 @@ breaking changes, before/after code examples, and verification checklists.
 | [v90](./upgrade-notes/v90-upgrade-notes.md) | 2026-11-02 | 🟢 LOW | numbro removed (`formatConfig`), desktop `DateInput` on react-day-picker 10, Onsen UI removed from mobile, `Column.textRenderer` on built-in column specs, panel splitter redesign, renderer import paths, removed libraries |
 | [v89](./upgrade-notes/v89-upgrade-notes.md) | 2026-10-13 | 🟢 LOW | TypeScript 7 (strongly recommended), `GridFilterModelConfig.fieldSpecs` no longer an allow-list |
 | [v88](./upgrade-notes/v88-upgrade-notes.md) | 2026-09-28 | 🔴 HIGH | TC39 decorators (`accessor`, no `makeObservable`) + dev-utils 16 / Rsbuild, MobX 7 named exports, AG Grid 36 + Theming API, React 19.3, v86 scheduled removals |
-| [v87](./upgrade-notes/v87-upgrade-notes.md) | TBD | 🟠 MEDIUM | React 19 + Floating UI popovers, data-layer perf overhaul (`leafMap`, `getCubeLeaves`, `StoreRecord.data` access), new column chooser + `RowDragModule`, hoist-core >= 40.5.0 |
+| [v87](./upgrade-notes/v87-upgrade-notes.md) | 2026-08-25 | 🟠 MEDIUM | React 19 + Floating UI popovers, data-layer perf overhaul (`leafMap`, `getCubeLeaves`, `StoreRecord.data` access), new column chooser + `RowDragModule`, hoist-core >= 40.5.0 |
 | [v86](./upgrade-notes/v86-upgrade-notes.md) | 2026-06-12 | 🟠 MEDIUM | AG Grid 34→35, CodeInput → CodeMirror v6 (`mode`→`language`), FileChooser redesign, mobile DateInput native picker, `Runner` API + `withSpan` deprecation |
 | [v85](./upgrade-notes/v85-upgrade-notes.md) | 2026-04-23 | 🟢 LOW | `InitContext` on `HoistService.initAsync()` / `HoistAppModel.initAsync()`, nested app-load spans, Swiper 11→12 |
 | [v84](./upgrade-notes/v84-upgrade-notes.md) | 2026-04-15 | 🟢 LOW | FontAwesome v7, icon-based Spinner, `getClassName` removal, hoistCmp `defaults` |
@@ -230,9 +233,6 @@ breaking changes, before/after code examples, and verification checklists.
 
 - [`/CLAUDE.md`](../CLAUDE.md) — AI coding assistant guidance: architecture patterns and key
   dependencies
-- [`planning/`](./planning/) — Roadmaps and progress tracking for active library initiatives
-  (documentation, testing). Not indexed here — these are project management artifacts, not
-  hoist-react reference material.
 - [`/CHANGELOG.md`](../CHANGELOG.md) — Version history and release notes (v64+)
 - [`archive/CHANGELOG-archive.md`](./archive/CHANGELOG-archive.md) — Archived changelog for
   older versions (v63 and earlier)

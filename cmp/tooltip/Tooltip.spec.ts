@@ -29,10 +29,10 @@ describe('Tooltip', () => {
     const wrapperOf = (text: string) =>
         screen.getByText(text).closest('.xh-popover__target-wrapper');
 
-    it('opens above its target by default', async () => {
+    it('opens below its target by default', async () => {
         render(withTooltip({defaultIsOpen: true}));
         const hint = await screen.findByText('Hint');
-        expect(hint.closest('.xh-popover__content-wrapper--top')).not.toBeNull();
+        expect(hint.closest('.xh-popover__content-wrapper--bottom')).not.toBeNull();
     });
 
     it('opens while the pointer rests on its target, and closes when it moves elsewhere', async () => {
