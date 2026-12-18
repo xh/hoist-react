@@ -130,8 +130,8 @@ included, then follows one rule:
   fund - and on any row of a View whose filter pins the key, such as `fund = 'A'`. With
   `useNonStructuralKey: true`, so does any row whose leaves happen to share one key - a sector that
   holds a single fund.
-* Any other row combines its keys' values once each with `acrossKeys` - `SUM` for the NAV
-  of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
+* Any other row combines its keys' values once each with `acrossKeys` - `SUM` or `AVG` for the
+  NAV of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
 
 A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
 AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not
