@@ -141,7 +141,13 @@ export interface QuantityFormatOptions extends NumberFormatOptions {
     useTrillions?: boolean;
 
     /**
-     * True to compact into a unit only when no precision is lost, else render the full value.
+     * Decimal places of a value too small for any enabled unit. Default 0. `precision` sets the
+     * places of a value in a unit, and defaults to 2.
+     */
+    wholePrecision?: Precision;
+
+    /**
+     * True to compact into a unit only when no precision is lost, else render the value whole.
      * Default false.
      */
     lossless?: boolean;
@@ -308,6 +314,7 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render a quantity value, compacting it into the largest enabled unit it fills: thousands (k),
  * millions (m), billions (b) or trillions (t). Millions and billions are enabled by default.
+ * `precision` sets the places of a value in a unit, and `wholePrecision` those of any other.
  *
  * A value that would round to 1,000 of one unit takes the next enabled unit: `1.00b`, not
  * `1,000.00m`. A string `label` follows the unit, as in `1.20b USD` for `label: ' USD'`.
@@ -327,10 +334,9 @@ export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode 
         lossless: false
     });
 
-    const {precision, lossless, label} = opts,
+    const {precision, wholePrecision = 0, lossless, label} = opts,
         units = QUANTITY_UNITS.filter(it => opts[it.option]),
         absV = Math.abs(v),
-        wholePrecision = withDefault(precision, lossless ? null : 0),
         unitPrecision = withDefault(precision, lossless ? null : 2);
 
     // Largest unit the value fills. Lossless compacts only when no digits are lost.

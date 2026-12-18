@@ -251,7 +251,7 @@ describe('Formats', () => {
             {name: 'number', precision: 'auto', zeroPad: 2, label: true, colorSpec: true},
             {name: 'percent', colorSpec: {pos: 'app-gain', neg: 'app-loss xh-neg-val'}},
             {name: 'quantity', useMillions: false, lossless: true, nullDisplay: '-'},
-            {name: 'quantity', useThousands: true, useTrillions: true, precision: 1},
+            {name: 'quantity', useThousands: true, useTrillions: true, wholePrecision: 1},
             {name: 'date', fmt: 'MMM D', nullDisplay: ''},
             {name: 'compactDate', distantThreshold: 3, sameDayFmt: '[today]'}
         ])('accepts a valid reference: %j', ref => {

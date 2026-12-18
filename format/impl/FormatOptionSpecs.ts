@@ -213,6 +213,10 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
         description: 'True to show values of a trillion or more in trillions.',
         type: BOOLEAN
     },
+    wholePrecision: {
+        description: 'Decimal places of a value too small for any unit. Default 0.',
+        type: PRECISION
+    },
     lossless: {
         description: 'True to scale into a unit only when no precision is lost.',
         type: BOOLEAN
@@ -270,6 +274,7 @@ export const FORMAT_KIND_OPTIONS: Record<FormatKind, readonly string[]> = {
         'useMillions',
         'useBillions',
         'useTrillions',
+        'wholePrecision',
         'lossless'
     ]),
     date: keyList<DateFormatRefOptions>()(['fmt', 'nullDisplay']),

@@ -489,11 +489,13 @@ describe('fmtQuantity', () => {
         expect(fmtQuantity(1200000000, {...strOpts, label: false})).toBe('1.20');
     });
 
-    it('applies a precision set by the caller to whole and compacted values', () => {
-        const opts = {...strOpts, precision: 1 as const};
-        expect(fmtQuantity(2500000, opts)).toBe('2.5m');
-        expect(fmtQuantity(1234.56, opts)).toBe('1,234.6');
-        expect(fmtQuantity(999999.96, opts)).toBe('1.0m');
+    it('applies precision to a compacted value and wholePrecision to a whole one', () => {
+        const opts = {...strOpts, precision: 3 as const};
+        expect(fmtQuantity(1243000, opts)).toBe('1.243m');
+        expect(fmtQuantity(999999, opts)).toBe('999,999');
+        expect(fmtQuantity(1234.56, opts)).toBe('1,235');
+        expect(fmtQuantity(1234.56, {...opts, wholePrecision: 1})).toBe('1,234.6');
+        expect(fmtQuantity(999999.96, {...opts, wholePrecision: 1})).toBe('1.000m');
     });
 
     // 86.2.0 (#4454): lossless compacts into m/b units only when no digits are lost.
@@ -504,7 +506,7 @@ describe('fmtQuantity', () => {
             [7100000, '7.1m'],
             [-7100000, '(7.1m)'],
             [5000000000, '5b'],
-            [1234.5678, '1,234.5678']
+            [1234.5678, '1,235']
         ])('formats %s as "%s"', (v, expected) => {
             expect(fmtQuantity(v, {...strOpts, lossless: true})).toBe(expected);
         });

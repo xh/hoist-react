@@ -182,7 +182,7 @@ reference.
 | Names | Options |
 |-------|---------|
 | Number names | `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`, `withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix`, `label`, `labelCls`, `colorSpec`, `nullDisplay`, `zeroDisplay`, `tooltip` |
-| `quantity` | The number options, plus `useThousands`, `useMillions`, `useBillions`, `useTrillions`, `lossless` |
+| `quantity` | The number options, plus `useThousands`, `useMillions`, `useBillions`, `useTrillions`, `wholePrecision`, `lossless` |
 | `date`, `dateTime`, `dateTimeSec`, `time` | `fmt`, `nullDisplay` |
 | `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
 
@@ -517,6 +517,8 @@ fmtQuantity(1200000000)   // "1.20b"
 fmtQuantity(999999999)    // "1.00b"
 fmtQuantity(48500, {useThousands: true})   // "48.50k"
 fmtQuantity(1200000000, {label: ' USD'})   // "1.20b USD"
+fmtQuantity(1243000, {precision: 3})      // "1.243m"
+fmtQuantity(999999, {precision: 3})       // "999,999"
 ```
 
 | Option | Default | Description |
@@ -525,7 +527,8 @@ fmtQuantity(1200000000, {label: ' USD'})   // "1.20b USD"
 | `useMillions` | `true` | Compact values of 1 million or more into millions (m) |
 | `useBillions` | `true` | Compact values of 1 billion or more into billions (b) |
 | `useTrillions` | `false` | Compact values of 1 trillion or more into trillions (t) |
-| `precision` | 2 in a unit, else 0 | Decimal places |
+| `precision` | 2 | Decimal places of a value in a unit |
+| `wholePrecision` | 0 | Decimal places of a value too small for any enabled unit |
 | `lossless` | `false` | Compact only when no digits are lost |
 
 Each unit starts at 1 of itself. A value that would round to 1,000 of one unit takes the next

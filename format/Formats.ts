@@ -86,7 +86,12 @@ export interface QuantityFormatRefOptions
         NumberFormatRefOptions,
         Pick<
             QuantityFormatOptions,
-            'useThousands' | 'useMillions' | 'useBillions' | 'useTrillions' | 'lossless'
+            | 'useThousands'
+            | 'useMillions'
+            | 'useBillions'
+            | 'useTrillions'
+            | 'wholePrecision'
+            | 'lossless'
         > {}
 
 /** Options of a reference to the `date`, `dateTime`, `dateTimeSec` and `time` formats. */
