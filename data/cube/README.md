@@ -133,6 +133,13 @@ included, then follows one rule:
 * Any other row combines its keys' values once each with `acrossKeys` - `SUM` for the NAV
   of the funds it holds, `MIN` or `MAX` for a limit or a date. Without one, the row is null.
 
+A sector row that sums NAV counts each fund once per sector it holds, so its total is wrong. To
+blank such rows, name `keyAttributes`: fields with one value per key, such as a fund's style.
+Grouping or filtering by them keeps each key whole. A row then combines its keys only if its
+grouping and the View's filter test nothing but key fields and these attributes. The root and a
+style row do. Any other row of several keys is null. So is every such row of a View filtered to one
+sector, or filtered by a function.
+
 A filter pins a key field with an `=` clause on a single value, alone or joined to other clauses by
 AND. Only the query's filter counts, not a filter on a Store the View loads. Sibling rows need not
 sum to their parent: each fund row under a trader shows the whole fund's NAV.
