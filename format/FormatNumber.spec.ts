@@ -463,6 +463,41 @@ describe('fmtQuantity', () => {
         expect(fmtQuantity(2500000, {...strOpts, useMillions: false})).toBe('2,500,000');
     });
 
+    it('compacts into thousands and trillions only when enabled', () => {
+        expect(fmtQuantity(48500, strOpts)).toBe('48,500');
+        expect(fmtQuantity(48500, {...strOpts, useThousands: true})).toBe('48.50k');
+        expect(fmtQuantity(999, {...strOpts, useThousands: true})).toBe('999');
+        expect(fmtQuantity(2.5e12, strOpts)).toBe('2,500.00b');
+        expect(fmtQuantity(2.5e12, {...strOpts, useTrillions: true})).toBe('2.50t');
+    });
+
+    it.each([
+        [999999999, {}, '1.00b'],
+        [999994999, {}, '999.99m'],
+        [999999.6, {}, '1.00m'],
+        [999.6, {useThousands: true}, '1.00k'],
+        [999999999, {useBillions: false}, '1,000.00m'],
+        [999999999999, {useTrillions: true}, '1.00t'],
+        [-999999999, {}, '(1.00b)']
+    ])('takes the next unit when %s rounds up to it, with %o', (v, opts, expected) => {
+        expect(fmtQuantity(v, {...strOpts, ...opts})).toBe(expected);
+    });
+
+    it('keeps the unit before a string label', () => {
+        expect(fmtQuantity(1200000000, {...strOpts, label: ' USD'})).toBe('1.20b USD');
+        expect(fmtQuantity(500000, {...strOpts, label: ' USD'})).toBe('500,000 USD');
+        expect(fmtQuantity(1200000000, {...strOpts, label: false})).toBe('1.20');
+    });
+
+    it('applies precision to a compacted value and unscaledPrecision to an unscaled one', () => {
+        const opts = {...strOpts, precision: 3 as const};
+        expect(fmtQuantity(1243000, opts)).toBe('1.243m');
+        expect(fmtQuantity(999999, opts)).toBe('999,999');
+        expect(fmtQuantity(1234.56, opts)).toBe('1,235');
+        expect(fmtQuantity(1234.56, {...opts, unscaledPrecision: 1})).toBe('1,234.6');
+        expect(fmtQuantity(999999.96, {...opts, unscaledPrecision: 1})).toBe('1.000m');
+    });
+
     // 86.2.0 (#4454): lossless compacts into m/b units only when no digits are lost.
     describe('lossless', () => {
         it.each([
@@ -471,7 +506,7 @@ describe('fmtQuantity', () => {
             [7100000, '7.1m'],
             [-7100000, '(7.1m)'],
             [5000000000, '5b'],
-            [1234.5678, '1,234.5678']
+            [1234.5678, '1,235']
         ])('formats %s as "%s"', (v, expected) => {
             expect(fmtQuantity(v, {...strOpts, lossless: true})).toBe(expected);
         });

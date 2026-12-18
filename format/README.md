@@ -182,7 +182,7 @@ reference.
 | Names | Options |
 |-------|---------|
 | Number names | `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`, `withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix`, `label`, `labelCls`, `colorSpec`, `nullDisplay`, `zeroDisplay`, `tooltip` |
-| `quantity` | The number options, plus `useMillions`, `useBillions`, `lossless` |
+| `quantity` | The number options, plus `useThousands`, `useMillions`, `useBillions`, `useTrillions`, `unscaledPrecision`, `lossless` |
 | `date`, `dateTime`, `dateTimeSec`, `time` | `fmt`, `nullDisplay` |
 | `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
 
@@ -507,17 +507,32 @@ const mktValCol: ColumnSpec = {
 
 #### `fmtQuantity(v, opts?)`
 
-Automatically scales to millions or billions based on the magnitude of the value. Applied defaults
-include `ledger: true` and `label: true`.
+Compacts a value into the largest unit it fills. Applied defaults include `ledger: true` and
+`label: true`.
 
 ```typescript
 fmtQuantity(500000)       // "500,000"
 fmtQuantity(2500000)      // "2.50m"
 fmtQuantity(1200000000)   // "1.20b"
+fmtQuantity(999999999)    // "1.00b"
+fmtQuantity(48500, {useThousands: true})   // "48.50k"
+fmtQuantity(1200000000, {label: ' USD'})   // "1.20b USD"
+fmtQuantity(1243000, {precision: 3})      // "1.243m"
+fmtQuantity(999999, {precision: 3})       // "999,999"
 ```
 
-Supports `useMillions` and `useBillions` options (both default `true`) to control which scale
-thresholds are active.
+| Option | Default | Description |
+|--------|---------|-------------|
+| `useThousands` | `false` | Compact values of 1,000 or more into thousands (k) |
+| `useMillions` | `true` | Compact values of 1 million or more into millions (m) |
+| `useBillions` | `true` | Compact values of 1 billion or more into billions (b) |
+| `useTrillions` | `false` | Compact values of 1 trillion or more into trillions (t) |
+| `precision` | 2 | Decimal places of a value in a unit |
+| `unscaledPrecision` | 0 | Decimal places of a value not shown in a unit |
+| `lossless` | `false` | Compact only when no digits are lost |
+
+Each unit starts at 1 of itself. A value that would round to 1,000 of one unit takes the next
+enabled unit. A string `label` follows the unit.
 
 #### `fmtPrice(v, opts?)`
 

@@ -5,18 +5,18 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {span} from '@xh/hoist/cmp/layout';
-import {apiRemoved} from '@xh/hoist/utils/js';
+import {apiRemoved, withDefault} from '@xh/hoist/utils/js';
 import {
     clamp,
     defaults,
     isBoolean,
     isFinite,
+    findLast,
     isFunction,
     isInteger,
     isNil,
     isNumber,
     isString,
-    isUndefined,
     round
 } from 'lodash';
 import type {CSSProperties, ReactNode} from 'react';
@@ -28,6 +28,7 @@ import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, saveOriginal} from './impl/Utils';
 const THOUSAND = 1000,
     MILLION = 1000000,
     BILLION = 1000000000,
+    TRILLION = 1000000000000,
     MAX_NUMERIC_PRECISION = 12,
     MAX_SIGNIFICANT_DIGITS = 15;
 
@@ -127,14 +128,26 @@ export interface NumberFormatOptions extends Omit<FormatOptions<number>, 'toolti
 }
 
 export interface QuantityFormatOptions extends NumberFormatOptions {
+    /** True to compact values \>= 1 thousand into units of thousands (k). Default false. */
+    useThousands?: boolean;
+
     /** True to compact values \>= 1 million into units of millions (m). Default true. */
     useMillions?: boolean;
 
     /** True to compact values \>= 1 billion into units of billions (b). Default true. */
     useBillions?: boolean;
 
+    /** True to compact values \>= 1 trillion into units of trillions (t). Default false. */
+    useTrillions?: boolean;
+
     /**
-     * True to compact to m/b units only when no precision is lost, else render the full value.
+     * Decimal places of an unscaled value, one too small for any enabled unit or that `lossless`
+     * leaves unscaled. Default 0. `precision` sets the places of a value in a unit, default 2.
+     */
+    unscaledPrecision?: Precision;
+
+    /**
+     * True to compact into a unit only when no precision is lost, else render it unscaled.
      * Default false.
      */
     lossless?: boolean;
@@ -299,10 +312,14 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
 }
 
 /**
- * Render a quantity value, handling highly variable amounts by using units of millions (m) and
- * billions (b) as needed.'
+ * Render a quantity value, compacting it into the largest enabled unit it fills: thousands (k),
+ * millions (m), billions (b) or trillions (t). Millions and billions are enabled by default.
+ * `precision` sets the places of a value in a unit, and `unscaledPrecision` those of any other.
+ *
+ * A value that would round to 1,000 of one unit takes the next enabled unit: `1.00b`, not
+ * `1,000.00m`. A string `label` follows the unit, as in `1.20b USD` for `label: ' USD'`.
  */
-export function fmtQuantity(v: number, opts?: QuantityFormatOptions) {
+export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode {
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -310,36 +327,43 @@ export function fmtQuantity(v: number, opts?: QuantityFormatOptions) {
     defaults(opts, {
         ledger: true,
         label: true,
+        useThousands: false,
         useMillions: true,
         useBillions: true,
+        useTrillions: false,
         lossless: false
     });
 
-    const absV = Math.abs(v),
-        lessM = absV < MILLION,
-        lessB = absV < BILLION;
+    const {precision, unscaledPrecision = 0, lossless, label} = opts,
+        units = QUANTITY_UNITS.filter(it => opts[it.option]),
+        absV = Math.abs(v),
+        unitPrecision = withDefault(precision, lossless ? null : 2);
 
-    // Compute scaling, if any (Lossless flag may preclude).
-    let scale = !lessB && opts.useBillions ? BILLION : !lessM && opts.useMillions ? MILLION : null;
-    if (scale && opts.lossless) {
-        const precision = parsePrecision(absV / scale, opts.precision ?? 2),
-            lossy = v % (scale / 10 ** precision) !== 0;
-        if (lossy) scale = null;
+    // Largest unit the value fills. Lossless compacts only when no digits are lost.
+    let unit = findLast(units, it => absV >= it.size);
+    if (unit && lossless) {
+        const places = parsePrecision(absV / unit.size, unitPrecision ?? 2);
+        if (v % (unit.size / 10 ** places) !== 0) unit = null;
     }
 
-    // Resolve render precision (unless the caller set one) - 2 places if scaled, else 0.
-    if (isUndefined(opts.precision)) {
-        opts.precision = opts.lossless ? null : scale ? 2 : 0;
+    // Take the next unit if rounding fills it.
+    const next = units[units.indexOf(unit) + 1],
+        size = unit?.size ?? 1,
+        places = unit ? unitPrecision : unscaledPrecision;
+    if (next && absV < next.size && places !== null) {
+        const rounded = round(absV / size, parsePrecision(absV / size, places)) * size;
+        if (rounded >= next.size) unit = next;
     }
 
-    switch (scale) {
-        case BILLION:
-            return fmtBillions(v, opts);
-        case MILLION:
-            return fmtMillions(v, opts);
-        default:
-            return fmtNumber(v, opts);
+    if (!unit) return fmtNumber(v, {...opts, precision: unscaledPrecision});
+
+    opts.precision = unitPrecision;
+    if (label === true) {
+        opts.label = unit.label;
+    } else if (isString(label)) {
+        opts.label = unit.label + label;
     }
+    return fmtNumber(v / unit.size, opts);
 }
 
 /**
@@ -546,6 +570,13 @@ function calcStyleFromColorSpec(v: number, colorSpec: ColorSpec | boolean): CSSP
     const possibleStyles = v < 0 ? colorSpec.neg : v > 0 ? colorSpec.pos : colorSpec.neutral;
     return !isString(possibleStyles) ? possibleStyles : {};
 }
+
+const QUANTITY_UNITS: {size: number; label: string; option: keyof QuantityFormatOptions}[] = [
+    {size: THOUSAND, label: 'k', option: 'useThousands'},
+    {size: MILLION, label: 'm', option: 'useMillions'},
+    {size: BILLION, label: 'b', option: 'useBillions'},
+    {size: TRILLION, label: 't', option: 'useTrillions'}
+];
 
 /**
  * Resolve a precisionSpec to a concrete number of decimal places. A fixed precision is clamped to
