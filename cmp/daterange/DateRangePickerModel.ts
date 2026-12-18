@@ -32,6 +32,7 @@ import {
     fmtDate,
     fmtDateRange,
     getDateRangeLabel,
+    isWeekday,
     parseDateRangeSelection,
     resolveDateRange,
     stepDateRangeSelection
@@ -144,9 +145,6 @@ export interface DateRangePickerConfig {
     /** See {@link HoistBase.xhName}. */
     xhName?: string;
 }
-
-/** Default `isBusinessDay` - Monday through Friday. */
-const isWeekday = (date: LocalDate): boolean => date.isWeekday;
 
 /** How often a live `anchorDay` is re-evaluated. Cheap: a no-op until the day actually changes. */
 const ANCHOR_REFRESH_INTERVAL = 10 * SECONDS;
