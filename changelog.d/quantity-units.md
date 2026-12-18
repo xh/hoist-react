@@ -1,9 +1,7 @@
 ### 💥 Breaking Changes
 
-* `precision` in `fmtQuantity` and the `quantity` format now applies only to a value in a unit. An
-  unscaled value uses the new `unscaledPrecision`, which defaults to 0. This includes a value that
-  `lossless` leaves unscaled. If you set `precision` and need decimals on those values, also set
-  `unscaledPrecision`.
+* `fmtQuantity` `precision` now applies only to values shown in a unit. Use the new
+  `unscaledPrecision` (default 0) for unscaled values.
 
 ### 🎁 New Features
 
@@ -12,7 +10,5 @@
 
 ### 🐞 Bug Fixes
 
-* `fmtQuantity` now moves a value that rounds to 1,000 of a unit into the next unit, such as
-  `1.00b`, not `1,000.00m`.
-* `fmtQuantity` now keeps the unit before a string `label`, such as `1.20b USD`. The label replaced
-  the unit before.
+* Fixed `fmtQuantity` showing `1,000.00m` instead of `1.00b`.
+* Fixed `fmtQuantity` dropping the unit when given a string `label`.
