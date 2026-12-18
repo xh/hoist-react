@@ -121,6 +121,53 @@
     }
   }
 
+  // Label on the left: the input and its rightItems share a row, above any messages. A grid column
+  // stretches a sizeable input to fill it, as with the label on top, and leaves one with its own
+  // width alone. The row is at least one input line high, so a short control centers on the label's
+  // line.
+  &__input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--xh-spacing-half);
+    min-width: 0;
+    min-height: var(--_line);
+
+    &--block {
+      justify-items: start;
+    }
+  }
+
+  &__right-items {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  // Label on top: a grid lifts the rightItems, which follow the input in the DOM, onto the label's
+  // row.
+  &--right-items {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--xh-spacing-half);
+
+    > .xh-form-field__label {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > .xh-form-field__right-items {
+      grid-area: 1 / 2;
+    }
+
+    > .xh-form-field__inner {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+  }
+
   // A label on the left sits on the first line of its input. The label centers on that line, and
   // so does a control shorter than an input. A taller input, such as a TextArea, starts at the
   // label's line, and messages flow below the input.
