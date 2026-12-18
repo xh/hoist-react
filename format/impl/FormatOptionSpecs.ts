@@ -197,6 +197,10 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
         type: BOOLEAN,
         needsMarkup: v => v === true
     },
+    useThousands: {
+        description: 'True to show values of a thousand or more in thousands.',
+        type: BOOLEAN
+    },
     useMillions: {
         description: 'True to show values of a million or more in millions.',
         type: BOOLEAN
@@ -205,8 +209,16 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
         description: 'True to show values of a billion or more in billions.',
         type: BOOLEAN
     },
+    useTrillions: {
+        description: 'True to show values of a trillion or more in trillions.',
+        type: BOOLEAN
+    },
+    unscaledPrecision: {
+        description: 'Decimal places of a value not shown in a unit. Default 0.',
+        type: PRECISION
+    },
     lossless: {
-        description: 'True to scale to millions or billions only when no precision is lost.',
+        description: 'True to scale into a unit only when no precision is lost.',
         type: BOOLEAN
     },
 
@@ -258,8 +270,11 @@ export const FORMAT_KIND_OPTIONS: Record<FormatKind, readonly string[]> = {
     number: NUMBER_KEYS,
     quantity: keyList<QuantityFormatRefOptions>()([
         ...NUMBER_KEYS,
+        'useThousands',
         'useMillions',
         'useBillions',
+        'useTrillions',
+        'unscaledPrecision',
         'lossless'
     ]),
     date: keyList<DateFormatRefOptions>()(['fmt', 'nullDisplay']),
