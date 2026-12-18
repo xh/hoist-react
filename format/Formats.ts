@@ -84,7 +84,10 @@ export interface NumberFormatRefOptions
 export interface QuantityFormatRefOptions
     extends
         NumberFormatRefOptions,
-        Pick<QuantityFormatOptions, 'useMillions' | 'useBillions' | 'lossless'> {}
+        Pick<
+            QuantityFormatOptions,
+            'useThousands' | 'useMillions' | 'useBillions' | 'useTrillions' | 'lossless'
+        > {}
 
 /** Options of a reference to the `date`, `dateTime`, `dateTimeSec` and `time` formats. */
 export type DateFormatRefOptions = Pick<DateTextRendererOptions, 'fmt' | 'nullDisplay'>;
