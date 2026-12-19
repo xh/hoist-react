@@ -61,6 +61,46 @@ describe('BaseOAuthClient', () => {
         });
     });
 
+    describe('addAccessTokenSpec', () => {
+        it('makes a token available under a key the config did not include', async () => {
+            const client = createClient({accessTokens: {trades: {scopes: ['api://trades/read']}}});
+            await expect(client.getAccessTokenAsync('reports')).rejects.toThrow('"reports"');
+
+            client.addAccessTokenSpec('reports', {scopes: ['api://reports/read']});
+
+            expect(await client.getAccessTokenAsync('reports')).toBeInstanceOf(Token);
+            expect(requestedScopes(client)).toEqual(['api://reports/read']);
+            expect(Object.keys(await client.getAllTokensAsync()).sort()).toEqual([
+                'id',
+                'reports',
+                'trades'
+            ]);
+        });
+
+        it('accepts an equal spec again, but rejects a different one for the same key', async () => {
+            // Apps can re-read the list of services behind these specs, so repeats are routine.
+            const client = createClient({accessTokens: {trades: {scopes: ['api://trades/read']}}});
+
+            client.addAccessTokenSpec('trades', {scopes: ['api://trades/read']});
+            expect(() =>
+                client.addAccessTokenSpec('trades', {scopes: ['api://trades/write']})
+            ).toThrow('"trades"');
+
+            await client.getAccessTokenAsync('trades');
+            expect(requestedScopes(client)).toEqual(['api://trades/read']);
+        });
+
+        it('does not modify the config passed by the app', () => {
+            const accessTokens = {trades: {scopes: ['api://trades/read']}};
+
+            createClient({accessTokens}).addAccessTokenSpec('reports', {
+                scopes: ['api://reports/read']
+            });
+
+            expect(Object.keys(accessTokens)).toEqual(['trades']);
+        });
+    });
+
     describe('autoRefreshSecs', () => {
         // initAsync() logs token expiry with app-dependent formatting, so needs a booted app.
         beforeAll(() => initTestAppAsync());
@@ -92,6 +132,23 @@ describe('BaseOAuthClient', () => {
 
             await vi.advanceTimersByTimeAsync(61 * SECONDS);
 
+            expect(requestedScopes(client)).toContain('api://reports/read');
+        });
+
+        it('refreshes specs added after init by the same eager and lazy rules', async () => {
+            vi.useFakeTimers();
+            const client = createClient({autoRefreshSecs: 60});
+            await client.initAsync();
+            client.addAccessTokenSpec('trades', accessTokens.trades);
+            client.addAccessTokenSpec('reports', accessTokens.reports);
+            expect(client.fetchAccessToken).not.toHaveBeenCalled();
+
+            await vi.advanceTimersByTimeAsync(61 * SECONDS);
+            expect(new Set(requestedScopes(client))).toEqual(new Set(['api://trades/read']));
+
+            await client.getAccessTokenAsync('reports');
+            client.fetchAccessToken.mockClear();
+            await vi.advanceTimersByTimeAsync(61 * SECONDS);
             expect(requestedScopes(client)).toContain('api://reports/read');
         });
 
