@@ -141,15 +141,21 @@ export interface QuantityFormatOptions extends NumberFormatOptions {
     useTrillions?: boolean;
 
     /**
-     * Decimal places of an unscaled value, one too small for any enabled unit or that `lossless`
-     * leaves unscaled. Default 0, or full precision with `lossless`. `precision` sets the places
-     * of a value in a unit, default 2.
+     * Decimal places of a value shown in a unit, such as `2.50m`. Default 2, or full precision
+     * with `lossless`. A value shown without a unit uses `unscaledPrecision`.
+     */
+    precision?: Precision;
+
+    /**
+     * Decimal places of an unscaled value, shown without a unit. Default 0, or full precision
+     * with `lossless`. Set it to show decimals on fractional quantities below the smallest unit,
+     * such as `1,234.5`.
      */
     unscaledPrecision?: Precision;
 
     /**
-     * True to compact into a unit only when no precision is lost, else render it unscaled at
-     * full precision. Default false.
+     * True to show a value in a unit only if it fits at `precision`, else show it unscaled.
+     * `7,120,000` shows as `7.12m`, but `7,123,456` stays unscaled. Default false.
      */
     lossless?: boolean;
 }
@@ -315,7 +321,8 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render a quantity value, compacting it into the largest enabled unit it fills: thousands (k),
  * millions (m), billions (b) or trillions (t). Millions and billions are enabled by default.
- * `precision` sets the places of a value in a unit, and `unscaledPrecision` those of any other.
+ * `precision` sets the decimal places of a value shown in a unit, such as `2.50m`.
+ * `unscaledPrecision` sets those of an unscaled value, shown without a unit, such as `1,234.5`.
  *
  * A value that would round to 1,000 of one unit takes the next enabled unit: `1.00b`, not
  * `1,000.00m`. A string `label` follows the unit, as in `1.20b USD` for `label: ' USD'`.

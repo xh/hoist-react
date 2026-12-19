@@ -215,11 +215,11 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
     },
     unscaledPrecision: {
         description:
-            'Decimal places of a value not shown in a unit. Default 0, or full with lossless.',
+            'Decimal places of a value shown without a unit. Default 0, or full with lossless.',
         type: PRECISION
     },
     lossless: {
-        description: 'True to scale into a unit only when no precision is lost.',
+        description: 'True to show a value in a unit only if it fits at precision.',
         type: BOOLEAN
     },
 

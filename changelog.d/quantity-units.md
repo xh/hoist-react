@@ -1,7 +1,9 @@
 ### 💥 Breaking Changes
 
-* `fmtQuantity` `precision` now applies only to values shown in a unit. Use the new
-  `unscaledPrecision` for unscaled values. It defaults to 0, or to full precision with `lossless`.
+* Changed `fmtQuantity` `precision` to apply only to a value shown in a unit, such as `2.50m`. A
+  value shown without a unit uses the new `unscaledPrecision`, default 0. A call that passes
+  `precision` for fractional values below the smallest unit must also set `unscaledPrecision` to
+  keep their decimals.
 
 ### 🎁 New Features
 
