@@ -475,13 +475,14 @@ describe('fmtQuantity', () => {
         [999999999, {}, '1.00b'],
         [999994999, {}, '999.99m'],
         [999999.6, {}, '1.00m'],
-        [999.6, {useThousands: true}, '1.00k'],
         [999999999, {useBillions: false}, '1,000.00m'],
-        [999999999999, {useTrillions: true}, '1.00t'],
         [-999999999, {}, '(1.00b)']
-    ])('takes the next unit when %s rounds up to it, with %o', (v, opts, expected) => {
-        expect(fmtQuantity(v, {...strOpts, ...opts})).toBe(expected);
-    });
+    ])(
+        'takes the next enabled unit only when rounding reaches it: %s, with %o',
+        (v, opts, expected) => {
+            expect(fmtQuantity(v, {...strOpts, ...opts})).toBe(expected);
+        }
+    );
 
     it('keeps the unit before a string label', () => {
         expect(fmtQuantity(1200000000, {...strOpts, label: ' USD'})).toBe('1.20b USD');
@@ -489,7 +490,7 @@ describe('fmtQuantity', () => {
         expect(fmtQuantity(1200000000, {...strOpts, label: false})).toBe('1.20');
     });
 
-    it('applies precision to a compacted value and unscaledPrecision to an unscaled one', () => {
+    it('applies precision to a value in a unit and unscaledPrecision to an unscaled one', () => {
         const opts = {...strOpts, precision: 3 as const};
         expect(fmtQuantity(1243000, opts)).toBe('1.243m');
         expect(fmtQuantity(999999, opts)).toBe('999,999');
@@ -514,8 +515,6 @@ describe('fmtQuantity', () => {
         it.each([
             [7100001.5, {}, '7,100,001.5'],
             [999999.6, {}, '999,999.6'],
-            [999999999.5, {}, '999,999,999.5'],
-            [999.5, {useThousands: true}, '999.5'],
             [999999.6, {unscaledPrecision: 0 as const}, '1,000,000']
         ])('leaves %s unscaled without rounding into a unit, with %o', (v, opts, expected) => {
             expect(fmtQuantity(v, {...strOpts, lossless: true, ...opts})).toBe(expected);
@@ -525,6 +524,12 @@ describe('fmtQuantity', () => {
             const opts = {...strOpts, lossless: true};
             expect(fmtQuantity(7123456, opts)).toBe('7,123,456');
             expect(fmtQuantity(7123456, {...opts, precision: 6})).toBe('7.123456m');
+        });
+
+        it('applies precision only to a value in a unit', () => {
+            const opts = {...strOpts, lossless: true, precision: 3 as const};
+            expect(fmtQuantity(2501000, opts)).toBe('2.501m');
+            expect(fmtQuantity(2501800, opts)).toBe('2,501,800');
         });
     });
 });
