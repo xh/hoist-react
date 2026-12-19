@@ -695,6 +695,14 @@
             "viewerCategory": "upgrade",
             "description": "Upgrade guide from v91.x to v92.0.0. Medium difficulty. Covers the removal of Blueprint - replacing @xh/hoist/kit/blueprint and @blueprintjs/core imports with Hoist's own Dialog, Popover, Tooltip, menus, hotkeys, toasts and inputs, button tooltips that no longer set the native title, and the removal of Blueprint's bp6-* class names and --bp-* variables. Three codemods cover the import moves, the bp6-* class names and the input box CSS variables. Also covers replacing the removed kit/react-beautiful-dnd and @hello-pangea/dnd with SortableList or kit/dnd-kit, with DynamicTabSwitcherModel.moveTab replacing onDragEnd.",
             "keywords": ["upgrade", "migration", "breaking changes", "v92", "v91", "blueprint", "@blueprintjs/core", "kit/blueprint", "popover", "tooltip", "dialog", "drawer", "menuItem", "MenuItem", "Position", "PopoverPosition", "hotkeys", "toaster", "Floating UI", "bp6-", "--bp-", "codemod", "class names", "react-beautiful-dnd", "hello-pangea", "dnd-kit", "drag and drop", "SortableList", "DynamicTabSwitcherModel", "moveTab", "onDragEnd"]
+        },
+        {
+            "id": "docs/upgrade-notes/v93-upgrade-notes.md",
+            "title": "v93 Upgrade Notes",
+            "mcpCategory": "devops",
+            "viewerCategory": "upgrade",
+            "description": "Upgrade guide from v92.x to v93.0.0. Low difficulty. Covers the AG Grid 37 requirement and ScrollGestureModule, the renamed tint variables (-trans1 / -trans2 to -tint / -tint-strong, --xh-intent-a1 / -a2 to --xh-tint-alpha / --xh-tint-strong-alpha) with their codemod, the renamed classes of colored Chip, Badge and IntentInput swatches, the removed ContextMenuOffset, DateRangeAnchorDay and Menu.defaults, and the new fmtQuantity unscaledPrecision. Also lists heading, tooltip and chip changes to check in the running app.",
+            "keywords": ["upgrade", "migration", "breaking changes", "v93", "v92", "trans1", "trans2", "--xh-intent-a1", "--xh-intent-a2", "xh-chip--custom", "xh-chip--intent-", "xh-intent-input__swatch", "ContextMenuOffset", "DateRangeAnchorDay", "submenuHoverCloseDelay", "MenuDefaults"]
         }
     ]
 }
