@@ -515,7 +515,8 @@ Some steps need one-time repo settings:
 ## Working With AI Agents
 
 Coding agents follow the same workflow as developers. `CLAUDE.md` points agents to this document
-and asks them to add or update tests alongside library changes.
+and asks them to add or update tests alongside library changes. It also bars an agent from changing
+a failing test until a developer approves the change.
 
 - **Locally**, an agent runs `pnpm test` and reads the failures from its output. Each failure
   includes the assertion diff and the line in the spec.
