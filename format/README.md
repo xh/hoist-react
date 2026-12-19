@@ -182,7 +182,7 @@ reference.
 | Names | Options |
 |-------|---------|
 | Number names | `precision`, `zeroPad`, `withCommas`, `omitFourDigitComma`, `withPlusSign`, `withSignGlyph`, `ledger`, `forceLedgerAlign`, `strictZero`, `prefix`, `label`, `labelCls`, `colorSpec`, `nullDisplay`, `zeroDisplay`, `tooltip` |
-| `quantity` | The number options, plus `useMillions`, `useBillions`, `lossless` |
+| `quantity` | The number options, plus `useThousands`, `useMillions`, `useBillions`, `useTrillions`, `unscaledPrecision`, `lossless` |
 | `date`, `dateTime`, `dateTimeSec`, `time` | `fmt`, `nullDisplay` |
 | `compactDate` | `sameDayFmt`, `nearFmt`, `distantFmt`, `distantThreshold`, `nullDisplay` |
 
@@ -507,17 +507,40 @@ const mktValCol: ColumnSpec = {
 
 #### `fmtQuantity(v, opts?)`
 
-Automatically scales to millions or billions based on the magnitude of the value. Applied defaults
-include `ledger: true` and `label: true`.
+Compacts a value into the largest unit it fills. Applied defaults include `ledger: true` and
+`label: true`.
+
+`precision` sets the decimal places of a value shown in a unit, such as `2.50m`.
+`unscaledPrecision` sets those of an unscaled value, shown without a unit, such as `1,234.5`.
+`lossless` shows a value in a unit only if it fits at `precision`. Otherwise the value stays
+unscaled and keeps all its digits, unless `unscaledPrecision` is set.
 
 ```typescript
 fmtQuantity(500000)       // "500,000"
 fmtQuantity(2500000)      // "2.50m"
 fmtQuantity(1200000000)   // "1.20b"
+fmtQuantity(999999999)    // "1.00b"
+fmtQuantity(48500, {useThousands: true})   // "48.50k"
+fmtQuantity(1200000000, {label: ' USD'})   // "1.20b USD"
+fmtQuantity(1243000, {precision: 3})      // "1.243m"
+fmtQuantity(999999, {precision: 3})       // "999,999"
+fmtQuantity(1234.5, {unscaledPrecision: 1})   // "1,234.5"
+fmtQuantity(7120000, {lossless: true})    // "7.12m"
+fmtQuantity(7123456, {lossless: true})    // "7,123,456"
 ```
 
-Supports `useMillions` and `useBillions` options (both default `true`) to control which scale
-thresholds are active.
+| Option | Default | Description |
+|--------|---------|-------------|
+| `useThousands` | `false` | Compact values of 1,000 or more into thousands (k) |
+| `useMillions` | `true` | Compact values of 1 million or more into millions (m) |
+| `useBillions` | `true` | Compact values of 1 billion or more into billions (b) |
+| `useTrillions` | `false` | Compact values of 1 trillion or more into trillions (t) |
+| `precision` | 2, or all digits with `lossless` | Decimal places of a value shown in a unit |
+| `unscaledPrecision` | 0, or all digits with `lossless` | Decimal places of a value shown without a unit. Set it to show decimals on fractional quantities |
+| `lossless` | `false` | Show a value in a unit only if it fits at `precision` |
+
+Each unit starts at 1 of itself. A value that would round to 1,000 of one unit takes the next
+enabled unit. A string `label` follows the unit.
 
 #### `fmtPrice(v, opts?)`
 
