@@ -9,6 +9,15 @@
  * @internal
  */
 
+/** Matches a dnd-kit drag activator. dnd-kit gives each one this role description. */
+export const DRAG_ACTIVATOR_SELECTOR = '[aria-roledescription="draggable"]';
+
+/** True if a touch started on a dnd-kit drag activator, so its drag gesture belongs to dnd-kit. */
+export function isOnDragActivator(e: TouchEvent): boolean {
+    const {target} = e;
+    return target instanceof Element && !!target.closest(DRAG_ACTIVATOR_SELECTOR);
+}
+
 //---------------------------
 // "Scrollable" in this context means styled to allow scrolling in the given axis, and it's
 // internal size is larger than the container.

@@ -71,6 +71,22 @@ describe('GestureRefreshModel', () => {
         expect(refresh).not.toHaveBeenCalled();
     });
 
+    it('ignores a pull that starts on a drag-and-drop item', () => {
+        const model = createModel(),
+            item = document.createElement('div'),
+            label = document.createElement('span');
+        item.setAttribute('aria-roledescription', 'draggable');
+        item.appendChild(label);
+        document.body.appendChild(item);
+        onTestFinished(() => item.remove());
+
+        touchStart(model, 100, 100, label);
+        touchMove(model, 100, 300, label);
+        expect(model.refreshStarted).toBe(false);
+        model.onTouchEnd();
+        expect(refresh).not.toHaveBeenCalled();
+    });
+
     it('does nothing when the navigator disables pull down to refresh', () => {
         const model = createModel(false);
         touchStart(model, 100, 100);
@@ -90,14 +106,19 @@ function createModel(pullDownToRefresh = true) {
     return model;
 }
 
-function touchEvent(x: number, y: number): any {
-    return {touches: [{clientX: x, clientY: y}], nativeEvent: {target: document.body}};
+function touchEvent(x: number, y: number, target: Element): any {
+    return {touches: [{clientX: x, clientY: y}], nativeEvent: {target}};
 }
 
-function touchStart(model: GestureRefreshModel, x: number, y: number) {
-    model.onTouchStart(touchEvent(x, y));
+function touchStart(model: GestureRefreshModel, x: number, y: number, target = document.body) {
+    model.onTouchStart(touchEvent(x, y, target));
 }
 
-function touchMove(model: GestureRefreshModel, x: number, y: number) {
-    model.onTouchMove(touchEvent(x, y));
+function touchMove(
+    model: GestureRefreshModel,
+    x: number,
+    y: number,
+    target: Element = document.body
+) {
+    model.onTouchMove(touchEvent(x, y, target));
 }

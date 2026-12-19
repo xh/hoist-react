@@ -9,7 +9,7 @@ import {action, computed, observable} from '@xh/hoist/mobx';
 import {clamp, isFinite} from 'lodash';
 import type {TouchEvent} from 'react';
 import {NavigatorModel} from '../NavigatorModel';
-import {hasDraggableParent} from './Utils';
+import {hasDraggableParent, isOnDragActivator} from './Utils';
 
 /**
  * Tracks a pull-down gesture over the Navigator and triggers an app refresh when it is pulled far
@@ -85,10 +85,12 @@ export class GestureRefreshModel extends HoistModel {
 
     @action
     private onDragStart(e: TouchEvent, direction: DragDirection) {
-        // Only a pull down, and only where nothing closer to the touch would scroll instead.
+        // Only a pull down, not one that starts on a drag-and-drop item, and only where nothing
+        // closer to the touch would scroll instead.
         if (
             direction === 'down' &&
             this.navigatorModel.pullDownToRefresh &&
+            !isOnDragActivator(e.nativeEvent) &&
             !hasDraggableParent(e.nativeEvent, 'down')
         ) {
             this.refreshStart();

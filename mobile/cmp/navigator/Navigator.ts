@@ -12,6 +12,7 @@ import {NavigatorModel} from './NavigatorModel';
 import type {PageModel} from './PageModel';
 import {gestureRefresh} from './impl/GestureRefresh';
 import {page} from './impl/Page';
+import {DRAG_ACTIVATOR_SELECTOR} from './impl/Utils';
 
 /**
  * Top-level Component within an application, responsible for rendering a stack of
@@ -29,6 +30,10 @@ export const [Navigator, navigator] = hoistCmp.withFactory<NavigatorModel>({
                 allowSlideNext,
                 allowSlidePrev,
                 slidesPerView: 1,
+                // Ignore touches that start on a dnd-kit drag activator, so a sideways drag does
+                // not also swipe back. Setting this selector replaces Swiper's default
+                // no-swiping class, so keep that too.
+                noSwipingSelector: `.swiper-no-swiping, ${DRAG_ACTIVATOR_SELECTOR}`,
                 modules: [EffectCreative],
                 effect: 'creative',
                 creativeEffect: {
