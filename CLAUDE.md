@@ -124,6 +124,12 @@ application project (e.g., Toolbox) that includes `@xh/hoist` as a dependency.
 
 ## Unit Tests
 
+**Hard rule: never change a failing test without a human's approval.** If an existing spec fails
+after your change, stop. Tell the developer which test fails, what it expects, what the code now
+does, and why you think the test is wrong. Do not edit its expectation, skip it, or delete it
+until the developer approves. A failing spec is the evidence that a change broke a contract, so an
+edit that makes it pass can hide a regression.
+
 **Before writing or changing a unit test, read [`docs/unit-testing.md`](docs/unit-testing.md).**
 The essentials:
 
