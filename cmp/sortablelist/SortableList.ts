@@ -75,9 +75,10 @@ export interface SortableListProps<T = any> extends HoistProps<HoistModel>, BoxP
     compact?: boolean;
 
     /**
-     * True to outline the items, on the `--xh-sortable-list-bg` background. Flush items share one
-     * rounded border, with a line between each. Items set apart by `gap`, or wrapped onto rows,
-     * each take their own. By default the list draws no outline - the caller's content does.
+     * True to outline the items, on the `--xh-sortable-list-bg` background. The list draws one
+     * rounded outline around flush items, with a divider between each. When `gap` sets items apart,
+     * or they wrap onto rows, it outlines each item. By default the list draws no outline - the
+     * caller's content does.
      */
     outlined?: boolean;
 

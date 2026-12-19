@@ -82,18 +82,18 @@ ancestors and the window when the dragged item nears an edge.
 
 ### Locking
 
-Set `disabled` to lock the list. Its grips stay in place but leave the tab order, and no drag or
-keyboard move starts. Render items that must keep a fixed position, such as pinned columns, outside
-the list.
+Set `disabled` to lock the list. Its grips stay in place, dimmed by
+`--xh-sortable-list-handle-disabled-opacity`, but leave the tab order, and no drag or keyboard move
+starts. Render items that must keep a fixed position, such as pinned columns, outside the list.
 
 ## Styling
 
 By default the list draws no outline. Your rows draw their own, as in `GroupingChooser`. To set
 items apart, pass `gap`, a layout prop like `maxHeight`, in pixels.
 
-Set `outlined: true` to have the list draw the outline, as an outlined `ButtonGroup` does. Flush
-items share one rounded border, with a line between each. Items set apart by a `gap`, or wrapped
-onto rows, each take their own rounded border. Give a wrapped list a `gap`, or its items touch.
+Set `outlined: true` to have the list draw the outline, as an outlined `ButtonGroup` does. It draws
+one rounded outline around flush items, with a divider between each. When a `gap` sets items apart,
+or they wrap onto rows, it outlines each item. Give a wrapped list a `gap`, or its items touch.
 
 The list also draws the drag chrome: the lifted item's background, border and shadow, and the
 dashed placeholder, which marks the slot the item will drop into. Each item has horizontal padding

@@ -41,8 +41,10 @@
     }
 
     // Its slot in the list, outlined where it will drop, in the slot's own shape. Outranks
-    // dnd-kit's `visibility: hidden`.
+    // dnd-kit's `visibility: hidden`. Drawn above its neighbors, so the next item's divider cannot
+    // cover the outline's bottom edge.
     .xh-sortable-list &[data-dnd-placeholder] {
+      z-index: 1;
       visibility: visible;
       background-color: var(--xh-sortable-list-placeholder-bg);
       outline: var(--xh-border-width) dashed var(--xh-sortable-list-placeholder-border-color);
@@ -66,30 +68,46 @@
     background-color: var(--xh-sortable-list-bg);
   }
 
-  // Lines go between flush items only. The lifted item floats outside the list, so its placeholder
-  // takes its line - none if it is first.
+  // Dividers go between flush items only. The lifted item floats outside the list, so its
+  // placeholder shows the divider - none if it is first. A vertical list draws each divider as a
+  // box-shadow above the item, so it adds no height and content as tall as the item still fits.
   &--outlined:not(#{&}--spaced) &__item:not(:first-child, [data-dnd-dragging]) {
-    border-top: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
+    box-shadow: 0 calc(-1 * var(--xh-border-width)) 0 var(--xh-sortable-list-border-color);
   }
 
   &--outlined#{&}--horizontal:not(#{&}--spaced) &__item:not(:first-child, [data-dnd-dragging]) {
-    border-top: none;
+    box-shadow: none;
     border-left: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
   }
 
   &--outlined:not(#{&}--spaced) &__item[data-dnd-dragging]:first-child + &__item {
-    border-top: none;
+    box-shadow: none;
     border-left: none;
   }
 
+  // A spaced item draws its own outline as an inset box-shadow ring, so the outline adds no size
+  // and content as tall as the item still fits. The lifted item shows its drag ring instead.
   &--outlined#{&}--spaced &__item {
     overflow: clip;
-    border: var(--xh-border-width) solid var(--xh-sortable-list-border-color);
     border-radius: var(--xh-sortable-list-border-radius);
 
+    &:not([data-dnd-dragging]) {
+      box-shadow: inset 0 0 0 var(--xh-border-width) var(--xh-sortable-list-border-color);
+    }
+
     &[data-dnd-dragging] {
-      border-color: transparent;
       border-radius: var(--xh-sortable-list-drag-border-radius);
+    }
+  }
+
+  // Forced colors drop the box-shadow dividers and rings, so draw borders instead.
+  @media (forced-colors: active) {
+    &--outlined:not(#{&}--spaced, #{&}--horizontal) &__item:not(:first-child, [data-dnd-dragging]) {
+      border-top: 1px solid ButtonBorder;
+    }
+
+    &--outlined#{&}--spaced &__item:not([data-dnd-dragging]) {
+      border: 1px solid ButtonBorder;
     }
   }
 
@@ -141,5 +159,10 @@
   &--disabled &__handle,
   &--handle-item.xh-sortable-list--disabled &__item {
     cursor: not-allowed;
+  }
+
+  &--disabled &__handle,
+  &--disabled &__item:hover &__handle {
+    opacity: var(--xh-sortable-list-handle-disabled-opacity);
   }
 }
