@@ -101,6 +101,29 @@ describe('MenuButton', () => {
         expect(actionFn).toHaveBeenCalledTimes(2);
     });
 
+    it('does not show its tooltip when an item click returns focus to the button', async () => {
+        render(
+            host({
+                text: 'Sort',
+                testId: 'sort',
+                tooltip: {content: 'Sort the list', hoverOpenDelay: 0},
+                menuItems: [{text: 'Name', testId: 'name'}]
+            })
+        );
+
+        fireEvent.click(screen.getByTestId('sort'));
+        const item = await screen.findByTestId('name');
+        // The popover takes focus itself on opening, so the click hands focus back to the button.
+        await waitFor(() =>
+            expect(document.activeElement.classList).toContain('xh-popover__floating')
+        );
+        fireEvent.click(item);
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('sort')));
+
+        await new Promise(r => setTimeout(r, 20));
+        expect(screen.queryByText('Sort the list')).toBeNull();
+    });
+
     it('leaves a click on a control in rightElement to that control', async () => {
         const actionFn = vi.fn(),
             onDelete = vi.fn();

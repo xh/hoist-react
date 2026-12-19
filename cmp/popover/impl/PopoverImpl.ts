@@ -50,7 +50,6 @@ import type {
     MouseEvent,
     ReactElement,
     ReactNode,
-    RefObject,
     SyntheticEvent
 } from 'react';
 import {
@@ -183,8 +182,6 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
             open = !disabled && !isContentEmpty && (isControlled ? isOpen : uncontrolledOpen),
             timer = useRef<number>(null),
             targetEl = useRef<HTMLElement>(null),
-            // Set while focus returns to the target, so it does not reopen the popover.
-            returningFocus = useRef(false),
             // True once a tooltip's target is pressed, until the pointer leaves it.
             pressed = useRef(false);
 
@@ -209,7 +206,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 if (!next) {
                     // Keyboard users closing with Escape get focus back on the target.
                     if ((e as KeyboardEvent)?.key === 'Escape') {
-                        focusTarget(targetEl.current, returningFocus);
+                        focusTarget(targetEl.current);
                     }
                     onClose?.(e);
                 }
@@ -313,7 +310,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return focus to the target now, before the popover unmounts, so a dialog the click
                 // opens returns focus to the target when it closes.
                 if (e.currentTarget.contains(document.activeElement)) {
-                    getFocusable(targetEl.current)?.focus();
+                    returnFocus(targetEl.current);
                 }
                 setOpen(false, e);
             };
@@ -377,7 +374,7 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 // Return it to the target, so keyboard users keep their place.
                 if (hasFocus.current) {
                     hasFocus.current = false;
-                    focusTarget(targetEl.current, returningFocus);
+                    focusTarget(targetEl.current);
                 }
                 onClosing?.(lastFloatingEl.current);
                 onClosed?.(lastFloatingEl.current);
@@ -614,20 +611,31 @@ function getFocusable(el: HTMLElement): HTMLElement {
         : el?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
 }
 
-function focusTarget(el: HTMLElement, returningFocus: RefObject<boolean>) {
+/**
+ * True while any popover returns focus to its target. Shared by every popover, so a tooltip on that
+ * target does not open from the focus - such as a menu button's tooltip after a menu item is picked.
+ */
+const returningFocus = {current: false};
+
+/** Move focus back to a popover's target now, without opening a tooltip on it. */
+function returnFocus(el: HTMLElement) {
     const focusable = getFocusable(el);
     if (!focusable) return;
+    returningFocus.current = true;
+    try {
+        focusable.focus();
+    } finally {
+        returningFocus.current = false;
+    }
+}
+
+function focusTarget(el: HTMLElement) {
     // Deferred until the popover has unmounted, so its focus manager does not reclaim focus. Skipped
     // if focus has gone elsewhere since, such as into a dialog the popover's action opened.
     window.setTimeout(() => {
         const {activeElement} = document;
         if (activeElement && activeElement !== document.body) return;
-        returningFocus.current = true;
-        try {
-            focusable.focus();
-        } finally {
-            returningFocus.current = false;
-        }
+        returnFocus(el);
     }, 0);
 }
 
