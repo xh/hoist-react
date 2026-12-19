@@ -528,8 +528,8 @@ fmtQuantity(999999, {precision: 3})       // "999,999"
 | `useBillions` | `true` | Compact values of 1 billion or more into billions (b) |
 | `useTrillions` | `false` | Compact values of 1 trillion or more into trillions (t) |
 | `precision` | 2 | Decimal places of a value in a unit |
-| `unscaledPrecision` | 0 | Decimal places of a value not shown in a unit |
-| `lossless` | `false` | Compact only when no digits are lost |
+| `unscaledPrecision` | 0, or `null` with `lossless` | Decimal places of a value not shown in a unit |
+| `lossless` | `false` | Compact only when no digits are lost, else show the full value |
 
 Each unit starts at 1 of itself. A value that would round to 1,000 of one unit takes the next
 enabled unit. A string `label` follows the unit.

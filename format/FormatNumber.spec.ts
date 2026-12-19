@@ -506,9 +506,19 @@ describe('fmtQuantity', () => {
             [7100000, '7.1m'],
             [-7100000, '(7.1m)'],
             [5000000000, '5b'],
-            [1234.5678, '1,235']
+            [1234.5678, '1,234.5678']
         ])('formats %s as "%s"', (v, expected) => {
             expect(fmtQuantity(v, {...strOpts, lossless: true})).toBe(expected);
+        });
+
+        it.each([
+            [7100001.5, {}, '7,100,001.5'],
+            [999999.6, {}, '999,999.6'],
+            [999999999.5, {}, '999,999,999.5'],
+            [999.5, {useThousands: true}, '999.5'],
+            [999999.6, {unscaledPrecision: 0 as const}, '1,000,000']
+        ])('leaves %s unscaled without rounding into a unit, with %o', (v, opts, expected) => {
+            expect(fmtQuantity(v, {...strOpts, lossless: true, ...opts})).toBe(expected);
         });
 
         it('judges loss against a precision set by the caller', () => {

@@ -214,7 +214,8 @@ export const FORMAT_OPTION_SPECS: {[K in keyof FormatRefOptions]-?: FormatOption
         type: BOOLEAN
     },
     unscaledPrecision: {
-        description: 'Decimal places of a value not shown in a unit. Default 0.',
+        description:
+            'Decimal places of a value not shown in a unit. Default 0, or full with lossless.',
         type: PRECISION
     },
     lossless: {
