@@ -56,7 +56,7 @@ jobs:
         - name: Validate release version
           # Pinned to commit SHA of xh/hoist-dev-utils master at time of pinning.
           # Bumped by Dependabot when newer versions of the action are released.
-          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@96effe8231dee4cfc4fb66b38a9ddb58c75d1028 # master
+          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@2ee2bbe91470f11efdcba24f2cce8230897c2153 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
