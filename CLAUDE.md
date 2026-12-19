@@ -417,6 +417,9 @@ entries go, section headers, voice, the issue/PR-link policy, and breaking-chang
 The essentials: new entries go in a fragment file in `changelog.d/`, never in `CHANGELOG.md`. Add
 one with `pnpm changelog add <section> "<text>"`. Run `pnpm changelog check` before you commit.
 
+**Before a release**, run the `xh-curate-changelog` skill. It merges the fragments into one short,
+ordered entry and cuts detail that belongs in the upgrade notes or docs.
+
 **Versioning:** `develop` always holds the next major version as a snapshot, for example
 `90.0.0-SNAPSHOT` while 89.x releases ship. Minor and patch releases never move it. See
 [Versioning](docs/build-and-publish.md#versioning) for the release steps.

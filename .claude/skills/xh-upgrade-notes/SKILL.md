@@ -124,6 +124,12 @@ appropriate. Typical findings include:
 Wait for the user's feedback before making edits. The user may redirect decisions about section
 placement, entry length, or what to include/exclude.
 
+### Curate
+
+Run the `xh-curate-changelog` skill after the audit. It merges the fragments into one short,
+ordered fragment and cuts the detail that belongs in the upgrade notes. Write the upgrade notes
+from the original fragments, in its backup or in git history, not from the curated entry.
+
 ### Apply Changes
 
 After the user confirms, edit the fragments in `changelog.d/` following the format in

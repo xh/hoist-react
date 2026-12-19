@@ -22,6 +22,11 @@ Add a one-line entry with `pnpm changelog add fix "<text>"`.
 Leave release-level content out of fragments: the `(upgrade difficulty: ...)` suffix, the
 upgrade-notes sentence, and `####` topic groups. The release curator adds them.
 
+Keep each entry to what an app developer must act on or would notice. The
+[What to cut](../.claude/skills/xh-curate-changelog/SKILL.md#what-to-cut) list of the
+`xh-curate-changelog` skill applies to fragments too. Before a release, that skill merges the
+fragments into one curated entry.
+
 The `pnpm changelog` script runs `xh-changelog` from `@xh/hoist-dev-utils`. Its README section
 [Changelog fragments](https://github.com/xh/hoist-dev-utils/blob/master/README.md#changelog-fragments)
 covers the fragment format, the commands, what `check` enforces, and how a release behaves.
@@ -94,11 +99,14 @@ Use these emoji-prefixed headers consistently:
 | TS API Adjustments | `### ⚙️ Typescript API Adjustments` | Type-level changes (signatures, generics, exports) |
 | AI Docs + Tooling | `### 🤖 AI Docs + Tooling` | AI assistant docs, MCP server, CLI tools |
 | Styles | `### ✨ Styles` | CSS/SCSS changes, new variables, class renames |
-| Libraries | `### 📚 Libraries` | Major dependency version bumps |
+| Libraries | `### 📚 Libraries` | Major and minor dependency version bumps |
 
 **Note:** TS API Adjustments and Technical share the ⚙️ emoji but are distinct sections. TS API
 Adjustments covers type signature changes that may affect app compilation but not runtime behavior.
 Technical covers internal implementation changes worth noting.
+
+**Libraries** lists major and minor version bumps as `{old} → {new}`, such as `36.3 → 37.0`. Leave
+out patch bumps, unless the release pins an exact version for a reason apps need to know.
 
 ## Voice and Tense
 
