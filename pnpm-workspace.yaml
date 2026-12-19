@@ -2,16 +2,14 @@
 # This is a single-package repo - the file exists for settings only, not to define a workspace.
 
 # Dependency build scripts do not run unless reviewed here; unreviewed scripts are a hard error
-# in CI. esbuild (via tsx, which powers the bin/hoist-* CLI tools) is allowed so its platform
-# binary install is guaranteed. The rest are declined: @parcel/watcher (via dev-utils' sass
-# watch-mode support, unused here) has a native build with prebuilt binaries shipped as optional
-# platform deps, browser-tabs-lock (via auth0-spa-js) ships prebuilt dist, and core-js's
-# postinstall only prints a funding message.
+# in CI. All current entries are declined: @parcel/watcher (via dev-utils' sass watch-mode
+# support, unused here) has a native build with prebuilt binaries shipped as optional platform
+# deps, browser-tabs-lock (via auth0-spa-js) ships prebuilt dist, and core-js's postinstall only
+# prints a funding message.
 allowBuilds:
   '@parcel/watcher': false
   browser-tabs-lock: false
   core-js: false
-  esbuild: true
 
 # Caret vs. tilde policy for `dependencies` in package.json. These ranges are the contract
 # consuming apps resolve against (our lockfile never applies to them), so qualifiers are chosen
@@ -69,21 +67,12 @@ audit:
 # present skips the check and reports "Already up to date". Note also that an override must name
 # the dep's exact range to dedupe it; restating a broader range does nothing.
 
-# Transitive deps such as react-popper still declare react/react-dom peer ranges capped at 18.
-# Hoist v87 runs React 19 - acknowledge that here rather than surfacing unmet-peer warnings on
-# every install.
-#
 # eslint-plugin-tsdoc pins `@typescript-eslint/utils` ~8.56, whose packages cap their TypeScript peer
-# below 6. The plugin reads doc comments only, and lint passes with TypeScript 7 at the root.
-#
-# @vitest/mocker caps its optional msw peer below 3. Only Vitest's browser mode uses msw there, and
-# the unit tests run in jsdom, mocking the server with msw 3 directly.
-peerDependencyRules:
-  allowedVersions:
-    react: '19'
-    react-dom: '19'
-    '@typescript-eslint/utils>typescript': '7'
-    '@typescript-eslint/typescript-estree>typescript': '7'
-    '@typescript-eslint/project-service>typescript': '7'
-    '@typescript-eslint/tsconfig-utils>typescript': '7'
-    '@vitest/mocker>msw': '3'
+# below 6. The plugin reads doc comments only, and lint passes with TypeScript 7 at the root. These
+# `:peer` overrides widen that one range on the 8.56 copies only. Remove them when the plugin moves
+# to a typescript-eslint release that accepts TypeScript 7 (check with `pnpm peers check`).
+overrides:
+  '@typescript-eslint/project-service@8.56>typescript:peer': '>=4.8.4 <8.0.0'
+  '@typescript-eslint/tsconfig-utils@8.56>typescript:peer': '>=4.8.4 <8.0.0'
+  '@typescript-eslint/typescript-estree@8.56>typescript:peer': '>=4.8.4 <8.0.0'
+  '@typescript-eslint/utils@8.56>typescript:peer': '>=4.8.4 <8.0.0'
