@@ -359,6 +359,15 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
     actionFn?: (e: MouseEvent | PointerEvent, context?: C) => void;
 
     /**
+     * Called when the pointer enters the item, e.g. to highlight what the item refers to. Desktop
+     * menus only, and never for a disabled item.
+     */
+    onMouseEnter?: (e: MouseEvent<HTMLElement>) => void;
+
+    /** Called when the pointer leaves the item. Desktop menus only, as for `onMouseEnter`. */
+    onMouseLeave?: (e: MouseEvent<HTMLElement>) => void;
+
+    /**
      * URL to open when the user clicks the item. The item renders as a link, so the user can also
      * open it in a new tab or window - with a modifier key, a middle-click, or the browser's own
      * right-click menu.

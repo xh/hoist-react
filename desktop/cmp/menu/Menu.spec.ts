@@ -114,6 +114,45 @@ describe('Menu', () => {
         }
     });
 
+    it("calls an item's onMouseEnter and onMouseLeave as the pointer enters and leaves it", () => {
+        const entered: EventTarget[] = [],
+            onMouseEnter = vi.fn(e => entered.push(e.currentTarget)),
+            onMouseLeave = vi.fn();
+        render(
+            menu({
+                menuItems: [
+                    {text: 'Rows', testId: 'rows', onMouseEnter, onMouseLeave},
+                    {
+                        text: 'Columns',
+                        testId: 'columns',
+                        onMouseEnter,
+                        onMouseLeave,
+                        items: [{text: 'Name'}]
+                    },
+                    {text: 'Hidden', testId: 'off', disabled: true, onMouseEnter, onMouseLeave}
+                ]
+            })
+        );
+
+        const rows = screen.getByTestId('rows');
+        fireEvent.mouseEnter(rows);
+        expect(entered).toEqual([rows]);
+        fireEvent.mouseLeave(rows);
+        expect(onMouseLeave).toHaveBeenCalledTimes(1);
+
+        // An item with a submenu calls them too.
+        fireEvent.mouseEnter(screen.getByTestId('columns'));
+        fireEvent.mouseLeave(screen.getByTestId('columns'));
+        expect(onMouseEnter).toHaveBeenCalledTimes(2);
+        expect(onMouseLeave).toHaveBeenCalledTimes(2);
+
+        // A disabled item calls neither.
+        fireEvent.mouseEnter(screen.getByTestId('off'));
+        fireEvent.mouseLeave(screen.getByTestId('off'));
+        expect(onMouseEnter).toHaveBeenCalledTimes(2);
+        expect(onMouseLeave).toHaveBeenCalledTimes(2);
+    });
+
     it('runs an item action on Enter', async () => {
         const actionFn = vi.fn();
         render(menu({menuItems: [{text: 'Run', testId: 'run', actionFn}]}));
