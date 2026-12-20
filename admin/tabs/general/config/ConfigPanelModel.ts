@@ -192,18 +192,17 @@ export class ConfigPanelModel extends HoistModel {
         this.differModel = new DifferModel({
             parentModel: this,
             entityName: 'config',
-            columnFields: ['name', {field: 'valueType', headerName: 'Type'}],
             matchFields: ['name'],
+            columnFields: [
+                {field: 'name', width: 240},
+                {field: 'valueType', headerName: 'Type', width: 80},
+                {field: 'groupName', headerName: 'Group', hidden: true}
+            ],
+            valueField: 'value',
+            valueTypeField: 'valueType',
+            jsonFields: ['value'],
             // Derived from each instance's typedClass code, not its stored config data.
-            ignoreFields: ['resolvedValue', 'defaultValue'],
-            valueRenderer: v => {
-                if (isNil(v)) return '';
-                return v.valueType === 'pwd'
-                    ? '*****'
-                    : !isNil(v.overrideValue)
-                      ? this.withOverrideWarning(v.value, {strike: true})
-                      : v.value;
-            }
+            ignoreFields: ['resolvedValue', 'defaultValue']
         });
     }
 

@@ -4,41 +4,46 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {HoistModel} from '@xh/hoist/core';
-import {action, observableRef} from '@xh/hoist/mobx';
+import {JsonDiffModel} from '@xh/hoist/cmp/jsondiff';
+import {HoistModel, managed} from '@xh/hoist/core';
+import {computed} from '@xh/hoist/mobx';
+
 import type {DifferModel} from './DifferModel';
-import type {StoreRecord} from '@xh/hoist/data';
-import {isEqual} from 'lodash';
+import type {DifferRow} from './Types';
 
 /**
+ * Detail of the record selected in the differ - every compared field of that record in each
+ * environment, with JSON values compared property by property.
+ *
  * @internal
  */
 export class DifferDetailModel extends HoistModel {
-    parent: DifferModel = null;
+    override xhImpl = true;
 
-    @observableRef accessor record: StoreRecord = null;
+    readonly parent: DifferModel;
 
-    constructor({parent}) {
+    @managed
+    readonly jsonDiffModel = new JsonDiffModel();
+
+    /** The single selected row, or null if none or several are selected. */
+    @computed
+    get row(): DifferRow {
+        const {gridModel, rows} = this.parent,
+            {selectedRecord} = gridModel;
+        return selectedRecord ? rows.find(it => it.id === selectedRecord.id) : null;
+    }
+
+    constructor(parent: DifferModel) {
         super();
         this.parent = parent;
-    }
 
-    @action
-    open(rec: StoreRecord) {
-        this.record = rec;
-    }
-
-    @action
-    close() {
-        this.record = null;
-    }
-
-    createDiffClass(field, local, remote) {
-        if (!remote) return;
-        if (!local || !isEqual(local[field], remote[field])) return 'diff';
-    }
-
-    confirmApplyRemote() {
-        this.parent.confirmApplyRemote([this.record]);
+        this.addReaction({
+            track: () => [this.row, parent.readyEnvs] as const,
+            run: ([row, envs]) => {
+                this.jsonDiffModel.sources = row
+                    ? envs.map(env => ({label: env.name, value: row.cells[env.id]?.data}))
+                    : [];
+            }
+        });
     }
 }

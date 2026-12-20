@@ -1,0 +1,194 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {compact, isEmpty} from 'lodash';
+import type {ReactElement} from 'react';
+
+import {menuButton} from '@xh/hoist/cmp/button';
+import {card} from '@xh/hoist/cmp/card';
+import {chip} from '@xh/hoist/cmp/chip';
+import {textInput} from '@xh/hoist/cmp/input';
+import {filler, hbox} from '@xh/hoist/cmp/layout';
+import {spinner} from '@xh/hoist/cmp/spinner';
+import {text} from '@xh/hoist/cmp/text';
+import type {MenuItemLike} from '@xh/hoist/core';
+import {hoistCmp, uses, XH} from '@xh/hoist/core';
+import {required} from '@xh/hoist/data';
+import {fmtDateTime} from '@xh/hoist/format';
+import {Icon} from '@xh/hoist/icon';
+import {copyToClipboard, downloadBlob} from '@xh/hoist/utils/js';
+
+import type {DifferEnvModel} from './DifferEnvModel';
+import {DifferModel} from './DifferModel';
+
+/**
+ * Strip of cards across the top of the differ, one per environment. Each shows if the environment
+ * is reachable, who the user is there and what access they have.
+ *
+ * @internal
+ */
+export const differEnvBar = hoistCmp.factory({
+    displayName: 'DifferEnvBar',
+    model: uses(DifferModel),
+
+    render({model}) {
+        return hbox({
+            className: 'xh-differ__env-bar',
+            children: [...model.envs.map(env => envCard({key: env.id, env})), addEnvButton()]
+        });
+    }
+});
+
+const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
+    const {sourceEnv, targetEnvs} = model,
+        {status, statusIntent, statusText, statusHelp, isReady} = env as DifferEnvModel;
+
+    return card({
+        className: 'xh-differ__env',
+        title: env.name,
+        icon: status ? STATUS_ICONS[status] : spinner({compact: true}),
+        intent: statusIntent,
+        children: [
+            hbox({
+                className: 'xh-differ__env-status',
+                alignItems: 'center',
+                children: [
+                    chip({children: statusText, intent: statusIntent, minimal: true}),
+                    chip({children: 'Source', omit: env !== sourceEnv, outlined: true}),
+                    chip({children: 'Target', omit: !targetEnvs.includes(env), outlined: true}),
+                    filler(),
+                    envMenuButton({env})
+                ]
+            }),
+            text({
+                type: 'caption',
+                className: 'xh-differ__env-info',
+                lineClamp: 2,
+                title: isReady ? env.url : statusHelp,
+                children: isReady ? getInfoLine(env) : statusHelp
+            })
+        ]
+    });
+});
+
+const envMenuButton = hoistCmp.factory<DifferModel>(({model, env}) =>
+    menuButton({
+        icon: Icon.ellipsisVertical(),
+        minimal: true,
+        menuItems: () => getEnvMenuItems(env, model)
+    })
+);
+
+const addEnvButton = hoistCmp.factory<DifferModel>(({model}) =>
+    menuButton({
+        text: 'Add',
+        icon: Icon.add(),
+        outlined: true,
+        className: 'xh-differ__add-env',
+        menuItems: [
+            {
+                text: 'Environment by URL...',
+                icon: Icon.globe(),
+                actionFn: () => promptForRemoteEnvAsync(model)
+            },
+            '-',
+            {
+                text: 'Snapshot from clipboard',
+                icon: Icon.paste(),
+                actionFn: () => model.addSnapshotFromClipboardAsync()
+            },
+            {
+                text: 'Snapshot from file...',
+                icon: Icon.fileText(),
+                actionFn: () => (model.isSnapshotChooserOpen = true)
+            }
+        ]
+    })
+);
+
+//------------------------
+// Implementation
+//------------------------
+const STATUS_ICONS: Record<string, ReactElement> = {
+    ready: Icon.checkCircle(),
+    unreachable: Icon.xCircle(),
+    wrongApp: Icon.xCircle(),
+    unauthenticated: Icon.lock(),
+    forbidden: Icon.accessDenied(),
+    error: Icon.warning()
+};
+
+function getInfoLine(env: DifferEnvModel): string {
+    const {info, timestamp, isSnapshot} = env;
+    if (isSnapshot) return `Taken ${fmtDateTime(timestamp)}`;
+    return compact([info.appVersion ? `v${info.appVersion}` : null, info.username]).join(' | ');
+}
+
+function getEnvMenuItems(env: DifferEnvModel, model: DifferModel): MenuItemLike[] {
+    const {isLocal, isSnapshot, isReady, url} = env,
+        snapshotText = () => JSON.stringify(env.createSnapshot(), null, 2);
+
+    return [
+        {
+            text: 'Reload',
+            icon: Icon.refresh(),
+            hidden: isSnapshot,
+            actionFn: () => env.refreshAsync()
+        },
+        {
+            text: 'Open in new tab',
+            icon: Icon.openExternal(),
+            hidden: isLocal || isSnapshot,
+            actionFn: () => window.open(url, '_blank')
+        },
+        '-',
+        {
+            text: 'Copy snapshot',
+            icon: Icon.copy(),
+            hidden: isSnapshot,
+            disabled: !isReady,
+            actionFn: async () => {
+                await copyToClipboard(snapshotText());
+                XH.successToast(
+                    `Snapshot of ${env.name} copied. Add it to this tool in another environment to compare.`
+                );
+            }
+        },
+        {
+            text: 'Download snapshot',
+            icon: Icon.download(),
+            hidden: isSnapshot,
+            disabled: !isReady,
+            actionFn: () =>
+                downloadBlob(
+                    new Blob([snapshotText()], {type: 'application/json'}),
+                    `${XH.appCode}-${env.entityName}s-${env.name}.json`
+                )
+        },
+        '-',
+        {
+            text: 'Remove',
+            icon: Icon.delete(),
+            intent: 'danger',
+            hidden: isLocal,
+            actionFn: () => model.removeEnv(env)
+        }
+    ];
+}
+
+async function promptForRemoteEnvAsync(model: DifferModel) {
+    const url = await XH.prompt<string>({
+        title: 'Add Environment',
+        icon: Icon.globe(),
+        message: 'Enter the root URL of this app in another environment.',
+        input: {
+            item: textInput({placeholder: 'https://app-uat.example.com', autoFocus: true}),
+            rules: [required]
+        },
+        confirmProps: {text: 'Add', intent: 'primary'}
+    });
+    if (url !== false && !isEmpty(url)) model.addRemoteEnv({url: url.trim()});
+}

@@ -5,45 +5,85 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-.xh-admin-diff-detail {
-  width: 700px;
-  max-height: 80vh;
-  table {
-    display: flex;
-    border-collapse: collapse;
-    overflow-y: auto;
-    overflow-x: hidden;
+.xh-differ {
+  //------------------------
+  // Environment cards
+  //------------------------
+  &__env-bar {
+    flex: none;
+    align-items: stretch;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing);
+    overflow-x: auto;
+    border-bottom: var(--xh-border-solid);
+    background-color: var(--xh-bg-alt);
+  }
 
-    tr {
-      border-bottom: var(--xh-border-solid);
-    }
+  &__env {
+    flex: none;
+    width: 250px;
+    // A fieldset is as wide as its content by default.
+    min-width: 0;
+    margin: 0;
+    background-color: var(--xh-bg);
+  }
 
-    tr:nth-child(odd):not(:first-child) {
-      background-color: var(--xh-bg-alt);
-    }
+  &__env-status {
+    gap: var(--xh-spacing-half);
+  }
 
-    th {
-      text-align: left;
-      padding: var(--xh-spacing);
-    }
+  &__env-info {
+    margin-top: var(--xh-spacing-half);
+    white-space: normal;
+  }
 
-    td {
-      &:first-child {
-        border-right: var(--xh-border-solid);
-        font-weight: bold;
-        text-align: right;
-        width: 120px;
+  &__add-env {
+    align-self: center;
+  }
+
+  //------------------------
+  // Grid cells
+  //------------------------
+  // Each group of matching content takes its own color, as a bar and a light tint.
+  &__cell {
+    @each $idx, $color in (0: blue, 1: orange, 2: purple, 3: teal, 4: pink) {
+      &--variant-#{$idx} {
+        box-shadow: inset 3px 0 0 var(--xh-#{$color});
+        background-color: color-mix(in srgb, var(--xh-#{$color}) 8%, transparent);
       }
+    }
 
-      padding: var(--xh-spacing);
-      vertical-align: top;
-      width: 290px;
-      max-width: 290px;
-      overflow-wrap: break-word;
+    &--missing {
+      color: var(--xh-text-color-muted);
+      font-style: italic;
+    }
 
-      &.diff {
-        color: var(--xh-green-text-color);
-      }
+    &--staged {
+      font-weight: 600;
+      color: var(--xh-intent-primary-text-color);
     }
   }
+
+  &__cell-content {
+    gap: var(--xh-spacing-half);
+    min-width: 0;
+  }
+
+  // Clip long values cleanly - the flex row defeats the grid cell's own ellipsis.
+  &__cell-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--overridden {
+      color: var(--xh-text-color-muted);
+      text-decoration: line-through;
+    }
+  }
+}
+
+.xh-differ-review__warnings {
+  flex: none;
+  gap: var(--xh-spacing);
+  padding: var(--xh-spacing);
 }

@@ -120,9 +120,15 @@ export class PrefEditorModel extends HoistModel {
         this.differModel = new DifferModel({
             parentModel: this,
             entityName: 'preference',
-            columnFields: ['name', 'type'],
             matchFields: ['name'],
-            valueRenderer: v => v?.defaultValue ?? ''
+            columnFields: [
+                {field: 'name', width: 240},
+                {field: 'type', width: 80},
+                {field: 'groupName', headerName: 'Group', hidden: true}
+            ],
+            valueField: 'defaultValue',
+            valueTypeField: 'type',
+            jsonFields: ['defaultValue']
         });
     }
 

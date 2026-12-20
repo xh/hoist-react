@@ -1,0 +1,292 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {groupBy, isEmpty, keyBy, map, startCase} from 'lodash';
+
+import {chip} from '@xh/hoist/cmp/chip';
+import {GridModel} from '@xh/hoist/cmp/grid';
+import {fragment} from '@xh/hoist/cmp/layout';
+import type {CallContext, Intent} from '@xh/hoist/core';
+import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
+import {actionCol, calcActionColWidth} from '@xh/hoist/desktop/cmp/grid';
+import {Icon} from '@xh/hoist/icon';
+import {action, bindable, computed} from '@xh/hoist/mobx';
+import {pluralize} from '@xh/hoist/utils/js';
+
+import {formatCellValue} from './DifferColumns';
+import type {DifferEnvModel} from './DifferEnvModel';
+import type {DifferModel} from './DifferModel';
+import {hasDifferTargetChanged} from './DifferUtils';
+import type {DifferCell, DifferOperation} from './Types';
+
+/**
+ * Review of the changes staged in the differ, and their application to the target environments.
+ *
+ * @internal
+ */
+export class DifferReviewModel extends HoistModel {
+    override xhImpl = true;
+
+    readonly parent: DifferModel;
+
+    @managed
+    readonly gridModel: GridModel;
+
+    @managed
+    readonly applyTask = TaskObserver.trackLast({message: 'Applying changes...'});
+
+    @bindable accessor isOpen: boolean = false;
+
+    /** Environments that the staged changes write to. */
+    @computed
+    get targetEnvs(): DifferEnvModel[] {
+        const {parent} = this,
+            targetIds = new Set(parent.operations.map(it => it.targetId));
+        return parent.envs.filter(it => targetIds.has(it.id));
+    }
+
+    get deleteCount(): number {
+        return this.parent.operations.filter(it => it.type === 'delete').length;
+    }
+
+    constructor(parent: DifferModel) {
+        super();
+        this.parent = parent;
+        this.gridModel = this.createGridModel();
+
+        this.addReaction({
+            track: () => parent.operations,
+            run: () => this.loadGrid(),
+            fireImmediately: true
+        });
+    }
+
+    @action
+    open() {
+        this.isOpen = true;
+    }
+
+    @action
+    close() {
+        this.isOpen = false;
+    }
+
+    /**
+     * Apply the staged changes to their target environments, one environment at a time. Each
+     * environment applies its changes in one transaction. Stops before writing anything if a
+     * target record has changed since it was loaded.
+     */
+    async applyAsync() {
+        const {parent, targetEnvs} = this,
+            {operations, displayName} = parent;
+        if (isEmpty(operations) || !(await this.confirmProductionAsync())) return;
+
+        try {
+            const failures = await this.runner()
+                .linkTo(this.applyTask)
+                .span('apply')
+                .track({
+                    category: 'Audit',
+                    message: `Synced ${pluralize(displayName, operations.length, true)} across environments`,
+                    data: {
+                        operations: operations.map(({rowId, type, sourceId, targetId}) => ({
+                            record: rowId,
+                            type,
+                            from: parent.getEnv(sourceId).name,
+                            to: parent.getEnv(targetId).name
+                        }))
+                    }
+                })
+                .run(async ctx => {
+                    await this.verifyTargetsAsync(ctx);
+                    return this.applyToTargetsAsync(ctx);
+                });
+
+            await this.reloadAsync(targetEnvs);
+
+            if (isEmpty(failures)) {
+                this.close();
+                XH.successToast(
+                    `Applied ${pluralize('change', operations.length, true)} to ${map(targetEnvs, 'name').join(', ')}.`
+                );
+            } else {
+                failures.forEach(({env, error}) =>
+                    XH.handleException(error, {
+                        message: `Failed to apply changes to ${env.name}. No change was made there.`
+                    })
+                );
+            }
+        } catch (e) {
+            XH.handleException(e);
+            await parent.loadAsync();
+        }
+    }
+
+    //------------------------
+    // Implementation
+    //------------------------
+    private createGridModel(): GridModel {
+        const {parent} = this;
+        return new GridModel({
+            groupBy: 'target',
+            sortBy: 'record',
+            selModel: 'disabled',
+            showHover: true,
+            emptyText: 'No changes staged.',
+            store: {
+                fields: [
+                    {name: 'operation', type: 'auto'},
+                    {name: 'isProduction', type: 'bool'}
+                ]
+            },
+            groupRowRenderer: ({value, node}) =>
+                node.allLeafChildren[0]?.data?.data.isProduction
+                    ? fragment(value, chip({children: 'Production', intent: 'danger'}))
+                    : value,
+            columns: [
+                {
+                    ...actionCol,
+                    width: calcActionColWidth(1),
+                    actions: [
+                        {
+                            icon: Icon.undo(),
+                            tooltip: 'Unstage this change',
+                            actionFn: ({record}) => parent.removeChange(record.data.operation)
+                        }
+                    ]
+                },
+                {field: {name: 'target', type: 'string'}, hidden: true},
+                {
+                    field: {name: 'record', type: 'string'},
+                    headerName: startCase(parent.displayName)
+                },
+                {
+                    field: {name: 'type', type: 'string'},
+                    headerName: 'Change',
+                    width: 90,
+                    renderer: type =>
+                        chip({children: startCase(type), minimal: true, intent: TYPE_INTENTS[type]})
+                },
+                {field: {name: 'source', type: 'string'}, headerName: 'From', width: 130},
+                {field: {name: 'fields', type: 'string'}, width: 170},
+                {field: {name: 'currentValue', type: 'string'}, headerName: 'Current', flex: 1},
+                {field: {name: 'newValue', type: 'string'}, headerName: 'New', flex: 1}
+            ]
+        });
+    }
+
+    private loadGrid() {
+        const {parent} = this,
+            rowsById = keyBy(parent.rows, 'id');
+
+        this.gridModel.loadData(
+            parent.operations.map(operation => {
+                const {rowId, type, sourceId, targetId, fields} = operation,
+                    {cells} = rowsById[rowId],
+                    target = parent.getEnv(targetId);
+                return {
+                    id: `${rowId}|${targetId}`,
+                    operation,
+                    target: target.name,
+                    isProduction: target.isProduction,
+                    record: rowId,
+                    type,
+                    source: parent.getEnv(sourceId).name,
+                    fields: type === 'update' ? fields.join(', ') : 'All',
+                    currentValue: this.describeCell(cells[targetId], operation),
+                    newValue: type === 'delete' ? '' : this.describeCell(cells[sourceId], operation)
+                };
+            })
+        );
+    }
+
+    /**
+     * Text for one side of an operation - the primary value when that changes, else the fields
+     * that do, such as a note.
+     */
+    private describeCell(cell: DifferCell, {type, fields}: DifferOperation): string {
+        const {spec} = this.parent;
+        if (!cell) return '';
+        if (type !== 'update' || fields.includes(spec.valueField)) {
+            return formatCellValue(cell, spec);
+        }
+        return fields.map(it => `${it}: ${cell.data[it] ?? ''}`).join(' | ');
+    }
+
+    /** Require the user to type the environment name before a write to production. */
+    private async confirmProductionAsync(): Promise<boolean> {
+        const prodEnvs = this.targetEnvs.filter(it => it.isProduction);
+        if (isEmpty(prodEnvs)) return true;
+
+        const count = this.parent.operations.filter(it =>
+            prodEnvs.some(env => env.id === it.targetId)
+        ).length;
+        return XH.confirm({
+            title: 'Apply changes to Production?',
+            icon: Icon.warning(),
+            message: `${pluralize('change', count, true)} will be written to a production environment. Running apps pick up config changes right away.`,
+            extraConfirmText: 'Production',
+            confirmProps: {text: 'Apply', intent: 'danger'}
+        });
+    }
+
+    /** Throw if any target record has changed since it was loaded. */
+    private async verifyTargetsAsync(ctx: CallContext) {
+        const {parent} = this,
+            rowsById = keyBy(parent.rows, 'id'),
+            opsByTargetId = groupBy(parent.operations, 'targetId');
+
+        const stale = await Promise.all(
+            this.targetEnvs.map(async env => {
+                const current = await env.fetchRecordsAsync(ctx);
+                return opsByTargetId[env.id]
+                    .filter(op =>
+                        hasDifferTargetChanged(op, rowsById[op.rowId], current, parent.spec)
+                    )
+                    .map(op => `${op.rowId} (${env.name})`);
+            })
+        );
+
+        const staleLabels = stale.flat();
+        if (!isEmpty(staleLabels)) {
+            throw XH.exception({
+                name: 'Records Changed',
+                message: `These records changed after they were loaded: ${staleLabels.join(', ')}. No changes were applied. The latest data has been loaded for you to review.`,
+                isRoutine: true
+            });
+        }
+    }
+
+    /** Returns the environments that failed, each with its error. */
+    private async applyToTargetsAsync(
+        ctx: CallContext
+    ): Promise<Array<{env: DifferEnvModel; error: unknown}>> {
+        const opsByTargetId = groupBy(this.parent.operations, 'targetId'),
+            failures = [];
+
+        for (const env of this.targetEnvs) {
+            try {
+                await env.applyAsync(opsByTargetId[env.id], ctx);
+            } catch (error) {
+                failures.push({env, error});
+            }
+        }
+        return failures;
+    }
+
+    /** Reload after a write, including the admin tab that opened the differ. */
+    private async reloadAsync(targetEnvs: DifferEnvModel[]) {
+        const {parent} = this;
+        await parent.loadAsync();
+        if (targetEnvs.includes(parent.localEnv)) parent.parentModel.gridModel.loadAsync();
+    }
+}
+
+const TYPE_INTENTS: Record<DifferOperation['type'], Intent> = {
+    create: 'success',
+    update: 'primary',
+    delete: 'danger'
+};

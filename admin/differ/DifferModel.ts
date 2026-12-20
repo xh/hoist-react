@@ -4,417 +4,592 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {
+    compact,
+    groupBy,
+    isEmpty,
+    isEqual,
+    isString,
+    keyBy,
+    reject,
+    uniq,
+    without,
+    xor
+} from 'lodash';
 
-import type {ColumnRenderer, ColumnSpec} from '@xh/hoist/cmp/grid';
+import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {GridModel} from '@xh/hoist/cmp/grid';
-import {div, hbox, p} from '@xh/hoist/cmp/layout';
 import type {LoadSpec, PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
-import type {RecordActionSpec} from '@xh/hoist/data';
-import {actionCol} from '@xh/hoist/desktop/cmp/grid';
+import type {FilterTestFn, RecordActionSpec, StoreRecord} from '@xh/hoist/data';
+import {FileChooserModel} from '@xh/hoist/desktop/cmp/filechooser';
 import type {RestGridModel} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
-import {action, bindable, observable} from '@xh/hoist/mobx';
-import {pluralize} from '@xh/hoist/utils/js';
-import {cloneDeep, isEqual, isNil, isString, omit, remove, trimEnd} from 'lodash';
-import {hspacer} from '../../cmp/layout';
+import {action, bindable, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
+
+import {createEnvColumn, formatCellValue, STATUS_LABELS, STATUS_ORDER} from './DifferColumns';
 import {DifferDetailModel} from './DifferDetailModel';
+import {DifferEnvModel} from './DifferEnvModel';
+import {DifferReviewModel} from './DifferReviewModel';
+import type {DifferFieldSpec} from './DifferUtils';
+import {
+    buildDifferRows,
+    parseDifferInstances,
+    parseDifferSnapshot,
+    resolveDifferOperation
+} from './DifferUtils';
+import type {
+    DifferChange,
+    DifferConfig,
+    DifferInstance,
+    DifferOperation,
+    DifferRow,
+    DifferSoftConfig,
+    DifferStatus
+} from './Types';
 
 /**
+ * Model for the Admin Console's cross-environment comparison of configs, preference definitions
+ * and JSON blobs.
+ *
+ * Loads the records of one entity from this environment and from each other environment listed
+ * in the `xhAppInstances` config, and matches them into rows. An admin stages changes that copy
+ * a record from one environment to others, reviews them, then applies them as a batch.
+ *
  * @internal
  */
 export class DifferModel extends HoistModel {
     override telemetryPrefix = 'xh.client.admin.differ';
+    declare config: DifferConfig;
 
-    parentModel: HoistModel & {gridModel: RestGridModel; closeDiffer: () => void};
-    entityName: string;
-    displayName: string;
-    columnFields: Array<string | Partial<ColumnSpec>>;
-    matchFields: string[];
-    /** Fields the server computes from code rather than storing - excluded from diffs. */
-    ignoreFields: string[];
-    valueRenderer: ColumnRenderer;
-    url: string;
+    readonly parentModel: HoistModel & {gridModel: RestGridModel; closeDiffer: () => void};
+    readonly entityName: string;
+    readonly displayName: string;
+    readonly columnFields: Array<string | Partial<ColumnSpec>>;
+    readonly spec: DifferFieldSpec;
 
-    private clipboardContent: PlainObject;
+    @managed readonly gridModel: GridModel;
+    @managed readonly detailModel: DifferDetailModel;
+    @managed readonly reviewModel: DifferReviewModel;
 
-    @managed
-    detailModel = new DifferDetailModel({parent: this});
+    /** Takes a snapshot file to add as a read-only environment. */
+    @managed readonly snapshotChooserModel: FileChooserModel;
 
-    @managed
-    gridModel: GridModel;
+    /** Environments compared, in display order. The local environment is always first. */
+    @managed @observableRef accessor envs: DifferEnvModel[] = [];
 
-    @bindable accessor remoteHost: string = null;
+    /** Id of the environment that staged changes copy from. */
+    @bindable accessor sourceId: string = null;
 
-    @observable accessor hasLoaded = false;
+    /** Ids of the environments that staged changes write to. */
+    @bindableRef accessor targetIds: string[] = [];
 
-    get readonly() {
-        return this.parentModel?.gridModel.readonly;
+    /** Statuses of the rows to show. */
+    @bindableRef accessor shownStatuses: DifferStatus[] = DIFFERENCE_STATUSES;
+
+    /** Test for the rows that match the user's search text. */
+    @bindableRef accessor textFilter: FilterTestFn = null;
+
+    @bindable accessor isSnapshotChooserOpen: boolean = false;
+
+    /** Changes staged, but not yet applied. */
+    @observableRef accessor changes: DifferChange[] = [];
+
+    /** Ids of the rows marked as specific to each environment. */
+    @observableRef accessor envSpecificIds: string[] = [];
+
+    /** False if this app's server does not support marking records as environment-specific. */
+    @observableRef accessor supportsEnvSpecific: boolean = false;
+
+    get localEnv(): DifferEnvModel {
+        return this.envs[0];
     }
 
-    applyRemoteAction: RecordActionSpec = {
-        text: 'Apply Remote',
-        icon: Icon.cloudDownload(),
-        // Account for use in both action column (record only) and context menu (selectedRecords).
-        actionFn: ({record, selectedRecords}) => {
-            const selection = selectedRecords || [record];
-            this.confirmApplyRemote(selection);
-        },
-        displayFn: () => ({hidden: this.readonly}),
-        recordsRequired: true
-    };
+    /** Environments that loaded, and so take part in the comparison. */
+    @computed
+    get readyEnvs(): DifferEnvModel[] {
+        return this.envs.filter(it => it.isReady);
+    }
 
-    /**
-     * All other configured appInstances URLs, excepting the current one.
-     * (Use of startsWith allows configs to end in trailing /)
-     */
-    get remoteHosts(): string[] {
-        return XH.getConf('xhAppInstances', []).filter(
-            (it: string) => !it.startsWith(window.location.origin)
+    get sourceEnv(): DifferEnvModel {
+        return this.getEnv(this.sourceId);
+    }
+
+    get targetEnvs(): DifferEnvModel[] {
+        return compact(this.targetIds.map(id => this.getEnv(id)));
+    }
+
+    /** Records matched across the ready environments. */
+    @computed
+    get rows(): DifferRow[] {
+        return buildDifferRows(
+            this.readyEnvs.map(env => ({envId: env.id, records: env.records})),
+            this.spec,
+            this.envSpecificIds
         );
     }
 
-    constructor({
-        parentModel,
-        entityName,
-        displayName,
-        columnFields = ['name'],
-        matchFields = ['name'],
-        ignoreFields = [],
-        valueRenderer
-    }: Partial<DifferModel>) {
-        super();
-        this.parentModel = parentModel;
-        this.entityName = entityName;
-        this.displayName = displayName ?? entityName;
-        this.columnFields = columnFields;
-        this.matchFields = matchFields;
-        this.ignoreFields = ignoreFields;
-        this.valueRenderer = valueRenderer ?? (v => (isNil(v) ? '' : v.value));
-
-        this.url = entityName + 'DiffAdmin';
-
-        // Default to first available remote for comparison
-        this.remoteHost = this.remoteHosts[0];
-
-        const rendererIsComplex = true;
-        this.gridModel = new GridModel({
-            store: {
-                idSpec: data => {
-                    return this.matchFields.map(field => data[field]?.toString()).join('-');
-                },
-                filter: {field: 'status', op: '!=', value: 'Identical'},
-                fields: [...this.columnFields.map(it => (isString(it) ? it : it.field))]
-            },
-            emptyText: 'No records found.',
-            selModel: 'multiple',
-            sortBy: 'name',
-            groupBy: 'status',
-            enableExport: true,
-            showHover: true,
-            onRowDoubleClicked: e => this.detailModel.open(e.data),
-            columns: [
-                {
-                    ...actionCol,
-                    width: 60,
-                    actions: [this.applyRemoteAction]
-                },
-                {
-                    field: 'status',
-                    hidden: true
-                },
-                ...this.columnFields.map(it => {
-                    const colDef = {renderer: this.fieldRenderer, rendererIsComplex, maxWidth: 200};
-                    return isString(it) ? {field: it, ...colDef} : {...colDef, ...it};
-                }),
-                {
-                    field: 'localValue',
-                    flex: true,
-                    rendererIsComplex,
-                    renderer: this.valueRenderer
-                },
-                {
-                    field: 'remoteValue',
-                    flex: true,
-                    rendererIsComplex,
-                    renderer: this.valueRenderer
-                }
-            ],
-            contextMenu: [this.applyRemoteAction, '-', ...GridModel.defaults.contextMenu]
-        });
-
-        this.addReaction({
-            when: () => this.hasLoaded && this.gridModel.isReady,
-            run: () => this.gridModel.autosizeAsync()
-        });
-    }
-
-    override async doLoadAsync(loadSpec: LoadSpec) {
-        if (loadSpec.isAutoRefresh || (!this.remoteHost && !this.clipboardContent)) return;
-
-        await this.runner({loadSpec})
-            .span('load')
-            .run(async ctx => {
-                const remoteHost = trimEnd(this.remoteHost, '/'),
-                    // Assume default /api/ baseUrl during local dev, since actual baseUrl will be localhost:8080
-                    apiAffix = XH.isDevelopmentMode ? '/api/' : XH.baseUrl,
-                    remoteBaseUrl = remoteHost + apiAffix,
-                    {entityName, url} = this;
-
-                const resp = await Promise.all([
-                    XH.fetchJson({url: `${url}/${entityName}s`}, ctx),
-                    this.clipboardContent
-                        ? Promise.resolve(cloneDeep(this.clipboardContent))
-                        : XH.fetchJson({url: `${remoteBaseUrl}${url}/${entityName}s`}, ctx)
-                ]);
-                this.processResponse(resp);
+    /** Staged changes resolved against current data. Omits any that no longer change anything. */
+    @computed
+    get operations(): DifferOperation[] {
+        const rowsById = keyBy(this.rows, 'id');
+        return compact(
+            this.changes.map(change => {
+                const row = rowsById[change.rowId];
+                return row ? resolveDifferOperation(change, row, this.spec) : null;
             })
-            .catch(e => {
-                this.processFailedLoad();
-                if (e.httpStatus === 401) {
-                    XH.alert({
-                        title: 'Access Denied',
-                        icon: Icon.accessDenied(),
-                        message:
-                            'Access denied when querying records. Are you logged in to an account with admin rights on the remote instance?'
-                    });
-                } else {
-                    XH.handleException(e, {showAsError: false, logOnServer: false});
-                }
-            });
+        );
     }
 
-    diffFromRemote() {
-        this.clipboardContent = null;
-        this.loadAsync();
-    }
-
-    async diffFromClipboardAsync() {
-        try {
-            await this.readConfigFromClipboardAsync();
-            await this.loadAsync();
-        } catch (e) {
-            XH.handleException(e, {
-                message: `Unable to compare clipboard data: ${e.message}`,
-                logOnServer: false
-            });
-        }
-    }
-
-    @action
-    processResponse(resp) {
-        const local = this.cleanRawData(resp[0].data),
-            remote = this.cleanRawData(resp[1].data),
-            diffedRecords = this.diffRawRecords(local, remote),
-            {store} = this.gridModel;
-
-        store.loadData(diffedRecords);
-        this.hasLoaded = true;
-        if (store.empty) this.showNoDiffToast();
-    }
-
-    @action
-    processFailedLoad() {
-        this.gridModel.clear();
-        this.clipboardContent = null;
-        this.hasLoaded = false;
-    }
-
-    diffRawRecords(localRecords, remoteRecords) {
-        const ret = [];
-
-        // 0) Check each local record against (possible) remote counterpart. Cull remote record if found.
-        localRecords.forEach(local => {
-            const remote = remoteRecords.find(it => {
-                return this.matchFields.every(field => it[field] === local[field]);
-            });
-
-            const values = {};
-            this.matchFields.forEach(field => {
-                values[field] = local[field];
-            });
-
-            ret.push({
-                ...values,
-                localValue: local,
-                remoteValue: remote,
-                status: this.rawRecordsAreEqual(local, remote)
-                    ? 'Identical'
-                    : remote
-                      ? 'Diff'
-                      : 'Local Only'
-            });
-
-            if (remote) {
-                remove(remoteRecords, it => {
-                    return this.matchFields.every(field => it[field] === remote[field]);
-                });
-            }
-        });
-
-        // 1) Any remote records left in array are remote only
-        remoteRecords.forEach(remote => {
-            const values = {};
-            this.matchFields.forEach(field => {
-                values[field] = remote[field];
-            });
-
-            ret.push({
-                ...values,
-                localValue: null,
-                remoteValue: remote,
-                status: 'Remote Only'
-            });
-        });
-
+    /** Count of rows by status. */
+    @computed
+    get statusCounts(): Partial<Record<DifferStatus, number>> {
+        const ret = {};
+        this.rows.forEach(row => (ret[row.status] = (ret[row.status] ?? 0) + 1));
         return ret;
     }
 
-    rawRecordsAreEqual(local, remote) {
-        // cloning to avoid disturbing the source data.
-        local = cloneDeep(local);
-        remote = cloneDeep(remote);
-
-        // For JSON records, parse JSON to do an accurate value compare,
-        if (local?.valueType === 'json' && remote?.valueType === 'json') {
-            local.value = JSON.parse(local.value);
-            remote.value = JSON.parse(remote.value);
-        }
-
-        // exclude last update data from equality check
-        delete local?.lastUpdatedBy;
-        delete local?.lastUpdated;
-        delete remote?.lastUpdatedBy;
-        delete remote?.lastUpdated;
-
-        return isEqual(local, remote);
+    /** True if the user can mark records as specific to each environment. */
+    get canMarkEnvSpecific(): boolean {
+        return this.supportsEnvSpecific && this.localEnv.canWrite;
     }
 
-    cleanRawData(data) {
-        const omitFields = ['dateCreated', 'id', ...this.ignoreFields];
-        data.forEach(it => omitFields.forEach(field => delete it[field]));
+    constructor(config: DifferConfig) {
+        super();
+        const {
+            parentModel,
+            entityName,
+            displayName = entityName,
+            matchFields = ['name'],
+            columnFields = ['name'],
+            valueField = 'value',
+            valueTypeField = null,
+            jsonFields = [],
+            ignoreFields = []
+        } = config;
 
-        return data;
-    }
+        this.parentModel = parentModel;
+        this.entityName = entityName;
+        this.displayName = displayName;
+        this.columnFields = columnFields;
+        this.spec = {matchFields, valueField, valueTypeField, jsonFields, ignoreFields};
 
-    confirmApplyRemote(records) {
-        const filteredRecords = records.filter(it => !this.isPwd(it) && !this.isOverridden(it)),
-            hadProtectedRecords = records.length !== filteredRecords.length,
-            willDelete = filteredRecords.some(it => !it.data.remoteValue),
-            confirmMsg = `Are you sure you want to apply remote values to ${pluralize(
-                this.displayName,
-                filteredRecords.length,
-                true
-            )}?`,
-            prodWarning = hbox({
-                omit: !XH.environmentService.isProduction(),
-                alignItems: 'center',
-                children: [
-                    Icon.warning({intent: 'warning', size: '2x'}),
-                    hspacer(8),
-                    'NOTE - you are currently in Production - any change will be applied to this environment.'
-                ]
-            });
-        const message = div(
-            p(confirmMsg),
-            p(prodWarning),
-            p({
-                omit: !hadProtectedRecords,
-                children:
-                    'Warning: No changes will be applied to password and/or overridden records. These must be changed manually.'
-            }),
-            p({omit: !willDelete, children: 'Warning: Operation includes deletions.'})
+        this.envs = [
+            new DifferEnvModel({kind: 'local', entityName}),
+            ...this.configuredInstances.map(
+                instance => new DifferEnvModel({kind: 'remote', entityName, instance})
+            )
+        ];
+
+        this.gridModel = this.createGridModel();
+        this.detailModel = new DifferDetailModel(this);
+        this.reviewModel = new DifferReviewModel(this);
+        this.snapshotChooserModel = new FileChooserModel({
+            accept: '.json',
+            maxFiles: 1,
+            onFileAccepted: ([file]) => this.addSnapshotFromFileAsync(file)
+        });
+
+        this.addReaction(
+            {
+                track: () => this.readyEnvs.map(it => [it.id, it.name]),
+                run: () => this.gridModel.setColumns(this.createColumns()),
+                equals: 'structural'
+            },
+            {
+                // Wait for every environment to answer, so the default does not depend on which
+                // answers first.
+                track: () => [this.readyEnvs, this.envs.every(it => it.status != null)] as const,
+                run: ([, allAnswered]) => {
+                    if (allAnswered) this.syncDirection();
+                }
+            },
+            {
+                track: () => [this.rows, this.operations],
+                run: () => this.loadGrid()
+            },
+            {
+                track: () => [this.shownStatuses, this.textFilter] as const,
+                run: ([statuses, textFilter]) =>
+                    this.gridModel.store.setFilter(
+                        compact([{field: 'status', op: '=', value: statuses ?? []}, textFilter])
+                    ),
+                fireImmediately: true
+            }
         );
 
-        XH.confirm({
-            message,
-            confirmProps: {
-                text: 'Yes, update local config',
-                intent: 'primary'
+        // Created by the admin tab that opens it, not by a component, so not loaded on mount.
+        this.loadAsync();
+    }
+
+    override async doLoadAsync(loadSpec: LoadSpec) {
+        if (loadSpec.isAutoRefresh) return;
+        await Promise.all([
+            ...this.envs.map(it => it.loadAsync(loadSpec)),
+            this.loadSoftConfigAsync()
+        ]);
+        this.pruneChanges();
+    }
+
+    getEnv(id: string): DifferEnvModel {
+        return this.envs.find(it => it.id === id);
+    }
+
+    //------------------------
+    // Environments
+    //------------------------
+    /** Add another running environment by its root URL, and load it. */
+    @action
+    addRemoteEnv(instance: DifferInstance) {
+        const env = new DifferEnvModel({kind: 'remote', entityName: this.entityName, instance});
+        if (this.getEnv(env.id)) {
+            XH.safeDestroy(env);
+            XH.toast({message: 'That environment is already listed.', intent: 'warning'});
+            return;
+        }
+        this.envs = [...this.envs, env];
+        env.loadAsync();
+    }
+
+    /** Add a read-only environment from records exported earlier, or from another environment. */
+    @action
+    addSnapshotEnv(text: string) {
+        const {entityName} = this,
+            snapshot = parseDifferSnapshot(text, entityName);
+        this.envs = [...this.envs, new DifferEnvModel({kind: 'snapshot', entityName, snapshot})];
+    }
+
+    async addSnapshotFromClipboardAsync() {
+        try {
+            this.addSnapshotEnv(await window.navigator.clipboard.readText());
+        } catch (e) {
+            XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
+        }
+    }
+
+    async addSnapshotFromFileAsync(file: File) {
+        try {
+            this.addSnapshotEnv(await file.text());
+            this.isSnapshotChooserOpen = false;
+        } catch (e) {
+            XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
+        } finally {
+            this.snapshotChooserModel.clear();
+        }
+    }
+
+    @action
+    removeEnv(env: DifferEnvModel) {
+        this.envs = without(this.envs, env);
+        this.changes = reject(this.changes, it => it.sourceId === env.id || it.targetId === env.id);
+        XH.safeDestroy(env);
+    }
+
+    //------------------------
+    // Filtering
+    //------------------------
+    /** Show or hide the rows of a status. */
+    @action
+    toggleShownStatus(status: DifferStatus) {
+        this.shownStatuses = xor(this.shownStatuses, [status]);
+    }
+
+    //------------------------
+    // Staging
+    //------------------------
+    /**
+     * Stage changes that copy the given rows from one environment to others. Replaces any change
+     * already staged for the same row and target.
+     *
+     * @param rowIds - ids of the rows to copy.
+     * @param includeDeletes - true to stage a delete where the source lacks a record that a target
+     *      holds. Pass false for a bulk action, where the user did not choose each row.
+     * @returns the number of changes staged.
+     */
+    @action
+    stage(
+        rowIds: string[],
+        {
+            sourceId = this.sourceId,
+            targetIds = this.targetIds,
+            includeDeletes = true
+        }: {sourceId?: string; targetIds?: string[]; includeDeletes?: boolean} = {}
+    ): number {
+        const rowsById = keyBy(this.rows, 'id'),
+            staged: DifferChange[] = [];
+
+        rowIds.forEach(rowId => {
+            without(targetIds, sourceId).forEach(targetId => {
+                const change = {rowId, sourceId, targetId},
+                    op = resolveDifferOperation(change, rowsById[rowId], this.spec);
+                if (op && (includeDeletes || op.type !== 'delete')) staged.push(change);
+            });
+        });
+
+        const isReplaced = (it: DifferChange) =>
+            staged.some(s => s.rowId === it.rowId && s.targetId === it.targetId);
+        this.changes = [...reject(this.changes, isReplaced), ...staged];
+        return staged.length;
+    }
+
+    /** Stage the given rows from the current source to the current targets, and report on it. */
+    stageRows(rowIds: string[], opts: {sourceId?: string; includeDeletes?: boolean} = {}) {
+        // Staged cells and the staged count show a success. Explain a click that did nothing.
+        if (!this.stage(rowIds, opts)) {
+            XH.toast({
+                message:
+                    'Nothing to stage - the targets already match, or the records are protected.',
+                intent: 'warning',
+                icon: Icon.stack()
+            });
+        }
+    }
+
+    /** Stage every shown row that differs. Never stages a delete. */
+    stageAllDifferences() {
+        const rowIds = this.gridModel.store.records
+            .filter(it => DIFFERENCE_STATUSES.includes(it.data.status as DifferStatus))
+            .map(it => it.id as string);
+        this.stageRows(rowIds, {includeDeletes: false});
+    }
+
+    @action
+    unstage(rowIds: string[]) {
+        this.changes = reject(this.changes, it => rowIds.includes(it.rowId));
+    }
+
+    @action
+    removeChange({rowId, targetId}: DifferChange) {
+        this.changes = reject(this.changes, {rowId, targetId});
+    }
+
+    @action
+    clearChanges() {
+        this.changes = [];
+    }
+
+    //------------------------
+    // Environment-specific records
+    //------------------------
+    /** Mark or unmark rows as holding values that are meant to differ in each environment. */
+    async setEnvSpecificAsync(rowIds: string[], isEnvSpecific: boolean) {
+        const {entityName} = this;
+        try {
+            await this.runner()
+                .linkTo(this.loadObserver)
+                .span('setEnvSpecific')
+                .run(async ctx => {
+                    const record = await this.fetchSoftConfigRecordAsync(),
+                        conf: DifferSoftConfig = JSON.parse(record.value),
+                        current = conf.envSpecific?.[entityName] ?? [],
+                        ids = isEnvSpecific
+                            ? uniq([...current, ...rowIds])
+                            : without(current, ...rowIds);
+
+                    conf.envSpecific = {...conf.envSpecific, [entityName]: ids.sort()};
+                    await XH.putJson(
+                        {
+                            url: 'rest/configAdmin',
+                            body: {data: {id: record.id, value: JSON.stringify(conf, null, 2)}}
+                        },
+                        ctx
+                    );
+                    this.setEnvSpecificIds(ids);
+                });
+        } catch (e) {
+            XH.handleException(e, {message: 'Failed to update environment-specific records.'});
+        }
+    }
+
+    //------------------------
+    // Implementation
+    //------------------------
+    /** Other environments of this app, as listed in the `xhAppInstances` config. */
+    private get configuredInstances(): DifferInstance[] {
+        // startsWith tolerates a trailing slash on the configured URL.
+        return parseDifferInstances(XH.getConf('xhAppInstances', [])).filter(
+            it => !it.url.startsWith(window.location.origin)
+        );
+    }
+
+    private createGridModel(): GridModel {
+        return new GridModel({
+            selModel: 'multiple',
+            groupBy: 'status',
+            groupSortFn: (a: DifferStatus, b: DifferStatus) =>
+                STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b),
+            groupRowRenderer: ({value}) => STATUS_LABELS[value],
+            sortBy: this.spec.matchFields[0],
+            showHover: true,
+            enableExport: true,
+            emptyText: 'No records to show.',
+            store: {
+                fields: [
+                    {name: 'status', type: 'string'},
+                    {name: 'isEnvSpecific', type: 'bool'},
+                    {name: 'cells', type: 'auto'},
+                    {name: 'variants', type: 'auto'},
+                    {name: 'staged', type: 'auto'},
+                    {name: 'searchText', type: 'string'}
+                ]
             },
-            onConfirm: () => this.doApplyRemote(filteredRecords)
+            columns: this.createColumns(),
+            contextMenu: () => [
+                this.stageAction,
+                this.stageFromAction,
+                this.unstageAction,
+                '-',
+                this.markEnvSpecificAction,
+                this.unmarkEnvSpecificAction,
+                '-',
+                ...GridModel.defaults.contextMenu
+            ]
         });
     }
 
-    isPwd(rec) {
-        const {localValue, remoteValue} = rec.data;
-        return localValue?.valueType === 'pwd' || remoteValue?.valueType === 'pwd';
+    private createColumns(): ColumnSpec[] {
+        return [
+            {field: 'status', hidden: true, excludeFromExport: true},
+            ...this.columnFields.map(it => ({
+                ...(isString(it) ? {field: it} : it),
+                autosizeMaxWidth: 300
+            })),
+            ...this.readyEnvs.map(env => createEnvColumn(env, this))
+        ];
     }
 
-    isOverridden(rec) {
-        const {localValue, remoteValue} = rec.data;
-        return !isNil(localValue?.overrideValue) || !isNil(remoteValue?.overrideValue);
+    private loadGrid() {
+        const opsByRowId = groupBy(this.operations, 'rowId');
+        this.gridModel.loadData(
+            this.rows.map(row => ({
+                ...row,
+                staged: keyBy(opsByRowId[row.id], 'targetId'),
+                // Lets the user search on the values held in any environment.
+                searchText: Object.values(row.cells)
+                    .map(cell => formatCellValue(cell, this.spec))
+                    .join(' ')
+            }))
+        );
     }
 
-    doApplyRemote(records) {
-        this.runner()
-            .span('applyRemote')
-            .run(async ctx => {
-                const recsForPost = records.map(rec => {
-                    const ret = {
-                        remoteValue: omit(rec.data.remoteValue, 'lastUpdated', 'lastUpdatedBy')
-                    };
-                    this.matchFields.forEach(field => {
-                        ret[field] = rec.data[field];
-                    });
-                    return ret;
-                });
-                await XH.fetchJson(
-                    {
-                        url: `${this.url}/applyRemoteValues`,
-                        method: 'POST',
-                        params: {records: JSON.stringify(recsForPost)}
-                    },
-                    ctx
-                );
-            })
-            .finally(() => {
-                this.loadAsync();
-                this.parentModel.gridModel.loadAsync();
-                this.detailModel.close();
-            })
-            .linkTo(this.loadObserver)
-            .catchDefault();
+    /** Drop staged changes that no longer change anything, such as those just applied. */
+    @action
+    private pruneChanges() {
+        const live = this.operations;
+        this.changes = this.changes.filter(it =>
+            live.some(op => op.rowId === it.rowId && op.targetId === it.targetId)
+        );
     }
 
-    showNoDiffToast() {
-        XH.successToast('Good news - all records match remote host.');
-    }
+    /** Keep the source and targets pointed at environments that can fill those roles. */
+    @action
+    private syncDirection() {
+        const {readyEnvs, localEnv} = this,
+            readyIds = readyEnvs.map(it => it.id),
+            writableIds = readyEnvs.filter(it => it.canWrite).map(it => it.id);
 
-    fieldRenderer(v, {record, column}) {
-        const {field} = column,
-            local = record.data.localValue,
-            remote = record.data.remoteValue,
-            localVal = local?.[field],
-            remoteVal = remote?.[field];
-
-        if (local && remote) {
-            return localVal === remoteVal ? localVal : '??';
+        // Default to pulling from the first other environment into this one.
+        if (!readyIds.includes(this.sourceId)) {
+            this.sourceId = readyEnvs.find(it => it !== localEnv)?.id ?? null;
         }
 
-        return local ? localVal : remoteVal;
-    }
-
-    async fetchLocalAsync() {
-        return this.runner()
-            .span('fetchLocal')
-            .run(async ctx => {
-                const {entityName, url} = this,
-                    resp = await XH.fetchJson({url: `${url}/${entityName}s`}, ctx);
-                return JSON.stringify(resp);
-            });
-    }
-
-    private async readConfigFromClipboardAsync() {
-        const contentString = await window.navigator.clipboard.readText(),
-            content = JSON.parse(contentString);
-
-        if (!content?.data) {
-            throw XH.exception(
-                'Clipboard did not contain remote data in the expected JSON format.'
-            );
+        const targetIds = this.targetIds.filter(it => writableIds.includes(it));
+        if (isEmpty(targetIds) && localEnv.canWrite && this.sourceId !== localEnv.id) {
+            targetIds.push(localEnv.id);
         }
-
-        this.clipboardContent = content;
+        if (!isEmpty(xor(targetIds, this.targetIds))) this.targetIds = targetIds;
     }
+
+    private async loadSoftConfigAsync() {
+        try {
+            const record = await this.fetchSoftConfigRecordAsync(),
+                conf: DifferSoftConfig = record ? JSON.parse(record.value) : null;
+            this.setEnvSpecificIds(conf?.envSpecific?.[this.entityName] ?? [], !!record);
+        } catch (e) {
+            this.logWarn('Failed to load xhDifferConfig', e);
+        }
+    }
+
+    /** The stored `xhDifferConfig` record, or null from a server too old to define it. */
+    private async fetchSoftConfigRecordAsync(): Promise<PlainObject> {
+        const {data} = await XH.fetchJson({url: 'configDiffAdmin/configs'});
+        return data.find(it => it.name === 'xhDifferConfig') ?? null;
+    }
+
+    @action
+    private setEnvSpecificIds(ids: string[], supportsEnvSpecific: boolean = true) {
+        if (!isEqual(ids, this.envSpecificIds)) this.envSpecificIds = ids;
+        this.supportsEnvSpecific = supportsEnvSpecific;
+    }
+
+    //------------------------
+    // Actions
+    //------------------------
+    private stageAction: RecordActionSpec = {
+        icon: Icon.stack(),
+        recordsRequired: true,
+        displayFn: () => {
+            const {sourceEnv, targetEnvs} = this;
+            return {
+                text: sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage',
+                disabled: !sourceEnv || isEmpty(targetEnvs)
+            };
+        },
+        actionFn: ({selectedRecords}) => this.stageRows(toRowIds(selectedRecords))
+    };
+
+    private stageFromAction: RecordActionSpec = {
+        text: 'Stage from',
+        icon: Icon.arrowRight(),
+        recordsRequired: true,
+        displayFn: ({selectedRecords}) => ({
+            disabled: isEmpty(this.targetEnvs),
+            items: this.readyEnvs.map(env => ({
+                text: env.name,
+                actionFn: () => this.stageRows(toRowIds(selectedRecords), {sourceId: env.id})
+            }))
+        })
+    };
+
+    private unstageAction: RecordActionSpec = {
+        text: 'Unstage',
+        icon: Icon.undo(),
+        recordsRequired: true,
+        displayFn: ({selectedRecords}) => ({
+            disabled: !selectedRecords?.some(it => !isEmpty(it.data.staged))
+        }),
+        actionFn: ({selectedRecords}) => this.unstage(toRowIds(selectedRecords))
+    };
+
+    private markEnvSpecificAction: RecordActionSpec = {
+        text: 'Mark as environment-specific',
+        icon: Icon.pin(),
+        recordsRequired: true,
+        displayFn: ({selectedRecords}) => ({
+            hidden: !this.canMarkEnvSpecific,
+            disabled: !selectedRecords?.some(it => !it.data.isEnvSpecific)
+        }),
+        actionFn: ({selectedRecords}) => this.setEnvSpecificAsync(toRowIds(selectedRecords), true)
+    };
+
+    private unmarkEnvSpecificAction: RecordActionSpec = {
+        text: 'Unmark as environment-specific',
+        icon: Icon.pin({prefix: 'fal'}),
+        recordsRequired: true,
+        displayFn: ({selectedRecords}) => ({
+            hidden: !this.canMarkEnvSpecific,
+            disabled: !selectedRecords?.some(it => it.data.isEnvSpecific)
+        }),
+        actionFn: ({selectedRecords}) => this.setEnvSpecificAsync(toRowIds(selectedRecords), false)
+    };
+}
+
+//------------------------
+// Implementation
+//------------------------
+/** Statuses that call for action, vs. rows that match or differ as expected. */
+const DIFFERENCE_STATUSES: DifferStatus[] = ['missing', 'value', 'details'];
+
+function toRowIds(records: StoreRecord[]): string[] {
+    return records.map(it => it.id as string);
 }
