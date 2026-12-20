@@ -211,6 +211,12 @@ await vmModel.resetAsync();
 await vmModel.deleteViewsAsync([viewInfo1, viewInfo2]);
 ```
 
+### Showing Unsaved Changes
+
+On desktop, the ViewManager menu has a "Show Changes..." item while the view has unsaved changes.
+It opens a [`JsonDiff`](../jsondiff/README.md) of the saved value of the view and its current
+value. The user sees what changed before they save or revert it.
+
 ### Sharing and Visibility
 
 Views support three ownership/visibility levels. The `enableSharing` and `enableGlobal` flags
@@ -476,4 +482,5 @@ class MyModelClass extends HoistModel {
 - [`/core/`](../../core/README.md) - PersistenceProvider, ViewManagerProvider interfaces
 - [`/svc/`](../../svc/README.md) - `JsonBlob` type. Hoist Core's `ViewService` stores views as
   JsonBlobs, via the `xhView` endpoints.
+- [`/cmp/jsondiff/`](../jsondiff/README.md) - `JsonDiff`, which shows the unsaved changes to a view
 - `/desktop/cmp/viewmanager/` - Desktop ViewManager UI component

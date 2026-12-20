@@ -71,7 +71,8 @@ const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
                 ]
             }),
             text({
-                type: 'caption',
+                // A caption stays on one line. This text wraps.
+                type: 'description',
                 className: 'xh-differ__env-info',
                 title: env.url,
                 children: isReady ? getInfoLine(env) : getStatusHelp(env)
@@ -140,17 +141,13 @@ function getStatusHelp(env: DifferEnvModel): ReactNode {
 
     switch (env.status) {
         case 'unreachable':
-            return ['No response. Check the server and the URL, then ', retry('retry'), '.'];
+            return ['No response. Check the URL, then ', retry('retry'), '.'];
         case 'wrongApp':
             return 'This URL serves a different application.';
         case 'unauthenticated':
             return [open, ' to sign in, then ', retry('retry'), '.'];
         case 'forbidden':
-            return [
-                'Your account there lacks the HOIST_ADMIN_READER role. ',
-                retry('Retry'),
-                ' once it is granted.'
-            ];
+            return ['Your account there is not an admin. ', retry('Retry'), ' once it is.'];
         case 'error':
             return ['Its records could not be loaded. ', retry('Retry'), '.'];
         default:

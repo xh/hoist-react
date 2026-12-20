@@ -37,8 +37,10 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | Save and restore named view configurations | [`/cmp/viewmanager/`](../cmp/viewmanager/README.md)                                                                 |
 | Select a period or date range (presets, lookbacks, months, custom) | [`/cmp/daterange/`](../cmp/daterange/README.md)                                                                   |
 | Display a PDF document (page nav, zoom, find, download) | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) |
+| [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) | Structural comparison of two or more JSON values, as a tree grid or as side by side text | JsonDiffModel, JsonDiff, diffJson, sources, tree and text modes, arrayKeys, changes |
 | Let users reorder a list by drag or keyboard | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | Show the fields of a record as labeled values | [`/cmp/propertytable/`](../cmp/propertytable/README.md) |
+| Compare JSON values and show where they differ | [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) |
 | Label a status, category or value, or show removable or toggle chips | [`/cmp/chip/`](../cmp/chip/README.md) |
 | Style a heading, label, description, caption or code text | [`/cmp/text/`](../cmp/text/README.md) |
 | Set off a note, caveat or warning within content | [`/cmp/callout/`](../cmp/callout/README.md) |

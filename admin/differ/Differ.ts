@@ -142,16 +142,20 @@ const bbar = hoistCmp.factory<DifferModel>(({model}) => {
             })
         ),
         filler(),
+        // A status, not a command - its remove button clears the staged changes.
         chip({
             omit: !stagedCount,
             intent: 'primary',
+            minimal: true,
             icon: Icon.stack(),
+            title: 'Remove to clear all staged changes',
+            onRemove: () => model.clearChanges(),
             children: `${pluralize('change', stagedCount, true)} staged`
         }),
+        toolbarSep({omit: !stagedCount}),
         button({
-            text: 'Clear',
-            omit: !stagedCount,
-            onClick: () => model.clearChanges()
+            text: 'Close',
+            onClick: () => model.parentModel.closeDiffer()
         }),
         button({
             text: 'Review and Apply',
@@ -160,11 +164,6 @@ const bbar = hoistCmp.factory<DifferModel>(({model}) => {
             outlined: true,
             disabled: !stagedCount,
             onClick: () => reviewModel.open()
-        }),
-        toolbarSep(),
-        button({
-            text: 'Close',
-            onClick: () => model.parentModel.closeDiffer()
         })
     );
 });
