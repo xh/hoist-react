@@ -18,6 +18,7 @@ import {
     mapValues,
     omit,
     pick,
+    trimEnd,
     union,
     uniqBy
 } from 'lodash';
@@ -27,7 +28,7 @@ import {throwIf} from '@xh/hoist/utils/js';
 
 import type {
     DifferCell,
-    DifferChange,
+    DifferCopy,
     DifferConfig,
     DifferInstance,
     DifferOperation,
@@ -120,7 +121,7 @@ function isProtectedCell(cell: DifferCell, spec: DifferFieldSpec): boolean {
  * copies only its other fields.
  */
 export function resolveDifferOperation(
-    change: DifferChange,
+    change: DifferCopy,
     row: DifferRow,
     spec: DifferFieldSpec
 ): DifferOperation {
@@ -183,7 +184,8 @@ export function hasDifferTargetChanged(
 export function parseDifferInstances(conf: unknown): DifferInstance[] {
     const instances = castArray(conf ?? [])
         .map((it: any): DifferInstance => (isString(it) ? {url: it} : it))
-        .filter(it => isPlainObject(it) && isDifferUrl(it.url));
+        .filter(it => isPlainObject(it) && isDifferUrl(it.url))
+        .map(it => ({...it, url: trimEnd(it.url, '/')}));
     return uniqBy(instances, 'url');
 }
 

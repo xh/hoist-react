@@ -20,7 +20,7 @@ import {formatCellValue} from './DifferColumns';
 import type {DifferEnvModel} from './DifferEnvModel';
 import type {DifferModel} from './DifferModel';
 import {getDifferRowLabel, hasDifferTargetChanged} from './DifferUtils';
-import type {DifferCell, DifferOperation} from './Types';
+import type {DifferCell, DifferOperation, DifferRow} from './Types';
 
 /**
  * Review of the changes staged in the differ, and their application to the target environments.
@@ -81,9 +81,10 @@ export class DifferReviewModel extends HoistModel {
      */
     async applyAsync() {
         const {parent, applyTask} = this,
-            // Resolve once, so what is verified and written is what the user reviewed.
-            {operations} = parent;
-        if (applyTask.isPending || isEmpty(operations)) return;
+            // Resolve once, so what is verified and written is what the user reviewed - even if
+            // a reload lands while they confirm.
+            {operations, rowsById} = parent;
+        if (applyTask.isPending || parent.loadObserver.isPending || isEmpty(operations)) return;
         if (!(await this.confirmProductionAsync())) return;
 
         try {
@@ -91,13 +92,13 @@ export class DifferReviewModel extends HoistModel {
                 .linkTo(applyTask)
                 .span('apply')
                 .run(async ctx => {
-                    await this.verifyTargetsAsync(operations, ctx);
+                    await this.verifyTargetsAsync(operations, rowsById, ctx);
                     return this.applyToTargetsAsync(operations, ctx);
                 });
 
             const failedIds = failures.map(it => it.env.id),
                 applied = reject(operations, it => failedIds.includes(it.targetId));
-            this.trackApplied(applied);
+            this.trackApplied(applied, rowsById);
             await this.reloadAsync(applied);
 
             if (isEmpty(failures)) {
@@ -224,9 +225,13 @@ export class DifferReviewModel extends HoistModel {
     }
 
     /** Throw if any target record has changed since it was loaded. */
-    private async verifyTargetsAsync(operations: DifferOperation[], ctx: CallContext) {
+    private async verifyTargetsAsync(
+        operations: DifferOperation[],
+        rowsById: Record<string, DifferRow>,
+        ctx: CallContext
+    ) {
         const {parent} = this,
-            {rowsById, spec} = parent,
+            {spec} = parent,
             opsByTargetId = groupBy(operations, 'targetId');
 
         const stale = await Promise.all(
@@ -267,11 +272,11 @@ export class DifferReviewModel extends HoistModel {
     }
 
     /** Record the changes that were written, for audit. */
-    private trackApplied(applied: DifferOperation[]) {
+    private trackApplied(applied: DifferOperation[], rowsById: Record<string, DifferRow>) {
         if (isEmpty(applied)) return;
 
         const {parent} = this,
-            {rowsById, spec, displayName} = parent;
+            {spec, displayName} = parent;
         XH.track({
             category: 'Audit',
             message: `Synced ${pluralize(displayName, applied.length, true)} across environments`,

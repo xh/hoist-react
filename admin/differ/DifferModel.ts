@@ -45,6 +45,7 @@ import {
 } from './DifferUtils';
 import type {
     DifferChange,
+    DifferCopy,
     DifferConfig,
     DifferInstance,
     DifferOperation,
@@ -139,15 +140,26 @@ export class DifferModel extends HoistModel {
         return keyBy(this.rows, 'id');
     }
 
-    /** Staged changes resolved against current data. Omits any that no longer change anything. */
+    /**
+     * Staged changes resolved against current data. Omits any that no longer change anything, or
+     * that would now be a different kind of write than the user staged.
+     */
     @computed
     get operations(): DifferOperation[] {
         return compact(
             this.changes.map(change => {
-                const row = this.rowsById[change.rowId];
-                return row ? resolveDifferOperation(change, row, this.spec) : null;
+                const op = resolveDifferOperation(change, this.rowsById[change.rowId], this.spec);
+                return op?.type === change.type ? op : null;
             })
         );
+    }
+
+    /**
+     * Count of staged changes that cannot apply now, because their source or target is not
+     * connected. They apply again once it is.
+     */
+    get heldCount(): number {
+        return this.changes.length - this.operations.length;
     }
 
     /** Count of rows by status. */
@@ -238,6 +250,11 @@ export class DifferModel extends HoistModel {
                 run: () => this.loadGrid()
             },
             {
+                // Each time data arrives, including the reload of one environment.
+                track: () => this.rows,
+                run: () => this.pruneChanges()
+            },
+            {
                 track: () => this.emptyText,
                 run: emptyText => (this.gridModel.emptyText = emptyText),
                 fireImmediately: true
@@ -262,7 +279,6 @@ export class DifferModel extends HoistModel {
             ...this.envs.map(it => it.loadAsync(loadSpec)),
             this.loadSoftConfigAsync()
         ]);
-        this.pruneChanges();
     }
 
     getEnv(id: string): DifferEnvModel {
@@ -294,11 +310,11 @@ export class DifferModel extends HoistModel {
     }
 
     async addSnapshotFromClipboardAsync() {
-        await this.addSnapshotFromAsync(window.navigator.clipboard.readText());
+        await this.addSnapshotFromAsync(() => window.navigator.clipboard.readText());
     }
 
     async addSnapshotFromFileAsync(file: File) {
-        const added = await this.addSnapshotFromAsync(file.text());
+        const added = await this.addSnapshotFromAsync(() => file.text());
         if (added) this.isSnapshotChooserOpen = false;
         this.snapshotChooserModel.clear();
     }
@@ -342,9 +358,11 @@ export class DifferModel extends HoistModel {
 
         rowIds.forEach(rowId => {
             without(this.targetIds, sourceId).forEach(targetId => {
-                const change = {rowId, sourceId, targetId},
-                    op = resolveDifferOperation(change, this.rowsById[rowId], this.spec);
-                if (op && (includeDeletes || op.type !== 'delete')) staged.push(change);
+                const copy = {rowId, sourceId, targetId},
+                    op = resolveDifferOperation(copy, this.rowsById[rowId], this.spec);
+                if (op && (includeDeletes || op.type !== 'delete')) {
+                    staged.push({...copy, type: op.type});
+                }
             });
         });
 
@@ -390,7 +408,7 @@ export class DifferModel extends HoistModel {
     }
 
     @action
-    removeChange({rowId, targetId}: DifferChange) {
+    removeChange({rowId, targetId}: DifferCopy) {
         this.changes = reject(this.changes, {rowId, targetId});
     }
 
@@ -436,9 +454,9 @@ export class DifferModel extends HoistModel {
     // Implementation
     //------------------------
     /** Returns true if the text was a snapshot, and was added. */
-    private async addSnapshotFromAsync(text: Promise<string>): Promise<boolean> {
+    private async addSnapshotFromAsync(readTextAsync: () => Promise<string>): Promise<boolean> {
         try {
-            this.addSnapshotEnv(await text);
+            this.addSnapshotEnv(await readTextAsync());
             return true;
         } catch (e) {
             XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
@@ -453,9 +471,8 @@ export class DifferModel extends HoistModel {
 
     /** Other environments of this app, as listed in the `xhAppInstances` config. */
     private get configuredInstances(): DifferInstance[] {
-        // startsWith tolerates a trailing slash on the configured URL.
         return parseDifferInstances(XH.getConf('xhAppInstances', [])).filter(
-            it => !it.url.startsWith(window.location.origin)
+            it => new URL(it.url).origin !== window.location.origin
         );
     }
 

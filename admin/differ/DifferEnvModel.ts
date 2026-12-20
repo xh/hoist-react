@@ -167,7 +167,13 @@ export class DifferEnvModel extends HoistModel {
 
         await this.runner({loadSpec})
             .span('load')
-            .run(ctx => (this.isLocal ? this.loadLocalAsync(ctx) : this.loadRemoteAsync(ctx)));
+            .run(async ctx => {
+                const applyResult = await (this.isLocal
+                    ? this.loadLocalAsync(ctx)
+                    : this.loadRemoteAsync(ctx));
+                // A newer load has started - its result wins, whichever returns last.
+                if (!loadSpec.isStale) applyResult();
+            });
     }
 
     /** Read the current records of this environment, without updating this model. */
@@ -208,22 +214,23 @@ export class DifferEnvModel extends HoistModel {
     //------------------------
     // Implementation
     //------------------------
-    private async loadLocalAsync(ctx: CallContext) {
+    private async loadLocalAsync(ctx: CallContext): Promise<() => void> {
         try {
             const records = await this.fetchRecordsAsync(ctx),
                 {environmentService} = XH;
-            this.setLoaded(records, {
-                appEnvironment: environmentService.get('appEnvironment'),
-                appVersion: environmentService.get('appVersion'),
-                username: XH.getUsername(),
-                isAdmin: XH.getUser().isHoistAdmin
-            });
+            return () =>
+                this.setLoaded(records, {
+                    appEnvironment: environmentService.get('appEnvironment'),
+                    appVersion: environmentService.get('appVersion'),
+                    username: XH.getUsername(),
+                    isAdmin: XH.getUser().isHoistAdmin
+                });
         } catch (e) {
-            this.setFailed('error');
+            return () => this.setFailed('error');
         }
     }
 
-    private async loadRemoteAsync(ctx: CallContext) {
+    private async loadRemoteAsync(ctx: CallContext): Promise<() => void> {
         // 1) A public endpoint tells us if the server is up, and that it serves this app.
         try {
             const version = await XH.fetchJson(
@@ -231,12 +238,10 @@ export class DifferEnvModel extends HoistModel {
                 ctx
             );
             if (version.appCode !== XH.appCode) {
-                this.setFailed('wrongApp');
-                return;
+                return () => this.setFailed('wrongApp');
             }
         } catch (e) {
-            this.setFailed('unreachable');
-            return;
+            return () => this.setFailed('unreachable');
         }
 
         // 2) Who the user is in that environment. The server rejects this call with no session.
@@ -257,15 +262,17 @@ export class DifferEnvModel extends HoistModel {
                 isAdmin: !!roles?.includes('HOIST_ADMIN')
             };
         } catch (e) {
-            this.setFailed(e.httpStatus === 401 ? 'unauthenticated' : 'error');
-            return;
+            const status = e.httpStatus === 401 ? 'unauthenticated' : 'error';
+            return () => this.setFailed(status);
         }
 
         // 3) The records, which require an admin role.
         try {
-            this.setLoaded(await this.fetchRecordsAsync(ctx), info);
+            const records = await this.fetchRecordsAsync(ctx);
+            return () => this.setLoaded(records, info);
         } catch (e) {
-            this.setFailed(e.httpStatus === 403 ? 'forbidden' : 'error', info);
+            const status = e.httpStatus === 403 ? 'forbidden' : 'error';
+            return () => this.setFailed(status, info);
         }
     }
 

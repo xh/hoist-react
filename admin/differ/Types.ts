@@ -69,8 +69,8 @@ export interface DifferRow {
     [field: string]: any;
 }
 
-/** A change staged for one record in one target environment. */
-export interface DifferChange {
+/** One record, copied from one environment to another. */
+export interface DifferCopy {
     rowId: string;
     /** Id of the environment to write to. */
     targetId: string;
@@ -78,9 +78,17 @@ export interface DifferChange {
     sourceId: string;
 }
 
+/** A change staged for one record in one target environment. */
+export interface DifferChange extends DifferCopy {
+    /**
+     * The kind of write the user staged. A change applies only while it still resolves to this
+     * kind, so newer data never turns a staged update into a delete.
+     */
+    type: 'create' | 'update' | 'delete';
+}
+
 /** A staged change, resolved against current data into the write that would apply it. */
 export interface DifferOperation extends DifferChange {
-    type: 'create' | 'update' | 'delete';
     /** Fields the write would change on the target record. Empty for a create or delete. */
     fields: string[];
     /** Record to write to the target, or null to delete it. */

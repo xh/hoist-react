@@ -318,6 +318,39 @@ describe('DifferModel', () => {
         expect(model.operations.map(it => it.type)).toEqual(['update']);
     });
 
+    // "Stage all" never stages a delete. Newer data must not turn what it staged into one.
+    it('drops a staged update that newer data would turn into a delete', async () => {
+        const remote = [{name: 'conf', value: 'b'}],
+            model = await openDifferAsync({local: [{name: 'conf', value: 'a'}], remote});
+        model.stageAllDifferences();
+        expect(model.operations.map(it => it.type)).toEqual(['update']);
+
+        // The config is deleted from the source.
+        remote.length = 0;
+        await model.refreshAsync();
+
+        expect(model.operations).toEqual([]);
+        expect(model.changes).toEqual([]);
+    });
+
+    it('counts the changes held for an environment that is down, and can clear them', async () => {
+        let isRemoteUp = true;
+        const model = await openDifferAsync({
+            local: [{name: 'conf', value: 'a'}],
+            remote: [],
+            records: () => (isRemoteUp ? {data: [{name: 'conf', value: 'b'}]} : authFailure(500))
+        });
+        model.stageAllDifferences();
+        expect(model.heldCount).toBe(0);
+
+        isRemoteUp = false;
+        await model.refreshAsync();
+        expect(model.heldCount).toBe(1);
+
+        model.clearChanges();
+        expect(model.heldCount).toBe(0);
+    });
+
     //------------------------
     // Environment-specific records
     //------------------------

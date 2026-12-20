@@ -274,7 +274,7 @@ describe('DifferUtils', () => {
         it('lists a repeated URL once', () => {
             const url = 'https://uat.example.com';
 
-            expect(parseDifferInstances([url, {name: 'UAT', url}])).toEqual([{url}]);
+            expect(parseDifferInstances([url, {name: 'UAT', url}, `${url}/`])).toEqual([{url}]);
         });
     });
 

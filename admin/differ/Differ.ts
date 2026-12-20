@@ -72,7 +72,7 @@ const comparisonPanel = hoistCmp.factory<DifferModel>(() =>
 
 // The workflow, left to right: choose a direction, stage changes, then review and apply them.
 const tbar = hoistCmp.factory<DifferModel>(({model}) => {
-    const {readyEnvs, sourceEnv, targetEnvs, gridModel, operations, reviewModel} = model,
+    const {readyEnvs, sourceEnv, targetEnvs, gridModel, operations, heldCount, reviewModel} = model,
         canStage = !!sourceEnv && !isEmpty(targetEnvs),
         stagedCount = operations.length;
 
@@ -115,10 +115,17 @@ const tbar = hoistCmp.factory<DifferModel>(({model}) => {
         button({
             text: 'Unstage All',
             icon: Icon.undo(),
-            disabled: !stagedCount,
+            disabled: isEmpty(model.changes),
             onClick: () => model.clearChanges()
         }),
         filler(),
+        chip({
+            omit: !heldCount,
+            intent: 'warning',
+            minimal: true,
+            title: 'Staged changes whose source or target is not connected. They apply once it is.',
+            children: `${heldCount} on hold`
+        }),
         button({
             text: stagedCount
                 ? `Review ${pluralize('Change', stagedCount, true)}`

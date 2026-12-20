@@ -51,7 +51,7 @@ export const differReview = hoistCmp.factory({
                         icon: Icon.check(),
                         intent: 'primary',
                         outlined: true,
-                        disabled: !count,
+                        disabled: !count || parent.loadObserver.isPending,
                         onClick: () => model.applyAsync()
                     })
                 ]
