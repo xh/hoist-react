@@ -83,11 +83,14 @@ const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
                 children: [
                     chip({children: statusText, intent: statusIntent, minimal: true}),
                     filler(),
-                    envMenuButton({env})
+                    menuButton({
+                        icon: Icon.ellipsisVertical(),
+                        minimal: true,
+                        menuItems: () => getEnvMenuItems(env, model)
+                    })
                 ]
             }),
             text({
-                // A caption stays on one line. This text wraps.
                 type: 'description',
                 className: 'xh-differ__env-info',
                 title: env.url,
@@ -98,14 +101,6 @@ const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
         ]
     });
 });
-
-const envMenuButton = hoistCmp.factory<DifferModel>(({model, env}) =>
-    menuButton({
-        icon: Icon.ellipsisVertical(),
-        minimal: true,
-        menuItems: () => getEnvMenuItems(env, model)
-    })
-);
 
 const addEnvButton = hoistCmp.factory<DifferModel>(({model}) =>
     menuButton({

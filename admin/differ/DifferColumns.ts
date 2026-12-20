@@ -10,7 +10,6 @@ import type {ReactNode} from 'react';
 import {chip} from '@xh/hoist/cmp/chip';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {hbox, span} from '@xh/hoist/cmp/layout';
-import {text} from '@xh/hoist/cmp/text';
 import {fmtDateTime} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 
@@ -37,7 +36,7 @@ export const STATUS_LABELS: Record<DifferStatus, string> = {
 };
 
 /** Most groups of matching content given their own color. Further groups share the last. */
-export const MAX_VARIANT_COLORS = 5;
+const MAX_VARIANT_COLORS = 5;
 
 /**
  * Column showing the value of each record in one environment. Cells holding the same content
@@ -127,7 +126,7 @@ export function formatCellValue(cell: DifferCell, spec: DifferFieldSpec): string
 // Implementation
 //------------------------
 function renderCell(cell: DifferCell, spec: DifferFieldSpec): ReactNode {
-    if (!cell) return text({muted: true, children: 'Missing'});
+    if (!cell) return 'Missing';
 
     const value = renderValue(formatCellValue(cell, spec));
     if (cell.raw[spec.valueTypeField] === 'pwd') return withIcon(Icon.lock(), value);

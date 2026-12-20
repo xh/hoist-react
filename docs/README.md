@@ -37,7 +37,6 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | Save and restore named view configurations | [`/cmp/viewmanager/`](../cmp/viewmanager/README.md)                                                                 |
 | Select a period or date range (presets, lookbacks, months, custom) | [`/cmp/daterange/`](../cmp/daterange/README.md)                                                                   |
 | Display a PDF document (page nav, zoom, find, download) | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) |
-| [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) | Structural comparison of two or more JSON values, as a tree grid or as side by side text | JsonDiffModel, JsonDiff, diffJson, sources, tree and text modes, arrayKeys, changes |
 | Let users reorder a list by drag or keyboard | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | Show the fields of a record as labeled values | [`/cmp/propertytable/`](../cmp/propertytable/README.md) |
 | Compare JSON values and show where they differ | [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) |
@@ -109,6 +108,7 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | [`/cmp/cubegrid/`](../cmp/cubegrid/README.md) | Cube View rendered as a tree grid with the app's columns, plus pivot paths as nested column groups and docked summaries | CubeGridModel, CubeGrid, CubeGridPivotModel, cube, pivot, PivotSpec, measures, cellFields, pivotConfig, PivotDimensionSpec, PivotMeasureSpec, measuresOutermost |
 | [`/cmp/form/`](../cmp/form/README.md) | Form infrastructure for data entry with validation | FormModel, FieldModel, SubformsFieldModel, validation rules, data binding, rightItems, inputRenderer |
 | [`/cmp/input/`](../cmp/input/README.md) | Base classes and interfaces for input components | HoistInputModel, change/commit lifecycle, value binding, focus management |
+| [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) | Structural comparison of two or more JSON values, as a tree grid or as side by side text | JsonDiffModel, JsonDiff, diffJson, sources, tree and text modes, arrayKeys, changes |
 | [`/cmp/chip/`](../cmp/chip/README.md) | Compact label for a status, category or value | Chip, intent, color, minimal, outlined, active, onRemove, Chip or Badge, keyboard |
 | [`/cmp/text/`](../cmp/text/README.md) | Text of a named type, and headings by level | Text, Heading, type, level, label, description, caption, code, muted, caps, truncate, lineClamp |
 | [`/cmp/callout/`](../cmp/callout/README.md) | Short note set off within content, tinted by its intent | Callout, intent, icon, title, Callout or Banner or Card, untrusted text |

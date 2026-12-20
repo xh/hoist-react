@@ -6,6 +6,7 @@
  */
 import {
     compact,
+    countBy,
     groupBy,
     includes,
     intersection,
@@ -27,7 +28,6 @@ import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {FilterTestFn, RecordActionSpec, StoreRecord} from '@xh/hoist/data';
 import {FileChooserModel} from '@xh/hoist/desktop/cmp/filechooser';
 import {actionCol, calcActionColWidth} from '@xh/hoist/desktop/cmp/grid';
-import type {RestGridModel} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
 import {pluralize} from '@xh/hoist/utils/js';
@@ -67,7 +67,7 @@ export class DifferModel extends HoistModel {
     override telemetryPrefix = 'xh.client.admin.differ';
     declare config: DifferConfig;
 
-    readonly parentModel: HoistModel & {gridModel: RestGridModel; closeDiffer: () => void};
+    readonly parentModel: DifferConfig['parentModel'];
     readonly entityName: string;
     readonly displayName: string;
     readonly columnFields: Array<string | Partial<ColumnSpec>>;
@@ -153,9 +153,7 @@ export class DifferModel extends HoistModel {
     /** Count of rows by status. */
     @computed
     get statusCounts(): Partial<Record<DifferStatus, number>> {
-        const ret = {};
-        this.rows.forEach(row => (ret[row.status] = (ret[row.status] ?? 0) + 1));
-        return ret;
+        return countBy(this.rows, 'status');
     }
 
     /** Why the grid shows no rows. */
@@ -296,22 +294,13 @@ export class DifferModel extends HoistModel {
     }
 
     async addSnapshotFromClipboardAsync() {
-        try {
-            this.addSnapshotEnv(await window.navigator.clipboard.readText());
-        } catch (e) {
-            XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
-        }
+        await this.addSnapshotFromAsync(window.navigator.clipboard.readText());
     }
 
     async addSnapshotFromFileAsync(file: File) {
-        try {
-            this.addSnapshotEnv(await file.text());
-            this.isSnapshotChooserOpen = false;
-        } catch (e) {
-            XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
-        } finally {
-            this.snapshotChooserModel.clear();
-        }
+        const added = await this.addSnapshotFromAsync(file.text());
+        if (added) this.isSnapshotChooserOpen = false;
+        this.snapshotChooserModel.clear();
     }
 
     @action
@@ -337,7 +326,6 @@ export class DifferModel extends HoistModel {
      * Stage changes that copy the given rows from one environment to others. Replaces any change
      * already staged for the same row and target.
      *
-     * @param rowIds - ids of the rows to copy.
      * @param includeDeletes - true to stage a delete where the source lacks a record that a target
      *      holds. Pass false for a bulk action, where the user did not choose each row.
      * @returns the number of changes staged.
@@ -347,14 +335,13 @@ export class DifferModel extends HoistModel {
         rowIds: string[],
         {
             sourceId = this.sourceId,
-            targetIds = this.targetIds,
             includeDeletes = true
-        }: {sourceId?: string; targetIds?: string[]; includeDeletes?: boolean} = {}
+        }: {sourceId?: string; includeDeletes?: boolean} = {}
     ): number {
         const staged: DifferChange[] = [];
 
         rowIds.forEach(rowId => {
-            without(targetIds, sourceId).forEach(targetId => {
+            without(this.targetIds, sourceId).forEach(targetId => {
                 const change = {rowId, sourceId, targetId},
                     op = resolveDifferOperation(change, this.rowsById[rowId], this.spec);
                 if (op && (includeDeletes || op.type !== 'delete')) staged.push(change);
@@ -448,6 +435,22 @@ export class DifferModel extends HoistModel {
     //------------------------
     // Implementation
     //------------------------
+    /** Returns true if the text was a snapshot, and was added. */
+    private async addSnapshotFromAsync(text: Promise<string>): Promise<boolean> {
+        try {
+            this.addSnapshotEnv(await text);
+            return true;
+        } catch (e) {
+            XH.handleException(e, {title: 'Unable to read snapshot', logOnServer: false});
+            return false;
+        }
+    }
+
+    private get stageLabel(): string {
+        const {sourceEnv} = this;
+        return sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage';
+    }
+
     /** Other environments of this app, as listed in the `xhAppInstances` config. */
     private get configuredInstances(): DifferInstance[] {
         // startsWith tolerates a trailing slash on the configured URL.
@@ -585,27 +588,21 @@ export class DifferModel extends HoistModel {
     private stageAction: RecordActionSpec = {
         icon: Icon.stack(),
         recordsRequired: true,
-        displayFn: () => {
-            const {sourceEnv, targetEnvs} = this;
-            return {
-                text: sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage',
-                disabled: !sourceEnv || isEmpty(targetEnvs)
-            };
-        },
+        displayFn: () => ({
+            text: this.stageLabel,
+            disabled: !this.sourceEnv || isEmpty(this.targetEnvs)
+        }),
         actionFn: ({selectedRecords}) => this.stageRows(toRowIds(selectedRecords))
     };
 
     // The button on each row: stage it, or unstage it once staged.
     private stageRowAction: RecordActionSpec = {
         icon: Icon.stack(),
-        displayFn: ({record}) => {
-            const {sourceEnv} = this;
-            return {
-                tooltip: sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage',
-                hidden: !isEmpty(record.data.staged),
-                disabled: !record.data.canStage
-            };
-        },
+        displayFn: ({record}) => ({
+            tooltip: this.stageLabel,
+            hidden: !isEmpty(record.data.staged),
+            disabled: !record.data.canStage
+        }),
         actionFn: ({record}) => this.stageRows([record.id as string])
     };
 
@@ -640,27 +637,23 @@ export class DifferModel extends HoistModel {
         actionFn: ({selectedRecords}) => this.unstage(toRowIds(selectedRecords))
     };
 
-    private markEnvSpecificAction: RecordActionSpec = {
-        text: 'Mark as environment-specific',
-        icon: Icon.pin(),
-        recordsRequired: true,
-        displayFn: ({selectedRecords}) => ({
-            hidden: !this.canMarkEnvSpecific,
-            disabled: !selectedRecords?.some(it => !it.data.isEnvSpecific)
-        }),
-        actionFn: ({selectedRecords}) => this.setEnvSpecificAsync(toRowIds(selectedRecords), true)
-    };
+    private markEnvSpecificAction = this.createEnvSpecificAction(true);
+    private unmarkEnvSpecificAction = this.createEnvSpecificAction(false);
 
-    private unmarkEnvSpecificAction: RecordActionSpec = {
-        text: 'Unmark as environment-specific',
-        icon: Icon.pin({prefix: 'fal'}),
-        recordsRequired: true,
-        displayFn: ({selectedRecords}) => ({
-            hidden: !this.canMarkEnvSpecific,
-            disabled: !selectedRecords?.some(it => it.data.isEnvSpecific)
-        }),
-        actionFn: ({selectedRecords}) => this.setEnvSpecificAsync(toRowIds(selectedRecords), false)
-    };
+    /** Action that marks, or unmarks, the selected rows as specific to each environment. */
+    private createEnvSpecificAction(isEnvSpecific: boolean): RecordActionSpec {
+        return {
+            text: `${isEnvSpecific ? 'Mark' : 'Unmark'} as environment-specific`,
+            icon: Icon.pin({prefix: isEnvSpecific ? 'far' : 'fal'}),
+            recordsRequired: true,
+            displayFn: ({selectedRecords}) => ({
+                hidden: !this.canMarkEnvSpecific,
+                disabled: !selectedRecords?.some(it => it.data.isEnvSpecific !== isEnvSpecific)
+            }),
+            actionFn: ({selectedRecords}) =>
+                this.setEnvSpecificAsync(toRowIds(selectedRecords), isEnvSpecific)
+        };
+    }
 }
 
 //------------------------

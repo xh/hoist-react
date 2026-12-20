@@ -236,7 +236,7 @@ export class ConfigPanelModel extends HoistModel {
         }
     }
 
-    private withOverrideWarning(value, {strike = false}: {strike?: boolean} = {}) {
+    private withOverrideWarning(value) {
         return hbox({
             alignItems: 'center',
             children: [
@@ -247,11 +247,7 @@ export class ConfigPanelModel extends HoistModel {
                     children: value,
                     style: {overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}
                 })
-            ],
-            // {} rather than null - a null style clobbers Box's own inline layout styles.
-            style: strike
-                ? {color: 'var(--xh-text-color-muted)', textDecoration: 'line-through'}
-                : {}
+            ]
         });
     }
 }

@@ -39,7 +39,6 @@ export type DifferEnvStatus =
 export interface DifferEnvInfo {
     appEnvironment?: string;
     appVersion?: string;
-    hoistCoreVersion?: string;
     username?: string;
     /** True if the user holds the `HOIST_ADMIN` role there, so can write. */
     isAdmin?: boolean;
@@ -78,8 +77,6 @@ export class DifferEnvModel extends HoistModel {
     @observable accessor status: DifferEnvStatus = null;
     @observableRef accessor info: DifferEnvInfo = {};
     @observableRef accessor records: PlainObject[] = [];
-    /** Error from the last load, if it failed. */
-    @observableRef accessor error: unknown = null;
     /** Epoch millis at which `records` were read from the environment. */
     @observable accessor timestamp: number = null;
 
@@ -156,7 +153,11 @@ export class DifferEnvModel extends HoistModel {
                 this.url = snapshot.url;
                 this.id = `snapshot-${XH.genId()}`;
                 this.configuredName = `${snapshot.environment ?? 'Snapshot'} (snapshot)`;
-                this.loadSnapshot(snapshot);
+                this.setLoaded(
+                    snapshot.data,
+                    {appEnvironment: snapshot.environment},
+                    snapshot.timestamp
+                );
                 break;
         }
     }
@@ -214,12 +215,11 @@ export class DifferEnvModel extends HoistModel {
             this.setLoaded(records, {
                 appEnvironment: environmentService.get('appEnvironment'),
                 appVersion: environmentService.get('appVersion'),
-                hoistCoreVersion: environmentService.get('hoistCoreVersion'),
                 username: XH.getUsername(),
                 isAdmin: XH.getUser().isHoistAdmin
             });
         } catch (e) {
-            this.setFailed('error', e);
+            this.setFailed('error');
         }
     }
 
@@ -231,11 +231,11 @@ export class DifferEnvModel extends HoistModel {
                 ctx
             );
             if (version.appCode !== XH.appCode) {
-                this.setFailed('wrongApp', null, {appVersion: version.appVersion});
+                this.setFailed('wrongApp');
                 return;
             }
         } catch (e) {
-            this.setFailed('unreachable', e);
+            this.setFailed('unreachable');
             return;
         }
 
@@ -253,12 +253,11 @@ export class DifferEnvModel extends HoistModel {
             info = {
                 appEnvironment: env.appEnvironment,
                 appVersion: env.appVersion,
-                hoistCoreVersion: env.hoistCoreVersion,
                 username: user?.username,
                 isAdmin: !!roles?.includes('HOIST_ADMIN')
             };
         } catch (e) {
-            this.setFailed(e.httpStatus === 401 ? 'unauthenticated' : 'error', e);
+            this.setFailed(e.httpStatus === 401 ? 'unauthenticated' : 'error');
             return;
         }
 
@@ -266,12 +265,8 @@ export class DifferEnvModel extends HoistModel {
         try {
             this.setLoaded(await this.fetchRecordsAsync(ctx), info);
         } catch (e) {
-            this.setFailed(e.httpStatus === 403 ? 'forbidden' : 'error', e, info);
+            this.setFailed(e.httpStatus === 403 ? 'forbidden' : 'error', info);
         }
-    }
-
-    private loadSnapshot({data, environment, timestamp}: DifferSnapshot) {
-        this.setLoaded(data, {appEnvironment: environment}, timestamp);
     }
 
     @action
@@ -279,16 +274,14 @@ export class DifferEnvModel extends HoistModel {
         this.records = records;
         this.info = info;
         this.timestamp = timestamp;
-        this.error = null;
         this.status = 'ready';
     }
 
     @action
-    private setFailed(status: DifferEnvStatus, error: unknown, info: DifferEnvInfo = {}) {
+    private setFailed(status: DifferEnvStatus, info: DifferEnvInfo = {}) {
         this.records = [];
         this.info = info;
         this.timestamp = null;
-        this.error = error;
         this.status = status;
     }
 

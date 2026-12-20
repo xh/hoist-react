@@ -29,9 +29,8 @@ export class DifferDetailModel extends HoistModel {
     /** The single selected row, or null if none or several are selected. */
     @computed
     get row(): DifferRow {
-        const {gridModel, rows} = this.parent,
-            {selectedRecord} = gridModel;
-        return selectedRecord ? rows.find(it => it.id === selectedRecord.id) : null;
+        const {gridModel, rowsById} = this.parent;
+        return rowsById[gridModel.selectedRecord?.id] ?? null;
     }
 
     /** The values that identify the selected record, e.g. the name of a config. */

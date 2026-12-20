@@ -53,8 +53,8 @@ const orderRulesDiff = hoistCmp.factory({
 });
 ```
 
-Pass parsed values, not JSON text. Leave `value` undefined for a source that does not exist. The
-component then reports the whole value as one difference.
+Leave `value` undefined for a source that does not exist. The component then reports the whole
+value as one difference.
 
 ### Compare more than two values
 
@@ -125,6 +125,5 @@ diffJson([JSON.parse(savedJson), JSON.parse(currentJson)]);
 
 ## Related Packages
 
-- [`/cmp/viewmanager/`](../viewmanager/README.md) - shows the unsaved changes to a view with a
-  `JsonDiff`.
+- [`/cmp/viewmanager/`](../viewmanager/README.md) - saved views, whose unsaved changes it shows.
 - [`/cmp/grid/`](../grid/README.md) - the tree grid behind tree mode.

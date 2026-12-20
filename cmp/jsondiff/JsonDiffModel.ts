@@ -153,12 +153,8 @@ export class JsonDiffModel extends HoistModel {
                     {name: 'path', type: 'string'},
                     {name: 'status', type: 'string'},
                     {name: 'change', type: 'string'},
-                    {name: 'isContainer', type: 'bool'},
                     {name: 'values', type: 'auto'}
                 ]
-            },
-            rowClassRules: {
-                'xh-json-diff__row--differs': ({data}) => !!data?.data.change
             }
         });
     }
@@ -230,7 +226,6 @@ export class JsonDiffModel extends HoistModel {
             key: key || '(value)',
             status,
             values,
-            isContainer: children.length > 0,
             // A node within an added or removed parent is covered by the label on that parent.
             change: withinPartial ? null : this.getChangeLabel(node),
             children: children.map(it => this.createRow(it, withinPartial || status === 'partial'))

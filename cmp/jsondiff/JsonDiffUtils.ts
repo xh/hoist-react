@@ -17,6 +17,7 @@ import {
     isString,
     keys,
     sortBy,
+    times,
     union,
     uniq
 } from 'lodash';
@@ -159,9 +160,7 @@ function buildArrayChildren(
     // 1) No identity - match elements by position.
     if (!identityFn) {
         const maxLength = Math.max(...arrays.map(it => it.length)),
-            children: JsonDiffNode[] = [];
-        for (let i = 0; i < maxLength; i++) {
-            children.push(
+            children = times(maxLength, i =>
                 buildNode(
                     `[${i}]`,
                     `${path}[${i}]`,
@@ -169,7 +168,6 @@ function buildArrayChildren(
                     arrayKeys
                 )
             );
-        }
         return {children, reordered: false};
     }
 

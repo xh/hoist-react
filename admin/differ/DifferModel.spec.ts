@@ -278,7 +278,8 @@ describe('DifferModel', () => {
         model.addSnapshotEnv(JSON.stringify({data: [{name: 'conf', value: 'c'}]}));
         const snapshotId = model.envs[2].id;
 
-        model.stage(['conf'], {sourceId: snapshotId, targetIds: ['local', REMOTE]});
+        model.targetIds = ['local', REMOTE];
+        model.stage(['conf'], {sourceId: snapshotId});
         hoistCore.route('POST', 'configDiffAdmin/applyRemoteValues', () => {
             local[0].value = 'c';
             return {success: true};

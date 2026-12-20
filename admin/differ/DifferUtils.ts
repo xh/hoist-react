@@ -55,8 +55,6 @@ export interface DifferEnvData {
  * across those environments.
  *
  * @param envData - records by environment, in display order.
- * @param spec - fields to match and compare on.
- * @param envSpecificIds - ids of the rows marked as specific to each environment.
  */
 export function buildDifferRows(
     envData: DifferEnvData[],
@@ -95,7 +93,7 @@ export function buildDifferRows(
  * Id of the row a record belongs to, from the values of its match fields. Several values are
  * encoded as JSON, so two records never share an id by how their values happen to join.
  */
-export function getDifferRowId(record: PlainObject, spec: DifferFieldSpec): string {
+function getDifferRowId(record: PlainObject, spec: DifferFieldSpec): string {
     const values = spec.matchFields.map(field => record[field] ?? null);
     return values.length === 1 ? String(values[0]) : JSON.stringify(values);
 }
@@ -109,7 +107,7 @@ export function getDifferRowLabel(row: PlainObject, spec: DifferFieldSpec): stri
  * True if a record can be compared but never written - a password, which the server sends only as
  * a digest, or a config overridden by an instance config, where the stored value is not in use.
  */
-export function isProtectedCell(cell: DifferCell, spec: DifferFieldSpec): boolean {
+function isProtectedCell(cell: DifferCell, spec: DifferFieldSpec): boolean {
     if (!cell) return false;
     return cell.raw[spec.valueTypeField] === 'pwd' || !isNil(cell.raw.overrideValue);
 }
