@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {groupBy, isEmpty, keyBy, map, startCase} from 'lodash';
+import {groupBy, isEmpty, map, startCase} from 'lodash';
 
 import {chip} from '@xh/hoist/cmp/chip';
 import {GridModel} from '@xh/hoist/cmp/grid';
@@ -180,7 +180,7 @@ export class DifferReviewModel extends HoistModel {
 
     private loadGrid() {
         const {parent} = this,
-            rowsById = keyBy(parent.rows, 'id');
+            {rowsById} = parent;
 
         this.gridModel.loadData(
             parent.operations.map(operation => {
@@ -236,7 +236,7 @@ export class DifferReviewModel extends HoistModel {
     /** Throw if any target record has changed since it was loaded. */
     private async verifyTargetsAsync(ctx: CallContext) {
         const {parent} = this,
-            rowsById = keyBy(parent.rows, 'id'),
+            {rowsById} = parent,
             opsByTargetId = groupBy(parent.operations, 'targetId');
 
         const stale = await Promise.all(

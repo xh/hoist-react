@@ -126,6 +126,22 @@ describe('DifferModel', () => {
         expect(model.targetIds).toEqual([]);
     });
 
+    it('offers to stage only the rows that staging would change', async () => {
+        const model = await openDifferAsync({
+            local: [
+                {name: 'same', value: 'a'},
+                {name: 'changed', value: 'a'}
+            ],
+            remote: [
+                {name: 'same', value: 'a'},
+                {name: 'changed', value: 'b'}
+            ]
+        });
+
+        expect(model.canStageRow('changed')).toBe(true);
+        expect(model.canStageRow('same')).toBe(false);
+    });
+
     // Regression: a multi-select input sets null when the user clears its last value.
     it('stages nothing once the user clears every target', async () => {
         const model = await openDifferAsync({

@@ -10,20 +10,11 @@
   // Environment cards
   //------------------------
   &__env-bar {
-    flex: none;
     align-items: stretch;
     gap: var(--xh-spacing);
     padding: var(--xh-spacing);
-    border-bottom: var(--xh-border-solid);
-    background-color: var(--xh-bg-alt);
-  }
-
-  &__env-list {
-    flex: 0 1 auto;
-    align-items: stretch;
-    gap: var(--xh-spacing);
-    min-width: 0;
     overflow-x: auto;
+    background-color: var(--xh-bg-alt);
   }
 
   &__env {
@@ -43,9 +34,8 @@
     margin-top: var(--xh-spacing-half);
   }
 
-  &__add-env {
-    flex: none;
-    align-self: center;
+  &__header {
+    gap: var(--xh-spacing);
   }
 
   //------------------------

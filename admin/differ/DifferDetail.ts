@@ -30,7 +30,7 @@ export const differDetail = hoistCmp.factory({
             icon: Icon.detail(),
             compactHeader: true,
             headerItems: row ? [chip({children: STATUS_LABELS[row.status], size: 'compact'})] : [],
-            modelConfig: {side: 'bottom', defaultSize: 300},
+            modelConfig: {side: 'bottom', defaultSize: 300, collapsible: true, resizable: true},
             children: row
                 ? jsonDiff({model: jsonDiffModel})
                 : placeholder(Icon.detail(), 'Select a record to compare it across environments.')

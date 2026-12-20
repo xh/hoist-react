@@ -70,10 +70,11 @@ const comparisonPanel = hoistCmp.factory<DifferModel>(() =>
     })
 );
 
-// Direction that staged changes copy in, and the actions that stage them.
+// The workflow, left to right: choose a direction, stage changes, then review and apply them.
 const tbar = hoistCmp.factory<DifferModel>(({model}) => {
-    const {readyEnvs, sourceEnv, targetEnvs, gridModel} = model,
-        canStage = !!sourceEnv && !isEmpty(targetEnvs);
+    const {readyEnvs, sourceEnv, targetEnvs, gridModel, operations, reviewModel} = model,
+        canStage = !!sourceEnv && !isEmpty(targetEnvs),
+        stagedCount = operations.length;
 
     return toolbar(
         span('Copy from'),
@@ -109,18 +110,28 @@ const tbar = hoistCmp.factory<DifferModel>(({model}) => {
             disabled: !canStage,
             onClick: () => model.stageAllDifferences()
         }),
+        button({
+            text: 'Unstage All',
+            icon: Icon.undo(),
+            disabled: !stagedCount,
+            onClick: () => model.clearChanges()
+        }),
         filler(),
         button({
-            icon: Icon.refresh(),
-            tooltip: 'Reload all environments',
-            onClick: () => model.refreshAsync()
+            text: stagedCount
+                ? `Review ${pluralize('Change', stagedCount, true)}`
+                : 'Review Changes',
+            icon: Icon.check(),
+            intent: 'primary',
+            outlined: true,
+            disabled: !stagedCount,
+            onClick: () => reviewModel.open()
         })
     );
 });
 
 const bbar = hoistCmp.factory<DifferModel>(({model}) => {
-    const {operations, reviewModel, gridModel, statusCounts} = model,
-        stagedCount = operations.length;
+    const {gridModel, statusCounts} = model;
 
     return toolbar(
         storeFilterField({
@@ -142,28 +153,9 @@ const bbar = hoistCmp.factory<DifferModel>(({model}) => {
             })
         ),
         filler(),
-        // A status, not a command - its remove button clears the staged changes.
-        chip({
-            omit: !stagedCount,
-            intent: 'primary',
-            minimal: true,
-            icon: Icon.stack(),
-            title: 'Remove to clear all staged changes',
-            onRemove: () => model.clearChanges(),
-            children: `${pluralize('change', stagedCount, true)} staged`
-        }),
-        toolbarSep({omit: !stagedCount}),
         button({
             text: 'Close',
             onClick: () => model.parentModel.closeDiffer()
-        }),
-        button({
-            text: 'Review and Apply',
-            icon: Icon.check(),
-            intent: 'primary',
-            outlined: true,
-            disabled: !stagedCount,
-            onClick: () => reviewModel.open()
         })
     );
 });

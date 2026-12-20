@@ -26,6 +26,7 @@ import type {LoadSpec, PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {FilterTestFn, RecordActionSpec, StoreRecord} from '@xh/hoist/data';
 import {FileChooserModel} from '@xh/hoist/desktop/cmp/filechooser';
+import {actionCol, calcActionColWidth} from '@xh/hoist/desktop/cmp/grid';
 import type {RestGridModel} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
@@ -133,13 +134,17 @@ export class DifferModel extends HoistModel {
         );
     }
 
+    @computed
+    get rowsById(): Record<string, DifferRow> {
+        return keyBy(this.rows, 'id');
+    }
+
     /** Staged changes resolved against current data. Omits any that no longer change anything. */
     @computed
     get operations(): DifferOperation[] {
-        const rowsById = keyBy(this.rows, 'id');
         return compact(
             this.changes.map(change => {
-                const row = rowsById[change.rowId];
+                const row = this.rowsById[change.rowId];
                 return row ? resolveDifferOperation(change, row, this.spec) : null;
             })
         );
@@ -345,13 +350,12 @@ export class DifferModel extends HoistModel {
             includeDeletes = true
         }: {sourceId?: string; targetIds?: string[]; includeDeletes?: boolean} = {}
     ): number {
-        const rowsById = keyBy(this.rows, 'id'),
-            staged: DifferChange[] = [];
+        const staged: DifferChange[] = [];
 
         rowIds.forEach(rowId => {
             without(targetIds, sourceId).forEach(targetId => {
                 const change = {rowId, sourceId, targetId},
-                    op = resolveDifferOperation(change, rowsById[rowId], this.spec);
+                    op = resolveDifferOperation(change, this.rowsById[rowId], this.spec);
                 if (op && (includeDeletes || op.type !== 'delete')) staged.push(change);
             });
         });
@@ -360,6 +364,15 @@ export class DifferModel extends HoistModel {
             staged.some(s => s.rowId === it.rowId && s.targetId === it.targetId);
         this.changes = [...reject(this.changes, isReplaced), ...staged];
         return staged.length;
+    }
+
+    /** True if staging the row would change any of the current targets. */
+    canStageRow(rowId: string): boolean {
+        const {sourceId, spec} = this,
+            row = this.rowsById[rowId];
+        return without(this.targetIds, sourceId).some(
+            targetId => !!resolveDifferOperation({rowId, sourceId, targetId}, row, spec)
+        );
     }
 
     /** Stage the given rows from the current source to the current targets, and report on it. */
@@ -483,6 +496,11 @@ export class DifferModel extends HoistModel {
                 ...(isString(it) ? {field: it} : it),
                 autosizeMaxWidth: 300
             })),
+            {
+                ...actionCol,
+                width: calcActionColWidth(1),
+                actions: [this.stageRowAction, this.unstageRowAction]
+            },
             ...this.readyEnvs.map(env => createEnvColumn(env, this))
         ];
     }
@@ -565,6 +583,28 @@ export class DifferModel extends HoistModel {
             };
         },
         actionFn: ({selectedRecords}) => this.stageRows(toRowIds(selectedRecords))
+    };
+
+    // The button on each row: stage it, or unstage it once staged.
+    private stageRowAction: RecordActionSpec = {
+        icon: Icon.stack(),
+        displayFn: ({record}) => {
+            const {sourceEnv} = this;
+            return {
+                tooltip: sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage',
+                hidden: !isEmpty(record.data.staged),
+                disabled: !this.canStageRow(record.id as string)
+            };
+        },
+        actionFn: ({record}) => this.stageRows([record.id as string])
+    };
+
+    private unstageRowAction: RecordActionSpec = {
+        icon: Icon.undo(),
+        intent: 'primary',
+        tooltip: 'Unstage',
+        displayFn: ({record}) => ({hidden: isEmpty(record.data.staged)}),
+        actionFn: ({record}) => this.unstage([record.id as string])
     };
 
     private stageFromAction: RecordActionSpec = {

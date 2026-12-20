@@ -7,6 +7,7 @@
 import {isNil, isObject, truncate} from 'lodash';
 import type {ReactNode} from 'react';
 
+import {chip} from '@xh/hoist/cmp/chip';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {hbox, span} from '@xh/hoist/cmp/layout';
 import {text} from '@xh/hoist/cmp/text';
@@ -49,7 +50,24 @@ export function createEnvColumn(env: DifferEnvModel, model: DifferModel): Column
 
     return {
         colId: env.id,
-        headerName: env.name,
+        // Mark the source and the targets where the user stages changes.
+        headerName: () => {
+            const role =
+                env === model.sourceEnv
+                    ? 'Source'
+                    : model.targetEnvs.includes(env)
+                      ? 'Target'
+                      : null;
+            return role
+                ? hbox({
+                      className: 'xh-differ__header',
+                      alignItems: 'center',
+                      children: [env.name, chip({children: role, size: 'compact', minimal: true})]
+                  })
+                : env.name;
+        },
+        chooserName: env.name,
+        exportName: env.name,
         headerTooltip: env.url,
         flex: 1,
         minWidth: 160,

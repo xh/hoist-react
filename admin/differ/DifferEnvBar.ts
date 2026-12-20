@@ -7,7 +7,7 @@
 import {compact, isEmpty} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
 
-import {menuButton} from '@xh/hoist/cmp/button';
+import {button, menuButton} from '@xh/hoist/cmp/button';
 import {card} from '@xh/hoist/cmp/card';
 import {chip} from '@xh/hoist/cmp/chip';
 import {textInput} from '@xh/hoist/cmp/input';
@@ -18,6 +18,7 @@ import type {MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {fmtDateTime} from '@xh/hoist/format';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {copyToClipboard, downloadBlob} from '@xh/hoist/utils/js';
 
@@ -35,37 +36,42 @@ export const differEnvBar = hoistCmp.factory({
     model: uses(DifferModel),
 
     render({model}) {
-        return hbox({
-            className: 'xh-differ__env-bar',
-            children: [
-                // The cards scroll. The Add button stays in view.
-                hbox({
-                    className: 'xh-differ__env-list',
-                    children: model.envs.map(env => envCard({key: env.id, env}))
-                }),
-                addEnvButton()
-            ]
+        return panel({
+            title: 'Environments',
+            icon: Icon.server(),
+            compactHeader: true,
+            flex: 'none',
+            headerItems: [
+                addEnvButton(),
+                button({
+                    icon: Icon.refresh(),
+                    tooltip: 'Reload all environments',
+                    onClick: () => model.refreshAsync()
+                })
+            ],
+            children: hbox({
+                className: 'xh-differ__env-bar',
+                children: model.envs.map(env => envCard({key: env.id, env}))
+            })
         });
     }
 });
 
 const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
-    const {sourceEnv, targetEnvs} = model,
-        {status, statusIntent, statusText, isReady} = env as DifferEnvModel;
+    const {status, statusIntent, statusText, isReady} = env as DifferEnvModel;
 
     return card({
         className: 'xh-differ__env',
         title: env.name,
         icon: status ? STATUS_ICONS[status] : spinner({compact: true}),
-        intent: statusIntent,
+        // Color marks only the environments that need attention.
+        intent: isReady ? null : statusIntent,
         children: [
             hbox({
                 className: 'xh-differ__env-status',
                 alignItems: 'center',
                 children: [
                     chip({children: statusText, intent: statusIntent, minimal: true}),
-                    chip({children: 'Source', omit: env !== sourceEnv, outlined: true}),
-                    chip({children: 'Target', omit: !targetEnvs.includes(env), outlined: true}),
                     filler(),
                     envMenuButton({env})
                 ]
@@ -93,8 +99,6 @@ const addEnvButton = hoistCmp.factory<DifferModel>(({model}) =>
     menuButton({
         text: 'Add',
         icon: Icon.add(),
-        outlined: true,
-        className: 'xh-differ__add-env',
         menuItems: [
             {
                 text: 'Environment by URL...',
