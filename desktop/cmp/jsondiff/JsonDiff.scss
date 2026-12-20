@@ -1,0 +1,138 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+
+.xh-json-diff {
+  //------------------------
+  // Tree mode
+  //------------------------
+  &__cell {
+    font-family: var(--xh-font-family-mono);
+
+    &--string {
+      color: var(--xh-json-diff-string-text-color);
+    }
+
+    &--container {
+      color: var(--xh-text-color-muted);
+    }
+
+    &--differs {
+      background-color: var(--xh-json-diff-differs-bg);
+    }
+
+    &--absent {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0 5px,
+        var(--xh-json-diff-absent-color) 5px 6px
+      );
+    }
+  }
+
+  // With exactly two values, the first reads as the old value and the second as the new.
+  &--two-way &__cell {
+    &--base {
+      background-color: var(--xh-json-diff-removed-bg);
+    }
+
+    &--differs {
+      background-color: var(--xh-json-diff-added-bg);
+    }
+  }
+
+  //------------------------
+  // Text mode
+  //------------------------
+  &__text-header {
+    flex: none;
+    border-bottom: var(--xh-border-solid);
+    background-color: var(--xh-bg-alt);
+  }
+
+  &__text-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--xh-spacing);
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--xh-spacing-half) var(--xh-spacing);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    & + & {
+      border-left: var(--xh-border-solid);
+    }
+  }
+
+  &__text-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+
+    .cm-mergeView {
+      min-height: 100%;
+    }
+
+    // With more than two values, each has its own editor, in equal columns.
+    display: flex;
+
+    > .cm-mergeView,
+    > .cm-editor {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    > .cm-editor + .cm-editor {
+      border-left: var(--xh-border-solid);
+    }
+
+    .cm-editor {
+      font-family: var(--xh-font-family-mono);
+      font-size: var(--xh-font-size);
+      line-height: var(--xh-line-height);
+    }
+
+    .cm-gutters {
+      background-color: var(--xh-bg-alt);
+      color: var(--xh-text-color-muted);
+    }
+
+    // Changed lines take the same fills as tree mode. Important, to beat the CodeMirror theme.
+    .cm-merge-a .cm-changedLine,
+    .cm-deletedChunk {
+      background-color: var(--xh-json-diff-removed-bg) !important;
+    }
+
+    .cm-merge-b .cm-changedLine,
+    > .cm-editor .cm-changedLine {
+      background-color: var(--xh-json-diff-added-bg) !important;
+    }
+
+    .cm-merge-a .cm-changedText,
+    .cm-deletedChunk .cm-deletedText {
+      background: var(--xh-json-diff-removed-text-bg) !important;
+    }
+
+    .cm-merge-b .cm-changedText,
+    > .cm-editor .cm-changedText {
+      background: var(--xh-json-diff-added-text-bg) !important;
+    }
+
+    .cm-insertedLine,
+    .cm-deletedLine {
+      text-decoration: none;
+    }
+
+    .cm-collapsedLines {
+      background: var(--xh-bg-alt);
+      color: var(--xh-text-color-muted);
+      font-size: var(--xh-font-size-small);
+    }
+  }
+}
