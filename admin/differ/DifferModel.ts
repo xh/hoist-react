@@ -235,7 +235,8 @@ export class DifferModel extends HoistModel {
                 }
             },
             {
-                track: () => [this.rows, this.operations],
+                // The direction decides which rows can be staged, shown by each row's button.
+                track: () => [this.rows, this.operations, this.sourceId, this.targetIds],
                 run: () => this.loadGrid()
             },
             {
@@ -472,6 +473,7 @@ export class DifferModel extends HoistModel {
                     {name: 'cells', type: 'auto'},
                     {name: 'variants', type: 'auto'},
                     {name: 'staged', type: 'auto'},
+                    {name: 'canStage', type: 'bool'},
                     {name: 'searchText', type: 'string'}
                 ]
             },
@@ -511,6 +513,7 @@ export class DifferModel extends HoistModel {
             this.rows.map(row => ({
                 ...row,
                 staged: keyBy(opsByRowId[row.id], 'targetId'),
+                canStage: this.canStageRow(row.id),
                 // Lets the user search on the values held in any environment.
                 searchText: Object.values(row.cells)
                     .map(cell => formatCellValue(cell, this.spec))
@@ -593,7 +596,7 @@ export class DifferModel extends HoistModel {
             return {
                 tooltip: sourceEnv ? `Stage from ${sourceEnv.name}` : 'Stage',
                 hidden: !isEmpty(record.data.staged),
-                disabled: !this.canStageRow(record.id as string)
+                disabled: !record.data.canStage
             };
         },
         actionFn: ({record}) => this.stageRows([record.id as string])
