@@ -5,7 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {Column, GridLikeModel, GridModel} from '@xh/hoist/cmp/grid';
-import {getSearchTextGetters} from '@xh/hoist/cmp/grid/impl/FindUtils';
+import {getSearchTextGetters, SearchTextCache} from '@xh/hoist/cmp/grid/impl/FindUtils';
+import type {TextInputModel} from '@xh/hoist/cmp/input';
 import {isGridLikeModel} from '@xh/hoist/cmp/grid/impl/GridLikeModel';
 import {DataViewModel} from '@xh/hoist/cmp/dataview';
 import {ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';
@@ -14,6 +15,7 @@ import type {FilterMatchMode, StoreRecord, Store} from '@xh/hoist/data';
 import {appendFilter, getFilterRegex} from '@xh/hoist/data';
 import {action, compareStructural, computed} from '@xh/hoist/mobx';
 import {throwIf, warnIf} from '@xh/hoist/utils/js';
+import {createObservableRef} from '@xh/hoist/utils/react';
 import {
     debounce,
     filter,
@@ -35,6 +37,11 @@ export class StoreFilterFieldImplModel extends HoistModel {
 
     private filter: (rec: StoreRecord) => boolean;
     private bufferedApplyFilter;
+
+    inputRef = createObservableRef<TextInputModel>();
+
+    /** Text renderer output read by the filter, cleared when the input loses focus. */
+    readonly textCache = new SearchTextCache();
 
     get matchMode(): FilterMatchMode {
         return this.componentProps.matchMode ?? 'startWord';
@@ -69,6 +76,12 @@ export class StoreFilterFieldImplModel extends HoistModel {
         this.bufferedApplyFilter = debounce(() => this.applyFilter(), filterBuffer);
 
         this.addReaction(
+            {
+                track: () => this.inputRef.current?.hasFocus,
+                run: hasFocus => {
+                    if (!hasFocus) this.textCache.clear();
+                }
+            },
             {
                 track: () => [this.store, this.filterText, ...this.getSearchColumns()],
                 run: () => this.regenerateFilter(),
@@ -191,8 +204,11 @@ export class StoreFilterFieldImplModel extends HoistModel {
 
     getValGetters(fieldName: string) {
         const {boundModel, store} = this,
-            columns = boundModel ? filter(this.getSearchColumns(), {field: fieldName}) : null;
-        return getSearchTextGetters(fieldName, store, columns);
+            columns =
+                boundModel && !this.componentProps.matchRawValues
+                    ? filter(this.getSearchColumns(), {field: fieldName})
+                    : null;
+        return getSearchTextGetters(fieldName, store, columns, this.textCache);
     }
 
     private get innerGridModel(): GridModel {

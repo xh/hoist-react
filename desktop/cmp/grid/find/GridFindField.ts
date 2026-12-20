@@ -61,6 +61,12 @@ export interface GridFindFieldProps extends TextInputProps, LayoutProps {
     matchMode?: FilterMatchMode;
 
     /**
+     * True to match each field's raw value, as a number's digits, not the text its column shows.
+     * Skips formatting cells, for speed on a large grid. Default false.
+     */
+    matchRawValues?: boolean;
+
+    /**
      * What this field finds - matching rows, which it selects, or matching cells, which it moves
      * between. Mode `cells` requires `GridConfig.cellSelectionModel`. Read once, when the field
      * mounts. Default 'rows'.
