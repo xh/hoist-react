@@ -93,7 +93,8 @@ export function createEnvColumn(env: DifferEnvModel, model: DifferModel): Column
         cellFlag: (cell, {record}) => (getStaged(record.data) ? 'primary' : null),
         cellClass: 'xh-differ__cell',
         cellClassRules: {
-            'xh-differ__cell--missing': ({value}) => !value,
+            'xh-differ__cell--missing': ({value, data: record}) =>
+                !value && !getStaged(record?.data),
             'xh-differ__cell--staged': ({data: record}) => !!getStaged(record?.data),
             // Color the groups of matching content, on rows where content differs at all.
             ...Object.fromEntries(
@@ -140,11 +141,18 @@ function renderCell(cell: DifferCell, spec: DifferFieldSpec): ReactNode {
           );
 }
 
-/** The value a staged change will write, in place of the current one. */
+/** What a staged change will write, in place of the current value. */
 function renderStaged(op: DifferOperation, source: DifferCell, spec: DifferFieldSpec): ReactNode {
-    return op.type === 'delete'
-        ? withIcon(Icon.delete(), 'Delete')
-        : withIcon(Icon.arrowRight(), renderValue(formatCellValue(source, spec)));
+    const {type, fields} = op;
+    if (type === 'delete') return withIcon(Icon.delete(), 'Delete');
+
+    // An update that leaves the value alone names the fields it changes, such as a note.
+    return withIcon(
+        Icon.arrowRight(),
+        type === 'update' && !fields.includes(spec.valueField)
+            ? `Update ${fields.join(', ')}`
+            : renderValue(formatCellValue(source, spec))
+    );
 }
 
 function renderValue(value: string): ReactNode {

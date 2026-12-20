@@ -11,14 +11,13 @@ import {button, menuButton} from '@xh/hoist/cmp/button';
 import {card} from '@xh/hoist/cmp/card';
 import {chip} from '@xh/hoist/cmp/chip';
 import {textInput} from '@xh/hoist/cmp/input';
-import {a, filler, hbox} from '@xh/hoist/cmp/layout';
+import {a, box, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import {spinner} from '@xh/hoist/cmp/spinner';
 import {text} from '@xh/hoist/cmp/text';
 import type {MenuItemLike} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {fmtDateTime} from '@xh/hoist/format';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {copyToClipboard, downloadBlob} from '@xh/hoist/utils/js';
 
@@ -36,23 +35,33 @@ export const differEnvBar = hoistCmp.factory({
     model: uses(DifferModel),
 
     render({model}) {
-        return panel({
-            title: 'Environments',
-            icon: Icon.server(),
-            compactHeader: true,
-            flex: 'none',
-            headerItems: [
-                addEnvButton(),
-                button({
-                    icon: Icon.refresh(),
-                    tooltip: 'Reload all environments',
-                    onClick: () => model.refreshAsync()
+        return hbox({
+            className: 'xh-differ__env-bar',
+            children: [
+                // The cards scroll. The actions stay in view after them.
+                hbox({
+                    className: 'xh-differ__env-list',
+                    children: model.envs.map(env => envCard({key: env.id, env}))
+                }),
+                vbox({
+                    className: 'xh-differ__env-actions',
+                    children: [
+                        addEnvButton(),
+                        // Boxed to match the menu target that wraps the Add button, so the two
+                        // share the height equally.
+                        box({
+                            className: 'xh-differ__env-action',
+                            children: button({
+                                text: 'Refresh',
+                                icon: Icon.refresh(),
+                                outlined: true,
+                                tooltip: 'Reload all environments',
+                                onClick: () => model.refreshAsync()
+                            })
+                        })
+                    ]
                 })
-            ],
-            children: hbox({
-                className: 'xh-differ__env-bar',
-                children: model.envs.map(env => envCard({key: env.id, env}))
-            })
+            ]
         });
     }
 });
@@ -99,6 +108,7 @@ const addEnvButton = hoistCmp.factory<DifferModel>(({model}) =>
     menuButton({
         text: 'Add',
         icon: Icon.add(),
+        outlined: true,
         menuItems: [
             {
                 text: 'Environment by URL...',

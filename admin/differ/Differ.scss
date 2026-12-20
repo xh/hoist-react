@@ -10,11 +10,42 @@
   // Environment cards
   //------------------------
   &__env-bar {
+    flex: none;
     align-items: stretch;
     gap: var(--xh-spacing);
     padding: var(--xh-spacing);
-    overflow-x: auto;
+    border-bottom: var(--xh-border-solid);
     background-color: var(--xh-bg-alt);
+  }
+
+  &__env-list {
+    flex: 0 1 auto;
+    align-items: stretch;
+    gap: var(--xh-spacing);
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  // Two buttons that together match the height of a card.
+  &__env-actions {
+    flex: none;
+    gap: var(--xh-spacing);
+    width: 110px;
+    // A card draws its border through the middle of its title.
+    padding-top: calc(var(--xh-card-header-min-height) / 2);
+
+    // Named classes, to outrank the display that each sets for itself.
+    > .xh-popover,
+    > .xh-differ__env-action {
+      display: flex;
+      flex: 1 1 0px;
+    }
+
+    .xh-button {
+      flex: 1 1 auto;
+      height: auto;
+      justify-content: flex-start;
+    }
   }
 
   &__env {

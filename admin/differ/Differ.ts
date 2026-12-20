@@ -7,7 +7,7 @@
 import {isEmpty, startCase} from 'lodash';
 
 import {badge} from '@xh/hoist/cmp/badge';
-import {button} from '@xh/hoist/cmp/button';
+import {button, splitButton} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
 import {dialog} from '@xh/hoist/cmp/dialog';
 import {grid} from '@xh/hoist/cmp/grid';
@@ -97,18 +97,20 @@ const tbar = hoistCmp.factory<DifferModel>(({model}) => {
             width: 300
         }),
         toolbarSep(),
-        button({
+        // Staging every difference at once is the exception, so it sits in the menu.
+        splitButton({
             text: 'Stage Selected',
             icon: Icon.stack(),
             disabled: !canStage || gridModel.selModel.isEmpty,
-            onClick: () => model.stageRows(gridModel.selectedIds as string[])
-        }),
-        button({
-            text: 'Stage All Differences',
-            icon: Icon.stack({prefix: 'fas'}),
-            tooltip: 'Stage every row shown that differs. Never stages a delete.',
-            disabled: !canStage,
-            onClick: () => model.stageAllDifferences()
+            onClick: () => model.stageRows(gridModel.selectedIds as string[]),
+            menuButtonProps: {disabled: !canStage},
+            menuItems: [
+                {
+                    text: 'Stage All Differences',
+                    icon: Icon.stack({prefix: 'fas'}),
+                    actionFn: () => model.stageAllDifferences()
+                }
+            ]
         }),
         button({
             text: 'Unstage All',
