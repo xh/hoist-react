@@ -7,6 +7,7 @@
 import {
     castArray,
     compact,
+    has,
     isArray,
     isEmpty,
     isEqual,
@@ -17,7 +18,8 @@ import {
     mapValues,
     omit,
     pick,
-    union
+    union,
+    uniqBy
 } from 'lodash';
 
 import type {PlainObject} from '@xh/hoist/core';
@@ -89,9 +91,18 @@ export function buildDifferRows(
     });
 }
 
-/** Id of the row a record belongs to - the values of its match fields, joined. */
+/**
+ * Id of the row a record belongs to, from the values of its match fields. Several values are
+ * encoded as JSON, so two records never share an id by how their values happen to join.
+ */
 export function getDifferRowId(record: PlainObject, spec: DifferFieldSpec): string {
-    return spec.matchFields.map(field => record[field]?.toString()).join('-');
+    const values = spec.matchFields.map(field => record[field] ?? null);
+    return values.length === 1 ? String(values[0]) : JSON.stringify(values);
+}
+
+/** Text that names a row to the user - the values of its match fields. */
+export function getDifferRowLabel(row: PlainObject, spec: DifferFieldSpec): string {
+    return compact(spec.matchFields.map(field => row[field])).join(' | ');
 }
 
 /**
@@ -115,6 +126,11 @@ export function resolveDifferOperation(
     row: DifferRow,
     spec: DifferFieldSpec
 ): DifferOperation {
+    // A row holds a cell, or an explicit null, for each environment that loaded. An environment
+    // with no entry did not load, so nothing is known about its record - never read that as a
+    // record that does not exist.
+    if (!row || !has(row.cells, change.sourceId) || !has(row.cells, change.targetId)) return null;
+
     const source = row.cells[change.sourceId],
         target = row.cells[change.targetId],
         match = pick(row, spec.matchFields),
@@ -162,18 +178,36 @@ export function hasDifferTargetChanged(
     return !isEqual(createCell(current, spec).raw, loaded.raw);
 }
 
-/** Normalize the `xhAppInstances` config, which lists each instance as a URL or a named URL. */
+/**
+ * Normalize the `xhAppInstances` config, which lists each instance as a URL or a named URL. Drops
+ * entries without a valid URL, and repeats of a URL.
+ */
 export function parseDifferInstances(conf: unknown): DifferInstance[] {
-    return castArray(conf ?? [])
+    const instances = castArray(conf ?? [])
         .map((it: any): DifferInstance => (isString(it) ? {url: it} : it))
-        .filter(it => isPlainObject(it) && isString(it.url) && !isEmpty(it.url));
+        .filter(it => isPlainObject(it) && isDifferUrl(it.url));
+    return uniqBy(instances, 'url');
+}
+
+/** True for the absolute http(s) URL that names an environment. */
+export function isDifferUrl(url: unknown): boolean {
+    if (!isString(url)) return false;
+    try {
+        return ['http:', 'https:'].includes(new URL(url).protocol);
+    } catch (ignored) {
+        return false;
+    }
 }
 
 /**
  * Parse text exported from an environment into a snapshot of its records. Accepts the format the
  * differ exports, and the bare `{data: []}` format that earlier versions copied to the clipboard.
  */
-export function parseDifferSnapshot(text: string, entityName: string): DifferSnapshot {
+export function parseDifferSnapshot(
+    text: string,
+    entityName: string,
+    appCode: string
+): DifferSnapshot {
     let content: PlainObject;
     try {
         content = JSON.parse(text);
@@ -188,6 +222,10 @@ export function parseDifferSnapshot(text: string, entityName: string): DifferSna
     throwIf(
         content.entityName && content.entityName !== entityName,
         `The snapshot holds ${content.entityName} records, not ${entityName} records.`
+    );
+    throwIf(
+        content.appCode && content.appCode !== appCode,
+        `The snapshot is from a different application (${content.appCode}).`
     );
 
     return {

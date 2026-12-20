@@ -109,6 +109,25 @@ describe('DifferUtils', () => {
             expect(row.status).toBe('identical');
         });
 
+        it('keeps records apart when their match values would join to the same text', () => {
+            const spec = {...SPEC, matchFields: ['name', 'owner']},
+                rows = buildDifferRows(
+                    [
+                        {
+                            envId: 'a',
+                            records: [
+                                {name: 'a', owner: 'b-c', value: 1},
+                                {name: 'a-b', owner: 'c', value: 2},
+                                {name: 'a', owner: null, value: 3}
+                            ]
+                        }
+                    ],
+                    spec
+                );
+
+            expect(rows.map(it => it.cells.a.data.value)).toEqual([1, 2, 3]);
+        });
+
         it('groups the environments that hold the same content', () => {
             const row = rowOf([[conf('c', 1)], [conf('c', 2)], [conf('c', 1)]]);
 
@@ -145,6 +164,15 @@ describe('DifferUtils', () => {
             const row = rowOf([[conf('c', 1)], [conf('c', 1)]]);
 
             expect(resolveDifferOperation(change, row, SPEC)).toBeNull();
+        });
+
+        // An environment that failed to load has no cell at all. Reading that as "no record"
+        // would turn a staged update into a delete of the target record.
+        it('returns null when the source or the target environment did not load', () => {
+            const row = rowOf([[conf('c', 1)], [conf('c', 2)]]);
+
+            expect(resolveDifferOperation({...change, sourceId: 'down'}, row, SPEC)).toBeNull();
+            expect(resolveDifferOperation({...change, targetId: 'down'}, row, SPEC)).toBeNull();
         });
 
         it('never writes the audit fields or an instance override to the target', () => {
@@ -237,9 +265,16 @@ describe('DifferUtils', () => {
             ]);
         });
 
-        it('drops entries with no URL, and treats no config as no instances', () => {
+        it('drops entries with no valid URL, and treats no config as no instances', () => {
             expect(parseDifferInstances([{name: 'Broken'}, '', null, 7])).toEqual([]);
+            expect(parseDifferInstances(['uat.example.com', 'ftp://uat.example.com'])).toEqual([]);
             expect(parseDifferInstances(null)).toEqual([]);
+        });
+
+        it('lists a repeated URL once', () => {
+            const url = 'https://uat.example.com';
+
+            expect(parseDifferInstances([url, {name: 'UAT', url}])).toEqual([{url}]);
         });
     });
 
@@ -254,22 +289,34 @@ describe('DifferUtils', () => {
                 data: [conf('c', 1)]
             };
 
-            expect(parseDifferSnapshot(JSON.stringify(snapshot), 'config')).toEqual(snapshot);
+            expect(parseDifferSnapshot(JSON.stringify(snapshot), 'config', 'app')).toEqual(
+                snapshot
+            );
         });
 
         it('reads the bare records copied by earlier versions of the differ', () => {
-            const snapshot = parseDifferSnapshot(JSON.stringify({data: [conf('c', 1)]}), 'config');
+            const snapshot = parseDifferSnapshot(
+                JSON.stringify({data: [conf('c', 1)]}),
+                'config',
+                'app'
+            );
 
             expect(snapshot.data).toEqual([conf('c', 1)]);
             expect(snapshot.environment).toBeNull();
         });
 
-        it('rejects content that is not a snapshot, or holds another kind of record', () => {
-            expect(() => parseDifferSnapshot('not json', 'config')).toThrow('not a snapshot');
-            expect(() => parseDifferSnapshot('{"rows": []}', 'config')).toThrow('not a snapshot');
-            expect(() =>
-                parseDifferSnapshot(JSON.stringify({entityName: 'preference', data: []}), 'config')
-            ).toThrow('preference records');
+        it('rejects content that is not a snapshot of these records in this app', () => {
+            const parse = (content: unknown) =>
+                parseDifferSnapshot(
+                    typeof content === 'string' ? content : JSON.stringify(content),
+                    'config',
+                    'app'
+                );
+
+            expect(() => parse('not json')).toThrow('not a snapshot');
+            expect(() => parse({rows: []})).toThrow('not a snapshot');
+            expect(() => parse({entityName: 'preference', data: []})).toThrow('preference records');
+            expect(() => parse({appCode: 'otherApp', data: []})).toThrow('different application');
         });
     });
 });

@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {groupBy, isEmpty, map, startCase} from 'lodash';
+import {groupBy, isEmpty, map, reject, startCase} from 'lodash';
 
 import {chip} from '@xh/hoist/cmp/chip';
 import {GridModel} from '@xh/hoist/cmp/grid';
@@ -19,7 +19,7 @@ import {pluralize} from '@xh/hoist/utils/js';
 import {formatCellValue} from './DifferColumns';
 import type {DifferEnvModel} from './DifferEnvModel';
 import type {DifferModel} from './DifferModel';
-import {hasDifferTargetChanged} from './DifferUtils';
+import {getDifferRowLabel, hasDifferTargetChanged} from './DifferUtils';
 import type {DifferCell, DifferOperation} from './Types';
 
 /**
@@ -80,44 +80,34 @@ export class DifferReviewModel extends HoistModel {
      * target record has changed since it was loaded.
      */
     async applyAsync() {
-        const {parent, targetEnvs} = this,
-            {operations, displayName} = parent;
-        if (isEmpty(operations) || !(await this.confirmProductionAsync())) return;
+        const {parent, applyTask} = this,
+            // Resolve once, so what is verified and written is what the user reviewed.
+            {operations} = parent;
+        if (applyTask.isPending || isEmpty(operations)) return;
+        if (!(await this.confirmProductionAsync())) return;
 
         try {
             const failures = await this.runner()
-                .linkTo(this.applyTask)
+                .linkTo(applyTask)
                 .span('apply')
-                .track({
-                    category: 'Audit',
-                    message: `Synced ${pluralize(displayName, operations.length, true)} across environments`,
-                    data: {
-                        operations: operations.map(({rowId, type, sourceId, targetId}) => ({
-                            record: rowId,
-                            type,
-                            from: parent.getEnv(sourceId).name,
-                            to: parent.getEnv(targetId).name
-                        }))
-                    }
-                })
                 .run(async ctx => {
-                    await this.verifyTargetsAsync(ctx);
-                    return this.applyToTargetsAsync(ctx);
+                    await this.verifyTargetsAsync(operations, ctx);
+                    return this.applyToTargetsAsync(operations, ctx);
                 });
 
-            await this.reloadAsync(targetEnvs);
+            const failedIds = failures.map(it => it.env.id),
+                applied = reject(operations, it => failedIds.includes(it.targetId));
+            this.trackApplied(applied);
+            await this.reloadAsync(applied);
 
             if (isEmpty(failures)) {
                 this.close();
-                XH.successToast(
-                    `Applied ${pluralize('change', operations.length, true)} to ${map(targetEnvs, 'name').join(', ')}.`
-                );
+                XH.successToast(`Applied ${pluralize('change', applied.length, true)}.`);
             } else {
-                failures.forEach(({env, error}) =>
-                    XH.handleException(error, {
-                        message: `Failed to apply changes to ${env.name}. No change was made there.`
-                    })
-                );
+                // One dialog for all failures - a second would replace the first.
+                XH.handleException(failures[0].error, {
+                    message: `Failed to apply changes to ${map(failures, 'env.name').join(', ')}. Those changes are still staged. Check the latest data before you apply them again.`
+                });
             }
         } catch (e) {
             XH.handleException(e);
@@ -192,7 +182,7 @@ export class DifferReviewModel extends HoistModel {
                     operation,
                     target: target.name,
                     isProduction: target.isProduction,
-                    record: rowId,
+                    record: getDifferRowLabel(rowsById[rowId], parent.spec),
                     type,
                     source: parent.getEnv(sourceId).name,
                     fields: type === 'update' ? fields.join(', ') : 'All',
@@ -234,19 +224,18 @@ export class DifferReviewModel extends HoistModel {
     }
 
     /** Throw if any target record has changed since it was loaded. */
-    private async verifyTargetsAsync(ctx: CallContext) {
+    private async verifyTargetsAsync(operations: DifferOperation[], ctx: CallContext) {
         const {parent} = this,
-            {rowsById} = parent,
-            opsByTargetId = groupBy(parent.operations, 'targetId');
+            {rowsById, spec} = parent,
+            opsByTargetId = groupBy(operations, 'targetId');
 
         const stale = await Promise.all(
-            this.targetEnvs.map(async env => {
-                const current = await env.fetchRecordsAsync(ctx);
-                return opsByTargetId[env.id]
-                    .filter(op =>
-                        hasDifferTargetChanged(op, rowsById[op.rowId], current, parent.spec)
-                    )
-                    .map(op => `${op.rowId} (${env.name})`);
+            map(opsByTargetId, async (ops, targetId) => {
+                const env = parent.getEnv(targetId),
+                    current = await env.fetchRecordsAsync(ctx);
+                return ops
+                    .filter(op => hasDifferTargetChanged(op, rowsById[op.rowId], current, spec))
+                    .map(op => `${getDifferRowLabel(rowsById[op.rowId], spec)} (${env.name})`);
             })
         );
 
@@ -262,14 +251,14 @@ export class DifferReviewModel extends HoistModel {
 
     /** Returns the environments that failed, each with its error. */
     private async applyToTargetsAsync(
+        operations: DifferOperation[],
         ctx: CallContext
     ): Promise<Array<{env: DifferEnvModel; error: unknown}>> {
-        const opsByTargetId = groupBy(this.parent.operations, 'targetId'),
-            failures = [];
-
-        for (const env of this.targetEnvs) {
+        const failures = [];
+        for (const [targetId, ops] of Object.entries(groupBy(operations, 'targetId'))) {
+            const env = this.parent.getEnv(targetId);
             try {
-                await env.applyAsync(opsByTargetId[env.id], ctx);
+                await env.applyAsync(ops, ctx);
             } catch (error) {
                 failures.push({env, error});
             }
@@ -277,11 +266,32 @@ export class DifferReviewModel extends HoistModel {
         return failures;
     }
 
+    /** Record the changes that were written, for audit. */
+    private trackApplied(applied: DifferOperation[]) {
+        if (isEmpty(applied)) return;
+
+        const {parent} = this,
+            {rowsById, spec, displayName} = parent;
+        XH.track({
+            category: 'Audit',
+            message: `Synced ${pluralize(displayName, applied.length, true)} across environments`,
+            data: {
+                operations: applied.map(({rowId, type, sourceId, targetId}) => ({
+                    record: getDifferRowLabel(rowsById[rowId], spec),
+                    type,
+                    from: parent.getEnv(sourceId).name,
+                    to: parent.getEnv(targetId).name
+                }))
+            }
+        });
+    }
+
     /** Reload after a write, including the admin tab that opened the differ. */
-    private async reloadAsync(targetEnvs: DifferEnvModel[]) {
-        const {parent} = this;
+    private async reloadAsync(applied: DifferOperation[]) {
+        const {parent} = this,
+            wroteLocal = applied.some(it => it.targetId === parent.localEnv.id);
         await parent.loadAsync();
-        if (targetEnvs.includes(parent.localEnv)) parent.parentModel.gridModel.loadAsync();
+        if (wroteLocal) parent.parentModel.gridModel.loadAsync();
     }
 }
 

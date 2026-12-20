@@ -266,23 +266,81 @@ describe('DifferModel', () => {
         expect(hoistCore.requestsTo(remoteUrl('configDiffAdmin/applyRemoteValues'))).toEqual([]);
     });
 
-    it('keeps the changes of an environment whose write failed, and applies the rest', async () => {
-        const model = await openDifferAsync({
-            local: [{name: 'conf', value: 'a'}],
-            remote: [{name: 'conf', value: 'b'}]
-        });
-        const handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {});
+    it('keeps the changes of an environment whose write failed, and audits only the rest', async () => {
+        const local = [{name: 'conf', value: 'a'}],
+            model = await openDifferAsync({local, remote: [{name: 'conf', value: 'b'}]}),
+            handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {}),
+            track = vi.spyOn(XH, 'track');
         hoistCore.route('POST', remoteUrl('configDiffAdmin/applyRemoteValues'), () =>
             authFailure(500)
         );
+        // A second source, so one apply writes to this environment and to the remote one.
+        model.addSnapshotEnv(JSON.stringify({data: [{name: 'conf', value: 'c'}]}));
+        const snapshotId = model.envs[2].id;
 
-        model.sourceId = 'local';
-        model.targetIds = [REMOTE];
-        model.stageAllDifferences();
+        model.stage(['conf'], {sourceId: snapshotId, targetIds: ['local', REMOTE]});
+        hoistCore.route('POST', 'configDiffAdmin/applyRemoteValues', () => {
+            local[0].value = 'c';
+            return {success: true};
+        });
         await model.reviewModel.applyAsync();
 
         expect(handleException).toHaveBeenCalledOnce();
+        expect(model.operations.map(it => it.targetId)).toEqual([REMOTE]);
+        expect(track).toHaveBeenCalledOnce();
+        expect(track.mock.calls[0][0]).toMatchObject({
+            category: 'Audit',
+            data: {operations: [{record: 'conf', type: 'update', to: 'Development'}]}
+        });
+    });
+
+    // Regression: a source that fails a reload has no records. Each staged update then looked
+    // like a delete of the target record.
+    it('holds a staged change, and applies nothing from it, while its source is down', async () => {
+        let isRemoteUp = true;
+        const model = await openDifferAsync({
+            local: [{name: 'conf', value: 'a'}],
+            remote: [{name: 'conf', value: 'b'}],
+            records: () => (isRemoteUp ? {data: [{name: 'conf', value: 'b'}]} : authFailure(500))
+        });
+        model.stageAllDifferences();
         expect(model.operations).toHaveLength(1);
+
+        isRemoteUp = false;
+        await model.refreshAsync();
+        expect(model.operations).toEqual([]);
+        await model.reviewModel.applyAsync();
+        expect(hoistCore.requestsTo('configDiffAdmin/applyRemoteValues')).toEqual([]);
+
+        isRemoteUp = true;
+        await model.refreshAsync();
+        expect(model.operations.map(it => it.type)).toEqual(['update']);
+    });
+
+    //------------------------
+    // Environment-specific records
+    //------------------------
+    it('saves the records marked as environment-specific to the xhDifferConfig config', async () => {
+        const differConfig = {id: 7, name: 'xhDifferConfig', value: '{"envSpecific": {}}'},
+            model = await openDifferAsync({
+                local: [differConfig, {name: 'host', value: 'dev'}],
+                remote: [{name: 'host', value: 'uat'}]
+            });
+        hoistCore.route('PUT', 'rest/configAdmin', () => ({data: {}}));
+        expect(model.canMarkEnvSpecific).toBe(true);
+
+        await model.setEnvSpecificAsync(['host'], true);
+
+        const [req] = hoistCore.requestsTo('rest/configAdmin').filter(it => it.method === 'PUT');
+        expect(req.json.data.id).toBe(7);
+        expect(JSON.parse(req.json.data.value)).toEqual({envSpecific: {config: ['host']}});
+        expect(statusOf(model, 'host')).toBe('expected');
+    });
+
+    it('cannot mark records as environment-specific on a server without xhDifferConfig', async () => {
+        const model = await openDifferAsync({local: [{name: 'host', value: 'dev'}], remote: []});
+
+        expect(model.canMarkEnvSpecific).toBe(false);
     });
 
     //------------------------

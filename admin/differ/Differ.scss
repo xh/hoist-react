@@ -47,11 +47,12 @@
     }
   }
 
+  // Cards shrink to fit the row before it scrolls.
   &__env {
-    flex: none;
+    flex: 0 1 auto;
     width: 250px;
     // A fieldset is as wide as its content by default.
-    min-width: 0;
+    min-width: 170px;
     margin: 0;
     background-color: var(--xh-bg);
   }

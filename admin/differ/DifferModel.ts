@@ -291,7 +291,7 @@ export class DifferModel extends HoistModel {
     @action
     addSnapshotEnv(text: string) {
         const {entityName} = this,
-            snapshot = parseDifferSnapshot(text, entityName);
+            snapshot = parseDifferSnapshot(text, entityName, XH.appCode);
         this.envs = [...this.envs, new DifferEnvModel({kind: 'snapshot', entityName, snapshot})];
     }
 
@@ -522,12 +522,19 @@ export class DifferModel extends HoistModel {
         );
     }
 
-    /** Drop staged changes that no longer change anything, such as those just applied. */
+    /**
+     * Drop staged changes that no longer change anything, such as those just applied. Keeps a
+     * change whose source or target did not load, as nothing is known about it until it does.
+     */
     @action
     private pruneChanges() {
-        const live = this.operations;
-        this.changes = this.changes.filter(it =>
-            live.some(op => op.rowId === it.rowId && op.targetId === it.targetId)
+        const live = this.operations,
+            isReady = (id: string) => !!this.getEnv(id)?.isReady;
+        this.changes = this.changes.filter(
+            it =>
+                !isReady(it.sourceId) ||
+                !isReady(it.targetId) ||
+                live.some(op => op.rowId === it.rowId && op.targetId === it.targetId)
         );
     }
 

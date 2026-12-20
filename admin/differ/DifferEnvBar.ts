@@ -23,6 +23,7 @@ import {copyToClipboard, downloadBlob} from '@xh/hoist/utils/js';
 
 import type {DifferEnvModel} from './DifferEnvModel';
 import {DifferModel} from './DifferModel';
+import {isDifferUrl} from './DifferUtils';
 
 /**
  * Strip of cards across the top of the differ, one per environment. Each shows if the environment
@@ -90,6 +91,8 @@ const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
                 type: 'description',
                 className: 'xh-differ__env-info',
                 title: env.url,
+                // One line for the facts of a ready environment. Help for a failed one wraps.
+                truncate: isReady,
                 children: isReady ? getInfoLine(env) : getStatusHelp(env)
             })
         ]
@@ -228,7 +231,10 @@ async function promptForRemoteEnvAsync(model: DifferModel) {
         message: 'Enter the root URL of this app in another environment.',
         input: {
             item: textInput({placeholder: 'https://app-uat.example.com', autoFocus: true}),
-            rules: [required]
+            rules: [
+                required,
+                ({value}) => (isDifferUrl(value?.trim()) ? null : 'Enter a full URL, with https://')
+            ]
         },
         confirmProps: {text: 'Add', intent: 'primary'}
     });

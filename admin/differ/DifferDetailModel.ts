@@ -4,13 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {compact} from 'lodash';
-
 import {JsonDiffModel} from '@xh/hoist/cmp/jsondiff';
 import {HoistModel, managed} from '@xh/hoist/core';
 import {computed} from '@xh/hoist/mobx';
 
 import type {DifferModel} from './DifferModel';
+import {getDifferRowLabel} from './DifferUtils';
 import type {DifferRow} from './Types';
 
 /**
@@ -38,7 +37,7 @@ export class DifferDetailModel extends HoistModel {
     /** The values that identify the selected record, e.g. the name of a config. */
     get title(): string {
         const {row, parent} = this;
-        return row ? compact(parent.spec.matchFields.map(it => row[it])).join(' | ') : null;
+        return row ? getDifferRowLabel(row, parent.spec) : null;
     }
 
     constructor(parent: DifferModel) {

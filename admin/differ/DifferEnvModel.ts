@@ -87,10 +87,17 @@ export class DifferEnvModel extends HoistModel {
 
     get name(): string {
         return (
-            this.configuredName ??
-            this.info.appEnvironment ??
-            (this.isLocal ? 'Local' : new URL(this.url).host)
+            this.configuredName ?? this.info.appEnvironment ?? (this.isLocal ? 'Local' : this.host)
         );
+    }
+
+    /** Host of the URL, or the URL as given if it does not parse. */
+    private get host(): string {
+        try {
+            return new URL(this.url).host;
+        } catch (ignored) {
+            return this.url;
+        }
     }
 
     get isLocal(): boolean {
@@ -239,12 +246,16 @@ export class DifferEnvModel extends HoistModel {
                 XH.fetchJson({url: this.apiUrl('xh/authStatus')}, ctx),
                 XH.fetchJson({url: this.apiUrl('xh/environment')}, ctx)
             ]);
+            // While the user impersonates another there, the server acts as that user.
+            const {identity} = auth,
+                user = identity?.apparentUser ?? identity?.user,
+                roles = identity?.apparentUserRoles ?? identity?.roles;
             info = {
                 appEnvironment: env.appEnvironment,
                 appVersion: env.appVersion,
                 hoistCoreVersion: env.hoistCoreVersion,
-                username: auth.identity?.user?.username,
-                isAdmin: !!auth.identity?.roles?.includes('HOIST_ADMIN')
+                username: user?.username,
+                isAdmin: !!roles?.includes('HOIST_ADMIN')
             };
         } catch (e) {
             this.setFailed(e.httpStatus === 401 ? 'unauthenticated' : 'error', e);
