@@ -143,6 +143,8 @@ export class JsonDiffModel extends HoistModel {
             showHover: true,
             sortBy: null,
             emptyText: 'No differences.',
+            // Fit the property column to its content, which indents with each level.
+            autosizeOptions: {mode: 'managed', showMask: false},
             columns: this.createColumns(),
             store: {
                 idSpec: 'path',
@@ -168,7 +170,9 @@ export class JsonDiffModel extends HoistModel {
                 headerName: 'Property',
                 isTreeColumn: true,
                 sortable: false,
-                width: 220
+                width: 220,
+                autosizeMinWidth: 150,
+                autosizeMaxWidth: 450
             },
             {
                 field: 'change',
@@ -212,8 +216,9 @@ export class JsonDiffModel extends HoistModel {
 
     private loadGrid() {
         const {diff, gridModel} = this,
-            // Show the properties of a root object or array directly, without a row for the root.
-            nodes = diff.children.length ? diff.children : [diff];
+            // Show the properties of a root object or array directly, without a row for the root -
+            // unless a source lacks the whole value, which is then the one difference to report.
+            nodes = diff.children.length && diff.status !== 'partial' ? diff.children : [diff];
         gridModel.loadData(nodes.map(it => this.createRow(it, false)));
         gridModel.expandAll();
     }

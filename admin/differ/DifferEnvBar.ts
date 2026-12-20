@@ -5,13 +5,13 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {compact, isEmpty} from 'lodash';
-import type {ReactElement} from 'react';
+import type {ReactElement, ReactNode} from 'react';
 
 import {menuButton} from '@xh/hoist/cmp/button';
 import {card} from '@xh/hoist/cmp/card';
 import {chip} from '@xh/hoist/cmp/chip';
 import {textInput} from '@xh/hoist/cmp/input';
-import {filler, hbox} from '@xh/hoist/cmp/layout';
+import {a, filler, hbox} from '@xh/hoist/cmp/layout';
 import {spinner} from '@xh/hoist/cmp/spinner';
 import {text} from '@xh/hoist/cmp/text';
 import type {MenuItemLike} from '@xh/hoist/core';
@@ -37,14 +37,21 @@ export const differEnvBar = hoistCmp.factory({
     render({model}) {
         return hbox({
             className: 'xh-differ__env-bar',
-            children: [...model.envs.map(env => envCard({key: env.id, env})), addEnvButton()]
+            children: [
+                // The cards scroll. The Add button stays in view.
+                hbox({
+                    className: 'xh-differ__env-list',
+                    children: model.envs.map(env => envCard({key: env.id, env}))
+                }),
+                addEnvButton()
+            ]
         });
     }
 });
 
 const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
     const {sourceEnv, targetEnvs} = model,
-        {status, statusIntent, statusText, statusHelp, isReady} = env as DifferEnvModel;
+        {status, statusIntent, statusText, isReady} = env as DifferEnvModel;
 
     return card({
         className: 'xh-differ__env',
@@ -66,9 +73,8 @@ const envCard = hoistCmp.factory<DifferModel>(({model, env}) => {
             text({
                 type: 'caption',
                 className: 'xh-differ__env-info',
-                lineClamp: 2,
-                title: isReady ? env.url : statusHelp,
-                children: isReady ? getInfoLine(env) : statusHelp
+                title: env.url,
+                children: isReady ? getInfoLine(env) : getStatusHelp(env)
             })
         ]
     });
@@ -125,6 +131,31 @@ function getInfoLine(env: DifferEnvModel): string {
     const {info, timestamp, isSnapshot} = env;
     if (isSnapshot) return `Taken ${fmtDateTime(timestamp)}`;
     return compact([info.appVersion ? `v${info.appVersion}` : null, info.username]).join(' | ');
+}
+
+/** What the user can do about an environment that failed to load. */
+function getStatusHelp(env: DifferEnvModel): ReactNode {
+    const retry = (label: string) => a({children: label, onClick: () => env.refreshAsync()}),
+        open = a({children: 'Open this environment', href: env.url, target: '_blank'});
+
+    switch (env.status) {
+        case 'unreachable':
+            return ['No response. Check the server and the URL, then ', retry('retry'), '.'];
+        case 'wrongApp':
+            return 'This URL serves a different application.';
+        case 'unauthenticated':
+            return [open, ' to sign in, then ', retry('retry'), '.'];
+        case 'forbidden':
+            return [
+                'Your account there lacks the HOIST_ADMIN_READER role. ',
+                retry('Retry'),
+                ' once it is granted.'
+            ];
+        case 'error':
+            return ['Its records could not be loaded. ', retry('Retry'), '.'];
+        default:
+            return null;
+    }
 }
 
 function getEnvMenuItems(env: DifferEnvModel, model: DifferModel): MenuItemLike[] {

@@ -4,6 +4,8 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {compact} from 'lodash';
+
 import {JsonDiffModel} from '@xh/hoist/cmp/jsondiff';
 import {HoistModel, managed} from '@xh/hoist/core';
 import {computed} from '@xh/hoist/mobx';
@@ -31,6 +33,12 @@ export class DifferDetailModel extends HoistModel {
         const {gridModel, rows} = this.parent,
             {selectedRecord} = gridModel;
         return selectedRecord ? rows.find(it => it.id === selectedRecord.id) : null;
+    }
+
+    /** The values that identify the selected record, e.g. the name of a config. */
+    get title(): string {
+        const {row, parent} = this;
+        return row ? compact(parent.spec.matchFields.map(it => row[it])).join(' | ') : null;
     }
 
     constructor(parent: DifferModel) {

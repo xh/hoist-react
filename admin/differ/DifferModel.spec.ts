@@ -117,6 +117,28 @@ describe('DifferModel', () => {
         expect(model.targetIds).toEqual(['local']);
     });
 
+    it('drops the new source from the targets when the user changes the source', async () => {
+        const model = await openDifferAsync({local: [], remote: []});
+        expect(model.targetIds).toEqual(['local']);
+
+        model.sourceId = 'local';
+
+        expect(model.targetIds).toEqual([]);
+    });
+
+    // Regression: a multi-select input sets null when the user clears its last value.
+    it('stages nothing once the user clears every target', async () => {
+        const model = await openDifferAsync({
+            local: [{name: 'conf', value: 'a'}],
+            remote: [{name: 'conf', value: 'b'}]
+        });
+
+        model.targetIds = null;
+
+        expect(model.targetEnvs).toEqual([]);
+        expect(model.stage(['conf'])).toBe(0);
+    });
+
     it('stages a delete for a chosen row, but never as part of staging all differences', async () => {
         const model = await openDifferAsync({
             local: [

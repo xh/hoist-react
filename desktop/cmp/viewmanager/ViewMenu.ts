@@ -116,6 +116,13 @@ function getOtherMenuItems(model: ViewManagerLocalModel, testId: string): MenuIt
             disabled: !isValueDirty,
             actionFn: () => model.revertAsync()
         },
+        {
+            icon: Icon.diff(),
+            text: 'Show Changes...',
+            testId: getTestId(testId, 'show-changes'),
+            disabled: !isValueDirty,
+            actionFn: () => model.changesDialogModel.open()
+        },
         ...(enableAutoSave
             ? [
                   '-' as const,

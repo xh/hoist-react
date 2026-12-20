@@ -24,14 +24,12 @@ export const differDetail = hoistCmp.factory({
     model: uses(DifferDetailModel),
 
     render({model}) {
-        const {row, jsonDiffModel} = model;
+        const {row, title, jsonDiffModel} = model;
         return panel({
-            title: row?.id ?? 'Detail',
+            title: title ?? 'Detail',
             icon: Icon.detail(),
             compactHeader: true,
-            headerItems: row
-                ? [chip({children: STATUS_LABELS[row.status], minimal: true, size: 'compact'})]
-                : [],
+            headerItems: row ? [chip({children: STATUS_LABELS[row.status], size: 'compact'})] : [],
             modelConfig: {side: 'bottom', defaultSize: 300},
             children: row
                 ? jsonDiff({model: jsonDiffModel})

@@ -130,11 +130,6 @@ export class DifferEnvModel extends HoistModel {
         return status === 'unauthenticated' || status === 'forbidden' ? 'warning' : 'danger';
     }
 
-    /** What the user can do about a failed load, or null if it succeeded. */
-    get statusHelp(): string {
-        return STATUS_HELP[this.status] ?? null;
-    }
-
     constructor({kind, entityName, instance, snapshot}: DifferEnvConfig) {
         super();
         this.kind = kind;
@@ -305,13 +300,4 @@ const STATUS_TEXT: Partial<Record<DifferEnvStatus, string>> = {
     unauthenticated: 'Not signed in',
     forbidden: 'No admin access',
     error: 'Failed to load'
-};
-
-const STATUS_HELP: Partial<Record<DifferEnvStatus, string>> = {
-    unreachable:
-        'No response from this URL. Check that the server is running and the URL is correct, then retry.',
-    wrongApp: 'This URL serves a different application.',
-    unauthenticated: 'Open this environment to sign in, then retry.',
-    forbidden: 'Your account in this environment lacks the HOIST_ADMIN_READER role.',
-    error: 'The records could not be loaded from this environment.'
 };

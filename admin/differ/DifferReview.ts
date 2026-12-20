@@ -42,7 +42,7 @@ export const differReview = hoistCmp.factory({
             onClose: () => model.close(),
             children: panel({
                 mask: applyTask,
-                children: [warnings(), grid({flex: 1, agOptions: {popupParent: null}})],
+                children: [warnings(), grid({flex: 1})],
                 bbar: [
                     filler(),
                     button({text: 'Cancel', onClick: () => model.close()}),

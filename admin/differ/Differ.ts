@@ -66,8 +66,7 @@ const comparisonPanel = hoistCmp.factory<DifferModel>(() =>
         flex: 1,
         tbar: tbar(),
         loadingIndicator: 'onLoad',
-        // Render menus within the dialog, so they stack above it.
-        children: grid({agOptions: {popupParent: null}})
+        children: grid()
     })
 );
 

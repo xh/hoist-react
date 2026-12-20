@@ -7,10 +7,13 @@
 import {
     compact,
     groupBy,
+    includes,
+    intersection,
     isEmpty,
     isEqual,
     isString,
     keyBy,
+    map,
     reject,
     uniq,
     without,
@@ -26,6 +29,7 @@ import {FileChooserModel} from '@xh/hoist/desktop/cmp/filechooser';
 import type {RestGridModel} from '@xh/hoist/desktop/cmp/rest';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, bindableRef, computed, observableRef} from '@xh/hoist/mobx';
+import {pluralize} from '@xh/hoist/utils/js';
 
 import {createEnvColumn, formatCellValue, STATUS_LABELS, STATUS_ORDER} from './DifferColumns';
 import {DifferDetailModel} from './DifferDetailModel';
@@ -81,7 +85,7 @@ export class DifferModel extends HoistModel {
     /** Id of the environment that staged changes copy from. */
     @bindable accessor sourceId: string = null;
 
-    /** Ids of the environments that staged changes write to. */
+    /** Ids of the environments that staged changes write to. Null when the user clears them. */
     @bindableRef accessor targetIds: string[] = [];
 
     /** Statuses of the rows to show. */
@@ -116,7 +120,7 @@ export class DifferModel extends HoistModel {
     }
 
     get targetEnvs(): DifferEnvModel[] {
-        return compact(this.targetIds.map(id => this.getEnv(id)));
+        return compact(map(this.targetIds, id => this.getEnv(id)));
     }
 
     /** Records matched across the ready environments. */
@@ -147,6 +151,18 @@ export class DifferModel extends HoistModel {
         const ret = {};
         this.rows.forEach(row => (ret[row.status] = (ret[row.status] ?? 0) + 1));
         return ret;
+    }
+
+    /** Why the grid shows no rows. */
+    @computed
+    get emptyText(): string {
+        const {rows, readyEnvs, statusCounts, displayName} = this,
+            records = pluralize(displayName, rows.length, true);
+
+        if (readyEnvs.length < 2) return 'Add another environment to compare.';
+        return DIFFERENCE_STATUSES.some(it => statusCounts[it])
+            ? 'No records match the filters.'
+            : `No differences found in ${records}.`;
     }
 
     /** True if the user can mark records as specific to each environment. */
@@ -205,8 +221,22 @@ export class DifferModel extends HoistModel {
                 }
             },
             {
+                // An environment is never both the source and a target.
+                track: () => this.sourceId,
+                run: sourceId => {
+                    if (includes(this.targetIds, sourceId)) {
+                        this.targetIds = without(this.targetIds, sourceId);
+                    }
+                }
+            },
+            {
                 track: () => [this.rows, this.operations],
                 run: () => this.loadGrid()
+            },
+            {
+                track: () => this.emptyText,
+                run: emptyText => (this.gridModel.emptyText = emptyText),
+                fireImmediately: true
             },
             {
                 track: () => [this.shownStatuses, this.textFilter] as const,
@@ -422,7 +452,6 @@ export class DifferModel extends HoistModel {
             sortBy: this.spec.matchFields[0],
             showHover: true,
             enableExport: true,
-            emptyText: 'No records to show.',
             store: {
                 fields: [
                     {name: 'status', type: 'string'},
@@ -493,7 +522,7 @@ export class DifferModel extends HoistModel {
             this.sourceId = readyEnvs.find(it => it !== localEnv)?.id ?? null;
         }
 
-        const targetIds = this.targetIds.filter(it => writableIds.includes(it));
+        const targetIds = intersection(this.targetIds, writableIds);
         if (isEmpty(targetIds) && localEnv.canWrite && this.sourceId !== localEnv.id) {
             targetIds.push(localEnv.id);
         }

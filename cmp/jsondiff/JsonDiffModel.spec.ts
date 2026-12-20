@@ -70,6 +70,14 @@ describe('JsonDiffModel', () => {
         expect(labelsOf(model)).toEqual({grid: 'Added'});
     });
 
+    it('reports a value that a source lacks as one difference', () => {
+        const model = createModel({
+            sources: [source('Dev', {max: 10, flag: true}), source('UAT', undefined)]
+        });
+
+        expect(Object.values(labelsOf(model))).toEqual(['Removed']);
+    });
+
     it('shows only the properties that differ, unless asked for all', () => {
         const model = createModel({
             sources: [source('A', {same: 1, other: 2}), source('B', {same: 1, other: 3})]
