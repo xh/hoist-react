@@ -98,8 +98,8 @@ dialog({
 |---|---|---|
 | `resizable` | `false` | Resize from any edge or corner |
 | `draggable` | `false` | Move by the title bar |
-| `maximizable` | `false` | Title bar button, or a double-click on the title, toggles full screen |
-| `persistWith` | | Saves the size, position and full screen state, for each option enabled |
+| `maximizable` | `false` | Title bar button, or a double-click on the title, maximizes the dialog to fill the window |
+| `persistWith` | | Saves the size, position and maximized state, for each option enabled |
 
 The user's size, in px, wins over the `width` and `height` props. `minWidth`, `maxWidth`,
 `minHeight` and `maxHeight` still apply, and so do the window limits above, so they bound the
@@ -107,8 +107,8 @@ resize. A resizable dialog is at least 200px by 100px unless its own `minWidth` 
 otherwise. A moved or resized dialog stays in the window, including when it opens or the window
 shrinks. A draggable or maximizable dialog always has a title bar, with or without a `title`.
 
-The model holds this state as `width`, `height`, `x`, `y` (offsets from the centered position) and
-`isMaximized`. Call `reset()` to restore the dialog's own size and centered position. These
+The model holds this state as `width`, `height`, `offsetX`, `offsetY` (offsets from the centered
+position) and `maximized`. Call `reset()` to restore the dialog's own size and centered position. These
 features are built for desktop. The handles use pointer events, so they also take touch.
 
 ## Props

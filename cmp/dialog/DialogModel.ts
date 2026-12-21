@@ -7,8 +7,8 @@
 import type {Persistable, PersistOptions} from '@xh/hoist/core';
 import {HoistModel, PersistableState, PersistenceProvider} from '@xh/hoist/core';
 import {action, bindable, observable, runInAction} from '@xh/hoist/mobx';
+import {throwIf} from '@xh/hoist/utils/js';
 import {createObservableRef} from '@xh/hoist/utils/react';
-import {isNil} from 'lodash';
 import type {MouseEvent, PointerEvent} from 'react';
 
 /**
@@ -22,10 +22,10 @@ export interface DialogConfig {
     /** True to let the user move the dialog by dragging its title bar. */
     draggable?: boolean;
 
-    /** True to add a title bar button that toggles the dialog between full screen and its size. */
+    /** True to add a title bar button that maximizes the dialog to fill the window. */
     maximizable?: boolean;
 
-    /** Options to persist the dialog's size, position and full screen state, as enabled. */
+    /** Options to persist the dialog's size, position and maximized state, as enabled. */
     persistWith?: PersistOptions;
 
     /** @internal */
@@ -38,9 +38,9 @@ export interface DialogConfig {
 export interface DialogPersistState {
     width?: number;
     height?: number;
-    x?: number;
-    y?: number;
-    isMaximized?: boolean;
+    offsetX?: number;
+    offsetY?: number;
+    maximized?: boolean;
 }
 
 /** An edge or corner of the dialog, by compass point. */
@@ -73,13 +73,13 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     @bindable accessor height: number = null;
 
     /** Horizontal offset from the centered position, in px. */
-    @bindable accessor x: number = 0;
+    @bindable accessor offsetX: number = 0;
 
     /** Vertical offset from the centered position, in px. */
-    @bindable accessor y: number = 0;
+    @bindable accessor offsetY: number = 0;
 
     /** True while the dialog fills the window. */
-    @observable accessor isMaximized: boolean = false;
+    @observable accessor maximized: boolean = false;
 
     constructor({
         resizable = false,
@@ -126,40 +126,41 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     // Actions
     //-----------------
     @action
-    setIsMaximized(isMaximized: boolean) {
-        this.isMaximized = isMaximized;
+    setMaximized(maximized: boolean) {
+        throwIf(maximized && !this.maximizable, 'Dialog does not support maximizing.');
+        this.maximized = maximized;
     }
 
     toggleMaximized() {
-        this.setIsMaximized(!this.isMaximized);
+        this.setMaximized(!this.maximized);
     }
 
     /** Restore the dialog's own size and centered position. */
     @action
     reset() {
         this.width = this.height = null;
-        this.x = this.y = 0;
-        this.isMaximized = false;
+        this.offsetX = this.offsetY = 0;
+        this.maximized = false;
     }
 
     //---------------------------------------------
     // Persistable Interface
     //---------------------------------------------
     getPersistableState(): PersistableState<DialogPersistState> {
-        const {width, height, x, y, isMaximized} = this,
+        const {width, height, offsetX, offsetY, maximized} = this,
             ret: DialogPersistState = {};
         if (this.resizable) Object.assign(ret, {width, height});
-        if (this.draggable) Object.assign(ret, {x, y});
-        if (this.maximizable) ret.isMaximized = isMaximized;
+        if (this.draggable) Object.assign(ret, {offsetX, offsetY});
+        if (this.maximizable) ret.maximized = maximized;
         return new PersistableState(ret);
     }
 
     @action
     setPersistableState(state: PersistableState<DialogPersistState>) {
-        const {width, height, x, y, isMaximized} = state.value;
+        const {width, height, offsetX, offsetY, maximized} = state.value;
         if (this.resizable) Object.assign(this, {width: width ?? null, height: height ?? null});
-        if (this.draggable) Object.assign(this, {x: x ?? 0, y: y ?? 0});
-        if (this.maximizable && !isNil(isMaximized)) this.isMaximized = isMaximized;
+        if (this.draggable) Object.assign(this, {offsetX: offsetX ?? 0, offsetY: offsetY ?? 0});
+        if (this.maximizable) this.maximized = maximized ?? false;
     }
 
     //---------------------------------------------
@@ -174,7 +175,7 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.startGesture(e, null);
     };
 
-    /** Toggle full screen on a double-click on the title bar. @internal */
+    /** Toggle maximized on a double-click on the title bar. @internal */
     onHeaderDoubleClick = (e: MouseEvent) => {
         if (this.maximizable && !(e.target as Element).closest('button')) this.toggleMaximized();
     };
@@ -195,8 +196,18 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
         runInAction(() => {
             if (!handle) {
-                this.x = clampOffset(g.x + dx, rect.left - g.x, rect.width, window.innerWidth);
-                this.y = clampOffset(g.y + dy, rect.top - g.y, rect.height, window.innerHeight);
+                this.offsetX = clampOffset(
+                    g.offsetX + dx,
+                    rect.left - g.offsetX,
+                    rect.width,
+                    window.innerWidth
+                );
+                this.offsetY = clampOffset(
+                    g.offsetY + dy,
+                    rect.top - g.offsetY,
+                    rect.height,
+                    window.innerHeight
+                );
                 return;
             }
 
@@ -208,14 +219,14 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
                     room = sign > 0 ? window.innerWidth - rect.left : rect.right;
                 g.el.style.width = Math.min(rect.width + sign * dx, room) + 'px';
                 this.width = g.el.offsetWidth;
-                this.x = g.x + (sign * (this.width - rect.width)) / 2;
+                this.offsetX = g.offsetX + (sign * (this.width - rect.width)) / 2;
             }
             if (handle.includes('s') || handle.includes('n')) {
                 const sign = handle.includes('s') ? 1 : -1,
                     room = sign > 0 ? window.innerHeight - rect.top : rect.bottom;
                 g.el.style.height = Math.min(rect.height + sign * dy, room) + 'px';
                 this.height = g.el.offsetHeight;
-                this.y = g.y + (sign * (this.height - rect.height)) / 2;
+                this.offsetY = g.offsetY + (sign * (this.height - rect.height)) / 2;
             }
         });
     };
@@ -235,13 +246,13 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         rect: DOMRect;
         pointerX: number;
         pointerY: number;
-        x: number;
-        y: number;
+        offsetX: number;
+        offsetY: number;
     } = null;
 
     private startGesture(e: PointerEvent, handle: DialogResizeHandle) {
         const el = this.ref.current;
-        if (e.button !== 0 || this.isMaximized || !el) return;
+        if (e.button !== 0 || this.maximized || !el) return;
 
         // Stop text selection while dragging.
         e.preventDefault();
@@ -252,18 +263,28 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             rect: el.getBoundingClientRect(),
             pointerX: e.clientX,
             pointerY: e.clientY,
-            x: this.x,
-            y: this.y
+            offsetX: this.offsetX,
+            offsetY: this.offsetY
         };
     }
 
     private clampPosition = () => {
         const el = this.ref.current;
-        if (!el || this.isMaximized) return;
+        if (!el || this.maximized) return;
         const rect = el.getBoundingClientRect();
         runInAction(() => {
-            this.x = clampOffset(this.x, rect.left - this.x, rect.width, window.innerWidth);
-            this.y = clampOffset(this.y, rect.top - this.y, rect.height, window.innerHeight);
+            this.offsetX = clampOffset(
+                this.offsetX,
+                rect.left - this.offsetX,
+                rect.width,
+                window.innerWidth
+            );
+            this.offsetY = clampOffset(
+                this.offsetY,
+                rect.top - this.offsetY,
+                rect.height,
+                window.innerHeight
+            );
         });
     };
 }

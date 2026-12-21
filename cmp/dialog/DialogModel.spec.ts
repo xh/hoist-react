@@ -48,7 +48,7 @@ describe('DialogModel', () => {
 
     it('applies the user size and offset over its layout props', async () => {
         const model = createDialog({resizable: true, draggable: true});
-        Object.assign(model, {width: 700, x: 20, y: -10});
+        Object.assign(model, {width: 700, offsetX: 20, offsetY: -10});
         render(open(model));
         const el = await screen.findByRole('dialog');
         expect(el.style.width).toBe('700px');
@@ -74,15 +74,27 @@ describe('DialogModel', () => {
 
     it('resets to its own size and centered position', () => {
         const model = createDialog({resizable: true, draggable: true, maximizable: true});
-        Object.assign(model, {width: 700, height: 400, x: 20, y: 30, isMaximized: true});
+        Object.assign(model, {width: 700, height: 400, offsetX: 20, offsetY: 30, maximized: true});
         model.reset();
-        expect(model).toMatchObject({width: null, height: null, x: 0, y: 0, isMaximized: false});
+        expect(model).toMatchObject({
+            width: null,
+            height: null,
+            offsetX: 0,
+            offsetY: 0,
+            maximized: false
+        });
+    });
+
+    it('refuses to maximize a dialog that is not maximizable', () => {
+        const model = createDialog({resizable: true});
+        expect(() => model.setMaximized(true)).toThrow();
+        expect(model.maximized).toBe(false);
     });
 
     describe('persistence', () => {
-        it('restores a saved size, position and full screen state', () => {
+        it('restores a saved size, position and maximized state', () => {
             const store = new MemoryStore({
-                    dialog: {width: 700, height: 400, x: 20, y: 30, isMaximized: true}
+                    dialog: {width: 700, height: 400, offsetX: 20, offsetY: 30, maximized: true}
                 }),
                 model = createDialog({
                     resizable: true,
@@ -90,13 +102,19 @@ describe('DialogModel', () => {
                     maximizable: true,
                     persistWith: store.options
                 });
-            expect(model).toMatchObject({width: 700, height: 400, x: 20, y: 30, isMaximized: true});
+            expect(model).toMatchObject({
+                width: 700,
+                height: 400,
+                offsetX: 20,
+                offsetY: 30,
+                maximized: true
+            });
         });
 
         it('saves and restores only the state a dialog supports', () => {
-            const store = new MemoryStore({dialog: {width: 700, x: 20, isMaximized: true}}),
+            const store = new MemoryStore({dialog: {width: 700, offsetX: 20, maximized: true}}),
                 model = createDialog({resizable: true, persistWith: store.options});
-            expect(model).toMatchObject({width: 700, x: 0, isMaximized: false});
+            expect(model).toMatchObject({width: 700, offsetX: 0, maximized: false});
 
             model.width = 800;
             expect(store.data).toEqual({dialog: {width: 800, height: null}});

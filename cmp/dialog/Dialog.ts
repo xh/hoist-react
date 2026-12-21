@@ -98,30 +98,31 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
     }),
 
     render({model, className, children, ...props}) {
-        const {resizable, draggable, maximizable, isMaximized, width, height, x, y} = model;
+        const {resizable, draggable, maximizable, maximized, width, height, offsetX, offsetY} =
+            model;
         if (!resizable && !draggable && !maximizable) {
             return dialogLayer({...props, className, children, block: 'xh-dialog'});
         }
 
-        // Full screen drops the layout props and the user's size and position.
-        const layout = isMaximized
+        // Maximized drops the layout props and the user's size and position.
+        const layout = maximized
             ? getNonLayoutProps(props)
             : {
                   ...props,
                   width: width ?? props.width,
                   height: height ?? props.height,
-                  style: {...props.style, left: x, top: y}
+                  style: {...props.style, left: offsetX, top: offsetY}
               };
 
         return dialogLayer({
             ...layout,
             block: 'xh-dialog',
             className: classNames(className, {
-                'xh-dialog--draggable': draggable && !isMaximized,
-                'xh-dialog--maximized': isMaximized
+                'xh-dialog--draggable': draggable && !maximized,
+                'xh-dialog--maximized': maximized
             }),
             layerRef: model.ref,
-            // Shows the title bar, with or without a title, for a dialog moved or maximized from it.
+            // Shows the title bar, even with no title, for a dialog moved or maximized from it.
             headerProps:
                 draggable || maximizable
                     ? {
@@ -135,14 +136,14 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             headerItems: button({
                 omit: !maximizable,
                 className: 'xh-dialog__maximize-button',
-                icon: isMaximized ? Icon.windowRestore() : Icon.windowMaximize(),
+                icon: maximized ? Icon.windowRestore() : Icon.windowMaximize(),
                 minimal: true,
-                'aria-label': isMaximized ? 'Restore' : 'Maximize',
+                'aria-label': maximized ? 'Restore' : 'Maximize',
                 onClick: () => model.toggleMaximized()
             }),
             children: [
                 children,
-                ...(resizable && !isMaximized
+                ...(resizable && !maximized
                     ? HANDLES.map(h => resizeHandle({key: h, handle: h}))
                     : [])
             ]
