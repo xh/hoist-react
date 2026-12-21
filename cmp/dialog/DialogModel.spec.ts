@@ -34,6 +34,18 @@ describe('DialogModel', () => {
         expect(el.querySelectorAll('.xh-dialog__resize-handle')).toHaveLength(8);
     });
 
+    it('shows a title bar with no title only when draggable or maximizable', async () => {
+        const {unmount} = render(dialog({isOpen: true, modelConfig: {resizable: true}}));
+        const plain = await screen.findByRole('dialog');
+        expect(plain.querySelector('.xh-dialog__header')).toBeNull();
+        unmount();
+
+        render(dialog({isOpen: true, modelConfig: {draggable: true}}));
+        const draggable = await screen.findByRole('dialog');
+        expect(draggable.querySelector('.xh-dialog__header')).not.toBeNull();
+        expect(draggable.querySelector('h2')).toBeNull();
+    });
+
     it('applies the user size and offset over its layout props', async () => {
         const model = createDialog({resizable: true, draggable: true});
         Object.assign(model, {width: 700, x: 20, y: -10});

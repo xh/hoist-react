@@ -104,7 +104,8 @@ dialog({
 The user's size, in px, wins over the `width` and `height` props. `minWidth`, `maxWidth`,
 `minHeight` and `maxHeight` still apply, and so do the window limits above, so they bound the
 resize. A resizable dialog is at least 200px by 100px unless its own `minWidth` or `minHeight` says
-otherwise. A dragged dialog stays in the window, including when it opens or the window shrinks.
+otherwise. A moved or resized dialog stays in the window, including when it opens or the window
+shrinks. A draggable or maximizable dialog always has a title bar, with or without a `title`.
 
 The model holds this state as `width`, `height`, `x`, `y` (offsets from the centered position) and
 `isMaximized`. Call `reset()` to restore the dialog's own size and centered position. These
@@ -116,7 +117,7 @@ features are built for desktop. The handles use pointer events, so they also tak
 |---|---|---|---|
 | `isOpen` | `boolean` | `false` | Shows the dialog |
 | `onClose` | `(e?) => void` | | Called when the user asks to close the dialog |
-| `title`, `icon` | | | Title bar content. With no title, there is no title bar |
+| `title`, `icon` | | | Title bar content. With no title, there is no title bar unless the dialog is draggable or maximizable |
 | `isCloseButtonShown` | `boolean` | `true` with an `onClose` | Close button in the title bar |
 | `canOutsideClickClose` | `boolean` | `true` | False to stay open on a click outside |
 | `canEscapeKeyClose` | `boolean` | `true` | False to stay open on Escape |

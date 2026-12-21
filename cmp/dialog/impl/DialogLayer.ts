@@ -41,10 +41,10 @@ export interface DialogLayerProps extends BaseDialogProps {
      */
     inline?: boolean;
 
-    /** Items shown in the header bar, before the close button. */
+    /** Items shown in the header bar, before the close button. Shows the bar with no title. */
     headerItems?: ReactNode;
 
-    /** Event handlers and other attributes for the header bar. */
+    /** Event handlers and other attributes for the header bar. Shows the bar with no title. */
     headerProps?: HTMLAttributes<HTMLDivElement>;
 
     /** Ref to the layer element. */
@@ -180,12 +180,15 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         let content = null;
         if (isMounted) {
             const header = div({
-                omit: title == null,
+                omit: title == null && headerItems == null && headerProps == null,
                 ...headerProps,
                 className: `${block}__header`,
                 children: [
                     icon ?? null,
-                    h2({id: titleId, className: `${block}__title`, children: title}),
+                    // With no title, an empty element still pushes the buttons to the end.
+                    title != null
+                        ? h2({id: titleId, className: `${block}__title`, children: title})
+                        : div({className: `${block}__title`}),
                     headerItems ?? null,
                     button({
                         omit: !isCloseButtonShown,

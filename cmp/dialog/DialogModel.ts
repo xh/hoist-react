@@ -96,10 +96,16 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.draggable = draggable;
         this.maximizable = maximizable;
 
-        if (draggable) {
+        if (draggable || resizable) {
             // Keep the dialog in the window when it opens - perhaps from a larger, persisted
-            // window - and when the window shrinks.
-            this.addReaction({track: () => this.ref.current, run: () => this.clampPosition()});
+            // window - and when the window shrinks. End any gesture cut short by a close.
+            this.addReaction({
+                track: () => this.ref.current,
+                run: () => {
+                    this.gesture = null;
+                    this.clampPosition();
+                }
+            });
             window.addEventListener('resize', this.clampPosition);
         }
 

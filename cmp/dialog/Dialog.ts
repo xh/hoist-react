@@ -121,17 +121,21 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
                 'xh-dialog--maximized': isMaximized
             }),
             layerRef: model.ref,
-            headerProps: {
-                onPointerDown: model.onHeaderPointerDown,
-                onPointerMove: model.onPointerMove,
-                onPointerUp: model.onPointerUp,
-                onLostPointerCapture: model.onPointerUp,
-                onDoubleClick: model.onHeaderDoubleClick
-            },
+            // Shows the title bar, with or without a title, for a dialog moved or maximized from it.
+            headerProps:
+                draggable || maximizable
+                    ? {
+                          onPointerDown: model.onHeaderPointerDown,
+                          onPointerMove: model.onPointerMove,
+                          onPointerUp: model.onPointerUp,
+                          onLostPointerCapture: model.onPointerUp,
+                          onDoubleClick: model.onHeaderDoubleClick
+                      }
+                    : null,
             headerItems: button({
                 omit: !maximizable,
                 className: 'xh-dialog__maximize-button',
-                icon: isMaximized ? Icon.collapse() : Icon.expand(),
+                icon: isMaximized ? Icon.windowRestore() : Icon.windowMaximize(),
                 minimal: true,
                 'aria-label': isMaximized ? 'Restore' : 'Maximize',
                 onClick: () => model.toggleMaximized()
