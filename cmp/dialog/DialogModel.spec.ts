@@ -1,0 +1,116 @@
+/*
+ * This file belongs to Hoist, an application development toolkit
+ * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
+ *
+ * Copyright © 2026 Extremely Heavy Industries Inc.
+ */
+import {dialog, DialogModel, type DialogConfig} from '@xh/hoist/cmp/dialog';
+import type {PersistOptions, PlainObject} from '@xh/hoist/core';
+import {initTestAppAsync} from '@xh/hoist/test-support';
+import {fireEvent, render, screen} from '@testing-library/react';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+
+/**
+ * A dialog the user can resize, move and maximize, and the persistence of those choices. Drag
+ * gestures need layout, so they are left out.
+ */
+describe('DialogModel', () => {
+    beforeAll(() => initTestAppAsync());
+
+    const open = (model: DialogModel) =>
+        dialog({isOpen: true, title: 'Edit', width: 600, onClose: vi.fn(), model});
+
+    it('adds no handles, button or modifiers by default', async () => {
+        render(dialog({isOpen: true, title: 'Edit', width: 600}));
+        const el = await screen.findByRole('dialog');
+        expect(el.className).toBe('xh-dialog');
+        expect(el.querySelector('.xh-dialog__resize-handle')).toBeNull();
+        expect(screen.queryByLabelText('Maximize')).toBeNull();
+    });
+
+    it('takes its config as modelConfig', async () => {
+        render(dialog({isOpen: true, title: 'Edit', modelConfig: {resizable: true}}));
+        const el = await screen.findByRole('dialog');
+        expect(el.querySelectorAll('.xh-dialog__resize-handle')).toHaveLength(8);
+    });
+
+    it('applies the user size and offset over its layout props', async () => {
+        const model = createDialog({resizable: true, draggable: true});
+        Object.assign(model, {width: 700, x: 20, y: -10});
+        render(open(model));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('700px');
+        expect(el.style.left).toBe('20px');
+        expect(el.style.top).toBe('-10px');
+        expect(el.className).toContain('xh-dialog--draggable');
+    });
+
+    it('fills the window when maximized, and restores its size', async () => {
+        const model = createDialog({resizable: true, maximizable: true});
+        render(open(model));
+        const el = await screen.findByRole('dialog');
+
+        fireEvent.click(screen.getByLabelText('Maximize'));
+        expect(el.className).toContain('xh-dialog--maximized');
+        expect(el.style.width).toBe('');
+        expect(el.querySelector('.xh-dialog__resize-handle')).toBeNull();
+
+        fireEvent.click(screen.getByLabelText('Restore'));
+        expect(el.className).not.toContain('xh-dialog--maximized');
+        expect(el.style.width).toBe('600px');
+    });
+
+    it('resets to its own size and centered position', () => {
+        const model = createDialog({resizable: true, draggable: true, maximizable: true});
+        Object.assign(model, {width: 700, height: 400, x: 20, y: 30, isMaximized: true});
+        model.reset();
+        expect(model).toMatchObject({width: null, height: null, x: 0, y: 0, isMaximized: false});
+    });
+
+    describe('persistence', () => {
+        it('restores a saved size, position and full screen state', () => {
+            const store = new MemoryStore({
+                    dialog: {width: 700, height: 400, x: 20, y: 30, isMaximized: true}
+                }),
+                model = createDialog({
+                    resizable: true,
+                    draggable: true,
+                    maximizable: true,
+                    persistWith: store.options
+                });
+            expect(model).toMatchObject({width: 700, height: 400, x: 20, y: 30, isMaximized: true});
+        });
+
+        it('saves and restores only the state a dialog supports', () => {
+            const store = new MemoryStore({dialog: {width: 700, x: 20, isMaximized: true}}),
+                model = createDialog({resizable: true, persistWith: store.options});
+            expect(model).toMatchObject({width: 700, x: 0, isMaximized: false});
+
+            model.width = 800;
+            expect(store.data).toEqual({dialog: {width: 800, height: null}});
+        });
+    });
+});
+
+//------------------
+// Test support
+//------------------
+function createDialog(config: DialogConfig): DialogModel {
+    const model = new DialogModel(config);
+    onTestFinished(() => model.destroy());
+    return model;
+}
+
+/** In-memory backing store for a model's persistWith, written with no debounce. */
+class MemoryStore {
+    data: PlainObject;
+    readonly setData = vi.fn((data: PlainObject) => (this.data = data));
+
+    constructor(data: PlainObject = {}) {
+        this.data = data;
+    }
+
+    get options(): PersistOptions {
+        return {getData: () => this.data, setData: this.setData, debounce: 0};
+    }
+}

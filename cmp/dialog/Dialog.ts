@@ -4,16 +4,24 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {button} from '@xh/hoist/cmp/button';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
+import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LayoutProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {hoistCmp, uses} from '@xh/hoist/core';
+import {Icon} from '@xh/hoist/icon';
+import {getNonLayoutProps} from '@xh/hoist/utils/react';
+import classNames from 'classnames';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
+import type {DialogResizeHandle} from './DialogModel';
+import {DialogModel} from './DialogModel';
 import './Dialog.scss';
 
 /**
  * Props for a Dialog. Layout props such as `width` and `height` size the dialog element.
  */
-export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSupportProps {
+export interface DialogProps
+    extends HoistProps<DialogModel>, LayoutProps, StyleProps, TestSupportProps {
     /** True to show the layer. */
     isOpen?: boolean;
 
@@ -66,14 +74,75 @@ export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSu
  * `bbar`. The panel then shrinks to fit the dialog. Set `scrollable` on the panel when its content
  * can be tall.
  *
+ * Pass a {@link DialogModel}, or its config as `modelConfig`, to let the user resize, move or
+ * maximize the dialog, and to persist those choices.
+ *
  * For alerts and confirmations, use `XH.message()` and `XH.confirm()` instead.
  */
 export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
     displayName: 'Dialog',
-    model: false,
-    observer: false,
+    model: uses(DialogModel, {
+        fromContext: false,
+        publishMode: 'limited',
+        createDefault: () => new DialogModel({xhImpl: true})
+    }),
 
-    render(props) {
-        return dialogLayer({...props, block: 'xh-dialog'});
+    render({model, className, children, ...props}) {
+        const {resizable, draggable, maximizable, isMaximized, width, height, x, y} = model;
+        if (!resizable && !draggable && !maximizable) {
+            return dialogLayer({...props, className, children, block: 'xh-dialog'});
+        }
+
+        // Full screen drops the layout props and the user's size and position.
+        const layout = isMaximized
+            ? getNonLayoutProps(props)
+            : {
+                  ...props,
+                  width: width ?? props.width,
+                  height: height ?? props.height,
+                  style: {...props.style, left: x, top: y}
+              };
+
+        return dialogLayer({
+            ...layout,
+            block: 'xh-dialog',
+            className: classNames(className, {
+                'xh-dialog--draggable': draggable && !isMaximized,
+                'xh-dialog--maximized': isMaximized
+            }),
+            layerRef: model.ref,
+            headerProps: {
+                onPointerDown: model.onHeaderPointerDown,
+                onPointerMove: model.onPointerMove,
+                onPointerUp: model.onPointerUp,
+                onLostPointerCapture: model.onPointerUp,
+                onDoubleClick: model.onHeaderDoubleClick
+            },
+            headerItems: button({
+                omit: !maximizable,
+                className: 'xh-dialog__maximize-button',
+                icon: isMaximized ? Icon.collapse() : Icon.expand(),
+                minimal: true,
+                'aria-label': isMaximized ? 'Restore' : 'Maximize',
+                onClick: () => model.toggleMaximized()
+            }),
+            children: [
+                children,
+                ...(resizable && !isMaximized ? HANDLES.map(h => resizeHandle(model, h)) : [])
+            ]
+        });
     }
 });
+
+const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+function resizeHandle(model: DialogModel, handle: DialogResizeHandle) {
+    return div({
+        key: handle,
+        className: `xh-dialog__resize-handle xh-dialog__resize-handle--${handle}`,
+        onPointerDown: e => model.onHandlePointerDown(e, handle),
+        onPointerMove: model.onPointerMove,
+        onPointerUp: model.onPointerUp,
+        onLostPointerCapture: model.onPointerUp
+    });
+}

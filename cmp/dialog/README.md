@@ -3,7 +3,8 @@
 ## Overview
 
 `Dialog` is a modal dialog shown over the app with a backdrop, for desktop and mobile. Use it for a
-form, a grid or other rich content that needs the user's attention. It takes no model. For alerts,
+form, a grid or other rich content that needs the user's attention. An optional `DialogModel` lets
+the user resize, move and maximize it. For alerts,
 confirmations and simple prompts, use `XH.message()`, `XH.confirm()` and `XH.prompt()` instead. See
 the [appcontainer README](../../appcontainer/README.md#messages).
 
@@ -69,6 +70,46 @@ inside sit on the card surface. The `--xh-popup-*` vars set this look. See "Dial
 Popovers" in the [styles README](../../styles/README.md#dialogs-drawers-and-popovers). For a
 full-screen form on mobile, use `DialogPanel` from `@xh/hoist/mobile/cmp/panel`.
 
+## Resize, Move and Maximize
+
+Pass a `DialogModel`, or its config as `modelConfig`, to let the user change a dialog's size and
+place. All three options are off by default, and a dialog with no model creates one with none of
+them.
+
+```typescript
+dialog({
+    title: 'Positions',
+    isOpen: model.isOpen,
+    onClose: () => model.close(),
+    width: 600,
+    minWidth: 400,
+    maxWidth: 1200,
+    modelConfig: {
+        resizable: true,
+        draggable: true,
+        maximizable: true,
+        persistWith: {localStorageKey: 'positionsDialog'}
+    },
+    children: positionsPanel()
+})
+```
+
+| Config | Default | Notes |
+|---|---|---|
+| `resizable` | `false` | Resize from any edge or corner |
+| `draggable` | `false` | Move by the title bar |
+| `maximizable` | `false` | Title bar button, or a double-click on the title, toggles full screen |
+| `persistWith` | | Saves the size, position and full screen state, for each option enabled |
+
+The user's size, in px, wins over the `width` and `height` props. `minWidth`, `maxWidth`,
+`minHeight` and `maxHeight` still apply, and so do the window limits above, so they bound the
+resize. A resizable dialog is at least 200px by 100px unless its own `minWidth` or `minHeight` says
+otherwise. A dragged dialog stays in the window, including when it opens or the window shrinks.
+
+The model holds this state as `width`, `height`, `x`, `y` (offsets from the centered position) and
+`isMaximized`. Call `reset()` to restore the dialog's own size and centered position. These
+features are built for desktop. The handles use pointer events, so they also take touch.
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -85,6 +126,7 @@ full-screen form on mobile, use `DialogPanel` from `@xh/hoist/mobile/cmp/panel`.
 | `lazy` | `boolean` | `true` | False to create the portal on first render, so popups within always stack above it |
 | `portalContainer` | `HTMLElement` | `document.body` | Element to render the dialog in |
 | `width`, `height` and other layout props | | `width` 500px | Size of the dialog element. They win over `style` |
+| `model` / `modelConfig` | `DialogModel` | | Resize, move and maximize. See above |
 
 A dialog also takes `className`, `style` and `testId`, set on the dialog element itself.
 
