@@ -234,9 +234,9 @@ breaking changes, before/after code examples, and verification checklists.
 
 - [`/CLAUDE.md`](../CLAUDE.md) — AI coding assistant guidance: architecture patterns and key
   dependencies
-- [`/CHANGELOG.md`](../CHANGELOG.md) — Version history and release notes (v64+)
+- [`/CHANGELOG.md`](../CHANGELOG.md) — Version history and release notes (v86+)
 - [`archive/CHANGELOG-archive.md`](./archive/CHANGELOG-archive.md) — Archived changelog for
-  older versions (v63 and earlier)
+  older versions (v85 and earlier)
 - [`changelog-format.md`](./changelog-format.md) — Conventions for writing and reviewing
   hoist-react library CHANGELOG entries
 - [Toolbox](https://github.com/xh/toolbox) — XH's example application showcasing hoist-react
