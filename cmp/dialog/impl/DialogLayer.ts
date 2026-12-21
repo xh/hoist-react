@@ -27,10 +27,10 @@ import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import type {HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref} from 'react';
 import {useId, useInsertionEffect, useLayoutEffect, useRef} from 'react';
-import type {DialogProps} from '../Dialog';
+import type {BaseDialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
-export interface DialogLayerProps extends DialogProps {
+export interface DialogLayerProps extends BaseDialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
     block: string;
 

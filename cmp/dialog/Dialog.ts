@@ -7,7 +7,13 @@
 import {button} from '@xh/hoist/cmp/button';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
 import {div} from '@xh/hoist/cmp/layout';
-import type {HoistProps, LayoutProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
+import type {
+    HoistModel,
+    HoistProps,
+    LayoutProps,
+    StyleProps,
+    TestSupportProps
+} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {getNonLayoutProps} from '@xh/hoist/utils/react';
@@ -17,11 +23,15 @@ import type {DialogResizeHandle} from './DialogModel';
 import {DialogModel} from './DialogModel';
 import './Dialog.scss';
 
+/** Props for a Dialog, with its optional {@link DialogModel}. */
+export interface DialogProps extends BaseDialogProps<DialogModel> {}
+
 /**
- * Props for a Dialog. Layout props such as `width` and `height` size the dialog element.
+ * Props shared by a Dialog and a Drawer. Layout props such as `width` and `height` size the layer
+ * element.
  */
-export interface DialogProps
-    extends HoistProps<DialogModel>, LayoutProps, StyleProps, TestSupportProps {
+export interface BaseDialogProps<M extends HoistModel = HoistModel>
+    extends HoistProps<M>, LayoutProps, StyleProps, TestSupportProps {
     /** True to show the layer. */
     isOpen?: boolean;
 

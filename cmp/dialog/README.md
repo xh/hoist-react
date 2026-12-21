@@ -133,4 +133,4 @@ A dialog also takes `className`, `style` and `testId`, set on the dialog element
 ## Related
 
 - [Drawer](../drawer/README.md) - a modal container docked to one side of the window. It takes the
-  same props, through `DrawerProps`, which extends `DialogProps`.
+  same props, except the `DialogModel`: `DrawerProps` extends `BaseDialogProps`.
