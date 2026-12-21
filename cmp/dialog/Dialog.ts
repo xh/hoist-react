@@ -128,21 +128,35 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             }),
             children: [
                 children,
-                ...(resizable && !isMaximized ? HANDLES.map(h => resizeHandle(model, h)) : [])
+                ...(resizable && !isMaximized
+                    ? HANDLES.map(h => resizeHandle({key: h, handle: h}))
+                    : [])
             ]
         });
     }
 });
 
+//------------------------
+// Implementation
+//------------------------
 const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
-function resizeHandle(model: DialogModel, handle: DialogResizeHandle) {
-    return div({
-        key: handle,
-        className: `xh-dialog__resize-handle xh-dialog__resize-handle--${handle}`,
-        onPointerDown: e => model.onHandlePointerDown(e, handle),
-        onPointerMove: model.onPointerMove,
-        onPointerUp: model.onPointerUp,
-        onLostPointerCapture: model.onPointerUp
-    });
+interface ResizeHandleProps extends HoistProps<DialogModel> {
+    handle: DialogResizeHandle;
 }
+
+const resizeHandle = hoistCmp.factory<ResizeHandleProps>({
+    displayName: 'DialogResizeHandle',
+    model: uses(DialogModel),
+    observer: false,
+
+    render({model, handle}) {
+        return div({
+            className: `xh-dialog__resize-handle xh-dialog__resize-handle--${handle}`,
+            onPointerDown: e => model.onHandlePointerDown(e, handle),
+            onPointerMove: model.onPointerMove,
+            onPointerUp: model.onPointerUp,
+            onLostPointerCapture: model.onPointerUp
+        });
+    }
+});

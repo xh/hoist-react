@@ -56,10 +56,16 @@ export type DialogResizeHandle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 's
 export class DialogModel extends HoistModel implements Persistable<DialogPersistState> {
     declare config: DialogConfig;
 
+    //-----------------------
+    // Immutable Properties
+    //-----------------------
     readonly resizable: boolean;
     readonly draggable: boolean;
     readonly maximizable: boolean;
 
+    //---------------------
+    // Observable State
+    //---------------------
     /** Width set by the user, in px. Null for the dialog's own width. */
     @bindable accessor width: number = null;
 
@@ -74,20 +80,6 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
     /** True while the dialog fills the window. */
     @observable accessor isMaximized: boolean = false;
-
-    /** The dialog element, while open. */
-    ref = createObservableRef<HTMLDivElement>();
-
-    // State of an in-progress move or resize.
-    private gesture: {
-        handle: DialogResizeHandle;
-        el: HTMLElement;
-        rect: DOMRect;
-        pointerX: number;
-        pointerY: number;
-        x: number;
-        y: number;
-    } = null;
 
     constructor({
         resizable = false,
@@ -119,6 +111,14 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         }
     }
 
+    override destroy() {
+        window.removeEventListener('resize', this.clampPosition);
+        super.destroy();
+    }
+
+    //-----------------
+    // Actions
+    //-----------------
     @action
     setIsMaximized(isMaximized: boolean) {
         this.isMaximized = isMaximized;
@@ -134,11 +134,6 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.width = this.height = null;
         this.x = this.y = 0;
         this.isMaximized = false;
-    }
-
-    override destroy() {
-        window.removeEventListener('resize', this.clampPosition);
-        super.destroy();
     }
 
     //---------------------------------------------
@@ -164,22 +159,26 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     //---------------------------------------------
     // Implementation (for Dialog)
     //---------------------------------------------
-    /** Start a move from the title bar. */
+    /** The dialog element, while open. @internal */
+    ref = createObservableRef<HTMLDivElement>();
+
+    /** Start a move from the title bar. @internal */
     onHeaderPointerDown = (e: PointerEvent) => {
         if (!this.draggable || (e.target as Element).closest('button')) return;
         this.startGesture(e, null);
     };
 
-    /** Toggle full screen on a double-click on the title bar. */
+    /** Toggle full screen on a double-click on the title bar. @internal */
     onHeaderDoubleClick = (e: MouseEvent) => {
         if (this.maximizable && !(e.target as Element).closest('button')) this.toggleMaximized();
     };
 
-    /** Start a resize from an edge or corner. */
+    /** Start a resize from an edge or corner. @internal */
     onHandlePointerDown(e: PointerEvent, handle: DialogResizeHandle) {
         this.startGesture(e, handle);
     }
 
+    /** @internal */
     onPointerMove = (e: PointerEvent) => {
         const g = this.gesture;
         if (!g) return;
@@ -215,13 +214,25 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         });
     };
 
+    /** @internal */
     onPointerUp = () => {
         this.gesture = null;
     };
 
-    //---------------------------------------------
-    // Implementation (internal)
-    //---------------------------------------------
+    //-----------------
+    // Implementation
+    //-----------------
+    // State of an in-progress move or resize.
+    private gesture: {
+        handle: DialogResizeHandle;
+        el: HTMLElement;
+        rect: DOMRect;
+        pointerX: number;
+        pointerY: number;
+        x: number;
+        y: number;
+    } = null;
+
     private startGesture(e: PointerEvent, handle: DialogResizeHandle) {
         const el = this.ref.current;
         if (e.button !== 0 || this.isMaximized || !el) return;
