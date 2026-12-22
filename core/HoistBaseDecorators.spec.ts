@@ -5,8 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {HoistBase, managed} from '@xh/hoist/core';
-import {observableRef} from '@xh/hoist/mobx';
-import {describe, expect, it} from 'vitest';
+import {autorun, bindableRef, observableRef, runInAction} from '@xh/hoist/mobx';
+import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * `@managed`, which ties the child objects a HoistBase creates to its lifecycle. Most models hold
@@ -94,6 +94,78 @@ describe('managed', () => {
         expect(owner.b.isDestroyed).toBe(true);
         expect(borrower.a.isDestroyed).toBe(true);
         expect(borrowed.isDestroyed).toBe(false);
+    });
+
+    describe('after destroy', () => {
+        class Owner extends HoistBase {
+            @managed field: Child = null;
+            @managed list: Child[] = [new Child(), new Child()];
+            @managed @observableRef accessor refField: Child = null;
+            @managed @bindableRef accessor bindableField: Child = null;
+        }
+
+        // E.g. an object created by an async load that completes after its owner was destroyed.
+        it.each(['field', 'refField', 'bindableField'] as const)(
+            'destroys a value assigned to %s at once, and still stores it',
+            name => {
+                const owner = new Owner(),
+                    child = new Child();
+                owner.destroy();
+
+                runInAction(() => (owner[name] = child));
+
+                expect(child.isDestroyed).toBe(true);
+                expect(owner[name]).toBe(child);
+            }
+        );
+
+        it('destroys only the new members of an assigned array', () => {
+            const owner = new Owner(),
+                [kept] = owner.list,
+                added = new Child();
+            owner.destroy();
+            const destroyKept = vi.spyOn(kept, 'destroy');
+
+            owner.list = [kept, added];
+
+            expect(added.isDestroyed).toBe(true);
+            expect(destroyKept).not.toHaveBeenCalled();
+        });
+
+        it('notifies observers of a value assigned to an observable accessor', () => {
+            const owner = new Owner(),
+                child = new Child(),
+                seen: Child[] = [];
+            owner.destroy();
+            onTestFinished(autorun(() => seen.push(owner.refField)));
+
+            runInAction(() => (owner.refField = child));
+
+            expect(seen).toEqual([null, child]);
+        });
+
+        it('leaves other instances of the class alone', () => {
+            const destroyed = new Owner(),
+                live = new Owner(),
+                child = new Child();
+            destroyed.destroy();
+
+            live.field = child;
+            expect(child.isDestroyed).toBe(false);
+
+            live.destroy();
+            expect(child.isDestroyed).toBe(true);
+        });
+
+        it('destroys a value assigned while destroying, once', () => {
+            const owner = new Owner(),
+                late = {destroy: vi.fn()} as unknown as Child;
+            owner.markManaged({destroy: () => (owner.field = late)});
+
+            owner.destroy();
+
+            expect(late.destroy).toHaveBeenCalledOnce();
+        });
     });
 });
 

@@ -33,7 +33,9 @@ import {
 } from '@xh/hoist/utils/js';
 import {Runner} from './runner/Runner';
 import {
+    castArray,
     debounce as lodashDebounce,
+    difference,
     isFunction,
     isNil,
     isNumber,
@@ -331,7 +333,11 @@ export abstract class HoistBase {
         this._destroyed = true;
         this.disposers.forEach(f => f());
         this.managedInstances.forEach(i => XH.safeDestroy(i));
-        this['_xhManagedProperties']?.forEach(p => XH.safeDestroy(this[p]));
+        this['_xhManagedProperties']?.forEach(p => {
+            const value = this[p];
+            destroyLateAssignments(this, p);
+            XH.safeDestroy(value);
+        });
     }
 }
 
@@ -383,6 +389,31 @@ const comparers = {
     structural: compareStructural,
     shallow: compareShallow
 };
+
+/**
+ * Shadow a managed property of a destroyed object, so that any value assigned to it from now on -
+ * e.g. in an async callback - is stored as usual, but destroyed immediately.
+ */
+function destroyLateAssignments(obj: HoistBase, name: string) {
+    const proto = Object.getPrototypeOf(obj),
+        isField = Object.hasOwn(obj, name);
+
+    // Fields hold their value on the instance. Accessors and getters are defined on the prototype.
+    let fieldValue = isField ? obj[name] : null;
+    const get = () => (isField ? fieldValue : Reflect.get(proto, name, obj)),
+        set = (value: any) => {
+            // Skip objects already held, and so already destroyed - e.g. on filtering an array.
+            const added = difference(castArray(value), castArray(get()));
+            if (isField) {
+                fieldValue = value;
+            } else {
+                throwIf(!Reflect.set(proto, name, value, obj), `Cannot set property '${name}'.`);
+            }
+            XH.safeDestroy(added);
+        };
+
+    Object.defineProperty(obj, name, {get, set, enumerable: isField, configurable: true});
+}
 
 function parseReactionOptions(options) {
     throwIf(
