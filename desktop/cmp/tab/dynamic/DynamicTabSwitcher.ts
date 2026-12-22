@@ -41,7 +41,8 @@ import './DynamicTabSwitcher.scss';
 
 /**
  * A tab switcher that displays tabs as draggable items in a horizontal list.
- * Tabs can be added, removed, reordered and favorited with persistence.
+ * Its visible tabs can be hidden, shown, reordered and favorited, with persistence. Hiding or
+ * reordering a tab here does not remove or reorder the tabs of the `TabContainerModel`.
  */
 export const [DynamicTabSwitcher, dynamicTabSwitcher] = hoistCmp.withFactory<TabSwitcherProps>({
     className: 'xh-dynamic-tab-switcher',
