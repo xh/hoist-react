@@ -9,7 +9,7 @@ import type {ChipProps} from '@xh/hoist/cmp/chip';
 import {div} from '@xh/hoist/cmp/layout';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import type {Mock} from 'vitest';
 import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 
@@ -31,6 +31,28 @@ describe('Chip', () => {
         expect(el.hasAttribute('role')).toBe(false);
         expect(el.hasAttribute('tabindex')).toBe(false);
         expect(part(el, 'remove')).toBeNull();
+    });
+
+    describe('tooltip', () => {
+        it('shows on hover without wrapping the chip', async () => {
+            const {container} = render(
+                chip({tooltip: {content: 'Not yet sent', hoverOpenDelay: 0}, children: 'Draft'})
+            );
+            const el = container.firstElementChild;
+            expect(el.classList).toContain('xh-chip');
+
+            fireEvent.mouseEnter(el);
+            await screen.findByText('Not yet sent');
+        });
+
+        it("leaves the chip's own handlers in place", async () => {
+            const onClick = vi.fn(),
+                el = renderChip({tooltip: 'Show rates', onClick, children: 'Rates'});
+
+            fireEvent.click(el);
+            fireEvent.keyDown(el, {key: 'Enter'});
+            expect(onClick).toHaveBeenCalledTimes(2);
+        });
     });
 
     describe('onClick', () => {

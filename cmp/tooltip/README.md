@@ -54,7 +54,8 @@ use the advanced `renderTarget` prop. Read `PopoverProps.renderTarget` in
 [`Types.ts`](../popover/Types.ts) before you use it: your element must take every prop it passes,
 including `ref`.
 
-Desktop buttons and `SegmentedControl` options take a tooltip directly, as text or a config:
+Desktop buttons, `SegmentedControl` options, `Chip` and `Badge` take a tooltip directly, as text
+or a config:
 
 ```typescript
 button({icon: Icon.refresh(), tooltip: 'Refresh'})
