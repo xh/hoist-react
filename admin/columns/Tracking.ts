@@ -9,7 +9,7 @@ import {RangeAggregator} from '@xh/hoist/admin/tabs/activity/aggregators/RangeAg
 import * as Col from '@xh/hoist/cmp/grid/columns';
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import type {TrackSeverity} from '@xh/hoist/core';
-import {fmtDate, numberRenderer} from '@xh/hoist/format';
+import {fmtDate, Formats, type FormatRef} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 
@@ -113,7 +113,7 @@ export const dayRange: ColumnSpec = {
     chooserGroup: 'Core Data',
     align: 'right',
     width: 200,
-    renderer: dayRangeRenderer,
+    textRenderer: dayRangeRenderer,
     exportValue: dayRangeRenderer,
     comparator: dayRangeComparator
 };
@@ -157,12 +157,16 @@ export const deviceIcon: ColumnSpec = {
     }
 };
 
-export const elapsedRenderer = numberRenderer({
+export const elapsedFormat: FormatRef = {
+    name: 'number',
     label: 'ms',
     nullDisplay: '-',
     precision: 0,
     withCommas: false
-});
+};
+
+/** Render an elapsed time outside a grid. Grid columns set `format: elapsedFormat`. */
+export const elapsedRenderer = Formats.getFormatter(elapsedFormat);
 
 export const elapsed: ColumnSpec = {
     field: {
@@ -172,7 +176,7 @@ export const elapsed: ColumnSpec = {
     },
     chooserGroup: 'Core Data',
     width: 130,
-    renderer: elapsedRenderer
+    format: elapsedFormat
 };
 
 export const elapsedMax: ColumnSpec = {
@@ -183,7 +187,7 @@ export const elapsedMax: ColumnSpec = {
     },
     chooserGroup: 'Core Data',
     width: 130,
-    renderer: elapsedRenderer
+    format: elapsedFormat
 };
 
 export const entryCount: ColumnSpec = {
@@ -344,7 +348,7 @@ export const urlPathOnly: ColumnSpec = {
     width: 250,
     autosizeMaxWidth,
     tooltip: true,
-    renderer: v => {
+    textRenderer: v => {
         if (!v) return null;
         try {
             const urlObj = new URL(v);
@@ -399,12 +403,12 @@ export const userMessageFlag: ColumnSpec = {
 //-----------------------
 // Implementation
 //-----------------------
-function dayRangeRenderer(range) {
+function dayRangeRenderer(range): string {
     if (!range) return null;
 
     const {min, max} = range,
-        minStr = fmtDate(min),
-        maxStr = fmtDate(max);
+        minStr = fmtDate(min) as string,
+        maxStr = fmtDate(max) as string;
 
     if (minStr === maxStr) return minStr;
     return `${minStr} → ${maxStr}`;

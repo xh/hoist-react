@@ -6,13 +6,13 @@
  */
 import {exportFilename, getAppModel} from '@xh/hoist/admin/AdminUtils';
 import * as Col from '@xh/hoist/admin/columns';
-import {elapsedRenderer} from '@xh/hoist/admin/columns';
+import {elapsedFormat, elapsedRenderer} from '@xh/hoist/admin/columns';
 import type {ActivityTrackingDataFieldSpec} from '@xh/hoist/admin/tabs/activity/tracking/datafields/DataFieldsEditorModel';
 import {DataFieldsEditorModel} from '@xh/hoist/admin/tabs/activity/tracking/datafields/DataFieldsEditorModel';
 import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
 import {FilterChooserModel} from '@xh/hoist/cmp/filter';
 import {FormModel} from '@xh/hoist/cmp/form';
-import type {ColumnRenderer, ColumnSpec} from '@xh/hoist/cmp/grid';
+import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {TreeStyle} from '@xh/hoist/cmp/grid';
 import {CubeGridModel} from '@xh/hoist/cmp/cubegrid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
@@ -20,7 +20,6 @@ import type {LoadSpec, PlainObject, SelectOption} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {CubeFieldSpec, FieldSpec, QueryConfig, ViewRowData} from '@xh/hoist/data';
 import {Cube, getCubeLeaves} from '@xh/hoist/data';
-import {dateRenderer, dateTimeSecRenderer, numberRenderer} from '@xh/hoist/format';
 import {action, bindable, bindableRef, computed, observable, observableRef} from '@xh/hoist/mobx';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {compact, find, get, isEmpty, isEqual, isString, mapValues, round, takeRight} from 'lodash';
@@ -62,7 +61,7 @@ export class ActivityTrackingModel extends HoistModel implements ActivityDetailP
         return this.dataFields.map(df => ({
             field: df,
             chooserGroup: 'Data Fields',
-            renderer: this.getDfRenderer(df),
+            ...this.getDfFormat(df),
             appData: {showInAggGrid: !!df.aggregator}
         }));
     }
@@ -507,8 +506,8 @@ export class ActivityTrackingModel extends HoistModel implements ActivityDetailP
                 dimensionDefaults: {showSummary: true},
                 measures: [
                     {field: 'entryCount', column: {width: 80}},
-                    {field: 'elapsed', column: {width: 100, renderer: elapsedRenderer}},
-                    {field: 'elapsedMax', column: {width: 100, renderer: elapsedRenderer}}
+                    {field: 'elapsed', column: {width: 100, format: elapsedFormat}},
+                    {field: 'elapsedMax', column: {width: 100, format: elapsedFormat}}
                 ]
             }
         });
@@ -542,17 +541,17 @@ export class ActivityTrackingModel extends HoistModel implements ActivityDetailP
         }
     }
 
-    private getDfRenderer(df: ActivityTrackingDataFieldSpec): ColumnRenderer {
+    private getDfFormat(df: ActivityTrackingDataFieldSpec): Partial<ColumnSpec> {
         switch (df.type) {
             case 'int':
             case 'number':
-                return numberRenderer();
+                return {format: 'number'};
             case 'date':
-                return dateTimeSecRenderer();
+                return {format: 'dateTimeSec'};
             case 'localDate':
-                return dateRenderer();
+                return {format: 'date'};
             default:
-                return v => v ?? '-';
+                return {textRenderer: v => v?.toString() ?? '-'};
         }
     }
 }
