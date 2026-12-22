@@ -22,11 +22,20 @@ import type {ReactElement} from 'react';
 import './GroupingChooser.scss';
 
 export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> {
-    /** Custom title for editor dialog, or null to suppress. */
+    /**
+     * Custom title for editor dialog, or null to suppress.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     dialogTitle?: string;
-    /** Text to represent empty state (i.e. value = null or [])*/
+    /**
+     * Text to represent empty state (i.e. value = null or []).
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     emptyText?: string;
-    /** Icon for the trigger button, or null for none. */
+    /**
+     * Icon for the trigger button, or null for none.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     icon?: ReactElement;
 }
 
