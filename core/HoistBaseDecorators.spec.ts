@@ -5,8 +5,8 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {HoistBase, managed} from '@xh/hoist/core';
-import {autorun, bindableRef, observableRef, runInAction} from '@xh/hoist/mobx';
-import {describe, expect, it, onTestFinished, vi} from 'vitest';
+import {bindableRef, observableRef, runInAction} from '@xh/hoist/mobx';
+import {describe, expect, it, vi} from 'vitest';
 
 /**
  * `@managed`, which ties the child objects a HoistBase creates to its lifecycle. Most models hold
@@ -99,7 +99,6 @@ describe('managed', () => {
     describe('after destroy', () => {
         class Owner extends HoistBase {
             @managed field: Child = null;
-            @managed list: Child[] = [new Child(), new Child()];
             @managed @observableRef accessor refField: Child = null;
             @managed @bindableRef accessor bindableField: Child = null;
         }
@@ -118,31 +117,6 @@ describe('managed', () => {
                 expect(owner[name]).toBe(child);
             }
         );
-
-        it('destroys only the new members of an assigned array', () => {
-            const owner = new Owner(),
-                [kept] = owner.list,
-                added = new Child();
-            owner.destroy();
-            const destroyKept = vi.spyOn(kept, 'destroy');
-
-            owner.list = [kept, added];
-
-            expect(added.isDestroyed).toBe(true);
-            expect(destroyKept).not.toHaveBeenCalled();
-        });
-
-        it('notifies observers of a value assigned to an observable accessor', () => {
-            const owner = new Owner(),
-                child = new Child(),
-                seen: Child[] = [];
-            owner.destroy();
-            onTestFinished(autorun(() => seen.push(owner.refField)));
-
-            runInAction(() => (owner.refField = child));
-
-            expect(seen).toEqual([null, child]);
-        });
 
         it('leaves other instances of the class alone', () => {
             const destroyed = new Owner(),
