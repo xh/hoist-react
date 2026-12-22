@@ -51,14 +51,4 @@ export interface GridAutosizeOptions {
      * a column from autosizing, see the autosizable option on columns.
      */
     columns?: Some<string> | ((c: Column) => boolean);
-
-    /**
-     * How to fill remaining space after the columns have been autosized. Valid
-     * options are ['all', 'left', 'right', 'none']. Default is 'none'. Note this
-     * option is an advanced option that should be used with care - setting it will mean that all
-     * available horizontal space will be allocated. If the grid is subsequently compressed in
-     * width, or content added to it, horizontal scrolling of the columns may result that may
-     * require an additional autosize.
-     */
-    fillMode?: string;
 }
