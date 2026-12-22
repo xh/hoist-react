@@ -25,23 +25,38 @@ import {composeRefs, splitLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {isEmpty, isNil} from 'lodash';
 import './GroupingChooser.scss';
-import type {ReactNode} from 'react';
+import type {ReactElement, ReactNode} from 'react';
 
 export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> {
-    /** Title for value-editing portion of popover, or null to suppress. */
+    /**
+     * Title for value-editing portion of popover, or null to suppress.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     editorTitle?: ReactNode;
 
-    /** Text to represent empty state (i.e. value = null or []) */
+    /**
+     * Text to represent empty state (i.e. value = null or []).
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     emptyText?: string;
 
     /**
      * Side of the popover, relative to the value-editing controls, on which the Favorites list
-     * should be rendered, if enabled.
+     * should be rendered, if enabled. App-wide default settable via `GroupingChooser.defaults`.
      */
     favoritesSide?: Side;
 
-    /** Title for favorites-list portion of popover, or null to suppress. */
+    /**
+     * Title for favorites-list portion of popover, or null to suppress.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     favoritesTitle?: ReactNode;
+
+    /**
+     * Icon for the trigger button, or null for none.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
+    icon?: ReactElement;
 
     /** Min height in pixels of the popover menu itself. */
     popoverMinHeight?: number;
@@ -58,13 +73,30 @@ export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> 
     /**
      * Width in pixels of the popover menu itself.
      * If unspecified, will default based on favorites enabled status + side.
+     * App-wide default settable via `GroupingChooser.defaults`.
      */
     popoverWidth?: number;
 
     /**
      * True (default) to style trigger button background and borders to match inputs. Set to false
-     * to render an outlined button instead.
+     * to render an outlined button instead. App-wide default settable via
+     * `GroupingChooser.defaults`.
      */
+    styleButtonAsInput?: boolean;
+}
+
+/**
+ * App-wide overridable defaults for {@link GroupingChooser} - settable via
+ * `GroupingChooser.defaults`. See the matching props on {@link GroupingChooserProps}.
+ */
+export interface GroupingChooserDefaults {
+    editorTitle?: ReactNode;
+    emptyText?: string;
+    favoritesSide?: Side;
+    favoritesTitle?: ReactNode;
+    icon?: ReactElement;
+    /** Leave null to size each popover based on its favorites enabled status + side. */
+    popoverWidth?: number;
     styleButtonAsInput?: boolean;
 }
 
@@ -74,30 +106,42 @@ export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> 
  *
  * @see GroupingChooserModel
  */
-export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingChooserProps>({
+export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<
+    GroupingChooserProps,
+    GroupingChooserDefaults
+>({
     displayName: 'GroupingChooser',
     model: uses(GroupingChooserModel),
     className: 'xh-grouping-chooser',
+    defaults: {
+        editorTitle: 'Group By',
+        emptyText: 'Ungrouped',
+        favoritesSide: 'right',
+        favoritesTitle: 'Favorites',
+        icon: null,
+        popoverWidth: null,
+        styleButtonAsInput: true
+    },
 
-    render(
-        {
-            model,
-            className,
-            editorTitle = 'Group By',
-            emptyText = 'Ungrouped',
-            favoritesSide = 'right',
-            favoritesTitle = 'Favorites',
-            popoverWidth,
-            popoverMinHeight,
-            popoverPosition = 'bottom',
-            size,
-            styleButtonAsInput = true,
-            testId,
-            ...rest
-        },
-        ref
-    ) {
-        const impl = useLocalModel(GroupingChooserLocalModel),
+    render(props, ref) {
+        const {defaults} = GroupingChooser,
+            {
+                model,
+                className,
+                editorTitle = defaults.editorTitle,
+                emptyText = defaults.emptyText,
+                favoritesSide = defaults.favoritesSide,
+                favoritesTitle = defaults.favoritesTitle,
+                icon = defaults.icon,
+                popoverWidth = defaults.popoverWidth,
+                popoverMinHeight,
+                popoverPosition = 'bottom',
+                size,
+                styleButtonAsInput = defaults.styleButtonAsInput,
+                testId,
+                ...rest
+            } = props,
+            impl = useLocalModel(GroupingChooserLocalModel),
             inputSize = useInputSize(size),
             {value, allowEmpty, persistFavorites} = model,
             {editorIsOpen} = impl,
@@ -107,8 +151,6 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
             favesClassNameMod = `faves-${persistFavorites ? favoritesSide : 'disabled'}`,
             favesTB = isTB(favoritesSide);
 
-        popoverWidth = popoverWidth || (persistFavorites && !favesTB ? 500 : 250);
-
         return box({
             ref: ref ? composeRefs(ref, impl.viewRef) : impl.viewRef,
             className: classNames(className, inputSize.className),
@@ -117,9 +159,10 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                 isOpen,
                 popoverClassName: `xh-grouping-chooser-popover xh-grouping-chooser-popover--${favesClassNameMod}`,
                 // Left align editor to keep in place when button changing size when commitOnChange: true
-                position: `${popoverPosition}-left`,
+                position: `${popoverPosition}-left` as const,
                 minimal: false,
                 children: button({
+                    icon,
                     text: label,
                     title: label,
                     tabIndex: -1,
@@ -145,7 +188,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
                     emptyText,
                     favoritesSide,
                     favoritesTitle,
-                    popoverWidth,
+                    popoverWidth: popoverWidth || (persistFavorites && !favesTB ? 500 : 250),
                     popoverMinHeight,
                     testId
                 }),
