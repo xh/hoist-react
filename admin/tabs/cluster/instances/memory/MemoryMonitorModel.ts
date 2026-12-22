@@ -289,7 +289,13 @@ export class MemoryMonitorModel extends BaseInstanceModel {
 const mbCol: ColumnSpec = {width: 150, format: {name: 'number', precision: 2, withCommas: true}},
     pctCol: ColumnSpec = {
         width: 150,
-        format: {name: 'number', precision: 2, withCommas: true, label: '%'}
+        format: {
+            name: 'number',
+            precision: 2,
+            withCommas: true,
+            label: '%',
+            labelCls: 'xh-units-label'
+        }
     },
     msCol: ColumnSpec = {width: 150, format: {name: 'number', precision: 0, withCommas: false}};
 

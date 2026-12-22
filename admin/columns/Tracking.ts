@@ -160,6 +160,7 @@ export const deviceIcon: ColumnSpec = {
 export const elapsedFormat: FormatRef = {
     name: 'number',
     label: 'ms',
+    labelCls: 'xh-units-label',
     nullDisplay: '-',
     precision: 0,
     withCommas: false
