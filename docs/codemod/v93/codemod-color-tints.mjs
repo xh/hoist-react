@@ -10,8 +10,9 @@
  *   `--xh-intent-a2`               →  `--xh-tint-strong-alpha`
  *
  * Any `--xh-*-trans1` or `-trans2` name is renamed, including one with an interpolated intent,
- * such as `--xh-intent-#{$intent}-trans1`. A Markdown line that names an old variable is reported,
- * not rewritten, so a changelog keeps the names it was written with.
+ * such as `--xh-intent-#{$intent}-trans1` in SCSS or `--xh-intent-${intent}-trans1` in a template
+ * literal. A Markdown line that names an old variable is reported, not rewritten, so a changelog
+ * keeps the names it was written with.
  *
  * Usage, from an app's `client-app` directory:
  *   node node_modules/@xh/hoist/docs/codemod/v93/codemod-color-tints.mjs [--dry]
@@ -31,7 +32,7 @@ const EXCLUDED_DIRS = new Set(['node_modules', 'build', 'dist', '.git', '.idea',
 const CODE_EXTS = new Set(['.scss', '.sass', '.css', '.less', '.ts', '.tsx', '.js', '.jsx', '.mjs']);
 const DOC_EXTS = new Set(['.md']);
 
-const TINT_RE = /(--xh-(?:[a-z0-9_]|#\{[^}]*\}|-)*?)-trans([12])(?![a-z0-9_-])/g;
+const TINT_RE = /(--xh-(?:[a-z0-9_]|[#$]\{[^}]*\}|-)*?)-trans([12])(?![a-z0-9_-])/g;
 const ALPHA_RE = /--xh-intent-a([12])(?![a-z0-9_-])/g;
 const TINTS = {1: 'tint', 2: 'tint-strong'};
 const ALPHAS = {1: '--xh-tint-alpha', 2: '--xh-tint-strong-alpha'};

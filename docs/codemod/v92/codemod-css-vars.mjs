@@ -18,7 +18,8 @@
  * `--xh-form-field-invalid-text-color`, keep their names.
  *
  * Everything else is reported, not rewritten, with the file and line:
- *   - a name built with SCSS interpolation, such as `--xh-form-field-#{$state}-box-shadow`;
+ *   - a name built with interpolation, such as `--xh-form-field-#{$state}-box-shadow` in SCSS or
+ *     `--xh-form-field-${state}-box-shadow` in a template literal;
  *   - a Markdown line that names an old variable. Markdown files are never rewritten, so a
  *     changelog keeps the names it was written with.
  *
@@ -120,7 +121,7 @@ const note = (file, lineNo, line, msg) =>
     report.push(`${path.relative(process.cwd(), file)}:${lineNo}  ${msg}\n      ${line.trim()}`);
 
 const NAME_RE = /--xh-form-field-[a-z0-9-]*[a-z0-9]/g;
-const INTERPOLATED_RE = /--xh-form-field-#\{/;
+const INTERPOLATED_RE = /--xh-form-field-[#$]\{/;
 const TOKEN_RE = new RegExp(`[{}]|${MERGED}\\s*:([^;{}]*)`, 'g');
 
 const rename = line => line.replace(NAME_RE, name => RENAMES[name] ?? name);
