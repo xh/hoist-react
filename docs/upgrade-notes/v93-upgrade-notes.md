@@ -19,7 +19,7 @@ names. A codemod covers the renamed tint variables. Step 7 lists what to check i
 - **Colored `Chip`, `Badge` and `IntentInput` classes renamed (if your app CSS targets them)** - see
   Step 4.
 - **Types and options removed or renamed (if your app uses them)** - see Step 5.
-  `ContextMenuOffset`, `DateRangeAnchorDay` and `Menu.defaults`.
+  `ContextMenuOffset`, `DateRangeAnchorDay`, `Menu.defaults` and `GridAutosizeOptions.fillMode`.
 - **`fmtQuantity` precision split (if your app passes `precision`)** - see Step 6.
 
 The most significant impacts are:
@@ -302,10 +302,29 @@ sets the delay:
 Menu.defaults.submenuHoverCloseDelay = 500;
 ```
 
+#### `GridAutosizeOptions.fillMode`
+
+Removed. It has had no effect since v41. Delete it, and set `flex` on the columns that should grow
+to fill the grid.
+
+Before:
+
+```typescript
+autosizeOptions: {mode: 'managed', fillMode: 'right'},
+columns: [{field: 'name'}, {field: 'comments'}]
+```
+
+After:
+
+```typescript
+autosizeOptions: {mode: 'managed'},
+columns: [{field: 'name'}, {field: 'comments', flex: true}]
+```
+
 **Find affected files:**
 
 ```bash
-grep -rnE "ContextMenuOffset|DateRangeAnchorDay|submenuHoverCloseDelay|MenuDefaults|Menu\.defaults" client-app/src/
+grep -rnE "ContextMenuOffset|DateRangeAnchorDay|submenuHoverCloseDelay|MenuDefaults|Menu\.defaults|fillMode" client-app/src/
 ```
 
 ### 6. Review `fmtQuantity` Precision
@@ -421,7 +440,7 @@ After completing all steps:
 - [ ] Tooltips, menus and submenus open and close as expected
 - [ ] Headings, form fields and chips look right in the light and dark themes
 - [ ] No old names remain:
-  `grep -rnE "\-trans[12]\b|--xh-intent-a[12]\b|xh-chip--(custom|intent-)|xh-intent-input__swatch|ContextMenuOffset|DateRangeAnchorDay|submenuHoverCloseDelay|MenuDefaults|Menu\.defaults" client-app/src/`
+  `grep -rnE "\-trans[12]\b|--xh-intent-a[12]\b|xh-chip--(custom|intent-)|xh-intent-input__swatch|ContextMenuOffset|DateRangeAnchorDay|submenuHoverCloseDelay|MenuDefaults|Menu\.defaults|fillMode" client-app/src/`
 - [ ] Each `fmtQuantity` or `quantity` format call found in Step 6 shows the expected decimal places
 
 ## Reference

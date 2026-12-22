@@ -824,8 +824,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
                 showMask: false,
                 // Larger buffer on mobile (perhaps counterintuitively) to minimize clipping due to
                 // any autosize mis-calc. Manual col resizing on mobile is super annoying!
-                bufferPx: XH.isMobileApp ? 10 : 5,
-                fillMode: 'none'
+                bufferPx: XH.isMobileApp ? 10 : 5
             }
         );
         this.restoreDefaultsFn = restoreDefaultsFn;
@@ -836,12 +835,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
         this.highlightRowOnClick = highlightRowOnClick;
         this.expandLevel = expandLevel;
         this.levelLabels = levelLabels;
-
-        throwIf(
-            autosizeOptions.fillMode &&
-                !['all', 'left', 'right', 'none'].includes(autosizeOptions.fillMode),
-            `Unsupported value for fillMode.`
-        );
 
         this.lockColumnGroups = lockColumnGroups;
         this.enableColumnPinning = enableColumnPinning;
@@ -1790,8 +1783,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
         }
 
         // 1) Pre-process columns to be operated on
-        if (columns) options.fillMode = 'none'; // Fill makes sense only for the entire set.
-
         let colIds: string[],
             includeColFn = (_: Column) => true;
         if (isFunction(columns)) {
