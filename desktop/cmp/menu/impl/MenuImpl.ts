@@ -4,16 +4,20 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {PopoverProps} from '@xh/hoist/cmp/popover';
+import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
+import type {PopoverProps, PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
 import {div, h6, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
+import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import type {Intent} from '@xh/hoist/core';
 import {createElement, elementFactory, hoistCmp} from '@xh/hoist/core';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import classNames from 'classnames';
+import {isString} from 'lodash';
 import {stopRightElementControlEvent} from '@xh/hoist/cmp/menu/impl/Menus';
 import '@xh/hoist/desktop/register';
-import {useComposedRefs} from '@xh/hoist/utils/react';
+import {composeRefs, isBlankNode, useComposedRefs} from '@xh/hoist/utils/react';
 import type {
     AnchorHTMLAttributes,
     HTMLAttributes,
@@ -45,6 +49,8 @@ export interface MenuItemElementProps extends Omit<AnchorHTMLAttributes<HTMLElem
      * within it does not reach the item.
      */
     rightElement?: ReactNode;
+    /** Tooltip shown on hover or keyboard focus, including on a disabled item. */
+    tooltip?: string | ButtonTooltipConfig;
     /** False to keep the enclosing popover open when the item is clicked. Default true. */
     shouldDismissPopover?: boolean;
     /** Options for the popover that holds this item's submenu. */
@@ -166,12 +172,14 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
             popoverProps,
             shouldDismissPopover = true,
             text,
+            tooltip,
             ...htmlProps
         } = props;
 
         const hasSubmenu = children != null,
             isTypingAhead = useContext(TypeaheadContext),
             [subOpen, setSubOpen] = useState(false),
+            tooltipConfig = isString(tooltip) ? {content: tooltip} : tooltip,
             focusFirstOnOpen = useRef(false),
             liRef = useRef<HTMLLIElement>(null),
             subPopoverRef = useRef<HTMLElement>(null);
@@ -269,40 +277,60 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
             ]
         });
 
-        if (!hasSubmenu) return li({ref: liRef, role: 'none', children: itemEl});
+        const submenuEl = !hasSubmenu
+            ? null
+            : popoverImpl({
+                  interactionKind: 'hover',
+                  position: 'right-top',
+                  minimal: true,
+                  autoFocus: false,
+                  // A portal keeps the submenu clear of the parent menu, which scrolls and so clips
+                  // anything inside it. It also positions correctly in a menu anchored at the cursor.
+                  usePortal: true,
+                  hoverCloseDelay: 0,
+                  ...popoverProps,
+                  disabled,
+                  isOpen: subOpen,
+                  onInteraction: open => setSubOpen(open),
+                  popoverRef: subPopoverRef,
+                  // Shift up so the submenu's first item lines up with this one.
+                  offset: {crossAxis: -5},
+                  popoverClassName: classNames('xh-menu__submenu', popoverProps?.popoverClassName),
+                  content: submenuContextProvider({
+                      value: {
+                          close: () => {
+                              setSubOpen(false);
+                              liRef.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus();
+                          }
+                      },
+                      children: menuList({children})
+                  }),
+                  children: itemEl
+              });
 
-        return li({
-            ref: liRef,
-            role: 'none',
-            className: 'xh-menu-item--submenu',
-            children: popoverImpl({
-                interactionKind: 'hover',
-                position: 'right-top',
-                minimal: true,
-                autoFocus: false,
-                // A portal keeps the submenu clear of the parent menu, which scrolls and so clips
-                // anything inside it. It also positions correctly in a menu anchored at the cursor.
-                usePortal: true,
-                hoverCloseDelay: 0,
-                ...popoverProps,
-                disabled,
-                isOpen: subOpen,
-                onInteraction: open => setSubOpen(open),
-                popoverRef: subPopoverRef,
-                // Shift up so the submenu's first item lines up with this one.
-                offset: {crossAxis: -5},
-                popoverClassName: classNames('xh-menu__submenu', popoverProps?.popoverClassName),
-                content: submenuContextProvider({
-                    value: {
-                        close: () => {
-                            setSubOpen(false);
-                            liRef.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus();
-                        }
-                    },
-                    children: menuList({children})
-                }),
-                children: itemEl
-            })
+        // The `li` is the tooltip's target, as it takes the pointer when the item is disabled.
+        const renderItem = (targetProps?: PopoverTargetProps) =>
+            li({
+                ...(targetProps ? tooltipTargetHandlers(targetProps, {}) : null),
+                ref: targetProps
+                    ? composeRefs(liRef, targetProps.ref as Ref<HTMLLIElement>)
+                    : liRef,
+                role: 'none',
+                className: hasSubmenu ? 'xh-menu-item--submenu' : undefined,
+                children: submenuEl ?? itemEl
+            });
+
+        if (isBlankNode(tooltipConfig?.content as ReactNode)) return renderItem();
+
+        return tooltipCmp({
+            position: 'right',
+            hoverOpenDelay: 500,
+            // The pointer passes through the tooltip, so it cannot hold a hover submenu open.
+            interactionKind: 'hover-target',
+            ...tooltipConfig,
+            // An open submenu takes the tooltip's place beside the item.
+            disabled: subOpen || tooltipConfig.disabled,
+            renderTarget: renderItem
         });
     }
 });
