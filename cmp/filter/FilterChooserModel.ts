@@ -69,6 +69,12 @@ export interface FilterChooserConfig {
      */
     fieldSpecs?: Array<FilterChooserFieldSpecConfig | string>;
 
+    /**
+     * Names of fields to leave out of `fieldSpecs`. Typically used when `fieldSpecs` is omitted, to
+     * support all fields in the `valueSource` except these.
+     */
+    excludeFields?: string[];
+
     /** Default properties to be assigned to all FilterChooserFieldSpecs created by this model. */
     fieldSpecDefaults?: Partial<FilterChooserFieldSpecConfig>;
 
@@ -190,6 +196,7 @@ export class FilterChooserModel extends HoistModel {
 
     constructor({
         fieldSpecs,
+        excludeFields,
         fieldSpecDefaults,
         bind = null,
         valueSource,
@@ -213,7 +220,7 @@ export class FilterChooserModel extends HoistModel {
             this.valueSource = bind;
         }
 
-        this.fieldSpecs = this.parseFieldSpecs(fieldSpecs, fieldSpecDefaults);
+        this.fieldSpecs = this.parseFieldSpecs(fieldSpecs, fieldSpecDefaults, excludeFields);
         this.suggestFieldsWhenEmpty = !!suggestFieldsWhenEmpty;
         this.sortFieldSuggestions = sortFieldSuggestions;
         this.maxTags = maxTags;
@@ -374,7 +381,8 @@ export class FilterChooserModel extends HoistModel {
     //--------------------------------
     parseFieldSpecs(
         specs: Array<FilterChooserFieldSpecConfig | string>,
-        fieldSpecDefaults: Partial<FilterChooserFieldSpecConfig>
+        fieldSpecDefaults: Partial<FilterChooserFieldSpecConfig>,
+        excludeFields?: string[]
     ): Array<FilterChooserFieldSpec> {
         const {valueSource} = this;
 
@@ -385,6 +393,8 @@ export class FilterChooserModel extends HoistModel {
 
         // If no specs provided, include all source fields.
         if (!specs) specs = valueSource.fieldNames;
+
+        specs = specs.filter(it => !excludeFields?.includes(isString(it) ? it : it.field));
 
         return specs.map(spec => {
             if (isString(spec)) spec = {field: spec};
