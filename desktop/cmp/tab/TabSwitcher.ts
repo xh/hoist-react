@@ -136,6 +136,7 @@ export const [TabSwitcher, tabSwitcher] = hoistCmp.withFactory<TabSwitcherProps>
                     const domRect = e.currentTarget.getBoundingClientRect(),
                         menuItems = switcherConfig.extraMenuItems ?? [];
                     if (isEmpty(menuItems)) return;
+                    consumeEvent(e);
                     const context: TabSwitcherMenuContext = {contextMenuEvent: e, tab};
                     showContextMenu(contextMenu({menuItems, context}), {
                         left: orientation === 'left' ? domRect.right : domRect.left,

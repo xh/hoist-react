@@ -16,21 +16,23 @@ export const value: ColumnSpec = {
     field: {name: 'value', type: 'auto'},
     width: 200,
     autosizeMaxWidth: 400,
-    renderer: truncateValue
+    textRenderer: truncateValue
 };
 
 export const defaultValue: ColumnSpec = {
     field: {name: 'defaultValue', type: 'auto'},
     width: 200,
     autosizeMaxWidth: 400,
-    renderer: truncateIfJson
+    textRenderer: truncateIfJson,
+    rendererIsComplex: true
 };
 
 export const userValue: ColumnSpec = {
     field: {name: 'userValue', type: 'auto'},
     flex: true,
     minWidth: 200,
-    renderer: truncateIfJson
+    textRenderer: truncateIfJson,
+    rendererIsComplex: true
 };
 
 export const valueType: ColumnSpec = {

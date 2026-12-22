@@ -6,7 +6,6 @@
  */
 import type {ColumnSpec} from '@xh/hoist/cmp/grid/columns';
 import * as Col from '@xh/hoist/cmp/grid/columns';
-import {dateTimeRenderer} from '@xh/hoist/format';
 
 export const dateCreated: ColumnSpec = {
     field: {name: 'dateCreated', type: 'date'},
@@ -18,12 +17,7 @@ export const dateCreatedNoYear: ColumnSpec = {
     field: {name: 'dateCreated', type: 'date'},
     tooltip: true,
     align: 'right',
-    renderer: dateTimeRenderer({fmt: 'MMM DD HH:mm:ss'})
-};
-
-export const dateCreatedWithSec: ColumnSpec = {
-    field: {name: 'dateCreated', type: 'date'},
-    ...Col.dateTimeSec
+    format: {name: 'dateTime', fmt: 'MMM DD HH:mm:ss'}
 };
 
 export const lastUpdated: ColumnSpec = {

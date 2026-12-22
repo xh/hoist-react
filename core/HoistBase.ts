@@ -331,7 +331,20 @@ export abstract class HoistBase {
         this._destroyed = true;
         this.disposers.forEach(f => f());
         this.managedInstances.forEach(i => XH.safeDestroy(i));
-        this['_xhManagedProperties']?.forEach(p => XH.safeDestroy(this[p]));
+        this['_xhManagedProperties']?.forEach(p => this.destroyManagedProperty(p));
+    }
+
+    // Destroy the current value, and any value assigned later - e.g. in an async callback.
+    private destroyManagedProperty(name: string) {
+        let value = this[name];
+        Object.defineProperty(this, name, {
+            get: () => value,
+            set: v => {
+                value = v;
+                XH.safeDestroy(v);
+            }
+        });
+        XH.safeDestroy(value);
     }
 }
 
