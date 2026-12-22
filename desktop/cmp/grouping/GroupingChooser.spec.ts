@@ -5,16 +5,21 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
-import {groupingChooser, type GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
+import {
+    GroupingChooser,
+    groupingChooser,
+    type GroupingChooserProps
+} from '@xh/hoist/desktop/cmp/grouping';
+import {Icon} from '@xh/hoist/icon';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {press} from '@xh/hoist/test-support/dom';
 import {render, screen, waitFor} from '@testing-library/react';
 import {createElement, Fragment} from 'react';
-import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
+import {beforeAll, beforeEach, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * How the desktop GroupingChooser opens and closes its editor popover. Toolbars often hold
- * several choosers side by side.
+ * How the desktop GroupingChooser opens and closes its editor popover, and how it applies app-wide
+ * defaults. Toolbars often hold several choosers side by side.
  */
 describe('GroupingChooser', () => {
     beforeAll(() => initTestAppAsync());
@@ -48,6 +53,55 @@ describe('GroupingChooser', () => {
 
         press(container.querySelector('.outer'));
         await waitFor(() => expect(screen.queryByTestId('a-editor')).toBeNull());
+    });
+
+    describe('defaults', () => {
+        beforeEach(() => {
+            const original = {...GroupingChooser.defaults};
+            return () => {
+                Object.assign(GroupingChooser.defaults, original);
+            };
+        });
+
+        it('renders no trigger icon unless the app or instance sets one', () => {
+            render(chooser('a'));
+            expect(screen.getByTestId('a').querySelector('svg')).toBeNull();
+        });
+
+        it('applies app-wide defaults to an instance that does not set the prop', async () => {
+            Object.assign(GroupingChooser.defaults, {
+                icon: Icon.stack(),
+                styleButtonAsInput: false,
+                editorTitle: 'App Title'
+            });
+            render(chooser('a'));
+
+            const trigger = screen.getByTestId('a');
+            expect(trigger.querySelector('.fa-layer-group')).not.toBeNull();
+            expect(trigger.classList).not.toContain('xh-grouping-chooser-button--as-input');
+
+            press(trigger);
+            expect((await screen.findByTestId('a-editor')).textContent).toContain('App Title');
+        });
+
+        it('takes an instance prop over the app-wide default', () => {
+            Object.assign(GroupingChooser.defaults, {
+                icon: Icon.stack(),
+                styleButtonAsInput: false
+            });
+            render(chooser('a', {icon: Icon.treeList(), styleButtonAsInput: true}));
+
+            const trigger = screen.getByTestId('a');
+            expect(trigger.querySelector('.fa-layer-group')).toBeNull();
+            expect(trigger.querySelector('svg')).not.toBeNull();
+            expect(trigger.classList).toContain('xh-grouping-chooser-button--as-input');
+        });
+
+        it('lets an instance opt out of an app-wide icon with null', () => {
+            GroupingChooser.defaults.icon = Icon.stack();
+            render(chooser('a', {icon: null}));
+            expect(screen.getByTestId('a').querySelector('svg')).toBeNull();
+        });
     });
 });
 
