@@ -179,6 +179,15 @@
     flex: 0 0 auto;
   }
 
+  // A label too long for its button truncates with an ellipsis, rather than spilling past the
+  // button's edges. Icons keep their size - only the label gives way.
+  > .xh-button__text {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   // As wide as the glyph, not FA's default 1.25em, so the gap is the visible space.
   > .xh-icon {
     --fa-width: auto;
@@ -292,11 +301,6 @@
 
   &--disabled {
     pointer-events: none;
-  }
-
-  .xh-button__text {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 
