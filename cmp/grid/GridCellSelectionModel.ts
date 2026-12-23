@@ -265,8 +265,8 @@ export class GridCellSelectionModel extends HoistModel {
 
     /**
      * Apply the mode rules to a press on a cell, after ag-Grid has handled it. In row mode, a Shift
-     * or Ctrl/Cmd+click selects rows - put back the range ag-Grid extended, or added, on the clicked
-     * cell. In cell mode, a click on the only selected cell returns to row mode.
+     * or Ctrl/Cmd+click selects rows - put back the range ag-Grid extended, or added, on the
+     * clicked cell. In cell mode, a click on the only selected cell returns to row mode.
      * @internal
      */
     notePointerDown(evt: PointerEvent) {
@@ -399,7 +399,8 @@ export class GridCellSelectionModel extends HoistModel {
         }
     }
 
-    // True if ag-Grid's range, as a click has just set it, is the cell that was the only one selected.
+    // True if ag-Grid's range, as a click has just set it, is the cell that was the only one
+    // selected.
     private isOnlySelectedCell(agRange: CellRange): boolean {
         const {ranges, activeCell} = this,
             [range] = ranges,

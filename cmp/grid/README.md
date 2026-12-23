@@ -236,10 +236,11 @@ With `selModel` enabled, the grid is in row mode or cell mode. Each mode works a
 that kind of selection does, including what Ctrl/Cmd+C copies:
 
 - **Row mode** - the default. Clicks and keys select rows. `cellSelectionModel.ranges` holds only
-  the focused cell, while its row is selected, so `activeCell` is the cell the user last clicked.
+  the focused cell, while its row is selected, so `activeCell` follows clicks and arrow keys.
 - **Cell mode** - clicks and keys select cells, and no row is selected. Dragging across cells,
-  Shift+Left/Right and a `selectRangeAsync()` of more than one cell enter it. Esc, or a click on the only selected cell,
-  returns to row mode and selects that cell's row. `cellSelectionModel.isCellMode` is true in it.
+  Shift+Left/Right and a `selectRangeAsync()` of more than one cell enter it. Esc, or a click on
+  the only selected cell, returns to row mode and selects that cell's row.
+  `cellSelectionModel.isCellMode` is true in it.
 
 A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
 by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
@@ -247,9 +248,9 @@ by a collapsed column group, are not part of it, unlike in Excel. Copy and Delet
 Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
 or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
 are shown, hidden, pinned or moved or a column group expands or collapses. In cell mode, it also
-clears them when app code selects a record. Clearing the ranges returns to row mode. In-place value updates and
-column resizes keep the ranges. In editable grids, Delete clears the editable cells in the ranges,
-as Store modifications that `store.revert()` can undo.
+clears them when app code selects a record. Clearing the ranges returns to row mode. In-place value
+updates and column resizes keep the ranges. In editable grids, Delete clears the editable cells in
+the ranges, as Store modifications that `store.revert()` can undo.
 
 ### Filtering
 
@@ -321,8 +322,8 @@ In `cells` mode:
   Each step starts from the cell the user last selected, else the last match, else the selected
   row. Esc clears the search and focuses the matched cell.
 - **Moving** - a step to a cell selects it, as a one-cell range, and in a grid with `selModel` also
-  selects its row. A step expands any collapsed row or column
-  group that hides the match. A header match is outlined, and clears the cell ranges.
+  selects its row. A step expands any collapsed row or column group that hides the match. A header
+  match is outlined, and clears the cell ranges.
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
 value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields

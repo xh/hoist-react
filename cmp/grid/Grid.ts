@@ -670,7 +670,7 @@ export class GridLocalModel extends HoistModel {
         };
     }
 
-    // A click selects rows in row mode only.
+    // A click selects rows in row mode only, as `agOptions` set it.
     cellModeReaction(): ReactionSpec<boolean> {
         const {model} = this,
             {cellSelectionModel, selModel} = model;
@@ -683,7 +683,9 @@ export class GridLocalModel extends HoistModel {
                 if (!isPlainObject(rowSelection)) return;
                 model.agApi.setGridOption('rowSelection', {
                     ...(rowSelection as Exclude<GridOptions['rowSelection'], string>),
-                    enableClickSelection: isCellMode ? false : 'enableSelection'
+                    enableClickSelection: isCellMode
+                        ? false
+                        : get(this.agOptions.rowSelection, 'enableClickSelection')
                 });
             }
         };
@@ -1010,7 +1012,7 @@ export class GridLocalModel extends HoistModel {
         const {model} = this,
             {selModel} = model;
 
-        // With cell selection on, `onKeyDownCapture` handles Ctrl/Cmd+A.
+        // With cell selection on, `onKeyDownCapture` and ag-Grid handle Ctrl/Cmd+A.
         if (
             this.isSelectAllKey(evt) &&
             selModel.mode === 'multiple' &&

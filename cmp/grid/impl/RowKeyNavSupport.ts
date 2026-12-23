@@ -97,9 +97,10 @@ export class RowKeyNavSupport {
             // 0) Simple move of selection
             nextNode.setSelected(true, true);
         } else if (!nextNode.isSelected()) {
-            // 1) Extend or shrink multi-selection.
+            // 1) Extend multi-selection.
             nextNode.setSelected(true, false);
         } else {
+            // 2) Shrink multi-selection.
             prevNode.setSelected(false, false);
         }
     }
