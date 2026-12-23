@@ -70,7 +70,6 @@ export function lazyContent<M>(loader: () => Promise<M>, exportName?: keyof M & 
 //------------------
 // Implementation
 //------------------
-/** The content of one `lazyContent()` call, shared by every component that renders it. */
 class ContentLoader {
     @observableRef accessor content: Content = null;
 
@@ -79,7 +78,6 @@ class ContentLoader {
         private exportName: string
     ) {}
 
-    /** Load the content, joining a load already in flight. A failed load can be tried again. */
     @sharePendingPromise
     async loadAsync(): Promise<void> {
         const {exportName} = this,
