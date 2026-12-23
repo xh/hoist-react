@@ -34,11 +34,11 @@ export abstract class BaseDiagnostics<T extends HoistBase> {
 
     protected logOp(
         kind: string,
-        op: {type: string; total: number; elapsed: number},
+        op: {type?: string; total: number; elapsed: number},
         detail: string
     ) {
         const msgs = [
-                `${kind} ${op.type}`,
+                op.type ? `${kind} ${op.type}` : kind,
                 detail,
                 `total ${op.total}`,
                 `${op.elapsed.toFixed(1)}ms`

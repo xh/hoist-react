@@ -15,7 +15,6 @@ import type {LoadSpec} from '@xh/hoist/core';
 import {managed, XH} from '@xh/hoist/core';
 import type {RecordActionSpec} from '@xh/hoist/data';
 import type {CellClickedEvent} from '@xh/hoist/kit/ag-grid';
-import {numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, computed, runInAction, observableRef} from '@xh/hoist/mobx';
 import {Timer} from '@xh/hoist/utils/async';
@@ -124,20 +123,20 @@ export class MetricsModel extends BaseAdminTabModel {
             columns: [
                 {field: 'name', hidden: true, width: 200},
                 {field: 'instance', width: 140},
-                {field: 'value', width: 120, align: 'right', renderer: numberRenderer({})},
+                {field: 'value', width: 120, align: 'right', format: 'number'},
                 {field: 'baseUnit', width: 100},
                 {
                     field: 'count',
                     width: 100,
                     hidden: true,
-                    renderer: numberRenderer({precision: 0})
+                    format: {name: 'number', precision: 0}
                 },
                 {
                     field: 'max',
                     width: 120,
                     align: 'right',
                     hidden: true,
-                    renderer: numberRenderer({})
+                    format: 'number'
                 },
                 {field: 'tags', flex: true, renderer: tagsRenderer}
             ]

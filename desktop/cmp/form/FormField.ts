@@ -211,7 +211,6 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
             leftErrorIcon = defaultProp('leftErrorIcon', props, formContext, false),
             clickableLabel = defaultProp('clickableLabel', props, formContext, true),
             labelTextAlign = defaultProp('labelTextAlign', props, formContext, 'left'),
-            labelWidth = defaultProp('labelWidth', props, formContext, null),
             label = defaultProp('label', props, formContext, model?.displayName),
             commitOnChange = defaultProp('commitOnChange', props, formContext, undefined),
             tooltipPosition = defaultProp('tooltipPosition', props, formContext, 'right'),
@@ -227,6 +226,7 @@ export const [FormField, formField] = hoistCmp.withFactory<FormFieldProps>({
                 ? null
                 : resolveRightItems(defaultProp('rightItems', props, formContext, null), model),
             labelLeft = labelSide === 'left',
+            labelWidth = labelLeft ? defaultProp('labelWidth', props, formContext, null) : null,
             rightItemsWidth = labelLeft
                 ? defaultProp('rightItemsWidth', props, formContext, null)
                 : null,

@@ -210,10 +210,12 @@ Rules to observe:
   dimension at that child's level and so is never aggregated there. Such a child publishes a value
   to read instead - null in the first case, the dimension value in the second - so treat it
   exactly like a leaf.
-* **Override `replace()` only if you can keep state consistent** with the value you return. The
-  inherited implementation re-aggregates from direct children, which is correct and already cheap;
-  see `AverageAggregator` for an override that adjusts state from a single leaf's change instead.
-  The `RowUpdate` it receives carries the leaf's full source data before and after the change.
+* **Override `replace()` for fields that update often, if you can keep state consistent** with the
+  value you return. The inherited implementation re-aggregates all of a row's direct children for
+  every changed leaf. That is cheap for a row with few children, but can be slow for a lowest-level
+  group with many leaves. See `AverageAggregator` for an override that adjusts state from the
+  changed leaf alone. The `RowUpdate` it receives carries the leaf's full source data before and
+  after the change.
 * **Override `dependsOn` to name any other leaf fields the aggregate reads**, as
   `WeightedAverageAggregator` names its weight field. A View applies a record update incrementally,
   re-aggregating a field up the ancestor chain only when that field's own leaf value changed - so
