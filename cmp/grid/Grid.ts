@@ -684,7 +684,7 @@ export class GridLocalModel extends HoistModel {
                 if (!isPlainObject(rowSelection)) return;
                 model.agApi.setGridOption('rowSelection', {
                     ...(rowSelection as Exclude<GridOptions['rowSelection'], string>),
-                    enableClickSelection: !isCellMode
+                    enableClickSelection: isCellMode ? false : 'enableSelection'
                 });
             }
         };
