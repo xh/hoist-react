@@ -215,6 +215,10 @@
 // Hoist segmented control styles
 //-----------------------------------------------
 .xh-segmented-control {
+  // Never wider than the parent, so options shrink to fit it. In a row, the control still keeps its
+  // content width while its siblings give way.
+  max-width: 100%;
+
   // The inset of the options in the tray, and their side padding, by size. The size class on the
   // root sets the input height and font, which the tray and options read.
   --_inset: var(--xh-segmented-control-padding);
@@ -242,19 +246,33 @@
     box-sizing: border-box;
     height: var(--xh-input-height);
 
-    // Options in a space too narrow for them clip at the tray's edge rather than spilling past it.
-    // Clipping at the padding edge spares the selected option's shadow, which sits in the inset.
+    // Options that cannot shrink enough to fit clip at the tray's edge rather than spilling past
+    // it. Clipping at the padding edge spares the selected option's shadow, which sits in the inset.
     overflow: clip;
 
     // Labels never wrap - buttons have a fixed height, so a second line would spill out. Options
-    // never shrink below their labels, which would let a label spill over its neighbors - the
-    // tray clips them instead.
+    // shrink only when their labels cannot all fit, and those labels then fade out.
     > .xh-segmented-control__option {
-      flex-shrink: 0;
       min-height: 0;
       min-width: calc(var(--xh-input-height) - 2 * var(--_inset));
       padding: 0 var(--_option-padding-x);
       white-space: nowrap;
+
+      // A label too long for its option fades out at the option's edge. An ellipsis would take the
+      // room of letters that a narrow option needs. The label's box extends over the option's end
+      // padding, and the first mask fades only that part, so a label that fits ends before it. The
+      // second mask has no width once the label has no room, which leaves only the icon.
+      > .xh-segmented-control__option-text {
+        min-width: 0;
+        overflow: hidden;
+        padding-right: var(--_option-padding-x);
+        margin-right: calc(-1 * var(--_option-padding-x));
+        mask:
+          linear-gradient(to left, transparent, #000 var(--_option-padding-x)),
+          linear-gradient(#000, #000) 0 0 / calc((100% - var(--_option-padding-x) - 1px) * 1000)
+            100% no-repeat;
+        mask-composite: intersect;
+      }
     }
 
     // Selected option - solid button standing out from the tray.
@@ -310,20 +328,28 @@
   // Without this, an unfilled control leaves an empty run of tray to the right of its options.
   &:not(#{&}--fill) .xh-segmented-control__options {
     width: fit-content;
+    max-width: 100%;
   }
 
   // Equal segment widths - zeroing the flex basis makes each option take an identical share of the
   // tray. A flex-grow alone divides only the leftover space, leaving options at differing widths.
-  // The min-width keeps that equal share from shrinking an option below its own label. A zero
-  // basis otherwise lets each option fall to its fixed 30px min-width, which is unrelated to its
-  // content: the horizontal padding is eaten first, then a single-word label spills past the
-  // border, since it can neither wrap nor ellipsize. With labels held to one line above,
-  // min-content is the full label width, not just its longest word. Options only stop sharing
-  // equally once there is genuinely not enough room, and then only the ones that need the space
-  // keep it.
+  // The min-width keeps that share from shrinking an option below its label, so a long label takes
+  // the room it needs from the shorter ones. Options that still do not fit clip at the tray's edge.
   &--fill#{&}--equal-widths .xh-segmented-control__options > .xh-segmented-control__option {
     flex-basis: 0;
     min-width: min-content;
+
+    // Better still, let options that do not fit shrink and fade, so every option stays in view.
+    // Each starts at its label's width and grows no further than an equal share, so options are
+    // equal when there is room. Browsers without these functions keep the rules above.
+    @supports (max-width: calc-size(max-content, size * sibling-count())) {
+      flex-basis: auto;
+      min-width: calc(var(--xh-input-height) - 2 * var(--_inset));
+      max-width: calc-size(
+        max-content,
+        max(size, (100% - (sibling-count() - 1) * var(--_inset)) / sibling-count())
+      );
+    }
   }
 
   // Tray background suppressed - a lighter presentation, with no fill behind the options.
