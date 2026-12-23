@@ -86,6 +86,9 @@ export class FetchService extends HoistService {
     /** Response statuses carrying no body - No Content and Reset Content. */
     NO_JSON_RESPONSES = [204, 205];
 
+    /** Response statuses that may carry a JSON body or none - Created and Accepted. */
+    OPTIONAL_JSON_RESPONSES = [201, 202];
+
     /**
      * Regex applied during failed response handling to determine if contentType indicates JSON.
      * Matches `application/json` as well as variants such as `application/problem+json`
@@ -156,7 +159,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send an HTTP request and decode the response as JSON.
-     * @returns the decoded JSON object, or null if the response has status in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async fetchJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.fetchInternalAsync({asJson: true, ...opts}, ctx);
@@ -164,7 +168,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send a GET request and decode the response as JSON.
-     * @returns the decoded JSON object, or null if the response status is in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async getJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.fetchInternalAsync({asJson: true, method: 'GET', ...opts}, ctx);
@@ -236,7 +241,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send a POST request with a JSON body and decode the response as JSON.
-     * @returns the decoded JSON object, or null if the response status is in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async postJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.sendJsonInternalAsync({method: 'POST', ...opts}, ctx);
@@ -244,7 +250,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send a PUT request with a JSON body and decode the response as JSON.
-     * @returns the decoded JSON object, or null if the response status is in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async putJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.sendJsonInternalAsync({method: 'PUT', ...opts}, ctx);
@@ -252,7 +259,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send a PATCH request with a JSON body and decode the response as JSON.
-     * @returns the decoded JSON object, or null if the response status is in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async patchJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.sendJsonInternalAsync({method: 'PATCH', ...opts}, ctx);
@@ -260,7 +268,8 @@ export class FetchService extends HoistService {
 
     /**
      * Send a DELETE request with optional JSON body and decode the optional response as JSON.
-     * @returns the decoded JSON object, or null if the response status is in {@link NO_JSON_RESPONSES}.
+     * @returns the decoded JSON, or null if the response is empty and its status allows that. See
+     *      {@link FetchOptions.asJson} for details, and to get the raw Response instead.
      */
     async deleteJson(opts: FetchOptions, ctx?: CallContextLike): Promise<any> {
         return this.sendJsonInternalAsync({method: 'DELETE', ...opts}, ctx);
@@ -547,7 +556,10 @@ export class FetchService extends HoistService {
         r: Response,
         callCtx: CallContext
     ): Promise<any> {
-        if (this.NO_JSON_RESPONSES.includes(r.status)) return null;
+        const {status} = r;
+        if (this.NO_JSON_RESPONSES.includes(status)) return null;
+        if (this.OPTIONAL_JSON_RESPONSES.includes(status) && !(await r.clone().text())) return null;
+
         const ret = await r.json().catchWhen('SyntaxError', e => {
             throw this.jsonParseException(opts, callCtx, e);
         });
@@ -971,7 +983,15 @@ export interface FetchOptions {
     internStrings?: StringInternSpec;
 
     /**
-     * True to decode the HTTP response as JSON. Default false.
+     * True to decode the HTTP response as JSON. Defaults to false for `fetch`, and to true for
+     * `fetchJson`, `postJson` and the other JSON methods.
+     *
+     * A response with a status in {@link FetchService.NO_JSON_RESPONSES} decodes to null, as does
+     * an empty response with a status in {@link FetchService.OPTIONAL_JSON_RESPONSES}. Any other
+     * empty or non-JSON response throws.
+     *
+     * Set to false on a JSON method to get the raw Response, e.g. to read its headers. The method
+     * still sends its request body as JSON, but does not add an `Accept: application/json` header.
      */
     asJson?: boolean;
 
