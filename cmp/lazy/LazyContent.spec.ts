@@ -99,4 +99,26 @@ describe('lazyContent', () => {
         expect(await screen.findByText('Orders')).not.toBeNull();
         expect(loader).toHaveBeenCalledTimes(2);
     });
+
+    it('renders the named export of a loaded module', async () => {
+        const content = lazyContent(async () => ({ordersPanel, other: 42}), 'ordersPanel');
+
+        render(elementFromContent(content));
+
+        expect(await screen.findByText('Orders')).not.toBeNull();
+    });
+
+    it('fails when the loaded module has no export of that name', async () => {
+        // @ts-expect-error - the name is type-checked against the module's exports.
+        const content = lazyContent(async () => ({ordersPanel}), 'tradesPanel'),
+            model = new ErrorBoundaryModel();
+
+        render(errorBoundary({model, children: elementFromContent(content)}));
+
+        await waitFor(() =>
+            expect(model.error).toMatchObject({
+                message: "lazyContent() | The loaded module has no export 'tradesPanel'."
+            })
+        );
+    });
 });
