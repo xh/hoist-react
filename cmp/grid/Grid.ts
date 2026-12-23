@@ -356,8 +356,7 @@ export class GridLocalModel extends HoistModel {
         if (selModel.mode != 'disabled') {
             ret.rowSelection = {
                 mode: selModel.mode == 'single' ? 'singleRow' : 'multiRow',
-                // Not `true`, which has AG Grid deselect the only selected row on a plain click and so
-                // clear the selection midway through a double-click. See `deselectOnModifierClick()`.
+                // Not `true`, which deselects the only selected row on click.
                 enableClickSelection: selModel.isEnabled ? 'enableSelection' : false,
                 isRowSelectable: () => selModel.isEnabled,
                 copySelectedRows: selModel.isEnabled,
@@ -1067,13 +1066,22 @@ export class GridLocalModel extends HoistModel {
         }
     };
 
+    onRowDoubleClicked = evt => {
+        const {model} = this,
+            {node, event} = evt,
+            {treeMode, clicksToExpand, agApi} = model;
+
+        model.onRowDoubleClicked?.(evt);
+
+        if (!event.defaultPrevented && treeMode && clicksToExpand === 2 && node?.allChildrenCount) {
+            agApi.setRowNodeExpanded(node, !node.expanded);
+            consumeEvent(event);
+        }
+    };
+
     /**
-     * Deselect a selected row on Ctrl/Cmd+click, which AG Grid does not do when its
-     * `enableClickSelection` is 'enableSelection'.
-     *
-     * AG Grid raises `rowClicked` after it has applied the click, so `node.isSelected()` is also true
-     * for a row that this click selected. `selModel` updates later, in `onSelectionChanged`, and so
-     * still holds the selection from before the click.
+     * Deselect a row on Ctrl/Cmd+click, which AG Grid skips under 'enableSelection'.
+     * Checks `selModel`, which still holds the pre-click selection, not `node.isSelected()`.
      */
     private deselectOnModifierClick({
         node,
@@ -1095,19 +1103,6 @@ export class GridLocalModel extends HoistModel {
             node.setSelected(false);
         }
     }
-
-    onRowDoubleClicked = evt => {
-        const {model} = this,
-            {node, event} = evt,
-            {treeMode, clicksToExpand, agApi} = model;
-
-        model.onRowDoubleClicked?.(evt);
-
-        if (!event.defaultPrevented && treeMode && clicksToExpand === 2 && node?.allChildrenCount) {
-            agApi.setRowNodeExpanded(node, !node.expanded);
-            consumeEvent(event);
-        }
-    };
 
     /**
      * When a `Grid` context menu is open at the same time as a `Dialog` with `enforceFocus`,
