@@ -1025,15 +1025,19 @@ export class GridLocalModel extends HoistModel {
         model.onKeyDown?.(evt);
     };
 
-    // With both row and cell selection on, Esc leaves cell mode, and in row mode keys that ag-Grid
-    // would apply to cells select rows, as they do without cell selection. Runs before ag-Grid.
+    // With both row and cell selection on, Esc leaves cell mode - and goes no further, so a dialog
+    // around the grid stays open. In row mode, keys that ag-Grid would apply to cells select rows,
+    // as they do without cell selection. Runs before ag-Grid.
     onKeyDownCapture = evt => {
         const {model, rowKeyNavSupport} = this,
             {selModel, cellSelectionModel} = model;
         if (!cellSelectionModel?.isEnabled || !selModel.isEnabled || model.isEditing) return;
 
         if (cellSelectionModel.isCellMode) {
-            if (evt.key === 'Escape') cellSelectionModel.exitCellMode();
+            if (evt.key === 'Escape') {
+                cellSelectionModel.exitCellMode();
+                consumeEvent(evt);
+            }
         } else if (this.isSelectAllKey(evt)) {
             selModel.selectAll();
             consumeEvent(evt);
