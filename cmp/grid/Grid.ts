@@ -134,7 +134,8 @@ export const [Grid, grid] = hoistCmp.withFactory<GridProps>({
                 : 'xh-grid--flat',
             treeMode ? getTreeStyleClasses(treeStyle) : null,
             highlightRowOnClick ? 'xh-grid--highlight-row-on-click' : null,
-            model.cellSelectionModel?.isEnabled ? 'xh-grid--cell-selection' : null
+            model.cellSelectionModel?.isEnabled ? 'xh-grid--cell-selection' : null,
+            model.cellSelectionModel?.isCellMode ? 'xh-grid--cell-mode' : null
         );
 
         const gridContainer = frame({

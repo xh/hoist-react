@@ -242,6 +242,9 @@ that kind of selection does, including what Ctrl/Cmd+C copies:
   the only selected cell, returns to row mode and selects that cell's row.
   `cellSelectionModel.isCellMode` is true in it.
 
+The cell border shows the mode. The focused cell takes `--xh-grid-cell-focused-border-color` in row
+mode, and selected cells take `--xh-grid-range-border-color` in cell mode.
+
 A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
 by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
 

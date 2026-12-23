@@ -329,11 +329,16 @@
 //------------------------
 // Cell range selection
 //------------------------
-// A solid border and a light tint, drawn over the selected-row style. Takes precedence over
-// `--no-cell-focus`, which hides the range border along with the focus border.
+// A solid border and a light tint, drawn over the selected-row style. The border takes the focused
+// cell color in row mode, where the cell is only focused, and the range color in cell mode. Takes
+// precedence over `--no-cell-focus`, which hides the range border along with the focus border.
 .xh-grid--cell-selection .xh-ag-grid {
-  --ag-range-selection-border-color: var(--xh-grid-range-border-color);
+  --ag-range-selection-border-color: var(--xh-grid-cell-focused-border-color);
   --ag-range-selection-background-color: var(--xh-grid-range-bg);
+}
+
+.xh-grid--cell-mode .xh-ag-grid {
+  --ag-range-selection-border-color: var(--xh-grid-range-border-color);
 }
 
 //------------------------
