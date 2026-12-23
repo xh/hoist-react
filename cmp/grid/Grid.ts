@@ -41,7 +41,8 @@ import type {
     GetMainMenuItemsParams,
     GridOptions,
     GridReadyEvent,
-    ProcessCellForExportParams
+    ProcessCellForExportParams,
+    RowClickedEvent
 } from '@xh/hoist/kit/ag-grid';
 import {computed, observer, runInAction, untracked} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
@@ -49,7 +50,17 @@ import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {consumeEvent, isDisplayed, warnIf} from '@xh/hoist/utils/js';
 import {useComposedRefs, createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import {compact, debounce, isBoolean, isEmpty, isEqual, isNil, isPlainObject, merge} from 'lodash';
+import {
+    compact,
+    debounce,
+    get,
+    isBoolean,
+    isEmpty,
+    isEqual,
+    isNil,
+    isPlainObject,
+    merge
+} from 'lodash';
 import type {MouseEvent, PointerEvent} from 'react';
 import type {PartialDeep} from 'type-fest';
 import './Grid.scss';
@@ -345,7 +356,9 @@ export class GridLocalModel extends HoistModel {
         if (selModel.mode != 'disabled') {
             ret.rowSelection = {
                 mode: selModel.mode == 'single' ? 'singleRow' : 'multiRow',
-                enableClickSelection: selModel.isEnabled,
+                // Not `true`, which has AG Grid deselect the only selected row on a plain click and so
+                // clear the selection midway through a double-click. See `deselectOnModifierClick()`.
+                enableClickSelection: selModel.isEnabled ? 'enableSelection' : false,
                 isRowSelectable: () => selModel.isEnabled,
                 copySelectedRows: selModel.isEnabled,
                 checkboxes: false,
@@ -1044,6 +1057,8 @@ export class GridLocalModel extends HoistModel {
             selModel.clear();
         }
 
+        this.deselectOnModifierClick(evt);
+
         model.onRowClicked?.(evt);
 
         if (!event.defaultPrevented && treeMode && clicksToExpand === 1 && node?.allChildrenCount) {
@@ -1051,6 +1066,35 @@ export class GridLocalModel extends HoistModel {
             consumeEvent(event);
         }
     };
+
+    /**
+     * Deselect a selected row on Ctrl/Cmd+click, which AG Grid does not do when its
+     * `enableClickSelection` is 'enableSelection'.
+     *
+     * AG Grid raises `rowClicked` after it has applied the click, so `node.isSelected()` is also true
+     * for a row that this click selected. `selModel` updates later, in `onSelectionChanged`, and so
+     * still holds the selection from before the click.
+     */
+    private deselectOnModifierClick({
+        node,
+        data,
+        event,
+        isEventHandlingSuppressed
+    }: RowClickedEvent) {
+        const {agApi, selModel} = this.model,
+            {ctrlKey, metaKey, shiftKey} = event as globalThis.MouseEvent,
+            clickSelection = get(agApi.getGridOption('rowSelection'), 'enableClickSelection');
+
+        if (
+            clickSelection === 'enableSelection' &&
+            (ctrlKey || metaKey) &&
+            !shiftKey &&
+            !isEventHandlingSuppressed &&
+            selModel.selectedIds.includes(data?.id)
+        ) {
+            node.setSelected(false);
+        }
+    }
 
     onRowDoubleClicked = evt => {
         const {model} = this,
