@@ -27,8 +27,9 @@ import {GridFindFieldImplModel} from './impl/GridFindFieldImplModel';
 /**
  * What a {@link GridFindField} finds and moves between:
  * - `rows` - matching records, which it selects.
- * - `cells` - matching cells, as Excel's Find does, selecting the row of each match. Column headers
- *   are also searched if `includeHeaders` is set.
+ * - `cells` - matching cells, as Excel's Find does, selecting each match as a one-cell range. In a
+ *   grid with `selModel`, a step enters cell mode, so no record is selected. Column headers are
+ *   also searched if `includeHeaders` is set.
  */
 export type GridFindFieldMode = 'rows' | 'cells';
 
