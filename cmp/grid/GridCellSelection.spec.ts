@@ -36,14 +36,14 @@ describe('GridCellSelectionModel', () => {
         });
     });
 
-    it("is not supported with selModel mode 'multiple'", () => {
+    it("is supported with selModel mode 'multiple'", () => {
         const gridModel = new GridModel({
             columns: [{field: 'name'}],
             selModel: 'multiple',
             cellSelectionModel: true
         });
         onTestFinished(() => gridModel.destroy());
-        expect(gridModel.cellSelectionModel).toBeNull();
+        expect(gridModel.cellSelectionModel).not.toBeNull();
     });
 
     it("stays off, with a warning, without ag-Grid's CellSelectionModule", async () => {

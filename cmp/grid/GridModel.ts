@@ -184,10 +184,10 @@ export interface GridConfig {
      * True to let users select ranges of cells, as in Excel, and copy them with Ctrl/Cmd+C.
      * Read the ranges from {@link GridModel.cellSelectionModel}. Default false.
      *
-     * The selected record follows the active cell, where the newest range started. Requires
-     * ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only. Not supported with
-     * `selModel` mode `multiple` - cell selection is turned off with a warning in that case. Ranges
-     * and the focused cell are always outlined, overriding `showCellFocus: false`.
+     * With `selModel` enabled, a click selects a row and a drag selects cells - see
+     * {@link GridCellSelectionModel}. Requires ag-Grid Enterprise with `CellSelectionModule`
+     * registered. Desktop only. Ranges and the focused cell are always outlined, overriding
+     * `showCellFocus: false`.
      */
     cellSelectionModel?: boolean;
 
@@ -2345,12 +2345,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
         if (XH.isMobileApp) {
             this.logWarn(
                 'GridConfig.cellSelectionModel is not supported on mobile and will be ignored.'
-            );
-            return null;
-        }
-        if (this.selModel.mode === 'multiple') {
-            this.logWarn(
-                "GridConfig.cellSelectionModel is not supported with selModel mode 'multiple' and will be ignored."
             );
             return null;
         }

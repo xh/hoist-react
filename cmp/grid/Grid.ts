@@ -50,7 +50,7 @@ import {consumeEvent, isDisplayed, warnIf} from '@xh/hoist/utils/js';
 import {useComposedRefs, createObservableRef, getLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
 import {compact, debounce, isBoolean, isEmpty, isEqual, isNil, isPlainObject, merge} from 'lodash';
-import type {MouseEvent} from 'react';
+import type {MouseEvent, PointerEvent} from 'react';
 import type {PartialDeep} from 'type-fest';
 import './Grid.scss';
 import {GridModel} from './GridModel';
@@ -138,7 +138,9 @@ export const [Grid, grid] = hoistCmp.withFactory<GridProps>({
             ],
             testId,
             onKeyDown: impl.onKeyDown,
+            onKeyDownCapture: impl.onKeyDownCapture,
             onMouseDown: impl.onViewMouseDown,
+            onPointerDown: impl.onViewPointerDown,
             ref: useComposedRefs(impl.viewRef, model.viewRef, ref)
         });
 
@@ -218,10 +220,12 @@ export class GridLocalModel extends HoistModel {
     }
 
     // The grid that cell selection ran in is gone - don't rely on `cellSelectionReaction` to see
-    // `agApi` cleared, as it is disposed with this model.
+    // `agApi` cleared, as it is disposed with this model. Turn it off after this model's reactions
+    // are disposed, so they don't run against the destroyed grid.
     override destroy() {
-        this.model?.cellSelectionModel?.setEnabled(false);
+        const cellSelectionModel = this.model?.cellSelectionModel;
         super.destroy();
+        cellSelectionModel?.setEnabled(false);
     }
 
     override onLinked() {
@@ -243,7 +247,8 @@ export class GridLocalModel extends HoistModel {
             this.validationDisplayReaction(),
             this.modalReaction(),
             this.dashContainerReaction(),
-            this.cellSelectionReaction()
+            this.cellSelectionReaction(),
+            this.cellModeReaction()
         );
 
         this.agOptions = merge(this.createDefaultAgOptions(), this.componentProps.agOptions || {});
@@ -390,13 +395,10 @@ export class GridLocalModel extends HoistModel {
             {contextMenu} = model;
         if (!contextMenu || model.isEditing) return [];
 
-        // Manipulate selection if needed - but not on a right-click inside a cell range, which
-        // keeps the range and its selected record, as in Excel.
+        // Manipulate selection if needed - but not in cell mode, where no record is selected.
         const record = params.node?.data,
-            {selModel, cellSelectionModel} = model,
-            colId = params.column?.getColId(),
-            isInCellRange = record && colId && cellSelectionModel?.isCellSelected(record, colId);
-        if (selModel.isEnabled && !isInCellRange) {
+            {selModel, cellSelectionModel} = model;
+        if (selModel.isEnabled && !cellSelectionModel?.isCellMode) {
             // Adjust selection to target record -- and sync to grid immediately.
             if (record && !selModel.selectedRecords.includes(record)) {
                 selModel.select(record);
@@ -632,7 +634,7 @@ export class GridLocalModel extends HoistModel {
     }
 
     // Cell selection needs ag-Grid's enterprise CellSelectionModule, which can only be checked once
-    // the grid exists. Turn it on then, with row click selection off - the ranges drive selection.
+    // the grid exists. Turn it on then.
     cellSelectionReaction(): ReactionSpec<GridApi> {
         const {model} = this,
             {cellSelectionModel} = model;
@@ -649,19 +651,29 @@ export class GridLocalModel extends HoistModel {
                     return;
                 }
 
-                const rowSelection = agApi.getGridOption('rowSelection'),
-                    opts: GridOptions = {cellSelection: true};
-                if (isPlainObject(rowSelection)) {
-                    opts.rowSelection = {
-                        ...(rowSelection as Exclude<GridOptions['rowSelection'], string>),
-                        enableClickSelection: false,
-                        copySelectedRows: false
-                    };
-                }
-                agApi.updateGridOptions(opts);
+                agApi.setGridOption('cellSelection', true);
                 cellSelectionModel.setEnabled(true);
             },
             fireImmediately: true
+        };
+    }
+
+    // A click selects rows in row mode only.
+    cellModeReaction(): ReactionSpec<boolean> {
+        const {model} = this,
+            {cellSelectionModel, selModel} = model;
+        if (!cellSelectionModel || !selModel.isEnabled) return null;
+
+        return {
+            track: () => cellSelectionModel.isCellMode,
+            run: isCellMode => {
+                const rowSelection = model.agApi?.getGridOption('rowSelection');
+                if (!isPlainObject(rowSelection)) return;
+                model.agApi.setGridOption('rowSelection', {
+                    ...(rowSelection as Exclude<GridOptions['rowSelection'], string>),
+                    enableClickSelection: !isCellMode
+                });
+            }
         };
     }
 
@@ -966,6 +978,11 @@ export class GridLocalModel extends HoistModel {
         }
     };
 
+    // ag-Grid handles presses on cells at pointerdown, and cancels the mousedown after a Shift one.
+    onViewPointerDown = (evt: PointerEvent) => {
+        this.model.cellSelectionModel?.notePointerDown(evt.nativeEvent);
+    };
+
     onCellMouseDown = evt => {
         const {model} = this;
         if (model.highlightRowOnClick) {
@@ -981,7 +998,12 @@ export class GridLocalModel extends HoistModel {
         const {model} = this,
             {selModel} = model;
 
-        if ((evt.ctrlKey || evt.metaKey) && evt.key === 'a' && selModel.mode === 'multiple') {
+        // With cell selection on, `onKeyDownCapture` handles Ctrl/Cmd+A.
+        if (
+            this.isSelectAllKey(evt) &&
+            selModel.mode === 'multiple' &&
+            !model.cellSelectionModel?.isEnabled
+        ) {
             selModel.selectAll();
             return;
         }
@@ -989,14 +1011,36 @@ export class GridLocalModel extends HoistModel {
         model.onKeyDown?.(evt);
     };
 
+    // With both row and cell selection on, Esc leaves cell mode, and in row mode keys that ag-Grid
+    // would apply to cells select rows, as they do without cell selection. Runs before ag-Grid.
+    onKeyDownCapture = evt => {
+        const {model, rowKeyNavSupport} = this,
+            {selModel, cellSelectionModel} = model;
+        if (!cellSelectionModel?.isEnabled || !selModel.isEnabled || model.isEditing) return;
+
+        if (cellSelectionModel.isCellMode) {
+            if (evt.key === 'Escape') cellSelectionModel.exitCellMode();
+        } else if (this.isSelectAllKey(evt)) {
+            selModel.selectAll();
+            consumeEvent(evt);
+        } else if (evt.shiftKey && (evt.key === 'ArrowUp' || evt.key === 'ArrowDown')) {
+            rowKeyNavSupport?.extendRowSelection(evt.key === 'ArrowUp');
+            consumeEvent(evt);
+        }
+    };
+
+    private isSelectAllKey(evt: KeyboardEvent): boolean {
+        return (evt.ctrlKey || evt.metaKey) && evt.key === 'a';
+    }
+
     onRowClicked = evt => {
         const {model} = this,
             {node, event} = evt,
             {selModel, treeMode, clicksToExpand, agApi} = model;
 
-        // With cell selection on, the ranges set the selection - including a Shift+click that
-        // extends a range from a body row into a pinned row.
-        if (evt.rowPinned && !model.cellSelectionModel?.isEnabled) {
+        // Not in cell mode, where clicks select cells - including a Shift+click that extends a
+        // range from a body row into a pinned row.
+        if (evt.rowPinned && !model.cellSelectionModel?.isCellMode) {
             selModel.clear();
         }
 
