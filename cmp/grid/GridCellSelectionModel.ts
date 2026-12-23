@@ -60,9 +60,9 @@ export interface GridCell {
  *
  * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
  * change, when the rows a range covers change, when columns are shown, hidden, pinned or moved or
- * a column group expands or collapses, and when app code selects a record. Ranges are kept through
- * in-place value updates, including a `loadData()` that only changes values, with `ranges` updated
- * to the latest records. Clearing the ranges returns to row mode.
+ * a column group expands or collapses, and in cell mode when app code selects a record. Ranges are
+ * kept through in-place value updates, including a `loadData()` that only changes values, with
+ * `ranges` updated to the latest records. Clearing the ranges returns to row mode.
  *
  * Requires ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only.
  */
@@ -79,22 +79,26 @@ export class GridCellSelectionModel extends HoistModel {
 
     /**
      * True in cell mode, where gestures select cells and no row is selected. With `selModel`
-     * enabled, the grid starts in row mode, where gestures select rows and `ranges` is empty.
-     * Dragging across cells, Shift+Left/Right and `selectRangeAsync()` enter cell mode. Esc, a click
-     * on the only selected cell, and clearing the ranges return to row mode. Without `selModel`,
-     * the grid is always in cell mode.
+     * enabled, the grid starts in row mode, where gestures select rows and `ranges` holds only the
+     * focused cell, if its row is selected. Dragging across cells, Shift+Left/Right and a
+     * `selectRangeAsync()` of more than one cell enter cell mode. Esc, a click on the only selected
+     * cell, a `selectRangeAsync()` of one cell, and clearing the ranges return to row mode. Without
+     * `selModel`, the grid is always in cell mode.
      */
     get isCellMode(): boolean {
         return this.isEnabled && (!this.gridModel.selModel.isEnabled || this.isCellModeOn);
     }
 
-    /** Selected ranges, oldest first. The last range is the newest. Empty in row mode. */
+    /**
+     * Selected ranges, oldest first. The last range is the newest. In row mode, the focused cell if
+     * its row is selected, else empty.
+     */
     @observableRef accessor ranges: GridCellRange[] = [];
 
     /**
      * The cell where the newest range started, which a drag, Shift+click or Shift+arrow extends
-     * from - Excel's active cell. Null with no ranges, as in row mode, or if the newest range
-     * started on a row with no record: a group row, or a row an app pins.
+     * from - Excel's active cell. Null with no ranges, or if the newest range started on a row with
+     * no record: a group row, or a row an app pins.
      */
     @observableRef accessor activeCell: GridCell = null;
 
@@ -157,7 +161,11 @@ export class GridCellSelectionModel extends HoistModel {
             {
                 track: () => selModel.selectedIds,
                 run: () => {
-                    if (this.isCellMode && !selModel.isEmpty) this.clear();
+                    if (!this.isCellMode) {
+                        this.syncRanges();
+                    } else if (!selModel.isEmpty) {
+                        this.clear();
+                    }
                 }
             }
         );
@@ -185,7 +193,7 @@ export class GridCellSelectionModel extends HoistModel {
      * Replace the ranges with one range, whose top-left cell becomes the `activeCell`. A range has
      * no gaps, so it covers every row from the first of `records` to the last, and every column
      * from the first of `columns` to the last, in display order - including any group rows and
-     * columns between them.
+     * columns between them. A range of one cell selects its row, as a click does.
      * @param range - records, or ids, and columns, or colIds, to cover.
      */
     async selectRangeAsync(
@@ -226,7 +234,7 @@ export class GridCellSelectionModel extends HoistModel {
             columnStart: displayedColIds[min(colIdxs)],
             columnEnd: displayedColIds[max(colIdxs)]
         });
-        this.enterCellMode();
+        if (!coversMultipleCells(agApi.getCellRanges())) this.leaveCellMode();
         // ag-Grid reports the change asynchronously - read it now, so this resolves with it done.
         this.noteAgRangesChanged({started: true, finished: true});
     }
@@ -252,11 +260,7 @@ export class GridCellSelectionModel extends HoistModel {
         // ag-Grid reports each cell crossed during a drag. The drag cannot move the start of the
         // range, so the ranges are read only as it starts and ends.
         if (!started && !finished) return;
-        if (this.isCellMode) {
-            this.setRanges(this.readAgRanges(), this.readAgActiveCell());
-        } else {
-            this.setRanges([]);
-        }
+        this.syncRanges();
     }
 
     /**
@@ -318,8 +322,7 @@ export class GridCellSelectionModel extends HoistModel {
         if (!this.isCellModeOn) return;
         const range = last(this.gridModel.agApi?.getCellRanges());
         if (range?.startRow) this.focusCell(range.startRow, range.startColumn);
-        this.setRanges([]);
-        this.selectActiveRow();
+        this.leaveCellMode();
     }
 
     /**
@@ -373,6 +376,27 @@ export class GridCellSelectionModel extends HoistModel {
     private enterCellMode() {
         this.isCellModeOn = true;
         this.gridModel.selModel.clear();
+    }
+
+    @action
+    private leaveCellMode() {
+        this.isCellModeOn = false;
+        this.selectActiveRow();
+        this.syncRanges();
+    }
+
+    // Read the ranges from ag-Grid. Row mode keeps only a focused cell in a selected row. Run on
+    // both range and row selection changes, as ag-Grid reports them in either order.
+    @action
+    private syncRanges() {
+        const ranges = this.readAgRanges(),
+            activeCell = this.readAgActiveCell(),
+            {selectedIds} = this.gridModel.selModel;
+        if (this.isCellMode || (activeCell && selectedIds.includes(activeCell.record.id))) {
+            this.setRanges(ranges, activeCell);
+        } else {
+            this.setRanges([]);
+        }
     }
 
     // True if ag-Grid's range, as a click has just set it, is the cell that was the only one selected.
