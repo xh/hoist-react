@@ -169,10 +169,10 @@ const tabModel = new TabContainerModel({
 });
 ```
 
-A spinner shows while the chunk loads. A failed load is caught by the tab's error boundary, and
-clearing that error tries the load again. The module must not also be imported statically by code
-that loads at startup, or it stays in the initial bundle. `lazyContent` works the same way for the
-`content` of a dash view, dock view or mobile navigator page.
+A load mask shows while the chunk loads. If the load fails, an error message with a Retry button
+shows in its place. The module must not also be imported statically by code that loads at startup,
+or it stays in the initial bundle. `lazyContent` works the same way for the `content` of a dash
+view, dock view or mobile navigator page.
 
 ### Refresh Modes
 

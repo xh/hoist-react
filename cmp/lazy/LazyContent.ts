@@ -4,14 +4,16 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {errorBoundary, ErrorBoundaryModel} from '@xh/hoist/cmp/error';
 import {frame} from '@xh/hoist/cmp/layout';
-import {spinner} from '@xh/hoist/cmp/spinner';
-import type {Content} from '@xh/hoist/core';
-import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
+import {mask} from '@xh/hoist/cmp/mask';
+import type {Content, HoistProps} from '@xh/hoist/core';
+import {hoistCmp, useLocalModel} from '@xh/hoist/core';
 import {observableRef, runInAction} from '@xh/hoist/mobx';
-import {throwIf} from '@xh/hoist/utils/js';
+import {sharePendingPromise, throwIf} from '@xh/hoist/utils/js';
 import {elementFromContent} from '@xh/hoist/utils/react';
 import {isEmpty} from 'lodash';
+import {useEffect} from 'react';
 
 /**
  * Wrap content so that its code loads only when it is first rendered.
@@ -33,10 +35,10 @@ import {isEmpty} from 'lodash';
  * lazyContent(() => import('./charts/ChartsTab').then(m => (wide ? m.wideTab : m.chartsTab)))
  * ```
  *
- * The loader runs on first render and a spinner shows until it resolves. Once loaded, the content
- * renders at once on every later mount. If the loader rejects, the error is thrown during render,
- * where the `ErrorBoundary` of the hosting container catches it. Clearing that error mounts the
- * content afresh, which runs the loader again.
+ * The loader runs on first mount and a mask shows until it resolves. Once loaded, the content
+ * renders at once on every later mount. If the loader rejects, an error message with a Retry button
+ * shows in place of the content. Errors thrown by the loaded content go to the hosting container's
+ * `ErrorBoundary`, as for any other content.
  *
  * The value returned is an element factory that passes its props on to the loaded content. It is
  * typed as `Content` because that is its intended use. To call it directly in a render function,
@@ -45,34 +47,22 @@ import {isEmpty} from 'lodash';
  * Code imported statically elsewhere in the app stays in the initial bundle, so the module passed
  * to `import()` must not also be imported at the top of another eagerly loaded file.
  *
- * @param loader - function returning a Promise of a module, typically a dynamic `import()`.
- * @param exportName - name of the module's export to render.
+ * @param loader - function returning a Promise of a module, typically a dynamic `import()`, or of
+ *      the content itself.
+ * @param exportName - name of the module's export to render. Omit if the loader resolves with the
+ *      content itself.
  */
-export function lazyContent<M extends object>(
-    loader: () => Promise<M>,
-    exportName: ContentExport<M>
-): Content;
-/**
- * @param loader - function returning a Promise of the content to render.
- */
-export function lazyContent(loader: () => Promise<Content>): Content;
-export function lazyContent(loader: () => Promise<any>, exportName?: string): Content {
-    const source = new LazySource(
-        exportName ? () => loader().then(module => module[exportName]) : loader,
-        exportName
-    );
+export function lazyContent<M>(loader: () => Promise<M>, exportName?: keyof M & string): Content {
+    const contentLoader = new ContentLoader(loader, exportName);
 
     return hoistCmp.factory({
         displayName: 'LazyContent',
         model: false,
         render(props) {
-            const impl = useLocalModel(() => new LazyContentLocalModel(source)),
-                {content, error} = impl;
-
-            if (error) throw error;
+            const {content} = contentLoader;
             return content
                 ? elementFromContent(content, isEmpty(props) ? null : props)
-                : loadingFallback();
+                : loadingDisplay({contentLoader});
         }
     });
 }
@@ -80,67 +70,53 @@ export function lazyContent(loader: () => Promise<any>, exportName?: string): Co
 //------------------
 // Implementation
 //------------------
-/** Names of the exports of module `M` that can be rendered as `Content`. */
-type ContentExport<M> = {[K in keyof M]: M[K] extends Content ? K : never}[keyof M] & string;
-
 /** The content of one `lazyContent()` call, shared by every component that renders it. */
-class LazySource {
-    content: Content = null;
-    private pending: Promise<Content> = null;
+class ContentLoader {
+    @observableRef accessor content: Content = null;
 
     constructor(
-        private loader: () => Promise<Content>,
+        private loadFn: () => Promise<any>,
         private exportName: string
     ) {}
 
     /** Load the content, joining a load already in flight. A failed load can be tried again. */
-    loadAsync(): Promise<Content> {
-        this.pending ??= this.loader()
-            .then(content => {
-                throwIf(
-                    content == null,
-                    this.exportName
-                        ? `lazyContent() | The loaded module has no export '${this.exportName}'.`
-                        : 'lazyContent() | The loader resolved with no content.'
-                );
-                return (this.content = content);
+    @sharePendingPromise
+    async loadAsync(): Promise<void> {
+        const {exportName} = this,
+            ret = await this.loadFn(),
+            content = exportName ? ret[exportName] : ret;
+        throwIf(
+            content == null,
+            exportName
+                ? `lazyContent() | The loaded module has no export '${exportName}'.`
+                : 'lazyContent() | The loader resolved with no content.'
+        );
+        runInAction(() => (this.content = content));
+    }
+}
+
+// Masks while the content loads. A failed load shows an error whose Retry loads again.
+const loadingDisplay = hoistCmp.factory<HoistProps & {contentLoader: ContentLoader}>({
+    displayName: 'LazyContentLoadingDisplay',
+    model: false,
+    render({contentLoader}) {
+        const errorBoundaryModel = useLocalModel(ErrorBoundaryModel),
+            {error} = errorBoundaryModel;
+
+        // Load on mount, and again when Retry clears the error.
+        useEffect(() => {
+            if (!error && !contentLoader.content) {
+                contentLoader.loadAsync().catch(e => errorBoundaryModel.handleError(e));
+            }
+        }, [error, contentLoader, errorBoundaryModel]);
+
+        return errorBoundary({
+            model: errorBoundaryModel,
+            children: frame({
+                className: 'xh-lazy-content',
+                position: 'relative',
+                children: mask({isDisplayed: true, spinner: true})
             })
-            .finally(() => (this.pending = null));
-        return this.pending;
+        });
     }
-}
-
-/** State of one mounted component - its error is local, so a fresh mount tries the load again. */
-class LazyContentLocalModel extends HoistModel {
-    override xhImpl = true;
-
-    @observableRef accessor content: Content = null;
-    @observableRef accessor error: unknown = null;
-
-    constructor(private source: LazySource) {
-        super();
-        this.content = source.content;
-    }
-
-    override onLinked() {
-        if (!this.content) this.loadContentAsync();
-    }
-
-    private async loadContentAsync() {
-        try {
-            const content = await this.source.loadAsync();
-            runInAction(() => (this.content = content));
-        } catch (e) {
-            runInAction(() => (this.error = e));
-        }
-    }
-}
-
-function loadingFallback() {
-    return frame({
-        className: 'xh-lazy-content',
-        alignItems: 'center',
-        justifyContent: 'center',
-        children: spinner()
-    });
-}
+});
