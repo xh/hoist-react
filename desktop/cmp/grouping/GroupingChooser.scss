@@ -6,6 +6,15 @@
  */
 
 .xh-grouping-chooser {
+  .xh-button.xh-grouping-chooser-button {
+    // Truncate a long label with an ellipsis, inside the flex row.
+    &--as-input > .xh-button__text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
   // Outer box is sized via layoutSupport - all nested inner elements should stretch to fill.
   .xh-popover__target-wrapper,
   .xh-grouping-chooser-button {

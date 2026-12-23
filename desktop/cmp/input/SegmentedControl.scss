@@ -192,13 +192,8 @@
   background: none;
 }
 
-// A label too long for its option truncates with an ellipsis, rather than spilling past the option
-// and the tray. Icons keep their size - only the label gives way.
 .xh-segmented-control__option-text {
   flex: 0 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .xh-segmented-control__options {
@@ -220,9 +215,6 @@
 // Hoist segmented control styles
 //-----------------------------------------------
 .xh-segmented-control {
-  // Let a flex parent shrink the control below its options' full width - they truncate to fit.
-  min-width: 0;
-
   // The inset of the options in the tray, and their side padding, by size. The size class on the
   // root sets the input height and font, which the tray and options read.
   --_inset: var(--xh-segmented-control-padding);
@@ -250,8 +242,15 @@
     box-sizing: border-box;
     height: var(--xh-input-height);
 
-    // Labels never wrap - buttons have a fixed height, so a second line would spill out.
+    // Options in a space too narrow for them clip at the tray's edge rather than spilling past it.
+    // Clipping at the padding edge spares the selected option's shadow, which sits in the inset.
+    overflow: clip;
+
+    // Labels never wrap - buttons have a fixed height, so a second line would spill out. Options
+    // never shrink below their labels, which would let a label spill over its neighbors - the
+    // tray clips them instead.
     > .xh-segmented-control__option {
+      flex-shrink: 0;
       min-height: 0;
       min-width: calc(var(--xh-input-height) - 2 * var(--_inset));
       padding: 0 var(--_option-padding-x);
@@ -309,17 +308,22 @@
   // Not filling - shrink the tray to its options. The tray is a block-level flex container, so it
   // spans its parent regardless; the `--fill` rules set only whether the options themselves grow.
   // Without this, an unfilled control leaves an empty run of tray to the right of its options.
-  // The max-width keeps the tray within a parent narrower than its options, which then truncate.
   &:not(#{&}--fill) .xh-segmented-control__options {
     width: fit-content;
-    max-width: 100%;
   }
 
   // Equal segment widths - zeroing the flex basis makes each option take an identical share of the
   // tray. A flex-grow alone divides only the leftover space, leaving options at differing widths.
-  // A label longer than its share truncates with an ellipsis (see the option text above).
+  // The min-width keeps that equal share from shrinking an option below its own label. A zero
+  // basis otherwise lets each option fall to its fixed 30px min-width, which is unrelated to its
+  // content: the horizontal padding is eaten first, then a single-word label spills past the
+  // border, since it can neither wrap nor ellipsize. With labels held to one line above,
+  // min-content is the full label width, not just its longest word. Options only stop sharing
+  // equally once there is genuinely not enough room, and then only the ones that need the space
+  // keep it.
   &--fill#{&}--equal-widths .xh-segmented-control__options > .xh-segmented-control__option {
     flex-basis: 0;
+    min-width: min-content;
   }
 
   // Tray background suppressed - a lighter presentation, with no fill behind the options.
