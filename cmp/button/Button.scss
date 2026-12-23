@@ -156,8 +156,6 @@
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  // A label wider than the button runs evenly into the padding on both sides, then clips at the
-  // button's edge rather than spilling past it.
   justify-content: center;
   overflow: clip;
   gap: var(--xh-icon-gap);
