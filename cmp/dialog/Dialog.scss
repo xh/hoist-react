@@ -25,6 +25,9 @@ $margin: 32px;
   min-height: 100%;
   padding: var(--xh-safe-area-inset);
   user-select: none;
+  // Clip the resize handles, which sit half outside the dialog, at the window's edge. Otherwise a
+  // dialog moved against the edge makes the overlay scroll.
+  overflow: clip;
   // Internal, not a theme var: the height of the window inside its safe areas. The dialog takes
   // its height limit from this.
   --xh-dialog-fill-height: calc(
