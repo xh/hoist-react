@@ -665,7 +665,9 @@ export class GridLocalModel extends HoistModel {
                     return;
                 }
 
-                agApi.setGridOption('cellSelection', true);
+                agApi.setGridOption('cellSelection', {
+                    suppressMultiRanges: cellSelectionModel.mode === 'singleRange'
+                });
                 cellSelectionModel.setEnabled(true);
             },
             fireImmediately: true

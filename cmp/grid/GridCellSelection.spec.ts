@@ -36,6 +36,19 @@ describe('GridCellSelectionModel', () => {
         });
     });
 
+    it("takes a mode, where true means 'multipleRanges' and false 'disabled'", () => {
+        const modeOf = (cellSelectionModel: GridConfig['cellSelectionModel']) => {
+            const gridModel = new GridModel({columns: [{field: 'name'}], cellSelectionModel});
+            onTestFinished(() => gridModel.destroy());
+            return gridModel.cellSelectionModel?.mode ?? null;
+        };
+        expect(modeOf('singleRange')).toBe('singleRange');
+        expect(modeOf('multipleRanges')).toBe('multipleRanges');
+        expect(modeOf(true)).toBe('multipleRanges');
+        expect(modeOf('disabled')).toBeNull();
+        expect(modeOf(false)).toBeNull();
+    });
+
     it("is supported with selModel mode 'multiple'", () => {
         const gridModel = new GridModel({
             columns: [{field: 'name'}],

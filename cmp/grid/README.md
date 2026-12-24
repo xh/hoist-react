@@ -215,12 +215,18 @@ gridModel.hasSelection;     // Boolean
 
 ### Cell Range Selection
 
-Set `cellSelectionModel: true` to let users select ranges of cells, as in Excel. Click, drag,
-Shift+click and Shift+arrow select a range, Ctrl/Cmd+click adds one, and Ctrl/Cmd+C copies the cells
-as export values. Requires ag-Grid Enterprise `CellSelectionModule`. Desktop only.
+Set `cellSelectionModel` to let users select ranges of cells, as in Excel. Click, drag, Shift+click
+and Shift+arrow select a range, and Ctrl/Cmd+C copies the cells as export values. The mode sets how
+many ranges a user can select, as `selModel` does for records:
+
+- `'multipleRanges'` - Ctrl/Cmd+click adds a range. `true` means this mode.
+- `'singleRange'` - Ctrl/Cmd+click starts a new range instead.
+- `'disabled'` - the default. `false` means this mode.
+
+Requires ag-Grid Enterprise `CellSelectionModule`. Desktop only.
 
 ```typescript
-const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+const gridModel = new GridModel({cellSelectionModel: 'multipleRanges', columns: [...]});
 
 // All observable
 const {cellSelectionModel} = gridModel;
@@ -232,21 +238,29 @@ cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the rang
 cellSelectionModel.clear();
 ```
 
-With `selModel` enabled, the grid is in row mode or cell mode. Each mode works as a grid with only
-that kind of selection does, including what Ctrl/Cmd+C copies:
+With `selModel` enabled, the grid is in row mode or cell mode, and rows come first. Each mode works
+as a grid with only that kind of selection does, including what Ctrl/Cmd+C copies, apart from the
+gestures that switch between them:
 
 - **Row mode** - the default. Clicks and keys select rows. `cellSelectionModel.ranges` holds only
   the focused cell, while its row is selected, so `activeCell` follows clicks and arrow keys.
-- **Cell mode** - clicks and keys select cells, and no row is selected. Dragging across cells,
-  Shift+Left/Right and a `selectRangeAsync()` of more than one cell enter it. Esc, or a click on
-  the only selected cell, returns to row mode and selects that cell's row.
-  `cellSelectionModel.isCellMode` is true in it.
+- **Cell mode** - for building ranges of cells. Dragging across cells, Shift+Left/Right and a
+  `selectRangeAsync()` of more than one cell enter it. There, drags, Shift and Ctrl/Cmd+clicks and
+  keys select cells, and no row is selected. A plain click returns to row mode and selects its row,
+  and Esc selects the row of the active cell. `cellSelectionModel.isCellMode` is true in it.
+
+On desktop, `selModel` defaults to `'single'`, so a grid that sets only `cellSelectionModel` has
+both modes. Set `selModel: 'disabled'` for a grid that puts cells first.
 
 The cell border shows the mode. The focused cell takes `--xh-grid-cell-focused-border-color` in row
 mode, and selected cells take `--xh-grid-range-border-color` in cell mode.
 
 A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
 by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
+
+A range belongs to rows by position, so a sort, filter, expand or data change that moves the rows
+under it clears it. The active cell belongs to its record, and stays selected as that record moves,
+while it is displayed.
 
 Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
 or tree expand or collapse, when rows are added, removed or moved within a range, and when columns

@@ -181,15 +181,17 @@ export interface GridConfig {
     filterModel?: GridFilterModelConfig | boolean;
 
     /**
-     * True to let users select ranges of cells, as in Excel, and copy them with Ctrl/Cmd+C.
-     * Read the ranges from {@link GridModel.cellSelectionModel}. Default false.
+     * Mode for selecting ranges of cells, as in Excel, and copying them with Ctrl/Cmd+C:
+     * `'singleRange'`, `'multipleRanges'` - which adds ranges with Ctrl/Cmd+click - or
+     * `'disabled'`. True means `'multipleRanges'` and false `'disabled'`, the default. Read the
+     * ranges from {@link GridModel.cellSelectionModel}.
      *
      * With `selModel` enabled, a click selects a row and a drag selects cells - see
      * {@link GridCellSelectionModel}. Requires ag-Grid Enterprise with `CellSelectionModule`
      * registered. Desktop only. Ranges and the focused cell are always outlined, overriding
      * `showCellFocus: false`.
      */
-    cellSelectionModel?: boolean;
+    cellSelectionModel?: 'singleRange' | 'multipleRanges' | 'disabled' | boolean;
 
     /**
      * Config for this grid's column chooser, a bare {@link ColChooserMode} to enable the default
@@ -260,7 +262,7 @@ export interface GridConfig {
     /** True to render cell borders. */
     cellBorders?: boolean;
 
-    /** True to highlight the focused cell with a border. */
+    /** True to outline the focused cell after a click as well. Keyboard focus is always outlined. */
     showCellFocus?: boolean;
 
     /** True to suppress display of the grid's header row. */
@@ -631,7 +633,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
 
     @managed filterModel: GridFilterModel;
 
-    /** Cell range selection state - null unless `GridConfig.cellSelectionModel` is set. */
+    /** Cell range selection state - null unless `GridConfig.cellSelectionModel` enables it. */
     @managed cellSelectionModel: GridCellSelectionModel;
     @managed agGridModel: AgGridModel;
     viewRef: RefObject<HTMLDivElement> = createRef();
@@ -2340,15 +2342,18 @@ export class GridModel extends HoistModel implements GridLikeModel {
         );
     }
 
-    private parseCellSelectionModel(cellSelectionModel: boolean): GridCellSelectionModel {
-        if (!cellSelectionModel) return null;
+    private parseCellSelectionModel(
+        cellSelectionModel: GridConfig['cellSelectionModel']
+    ): GridCellSelectionModel {
+        const mode = cellSelectionModel === true ? 'multipleRanges' : cellSelectionModel;
+        if (!mode || mode === 'disabled') return null;
         if (XH.isMobileApp) {
             this.logWarn(
                 'GridConfig.cellSelectionModel is not supported on mobile and will be ignored.'
             );
             return null;
         }
-        return new GridCellSelectionModel(this);
+        return new GridCellSelectionModel(this, mode);
     }
 
     private parseFilterModel(filterModel: GridConfig['filterModel']) {

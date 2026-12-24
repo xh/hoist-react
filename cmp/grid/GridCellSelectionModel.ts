@@ -52,17 +52,19 @@ export interface GridCell {
  * Cell range selection state for a {@link GridModel}, created when
  * `GridConfig.cellSelectionModel` is set. Available as `GridModel.cellSelectionModel`.
  *
- * Users select ranges of cells by clicking, dragging, Shift+clicking and Shift+arrowing, and add
- * further ranges with Ctrl/Cmd+click. Ctrl/Cmd+C copies the selected cells.
+ * Users select ranges of cells by clicking, dragging, Shift+clicking and Shift+arrowing. In
+ * `multipleRanges` mode, they add further ranges with Ctrl/Cmd+click. Ctrl/Cmd+C copies the
+ * selected cells.
  *
  * With `selModel` enabled, the grid is in row mode or cell mode - see `isCellMode`. Each mode works
  * as a grid with only that kind of selection does.
  *
- * Ranges are cleared when the user sorts or filters, when `groupBy` or the expanded tree nodes
- * change, when the rows a range covers change, when columns are shown, hidden, pinned or moved or
- * a column group expands or collapses, and in cell mode when app code selects a record. Ranges are
- * kept through in-place value updates, including a `loadData()` that only changes values, with
- * `ranges` updated to the latest records. Clearing the ranges returns to row mode.
+ * Ranges are cleared when the rows a range covers change - after a sort, filter, expand, `groupBy`
+ * or data change - which keeps the active cell selected if its record is still displayed. They are
+ * also cleared when columns are shown, hidden, pinned or moved or a column group expands or
+ * collapses, and in cell mode when app code selects a record. Ranges are kept through in-place
+ * value updates, including a `loadData()` that only changes values, with `ranges` updated to the
+ * latest records. Clearing the ranges returns to row mode.
  *
  * Requires ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only.
  */
@@ -70,6 +72,9 @@ export class GridCellSelectionModel extends HoistModel {
     override xhImpl = true;
 
     readonly gridModel: GridModel;
+
+    /** How many ranges a user can select at once - see `GridConfig.cellSelectionModel`. */
+    readonly mode: 'singleRange' | 'multipleRanges';
 
     /**
      * True when cell selection is active in the rendered grid. False until a `Grid` component
@@ -81,8 +86,8 @@ export class GridCellSelectionModel extends HoistModel {
      * True in cell mode, where gestures select cells and no row is selected. With `selModel`
      * enabled, the grid starts in row mode, where gestures select rows and `ranges` holds only the
      * focused cell, if its row is selected. Dragging across cells, Shift+Left/Right and a
-     * `selectRangeAsync()` of more than one cell enter cell mode. Esc, a click on the only selected
-     * cell, a `selectRangeAsync()` of one cell, and clearing the ranges return to row mode. Without
+     * `selectRangeAsync()` of more than one cell enter cell mode. A plain click, Esc, a
+     * `selectRangeAsync()` of one cell, and clearing the ranges return to row mode. Without
      * `selModel`, the grid is always in cell mode.
      */
     get isCellMode(): boolean {
@@ -133,21 +138,13 @@ export class GridCellSelectionModel extends HoistModel {
         return ret;
     }
 
-    constructor(gridModel: GridModel) {
+    constructor(gridModel: GridModel, mode: 'singleRange' | 'multipleRanges') {
         super();
         this.gridModel = gridModel;
-        const {store, selModel} = gridModel;
+        this.mode = mode;
+        const {selModel} = gridModel;
 
         this.addReaction(
-            {
-                track: () => [
-                    gridModel.sortBy,
-                    gridModel.groupBy,
-                    gridModel.expandState,
-                    store.filter
-                ],
-                run: () => this.clear()
-            },
             {
                 // A range keeps the columns it started with, so a column shown, hidden, pinned or
                 // moved within it would leave a gap, or a hidden column, in it. Widths don't count.
@@ -266,7 +263,7 @@ export class GridCellSelectionModel extends HoistModel {
     /**
      * Apply the mode rules to a press on a cell, after ag-Grid has handled it. In row mode, a Shift
      * or Ctrl/Cmd+click selects rows - put back the range ag-Grid extended, or added, on the
-     * clicked cell. In cell mode, a click on the only selected cell returns to row mode.
+     * clicked cell. In cell mode, a plain click returns to row mode.
      * @internal
      */
     notePointerDown(evt: PointerEvent) {
@@ -286,7 +283,7 @@ export class GridCellSelectionModel extends HoistModel {
 
         if (this.isCellMode) {
             // Clearing the ranges returns to row mode, where the click then selects the row.
-            if (!isModified && this.isOnlySelectedCell(range)) this.setRanges([]);
+            if (!isModified) this.setRanges([]);
         } else if (evt.shiftKey) {
             const {columns, startColumn} = range;
             this.focusCell(range.endRow, columns[0] === startColumn ? last(columns) : columns[0]);
@@ -326,9 +323,10 @@ export class GridCellSelectionModel extends HoistModel {
     }
 
     /**
-     * Re-read the ranges after ag-Grid rows change. Clears the ranges if any now covers different
-     * rows, otherwise picks up the latest record instances for in-place updates. Skipped during a
-     * drag, which re-reads the ranges as it ends.
+     * Re-read the ranges after ag-Grid rows change. If any range now covers different rows - after
+     * a sort, filter, expand or data change - clears the ranges but keeps the active cell, see
+     * `keepActiveCell()`. Otherwise picks up the latest record instances for in-place updates.
+     * Skipped during a drag, which re-reads the ranges as it ends.
      *
      * Re-reads every range, so the cost grows with the rows they cover - a select all on a very
      * large grid makes each update slower until the range clears.
@@ -340,7 +338,7 @@ export class GridCellSelectionModel extends HoistModel {
             toIds = (rs: GridCellRange[]) => rs.map(r => r.records.map(it => it.id));
 
         if (!isEqual(toIds(ranges), toIds(this.ranges))) {
-            this.clear();
+            this.keepActiveCell();
             return;
         }
         // Skip the update when no record changed, so observers of `ranges` don't re-run.
@@ -399,20 +397,18 @@ export class GridCellSelectionModel extends HoistModel {
         }
     }
 
-    // True if ag-Grid's range, as a click has just set it, is the cell that was the only one
-    // selected.
-    private isOnlySelectedCell(agRange: CellRange): boolean {
-        const {ranges, activeCell} = this,
-            [range] = ranges,
-            data = this.nodeAt(agRange.startRow, this.gridModel.agApi)?.data;
-        return (
-            ranges.length === 1 &&
-            range.records.length === 1 &&
-            range.columns.length === 1 &&
-            data instanceof StoreRecord &&
-            data.id === activeCell?.record.id &&
-            agRange.startColumn.getColId() === activeCell.column.colId
-        );
+    // A range belongs to rows by position, so it clears when they move. The active cell belongs to
+    // its record, so select it again where that record is now, if displayed. In cell mode, also
+    // select its row, as Esc does.
+    private keepActiveCell() {
+        const {activeCell, isCellMode, gridModel} = this,
+            {agApi, selModel} = gridModel,
+            node = activeCell ? agApi.getRowNode(activeCell.record.agId) : null;
+        this.clear();
+        if (!node?.displayed || node.rowIndex == null) return;
+
+        if (isCellMode && selModel.isEnabled) selModel.select(activeCell.record);
+        this.focusCell(node as RowPosition, activeCell.column.colId);
     }
 
     // Clearing the ranges returns to row mode.
