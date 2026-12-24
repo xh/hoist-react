@@ -11,7 +11,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import type {LoadSpec} from '@xh/hoist/core';
 import {managed, XH} from '@xh/hoist/core';
 import type {RecordActionSpec} from '@xh/hoist/data';
-import {compactDateRenderer, fmtNumber} from '@xh/hoist/format';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observable} from '@xh/hoist/mobx';
 import {downloadBlob, pluralize} from '@xh/hoist/utils/js';
@@ -206,7 +206,7 @@ export class LogViewerModel extends BaseInstanceModel {
                 {
                     field: 'lastModified',
                     width: 110,
-                    renderer: compactDateRenderer({sameDayFmt: 'HH:mm:ss'})
+                    format: {name: 'compactDate', sameDayFmt: 'HH:mm:ss'}
                 }
             ],
             autosizeOptions: {mode: 'managed'},

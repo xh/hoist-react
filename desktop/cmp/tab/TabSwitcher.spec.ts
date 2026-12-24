@@ -164,6 +164,15 @@ describe('TabSwitcher', () => {
     });
 
     describe.each(['static', 'dynamic'] as const)('%s switcher context menu', mode => {
+        it("cancels the browser's context menu when it shows its own", async () => {
+            renderTabs(mode, [{text: 'Copy', testId: 'copy'}]);
+
+            const notCancelled = fireEvent.contextMenu(await screen.findByText('Beta'));
+
+            expect(notCancelled).toBe(false);
+            await screen.findByTestId('copy');
+        });
+
         it('passes the tab to an item in a static submenu', async () => {
             const actionFn = vi.fn();
             renderTabs(mode, [

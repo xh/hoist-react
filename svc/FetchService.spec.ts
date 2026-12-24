@@ -174,6 +174,28 @@ describe('FetchService', () => {
             serve(xhUrl('test/items/1'), () => new HttpResponse(null, {status: 204}));
             expect(await XH.deleteJson({url: 'test/items/1'})).toBeNull();
         });
+
+        it.each([201, 202])(
+            'resolves JSON calls to null for an empty %i response',
+            async status => {
+                serve(xhUrl('test/jobs'), () => new HttpResponse(null, {status}));
+                expect(await XH.postJson({url: 'test/jobs', body: {}})).toBeNull();
+            }
+        );
+
+        it.each([201, 202])('decodes the JSON body of a %i response', async status => {
+            serve(xhUrl('test/jobs'), () => HttpResponse.json({jobId: 7}, {status}));
+            expect(await XH.postJson({url: 'test/jobs', body: {}})).toEqual({jobId: 7});
+        });
+
+        it('returns the raw Response from a JSON call with asJson: false', async () => {
+            const sent = serve(xhUrl('test/jobs'), () => HttpResponse.text('Accepted'));
+            const response = await XH.postJson({url: 'test/jobs', body: {id: 1}, asJson: false});
+
+            expect(await response.text()).toBe('Accepted');
+            expect(JSON.parse(sent[0].body)).toEqual({id: 1});
+            expect(sent[0].headers.get('Accept')).not.toBe('application/json');
+        });
     });
 
     describe('timeout', () => {

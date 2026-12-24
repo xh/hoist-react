@@ -75,7 +75,9 @@ export abstract class Aggregator {
      * @param currVal - current value of aggregation
      * @param update - update that occurred to child of this aggregation.
      *      Sub-classes may use this method to provide efficient implementations for dynamic changes
-     *      to an aggregation.  The default implementation will simply re-aggregate.
+     *      to an aggregation.  The default implementation re-aggregates all of the row's direct
+     *      children, once per changed leaf.  Consider overriding it for fields that update often on
+     *      rows with many children.
      * @param context - current aggregation context
      * @returns new aggregate value
      */

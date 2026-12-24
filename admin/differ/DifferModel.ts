@@ -124,7 +124,11 @@ export class DifferModel extends HoistModel {
                     hidden: true
                 },
                 ...this.columnFields.map(it => {
-                    const colDef = {renderer: this.fieldRenderer, rendererIsComplex, maxWidth: 200};
+                    const colDef: ColumnSpec = {
+                        textRenderer: this.fieldRenderer,
+                        rendererIsComplex,
+                        maxWidth: 200
+                    };
                     return isString(it) ? {field: it, ...colDef} : {...colDef, ...it};
                 }),
                 {
@@ -381,7 +385,7 @@ export class DifferModel extends HoistModel {
         XH.successToast('Good news - all records match remote host.');
     }
 
-    fieldRenderer(v, {record, column}) {
+    fieldRenderer(v, {record, column}): string {
         const {field} = column,
             local = record.data.localValue,
             remote = record.data.remoteValue,
@@ -389,10 +393,10 @@ export class DifferModel extends HoistModel {
             remoteVal = remote?.[field];
 
         if (local && remote) {
-            return localVal === remoteVal ? localVal : '??';
+            return localVal === remoteVal ? localVal?.toString() : '??';
         }
 
-        return local ? localVal : remoteVal;
+        return (local ? localVal : remoteVal)?.toString();
     }
 
     async fetchLocalAsync() {

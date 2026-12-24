@@ -13,7 +13,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import type {LoadSpec} from '@xh/hoist/core';
 import {managed, XH} from '@xh/hoist/core';
 import {lengthIs, required} from '@xh/hoist/data';
-import {fmtTime, numberRenderer} from '@xh/hoist/format';
+import {fmtTime} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {runInAction, observableRef, bindableRef} from '@xh/hoist/mobx';
 import {forOwn, orderBy, sortBy} from 'lodash';
@@ -286,9 +286,18 @@ export class MemoryMonitorModel extends BaseInstanceModel {
     }
 }
 
-const mbCol = {width: 150, renderer: numberRenderer({precision: 2, withCommas: true})},
-    pctCol = {width: 150, renderer: numberRenderer({precision: 2, withCommas: true, label: '%'})},
-    msCol = {width: 150, renderer: numberRenderer({precision: 0, withCommas: false})};
+const mbCol: ColumnSpec = {width: 150, format: {name: 'number', precision: 2, withCommas: true}},
+    pctCol: ColumnSpec = {
+        width: 150,
+        format: {
+            name: 'number',
+            precision: 2,
+            withCommas: true,
+            label: '%',
+            labelCls: 'xh-units-label'
+        }
+    },
+    msCol: ColumnSpec = {width: 150, format: {name: 'number', precision: 0, withCommas: false}};
 
 export const totalHeapMb: ColumnSpec = {
     field: {

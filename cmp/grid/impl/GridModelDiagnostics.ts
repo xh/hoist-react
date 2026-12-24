@@ -65,9 +65,8 @@ export class GridModelDiagnostics extends BaseDiagnostics<GridModel> {
     }
 
     @action
-    noteAutosize(type: AutosizeOp['type'], columns: number, records: number, start: number) {
+    noteAutosize(columns: number, records: number, start: number) {
         const op: AutosizeOp = {
-            type,
             columns,
             records,
             total: this.owner.store.records.length,
@@ -143,7 +142,6 @@ export interface SortFlushOp {
 }
 
 export interface AutosizeOp {
-    type: 'standard' | 'fillMode';
     columns: number;
     records: number;
     total: number;
