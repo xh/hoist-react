@@ -62,7 +62,8 @@ A dialog is 500px wide. Set `width` to change it. A dialog takes the standard la
 `width`, `height` and `minWidth`, and applies them to the dialog element. They win over `style`.
 
 A dialog is at most the window width less a margin on each side, and at most the window height less
-a 32px margin above and below. A `maxWidth` or `maxHeight` prop replaces that limit. A panel inside
+a 32px margin above and below. A dialog the user can move or resize keeps no margin, so it can reach
+every edge. A `maxWidth` or `maxHeight` prop replaces that limit. A panel inside
 shrinks to fit the dialog height. Content that does not scroll clips on a short window.
 
 On mobile, a dialog is a borderless card with large corners, and fades in. A panel and its toolbars

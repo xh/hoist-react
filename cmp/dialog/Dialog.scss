@@ -164,7 +164,16 @@ $handle-size: 8px;
   }
 }
 
-// Fills the window inside its safe areas. Last, and with two classes, to win over the mobile limits.
+// A dialog the user moves or resizes keeps no margin, so it can reach every edge of the window.
+// After, and with two classes, to win over the mobile limits.
+.xh-dialog.xh-dialog--draggable,
+.xh-dialog:has(> .xh-dialog__resize-handle) {
+  max-width: 100%;
+  max-height: var(--xh-dialog-fill-height);
+  margin: 0;
+}
+
+// Fills the window inside its safe areas. Last, with two classes, to win over the mobile limits.
 .xh-dialog.xh-dialog--maximized {
   width: 100%;
   max-width: none;
