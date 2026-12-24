@@ -7,7 +7,7 @@
 import {card} from '@xh/hoist/cmp/card';
 import {kbd, span} from '@xh/hoist/cmp/layout';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
-import {hoistCmp} from '@xh/hoist/core';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import {dialog} from '@xh/hoist/cmp/dialog';
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -16,7 +16,6 @@ import {
     comboKeysForDisplay,
     comboMatches,
     getKeyCombo,
-    isMac,
     isTextInput,
     parseKeyCombo
 } from '@xh/hoist/desktop/hooks/impl/KeyCombo';
@@ -137,7 +136,7 @@ const DISPLAY_NAMES: Record<string, string> = {
 
 function glyphFor(key: string) {
     const glyph = GLYPHS[key];
-    return glyph && (!glyph.macOnly || isMac()) ? glyph : null;
+    return glyph && (!glyph.macOnly || XH.isMacOrIOS) ? glyph : null;
 }
 
 function groupOf(hotkey: HotkeyConfig): string {

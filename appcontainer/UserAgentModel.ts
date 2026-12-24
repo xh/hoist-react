@@ -17,6 +17,7 @@ export class UserAgentModel extends HoistModel {
     override xhName = 'userAgentModel';
 
     private readonly deviceType: DeviceType = detectDeviceType(navigator);
+    private readonly macOrIOS = detectMacOrIOS(navigator);
 
     get isPhone(): boolean {
         return this.deviceType === 'phone';
@@ -29,6 +30,15 @@ export class UserAgentModel extends HoistModel {
     get isDesktop(): boolean {
         return this.deviceType === 'desktop';
     }
+
+    get isMacOrIOS(): boolean {
+        return this.macOrIOS;
+    }
+}
+
+/** True on macOS or iOS, from the platform the browser reports. */
+export function detectMacOrIOS(nav: Partial<Navigator>): boolean {
+    return /Mac|iPod|iPhone|iPad/.test(nav.platform ?? '');
 }
 
 /**

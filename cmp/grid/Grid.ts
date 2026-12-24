@@ -376,7 +376,8 @@ export class GridLocalModel extends HoistModel {
         } else {
             ret = {
                 ...ret,
-                allowContextMenuWithControlKey: true,
+                // Ctrl+click is a right-click only on a Mac. Elsewhere it adds to the selection.
+                allowContextMenuWithControlKey: XH.isMacOrIOS,
                 getContextMenuItems: this.getContextMenuItems as any,
                 getMainMenuItems: this.getHeaderContextMenuItems as any,
                 postProcessPopup: params => setMenuTestId(params, this.componentProps.testId)
