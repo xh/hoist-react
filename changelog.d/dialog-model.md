@@ -4,3 +4,5 @@
   title bar, and maximize it to fill the window. All three are off by default. Its `persistWith`
   saves the size, position and maximized state.
 * Added `Icon.windowMaximize()` and `Icon.windowRestore()`.
+* Users can now resize the desktop column chooser dialog, and move it by its title bar. The chooser
+  keeps its size and position until its grid is destroyed.

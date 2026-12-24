@@ -7,7 +7,7 @@
 import type {Persistable, PersistOptions} from '@xh/hoist/core';
 import {HoistModel, PersistableState, PersistenceProvider} from '@xh/hoist/core';
 import {action, bindable, observable, runInAction} from '@xh/hoist/mobx';
-import {throwIf} from '@xh/hoist/utils/js';
+import {observeResize, throwIf} from '@xh/hoist/utils/js';
 import {createObservableRef} from '@xh/hoist/utils/react';
 import type {MouseEvent, PointerEvent} from 'react';
 
@@ -98,12 +98,15 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
         if (draggable || resizable) {
             // Keep the dialog in the window when it opens - perhaps from a larger, persisted
-            // window - and when the window shrinks. End any gesture cut short by a close.
+            // window - when its content grows, and when the window shrinks. End any gesture cut short
+            // by a close.
             this.addReaction({
                 track: () => this.ref.current,
-                run: () => {
+                run: el => {
                     this.gesture = null;
                     this.clampPosition();
+                    this.resizeObserver?.disconnect();
+                    this.resizeObserver = el ? observeResize(this.clampPosition, el) : null;
                 }
             });
             window.addEventListener('resize', this.clampPosition);
@@ -119,6 +122,7 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
     override destroy() {
         window.removeEventListener('resize', this.clampPosition);
+        this.resizeObserver?.disconnect();
         super.destroy();
     }
 
@@ -250,6 +254,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         offsetY: number;
     } = null;
 
+    private resizeObserver: ResizeObserver = null;
+
     private startGesture(e: PointerEvent, handle: DialogResizeHandle) {
         const el = this.ref.current;
         if (e.button !== 0 || this.maximized || !el) return;
@@ -270,7 +276,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
     private clampPosition = () => {
         const el = this.ref.current;
-        if (!el || this.maximized) return;
+        // A gesture keeps itself in the window.
+        if (!el || this.maximized || this.gesture) return;
         const rect = el.getBoundingClientRect();
         runInAction(() => {
             this.offsetX = clampOffset(

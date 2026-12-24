@@ -126,6 +126,19 @@ describe('ColChooserModel', () => {
         expect(libraryGroupOrder(chooser)).toEqual(order);
     });
 
+    it('keeps the size and position of its dialog when reopened', () => {
+        const chooser = chooserOf(createGridModel({colChooserModel: true})) as ModalColChooserModel;
+        expect(chooser.dialogModel).toBeNull();
+
+        chooser.open();
+        expect(chooser.dialogModel).toMatchObject({resizable: true, draggable: true});
+        Object.assign(chooser.dialogModel, {width: 700, offsetX: 20});
+        chooser.close();
+        chooser.open();
+
+        expect(chooser.dialogModel).toMatchObject({width: 700, offsetX: 20});
+    });
+
     it('closes without error before it is ever shown', () => {
         const chooser = chooserOf(createGridModel({colChooserModel: true}));
         expect(() => chooser.close()).not.toThrow();

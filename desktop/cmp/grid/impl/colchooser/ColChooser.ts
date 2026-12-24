@@ -103,8 +103,10 @@ const contents = hoistCmp.factory<ChooserSectionProps>(() =>
 
 const chooserBuckets = hoistCmp.factory<ChooserSectionProps>(({model}) =>
     vbox({
-        flex: model.sizeToContent ? null : 1,
+        // Start at the configured width, and flex with a dialog resized by the user.
+        flex: model.sizeToContent ? 'auto' : 1,
         width: model.sizeToContent ? model.width : null,
+        minWidth: 0,
         children: [
             pinnedBucket({bucketModel: model.leftBucketModel, bucket: 'left'}),
             columnsSeparator(),
