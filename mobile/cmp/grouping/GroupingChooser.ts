@@ -17,30 +17,66 @@ import '@xh/hoist/mobile/register';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import {splitLayoutProps} from '@xh/hoist/utils/react';
 import {isEmpty} from 'lodash';
+import type {ReactElement} from 'react';
 
 import './GroupingChooser.scss';
 
 export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> {
-    /** Custom title for editor dialog, or null to suppress. */
+    /**
+     * Custom title for editor dialog, or null to suppress.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     dialogTitle?: string;
-    /** Text to represent empty state (i.e. value = null or [])*/
+    /**
+     * Text to represent empty state (i.e. value = null or []).
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
     emptyText?: string;
+    /**
+     * Icon for the trigger button, or null for none.
+     * App-wide default settable via `GroupingChooser.defaults`.
+     */
+    icon?: ReactElement;
+}
+
+/**
+ * App-wide overridable defaults for {@link GroupingChooser} - settable via
+ * `GroupingChooser.defaults`. See the matching props on {@link GroupingChooserProps}.
+ */
+export interface GroupingChooserDefaults {
+    dialogTitle?: string;
+    emptyText?: string;
+    icon?: ReactElement;
 }
 
 /**
  * Control for selecting a list of dimensions for grouping APIs.
  * @see GroupingChooserModel
  */
-export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingChooserProps>({
+export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<
+    GroupingChooserProps,
+    GroupingChooserDefaults
+>({
     displayName: 'GroupingChooser',
     model: uses(GroupingChooserModel),
     className: 'xh-grouping-chooser',
+    defaults: {
+        dialogTitle: 'Choose Group By',
+        emptyText: 'Ungrouped',
+        icon: null
+    },
 
-    render(
-        {model, className, dialogTitle = 'Choose Group By', emptyText = 'Ungrouped', ...rest},
-        ref
-    ) {
-        const impl = useLocalModel(GroupingChooserLocalModel),
+    render(props, ref) {
+        const {defaults} = GroupingChooser,
+            {
+                model,
+                className,
+                dialogTitle = defaults.dialogTitle,
+                emptyText = defaults.emptyText,
+                icon = defaults.icon,
+                ...rest
+            } = props,
+            impl = useLocalModel(GroupingChooserLocalModel),
             {value, allowEmpty} = model,
             label = isEmpty(value) && allowEmpty ? emptyText : model.getValueLabel(value),
             [layoutProps, buttonProps] = splitLayoutProps(rest);
@@ -52,6 +88,7 @@ export const [GroupingChooser, groupingChooser] = hoistCmp.withFactory<GroupingC
             children: [
                 button({
                     className: 'xh-grouping-chooser-button',
+                    icon,
                     text: span(label),
                     ...buttonProps,
                     onClick: () => impl.toggleEditor()

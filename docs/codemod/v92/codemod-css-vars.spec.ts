@@ -99,6 +99,14 @@ describe('codemod-css-vars v92', () => {
         expect(output).toContain('src/README.md:1  names --xh-form-field-invalid-border-color');
     });
 
+    it('reports a name interpolated in a template literal without rewriting it', () => {
+        const ts = 'const shadow = `var(--xh-form-field-${state}-box-shadow)`;\n',
+            {read, output} = run({'src/Field.ts': ts});
+
+        expect(read('src/Field.ts')).toBe(ts);
+        expect(output).toContain('src/Field.ts:1  builds a `--xh-form-field-*` name with interpolation');
+    });
+
     it('reports without writing with --dry', () => {
         const scss = '.x { box-shadow: var(--xh-form-field-box-shadow); }\n',
             {read, output} = run({'src/app.scss': scss}, '--dry');

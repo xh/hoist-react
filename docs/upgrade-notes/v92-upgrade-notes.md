@@ -704,6 +704,13 @@ node node_modules/@xh/hoist/docs/codemod/v92/codemod-css-vars.mjs src
 It renames each variable in stylesheets and code. It lists a name built with SCSS interpolation and
 each Markdown line that names an old variable. Pass `--dry` to see the report without writing.
 
+The codemod in releases up to v93.0.0 does not list a name built in a template literal, such as
+`--xh-form-field-${state}-box-shadow`. Find these and rename them by hand:
+
+```bash
+grep -rnE -e '--xh-form-field-[$][{]' src
+```
+
 | v91 | v92 |
 |-----|-----|
 | `--xh-form-field-box-shadow` | `--xh-input-box-shadow` |
