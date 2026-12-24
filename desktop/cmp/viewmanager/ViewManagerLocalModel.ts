@@ -7,6 +7,7 @@
 
 import {HoistModel, managed} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
+import {ChangesDialogModel} from './dialog/ChangesDialogModel';
 import {ManageDialogModel} from './dialog/ManageDialogModel';
 import {SaveAsDialogModel} from './dialog/SaveAsDialogModel';
 import type {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
@@ -19,6 +20,9 @@ export class ViewManagerLocalModel extends HoistModel {
 
     @managed
     readonly saveAsDialogModel: SaveAsDialogModel;
+
+    @managed
+    readonly changesDialogModel: ChangesDialogModel;
 
     @bindable accessor isVisible = true;
 
@@ -45,5 +49,6 @@ export class ViewManagerLocalModel extends HoistModel {
         this.parent = parent;
         this.manageDialogModel = new ManageDialogModel(parent);
         this.saveAsDialogModel = new SaveAsDialogModel(parent);
+        this.changesDialogModel = new ChangesDialogModel(parent);
     }
 }

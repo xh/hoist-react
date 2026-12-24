@@ -66,6 +66,10 @@ export interface ViewUserState {
     autoSave: boolean;
 }
 
+export interface ViewManagerModelDefaults {
+    enableShowChanges?: boolean;
+}
+
 /**
  * Configuration for a {@link ViewManagerModel} - persists and manages named user views
  * (saved configurations) for grids, dashboards, or other stateful components.
@@ -113,6 +117,12 @@ export interface ViewManagerConfig {
 
     /** True (default) to allow users to share their views with other users. */
     enableSharing?: boolean;
+
+    /**
+     * True to offer a "Show Changes..." menu item, which shows the unsaved changes to the current
+     * view. Desktop only. Defaults to {@link ViewManagerModel.defaults}, which is true.
+     */
+    enableShowChanges?: boolean;
 
     /**
      * User-facing qualifier for labelling globally shared views - default "global". A use case
@@ -197,6 +207,11 @@ export interface ViewManagerConfig {
 export class ViewManagerModel<T = PlainObject> extends HoistModel {
     override telemetryPrefix = 'xh.client.viewManager';
 
+    /** App-level defaults for ViewManagerModel. Instance config takes precedence. */
+    static defaults: ViewManagerModelDefaults = {
+        enableShowChanges: true
+    };
+
     /**
      * Factory to create new instances of this model and await its initial load before binding to
      * any persistable component models. This ensures that bound models will have the expected
@@ -233,6 +248,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     readonly enableDefault: boolean;
     readonly enableGlobal: boolean;
     readonly enableSharing: boolean;
+    readonly enableShowChanges: boolean;
     readonly preserveUnsavedChanges: boolean;
     readonly initialViewSpec: (views: ViewInfo[]) => ViewInfo;
     private readonly manageGlobalConfig: boolean;
@@ -378,6 +394,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         enableDefault = true,
         enableGlobal = true,
         enableSharing = true,
+        enableShowChanges = ViewManagerModel.defaults.enableShowChanges,
         preserveUnsavedChanges = true,
         initialViewSpec = null,
         xhName = null
@@ -401,6 +418,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.enableDefault = enableDefault;
         this.enableGlobal = enableGlobal;
         this.enableSharing = enableSharing;
+        this.enableShowChanges = enableShowChanges;
         this.enableAutoSave = enableAutoSave;
         this.preserveUnsavedChanges = preserveUnsavedChanges;
         this.initialViewSpec = initialViewSpec;

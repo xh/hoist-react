@@ -10,6 +10,7 @@ of complex UI components like grids, dashboards, or filter sets.
 - Save and restore component state as named "views"
 - Support for private, shared, and global views
 - Auto-save capability for owned views
+- A diff of the unsaved changes to a view
 - Pinned views for quick access
 - Persistence via JsonBlob backend storage
 
@@ -118,6 +119,7 @@ and clear naming keeps them distinct.
 | `enableAutoSave` | `boolean` | Allow auto-save for owned views. Defaults to `true`. |
 | `enableGlobal` | `boolean` | Allow users to create and manage global (admin-managed) views. Defaults to `true`. |
 | `enableSharing` | `boolean` | Allow sharing personal views. Defaults to `true`. |
+| `enableShowChanges` | `boolean` | Offer the "Show Changes..." menu item on desktop. Defaults to `true` - see [Showing Unsaved Changes](#showing-unsaved-changes). |
 | `manageGlobal` | `boolean` | `false` to hide global view management even if the server allows it. Defaults to the server's answer - see [Global views](#sharing-and-visibility). |
 | `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh. Defaults to `true`. |
 | `defaultDisplayName` | `string` | Label for in-code default option |
@@ -209,6 +211,32 @@ await vmModel.resetAsync();
 
 // Delete views
 await vmModel.deleteViewsAsync([viewInfo1, viewInfo2]);
+```
+
+### Showing Unsaved Changes
+
+On desktop, the ViewManager menu has a "Show Changes..." item. It opens a
+[`JsonDiff`](../jsondiff/README.md) that compares the saved value of the view with its current
+value. The user sees what changed before they save or revert it. The menu disables the item while
+the view has no unsaved changes.
+
+The in-code default view holds no saved state. A change to that view shows as added state, not as
+a change to one property.
+
+Set `enableShowChanges: false` to remove the item for one model. The model reads the config once,
+when the app creates it. To offer the item to some users only, pass a role check:
+
+```typescript
+const vmModel = await ViewManagerModel.createAsync({
+    type: 'portfolioGridView',
+    enableShowChanges: XH.getUser().hasRole('VIEW_ADMIN')
+});
+```
+
+To remove the item across the app, set the default before the app creates its models:
+
+```typescript
+ViewManagerModel.defaults.enableShowChanges = false;
 ```
 
 ### Sharing and Visibility
@@ -476,4 +504,5 @@ class MyModelClass extends HoistModel {
 - [`/core/`](../../core/README.md) - PersistenceProvider, ViewManagerProvider interfaces
 - [`/svc/`](../../svc/README.md) - `JsonBlob` type. Hoist Core's `ViewService` stores views as
   JsonBlobs, via the `xhView` endpoints.
+- [`/cmp/jsondiff/`](../jsondiff/README.md) - `JsonDiff`, which shows the unsaved changes to a view
 - `/desktop/cmp/viewmanager/` - Desktop ViewManager UI component

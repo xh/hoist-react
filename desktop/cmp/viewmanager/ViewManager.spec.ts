@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {ViewManagerConfig} from '@xh/hoist/cmp/viewmanager';
 import {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, it, onTestFinished} from 'vitest';
 
 /** The desktop ViewManager's menu button, which every app with saved views shows. */
@@ -22,10 +23,15 @@ describe('ViewManager', () => {
         hoistCore.jsonBlobs.setViewState(TYPE, {currentView: 'mine'});
     });
 
-    const createAsync = async () => {
-        const ret = await ViewManagerModel.createAsync({type: TYPE});
+    const createAsync = async (config: Partial<ViewManagerConfig> = {}) => {
+        const ret = await ViewManagerModel.createAsync({type: TYPE, ...config});
         onTestFinished(() => ret.destroy());
         return ret;
+    };
+
+    const openMenuAsync = async () => {
+        fireEvent.click(await screen.findByRole('button', {name: /My Positions/}));
+        await screen.findByText('Save As...');
     };
 
     it('shows the current view on its menu button', async () => {
@@ -39,5 +45,29 @@ describe('ViewManager', () => {
 
         const btn = await screen.findByRole('button', {name: /My Positions/});
         expect(btn.hasAttribute('model')).toBe(false);
+    });
+
+    it('offers Show Changes on its menu', async () => {
+        render(viewManager({model: await createAsync()}));
+        await openMenuAsync();
+
+        expect(screen.queryByText('Show Changes...')).toBeTruthy();
+    });
+
+    it('leaves Show Changes off its menu when enableShowChanges is false', async () => {
+        render(viewManager({model: await createAsync({enableShowChanges: false})}));
+        await openMenuAsync();
+
+        expect(screen.queryByText('Show Changes...')).toBeNull();
+    });
+
+    it('takes enableShowChanges from ViewManagerModel.defaults, and the config overrides it', async () => {
+        ViewManagerModel.defaults.enableShowChanges = false;
+        onTestFinished(() => {
+            ViewManagerModel.defaults.enableShowChanges = true;
+        });
+
+        expect((await createAsync()).enableShowChanges).toBe(false);
+        expect((await createAsync({enableShowChanges: true})).enableShowChanges).toBe(true);
     });
 });
