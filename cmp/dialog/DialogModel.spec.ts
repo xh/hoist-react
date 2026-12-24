@@ -72,6 +72,17 @@ describe('DialogModel', () => {
         expect(el.style.width).toBe('600px');
     });
 
+    it('restores its own size on a double-click on a resize handle', async () => {
+        const model = createDialog({resizable: true, draggable: true});
+        Object.assign(model, {width: 700, height: 400, offsetX: 20});
+        render(open(model));
+        const el = await screen.findByRole('dialog');
+
+        fireEvent.doubleClick(el.querySelector('.xh-dialog__resize-handle--se'));
+        expect(model).toMatchObject({width: null, height: null, offsetX: 20});
+        expect(el.style.width).toBe('600px');
+    });
+
     it('resets to its own size and centered position', () => {
         const model = createDialog({resizable: true, draggable: true, maximizable: true});
         Object.assign(model, {width: 700, height: 400, offsetX: 20, offsetY: 30, maximized: true});

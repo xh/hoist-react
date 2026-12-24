@@ -96,7 +96,7 @@ dialog({
 
 | Config | Default | Notes |
 |---|---|---|
-| `resizable` | `false` | Resize from any edge or corner |
+| `resizable` | `false` | Resize from any edge or corner. Double-click one to restore the dialog's own size |
 | `draggable` | `false` | Move by the title bar |
 | `maximizable` | `false` | Title bar button, or a double-click on the title, maximizes the dialog to fill the window |
 | `persistWith` | | Saves the size, position and maximized state, for each option enabled |

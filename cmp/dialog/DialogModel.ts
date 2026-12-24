@@ -188,6 +188,11 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.startGesture(e, handle);
     }
 
+    /** Restore the dialog's own size on a double-click on an edge or corner. @internal */
+    onHandleDoubleClick = () => {
+        runInAction(() => (this.width = this.height = null));
+    };
+
     /** @internal */
     onPointerMove = (e: PointerEvent) => {
         const g = this.gesture;

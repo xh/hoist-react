@@ -169,6 +169,7 @@ const resizeHandle = hoistCmp.factory<ResizeHandleProps>({
         return div({
             className: `xh-dialog__resize-handle xh-dialog__resize-handle--${handle}`,
             onPointerDown: e => model.onHandlePointerDown(e, handle),
+            onDoubleClick: model.onHandleDoubleClick,
             onPointerMove: model.onPointerMove,
             onPointerUp: model.onPointerUp,
             onLostPointerCapture: model.onPointerUp
