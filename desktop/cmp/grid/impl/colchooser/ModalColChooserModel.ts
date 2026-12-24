@@ -21,12 +21,9 @@ export class ModalColChooserModel extends ColChooserModel {
     @observable override accessor isOpen = false; // dialog
     @observable accessor isPopoverOpen = false;
 
-    /**
-     * Size and position of the dialog, as set by the user. Built on first open, then kept while the
-     * grid lives, so the dialog reopens as the user left it.
-     */
+    /** Size and position of the dialog, kept so it reopens as the user left it. */
     @managed
-    dialogModel: DialogModel = null;
+    dialogModel = new DialogModel({resizable: true, draggable: true, xhImpl: true});
 
     override get isShown(): boolean {
         return this.isOpen || this.isPopoverOpen;
@@ -35,7 +32,6 @@ export class ModalColChooserModel extends ColChooserModel {
     @action
     override open() {
         this.prepareToShow();
-        this.dialogModel ??= new DialogModel({resizable: true, draggable: true, xhImpl: true});
         this.isPopoverOpen = false;
         this.isOpen = true;
     }

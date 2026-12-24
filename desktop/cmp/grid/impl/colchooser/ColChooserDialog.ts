@@ -33,7 +33,7 @@ export const colChooserDialog = hoistCmp.factory({
             className,
             // Hug the chooser's content - it sizes itself to the buckets plus the library when shown.
             width: 'fit-content',
-            // Keep the buckets usable beside the fixed-width library, however narrow the user goes.
+            // Keep the buckets usable beside the library, however narrow the user goes.
             minWidth: MIN_BUCKET_WIDTH + (model.isLibraryShown ? model.libraryWidth : 0),
             maxWidth: '90vw'
         });

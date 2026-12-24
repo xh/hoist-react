@@ -97,19 +97,19 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.maximizable = maximizable;
 
         if (draggable || resizable) {
-            // Keep the dialog in the window when it opens - perhaps from a larger, persisted
-            // window - when its content grows, and when the window shrinks. End any gesture cut short
-            // by a close.
+            // Keep the open dialog in the window: on open, perhaps from a larger persisted window,
+            // as its content grows and as the window shrinks. End any gesture cut short by a close.
             this.addReaction({
                 track: () => this.ref.current,
                 run: el => {
                     this.gesture = null;
+                    this.unwatchSize();
+                    if (!el) return;
                     this.clampPosition();
-                    this.resizeObserver?.disconnect();
-                    this.resizeObserver = el ? observeResize(this.clampPosition, el) : null;
+                    this.resizeObserver = observeResize(this.clampPosition, el);
+                    window.addEventListener('resize', this.clampPosition);
                 }
             });
-            window.addEventListener('resize', this.clampPosition);
         }
 
         if (persistWith) {
@@ -121,8 +121,7 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     }
 
     override destroy() {
-        window.removeEventListener('resize', this.clampPosition);
-        this.resizeObserver?.disconnect();
+        this.unwatchSize();
         super.destroy();
     }
 
@@ -255,6 +254,12 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     } = null;
 
     private resizeObserver: ResizeObserver = null;
+
+    private unwatchSize() {
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
+        window.removeEventListener('resize', this.clampPosition);
+    }
 
     private startGesture(e: PointerEvent, handle: DialogResizeHandle) {
         const el = this.ref.current;

@@ -128,8 +128,6 @@ describe('ColChooserModel', () => {
 
     it('keeps the size and position of its dialog when reopened', () => {
         const chooser = chooserOf(createGridModel({colChooserModel: true})) as ModalColChooserModel;
-        expect(chooser.dialogModel).toBeNull();
-
         chooser.open();
         expect(chooser.dialogModel).toMatchObject({resizable: true, draggable: true});
         Object.assign(chooser.dialogModel, {width: 700, offsetX: 20});
