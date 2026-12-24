@@ -150,6 +150,17 @@ describe('FetchService', () => {
         });
 
         it.each([
+            ['an empty 200', () => new HttpResponse(null, {status: 200})],
+            ['a non-JSON 202', () => HttpResponse.text('Accepted', {status: 202})]
+        ])('rejects with a JSON Parsing Error for %s response', async (_, response) => {
+            // A server with nothing to return should send a 204, not an empty 200.
+            respondWith(response);
+
+            const e = await fetchFailure();
+            expect(e.name).toBe('JSON Parsing Error');
+        });
+
+        it.each([
             ['test/data', 'http://localhost:3000'],
             ['https://api.example.com/rates', 'https://api.example.com']
         ])('reports a network failure for %s as Server Unavailable', async (url, origin) => {
