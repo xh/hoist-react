@@ -31,7 +31,7 @@ describe('GridCellSelectionModel', () => {
         expect(gridModel.cellSelectionModel).toBeNull();
         expect(agApi.getGridOption('cellSelection')).toBeUndefined();
         expect(agApi.getGridOption('rowSelection')).toMatchObject({
-            enableClickSelection: true,
+            enableClickSelection: 'enableSelection',
             copySelectedRows: true
         });
     });
@@ -59,7 +59,7 @@ describe('GridCellSelectionModel', () => {
         expect(cellSelectionModel.isEnabled).toBe(false);
         expect(agApi.getGridOption('cellSelection')).toBeUndefined();
         expect(agApi.getGridOption('rowSelection')).toMatchObject({
-            enableClickSelection: true,
+            enableClickSelection: 'enableSelection',
             copySelectedRows: true
         });
         expect(container.querySelector('.xh-grid--cell-selection')).toBeNull();
