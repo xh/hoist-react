@@ -41,9 +41,9 @@ export const archived: ColumnSpec = {
 export const archivedDate: ColumnSpec = {
     field: {name: 'archivedDate', type: 'auto'},
     ...Col.dateTime,
-    renderer: archivedDateRenderer
+    textRenderer: archivedDateRenderer
 };
 
-export function archivedDateRenderer(v) {
-    return v > 0 ? fmtDateTime(v) : '-';
+export function archivedDateRenderer(v): string {
+    return v > 0 ? (fmtDateTime(v) as string) : '-';
 }

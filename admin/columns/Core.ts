@@ -8,7 +8,6 @@ import type {ColumnSpec} from '@xh/hoist/cmp/grid';
 import {dateTimeSec} from '@xh/hoist/cmp/grid';
 import {text} from '@xh/hoist/cmp/text';
 import {XH} from '@xh/hoist/core';
-import {dateTimeRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {copyToClipboard} from '@xh/hoist/utils/js';
 
@@ -69,7 +68,7 @@ export const notes: ColumnSpec = {
 export const timestampNoYear: ColumnSpec = {
     field: {name: 'timestamp', type: 'date'},
     ...dateTimeSec,
-    renderer: dateTimeRenderer({fmt: 'MMM DD HH:mm:ss.SSS'})
+    format: {name: 'dateTime', fmt: 'MMM DD HH:mm:ss.SSS'}
 };
 
 export const type: ColumnSpec = {

@@ -189,7 +189,7 @@ export class InstancesTabModel extends HoistModel {
                 {
                     colId: 'uptime',
                     field: 'startupTime',
-                    renderer: v => getRelativeTimestamp(v, {pastSuffix: ''}),
+                    textRenderer: v => getRelativeTimestamp(v, {pastSuffix: ''}),
                     rendererIsComplex: true
                 }
             ],

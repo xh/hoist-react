@@ -163,6 +163,10 @@ When a component unmounts, Hoist calls `destroy()` on its linked model. The base
 3. Calls `XH.safeDestroy()` on all objects registered via `markManaged()`
 4. Calls `XH.safeDestroy()` on all properties decorated with `@managed`
 
+An object that arrives after its owner was destroyed, such as one created after an `await` in
+`doLoadAsync()`, is destroyed immediately. This applies to objects passed to `markManaged()` and to
+values assigned to a `@managed` property.
+
 This cascade cleans up child models, stores, and other resources automatically. If one object's
 `destroy()` throws, Hoist logs the error and still destroys the rest. Use the `@managed` decorator
 to declare ownership:

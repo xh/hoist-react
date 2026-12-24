@@ -127,7 +127,7 @@ export class LogLevelDialogModel extends HoistModel {
                             field: 'level',
                             headerName: 'Log Level',
                             width: 110,
-                            renderer: v => (isNil(v) ? '-' : v)
+                            textRenderer: v => v ?? '-'
                         },
                         {...customBoolCheckCol, field: 'suppressStackTrace'},
                         {...customBoolCheckCol, field: 'includeStartMessages'}

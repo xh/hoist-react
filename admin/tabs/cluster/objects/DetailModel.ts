@@ -104,7 +104,7 @@ export class DetailModel extends HoistModel {
     private createColSpec(fieldName: string, isDiff: boolean) {
         const ret: ColumnSpec = {
             field: {name: fieldName, displayName: fieldName},
-            renderer: v => (typeof v === 'object' ? JSON.stringify(v) : v),
+            textRenderer: v => (typeof v === 'object' ? JSON.stringify(v) : v?.toString()),
             autosizeMaxWidth: 200
         };
         if (isDiff) {

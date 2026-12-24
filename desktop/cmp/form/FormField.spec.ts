@@ -350,4 +350,13 @@ describe('FormField layout from its container (desktop)', () => {
         expect(label(field).style.width).toBe('60px');
         expect(label(field).style.minWidth).toBe('0px');
     });
+
+    it("ignores a Form's labelWidth on a field with its label on top", () => {
+        const labelWidthOf = (labelSide: FormFieldProps['labelSide']) =>
+            renderField(inBody, {labelSide}, {labelWidth: 60}).field.querySelector<HTMLElement>(
+                '.xh-form-field__label'
+            ).style.width;
+        expect(labelWidthOf('left')).toBe('60px');
+        expect(labelWidthOf('top')).toBe('');
+    });
 });

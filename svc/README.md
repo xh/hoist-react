@@ -547,12 +547,7 @@ the autosize option defaults and skips hidden, flex and non-autosizable columns.
 ```typescript
 // Autosize specific columns
 await gridModel.autosizeAsync({columns: ['name', 'status']});
-
-// Autosize all columns and fill the remaining width
-await gridModel.autosizeAsync({fillMode: 'right'});  // 'none' | 'all' | 'left' | 'right'
 ```
-
-`GridModel` sets `fillMode` to `'none'` when `columns` is given, so a call uses one or the other.
 
 ### Persistence
 

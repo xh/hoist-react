@@ -14,7 +14,8 @@ type FieldOrAccessorOrGetterContext =
 /**
  * Decorator to make a property "managed". Managed properties are designed to hold objects that
  * are created by the referencing object and that implement a `destroy()` method. On `destroy()`
- * of the owner, each managed property is destroyed.
+ * of the owner, each managed property is destroyed. A value assigned after that - e.g. by an async
+ * load that completes late - is destroyed immediately.
  *
  * Applies to plain class fields, `accessor` fields, and getters.
  *

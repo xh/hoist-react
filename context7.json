@@ -35,6 +35,9 @@
     ],
     "previousVersions": [
         {
+            "tag": "v93.0.0"
+        },
+        {
             "tag": "v92.0.1"
         },
         {
@@ -48,9 +51,6 @@
         },
         {
             "tag": "v88.1.2"
-        },
-        {
-            "tag": "v87.3.0"
         }
     ],
     "url": "https://context7.com/xh/hoist-react",

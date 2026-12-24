@@ -9,7 +9,7 @@ import type {GridAutosizeOptions, GridModel} from '@xh/hoist/cmp/grid';
 import {HoistService} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
 import {runInAction} from '@xh/hoist/mobx';
-import {compact, isEmpty, isFinite, map, sortBy, sum} from 'lodash';
+import {isEmpty, isFinite, sortBy} from 'lodash';
 import {ColumnWidthCalculator} from '../cmp/grid/impl/ColumnWidthCalculator';
 
 /**
@@ -80,24 +80,7 @@ export class GridAutosizeService extends HoistService {
             // Apply calculated widths to grid.
             gridModel.updateColumnState(requiredWidths);
 
-            // Optionally grow columns to fill any remaining space, if enabled.
-            const {fillMode} = options;
-            if (fillMode && fillMode !== 'none') {
-                const fillWidths = this.calcFillWidths(
-                    gridModel,
-                    colIds,
-                    fillMode,
-                    asManuallySized
-                );
-                gridModel.updateColumnState(fillWidths);
-            }
-
-            gridModel.diagnostics.noteAutosize(
-                !fillMode || fillMode == 'none' ? 'standard' : 'fillMode',
-                requiredWidths.length,
-                records.length,
-                start
-            );
+            gridModel.diagnostics.noteAutosize(requiredWidths.length, records.length, start);
         });
     }
 
@@ -169,142 +152,10 @@ export class GridAutosizeService extends HoistService {
         }
         return ret;
     }
-
-    // Calculate the increased size of columns to fill any remaining space.
-    private calcFillWidths(
-        gridModel: GridModel,
-        colIds: string[],
-        fillMode: string,
-        manuallySized: boolean
-    ): ColWidthSpec[] {
-        if (gridModel.getVisibleLeafColumns().some(it => it.flex)) {
-            return [];
-        }
-
-        // 1) Exclude pinned columns
-        colIds = colIds.filter(id => !gridModel.getColumnPinned(id));
-        if (isEmpty(colIds)) return [];
-
-        // 1) Get available width of rendered grid
-        const {agApi} = gridModel,
-            // @ts-ignore
-            available = agApi?.gridPanel?.eBodyViewport?.clientWidth;
-
-        if (!agApi || !isFinite(available)) {
-            this.logWarn('Grid not rendered - unable to fill columns.');
-            return [];
-        }
-
-        // 2) Get remaining space to be filled
-        const {total, colFillSpecs} = this.getFillState(gridModel, colIds),
-            remaining = available - total;
-        if (remaining <= 0) return [];
-
-        // 3) Distribute remaining space according to fill mode
-        switch (fillMode) {
-            case 'all':
-                return this.fillEvenly(colFillSpecs, remaining, manuallySized);
-            case 'left':
-                return this.fillSequentially(colFillSpecs, remaining, manuallySized);
-            case 'right':
-                return this.fillSequentially(colFillSpecs.reverse(), remaining, manuallySized);
-        }
-    }
-
-    // Divide the remaining space evenly amongst columns, while respecting their maxWidths.
-    private fillEvenly(
-        columns: ColFillSpec[],
-        remaining: number,
-        manuallySized: boolean
-    ): ColWidthSpec[] {
-        const ret = {};
-
-        while (remaining > 0) {
-            const targetColumns = columns.filter(
-                col => !isFinite(col.maxWidth) || col.width < col.maxWidth
-            );
-            if (isEmpty(targetColumns)) break;
-
-            const targetAdd = Math.floor(remaining / targetColumns.length);
-            if (targetAdd === 0) break;
-
-            targetColumns.forEach(col => {
-                const {colId, width, maxWidth} = col,
-                    currWidth = ret[colId] ?? width,
-                    extraWidth = isFinite(maxWidth)
-                        ? Math.min(maxWidth - currWidth, targetAdd)
-                        : targetAdd;
-
-                if (extraWidth > 0) {
-                    remaining -= extraWidth;
-                    ret[colId] = currWidth + extraWidth;
-                }
-            });
-        }
-
-        return map(ret, (width, colId) => {
-            return {width, colId, manuallySized};
-        });
-    }
-
-    // Divide the remaining space across columns in order, while respecting their maxWidths.
-    private fillSequentially(
-        columns: ColFillSpec[],
-        remaining: number,
-        manuallySized: boolean
-    ): ColWidthSpec[] {
-        const ret: ColWidthSpec[] = [];
-        for (const col of columns) {
-            const {colId, maxWidth, width} = col,
-                extraWidth = isFinite(maxWidth) ? Math.min(maxWidth - width, remaining) : remaining;
-
-            if (extraWidth > 0) {
-                remaining -= extraWidth;
-                ret.push({colId, width: width + extraWidth, manuallySized});
-            }
-
-            if (remaining <= 0) break;
-        }
-        return ret;
-    }
-
-    private getFillState(gridModel: GridModel, colIds: string[]) {
-        return {
-            total: this.getTotalColumnWidth(gridModel),
-            colFillSpecs: compact(colIds.map(colId => this.getColFillSpec(gridModel, colId)))
-        };
-    }
-
-    // Returns an array of column state representations,
-    // suitable for use by the column fill algorithms.
-    private getColFillSpec(gridModel: GridModel, colId: string): ColFillSpec {
-        const column = gridModel.getColumn(colId),
-            colState = gridModel.getStateForColumn(colId);
-
-        if (!column || !colState || colState.hidden) return null;
-
-        return {
-            colId,
-            width: colState.width,
-            maxWidth: column.autosizeMaxWidth
-        };
-    }
-
-    // Returns the total combined width of visible columns.
-    private getTotalColumnWidth(gridModel: GridModel): number {
-        const widths = gridModel.columnState.filter(it => !it.hidden).map(it => it.width);
-        return sum(widths);
-    }
 }
 
 interface ColWidthSpec {
     colId: string;
     width: number;
     manuallySized: boolean;
-}
-
-interface ColFillSpec {
-    colId: string;
-    width: number;
-    maxWidth: number;
 }
