@@ -181,9 +181,8 @@ export interface GridConfig {
     filterModel?: GridFilterModelConfig | boolean;
 
     /**
-     * Mode for selecting ranges of cells, as in Excel, and copying them with Ctrl/Cmd+C:
-     * `'singleRange'`, `'multipleRanges'` - which adds ranges with Ctrl/Cmd+click - or
-     * `'disabled'`. True means `'multipleRanges'` and false `'disabled'`, the default. Read the
+     * Selection of cell ranges, as in Excel, copied with Ctrl/Cmd+C. Defaults to 'disabled'.
+     * With 'multipleRanges', Ctrl/Cmd+click adds a range. True means 'multipleRanges'. Read the
      * ranges from {@link GridModel.cellSelectionModel}.
      *
      * With `selModel` enabled, a click selects a row and a drag selects cells - see

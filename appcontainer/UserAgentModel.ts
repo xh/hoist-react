@@ -16,8 +16,9 @@ export class UserAgentModel extends HoistModel {
     override xhImpl = true;
     override xhName = 'userAgentModel';
 
+    readonly isMacOrIOS: boolean = detectMacOrIOS(navigator);
+
     private readonly deviceType: DeviceType = detectDeviceType(navigator);
-    private readonly macOrIOS = detectMacOrIOS(navigator);
 
     get isPhone(): boolean {
         return this.deviceType === 'phone';
@@ -29,10 +30,6 @@ export class UserAgentModel extends HoistModel {
 
     get isDesktop(): boolean {
         return this.deviceType === 'desktop';
-    }
-
-    get isMacOrIOS(): boolean {
-        return this.macOrIOS;
     }
 }
 

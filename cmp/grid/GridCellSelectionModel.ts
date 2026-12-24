@@ -397,18 +397,16 @@ export class GridCellSelectionModel extends HoistModel {
         }
     }
 
-    // A range belongs to rows by position, so it clears when they move. The active cell belongs to
-    // its record, so select it again where that record is now, if displayed. In cell mode, also
-    // select its row, as Esc does.
+    // Clear the ranges, which belong to row positions, but select the active cell again on its
+    // record's new row. In cell mode, also select that row, as Esc does.
     private keepActiveCell() {
-        const {activeCell, isCellMode, gridModel} = this,
-            {agApi, selModel} = gridModel,
-            node = activeCell ? agApi.getRowNode(activeCell.record.agId) : null;
+        const {activeCell, isCellModeOn, gridModel} = this,
+            node = activeCell ? gridModel.agApi.getRowNode(activeCell.record.agId) : null;
         this.clear();
-        if (!node?.displayed || node.rowIndex == null) return;
+        if (!node?.displayed) return;
 
-        if (isCellMode && selModel.isEnabled) selModel.select(activeCell.record);
-        this.focusCell(node as RowPosition, activeCell.column.colId);
+        if (isCellModeOn) gridModel.selModel.select(activeCell.record);
+        this.focusCell(node, activeCell.column.colId);
     }
 
     // Clearing the ranges returns to row mode.

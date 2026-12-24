@@ -244,10 +244,10 @@ gestures that switch between them:
 
 - **Row mode** - the default. Clicks and keys select rows. `cellSelectionModel.ranges` holds only
   the focused cell, while its row is selected, so `activeCell` follows clicks and arrow keys.
-- **Cell mode** - for building ranges of cells. Dragging across cells, Shift+Left/Right and a
-  `selectRangeAsync()` of more than one cell enter it. There, drags, Shift and Ctrl/Cmd+clicks and
-  keys select cells, and no row is selected. A plain click returns to row mode and selects its row,
-  and Esc selects the row of the active cell. `cellSelectionModel.isCellMode` is true in it.
+- **Cell mode** - for building ranges of cells, with `cellSelectionModel.isCellMode` true. Dragging
+  across cells, Shift+Left/Right and a `selectRangeAsync()` of more than one cell enter it. There,
+  drags, Shift+click, Ctrl/Cmd+click and the keys select cells, and no row is selected. A plain
+  click returns to row mode and selects its row, and Esc selects the row of the active cell.
 
 On desktop, `selModel` defaults to `'single'`, so a grid that sets only `cellSelectionModel` has
 both modes. Set `selModel: 'disabled'` for a grid that puts cells first.
