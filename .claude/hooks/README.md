@@ -41,12 +41,20 @@ Use the setup script for these steps:
    Keep JDK 21 installed, because `JAVA_HOME` in the base image points to it.
 3. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
    entirely. `setup-toolbox.sh` reuses a checkout it finds at `/workspace/toolbox`.
-4. **Claude Code plugins.** `.claude/settings.json` enables `xh@hoist-ai` and
-   `typescript-lsp@claude-plugins-official`, but enabling a plugin does not install it.
-5. **TypeScript language server.** The `typescript-lsp` plugin runs `typescript-language-server`.
-   The npm package of that name needs `tsserver.js`, which TypeScript 7 does not include, so it
-   uses an older bundled TypeScript and misses most references. The script installs a wrapper with
-   the same name that starts the language server built into TypeScript 7.
+4. **Claude Code plugin.** `.claude/settings.json` enables `xh@hoist-ai`, but enabling a plugin
+   does not install it.
+5. **Support for sessions with several repositories.** These sessions
+   [ignore each repo's hooks](https://code.claude.com/docs/en/claude-code-on-the-web#limitations),
+   its `.mcp.json`, and most of its `.claude/settings.json`. The script provides the shared parts at
+   user level:
+    * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
+      has one repo with its own `session-start.sh`, it does nothing.
+    * `hoist-docs-workspace` starts the `hoist-docs` server for Toolbox, so it serves the docs of
+      each Hoist library that Toolbox uses. It serves the published builds, not local edits.
+    * User settings allow the `hoist-docs` tools and turn off AI attribution in commits and PRs.
+
+The script does not install the `typescript-lsp` plugin, because cloud sessions do not start the
+language servers that plugins provide.
 
 Recommended setup script (must exit 0 and finish in under ~5 minutes; every step is non-fatal):
 
@@ -81,20 +89,57 @@ if [ -d /workspace/toolbox ]; then
         || echo 'setup: Gradle warm-up failed (non-fatal); bootRun will download on first run.'
 fi
 
-# 4. Install the Claude Code plugins that hoist-react's .claude/settings.json enables.
+# 4. Install the Claude Code plugin that each repo's .claude/settings.json enables.
 claude plugin marketplace add xh/hoist-ai || true
 claude plugin install xh@hoist-ai --scope user || true
-claude plugin marketplace add anthropics/claude-plugins-official || true
-claude plugin install typescript-lsp@claude-plugins-official --scope user || true
 
-# 5. typescript-lsp runs `typescript-language-server`, which cannot use TypeScript 7 (no tsserver.js).
-#    Provide that command as a wrapper for TypeScript 7's built-in language server.
-npm install -g --prefix /opt/ts7 typescript@7 || true
-cat > /usr/local/bin/typescript-language-server <<'EOF'
-#!/bin/sh
-exec /opt/ts7/bin/tsc --lsp --stdio
+# 5. Sessions with several repositories ignore each repo's hooks, .mcp.json and most of its settings.
+#    Provide the shared parts at user level. The hook installs client dependencies for each repo present.
+cat > /usr/local/bin/hoist-session-start <<'EOF'
+#!/bin/bash
+root="${CLAUDE_PROJECT_DIR:-/workspace}"
+# In a single-repo session, leave a repo that has its own SessionStart hook to that hook.
+[ -f "$root/.claude/hooks/session-start.sh" ] && exit 0
+[ -f "$root/client-app/package.json" ] && set -- "$root/client-app"
+[ -f "$root/package.json" ] && set -- "$root"
+[ $# -eq 0 ] && set -- "$root"/{toolbox/client-app,hoist-react,hoist-chat-kit,hoist-dev-utils}
+for dir in "$@"; do
+    [ -f "$dir/package.json" ] || continue
+    if (cd "$dir" && pnpm install) > /tmp/hoist-install.log 2>&1; then
+        echo "hoist-session-start: installed $dir"
+    else
+        echo "hoist-session-start: WARNING - pnpm install failed in $dir:"; tail -5 /tmp/hoist-install.log
+    fi
+done
+exit 0
 EOF
-chmod +x /usr/local/bin/typescript-language-server
+chmod +x /usr/local/bin/hoist-session-start
+cat > /usr/local/bin/hoist-docs-workspace <<'EOF'
+#!/bin/bash
+# Serve Hoist Docs for Toolbox, which depends on every Hoist library. Wait for the session-start
+# install, because the docs come from its node_modules. Without it, use hoist-react.
+root="${CLAUDE_PROJECT_DIR:-$PWD}"
+[ -d "$root/toolbox" ] || root=/workspace
+project="$root/toolbox"
+for _ in {1..20}; do
+    [ -f "$project/client-app/node_modules/@xh/hoist/package.json" ] && break
+    sleep 1
+done
+[ -f "$project/client-app/node_modules/@xh/hoist/package.json" ] || project="$root/hoist-react"
+exec npx -y @xh/hoist-docs@1 --project "$project"
+EOF
+chmod +x /usr/local/bin/hoist-docs-workspace
+claude mcp add --scope user hoist-docs -- hoist-docs-workspace || true
+node <<'EOF' || true
+const fs = require('fs'), dir = process.env.CLAUDE_CONFIG_DIR || process.env.HOME + '/.claude',
+    file = dir + '/settings.json', s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+s.attribution = {commit: '', pr: '', sessionUrl: false};
+s.permissions = {...s.permissions, allow: [...new Set([...(s.permissions?.allow ?? []), 'mcp__hoist-docs__*'])]};
+const hook = {hooks: [{type: 'command', command: 'hoist-session-start', timeout: 600}]},
+    others = (s.hooks?.SessionStart ?? []).filter(h => JSON.stringify(h) !== JSON.stringify(hook));
+s.hooks = {...s.hooks, SessionStart: [...others, hook]};
+fs.writeFileSync(file, JSON.stringify(s, null, 2));
+EOF
 ```
 
 The cache is rebuilt whenever the setup script or the allowlist changes, and roughly weekly, so
