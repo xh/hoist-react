@@ -148,6 +148,32 @@ const tabModel = new TabContainerModel({
 });
 ```
 
+### Lazy-Loaded Tab Code
+
+Render modes control when a tab is mounted, but the tab's code still ships in the app's initial
+bundle. To load a tab's code only when the tab is first shown, wrap its content in `lazyContent`
+with a dynamic `import()` and the name of the export to render. The build splits that module into
+its own chunk, along with any library that only it imports.
+
+```typescript
+import {lazyContent} from '@xh/hoist/cmp/lazy';
+
+const tabModel = new TabContainerModel({
+    tabs: [
+        {id: 'overview', content: overviewPanel},
+        {
+            id: 'charts',
+            content: lazyContent(() => import('./charts/ChartsPanel'), 'chartsPanel')
+        }
+    ]
+});
+```
+
+A load mask shows while the chunk loads. If the load fails, an error message with a Retry button
+shows in its place. The module must not also be imported statically by code that loads at startup,
+or it stays in the initial bundle. `lazyContent` works the same way for the `content` of a dash
+view, dock view or mobile navigator page.
+
 ### Refresh Modes
 
 Control when tab content is refreshed:
