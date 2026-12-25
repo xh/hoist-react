@@ -369,12 +369,14 @@ Desktop `ViewManager` renders its `testId` on its outer element. It also generat
 - Each view in the menu: `${testId}-menu-view-${token}`, using the view's token. The default view
   gets `${testId}-menu-view-default`.
 - The menu actions: `${testId}-menu-save`, `${testId}-menu-save-as`, `${testId}-menu-revert`,
-  and `${testId}-menu-manage`. The Auto Save switch gets `${testId}-menu-auto-save`.
+  `${testId}-menu-show-changes`, and `${testId}-menu-manage`. The Auto Save switch gets
+  `${testId}-menu-auto-save`.
 - The Save As dialog: `${testId}-save-as-dialog`, with `${testId}-save-as-dialog-save-btn` and
   `${testId}-save-as-dialog-cancel-btn`. Its fields derive their testIds from the dialog's, for
   example `${testId}-save-as-dialog-name-input`.
 - The Manage dialog: `${testId}-manage-dialog`, with `${testId}-manage-dialog-close-btn` and
   `${testId}-manage-dialog-activate-btn`.
+- The Show Changes dialog: `${testId}-changes-dialog`, with `${testId}-changes-dialog-close-btn`.
 
 The menu and dialogs render in portals, outside the outer element.
 

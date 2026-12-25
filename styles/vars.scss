@@ -1094,6 +1094,21 @@ body {
   }
 
   //------------------------
+  // JSON Diff
+  //------------------------
+  // Fill of a value that differs from the base value it is compared to.
+  --xh-json-diff-differs-bg: var(--xh-intent-warning-tint);
+  // Fills of the old and new value in a comparison of exactly two values.
+  --xh-json-diff-added-bg: var(--xh-intent-success-tint);
+  --xh-json-diff-removed-bg: var(--xh-intent-danger-tint);
+  // Fills of the changed characters within a changed line of text.
+  --xh-json-diff-added-text-bg: color-mix(in srgb, var(--xh-intent-success) 30%, transparent);
+  --xh-json-diff-removed-text-bg: color-mix(in srgb, var(--xh-intent-danger) 30%, transparent);
+  // Color of the hatching that marks a value as absent.
+  --xh-json-diff-absent-color: var(--xh-border-color);
+  --xh-json-diff-string-text-color: var(--xh-intent-primary-text-color);
+
+  //------------------------
   // Property Tables
   //------------------------
   // Gap between the columns of a multi-column list.
