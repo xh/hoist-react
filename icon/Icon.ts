@@ -903,6 +903,12 @@ export const iconFactories = {
     window(p?: IconProps) {
         return Icon.icon({...p, faName: 'window'});
     },
+    windowMaximize(p?: IconProps) {
+        return Icon.icon({...p, faName: 'window-maximize'});
+    },
+    windowRestore(p?: IconProps) {
+        return Icon.icon({...p, faName: 'window-restore'});
+    },
     wrench(p?: IconProps) {
         return Icon.icon({...p, faName: 'wrench'});
     },

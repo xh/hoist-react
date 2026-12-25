@@ -4,16 +4,34 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {button} from '@xh/hoist/cmp/button';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
-import type {HoistProps, LayoutProps, StyleProps, TestSupportProps} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {div} from '@xh/hoist/cmp/layout';
+import type {
+    HoistModel,
+    HoistProps,
+    LayoutProps,
+    StyleProps,
+    TestSupportProps
+} from '@xh/hoist/core';
+import {hoistCmp, uses} from '@xh/hoist/core';
+import {Icon} from '@xh/hoist/icon';
+import {getNonLayoutProps} from '@xh/hoist/utils/react';
+import classNames from 'classnames';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
+import type {DialogResizeHandle} from './DialogModel';
+import {DialogModel} from './DialogModel';
 import './Dialog.scss';
 
+/** Props for a Dialog, with its optional {@link DialogModel}. */
+export interface DialogProps extends BaseDialogProps<DialogModel> {}
+
 /**
- * Props for a Dialog. Layout props such as `width` and `height` size the dialog element.
+ * Props shared by a Dialog and a Drawer. Layout props such as `width` and `height` size the layer
+ * element.
  */
-export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSupportProps {
+export interface BaseDialogProps<M extends HoistModel = HoistModel>
+    extends HoistProps<M>, LayoutProps, StyleProps, TestSupportProps {
     /** True to show the layer. */
     isOpen?: boolean;
 
@@ -66,14 +84,95 @@ export interface DialogProps extends HoistProps, LayoutProps, StyleProps, TestSu
  * `bbar`. The panel then shrinks to fit the dialog. Set `scrollable` on the panel when its content
  * can be tall.
  *
+ * Pass a {@link DialogModel}, or its config as `modelConfig`, to let the user resize, move or
+ * maximize the dialog, and to persist those choices.
+ *
  * For alerts and confirmations, use `XH.message()` and `XH.confirm()` instead.
  */
 export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
     displayName: 'Dialog',
-    model: false,
+    model: uses(DialogModel, {
+        fromContext: false,
+        publishMode: 'limited',
+        createDefault: () => new DialogModel({xhImpl: true})
+    }),
+
+    render({model, className, children, ...props}) {
+        const {resizable, draggable, maximizable, maximized, width, height, offsetX, offsetY} =
+            model;
+        if (!resizable && !draggable && !maximizable) {
+            return dialogLayer({...props, className, children, block: 'xh-dialog'});
+        }
+
+        // Maximized drops the layout props and the user's size and position.
+        const layout = maximized
+            ? getNonLayoutProps(props)
+            : {
+                  ...props,
+                  width: width ?? props.width,
+                  height: height ?? props.height,
+                  style: {...props.style, left: offsetX, top: offsetY}
+              };
+
+        return dialogLayer({
+            ...layout,
+            block: 'xh-dialog',
+            className: classNames(className, {
+                'xh-dialog--draggable': draggable && !maximized,
+                'xh-dialog--maximized': maximized
+            }),
+            layerRef: model.ref,
+            // Shows the title bar, even with no title, for a dialog moved or maximized from it.
+            headerProps:
+                draggable || maximizable
+                    ? {
+                          onPointerDown: model.onHeaderPointerDown,
+                          onPointerMove: model.onPointerMove,
+                          onPointerUp: model.onPointerUp,
+                          onLostPointerCapture: model.onPointerUp,
+                          onDoubleClick: model.onHeaderDoubleClick
+                      }
+                    : null,
+            headerItems: button({
+                omit: !maximizable,
+                className: 'xh-dialog__maximize-button',
+                icon: maximized ? Icon.windowRestore() : Icon.windowMaximize(),
+                minimal: true,
+                'aria-label': maximized ? 'Restore' : 'Maximize',
+                onClick: () => model.toggleMaximized()
+            }),
+            children: [
+                children,
+                ...(resizable && !maximized
+                    ? HANDLES.map(h => resizeHandle({key: h, handle: h}))
+                    : [])
+            ]
+        });
+    }
+});
+
+//------------------------
+// Implementation
+//------------------------
+const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+interface ResizeHandleProps extends HoistProps<DialogModel> {
+    handle: DialogResizeHandle;
+}
+
+const resizeHandle = hoistCmp.factory<ResizeHandleProps>({
+    displayName: 'DialogResizeHandle',
+    model: uses(DialogModel),
     observer: false,
 
-    render(props) {
-        return dialogLayer({...props, block: 'xh-dialog'});
+    render({model, handle}) {
+        return div({
+            className: `xh-dialog__resize-handle xh-dialog__resize-handle--${handle}`,
+            onPointerDown: e => model.onHandlePointerDown(e, handle),
+            onDoubleClick: model.onHandleDoubleClick,
+            onPointerMove: model.onPointerMove,
+            onPointerUp: model.onPointerUp,
+            onLostPointerCapture: model.onPointerUp
+        });
     }
 });

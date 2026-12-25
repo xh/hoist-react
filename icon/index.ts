@@ -235,6 +235,8 @@ import {
     faUsers as faUsersLight,
     faWandMagicSparkles as faWandMagicSparklesLight,
     faWindow as faWindowLight,
+    faWindowMaximize as faWindowMaximizeLight,
+    faWindowRestore as faWindowRestoreLight,
     faWrench as faWrenchLight
 } from '@fortawesome/pro-light-svg-icons';
 import {
@@ -463,6 +465,8 @@ import {
     faUsers,
     faWandMagicSparkles,
     faWindow,
+    faWindowMaximize,
+    faWindowRestore,
     faWrench,
     faSitemap
 } from '@fortawesome/pro-regular-svg-icons';
@@ -693,6 +697,8 @@ import {
     faUsers as faUsersSolid,
     faWandMagicSparkles as faWandMagicSparklesSolid,
     faWindow as faWindowSolid,
+    faWindowMaximize as faWindowMaximizeSolid,
+    faWindowRestore as faWindowRestoreSolid,
     faWrench as faWrenchSolid
 } from '@fortawesome/pro-solid-svg-icons';
 
@@ -923,6 +929,8 @@ import {
     faUsers as faUsersThin,
     faWandMagicSparkles as faWandMagicSparklesThin,
     faWindow as faWindowThin,
+    faWindowMaximize as faWindowMaximizeThin,
+    faWindowRestore as faWindowRestoreThin,
     faWrench as faWrenchThin
 } from '@fortawesome/pro-thin-svg-icons';
 
@@ -1836,6 +1844,14 @@ library.add(
     faWindowLight,
     faWindowSolid,
     faWindowThin,
+    faWindowMaximize,
+    faWindowMaximizeLight,
+    faWindowMaximizeSolid,
+    faWindowMaximizeThin,
+    faWindowRestore,
+    faWindowRestoreLight,
+    faWindowRestoreSolid,
+    faWindowRestoreThin,
     faWrench,
     faWrenchLight,
     faWrenchSolid,

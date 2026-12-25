@@ -25,6 +25,9 @@ $margin: 32px;
   min-height: 100%;
   padding: var(--xh-safe-area-inset);
   user-select: none;
+  // Clip the resize handles, which sit half outside the dialog, at the window's edge. Otherwise a
+  // dialog moved against the edge makes the overlay scroll.
+  overflow: clip;
   // Internal, not a theme var: the height of the window inside its safe areas. The dialog takes
   // its height limit from this.
   --xh-dialog-fill-height: calc(
@@ -42,6 +45,89 @@ $margin: 32px;
   border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
   border-radius: var(--xh-popup-border-radius);
   user-select: text;
+}
+
+// Offset from its centered position by a DialogModel, with `left` and `top`.
+.xh-dialog {
+  position: relative;
+}
+
+// A resizable dialog's least size, unless its own `minWidth` or `minHeight` replaces it.
+.xh-dialog:has(> .xh-dialog__resize-handle) {
+  min-width: 200px;
+  min-height: 100px;
+}
+
+.xh-dialog--draggable > .xh-dialog__header {
+  cursor: move;
+  user-select: none;
+}
+
+// Hit areas along each edge and at each corner, half outside the dialog.
+$handle-size: 8px;
+
+.xh-dialog__resize-handle {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+
+  &--n,
+  &--s {
+    left: $handle-size;
+    right: $handle-size;
+    height: $handle-size;
+    cursor: ns-resize;
+  }
+
+  &--e,
+  &--w {
+    top: $handle-size;
+    bottom: $handle-size;
+    width: $handle-size;
+    cursor: ew-resize;
+  }
+
+  &--ne,
+  &--nw,
+  &--se,
+  &--sw {
+    width: 2 * $handle-size;
+    height: 2 * $handle-size;
+  }
+
+  &--n,
+  &--ne,
+  &--nw {
+    top: -$handle-size * 0.5;
+  }
+
+  &--s,
+  &--se,
+  &--sw {
+    bottom: -$handle-size * 0.5;
+  }
+
+  &--e,
+  &--ne,
+  &--se {
+    right: -$handle-size * 0.5;
+  }
+
+  &--w,
+  &--nw,
+  &--sw {
+    left: -$handle-size * 0.5;
+  }
+
+  &--ne,
+  &--sw {
+    cursor: nesw-resize;
+  }
+
+  &--nw,
+  &--se {
+    cursor: nwse-resize;
+  }
 }
 
 // On mobile the dialog is a card that fades in, with wider side margins. It clips its children to
@@ -76,4 +162,23 @@ $margin: 32px;
   from {
     opacity: 0;
   }
+}
+
+// A dialog the user moves or resizes keeps no margin, so it can reach every edge of the window.
+// After, and with two classes, to win over the mobile limits.
+.xh-dialog.xh-dialog--draggable,
+.xh-dialog:has(> .xh-dialog__resize-handle) {
+  max-width: 100%;
+  max-height: var(--xh-dialog-fill-height);
+  margin: 0;
+}
+
+// Fills the window inside its safe areas. Last, with two classes, to win over the mobile limits.
+.xh-dialog.xh-dialog--maximized {
+  width: 100%;
+  max-width: none;
+  height: var(--xh-dialog-fill-height);
+  max-height: none;
+  margin: 0;
+  --xh-popup-border-radius: 0;
 }
