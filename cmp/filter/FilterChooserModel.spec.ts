@@ -31,6 +31,24 @@ describe('FilterChooserModel', () => {
         {field: 'price', fieldType: 'number'}
     ];
 
+    describe('excludeFields', () => {
+        const fieldNames = (model: FilterChooserModel) => model.fieldSpecs.map(it => it.field);
+
+        it('leaves fields out of those taken from its source', () => {
+            const model = create({valueSource: createStore(), excludeFields: ['price']});
+            expect(fieldNames(model)).toEqual(['region']);
+        });
+
+        it('leaves fields out of explicit specs, given as names or configs', () => {
+            const model = create({
+                valueSource: createStore(),
+                fieldSpecs: ['region', {field: 'price', enableValues: false}, 'id'],
+                excludeFields: ['region', 'price']
+            });
+            expect(fieldNames(model)).toEqual(['id']);
+        });
+    });
+
     describe('queryAsync', () => {
         // Longer operators win over their prefixes, and fields and operators match in any case.
         it.each([
