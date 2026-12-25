@@ -6,7 +6,7 @@
  */
 import {badge} from '@xh/hoist/cmp/badge';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {render} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, describe, expect, it} from 'vitest';
 
 /** A badge fills with a color family, from its `color` or its `intent`, and labels it to match. */
@@ -30,6 +30,14 @@ describe('Badge', () => {
         expect(el.style.getPropertyValue('--_color-label-color')).toBe(
             'var(--xh-pink-label-color)'
         );
+    });
+
+    it('shows its tooltip on hover, without a wrapper element', async () => {
+        const el = renderBadge({tooltip: {content: '3 unread', hoverOpenDelay: 0}});
+        expect(el.classList).toContain('xh-badge');
+
+        fireEvent.mouseEnter(el);
+        await screen.findByText('3 unread');
     });
 
     it('keeps the neutral badge colors with no color or intent', () => {

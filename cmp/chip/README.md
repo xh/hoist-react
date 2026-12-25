@@ -84,6 +84,9 @@ rounded ends. For monospace text, add the `xh-font-family-mono` class.
   fires `onClick`. Backspace or Delete on the focused chip or its button also call `onRemove`. On a
   clickable chip the button is for pointers only, so the chip stays a single tab stop.
 - **`disabled`** dims the chip and ignores all interaction.
+- **`tooltip`** shows a Hoist tooltip on hover, as `Button.tooltip` does - text, or a config. It
+  also shows on keyboard focus of a clickable chip, and on a disabled chip, where it can say why.
+  `Badge` takes the same prop. Desktop only.
 
 Any key the chip handles stops propagating, so a chip inside a widget doesn't also trigger an
 ancestor's shortcut, such as Delete to remove the selected item. Other keys bubble as usual.
