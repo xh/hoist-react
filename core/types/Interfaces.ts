@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
+import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
 import type {BaseFieldConfig} from '@xh/hoist/cmp/form/field/BaseFieldModel';
 import type {RuleLike} from '@xh/hoist/data';
 import {isNil, isString} from 'lodash';
@@ -385,6 +386,15 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
 
     /** True to render this item as active - e.g. to mark the current selection. */
     active?: boolean;
+
+    /**
+     * Tooltip shown on hover or keyboard focus - its text, or a config for richer content and
+     * options such as `intent` and `position`. Shows on a disabled item too, so it can say why
+     * the item is disabled.
+     *
+     * Desktop `Menu` and `ContextMenu` only.
+     */
+    tooltip?: string | ButtonTooltipConfig;
 
     /**
      * Element shown at the right edge of the item, such as a button that acts on the item or a

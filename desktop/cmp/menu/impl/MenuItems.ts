@@ -87,6 +87,7 @@ export function parseMenuItems(
                 target: item.target,
                 disabled: item.disabled,
                 active: item.active,
+                tooltip: item.tooltip,
                 rightElement: item.rightElement,
                 shouldDismissPopover: !item.keepMenuOpen,
                 [TEST_ID]: item.testId
