@@ -30,7 +30,7 @@ build (the filesystem is then snapshotted and reused by later sessions). Do **no
 `ERR_PNPM_NO_PKG_MANIFEST` and blocks every session from starting. hoist-react's dependency
 install belongs in `session-start.sh`.
 
-Use the setup script for these steps:
+The setup script does these steps:
 
 1. **Maven Central mirror.** The sandbox's shared egress IPs get rate-limited by Maven Central
    (Cloudflare `HTTP 429`) on cold dependency bursts, and a single 429 makes Gradle disable the
@@ -53,6 +53,8 @@ Use the setup script for these steps:
       an existing `.env`.
     * The hook also prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
     * User settings allow the connector's tools and turn off AI attribution in commits and PRs.
+6. **Branch names.** Cloud sessions start on a branch with a random name. The script writes a
+   `~/.claude/CLAUDE.md` that tells Claude to create and push to a branch named for the feature.
 
 Sessions with several repositories cannot start the `hoist-docs` server from `.mcp.json`. Connect
 the **Hoist Docs** connector in your
@@ -62,85 +64,9 @@ can differ from the version that Toolbox uses, so pass `library` and `version` t
 The script does not install the `typescript-lsp` plugin, because cloud sessions do not start the
 language servers that plugins provide.
 
-Recommended setup script (must exit 0 and finish in under ~5 minutes; every step is non-fatal):
-
-```bash
-#!/bin/bash
-# hoist-react cloud environment setup. Runs once per environment cache build, as root, in /workspace.
-
-# 1. Prefer repo.grails.org (proxies Maven Central) to avoid Central's 429 rate limits in the sandbox.
-mkdir -p ~/.gradle/init.d
-cat > ~/.gradle/init.d/central-mirror.gradle <<'EOF'
-def MIRROR = 'https://repo.grails.org/grails/core'
-allprojects { p ->
-    [p.buildscript.repositories, p.repositories].each { handler ->
-        def m = handler.maven { url = MIRROR }
-        handler.remove(m)
-        handler.addFirst(m)
-    }
-}
-EOF
-
-# 2. Install JDK 25, which Toolbox's Gradle toolchain requires. The base image has only JDK 21.
-apt-get update -qq || true
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jdk-headless || true
-
-# 3. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
-#    classpath; if it pushes the script past the 5-minute limit, fall back to `dependencies`.
-if [ ! -d /workspace/toolbox/.git ]; then
-    git clone --depth 1 https://github.com/xh/toolbox /workspace/toolbox || true
-fi
-if [ -d /workspace/toolbox ]; then
-    (cd /workspace/toolbox && ./gradlew --no-daemon -q assemble -x test) \
-        || echo 'setup: Gradle warm-up failed (non-fatal); bootRun will download on first run.'
-fi
-
-# 4. Install the Claude Code plugin that each repo's .claude/settings.json enables.
-claude plugin marketplace add xh/hoist-ai || true
-claude plugin install xh@hoist-ai --scope user || true
-
-# 5. Sessions with several repositories ignore each repo's hooks, .mcp.json and most of its settings.
-#    Provide the shared parts at user level. The hook installs client dependencies for each repo present.
-#    It also prints Toolbox's Hoist versions, because the Hoist Docs connector defaults to releases.
-cat > /usr/local/bin/hoist-session-start <<'EOF'
-#!/bin/bash
-root="${CLAUDE_PROJECT_DIR:-/workspace}"
-# Toolbox's bootRun fails without a .env. Copy the template's placeholder values, but keep an existing file.
-for dir in "$root" "$root/toolbox"; do
-    if [ -f "$dir/.env.template" ] && [ ! -e "$dir/.env" ]; then cp "$dir/.env.template" "$dir/.env"; fi
-done
-# In a single-repo session, leave a repo that has its own SessionStart hook to that hook.
-[ -f "$root/.claude/hooks/session-start.sh" ] && exit 0
-[ -f "$root/client-app/package.json" ] && set -- "$root/client-app"
-[ -f "$root/package.json" ] && set -- "$root"
-[ $# -eq 0 ] && set -- "$root"/{toolbox/client-app,hoist-react,hoist-chat-kit,hoist-dev-utils}
-for dir in "$@"; do
-    [ -f "$dir/package.json" ] || continue
-    if (cd "$dir" && pnpm install) > /tmp/hoist-install.log 2>&1; then
-        echo "hoist-session-start: installed $dir"
-    else
-        echo "hoist-session-start: WARNING - pnpm install failed in $dir:"; tail -5 /tmp/hoist-install.log
-    fi
-done
-if [ -f "$root/toolbox/gradle.properties" ]; then
-    lib_version() { node -p "require('$root/toolbox/client-app/node_modules/@xh/$1/package.json').version" 2>/dev/null; }
-    echo "Hoist Docs connector: pass library and version to match Toolbox - react $(lib_version hoist)," \
-        "core $(sed -n 's/^hoistCoreVersion=//p' "$root/toolbox/gradle.properties"), chat-kit $(lib_version hoist-chat-kit)"
-fi
-exit 0
-EOF
-chmod +x /usr/local/bin/hoist-session-start
-node <<'EOF' || true
-const fs = require('fs'), dir = process.env.CLAUDE_CONFIG_DIR || process.env.HOME + '/.claude',
-    file = dir + '/settings.json', s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-s.attribution = {commit: '', pr: '', sessionUrl: false};
-s.permissions = {...s.permissions, allow: [...new Set([...(s.permissions?.allow ?? []), 'mcp__Hoist_Docs__*'])]};
-const hook = {hooks: [{type: 'command', command: 'hoist-session-start', timeout: 600}]},
-    others = (s.hooks?.SessionStart ?? []).filter(h => JSON.stringify(h) !== JSON.stringify(hook));
-s.hooks = {...s.hooks, SessionStart: [...others, hook]};
-fs.writeFileSync(file, JSON.stringify(s, null, 2));
-EOF
-```
+The only copy of the script is in the settings of the shared `hoist-dev` environment (claude.ai/code →
+cloud environment menu → Edit → Setup script). Do not copy it here. It must exit 0 and finish in under
+~5 minutes, so keep every step non-fatal.
 
 The cache is rebuilt whenever the setup script or the allowlist changes, and roughly weekly, so
 the pre-cloned Toolbox can be up to a week stale; `setup-toolbox.sh` fast-forwards an existing
