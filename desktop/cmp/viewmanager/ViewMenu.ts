@@ -36,7 +36,7 @@ export const viewMenu = hoistCmp.factory<ViewManagerLocalModel>({
 });
 
 function getNavMenuItems(model: ViewManagerModel, testId: string): MenuItemLike[] {
-    const {enableDefault, view, defaultDisplayName, typeDisplayName, globalDisplayName} = model,
+    const {enableDefault, view, defaultViewName, typeDisplayName, globalDisplayName} = model,
         ownedViews = filter(model.ownedViews, 'isPinned'),
         globalViews = filter(model.globalViews, 'isPinned'),
         sharedViews = groupBy(filter(model.sharedViews, 'isPinned'), 'owner'),
@@ -73,7 +73,7 @@ function getNavMenuItems(model: ViewManagerModel, testId: string): MenuItemLike[
         ret.push('-', {
             className: 'xh-view-manager__menu-item',
             icon: view.isDefault ? Icon.check() : Icon.placeholder(),
-            text: `${startCase(defaultDisplayName)} ${startCase(typeDisplayName)}`,
+            text: defaultViewName,
             testId: getTestId(testId, 'view-default'),
             actionFn: () => model.selectViewAsync(null).catchDefault()
         });

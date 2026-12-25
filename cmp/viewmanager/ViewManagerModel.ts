@@ -41,6 +41,7 @@ import {
     lowerCase,
     pickBy,
     remove,
+    startCase,
     uniqBy
 } from 'lodash';
 import type {ReactNode} from 'react';
@@ -93,6 +94,13 @@ export interface ViewManagerConfig {
      * blank dashboard to start building from scratch, while forcing a save-as to persist.
      */
     defaultDisplayName?: string;
+
+    /**
+     * Full label for the default view in the menu, its button and the auto-save tooltip, such as
+     * "Default". Defaults to `defaultDisplayName` followed by `typeDisplayName`, title-cased, such
+     * as "Default View".
+     */
+    defaultViewName?: string;
 
     /** True (default) to allow users to opt-in to auto-saving changes to their current view. */
     enableAutoSave?: boolean;
@@ -227,6 +235,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     readonly instance: string;
     readonly typeDisplayName: string;
     readonly defaultDisplayName: string;
+    readonly defaultViewName: string;
     readonly globalDisplayName: string;
     readonly viewMenuItemFn: (view: ViewInfo, model: ViewManagerModel) => MenuItem | ReactNode;
     readonly enableAutoSave: boolean;
@@ -326,12 +335,11 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     }
 
     get autoSaveUnavailableReason(): string {
-        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultDisplayName} =
-            this;
+        const {view, isViewAutoSavable, typeDisplayName, globalDisplayName, defaultViewName} = this;
         if (isViewAutoSavable) return null;
         if (view.isGlobal) return `Cannot auto-save ${globalDisplayName} ${typeDisplayName}.`;
         if (view.isShared) return `Cannot auto-save shared ${typeDisplayName}.`;
-        if (view.isDefault) return `Cannot auto-save ${defaultDisplayName} ${typeDisplayName}.`;
+        if (view.isDefault) return `Cannot auto-save ${defaultViewName}.`;
         if (XH.identityService.isImpersonating) return `Auto-save disabled during impersonation.`;
         return null;
     }
@@ -371,6 +379,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         persistCurrentView = true,
         typeDisplayName,
         defaultDisplayName = 'default',
+        defaultViewName,
         globalDisplayName = 'global',
         viewMenuItemFn,
         manageGlobal = null,
@@ -395,6 +404,8 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.persistCurrentView = persistCurrentView;
         this.typeDisplayName = lowerCase(typeDisplayName ?? genDisplayName(type));
         this.defaultDisplayName = defaultDisplayName;
+        this.defaultViewName =
+            defaultViewName ?? startCase(`${defaultDisplayName} ${this.typeDisplayName}`);
         this.globalDisplayName = globalDisplayName;
         this.viewMenuItemFn = viewMenuItemFn;
         this.manageGlobalConfig = executeIfFunction(manageGlobal);
