@@ -30,15 +30,37 @@ build (the filesystem is then snapshotted and reused by later sessions). Do **no
 `ERR_PNPM_NO_PKG_MANIFEST` and blocks every session from starting. hoist-react's dependency
 install belongs in `session-start.sh`.
 
-Use the setup script for two things that make Toolbox runs fast and reliable:
+Use the setup script for these steps:
 
 1. **Maven Central mirror.** The sandbox's shared egress IPs get rate-limited by Maven Central
    (Cloudflare `HTTP 429`) on cold dependency bursts, and a single 429 makes Gradle disable the
    repository for the rest of the build. `repo.grails.org/grails/core` is an Artifactory virtual
    repo that proxies Central and is already on the allowlist below; a Gradle init script puts it
    first. This is sandbox-only and does not touch either repo's `build.gradle`.
-2. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
+2. **JDK 25.** The Gradle toolchain in Toolbox requires JDK 25, and the base image has only JDK 21.
+   Keep JDK 21 installed, because `JAVA_HOME` in the base image points to it.
+3. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
    entirely. `setup-toolbox.sh` reuses a checkout it finds at `/workspace/toolbox`.
+4. **Claude Code plugin.** `.claude/settings.json` enables `xh@hoist-ai`, but enabling a plugin
+   does not install it.
+5. **Support for sessions with several repositories.** These sessions
+   [ignore each repo's hooks](https://code.claude.com/docs/en/claude-code-on-the-web#limitations),
+   its `.mcp.json`, and most of its `.claude/settings.json`. The script provides the shared parts at
+   user level:
+    * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
+      has one repo with its own `session-start.sh`, it leaves the install to that script.
+    * The same hook creates the `.env` that `bootRun` in Toolbox needs, from `.env.template`. It keeps
+      an existing `.env`.
+    * The hook also prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
+    * User settings allow the connector's tools and turn off AI attribution in commits and PRs.
+
+Sessions with several repositories cannot start the `hoist-docs` server from `.mcp.json`. Connect
+the **Hoist Docs** connector in your
+[claude.ai connector settings](https://claude.ai/customize/connectors) instead. Its default version
+can differ from the version that Toolbox uses, so pass `library` and `version` to its tools.
+
+The script does not install the `typescript-lsp` plugin, because cloud sessions do not start the
+language servers that plugins provide.
 
 Recommended setup script (must exit 0 and finish in under ~5 minutes; every step is non-fatal):
 
@@ -59,7 +81,11 @@ allprojects { p ->
 }
 EOF
 
-# 2. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
+# 2. Install JDK 25, which Toolbox's Gradle toolchain requires. The base image has only JDK 21.
+apt-get update -qq || true
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jdk-headless || true
+
+# 3. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
 #    classpath; if it pushes the script past the 5-minute limit, fall back to `dependencies`.
 if [ ! -d /workspace/toolbox/.git ]; then
     git clone --depth 1 https://github.com/xh/toolbox /workspace/toolbox || true
@@ -68,6 +94,52 @@ if [ -d /workspace/toolbox ]; then
     (cd /workspace/toolbox && ./gradlew --no-daemon -q assemble -x test) \
         || echo 'setup: Gradle warm-up failed (non-fatal); bootRun will download on first run.'
 fi
+
+# 4. Install the Claude Code plugin that each repo's .claude/settings.json enables.
+claude plugin marketplace add xh/hoist-ai || true
+claude plugin install xh@hoist-ai --scope user || true
+
+# 5. Sessions with several repositories ignore each repo's hooks, .mcp.json and most of its settings.
+#    Provide the shared parts at user level. The hook installs client dependencies for each repo present.
+#    It also prints Toolbox's Hoist versions, because the Hoist Docs connector defaults to releases.
+cat > /usr/local/bin/hoist-session-start <<'EOF'
+#!/bin/bash
+root="${CLAUDE_PROJECT_DIR:-/workspace}"
+# Toolbox's bootRun fails without a .env. Copy the template's placeholder values, but keep an existing file.
+for dir in "$root" "$root/toolbox"; do
+    if [ -f "$dir/.env.template" ] && [ ! -e "$dir/.env" ]; then cp "$dir/.env.template" "$dir/.env"; fi
+done
+# In a single-repo session, leave a repo that has its own SessionStart hook to that hook.
+[ -f "$root/.claude/hooks/session-start.sh" ] && exit 0
+[ -f "$root/client-app/package.json" ] && set -- "$root/client-app"
+[ -f "$root/package.json" ] && set -- "$root"
+[ $# -eq 0 ] && set -- "$root"/{toolbox/client-app,hoist-react,hoist-chat-kit,hoist-dev-utils}
+for dir in "$@"; do
+    [ -f "$dir/package.json" ] || continue
+    if (cd "$dir" && pnpm install) > /tmp/hoist-install.log 2>&1; then
+        echo "hoist-session-start: installed $dir"
+    else
+        echo "hoist-session-start: WARNING - pnpm install failed in $dir:"; tail -5 /tmp/hoist-install.log
+    fi
+done
+if [ -f "$root/toolbox/gradle.properties" ]; then
+    lib_version() { node -p "require('$root/toolbox/client-app/node_modules/@xh/$1/package.json').version" 2>/dev/null; }
+    echo "Hoist Docs connector: pass library and version to match Toolbox - react $(lib_version hoist)," \
+        "core $(sed -n 's/^hoistCoreVersion=//p' "$root/toolbox/gradle.properties"), chat-kit $(lib_version hoist-chat-kit)"
+fi
+exit 0
+EOF
+chmod +x /usr/local/bin/hoist-session-start
+node <<'EOF' || true
+const fs = require('fs'), dir = process.env.CLAUDE_CONFIG_DIR || process.env.HOME + '/.claude',
+    file = dir + '/settings.json', s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+s.attribution = {commit: '', pr: '', sessionUrl: false};
+s.permissions = {...s.permissions, allow: [...new Set([...(s.permissions?.allow ?? []), 'mcp__Hoist_Docs__*'])]};
+const hook = {hooks: [{type: 'command', command: 'hoist-session-start', timeout: 600}]},
+    others = (s.hooks?.SessionStart ?? []).filter(h => JSON.stringify(h) !== JSON.stringify(hook));
+s.hooks = {...s.hooks, SessionStart: [...others, hook]};
+fs.writeFileSync(file, JSON.stringify(s, null, 2));
+EOF
 ```
 
 The cache is rebuilt whenever the setup script or the allowlist changes, and roughly weekly, so
@@ -94,6 +166,8 @@ npm.fontawesome.com
 dl.fontawesome.com
 central.sonatype.com
 repo.grails.org
+xh.io
+toolbox.xh.io
 ```
 
 | Domain | Needed for | In default `Trusted` list? |
@@ -102,6 +176,7 @@ repo.grails.org
 | `dl.fontawesome.com` | FontAwesome Pro tarballs - the registry 307-redirects downloads here | **No - must add** |
 | `central.sonatype.com` | Maven snapshots, e.g. `hoist-core` SNAPSHOT builds (Toolbox server) and their docs index (Toolbox client) | **No - must add** |
 | `repo.grails.org` | Grails framework artifacts (Toolbox server) | **No - must add** |
+| `xh.io`, `toolbox.xh.io` | Optional. The XH site and the deployed Toolbox app | **No - must add** |
 | `registry.npmjs.org` | npm packages (`pnpm install` - both repos) | Yes |
 | `github.com` | `git clone` of `xh/toolbox` (`setup-toolbox.sh`) | Yes |
 | `services.gradle.org` | Gradle wrapper distribution (Toolbox server) | Yes |
@@ -196,8 +271,8 @@ the Maven fetch fails behind the sandbox proxy.
 `localhost:3000` and `localhost:8080` live inside the session container with no port forwarding
 out. Verifying UI changes means driving a headless browser from inside the session and capturing
 screenshots. Chromium is pre-installed at `/opt/pw-browsers` with `PLAYWRIGHT_BROWSERS_PATH`
-already pointing at it - do not run `playwright install`. The `playwright` npm package itself is
-not present in either repo and needs a one-off `npm i playwright` in a scratch directory.
+already pointing at it - do not run `playwright install`. The `playwright` npm package is also
+pre-installed, so `require('playwright')` works from any directory.
 
 Wait for both servers with `xh-server wait` rather than polling or watching a log. It returns when
 they are up, and fails fast with a log tail if one exits:
