@@ -215,12 +215,18 @@ gridModel.hasSelection;     // Boolean
 
 ### Cell Range Selection
 
-Set `cellSelectionModel: true` to let users select ranges of cells, as in Excel. Click, drag,
-Shift+click and Shift+arrow select a range, Ctrl/Cmd+click adds one, and Ctrl/Cmd+C copies the cells
-as export values. Requires ag-Grid Enterprise `CellSelectionModule`. Desktop only.
+Set `cellSelectionModel` to let users select ranges of cells, as in Excel. Click, drag, Shift+click
+and Shift+arrow select a range, and Ctrl/Cmd+C copies the cells as export values. The mode sets how
+many ranges a user can select, as `selModel` does for records:
+
+- `'multipleRanges'` - Ctrl/Cmd+click adds a range. `true` means this mode.
+- `'singleRange'` - Ctrl/Cmd+click starts a new range instead.
+- `'disabled'` - the default. `false` means this mode.
+
+Requires ag-Grid Enterprise `CellSelectionModule`. Desktop only.
 
 ```typescript
-const gridModel = new GridModel({cellSelectionModel: true, columns: [...]});
+const gridModel = new GridModel({cellSelectionModel: 'multipleRanges', columns: [...]});
 
 // All observable
 const {cellSelectionModel} = gridModel;
@@ -232,18 +238,36 @@ cellSelectionModel.selectRangeAsync({records, columns});  // Scrolls to the rang
 cellSelectionModel.clear();
 ```
 
-The selected record follows the active cell, so a detail panel bound to the selection stays on one
-record while the user drags. `selModel` mode `multiple` is not supported.
+With `selModel` enabled, the grid is in row mode or cell mode, and rows come first. Each mode works
+as a grid with only that kind of selection does, including what Ctrl/Cmd+C copies, apart from the
+gestures that switch between them:
+
+- **Row mode** - the default. Clicks and keys select rows. `cellSelectionModel.ranges` holds only
+  the focused cell, while its row is selected, so `activeCell` follows clicks and arrow keys.
+- **Cell mode** - for building ranges of cells, with `cellSelectionModel.isCellMode` true. Dragging
+  across cells, Shift+Left/Right and a `selectRangeAsync()` of more than one cell enter it. There,
+  drags, Shift+click, Ctrl/Cmd+click and the keys select cells, and no row is selected. A plain
+  click returns to row mode and selects its row, and Esc selects the row of the active cell.
+
+On desktop, `selModel` defaults to `'single'`, so a grid that sets only `cellSelectionModel` has
+both modes. Set `selModel: 'disabled'` for a grid that puts cells first.
+
+The cell border shows the mode. The focused cell takes `--xh-grid-cell-focused-border-color` in row
+mode, and selected cells take `--xh-grid-range-border-color` in cell mode.
 
 A range covers only displayed rows and columns. The children of collapsed rows, and columns hidden
 by a collapsed column group, are not part of it, unlike in Excel. Copy and Delete skip them too.
 
+A range belongs to rows by position, so a sort, filter, expand or data change that moves the rows
+under it clears it. The active cell belongs to its record, and stays selected as that record moves,
+while it is displayed.
+
 Hoist clears the ranges when the cells they cover could change: on a sort, filter, `groupBy` change,
 or tree expand or collapse, when rows are added, removed or moved within a range, and when columns
-are shown, hidden, pinned or moved or a column group expands or collapses. It also clears them when
-app code changes the selected record. In-place value updates and column resizes keep the ranges. In
-editable grids, Delete clears the editable cells in the ranges, as Store modifications that
-`store.revert()` can undo.
+are shown, hidden, pinned or moved or a column group expands or collapses. In cell mode, it also
+clears them when app code selects a record. Clearing the ranges returns to row mode. In-place value
+updates and column resizes keep the ranges. In editable grids, Delete clears the editable cells in
+the ranges, as Store modifications that `store.revert()` can undo.
 
 ### Filtering
 
@@ -314,9 +338,9 @@ In `cells` mode:
   either end. The keys keep working after a click on the step buttons, which never take focus.
   Each step starts from the cell the user last selected, else the last match, else the selected
   row. Esc clears the search and focuses the matched cell.
-- **Moving** - a step to a cell selects it, as a one-cell range, which also selects its record.
-  A step expands any collapsed row or column group that hides the match. A header match is
-  outlined, and clears the cell ranges.
+- **Moving** - a step to a cell selects it, as a one-cell range, and in a grid with `selModel` also
+  selects its row. A step expands any collapsed row or column group that hides the match. A header
+  match is outlined, and clears the cell ranges.
 
 `StoreFilterField` and `GridFindField`, in both modes, match a query against each field's raw
 value, so a number matches on its digits, as `1234.5`, not as a renderer shows it. Date fields

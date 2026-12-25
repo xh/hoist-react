@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {detectMacOrIOS} from '@xh/hoist/appcontainer/UserAgentModel';
 
 /**
  * Parsing and matching of hotkey combos such as `'shift + s'` or `'mod + enter'`. Accepts the
@@ -26,7 +27,7 @@ const ALIASES: Record<string, string> = {
     del: 'delete',
     esc: 'escape',
     minus: '-',
-    mod: isMac() ? 'meta' : 'ctrl',
+    mod: detectMacOrIOS(navigator) ? 'meta' : 'ctrl',
     option: 'alt',
     plus: '+',
     return: 'enter',
@@ -130,7 +131,7 @@ export function comboKeysForDisplay(combo: string): string[] {
         .split('+')
         .map(it => {
             const key = ALIASES[it.toLowerCase()] ?? it;
-            if (key === 'meta') return isMac() ? 'cmd' : 'ctrl';
+            if (key === 'meta') return detectMacOrIOS(navigator) ? 'cmd' : 'ctrl';
             return key.length === 1 ? key.toUpperCase() : key;
         });
 }
@@ -148,11 +149,6 @@ export function isTextInput(el: EventTarget): boolean {
         return false;
     }
     return !editable.readOnly;
-}
-
-export function isMac(): boolean {
-    const platform = typeof navigator !== 'undefined' ? navigator.platform : null;
-    return platform != null && /Mac|iPod|iPhone|iPad/.test(platform);
 }
 
 //------------------------

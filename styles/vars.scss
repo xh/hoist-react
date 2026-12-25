@@ -797,7 +797,8 @@ body {
   --xh-grid-odd-row-bg: oklch(0.97 calc(0.003 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-bg: var(--xh-bg);
   --xh-grid-border-color: var(--xh-neutral-4);
-  --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
+  // Neutral, to stand apart from `--xh-grid-range-border-color` on selected cells.
+  --xh-grid-cell-focused-border-color: var(--xh-neutral-7);
   --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
   --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
@@ -835,7 +836,7 @@ body {
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
   --xh-grid-range-bg: var(--xh-intent-primary-tint);
-  --xh-grid-range-border-color: var(--xh-intent-primary);
+  --xh-grid-range-border-color: var(--xh-intent-primary-light);
   --xh-grid-row-selected-bg: var(--xh-bg-highlight);
   --xh-grid-row-selected-text-color: var(--xh-grid-text-color);
   --xh-grid-summary-row-border-color: var(--xh-grid-border-color);
@@ -892,6 +893,7 @@ body {
     --xh-grid-row-hover-bg: oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-odd-row-bg: var(--xh-neutral-2);
     --xh-grid-border-color: var(--xh-neutral-3);
+    --xh-grid-cell-focused-border-color: var(--xh-neutral-9);
     --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
     --xh-grid-group-bg: oklch(calc(0.28 + var(--xh-neutral-depth)) calc(0.024 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-grid-group-border-color: var(--xh-neutral-6);

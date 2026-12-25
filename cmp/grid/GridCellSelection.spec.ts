@@ -36,14 +36,27 @@ describe('GridCellSelectionModel', () => {
         });
     });
 
-    it("is not supported with selModel mode 'multiple'", () => {
+    it("takes a mode, where true means 'multipleRanges' and false 'disabled'", () => {
+        const modeOf = (cellSelectionModel: GridConfig['cellSelectionModel']) => {
+            const gridModel = new GridModel({columns: [{field: 'name'}], cellSelectionModel});
+            onTestFinished(() => gridModel.destroy());
+            return gridModel.cellSelectionModel?.mode ?? null;
+        };
+        expect(modeOf('singleRange')).toBe('singleRange');
+        expect(modeOf('multipleRanges')).toBe('multipleRanges');
+        expect(modeOf(true)).toBe('multipleRanges');
+        expect(modeOf('disabled')).toBeNull();
+        expect(modeOf(false)).toBeNull();
+    });
+
+    it("is supported with selModel mode 'multiple'", () => {
         const gridModel = new GridModel({
             columns: [{field: 'name'}],
             selModel: 'multiple',
             cellSelectionModel: true
         });
         onTestFinished(() => gridModel.destroy());
-        expect(gridModel.cellSelectionModel).toBeNull();
+        expect(gridModel.cellSelectionModel).not.toBeNull();
     });
 
     it("stays off, with a warning, without ag-Grid's CellSelectionModule", async () => {

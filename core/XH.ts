@@ -225,6 +225,11 @@ export class XHApi {
         return this.acm.userAgentModel.isTablet;
     }
 
+    /** True if the app is running on macOS or iOS, where Cmd plays the role of Ctrl. */
+    get isMacOrIOS(): boolean {
+        return this.acm.userAgentModel.isMacOrIOS;
+    }
+
     /** The global RefreshContextModel for this application.*/
     get refreshContextModel(): RefreshContextModel {
         return this.acm.refreshContextModel;
