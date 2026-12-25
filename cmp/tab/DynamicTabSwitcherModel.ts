@@ -4,8 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {TabContainerModel} from '@xh/hoist/cmp/tab';
-import {TabModel} from '@xh/hoist/cmp/tab';
 import type {
     IDynamicTabSwitcherModel,
     TabSwitcherConfig,
@@ -16,6 +14,8 @@ import {HoistModel, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {compact, find} from 'lodash';
 import {action, computed, when, observableRef} from '@xh/hoist/mobx';
+import type {TabContainerModel} from './TabContainerModel';
+import {TabModel} from './TabModel';
 
 /**
  * State management for the DynamicTabSwitcher component.

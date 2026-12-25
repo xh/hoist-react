@@ -4,8 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {TabContainerModel} from '@xh/hoist/cmp/tab';
-import {DynamicTabSwitcherModel} from '@xh/hoist/desktop/cmp/tab/dynamic/DynamicTabSwitcherModel';
+import {DynamicTabSwitcherModel, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it} from 'vitest';
 

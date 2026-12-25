@@ -6,4 +6,4 @@
  */
 export * from './TabSwitcher';
 export * from './dynamic/DynamicTabSwitcher';
-export * from './dynamic/DynamicTabSwitcherModel';
+export {DynamicTabSwitcherModel} from '@xh/hoist/cmp/tab';

@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {box, div, hframe} from '@xh/hoist/cmp/layout';
-import {TabContainerModel, TabModel} from '@xh/hoist/cmp/tab';
+import {DynamicTabSwitcherModel, TabContainerModel, TabModel} from '@xh/hoist/cmp/tab';
 import type {TabSwitcherMenuContext, TabSwitcherProps} from '@xh/hoist/cmp/tab/Types';
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps, Side} from '@xh/hoist/core';
@@ -35,7 +35,6 @@ import {isFinite, isString} from 'lodash';
 import {computed} from '@xh/hoist/mobx';
 import type {CSSProperties, ReactElement, Ref} from 'react';
 import {useEffect, useRef} from 'react';
-import {DynamicTabSwitcherModel} from './DynamicTabSwitcherModel';
 import '../impl/TabList.scss';
 import './DynamicTabSwitcher.scss';
 
