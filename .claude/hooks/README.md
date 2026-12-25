@@ -48,8 +48,10 @@ Use the setup script for these steps:
    its `.mcp.json`, and most of its `.claude/settings.json`. The script provides the shared parts at
    user level:
     * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
-      has one repo with its own `session-start.sh`, it does nothing.
-    * The same hook prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
+      has one repo with its own `session-start.sh`, it leaves the install to that script.
+    * The same hook creates the `.env` that `bootRun` in Toolbox needs, from `.env.template`. It keeps
+      an existing `.env`.
+    * The hook also prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
     * User settings allow the connector's tools and turn off AI attribution in commits and PRs.
 
 Sessions with several repositories cannot start the `hoist-docs` server from `.mcp.json`. Connect
@@ -103,6 +105,10 @@ claude plugin install xh@hoist-ai --scope user || true
 cat > /usr/local/bin/hoist-session-start <<'EOF'
 #!/bin/bash
 root="${CLAUDE_PROJECT_DIR:-/workspace}"
+# Toolbox's bootRun fails without a .env. Copy the template's placeholder values, but keep an existing file.
+for dir in "$root" "$root/toolbox"; do
+    if [ -f "$dir/.env.template" ] && [ ! -e "$dir/.env" ]; then cp "$dir/.env.template" "$dir/.env"; fi
+done
 # In a single-repo session, leave a repo that has its own SessionStart hook to that hook.
 [ -f "$root/.claude/hooks/session-start.sh" ] && exit 0
 [ -f "$root/client-app/package.json" ] && set -- "$root/client-app"
