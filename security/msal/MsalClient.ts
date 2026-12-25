@@ -452,13 +452,13 @@ export class MsalClient extends BaseOAuthClient<MsalClientConfig, MsalTokenSpec>
         return uniq(
             union(
                 this.idScopes,
-                flatMap(this.config.accessTokens, spec => spec.loginScopes ?? [])
+                flatMap(this.accessSpecs, spec => spec.loginScopes ?? [])
             )
         );
     }
 
     private get loginExtraScopesToConsent(): string[] {
-        return uniq(flatMap(this.config.accessTokens, spec => spec.extraScopesToConsent ?? []));
+        return uniq(flatMap(this.accessSpecs, spec => spec.extraScopesToConsent ?? []));
     }
 
     private get refreshOffsetArgs(): Partial<SilentRequest> {
