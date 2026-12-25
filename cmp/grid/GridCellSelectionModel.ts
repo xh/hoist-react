@@ -231,7 +231,7 @@ export class GridCellSelectionModel extends HoistModel {
             columnStart: displayedColIds[min(colIdxs)],
             columnEnd: displayedColIds[max(colIdxs)]
         });
-        if (!coversMultipleCells(agApi.getCellRanges())) this.leaveCellMode();
+        if (!this.coversMultipleCells(agApi.getCellRanges())) this.leaveCellMode();
         // ag-Grid reports the change asynchronously - read it now, so this resolves with it done.
         this.noteAgRangesChanged({started: true, finished: true});
     }
@@ -250,7 +250,10 @@ export class GridCellSelectionModel extends HoistModel {
         if (!this.isEnabled) return;
         const {started, finished} = opts;
         this.isDragging = !finished;
-        if (!this.isCellMode && coversMultipleCells(this.gridModel.agApi?.getCellRanges() ?? [])) {
+        if (
+            !this.isCellMode &&
+            this.coversMultipleCells(this.gridModel.agApi?.getCellRanges() ?? [])
+        ) {
             this.enterCellMode();
         }
 
@@ -478,6 +481,18 @@ export class GridCellSelectionModel extends HoistModel {
         return data instanceof StoreRecord && column ? {record: data, column} : null;
     }
 
+    private coversMultipleCells(agRanges: CellRange[]): boolean {
+        if (agRanges.length > 1) return true;
+        const [range] = agRanges;
+        if (!range) return false;
+        const {startRow, endRow, columns} = range;
+        return columns.length > 1 || !startRow || !endRow || !this.isSameRow(startRow, endRow);
+    }
+
+    private isSameRow(a: RowPosition, b: RowPosition): boolean {
+        return a.rowIndex === b.rowIndex && (a.rowPinned ?? null) === (b.rowPinned ?? null);
+    }
+
     // Rows in display order: pinned top, then body, then pinned bottom.
     private toOrdinal({rowIndex, rowPinned}: RowPosition, agApi: GridApi): number {
         if (rowPinned === 'top') return rowIndex;
@@ -504,16 +519,4 @@ export class GridCellSelectionModel extends HoistModel {
 interface RangeKeys {
     recordIds: Set<StoreRecordId>;
     colIds: Set<string>;
-}
-
-function coversMultipleCells(agRanges: CellRange[]): boolean {
-    if (agRanges.length > 1) return true;
-    const [range] = agRanges;
-    if (!range) return false;
-    const {startRow, endRow, columns} = range;
-    return columns.length > 1 || !startRow || !endRow || !isSameRow(startRow, endRow);
-}
-
-function isSameRow(a: RowPosition, b: RowPosition): boolean {
-    return a.rowIndex === b.rowIndex && (a.rowPinned ?? null) === (b.rowPinned ?? null);
 }

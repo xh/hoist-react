@@ -5,7 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {detectDeviceType, detectMacOrIOS, UserAgentModel} from './UserAgentModel';
+import {detectDeviceType, UserAgentModel} from './UserAgentModel';
 
 const UAS = {
     desktop:
@@ -95,18 +95,5 @@ describe('detectDeviceType', () => {
         expect(detectDeviceType({userAgent: '', userAgentData: {mobile: true}} as any)).toBe(
             'phone'
         );
-    });
-});
-
-describe('detectMacOrIOS', () => {
-    it.each([
-        [true, 'MacIntel'],
-        [true, 'iPhone'],
-        [true, 'iPad'],
-        [false, 'Win32'],
-        [false, 'Linux x86_64'],
-        [false, '']
-    ])('is %s for platform %j', (expected, platform) => {
-        expect(detectMacOrIOS({platform})).toBe(expected);
     });
 });

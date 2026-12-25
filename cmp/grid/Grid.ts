@@ -1060,8 +1060,7 @@ export class GridLocalModel extends HoistModel {
             {node, event} = evt,
             {selModel, treeMode, clicksToExpand, agApi} = model;
 
-        // Not in cell mode, where clicks select cells - including a Shift+click that extends a
-        // range from a body row into a pinned row.
+        // In cell mode, a click on a pinned row may extend a cell range, so don't clear.
         if (evt.rowPinned && !model.cellSelectionModel?.isCellMode) {
             selModel.clear();
         }
