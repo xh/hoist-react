@@ -149,3 +149,26 @@
     border-bottom-color: ButtonBorder;
   }
 }
+
+// In an installed app with the title bar hidden, the app bar takes its place: it drags the window
+// and keeps its contents clear of the window controls, which the browser draws over the page.
+@media (display-mode: window-controls-overlay) {
+  .xh-appbar,
+  .xh-dark .xh-appbar {
+    -webkit-app-region: drag;
+    padding-left: calc(env(titlebar-area-x, 0px) + var(--xh-spacing));
+    padding-right: calc(
+      100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--xh-spacing)
+    );
+
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [tabindex] {
+      -webkit-app-region: no-drag;
+    }
+  }
+}
