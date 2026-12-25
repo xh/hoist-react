@@ -44,7 +44,7 @@ Use the setup script for these steps:
 4. **Claude Code plugin.** `.claude/settings.json` enables `xh@hoist-ai`, but enabling a plugin
    does not install it.
 5. **Support for sessions with several repositories.** These sessions
-   [ignore each repo's hooks](https://code.claude.com/docs/en/claude-code-on-the-web#limitations),
+   [ignore each repo's hooks](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions),
    its `.mcp.json`, and most of its `.claude/settings.json`. The script provides the shared parts at
    user level:
     * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
