@@ -49,9 +49,13 @@ Use the setup script for these steps:
    user level:
     * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
       has one repo with its own `session-start.sh`, it does nothing.
-    * `hoist-docs-workspace` starts the `hoist-docs` server for Toolbox, so it serves the docs of
-      each Hoist library that Toolbox uses. It serves the published builds, not local edits.
-    * User settings allow the `hoist-docs` tools and turn off AI attribution in commits and PRs.
+    * The same hook prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
+    * User settings allow the connector's tools and turn off AI attribution in commits and PRs.
+
+Sessions with several repositories cannot start the `hoist-docs` server from `.mcp.json`. Connect
+the **Hoist Docs** connector in your
+[claude.ai connector settings](https://claude.ai/customize/connectors) instead. Its default version
+can differ from the version that Toolbox uses, so pass `library` and `version` to its tools.
 
 The script does not install the `typescript-lsp` plugin, because cloud sessions do not start the
 language servers that plugins provide.
@@ -95,6 +99,7 @@ claude plugin install xh@hoist-ai --scope user || true
 
 # 5. Sessions with several repositories ignore each repo's hooks, .mcp.json and most of its settings.
 #    Provide the shared parts at user level. The hook installs client dependencies for each repo present.
+#    It also prints Toolbox's Hoist versions, because the Hoist Docs connector defaults to releases.
 cat > /usr/local/bin/hoist-session-start <<'EOF'
 #!/bin/bash
 root="${CLAUDE_PROJECT_DIR:-/workspace}"
@@ -111,30 +116,19 @@ for dir in "$@"; do
         echo "hoist-session-start: WARNING - pnpm install failed in $dir:"; tail -5 /tmp/hoist-install.log
     fi
 done
+if [ -f "$root/toolbox/gradle.properties" ]; then
+    lib_version() { node -p "require('$root/toolbox/client-app/node_modules/@xh/$1/package.json').version" 2>/dev/null; }
+    echo "Hoist Docs connector: pass library and version to match Toolbox - react $(lib_version hoist)," \
+        "core $(sed -n 's/^hoistCoreVersion=//p' "$root/toolbox/gradle.properties"), chat-kit $(lib_version hoist-chat-kit)"
+fi
 exit 0
 EOF
 chmod +x /usr/local/bin/hoist-session-start
-cat > /usr/local/bin/hoist-docs-workspace <<'EOF'
-#!/bin/bash
-# Serve Hoist Docs for Toolbox, which depends on every Hoist library. Wait for the session-start
-# install, because the docs come from its node_modules. Without it, use hoist-react.
-root="${CLAUDE_PROJECT_DIR:-$PWD}"
-[ -d "$root/toolbox" ] || root=/workspace
-project="$root/toolbox"
-for _ in {1..20}; do
-    [ -f "$project/client-app/node_modules/@xh/hoist/package.json" ] && break
-    sleep 1
-done
-[ -f "$project/client-app/node_modules/@xh/hoist/package.json" ] || project="$root/hoist-react"
-exec npx -y @xh/hoist-docs@1 --project "$project"
-EOF
-chmod +x /usr/local/bin/hoist-docs-workspace
-claude mcp add --scope user hoist-docs -- hoist-docs-workspace || true
 node <<'EOF' || true
 const fs = require('fs'), dir = process.env.CLAUDE_CONFIG_DIR || process.env.HOME + '/.claude',
     file = dir + '/settings.json', s = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 s.attribution = {commit: '', pr: '', sessionUrl: false};
-s.permissions = {...s.permissions, allow: [...new Set([...(s.permissions?.allow ?? []), 'mcp__hoist-docs__*'])]};
+s.permissions = {...s.permissions, allow: [...new Set([...(s.permissions?.allow ?? []), 'mcp__Hoist_Docs__*'])]};
 const hook = {hooks: [{type: 'command', command: 'hoist-session-start', timeout: 600}]},
     others = (s.hooks?.SessionStart ?? []).filter(h => JSON.stringify(h) !== JSON.stringify(hook));
 s.hooks = {...s.hooks, SessionStart: [...others, hook]};
@@ -166,6 +160,8 @@ npm.fontawesome.com
 dl.fontawesome.com
 central.sonatype.com
 repo.grails.org
+xh.io
+toolbox.xh.io
 ```
 
 | Domain | Needed for | In default `Trusted` list? |
@@ -174,6 +170,7 @@ repo.grails.org
 | `dl.fontawesome.com` | FontAwesome Pro tarballs - the registry 307-redirects downloads here | **No - must add** |
 | `central.sonatype.com` | Maven snapshots, e.g. `hoist-core` SNAPSHOT builds (Toolbox server) and their docs index (Toolbox client) | **No - must add** |
 | `repo.grails.org` | Grails framework artifacts (Toolbox server) | **No - must add** |
+| `xh.io`, `toolbox.xh.io` | Optional. The XH site and the deployed Toolbox app | **No - must add** |
 | `registry.npmjs.org` | npm packages (`pnpm install` - both repos) | Yes |
 | `github.com` | `git clone` of `xh/toolbox` (`setup-toolbox.sh`) | Yes |
 | `services.gradle.org` | Gradle wrapper distribution (Toolbox server) | Yes |
