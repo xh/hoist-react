@@ -30,15 +30,23 @@ build (the filesystem is then snapshotted and reused by later sessions). Do **no
 `ERR_PNPM_NO_PKG_MANIFEST` and blocks every session from starting. hoist-react's dependency
 install belongs in `session-start.sh`.
 
-Use the setup script for two things that make Toolbox runs fast and reliable:
+Use the setup script for these steps:
 
 1. **Maven Central mirror.** The sandbox's shared egress IPs get rate-limited by Maven Central
    (Cloudflare `HTTP 429`) on cold dependency bursts, and a single 429 makes Gradle disable the
    repository for the rest of the build. `repo.grails.org/grails/core` is an Artifactory virtual
    repo that proxies Central and is already on the allowlist below; a Gradle init script puts it
    first. This is sandbox-only and does not touch either repo's `build.gradle`.
-2. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
+2. **JDK 25.** The Gradle toolchain in Toolbox requires JDK 25, and the base image has only JDK 21.
+   Keep JDK 21 installed, because `JAVA_HOME` in the base image points to it.
+3. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
    entirely. `setup-toolbox.sh` reuses a checkout it finds at `/workspace/toolbox`.
+4. **Claude Code plugins.** `.claude/settings.json` enables `xh@hoist-ai` and
+   `typescript-lsp@claude-plugins-official`, but enabling a plugin does not install it.
+5. **TypeScript language server.** The `typescript-lsp` plugin runs `typescript-language-server`.
+   The npm package of that name needs `tsserver.js`, which TypeScript 7 does not include, so it
+   uses an older bundled TypeScript and misses most references. The script installs a wrapper with
+   the same name that starts the language server built into TypeScript 7.
 
 Recommended setup script (must exit 0 and finish in under ~5 minutes; every step is non-fatal):
 
@@ -59,7 +67,11 @@ allprojects { p ->
 }
 EOF
 
-# 2. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
+# 2. Install JDK 25, which Toolbox's Gradle toolchain requires. The base image has only JDK 21.
+apt-get update -qq || true
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jdk-headless || true
+
+# 3. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
 #    classpath; if it pushes the script past the 5-minute limit, fall back to `dependencies`.
 if [ ! -d /workspace/toolbox/.git ]; then
     git clone --depth 1 https://github.com/xh/toolbox /workspace/toolbox || true
@@ -68,6 +80,21 @@ if [ -d /workspace/toolbox ]; then
     (cd /workspace/toolbox && ./gradlew --no-daemon -q assemble -x test) \
         || echo 'setup: Gradle warm-up failed (non-fatal); bootRun will download on first run.'
 fi
+
+# 4. Install the Claude Code plugins that hoist-react's .claude/settings.json enables.
+claude plugin marketplace add xh/hoist-ai || true
+claude plugin install xh@hoist-ai --scope user || true
+claude plugin marketplace add anthropics/claude-plugins-official || true
+claude plugin install typescript-lsp@claude-plugins-official --scope user || true
+
+# 5. typescript-lsp runs `typescript-language-server`, which cannot use TypeScript 7 (no tsserver.js).
+#    Provide that command as a wrapper for TypeScript 7's built-in language server.
+npm install -g --prefix /opt/ts7 typescript@7 || true
+cat > /usr/local/bin/typescript-language-server <<'EOF'
+#!/bin/sh
+exec /opt/ts7/bin/tsc --lsp --stdio
+EOF
+chmod +x /usr/local/bin/typescript-language-server
 ```
 
 The cache is rebuilt whenever the setup script or the allowlist changes, and roughly weekly, so
@@ -196,8 +223,8 @@ the Maven fetch fails behind the sandbox proxy.
 `localhost:3000` and `localhost:8080` live inside the session container with no port forwarding
 out. Verifying UI changes means driving a headless browser from inside the session and capturing
 screenshots. Chromium is pre-installed at `/opt/pw-browsers` with `PLAYWRIGHT_BROWSERS_PATH`
-already pointing at it - do not run `playwright install`. The `playwright` npm package itself is
-not present in either repo and needs a one-off `npm i playwright` in a scratch directory.
+already pointing at it - do not run `playwright install`. The `playwright` npm package is also
+pre-installed, so `require('playwright')` works from any directory.
 
 Wait for both servers with `xh-server wait` rather than polling or watching a log. It returns when
 they are up, and fails fast with a log tail if one exits:
