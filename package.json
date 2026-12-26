@@ -54,7 +54,7 @@
   },
   "dependencies": {
     "@auth0/auth0-spa-js": "~2.32.0",
-    "@azure/msal-browser": "~5.31.2",
+    "@azure/msal-browser": "~5.32.0",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/language": "^6.13.1",
     "@codemirror/language-data": "^6.5.2",
