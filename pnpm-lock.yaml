@@ -294,8 +294,8 @@ importers:
         specifier: ~20.2.3
         version: 20.2.3(@types/react@19.3.4)(react@19.3.1)
       react-grid-layout:
-        specifier: ~2.4.0
-        version: 2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ~3.1.0
+        version: 3.1.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-markdown:
         specifier: ~10.1.0
         version: 10.1.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
@@ -1986,10 +1986,6 @@ packages:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
 
-  clsx@2.1.1:
-    resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
-    engines: {node: '>=6'}
-
   code-block-writer@13.0.3:
     resolution: {integrity: sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==}
 
@@ -2217,9 +2213,6 @@ packages:
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
-
-  fast-equals@4.0.3:
-    resolution: {integrity: sha512-G3BSX9cfKttjr+2o1O22tYMLq0DPluZnYtq1rXumE1SpL/F/SLIfHx08WYQoWSIpeMYf8sRbJ8++71+v6Pnxfg==}
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
@@ -3003,11 +2996,15 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-draggable@4.7.2:
-    resolution: {integrity: sha512-pmqDx72EqhMGoJe/x42ZO2wJ9TIz7qJ5OPnFu6lVWWznEuJumlSjR+J0V4tNyDFhUo6dVvv56FeiTqN+arTgnw==}
+  react-draggable@5.0.0:
+    resolution: {integrity: sha512-lP1enxAHwAPZZw7Lu/WhuPJKTbSTZAMW/CsR1o6d1d82OMyHodTTjdQQ8eYZFk5B1a0Gm4BlFXkTc21/gZZuXg==}
     peerDependencies:
+      '@types/react': '>= 16.3.0'
       react: '>= 16.3.0'
       react-dom: '>= 16.3.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-dropzone@20.2.3:
     resolution: {integrity: sha512-FjjKccxEb43zRIgfjeYS7EAhz2FzRXZmql4ypBTSqb3uxW30QaCYCCtjAyYNbRBxCHBtf7lGeoBaunKC7pV+0g==}
@@ -3019,8 +3016,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-grid-layout@2.4.0:
-    resolution: {integrity: sha512-z8SAWuz2OJtSI4rsxUT0Wzv7GQhTPeFupsmxlbRbq4fj2utR+g7ktPa+y9dscb+54imiPJScSuwwHK1LJRNJ3Q==}
+  react-grid-layout@3.1.0:
+    resolution: {integrity: sha512-J7qsuKAMguQbn/L/tTVnyxcaNm4SW7FNS6npYMi0nvf62K+OqXXKkLIFmjvqzpKkU6mzynuCloXRt1YB1Qknug==}
     peerDependencies:
       react: '>= 16.3.0'
       react-dom: '>= 16.3.0'
@@ -3041,8 +3038,8 @@ packages:
     resolution: {integrity: sha512-5HdstYgoJBbBofjapO5qCPcovECJCBfvjLb+iTcsmqDFVMRdqy0qs7iiInBJTUXmIFc2bjoc5b2HVLp2zRtYhQ==}
     engines: {node: '>=0.10.0'}
 
-  react-resizable@3.2.0:
-    resolution: {integrity: sha512-3NKQ0SLZV7rs3LQHeXlOzDSRQfFrkX6TVet77/Qk03zqiZyee37b7N8/gwDJAA8UUjRz7PdWCCy49hcso45SMQ==}
+  react-resizable@5.0.0:
+    resolution: {integrity: sha512-+QOIQX4p9ieQN4RrulwIjaCx3ApE5eWjsrxcbZwL1788tyom4cQUhEkcnVG7Lkd7cYU2A1TIO8SFseasL/BTcQ==}
     peerDependencies:
       react: '>= 16.3'
       react-dom: '>= 16.3'
@@ -5486,8 +5483,6 @@ snapshots:
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
 
-  clsx@2.1.1: {}
-
   code-block-writer@13.0.3: {}
 
   colord@2.14.1: {}
@@ -5711,8 +5706,6 @@ snapshots:
   extend@3.0.2: {}
 
   fast-deep-equal@3.1.3: {}
-
-  fast-equals@4.0.3: {}
 
   fast-json-stable-stringify@2.1.0: {}
 
@@ -6656,12 +6649,12 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-draggable@4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-draggable@5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      clsx: 2.1.1
-      prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   react-dropzone@20.2.3(@types/react@19.3.4)(react@19.3.1):
     dependencies:
@@ -6671,14 +6664,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  react-grid-layout@2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-grid-layout@3.1.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      clsx: 2.1.1
-      fast-equals: 4.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-draggable: 4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react-resizable: 3.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-draggable: 5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-resizable: 5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
   react-is@16.13.1: {}
 
@@ -6704,12 +6697,13 @@ snapshots:
 
   react-refresh@0.19.0: {}
 
-  react-resizable@3.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-resizable@5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-draggable: 4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-draggable: 5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
   react-select@5.10.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1):
     dependencies:
