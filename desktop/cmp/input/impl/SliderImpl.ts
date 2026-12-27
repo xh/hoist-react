@@ -9,7 +9,7 @@ import {div, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import classNames from 'classnames';
-import {clamp, isArray, isFunction} from 'lodash';
+import {clamp, isArray, isFunction, sortBy} from 'lodash';
 import type {CSSProperties, KeyboardEvent, PointerEvent, ReactNode} from 'react';
 import {useLayoutEffect, useRef, useState} from 'react';
 
@@ -64,8 +64,11 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
             vertical = false
         } = props;
 
+        // A single slider fills from zero, or from the end of the scale nearest zero. With no value, its
+        // handle rests there.
         const isRange = isArray(value),
-            values: number[] = isRange ? (value as number[]) : [(value as number) ?? min],
+            origin = clamp(0, min, max),
+            values: number[] = isRange ? (value as number[]) : [(value as number) ?? origin],
             range = max - min,
             precision = labelPrecision ?? countDecimalPlaces(stepSize),
             trackRef = useRef<HTMLDivElement>(null),
@@ -178,9 +181,11 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
                       ? labelRenderer(v, {isHandleTooltip})
                       : v.toFixed(precision);
 
-        // Track segments between min, each handle, and max. The filled one carries the intent.
-        const stops = [min, ...values, max],
-            fillIdx = isRange ? 1 : 0,
+        // Track segments between min, each end of the fill, and max. The middle one is the fill, and
+        // carries the intent.
+        const fillEnds = isRange ? values : sortBy([origin, values[0]]),
+            stops = [min, ...fillEnds, max],
+            fillIdx = 1,
             tracks = stops.slice(0, -1).map((start, i) => {
                 const s = pct(ratioOf(start)),
                     eRatio = pct(1 - ratioOf(stops[i + 1])),

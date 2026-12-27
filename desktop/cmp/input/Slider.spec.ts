@@ -95,6 +95,46 @@ describe('Slider', () => {
             renderSlider([2, 8], {intent: 'success'});
             expect(trackFillIntents()).toEqual(['xh-slider__progress--intent-success']);
         });
+
+        it.each([
+            ['up from zero to a positive value', 20, {from: 50, to: 70}],
+            ['down from zero to a negative value', -20, {from: 30, to: 50}],
+            ['from zero to a value at max', 50, {from: 50, to: 100}],
+            ['from zero to a value at min', -50, {from: 0, to: 50}],
+            ['nothing at zero', 0, {from: 50, to: 50}]
+        ])('fills %s on a scale that spans zero', (_, value, expected) => {
+            renderSlider(value, {min: -50, max: 50});
+            expect(trackFill()).toEqual(expected);
+        });
+
+        it('fills from the end nearest zero on a scale without zero', () => {
+            const {unmount} = renderSlider(30, {min: 10, max: 50});
+            expect(trackFill()).toEqual({from: 0, to: 50});
+            unmount();
+            renderSlider(-30, {min: -50, max: -10});
+            expect(trackFill()).toEqual({from: 50, to: 100});
+        });
+
+        it('rests at zero with no fill for no value', () => {
+            renderSlider(null, {min: -50, max: 50});
+            expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('0');
+            expect(trackFill()).toEqual({from: 50, to: 50});
+        });
+
+        it('fills from zero on a vertical slider', () => {
+            renderSlider(-20, {min: -50, max: 50, vertical: true});
+            expect(trackFill()).toEqual({from: 30, to: 50});
+        });
+
+        it('fills between the handles of a range on a scale that spans zero', () => {
+            renderSlider([10, 30], {min: -50, max: 50});
+            expect(trackFill()).toEqual({from: 60, to: 80});
+        });
+
+        it('fills nothing with showTrackFill off', () => {
+            renderSlider(20, {min: -50, max: 50, showTrackFill: false});
+            expect(trackFillIntents()).toEqual([]);
+        });
     });
 
     describe('padding', () => {
@@ -340,6 +380,14 @@ function trackFillIntents(): string[] {
     return Array.from(fills).flatMap(it =>
         Array.from(it.classList).filter(cls => cls.startsWith('xh-slider__progress--intent-'))
     );
+}
+
+/** Where the filled part of the track starts and ends, as percentages of its length from `min`. */
+function trackFill(): {from: number; to: number} {
+    const {left, right, bottom, top} = document.querySelector<HTMLElement>(
+        '.xh-slider__progress[class*="xh-slider__progress--intent-"]'
+    ).style;
+    return {from: parseFloat(left) || parseFloat(bottom) || 0, to: 100 - parseFloat(right || top)};
 }
 
 function handleNames(): string[] {
