@@ -64,7 +64,7 @@ jobs:
         # Fails unless CHANGELOG.md holds this version and no changelog fragments are left, so a
         # release cannot start before `pnpm changelog release` has run.
         - name: Check changelog
-          uses: xh/hoist-dev-utils/.github/actions/check-changelog@2ee2bbe91470f11efdcba24f2cce8230897c2153 # master
+          uses: xh/hoist-dev-utils/.github/actions/check-changelog@6e480d9e6fc4d40f672eab2c096e539d04ee3e98 # master
           with:
               release: ${{ inputs.version }}
 
