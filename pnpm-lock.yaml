@@ -326,9 +326,6 @@ importers:
       type-fest:
         specifier: ^6.0.3
         version: 6.0.3
-      unified:
-        specifier: ~11.0.5
-        version: 11.0.5
     devDependencies:
       '@testing-library/dom':
         specifier: ^10.4.2
