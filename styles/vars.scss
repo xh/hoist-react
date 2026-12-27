@@ -734,6 +734,17 @@ body {
   // it still shows against it.
   --xh-slider-handle-disabled-bg: var(--xh-neutral-6);
 
+  // Height of a horizontal slider with labels, less its padding. A standard toolbar sets its own.
+  --xh-slider-height: 34px;
+  // Thickness of the track, which stays centered on the handle. Use an even number of pixels.
+  --xh-slider-track-size: 4px;
+  // Labels, along the track and on the handle. The offset is from the top of the 16px handle, or from
+  // its left edge on a vertical slider. A standard toolbar sets its own. The color is for the labels
+  // along the track only.
+  --xh-slider-label-offset: 17px;
+  --xh-slider-label-font-size: var(--xh-font-size-small);
+  --xh-slider-label-text-color: var(--xh-text-color-muted);
+
   &:where(.xh-dark) {
     --xh-slider-handle-disabled-bg: var(--xh-neutral-7);
   }
