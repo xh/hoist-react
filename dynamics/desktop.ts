@@ -26,7 +26,6 @@ export let zoneMapper = null;
 export let columnHeaderFilter = null;
 export let gridFilterDialog = null;
 export let pinPadImpl = null;
-export let storeFilterFieldImpl = null;
 export let tabContainerImpl = null;
 export let useContextMenu = null;
 export let errorMessageImpl = null;
@@ -49,7 +48,6 @@ export function installDesktopImpls(impls) {
     columnHeaderFilter = impls.columnHeaderFilter;
     gridFilterDialog = impls.gridFilterDialog;
     pinPadImpl = impls.pinPadImpl;
-    storeFilterFieldImpl = impls.storeFilterFieldImpl;
     tabContainerImpl = impls.tabContainerImpl;
     useContextMenu = impls.useContextMenu;
     errorMessageImpl = impls.errorMessageImpl;
