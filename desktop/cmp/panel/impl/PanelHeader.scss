@@ -1,4 +1,7 @@
 .xh-panel-header {
+  --_icon-inset: var(--xh-spacing-half);
+  --_icon-gap: var(--xh-spacing);
+
   align-items: center;
   flex: none;
   user-select: none;
@@ -32,7 +35,7 @@
   // Header glyph.
   & > .svg-inline--fa {
     font-size: var(--xh-title-icon-size);
-    margin: 0 var(--xh-spacing) 0 var(--xh-spacing-half);
+    margin: 0 var(--_icon-gap) 0 var(--_icon-inset);
   }
 
   // Header "tool" buttons. A trigger drawn as an input keeps the input look.
@@ -92,8 +95,8 @@
   &.xh-vbox {
     width: var(--xh-title-height);
 
-    & > .xh-icon {
-      margin: var(--xh-spacing) 0 0 0;
+    & > .svg-inline--fa {
+      margin: var(--_icon-inset) 0 var(--_icon-gap) 0;
     }
 
     .xh-panel-header__title {
@@ -102,7 +105,8 @@
       &__inner {
         display: block;
         flex: none;
-        margin-top: 50%;
+        // Rotates about its center, so offset by half its height to start flush with its box.
+        margin-top: calc(50% - (1em + 5px) / 2);
         transform: rotate(90deg);
         height: calc(1em + 5px);
       }
@@ -113,21 +117,20 @@
     }
   }
 
-  // Compact mode
+  // Compact mode - swaps in the compact variables, so the rules above draw both sizes.
   &--compact {
-    height: var(--xh-title-compact-height);
-    font-size: var(--xh-title-compact-font-size);
-    // Even padding at each end, so the title icon and the last tool sit about as far from their
-    // edges.
-    padding: 0 var(--xh-spacing-half);
+    --xh-title-height: var(--xh-title-compact-height);
+    --xh-title-icon-size: var(--xh-title-compact-icon-size);
+    --xh-panel-title-font-size: var(--xh-title-compact-font-size);
+    --xh-toolbar-item-spacing: 4px;
+    --_icon-inset: 2px;
+    --_icon-gap: var(--xh-icon-gap);
 
-    .xh-panel-header__title {
-      font-size: var(--xh-title-compact-font-size);
-    }
+    font-size: var(--xh-title-compact-font-size);
+    padding: 0 var(--xh-spacing-half);
 
     &.xh-vbox {
       padding: var(--xh-spacing-half) 0;
-      width: var(--xh-title-compact-height);
     }
   }
 }

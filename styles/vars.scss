@@ -1570,6 +1570,7 @@ body {
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
   --xh-title-compact-height: calc(var(--xh-button-compact-height) + 4px);
+  --xh-title-compact-icon-size: var(--xh-title-compact-font-size);
 
   &:where(.xh-mobile) {
     --xh-title-font-size: var(--xh-font-size);
