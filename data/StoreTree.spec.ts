@@ -38,6 +38,20 @@ describe('StoreRecord', () => {
             expect(store.getById(100).treePath).toEqual(['1', '10', '100']);
             expect(store.getById(2).treePath).toEqual(['2']);
         });
+
+        it('builds the same tree from bigint ids as from numbers', () => {
+            const store = new Store({
+                fields: [],
+                data: [{id: 1n, children: [{id: 10n}]}]
+            });
+            onTestFinished(() => store.destroy());
+            store.updateData({add: [{parentId: 10n, rawData: {id: 100n}}]});
+
+            expect(store.getById(100).treePath).toEqual(['1', '10', '100']);
+            expect(ids(store.getChildrenById(1n))).toEqual([10]);
+            expect(ids(store.getDescendantsById(1n))).toEqual([10, 100]);
+            expect(ids(store.getAncestorsById(100n))).toEqual([1, 10]);
+        });
     });
 });
 

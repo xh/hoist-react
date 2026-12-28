@@ -36,6 +36,15 @@ function createSelModel(mode: StoreSelectionConfig['mode']) {
 
 describe('StoreSelectionModel', () => {
     describe('select', () => {
+        it('accepts bigint ids', () => {
+            const {selModel} = createSelModel('multiple');
+            selModel.select([1n, 2n]);
+            expect(selModel.selectedIds).toEqual([1, 2]);
+            // The same record by its number id adds nothing.
+            selModel.select(1, false);
+            expect(selModel.selectedIds).toEqual([1, 2]);
+        });
+
         it('accepts records or ids, replacing the prior selection', () => {
             const {store, selModel} = createSelModel('multiple');
 

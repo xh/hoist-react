@@ -52,6 +52,43 @@ describe('parseFieldValue', () => {
         }
     );
 
+    describe('bigint', () => {
+        it.each<[FieldType, any]>([
+            ['int', 5],
+            ['number', 5],
+            ['string', '5'],
+            ['bool', true],
+            ['tags', ['5']],
+            ['auto', 5n],
+            ['json', 5n]
+        ])('parses as %s', (type, expected) => {
+            expect(parseFieldValue(5n, type)).toEqual(expected);
+        });
+
+        it('parses as epoch millis in date and localDate fields', () => {
+            const date = new Date(2026, 2, 15, 9, 30),
+                val = BigInt(date.getTime());
+            expect(parseFieldValue(val, 'date')).toEqual(date);
+            expect(parseFieldValue(val, 'localDate')).toBe(LocalDate.get('2026-03-15'));
+        });
+
+        it('converts exactly up to the limits of the safe integer range', () => {
+            const {MAX_SAFE_INTEGER, MIN_SAFE_INTEGER} = Number;
+            expect(parseFieldValue(BigInt(MAX_SAFE_INTEGER), 'int')).toBe(MAX_SAFE_INTEGER);
+            expect(parseFieldValue(BigInt(MIN_SAFE_INTEGER), 'int')).toBe(MIN_SAFE_INTEGER);
+        });
+
+        it.each<FieldType>(['int', 'number', 'date', 'localDate'])(
+            'throws naming the %s field and value when outside the safe integer range',
+            type => {
+                const field = new Field({name: 'qty', type});
+                [2n ** 60n, -(2n ** 60n), 2n ** 53n].forEach(val => {
+                    expect(() => field.parseVal(val)).toThrow(`bigint ${val} for field 'qty'`);
+                });
+            }
+        );
+    });
+
     describe('date', () => {
         it('parses ISO strings and epoch millis', () => {
             const expected = new Date(2026, 2, 15, 9, 30);
