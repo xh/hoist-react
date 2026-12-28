@@ -295,6 +295,63 @@ describe('Slider', () => {
             expect(model.value).toBe(5);
         });
     });
+
+    // With no value, the handle rests at zero or the end of the scale nearest it. A user who picks
+    // that spot chose the value shown there.
+    describe('no value', () => {
+        it('saves the value shown by a press on the handle', () => {
+            const {model} = renderSlider(null, {min: -50, max: 50});
+            press(screen.getByRole('slider'));
+            expect(model.value).toBe(0);
+        });
+
+        it('saves the value shown by a press on the track under the handle', () => {
+            stubTrackLayout();
+            const {model} = renderSlider(null, {min: -50, max: 50});
+            press(sliderBody(), 50);
+            expect(model.value).toBe(0);
+        });
+
+        it('saves the value shown by a key that moves to it', () => {
+            const {model} = renderSlider(null, {min: 0, max: 100});
+            fireEvent.keyDown(screen.getByRole('slider'), {key: 'Home'});
+            expect(model.value).toBe(0);
+        });
+
+        it.each([
+            ['skip zero', {min: -25, max: 25, stepSize: 10}, 5],
+            ['skip the end nearest zero', {min: -55, max: -2, stepSize: 10}, -5]
+        ])(
+            'rests at a step, with no fill, and saves it on a scale whose steps %s',
+            (_, props, expected) => {
+                const {model} = renderSlider(null, props),
+                    handle = screen.getByRole('slider'),
+                    {from, to} = trackFill();
+                expect(handle.getAttribute('aria-valuenow')).toBe(String(expected));
+                expect(to - from).toBeCloseTo(0);
+
+                press(handle);
+                expect(model.value).toBe(expected);
+            }
+        );
+
+        it('stays empty on focus, and on a press while disabled', () => {
+            const {model, unmount} = renderSlider(null, {min: -50, max: 50});
+            act(() => screen.getByRole('slider').focus());
+            expect(model.value).toBeNull();
+            unmount();
+
+            const {model: disabledModel} = renderSlider(null, {min: -50, max: 50, disabled: true});
+            press(screen.getByRole('slider'));
+            expect(disabledModel.value).toBeNull();
+        });
+    });
+
+    it('keeps its value on a press on the handle', () => {
+        const {model} = renderSlider(20, {min: -50, max: 50});
+        press(screen.getByRole('slider'));
+        expect(model.value).toBe(20);
+    });
 });
 
 //------------------
@@ -336,6 +393,30 @@ function stubLabelLayout() {
                 : rect(offset - 8 + shift, 0, 16);
         });
     onTestFinished(() => spy.mockRestore());
+}
+
+/** Lay the track out 100px wide from the left edge. */
+function stubTrackLayout() {
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 0,
+        height: 0
+    } as DOMRect);
+    onTestFinished(() => spy.mockRestore());
+}
+
+/** Press and release the main button on an element. jsdom has no pointer capture of its own. */
+function press(el: HTMLElement, clientX: number = 0) {
+    Object.assign(sliderBody(), {setPointerCapture: vi.fn(), releasePointerCapture: vi.fn()});
+    fireEvent.pointerDown(el, {button: 0, pointerId: 1, clientX});
+    fireEvent.pointerUp(el, {button: 0, pointerId: 1, clientX});
+}
+
+function sliderBody(): HTMLElement {
+    return document.querySelector('.xh-slider__body');
 }
 
 /** Text of the axis labels left visible. */

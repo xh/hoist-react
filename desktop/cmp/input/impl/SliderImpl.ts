@@ -65,12 +65,17 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
         } = props;
 
         // A single slider fills from zero, or from the end of the scale nearest zero. With no value, its
-        // handle rests there.
+        // handle rests at the step nearest there, so that it shows a value the slider can save.
         const isRange = isArray(value),
             origin = clamp(0, min, max),
-            values: number[] = isRange ? (value as number[]) : [(value as number) ?? origin],
             range = max - min,
             precision = labelPrecision ?? countDecimalPlaces(stepSize),
+            snap = (v: number) =>
+                roundTo(
+                    clamp(min + Math.round((v - min) / stepSize) * stepSize, min, max),
+                    precision + 2
+                ),
+            values: number[] = isRange ? (value as number[]) : [(value as number) ?? snap(origin)],
             trackRef = useRef<HTMLDivElement>(null),
             handleRefs = useRef<HTMLSpanElement[]>([]),
             [dragIdx, setDragIdx] = useState<number>(null),
@@ -87,16 +92,15 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
         //------------------------
         // Value changes
         //------------------------
-        const snap = (v: number) =>
-                clamp(min + Math.round((v - min) / stepSize) * stepSize, min, max),
-            // A range handle stops at the other handle rather than crossing it.
-            boundsFor = (idx: number): [number, number] =>
-                !isRange ? [min, max] : idx === 0 ? [min, values[1]] : [values[0], max];
+        // A range handle stops at the other handle rather than crossing it.
+        const boundsFor = (idx: number): [number, number] =>
+            !isRange ? [min, max] : idx === 0 ? [min, values[1]] : [values[0], max];
 
         const setValueAt = (idx: number, raw: number) => {
             const [lo, hi] = boundsFor(idx),
-                next = clamp(roundTo(snap(raw), precision + 2), lo, hi);
-            if (next === values[idx] || isNaN(next)) return;
+                next = clamp(snap(raw), lo, hi);
+            // Compare to the bound value, so that a slider with no value saves the one it rests at.
+            if (next === (isRange ? values[idx] : value) || isNaN(next)) return;
             if (isRange) {
                 const ret = [...values] as [number, number];
                 ret[idx] = next;
@@ -133,7 +137,11 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
             e.currentTarget.setPointerCapture(e.pointerId);
             handleRefs.current[idx]?.focus();
             setDragIdx(idx);
-            if (onHandle < 0) setValueAt(idx, v);
+            if (onHandle < 0) {
+                setValueAt(idx, v);
+            } else if (value == null) {
+                setValueAt(idx, values[idx]);
+            }
         };
 
         const onPointerMove = (e: PointerEvent) => {
@@ -182,8 +190,9 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
                       : v.toFixed(precision);
 
         // Track segments between min, each end of the fill, and max. The middle one is the fill, and
-        // carries the intent.
-        const fillEnds = isRange ? values : sortBy([origin, values[0]]),
+        // carries the intent. It has no length for no value.
+        const fillStart = value == null ? values[0] : origin,
+            fillEnds = isRange ? values : sortBy([fillStart, values[0]]),
             stops = [min, ...fillEnds, max],
             fillIdx = 1,
             tracks = stops.slice(0, -1).map((start, i) => {
