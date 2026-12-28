@@ -41,16 +41,25 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
     sharedViewIcon?: ReactElement;
     /** Button icon when the selected view is globally shared. Default `Icon.globe`. */
     globalViewIcon?: ReactElement;
-    /** Text for the menu button - see {@link ViewManagerButtonTextMode}. Default 'name'. */
+    /**
+     * Text for the menu button - see {@link ViewManagerButtonTextMode}. Defaults to
+     * `ViewManager.defaults`, which is 'name'.
+     */
     buttonTextMode?: ViewManagerButtonTextMode;
 
-    /** Default 'whenDirty' */
+    /** Defaults to `ViewManager.defaults`, which is 'whenDirty'. */
     showSaveButton?: ViewManagerStateButtonMode;
-    /** Default 'never' */
+    /** Defaults to `ViewManager.defaults`, which is 'never'. */
     showRevertButton?: ViewManagerStateButtonMode;
-    /** Side relative to the menu on which save/revert buttons should render. Default 'right'. */
+    /**
+     * Side relative to the menu on which save/revert buttons should render. Defaults to
+     * `ViewManager.defaults`, which is 'right'.
+     */
     buttonSide?: 'left' | 'right';
-    /** Position of the menu relative to the menu button. Default 'bottom'. */
+    /**
+     * Position of the menu relative to the menu button. Defaults to `ViewManager.defaults`, which
+     * is 'bottom'.
+     */
     menuPosition?: PopoverPosition;
     /**
      * Array of extra menu items. Can contain:
@@ -59,6 +68,18 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
      *  + React Elements or strings, which will be interpreted as the `text` property for a MenuItem.
      */
     extraMenuItems?: MenuItemLike[];
+}
+
+export interface ViewManagerDefaults {
+    buttonSide?: 'left' | 'right';
+    buttonTextMode?: ViewManagerButtonTextMode;
+    defaultViewIcon?: ReactElement;
+    globalViewIcon?: ReactElement;
+    menuPosition?: PopoverPosition;
+    ownedViewIcon?: ReactElement;
+    sharedViewIcon?: ReactElement;
+    showRevertButton?: ViewManagerStateButtonMode;
+    showSaveButton?: ViewManagerStateButtonMode;
 }
 
 /**
@@ -88,10 +109,24 @@ export type ViewManagerButtonTextMode = 'name' | 'fullPath' | 'type' | null;
  *
  * See {@link ViewManagerModel} for additional details and configuration options.
  */
-export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>({
+export const [ViewManager, viewManager] = hoistCmp.withFactory<
+    ViewManagerProps,
+    ViewManagerDefaults
+>({
     displayName: 'ViewManager',
     className: 'xh-view-manager',
     model: uses(ViewManagerModel),
+    defaults: {
+        buttonSide: 'right',
+        buttonTextMode: 'name',
+        defaultViewIcon: Icon.bookmark(),
+        globalViewIcon: Icon.globe(),
+        menuPosition: 'bottom',
+        ownedViewIcon: Icon.bookmark(),
+        sharedViewIcon: Icon.users(),
+        showRevertButton: 'never',
+        showSaveButton: 'whenDirty'
+    },
 
     render({
         model,
@@ -100,15 +135,15 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
         menuButtonProps,
         saveButtonProps,
         revertButtonProps,
-        defaultViewIcon = Icon.bookmark(),
-        ownedViewIcon = Icon.bookmark(),
-        sharedViewIcon = Icon.users(),
-        globalViewIcon = Icon.globe(),
-        buttonTextMode = 'name',
-        showSaveButton = 'whenDirty',
-        showRevertButton = 'never',
-        buttonSide = 'right',
-        menuPosition = 'bottom',
+        defaultViewIcon = ViewManager.defaults.defaultViewIcon,
+        ownedViewIcon = ViewManager.defaults.ownedViewIcon,
+        sharedViewIcon = ViewManager.defaults.sharedViewIcon,
+        globalViewIcon = ViewManager.defaults.globalViewIcon,
+        buttonTextMode = ViewManager.defaults.buttonTextMode,
+        showSaveButton = ViewManager.defaults.showSaveButton,
+        showRevertButton = ViewManager.defaults.showRevertButton,
+        buttonSide = ViewManager.defaults.buttonSide,
+        menuPosition = ViewManager.defaults.menuPosition,
         extraMenuItems = []
     }: ViewManagerProps) {
         const {loadObserver} = model,

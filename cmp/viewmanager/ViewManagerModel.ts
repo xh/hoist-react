@@ -66,6 +66,14 @@ export interface ViewUserState {
     autoSave: boolean;
 }
 
+export interface ViewManagerModelDefaults {
+    enableAutoSave?: boolean;
+    enableGlobal?: boolean;
+    enableSharing?: boolean;
+    globalDisplayName?: string;
+    preserveUnsavedChanges?: boolean;
+}
+
 /**
  * Configuration for a {@link ViewManagerModel} - persists and manages named user views
  * (saved configurations) for grids, dashboards, or other stateful components.
@@ -94,7 +102,10 @@ export interface ViewManagerConfig {
      */
     defaultDisplayName?: string;
 
-    /** True (default) to allow users to opt-in to auto-saving changes to their current view. */
+    /**
+     * True to allow users to opt-in to auto-saving changes to their current view.
+     * Defaults to {@link ViewManagerModel.defaults}, which is true.
+     */
     enableAutoSave?: boolean;
 
     /**
@@ -105,19 +116,23 @@ export interface ViewManagerConfig {
     enableDefault?: boolean;
 
     /**
-     * True (default) to enable "global" views - i.e. views that are not owned by a user and are
-     * available to all. Creating and managing these views requires a role in the server-side
+     * True to enable "global" views - i.e. views that are not owned by a user and are available
+     * to all. Creating and managing these views requires a role in the server-side
      * `xhJsonBlobConfig.globalWriteRoles` soft config - see {@link manageGlobal}.
+     * Defaults to {@link ViewManagerModel.defaults}, which is true.
      */
     enableGlobal?: boolean;
 
-    /** True (default) to allow users to share their views with other users. */
+    /**
+     * True to allow users to share their views with other users.
+     * Defaults to {@link ViewManagerModel.defaults}, which is true.
+     */
     enableSharing?: boolean;
 
     /**
-     * User-facing qualifier for labelling globally shared views - default "global". A use case
-     * would be to set to the name of the company/team that manages these canonical views, e.g.
-     * "Acme Corp".
+     * User-facing qualifier for labelling globally shared views. A use case would be to set to the
+     * name of the company/team that manages these canonical views, e.g. "Acme Corp".
+     * Defaults to {@link ViewManagerModel.defaults}, which is "global".
      */
     globalDisplayName?: string;
 
@@ -156,8 +171,9 @@ export interface ViewManagerConfig {
     manageGlobal?: Thunkable<boolean>;
 
     /**
-     * True (default) to save pending state to SessionStorage so that it can be restored across
-     * browser refreshes. Unlike auto-save, this does not write to the database.
+     * True to save pending state to SessionStorage so that it can be restored across browser
+     * refreshes. Unlike auto-save, this does not write to the database.
+     * Defaults to {@link ViewManagerModel.defaults}, which is true.
      */
     preserveUnsavedChanges?: boolean;
 
@@ -196,6 +212,15 @@ export interface ViewManagerConfig {
  */
 export class ViewManagerModel<T = PlainObject> extends HoistModel {
     override telemetryPrefix = 'xh.client.viewManager';
+
+    /** App-level defaults for ViewManagerModel. Instance config takes precedence. */
+    static defaults: ViewManagerModelDefaults = {
+        enableAutoSave: true,
+        enableGlobal: true,
+        enableSharing: true,
+        globalDisplayName: 'global',
+        preserveUnsavedChanges: true
+    };
 
     /**
      * Factory to create new instances of this model and await its initial load before binding to
@@ -367,14 +392,14 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         persistCurrentView = true,
         typeDisplayName,
         defaultDisplayName = 'default',
-        globalDisplayName = 'global',
+        globalDisplayName = ViewManagerModel.defaults.globalDisplayName,
         viewMenuItemFn,
         manageGlobal = null,
-        enableAutoSave = true,
+        enableAutoSave = ViewManagerModel.defaults.enableAutoSave,
         enableDefault = true,
-        enableGlobal = true,
-        enableSharing = true,
-        preserveUnsavedChanges = true,
+        enableGlobal = ViewManagerModel.defaults.enableGlobal,
+        enableSharing = ViewManagerModel.defaults.enableSharing,
+        preserveUnsavedChanges = ViewManagerModel.defaults.preserveUnsavedChanges,
         initialViewSpec = null,
         xhName = null
     }: ViewManagerConfig) {
