@@ -5,13 +5,11 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 /// <reference path="../../assets.d.ts" />
-import type {IconName} from '@fortawesome/fontawesome-svg-core';
 import {img} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import type {HoistIconPrefix, IconProps} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
-import {apiDeprecated} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import type {ReactElement} from 'react';
 import {cloneElement, isValidElement} from 'react';
@@ -21,8 +19,6 @@ import './Spinner.scss';
 
 export interface SpinnerDefaults {
     icon?: string | ReactElement;
-    /** @deprecated - use `icon` instead. Will be removed in v91. */
-    iconName?: IconName;
     prefix?: HoistIconPrefix;
     usePng?: boolean;
 }
@@ -37,8 +33,6 @@ export interface SpinnerProps extends HoistProps {
      * Default set via `Spinner.defaults.icon`.
      */
     icon?: string | ReactElement;
-    /** @deprecated - use `icon` instead. Will be removed in v91. */
-    iconName?: IconName;
     /**
      * FA icon prefix/weight, for an icon given by name. Default set via `Spinner.defaults.prefix`.
      */
@@ -76,11 +70,7 @@ export const [Spinner, spinner] = hoistCmp.withFactory<SpinnerProps, SpinnerDefa
     },
     render({compact, className, ...props}) {
         const {defaults} = Spinner,
-            icon =
-                props.icon ??
-                deprecatedName(props.iconName, 'SpinnerProps.iconName') ??
-                deprecatedName(defaults.iconName, 'Spinner.defaults.iconName') ??
-                defaults.icon,
+            icon = props.icon ?? defaults.icon,
             prefix = props.prefix ?? defaults.prefix,
             size: IconProps['size'] = compact ? 'lg' : '3x',
             usePng = props.usePng ?? defaults.usePng;
@@ -108,8 +98,3 @@ export const [Spinner, spinner] = hoistCmp.withFactory<SpinnerProps, SpinnerDefa
         return Icon.get(icon, iconProps) ?? Icon.spinnerThird(iconProps);
     }
 });
-
-function deprecatedName(name: IconName, api: string): IconName {
-    if (name) apiDeprecated(api, {v: 'v91', msg: "Use 'icon' instead.", source: 'Spinner'});
-    return name;
-}

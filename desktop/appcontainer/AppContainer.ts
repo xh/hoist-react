@@ -10,7 +10,6 @@ import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
 import {changelogDialog} from '@xh/hoist/desktop/appcontainer/ChangelogDialog';
-import {errorMessageImpl} from '@xh/hoist/desktop/cmp/error/impl/ErrorMessage';
 import {colChooserDialog as colChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/ColChooserDialog';
 import {dockedColChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooser';
 import {DockedColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooserModel';
@@ -22,11 +21,10 @@ import {ModalSupportModel} from '@xh/hoist/desktop/cmp/modalsupport';
 import {DashContainerViewModel} from '@xh/hoist/desktop/cmp/dash/container/DashContainerViewModel';
 import {pdfViewerToolbarImpl} from '@xh/hoist/desktop/cmp/pdfviewer/impl/PdfViewerToolbar';
 import {pinPadImpl} from '@xh/hoist/desktop/cmp/pinpad/impl/PinPad';
-import {storeFilterFieldImpl} from '@xh/hoist/desktop/cmp/store/impl/StoreFilterField';
 import {tabContainerImpl} from '@xh/hoist/desktop/cmp/tab/impl/TabContainer';
 import {zoneMapperDialog as zoneMapper} from '@xh/hoist/desktop/cmp/zoneGrid/impl/ZoneMapperDialog';
 import {type HotkeyConfig, useContextMenu, useHotkeys} from '@xh/hoist/desktop/hooks';
-import {DynamicTabSwitcherModel, installDesktopImpls} from '@xh/hoist/dynamics/desktop';
+import {installDesktopImpls} from '@xh/hoist/dynamics/desktop';
 import {inspectorPanel} from '@xh/hoist/inspector/InspectorPanel';
 import {consumeEvent} from '@xh/hoist/utils/js';
 import {elementFromContent, useOnMount} from '@xh/hoist/utils/react';
@@ -50,7 +48,6 @@ import {versionBar} from './VersionBar';
 
 installDesktopImpls({
     tabContainerImpl,
-    storeFilterFieldImpl,
     pinPadImpl,
     colChooser,
     dockedColChooser,
@@ -63,8 +60,6 @@ installDesktopImpls({
     useContextMenu,
     ModalSupportModel,
     DashContainerViewModel,
-    errorMessageImpl,
-    DynamicTabSwitcherModel,
     pdfViewerToolbarImpl,
     menuImpl
 });

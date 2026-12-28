@@ -10,8 +10,8 @@ import type {AboutDialogItem} from '@xh/hoist/core';
 import {HoistModel, XH} from '@xh/hoist/core';
 import {action, observable} from '@xh/hoist/mobx';
 import {isOmitted} from '@xh/hoist/utils/impl';
-import {copyToClipboard, warnIf} from '@xh/hoist/utils/js';
-import {isNull, isNumber, isString} from 'lodash';
+import {copyToClipboard} from '@xh/hoist/utils/js';
+import {isNumber, isString} from 'lodash';
 import type {ReactNode} from 'react';
 import {Icon} from '../icon';
 
@@ -29,12 +29,6 @@ export class AboutDialogModel extends HoistModel {
             track: () => XH.routerState,
             run: () => this.hide()
         });
-
-        const legacyConf = XH.getConf('xhAboutMenuConfigs', null);
-        warnIf(
-            !isNull(legacyConf),
-            'Config xhAboutMenuConfigs is no longer supported. To customize your `AboutDialog`, see HoistAppModel.getAboutDialogItems()'
-        );
     }
 
     @action

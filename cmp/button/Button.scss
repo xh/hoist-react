@@ -157,6 +157,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  overflow: clip;
   gap: var(--xh-icon-gap);
   box-sizing: border-box;
   min-width: var(--xh-button-min-width);

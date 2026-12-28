@@ -157,7 +157,7 @@ export interface ViewManagerConfig {
     /**
      * False to prevent the user from creating and managing global views, even if permitted by
      * the server. Defaults to the server's determination, per the roles configured in the
-     * `xhJsonBlobConfig.globalWriteRoles` soft config (hoist-core v42+).
+     * `xhJsonBlobConfig.globalWriteRoles` soft config.
      */
     manageGlobal?: Thunkable<boolean>;
 
@@ -244,8 +244,8 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     readonly initialViewSpec: (views: ViewInfo[]) => ViewInfo;
     private readonly manageGlobalConfig: boolean;
 
-    /** Server-reported ability to manage global views. Null until loaded, or on hoist-core before v42. */
-    @observable private accessor serverManageGlobal: boolean = null;
+    /** Server-reported ability to manage global views. False until loaded. */
+    @observable private accessor serverManageGlobal: boolean = false;
 
     /** Current view. Will not include uncommitted changes */
     @observableRef accessor view: View<T> = null;
@@ -315,11 +315,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
     /** True if the current user may create and manage global views. */
     get manageGlobal(): boolean {
-        const {serverManageGlobal, manageGlobalConfig} = this;
-        // TODO: drop nil branch once hoist-core v42 is the minimum.
-        return isNil(serverManageGlobal)
-            ? (manageGlobalConfig ?? false)
-            : serverManageGlobal && manageGlobalConfig !== false;
+        return this.serverManageGlobal && this.manageGlobalConfig !== false;
     }
 
     get isViewSavable(): boolean {
@@ -436,7 +432,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 if (loadSpec.isStale) return;
                 runInAction(() => {
                     this.views = views;
-                    this.serverManageGlobal = manageGlobal ?? null;
+                    this.serverManageGlobal = !!manageGlobal;
                     if (!hadUnsavedState && !this.hasUnsavedState) this.applyUserState(state);
                 });
 
@@ -675,7 +671,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 initialState = state;
                 runInAction(() => {
                     this.views = views;
-                    this.serverManageGlobal = manageGlobal ?? null;
+                    this.serverManageGlobal = !!manageGlobal;
                     this.applyUserState(state);
                     if (this.preserveUnsavedChanges) {
                         this.pendingValue = XH.sessionStorageService.get(pendingValueStorageKey);

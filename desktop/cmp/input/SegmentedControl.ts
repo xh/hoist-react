@@ -39,8 +39,8 @@ export interface SegmentedControlProps extends HoistProps, HoistInputProps, Layo
     /**
      * True (default) to give every segment an equal share of a stretched control, whatever its
      * label length. Set false to size each segment to its label and share only the leftover space.
-     * Applies only when the control stretches - see `fill`. A segment never shrinks below its
-     * label.
+     * Applies only when the control stretches - see `fill`. A segment with a long label takes more
+     * than its share when it needs to. Labels fade out only when they cannot all fit.
      */
     equalSegmentWidths?: boolean;
 

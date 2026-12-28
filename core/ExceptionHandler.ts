@@ -7,7 +7,7 @@
 import type {HoistException} from '../exception';
 import {Exception} from '../exception';
 import {fragment, span} from '@xh/hoist/cmp/layout';
-import {apiDeprecated, logDebug, logError, logWarn, stripTags} from '@xh/hoist/utils/js';
+import {logDebug, logError, logWarn, stripTags} from '@xh/hoist/utils/js';
 import {Icon} from '@xh/hoist/icon';
 import {
     forOwn,
@@ -71,9 +71,6 @@ export interface ExceptionHandlerOptions {
      * {@link ExceptionHandlerDefaults.redactPaths}.
      */
     redactPaths?: string[];
-
-    /** @deprecated - use {@link redactPaths} instead. */
-    hideParams?: string[];
 }
 
 export interface ExceptionHandlerLoggingOptions {
@@ -333,13 +330,7 @@ export class ExceptionHandler {
         const e = Exception.create(exception),
             opts = this.parseOptions(e, options);
 
-        apiDeprecated('ExceptionHandlerOptions.hideParams', {
-            v: 'v90',
-            test: opts.hideParams,
-            source: this,
-            msg: 'Use redactPaths instead.'
-        });
-        this.redact(e, [...(opts.redactPaths ?? []), ...(opts.hideParams ?? [])]);
+        this.redact(e, opts.redactPaths ?? []);
 
         return {e, opts};
     }

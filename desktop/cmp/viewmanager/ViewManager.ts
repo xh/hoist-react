@@ -29,6 +29,7 @@ import {saveAsDialog} from './dialog/SaveAsDialog';
 
 import './ViewManager.scss';
 
+/** Props for {@link ViewManager}. Set app-wide defaults via {@link ViewManagerDefaults}. */
 export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupportProps {
     menuButtonProps?: Partial<ButtonProps>;
     saveButtonProps?: Partial<ButtonProps>;
@@ -63,6 +64,22 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
 }
 
 /**
+ * App-wide defaults for {@link ViewManagerProps}, set via `ViewManager.defaults`.
+ * A prop on a component takes precedence.
+ */
+export interface ViewManagerDefaults {
+    buttonSide?: 'left' | 'right';
+    buttonTextMode?: ViewManagerButtonTextMode;
+    defaultViewIcon?: ReactElement;
+    globalViewIcon?: ReactElement;
+    menuPosition?: PopoverPosition;
+    ownedViewIcon?: ReactElement;
+    sharedViewIcon?: ReactElement;
+    showRevertButton?: ViewManagerStateButtonMode;
+    showSaveButton?: ViewManagerStateButtonMode;
+}
+
+/**
  * Visibility options for save/revert buttons inlined next to the ViewManager menu:
  *      'never' to always hide - user must save/revert via menu.
  *      'whenDirty' (default) to show only when view state is dirty and the button is enabled.
@@ -89,10 +106,25 @@ export type ViewManagerButtonTextMode = 'name' | 'fullPath' | 'type' | null;
  *
  * See {@link ViewManagerModel} for additional details and configuration options.
  */
-export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>({
+export const [ViewManager, viewManager] = hoistCmp.withFactory<
+    ViewManagerProps,
+    ViewManagerDefaults
+>({
     displayName: 'ViewManager',
     className: 'xh-view-manager',
     model: uses(ViewManagerModel),
+    // Icons are null here and resolved on render, to honor any `Icon.register()` replacements.
+    defaults: {
+        buttonSide: 'right',
+        buttonTextMode: 'name',
+        defaultViewIcon: null,
+        globalViewIcon: null,
+        menuPosition: 'bottom',
+        ownedViewIcon: null,
+        sharedViewIcon: null,
+        showRevertButton: 'never',
+        showSaveButton: 'whenDirty'
+    },
 
     render({
         model,
@@ -101,15 +133,15 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<ViewManagerProps>
         menuButtonProps,
         saveButtonProps,
         revertButtonProps,
-        defaultViewIcon = Icon.bookmark(),
-        ownedViewIcon = Icon.bookmark(),
-        sharedViewIcon = Icon.users(),
-        globalViewIcon = Icon.globe(),
-        buttonTextMode = 'name',
-        showSaveButton = 'whenDirty',
-        showRevertButton = 'never',
-        buttonSide = 'right',
-        menuPosition = 'bottom',
+        defaultViewIcon = ViewManager.defaults.defaultViewIcon ?? Icon.bookmark(),
+        ownedViewIcon = ViewManager.defaults.ownedViewIcon ?? Icon.bookmark(),
+        sharedViewIcon = ViewManager.defaults.sharedViewIcon ?? Icon.users(),
+        globalViewIcon = ViewManager.defaults.globalViewIcon ?? Icon.globe(),
+        buttonTextMode = ViewManager.defaults.buttonTextMode,
+        showSaveButton = ViewManager.defaults.showSaveButton,
+        showRevertButton = ViewManager.defaults.showRevertButton,
+        buttonSide = ViewManager.defaults.buttonSide,
+        menuPosition = ViewManager.defaults.menuPosition,
         extraMenuItems = []
     }: ViewManagerProps) {
         const {loadObserver} = model,

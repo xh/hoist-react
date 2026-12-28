@@ -6,7 +6,7 @@
  */
 import type {ViewManagerConfig} from '@xh/hoist/cmp/viewmanager';
 import {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
-import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
+import {ViewManager, viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, it, onTestFinished} from 'vitest';
@@ -59,5 +59,22 @@ describe('ViewManager', () => {
         await openMenuAsync();
 
         expect(screen.queryByText('Show Changes...')).toBeNull();
+    });
+
+    it('takes its app-level prop defaults from ViewManager.defaults, and a prop overrides them', async () => {
+        const model = await createAsync();
+        ViewManager.defaults.showSaveButton = 'always';
+        onTestFinished(() => {
+            ViewManager.defaults.showSaveButton = 'whenDirty';
+        });
+
+        const {unmount} = render(viewManager({model, testId: 'vm'}));
+        await screen.findByRole('button', {name: /My Positions/});
+        expect(screen.queryByTestId('vm-save-btn')).toBeTruthy();
+        unmount();
+
+        render(viewManager({model, testId: 'vm', showSaveButton: 'never'}));
+        await screen.findByRole('button', {name: /My Positions/});
+        expect(screen.queryByTestId('vm-save-btn')).toBeNull();
     });
 });
