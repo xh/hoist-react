@@ -20,7 +20,6 @@ export let colChooser = null;
 export let zoneMapper = null;
 export let pinPadImpl = null;
 export let tabContainerImpl = null;
-export let errorMessageImpl = null;
 export let pdfViewerToolbarImpl = null;
 export let menuImpl = null;
 
@@ -35,7 +34,6 @@ export function installMobileImpls(impls) {
     zoneMapper = impls.zoneMapper;
     pinPadImpl = impls.pinPadImpl;
     tabContainerImpl = impls.tabContainerImpl;
-    errorMessageImpl = impls.errorMessageImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
     menuImpl = impls.menuImpl;
 }
