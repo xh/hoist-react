@@ -126,18 +126,12 @@ and clear naming keeps them distinct.
 
 ### Setting App-Wide Defaults
 
-`ViewManagerModel.defaults` holds the defaults for the configs that an app is likely to set the
-same way on every model. See `ViewManagerModelDefaults` for the list. Set them before the app
-creates its models. The config of a model takes precedence.
-
-The desktop `ViewManager` component has its own `ViewManager.defaults`, for the props that set
-its buttons, icons and menu position. See `ViewManagerDefaults` for the list. A prop on a
-component takes precedence.
+`ViewManager.defaults` holds app-wide defaults for the props that set the buttons, icons and menu
+position of the desktop component. See `ViewManagerDefaults` for the list. A prop on a component
+takes precedence.
 
 ```typescript
 // Bootstrap.ts
-ViewManagerModel.defaults.enableSharing = false;
-ViewManagerModel.defaults.globalDisplayName = 'Acme Corp';
 ViewManager.defaults.showSaveButton = 'always';
 ```
 

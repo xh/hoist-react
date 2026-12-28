@@ -33,13 +33,25 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
     saveButtonProps?: Partial<ButtonProps>;
     revertButtonProps?: Partial<ButtonProps>;
 
-    /** Button icon when on the default (in-code state) view. Default `Icon.bookmark`. */
+    /**
+     * Button icon when on the default (in-code state) view. Defaults to `ViewManager.defaults`,
+     * else `Icon.bookmark`.
+     */
     defaultViewIcon?: ReactElement;
-    /** Button icon when the selected view is owned by the current user. Default `Icon.bookmark`. */
+    /**
+     * Button icon when the selected view is owned by the current user. Defaults to
+     * `ViewManager.defaults`, else `Icon.bookmark`.
+     */
     ownedViewIcon?: ReactElement;
-    /** Button icon when the selected view is shared by another user. Default `Icon.users`. */
+    /**
+     * Button icon when the selected view is shared by another user. Defaults to
+     * `ViewManager.defaults`, else `Icon.users`.
+     */
     sharedViewIcon?: ReactElement;
-    /** Button icon when the selected view is globally shared. Default `Icon.globe`. */
+    /**
+     * Button icon when the selected view is globally shared. Defaults to `ViewManager.defaults`,
+     * else `Icon.globe`.
+     */
     globalViewIcon?: ReactElement;
     /**
      * Text for the menu button - see {@link ViewManagerButtonTextMode}. Defaults to
@@ -116,14 +128,15 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<
     displayName: 'ViewManager',
     className: 'xh-view-manager',
     model: uses(ViewManagerModel),
+    // Icons are null here and resolved on render, to honor any `Icon.register()` replacements.
     defaults: {
         buttonSide: 'right',
         buttonTextMode: 'name',
-        defaultViewIcon: Icon.bookmark(),
-        globalViewIcon: Icon.globe(),
+        defaultViewIcon: null,
+        globalViewIcon: null,
         menuPosition: 'bottom',
-        ownedViewIcon: Icon.bookmark(),
-        sharedViewIcon: Icon.users(),
+        ownedViewIcon: null,
+        sharedViewIcon: null,
         showRevertButton: 'never',
         showSaveButton: 'whenDirty'
     },
@@ -135,10 +148,10 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<
         menuButtonProps,
         saveButtonProps,
         revertButtonProps,
-        defaultViewIcon = ViewManager.defaults.defaultViewIcon,
-        ownedViewIcon = ViewManager.defaults.ownedViewIcon,
-        sharedViewIcon = ViewManager.defaults.sharedViewIcon,
-        globalViewIcon = ViewManager.defaults.globalViewIcon,
+        defaultViewIcon = ViewManager.defaults.defaultViewIcon ?? Icon.bookmark(),
+        ownedViewIcon = ViewManager.defaults.ownedViewIcon ?? Icon.bookmark(),
+        sharedViewIcon = ViewManager.defaults.sharedViewIcon ?? Icon.users(),
+        globalViewIcon = ViewManager.defaults.globalViewIcon ?? Icon.globe(),
         buttonTextMode = ViewManager.defaults.buttonTextMode,
         showSaveButton = ViewManager.defaults.showSaveButton,
         showRevertButton = ViewManager.defaults.showRevertButton,
