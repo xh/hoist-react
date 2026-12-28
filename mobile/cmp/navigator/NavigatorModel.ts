@@ -7,6 +7,7 @@
 import type {RefreshMode, RenderMode} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import {action, bindable, bindableRef} from '@xh/hoist/mobx';
+import {findScrollableParent, isDraggableEl} from '@xh/hoist/utils/impl';
 import {ensureNotEmpty, ensureUniqueBy, throwIf, mergeDeep} from '@xh/hoist/utils/js';
 import {wait} from '@xh/hoist/promise';
 import {difference, find, isEqual, keys} from 'lodash';
@@ -14,7 +15,6 @@ import type {Swiper} from 'swiper/types';
 import '@xh/hoist/mobile/register';
 import type {PageConfig} from './PageModel';
 import {PageModel} from './PageModel';
-import {findScrollableParent, isDraggableEl} from './impl/Utils';
 
 /**
  * Configuration for a {@link NavigatorModel} - the primary stack-based navigation controller

@@ -24,10 +24,11 @@ import {
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {KeyboardEvent, MouseEvent} from 'react';
-import {useId, useInsertionEffect, useLayoutEffect, useRef} from 'react';
+import type {CSSProperties, KeyboardEvent, MouseEvent} from 'react';
+import {useEffect, useId, useInsertionEffect, useLayoutEffect, useRef} from 'react';
 import type {DialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
+import {useKeyboardViewport} from './KeyboardViewport';
 
 export interface DialogLayerProps extends DialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
@@ -135,6 +136,17 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
 
         useBodyScrollLock(isOpen && !inline);
 
+        const keyboardViewport = useKeyboardViewport(isOpen && !inline),
+            isKeyboardOpen = keyboardViewport != null;
+
+        // The layer shrinks to fit above the keyboard, which can scroll the focused input out of view.
+        useEffect(() => {
+            const {activeElement} = document;
+            if (isKeyboardOpen && refs.floating.current?.contains(activeElement)) {
+                activeElement.scrollIntoView({block: 'nearest'});
+            }
+        }, [isKeyboardOpen, refs.floating]);
+
         // Floating UI records the focused element in a layout effect, after a child with `autoFocus`
         // has taken focus. Record it here instead, before any layout work, to return focus to it.
         const returnFocusRef = useRef<HTMLElement>(null);
@@ -198,7 +210,15 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             });
 
             content = div({
-                className: classNames(`${block}__overlay`, overlayClassName),
+                className: classNames(`${block}__overlay`, overlayClassName, {
+                    [`${block}__overlay--keyboard-open`]: isKeyboardOpen
+                }),
+                style: isKeyboardOpen
+                    ? ({
+                          '--xh-dialog-viewport-top': `${keyboardViewport.top}px`,
+                          '--xh-dialog-viewport-height': `${keyboardViewport.height}px`
+                      } as CSSProperties)
+                    : undefined,
                 'data-status': transitionDuration ? transition.status : undefined,
                 onKeyDown,
                 children: [

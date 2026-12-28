@@ -9,7 +9,7 @@ import {action, computed, observable} from '@xh/hoist/mobx';
 import {clamp, isFinite} from 'lodash';
 import type {TouchEvent} from 'react';
 import {NavigatorModel} from '../NavigatorModel';
-import {hasDraggableParent, isOnDragActivator} from './Utils';
+import {hasDraggableParent, isOnDragActivator} from '@xh/hoist/utils/impl';
 
 /**
  * Tracks a pull-down gesture over the Navigator and triggers an app refresh when it is pulled far

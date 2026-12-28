@@ -9,3 +9,4 @@ export * from './TimeZone';
 export * from './Equals';
 export * from './IsOmitted';
 export * from './EntriesProp';
+export * from './TouchScroll';
