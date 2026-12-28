@@ -75,7 +75,6 @@ import {wait, waitFor} from '@xh/hoist/promise';
 import type {ExportOptions} from '@xh/hoist/svc/GridExportService';
 import {SECONDS} from '@xh/hoist/utils/datetime';
 import {
-    apiDeprecated,
     deepFreeze,
     executeIfFunction,
     sharePendingPromise,
@@ -427,13 +426,6 @@ export interface GridConfig {
     highlightRowOnClick?: boolean;
 
     /**
-     * @deprecated - no longer has any effect. As of ag-Grid v36, the grid natively renders a
-     *      single horizontal scrollbar spanning the full width of all columns, including any
-     *      pinned columns, so Hoist's custom full-width scrollbar is no longer required.
-     */
-    enableFullWidthScroll?: boolean;
-
-    /**
      * Flags for experimental features. These features are designed for early client-access and
      * testing, but are not yet part of the Hoist API.
      */
@@ -487,8 +479,6 @@ export interface GridModelDefaults {
     emptyText?: ReactNode | null;
     enableColumnPinning?: boolean;
     enableExport?: boolean;
-    /** @deprecated - no longer has any effect. See {@link GridConfig.enableFullWidthScroll}. */
-    enableFullWidthScroll?: boolean;
     exportOptions?: ExportOptions;
     headerMenuDisplay?: 'always' | 'hover';
     lockColumnGroups?: boolean;
@@ -781,7 +771,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
             expandLevel = treeMode ? 0 : 1,
             levelLabels,
             highlightRowOnClick = XH.isMobileApp,
-            enableFullWidthScroll = GridModel.defaults.enableFullWidthScroll, // deprecated no-op
             experimental,
             appData,
             xhName = null,
@@ -810,12 +799,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
         this.headerContextMenu = this.parseHeaderContextMenu(headerContextMenu, contextMenu);
         this.useVirtualColumns = useVirtualColumns;
         this.externalSort = externalSort;
-        apiDeprecated('GridModel.enableFullWidthScroll', {
-            v: 'v90',
-            test: enableFullWidthScroll,
-            source: this,
-            msg: 'It no longer has any effect - AG Grid 36 renders a full-width scrollbar natively.'
-        });
         this.autosizeOptions = defaults(
             {...autosizeOptions},
             {
