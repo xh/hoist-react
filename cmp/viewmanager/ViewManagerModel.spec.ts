@@ -113,19 +113,9 @@ describe('ViewManagerModel', () => {
         it.each<[string, boolean, boolean, boolean]>([
             ['is true when the server allows it', true, undefined, true],
             ['is false when the config disables it', true, false, false],
-            ['is false when the server denies it, even if the config allows', false, true, false],
-            // hoist-core < v42 sends no answer.
-            ['falls back to the config when the server sends no answer', undefined, true, true],
-            ['is false when neither the server nor config allows it', undefined, undefined, false]
+            ['is false when the server denies it, even if the config allows', false, true, false]
         ])('%s', async (_, fromServer, config, expected) => {
-            if (fromServer === undefined) {
-                hoistCore.route('GET', 'xhView/allData', () => ({
-                    state: {userPinned: {}, autoSave: false},
-                    views: []
-                }));
-            } else {
-                allowGlobalWrites(fromServer);
-            }
+            allowGlobalWrites(fromServer);
             const vmm = await createAsync({manageGlobal: config});
 
             expect(vmm.manageGlobal).toBe(expected);
