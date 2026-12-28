@@ -31,6 +31,7 @@ export const aboutDialog = hoistCmp.factory({
             testId: 'xh-about-dialog',
             children: model.getTable(),
             isOpen: model.isOpen,
+            onClose: () => model.hide(),
             bbar: [
                 button({
                     text: 'Send Client Health Report',

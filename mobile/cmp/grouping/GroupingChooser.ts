@@ -104,6 +104,7 @@ const dialogCmp = hoistCmp.factory<GroupingChooserLocalModel>({
         const {parentModel} = model;
         return dialogPanel({
             isOpen: model.editorIsOpen,
+            onClose: () => model.closeEditor(),
             title: dialogTitle,
             icon: Icon.treeList(),
             children: [

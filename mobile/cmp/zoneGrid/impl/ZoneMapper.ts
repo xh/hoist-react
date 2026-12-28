@@ -40,6 +40,7 @@ export const [ZoneMapper, zoneMapper] = hoistCmp.withFactory<ZoneMapperModel>({
 
         return dialogPanel({
             isOpen,
+            onClose: () => model.close(),
             title: 'Customize Fields',
             icon: Icon.gridLarge(),
             className,

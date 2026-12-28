@@ -29,6 +29,7 @@ import {
 } from '@floating-ui/react';
 import {ButtonGroupContext} from '@xh/hoist/cmp/button/impl/ButtonGroupContext';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
+import {useCloseOnBack} from '@xh/hoist/core/impl/UseCloseOnBack';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {createElement, elementFactory, hoistCmp, XH} from '@xh/hoist/core';
 import type {Rect} from '@xh/hoist/core';
@@ -225,6 +226,8 @@ const popoverInner = hoistCmp.factory<PopoverImplProps>({
                 () => setOpen(false)
             );
         }, [open, setOpen]);
+
+        useCloseOnBack(open && !isHover, () => setOpen(false));
 
         // Close an uncontrolled popover if it becomes disabled.
         useEffect(() => {

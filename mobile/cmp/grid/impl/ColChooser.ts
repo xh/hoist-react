@@ -57,6 +57,7 @@ export const [ColChooser, colChooser] = hoistCmp.withFactory<ColChooserProps>({
 
         return dialogPanel({
             isOpen,
+            onClose: () => model.close(),
             title: 'Choose Columns',
             icon: Icon.gridPanel(),
             className,

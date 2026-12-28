@@ -457,6 +457,17 @@ Note that `TabContainerModel` routing is **not supported on mobile**. If `route`
 mobile app, the model logs a warning, tab activation through the model stops working, and
 `persistWith` and `track` are ignored. Leave `route` unset on mobile.
 
+### Browser Back and Open Overlays
+
+In a mobile app, browser Back closes the topmost open overlay before it changes the route. This covers
+dialogs, drawers, menus, popovers, full-screen selects and date pickers. Each closes through its own
+`onClose`, so a dialog can still ask about unsaved changes. An overlay without an `onClose` stays
+open, and Back does nothing while it is on top. Inline drawers and tooltips do not take part.
+
+To support this, Hoist adds history entries with the URL of the current page. App code that calls
+`window.history.back()` while an overlay is open closes the overlay. Use `XH.popRoute()` to go up a
+page.
+
 ## Direct Router5 Access
 
 For advanced use cases not covered by the convenience methods above, the underlying Router5
