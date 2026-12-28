@@ -28,50 +28,30 @@ import {saveAsDialog} from './dialog/SaveAsDialog';
 
 import './ViewManager.scss';
 
+/** Props for {@link ViewManager}. Set app-wide defaults via {@link ViewManagerDefaults}. */
 export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupportProps {
     menuButtonProps?: Partial<ButtonProps>;
     saveButtonProps?: Partial<ButtonProps>;
     revertButtonProps?: Partial<ButtonProps>;
 
-    /**
-     * Button icon when on the default (in-code state) view. Defaults to `ViewManager.defaults`,
-     * else `Icon.bookmark`.
-     */
+    /** Button icon when on the default (in-code state) view. Default `Icon.bookmark`. */
     defaultViewIcon?: ReactElement;
-    /**
-     * Button icon when the selected view is owned by the current user. Defaults to
-     * `ViewManager.defaults`, else `Icon.bookmark`.
-     */
+    /** Button icon when the selected view is owned by the current user. Default `Icon.bookmark`. */
     ownedViewIcon?: ReactElement;
-    /**
-     * Button icon when the selected view is shared by another user. Defaults to
-     * `ViewManager.defaults`, else `Icon.users`.
-     */
+    /** Button icon when the selected view is shared by another user. Default `Icon.users`. */
     sharedViewIcon?: ReactElement;
-    /**
-     * Button icon when the selected view is globally shared. Defaults to `ViewManager.defaults`,
-     * else `Icon.globe`.
-     */
+    /** Button icon when the selected view is globally shared. Default `Icon.globe`. */
     globalViewIcon?: ReactElement;
-    /**
-     * Text for the menu button - see {@link ViewManagerButtonTextMode}. Defaults to
-     * `ViewManager.defaults`, which is 'name'.
-     */
+    /** Text for the menu button - see {@link ViewManagerButtonTextMode}. Default 'name'. */
     buttonTextMode?: ViewManagerButtonTextMode;
 
-    /** Defaults to `ViewManager.defaults`, which is 'whenDirty'. */
+    /** Default 'whenDirty' */
     showSaveButton?: ViewManagerStateButtonMode;
-    /** Defaults to `ViewManager.defaults`, which is 'never'. */
+    /** Default 'never' */
     showRevertButton?: ViewManagerStateButtonMode;
-    /**
-     * Side relative to the menu on which save/revert buttons should render. Defaults to
-     * `ViewManager.defaults`, which is 'right'.
-     */
+    /** Side relative to the menu on which save/revert buttons should render. Default 'right'. */
     buttonSide?: 'left' | 'right';
-    /**
-     * Position of the menu relative to the menu button. Defaults to `ViewManager.defaults`, which
-     * is 'bottom'.
-     */
+    /** Position of the menu relative to the menu button. Default 'bottom'. */
     menuPosition?: PopoverPosition;
     /**
      * Array of extra menu items. Can contain:
@@ -82,6 +62,10 @@ export interface ViewManagerProps extends HoistProps<ViewManagerModel>, TestSupp
     extraMenuItems?: MenuItemLike[];
 }
 
+/**
+ * App-wide defaults for {@link ViewManagerProps}, set via `ViewManager.defaults`.
+ * A prop on a component takes precedence.
+ */
 export interface ViewManagerDefaults {
     buttonSide?: 'left' | 'right';
     buttonTextMode?: ViewManagerButtonTextMode;
