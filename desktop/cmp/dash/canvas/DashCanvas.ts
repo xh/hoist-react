@@ -28,6 +28,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {DashCanvasModel} from './DashCanvasModel';
 import {dashEmptyPrompt} from '../impl/DashEmptyPrompt';
 import {dashCanvasContextMenu} from './impl/DashCanvasContextMenu';
+import {dashCanvasItem} from './impl/DashCanvasItem';
 import {dashCanvasView} from './impl/DashCanvasView';
 
 import './DashCanvas.scss';
@@ -118,7 +119,7 @@ export const [DashCanvas, dashCanvas] = hoistCmp.withFactory<DashCanvasProps>({
                 innerRef: useComposedRefs(rglOptions?.innerRef, rglHeightRef),
                 layout: model.rglLayout,
                 children: model.viewModels.map(vm =>
-                    div({
+                    dashCanvasItem({
                         key: vm.id,
                         children: dashCanvasView({model: vm})
                     })

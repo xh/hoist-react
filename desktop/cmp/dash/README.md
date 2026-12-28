@@ -295,6 +295,12 @@ dashCanvas({model: canvasModel})
 `containerPadding`, `maxRows`, `showGridBackground`) for app-wide override — see
 `DashCanvasModelDefaults` for details.
 
+### Keyboard Resizing
+
+Unless the layout is locked, each widget has one resize handle in the tab order: the bottom right
+corner, or the right edge for an `autoHeight` widget. With the handle focused, an arrow key resizes
+the widget by one grid cell, and `Shift` plus an arrow key resizes it by five.
+
 ### State Structure
 
 Canvas state is a flat array of widget positions:
