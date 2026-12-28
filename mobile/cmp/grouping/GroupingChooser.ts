@@ -21,27 +21,19 @@ import type {ReactElement} from 'react';
 
 import './GroupingChooser.scss';
 
+/** Props for {@link GroupingChooser}. Set app-wide defaults via {@link GroupingChooserDefaults}. */
 export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> {
-    /**
-     * Custom title for editor dialog, or null to suppress.
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Custom title for editor dialog, or null to suppress. Default 'Choose Group By'. */
     dialogTitle?: string;
-    /**
-     * Text to represent empty state (i.e. value = null or []).
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Text to represent empty state (i.e. value = null or []). Default 'Ungrouped'. */
     emptyText?: string;
-    /**
-     * Icon for the trigger button, or null for none.
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Icon for the trigger button, or null (default) for none. */
     icon?: ReactElement;
 }
 
 /**
- * App-wide overridable defaults for {@link GroupingChooser} - settable via
- * `GroupingChooser.defaults`. See the matching props on {@link GroupingChooserProps}.
+ * App-wide defaults for {@link GroupingChooserProps}, set via `GroupingChooser.defaults`.
+ * A prop on a component takes precedence.
  */
 export interface GroupingChooserDefaults {
     dialogTitle?: string;
