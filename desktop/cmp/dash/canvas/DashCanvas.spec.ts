@@ -5,12 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {hoistCmp, type PlainObject, uses} from '@xh/hoist/core';
-import {
-    dashCanvas,
-    DashCanvasModel,
-    type DashCanvasItemState,
-    type DashCanvasViewSpec
-} from '@xh/hoist/desktop/cmp/dash';
+import {dashCanvas, DashCanvasModel, type DashCanvasItemState} from '@xh/hoist/desktop/cmp/dash';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {act, fireEvent, render} from '@testing-library/react';
 import {useEffect} from 'react';
@@ -25,45 +20,32 @@ describe('DashCanvas', () => {
         await initTestAppAsync();
     });
 
-    // RGL makes all of its handles tab stops, so a dashboard would need eight tabs per widget.
-    describe('keyboard resizing', () => {
-        it('puts one resize handle per widget in the tab order', async () => {
-            const model = createCanvas();
-            renderCanvas(model);
-            expect(tabStops()).toEqual(['se', 'se']);
+    // RGL's default handles are keyboard-resizable tab stops - up to eight per widget.
+    it('keeps resize handles out of the tab order and ignores arrow keys', async () => {
+        const model = createCanvas();
+        renderCanvas(model);
+        expect(document.querySelectorAll('.react-resizable-handle')).not.toHaveLength(0);
+        expect(document.querySelectorAll('.react-resizable-handle[tabindex]')).toHaveLength(0);
 
-            await act(async () => model.addView('chart'));
-            expect(tabStops()).toEqual(['se', 'se', 'se']);
+        const handle = document.querySelector('.react-resizable-handle-se');
+        await act(async () => fireEvent.keyDown(handle, {key: 'ArrowDown'}));
+        expect(layoutsById(model)).toEqual({
+            chart_0: {x: 0, y: 0, w: 6, h: 5},
+            chart_1: {x: 0, y: 5, w: 6, h: 5}
         });
+    });
 
-        it('uses the right edge for an autoHeight widget, which has side handles only', () => {
-            renderCanvas(createCanvas({autoHeight: true}));
-            expect(tabStops()).toEqual(['e', 'e']);
+    it('resizes a widget with the mouse', async () => {
+        const model = createCanvas();
+        renderCanvas(model);
+
+        const handle = document.querySelector('.react-resizable-handle-s');
+        await act(async () => {
+            fireEvent.mouseDown(handle, {clientX: 0, clientY: 0});
+            fireEvent.mouseMove(document, {clientX: 0, clientY: 200});
+            fireEvent.mouseUp(document, {clientX: 0, clientY: 200});
         });
-
-        it('has no tab stops while the layout is locked', async () => {
-            const model = createCanvas();
-            renderCanvas(model);
-
-            await act(async () => (model.layoutLocked = true));
-            expect(tabStops()).toEqual([]);
-
-            await act(async () => (model.layoutLocked = false));
-            expect(tabStops()).toEqual(['se', 'se']);
-        });
-
-        it('resizes a widget with the arrow keys', async () => {
-            const model = createCanvas();
-            renderCanvas(model);
-
-            const handle = document.querySelector('.react-resizable-handle-se');
-            await act(async () => fireEvent.keyDown(handle, {key: 'ArrowDown'}));
-
-            expect(layoutsById(model)).toEqual({
-                chart_0: {x: 0, y: 0, w: 6, h: 6},
-                chart_1: {x: 0, y: 6, w: 6, h: 5}
-            });
-        });
+        expect(layoutsById(model).chart_0.h).toBeGreaterThan(5);
     });
 
     it('adopts the layout RGL compacts from a model write', async () => {
@@ -104,9 +86,9 @@ describe('DashCanvas', () => {
     });
 });
 
-function createCanvas(viewSpec: Partial<DashCanvasViewSpec> = {}): DashCanvasModel {
+function createCanvas(): DashCanvasModel {
     const ret = new DashCanvasModel({
-        viewSpecs: [{id: 'chart', content: () => null, width: 6, height: 5, ...viewSpec}],
+        viewSpecs: [{id: 'chart', content: () => null, width: 6, height: 5}],
         initialState: [item(0, 5), item(5, 5)]
     });
     onTestFinished(() => ret.destroy());
@@ -127,12 +109,6 @@ function renderCanvas(model: DashCanvasModel, onCommit: () => void = () => {}) {
         }
     });
     render(harness({model}));
-}
-
-/** Axis of each resize handle in the tab order, in document order. */
-function tabStops(): string[] {
-    const handles = document.querySelectorAll('.react-resizable-handle[tabindex="0"]');
-    return Array.from(handles, it => it.className.match(/handle-(\w+)/)[1]);
 }
 
 function item(y: number, h: number): DashCanvasItemState {
