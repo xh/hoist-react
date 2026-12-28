@@ -28,7 +28,6 @@ export let gridFilterDialog = null;
 export let pinPadImpl = null;
 export let tabContainerImpl = null;
 export let useContextMenu = null;
-export let errorMessageImpl = null;
 export let pdfViewerToolbarImpl = null;
 export let menuImpl = null;
 /**
@@ -50,7 +49,6 @@ export function installDesktopImpls(impls) {
     pinPadImpl = impls.pinPadImpl;
     tabContainerImpl = impls.tabContainerImpl;
     useContextMenu = impls.useContextMenu;
-    errorMessageImpl = impls.errorMessageImpl;
     pdfViewerToolbarImpl = impls.pdfViewerToolbarImpl;
     menuImpl = impls.menuImpl;
 }
