@@ -16,7 +16,7 @@ import {
     wrapCompactor
 } from '@xh/hoist/kit/react-grid-layout';
 import {useComposedRefs, useOnResize} from '@xh/hoist/utils/react';
-import {div} from '@xh/hoist/cmp/layout';
+import {div, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, refreshContextView, uses} from '@xh/hoist/core';
 import {dashCanvasAddViewButton} from '@xh/hoist/desktop/cmp/button/DashCanvasAddViewButton';
@@ -99,7 +99,8 @@ export const [DashCanvas, dashCanvas] = hoistCmp.withFactory<DashCanvasProps>({
                             bounded: true
                         },
                         resizeConfig: {
-                            enabled: isResizable
+                            enabled: isResizable,
+                            handleComponent: (axis, ref) => resizeHandle({axis, ref})
                         },
                         dropConfig: {
                             enabled: model.contentLocked ? false : model.allowsDrop,
@@ -198,6 +199,28 @@ const emptyContainerOverlay = hoistCmp.factory<DashCanvasModel>(({model}) => {
         className: 'xh-dash-canvas--empty-overlay',
         children: [div(emptyText), dashCanvasAddViewButton()]
     });
+});
+
+/**
+ * Plain resize handle, rendered for each widget edge and corner that RGL enables.
+ *
+ * RGL 3.1 added keyboard resizing to its default handles. A widget gets up to eight of them, and
+ * each is a tab stop that resizes the widget with the arrow keys. That puts too many stops between
+ * widgets, so this handle leaves keyboard resizing out: it takes no focus and responds to mouse and
+ * touch only. We may add keyboard resizing back later in a more limited form, such as one tab stop
+ * per widget.
+ */
+const resizeHandle = hoistCmp.factory({
+    displayName: 'DashCanvasResizeHandle',
+    model: false,
+    // Pass on the drag listeners that react-resizable adds to the handle.
+    render({axis, ...rest}, ref) {
+        return span({
+            ...rest,
+            ref,
+            className: `react-resizable-handle react-resizable-handle-${axis}`
+        });
+    }
 });
 
 const onContextMenu = (e, model) => {
