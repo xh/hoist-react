@@ -66,10 +66,6 @@ export interface ViewUserState {
     autoSave: boolean;
 }
 
-export interface ViewManagerModelDefaults {
-    enableShowChanges?: boolean;
-}
-
 /**
  * Configuration for a {@link ViewManagerModel} - persists and manages named user views
  * (saved configurations) for grids, dashboards, or other stateful components.
@@ -119,8 +115,8 @@ export interface ViewManagerConfig {
     enableSharing?: boolean;
 
     /**
-     * True to offer a "Show Changes..." menu item, which shows the unsaved changes to the current
-     * view. Desktop only. Defaults to {@link ViewManagerModel.defaults}, which is true.
+     * True (default) to offer a "Show Changes..." menu item, which shows the unsaved changes to
+     * the current view. Desktop only.
      */
     enableShowChanges?: boolean;
 
@@ -206,11 +202,6 @@ export interface ViewManagerConfig {
  */
 export class ViewManagerModel<T = PlainObject> extends HoistModel {
     override telemetryPrefix = 'xh.client.viewManager';
-
-    /** App-level defaults for ViewManagerModel. Instance config takes precedence. */
-    static defaults: ViewManagerModelDefaults = {
-        enableShowChanges: true
-    };
 
     /**
      * Factory to create new instances of this model and await its initial load before binding to
@@ -394,7 +385,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         enableDefault = true,
         enableGlobal = true,
         enableSharing = true,
-        enableShowChanges = ViewManagerModel.defaults.enableShowChanges,
+        enableShowChanges = true,
         preserveUnsavedChanges = true,
         initialViewSpec = null,
         xhName = null

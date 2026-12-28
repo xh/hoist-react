@@ -233,12 +233,6 @@ const vmModel = await ViewManagerModel.createAsync({
 });
 ```
 
-To remove the item across the app, set the default before the app creates its models:
-
-```typescript
-ViewManagerModel.defaults.enableShowChanges = false;
-```
-
 ### Sharing and Visibility
 
 Views support three ownership/visibility levels. The `enableSharing` and `enableGlobal` flags

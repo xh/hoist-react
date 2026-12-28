@@ -60,14 +60,4 @@ describe('ViewManager', () => {
 
         expect(screen.queryByText('Show Changes...')).toBeNull();
     });
-
-    it('takes enableShowChanges from ViewManagerModel.defaults, and the config overrides it', async () => {
-        ViewManagerModel.defaults.enableShowChanges = false;
-        onTestFinished(() => {
-            ViewManagerModel.defaults.enableShowChanges = true;
-        });
-
-        expect((await createAsync()).enableShowChanges).toBe(false);
-        expect((await createAsync({enableShowChanges: true})).enableShowChanges).toBe(true);
-    });
 });
