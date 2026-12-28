@@ -143,7 +143,8 @@ export class JsonDiffModel extends HoistModel {
             showHover: true,
             rowBorders: true,
             cellBorders: true,
-            sortBy: null,
+            // Keep document order when a later load adds rows among the rows already shown.
+            sortBy: 'index',
             emptyText: 'No differences.',
             // Fit the property column to its content, which indents with each level.
             autosizeOptions: {mode: 'managed', showMask: false},
@@ -153,6 +154,7 @@ export class JsonDiffModel extends HoistModel {
                 fields: [
                     {name: 'key', type: 'string'},
                     {name: 'path', type: 'string'},
+                    {name: 'index', type: 'int'},
                     {name: 'status', type: 'string'},
                     {name: 'change', type: 'string'},
                     {name: 'values', type: 'auto'}
@@ -173,6 +175,7 @@ export class JsonDiffModel extends HoistModel {
                 autosizeMaxWidth: 450
             },
             ...this.sources.map((source, idx) => this.createSourceColumn(source, idx)),
+            {field: 'index', hidden: true, excludeFromChooser: true},
             {
                 field: 'change',
                 headerName: null,
@@ -217,22 +220,23 @@ export class JsonDiffModel extends HoistModel {
             // Show the properties of a root object or array directly, without a row for the root -
             // unless a source lacks the whole value, which is then the one difference to report.
             nodes = diff.children.length && diff.status !== 'partial' ? diff.children : [diff];
-        gridModel.loadData(nodes.map(it => this.createRow(it, false)));
+        gridModel.loadData(nodes.map((it, idx) => this.createRow(it, idx, false)));
         gridModel.expandAll();
     }
 
-    private createRow(node: JsonDiffNode, isCovered: boolean): PlainObject {
+    private createRow(node: JsonDiffNode, index: number, isCovered: boolean): PlainObject {
         const {path, key, status, typeChanged, values, children} = node,
             coversChildren = isCovered || status === 'partial' || typeChanged;
         return {
             path: path || ROOT_PATH,
             key: key || '(value)',
+            index,
             status,
             values,
             // A node within an added, removed or type-changed parent is covered by the label on
             // that parent.
             change: isCovered ? null : this.getChangeLabel(node),
-            children: children.map(it => this.createRow(it, coversChildren))
+            children: children.map((it, idx) => this.createRow(it, idx, coversChildren))
         };
     }
 
