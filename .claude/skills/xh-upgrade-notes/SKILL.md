@@ -86,8 +86,8 @@ from scratch. The work has two stages:
 1. **Before the release**, fix the entries in their fragments. `pnpm changelog preview` shows the
    assembled result.
 2. **At release** (Phase 5), `pnpm changelog release` assembles the fragments into `CHANGELOG.md`.
-   Then add the release-level content that fragments never hold: the difficulty rating, the
-   upgrade-notes sentence, any `####` topic groups, and the final bullet order.
+   Then curate the new block, and add the release-level content that fragments never hold: the
+   difficulty rating, the upgrade-notes sentence, and any `####` topic groups.
 
 ### Audit the Existing Entry
 
@@ -124,12 +124,6 @@ appropriate. Typical findings include:
 Wait for the user's feedback before making edits. The user may redirect decisions about section
 placement, entry length, or what to include/exclude.
 
-### Curate
-
-Run the `xh-curate-changelog` skill after the audit. It merges the fragments into one short,
-ordered fragment and cuts the detail that belongs in the upgrade notes. Write the upgrade notes
-from the original fragments, in its backup or in git history, not from the curated entry.
-
 ### Apply Changes
 
 After the user confirms, edit the fragments in `changelog.d/` following the format in
@@ -146,6 +140,10 @@ groups for Phase 5. Key principles for the finished release:
 
 Create `docs/upgrade-notes/v{NN}-upgrade-notes.md` following the template in
 [template.md](template.md).
+
+Write the notes from the original fragments in `changelog.d/`, not from a curated entry. Curation
+cuts detail that the notes need. If the fragments were already curated or assembled, get the
+originals from git history, or from the backup that the `/xh:curate-changelog` skill made.
 
 ### Content Requirements
 
@@ -313,19 +311,23 @@ notes and/or CHANGELOG entry. LOW priority items are at your discretion.
 
 ## Phase 5: Finalize
 
-1. **Assemble the release** once the user confirms the release date. Run
+1. **Assemble the release** once the user confirms the release date. Until then, leave the fragments
+   in place. First copy `changelog.d/` to a temporary folder outside the repo, because an uncommitted
+   fragment is not in git history. Then run
    `pnpm changelog release {NN}.0.0 --date YYYY-MM-DD`. It writes the `## {NN}.0.0 - YYYY-MM-DD`
    block into `CHANGELOG.md`, deletes the fragments, and rolls the snapshot heading forward to the
-   next major. Then curate the block: add the difficulty rating and the upgrade-notes sentence to
-   the Breaking Changes section, group by topic if the release is large, and order the bullets.
-   Set the same date in:
+   next major.
+2. **Curate the new block** in `CHANGELOG.md` with the `/xh:curate-changelog` skill from the `xh`
+   plugin. It merges, trims and orders the bullets. Then make sure that the Breaking Changes section
+   has the difficulty rating and the upgrade-notes sentence, and `####` topic groups if the release
+   is large. Wait for the user to approve the block before you continue.
+3. **Set the release date** in:
    - Upgrade notes banner (`**Released:** YYYY-MM-DD`)
    - `docs/README.md` upgrade notes table
-   Until the date is confirmed, leave the fragments in place.
-2. Re-read both artifacts one final time to check for consistency between the CHANGELOG entry
+4. Re-read both artifacts one final time to check for consistency between the CHANGELOG entry
    and the upgrade notes (same version numbers, same list of changes, matching links).
-3. Verify all doc indexes are updated (docs/README.md, version-compatibility.md, doc-registry.json).
-4. Present a summary to the user of what was created/changed and offer to commit.
+5. Verify all doc indexes are updated (docs/README.md, version-compatibility.md, doc-registry.json).
+6. Present a summary to the user of what was created/changed and offer to commit.
 
 ## Important Notes
 
