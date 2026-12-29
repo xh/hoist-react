@@ -96,3 +96,5 @@ own backdrop, on Escape and on a change of route. A click elsewhere in the app d
 - On mobile, a drawer pads the edges it touches for the device's safe areas. Its title bar takes
   the mobile dialog look, on the drawer's background with no line below it. A mobile menu blade
   often leaves `title` unset and renders its own header.
+- While the on-screen keyboard is open on mobile, a drawer fits in the area above it, so a panel's
+  `bbar` stays in view. An inline drawer does not.

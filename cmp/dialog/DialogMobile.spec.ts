@@ -7,9 +7,10 @@
 import {dialog} from '@xh/hoist/cmp/dialog';
 import {popover} from '@xh/hoist/cmp/popover';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {stubVisualViewport} from '@xh/hoist/test-support/dom';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';
-import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {beforeAll, describe, expect, it, vi} from 'vitest';
 
 /** The shared Dialog in a mobile app, where popovers and pickers open from within it. */
 describe('Dialog on mobile', () => {
@@ -104,30 +105,4 @@ function dragUp(el: Element): 'allowed' | 'prevented' {
     fireEvent.touchStart(el, {touches: [{clientX: 100, clientY: 300}]});
     const allowed = fireEvent.touchMove(el, {touches: [{clientX: 100, clientY: 250}]});
     return allowed ? 'allowed' : 'prevented';
-}
-
-/** jsdom has no visual viewport. Stand one in, over a window of the given height. */
-function stubVisualViewport(windowHeight: number) {
-    const viewport = Object.assign(new EventTarget(), {
-        height: windowHeight,
-        offsetTop: 0,
-        scale: 1
-    });
-    vi.stubGlobal('visualViewport', viewport);
-    const clientHeight = vi
-        .spyOn(document.documentElement, 'clientHeight', 'get')
-        .mockReturnValue(windowHeight);
-    // Nor has it `scrollIntoView`, which the dialog calls to keep the focused input in view.
-    Element.prototype.scrollIntoView = vi.fn();
-    onTestFinished(() => {
-        delete Element.prototype.scrollIntoView;
-        vi.unstubAllGlobals();
-        clientHeight.mockRestore();
-    });
-    return {
-        update(props: {height?: number; offsetTop?: number; scale?: number}) {
-            Object.assign(viewport, props);
-            act(() => void viewport.dispatchEvent(new Event('resize')));
-        }
-    };
 }
