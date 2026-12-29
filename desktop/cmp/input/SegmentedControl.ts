@@ -4,11 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
-import {
-    buttonTooltipOpenDelay,
-    tooltipTargetHandlers
-} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
+import {buttonTooltipOpenDelay} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import type {
     HoistInputProps,
     OptionPrimitive,
@@ -19,7 +15,8 @@ import {HoistInputModel, useHoistInputModel} from '@xh/hoist/cmp/input';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import {useInputSize} from '@xh/hoist/cmp/input/impl/InputSize';
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
-import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {ComponentSize, HoistProps, Intent, LayoutProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import '@xh/hoist/desktop/register';
@@ -270,7 +267,7 @@ interface SegmentSpec {
     icon?: ReactElement;
     disabled?: boolean;
     className?: string;
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
     [attr: string]: any;
 }
 
