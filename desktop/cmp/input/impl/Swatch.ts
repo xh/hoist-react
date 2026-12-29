@@ -30,7 +30,8 @@ export interface SwatchProps extends HoistProps, TestSupportProps {
  * A color swatch button, drawn in a color's base with a check in its label color when selected.
  * Null `color` draws the outlined "none" swatch.
  * The container sets `--_swatch-size`, `--_swatch-radius`, `--_swatch-ring-offset` and
- * `--_swatch-ring-width`.
+ * `--_swatch-ring-width`. A surface that hides a ring in the swatch's own color can set
+ * `--_swatch-ring-color`.
  * @internal
  */
 export const swatch = hoistCmp.factory<SwatchProps>({

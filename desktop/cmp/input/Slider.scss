@@ -358,11 +358,15 @@
     white-space: nowrap;
   }
 
-  // Fit a labeled slider to the item height of a standard toolbar, so it does not grow the bar.
-  // Trim to 1px of room above the handle for its focus ring, and labels closer to the handle and 2px
-  // shorter. The labels run into the 2px bottom padding, which an unlabeled slider keeps clear
-  // for the shadow below its handle.
-  .xh-toolbar:not(.xh-toolbar--vertical):not(.xh-toolbar--compact) & {
+  // Fit a labeled slider to the item height of a standard toolbar, so it does not grow the bar. A
+  // standard panel header is the same height. Trim to 1px of room above the handle for its focus
+  // ring, and labels closer to the handle and 2px shorter. The labels run into the 2px bottom
+  // padding, which an unlabeled slider keeps clear for the shadow below its handle.
+  :is(
+      .xh-toolbar:not(.xh-toolbar--vertical):not(.xh-toolbar--compact),
+      .xh-panel-header:not(.xh-panel-header--compact)
+    )
+    & {
     padding-top: 1px;
 
     .xh-slider__body:not(.xh-slider__body--vertical) {
@@ -378,9 +382,9 @@
     }
   }
 
-  // A compact toolbar caps the slider at its item height, which leaves no room for labels. Center an
-  // unlabeled slider, which is 16px, less the 2px top padding above.
-  .xh-toolbar--compact & {
+  // A compact toolbar or panel header caps the slider at its item height, which leaves no room for
+  // labels. Center an unlabeled slider, which is 16px, less the 2px top padding above.
+  :is(.xh-toolbar--compact, .xh-panel-header--compact) & {
     max-height: var(--xh-toolbar-compact-item-height);
     min-height: var(--xh-toolbar-compact-item-height);
 

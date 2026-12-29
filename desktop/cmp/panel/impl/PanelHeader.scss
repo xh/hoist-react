@@ -1,6 +1,12 @@
 .xh-panel-header {
   --_icon-inset: var(--xh-spacing-half);
   --_icon-gap: var(--xh-spacing);
+  // Lines and tracks drawn on the header by the controls in it.
+  --_control-edge-color: color-mix(in srgb, var(--xh-panel-title-text-color) 50%, transparent);
+
+  --xh-form-field-label-text-color: var(--xh-panel-title-text-color);
+  --xh-slider-label-text-color: var(--xh-panel-title-text-color);
+  --xh-slider-track-bg: var(--_control-edge-color);
 
   align-items: center;
   flex: none;
@@ -30,6 +36,15 @@
     // A gap, not margins keyed to :last-child - an open popover adds focus-guard spans after its
     // target, which are out of flow but would otherwise make the target a non-last child.
     gap: var(--xh-toolbar-item-spacing);
+
+    // A short rule, as in a toolbar.
+    .xh-separator {
+      --xh-separator-border-color: var(--_control-edge-color);
+
+      align-self: center;
+      height: 20px;
+      margin: 0 var(--xh-toolbar-item-spacing);
+    }
   }
 
   // Header glyph.
@@ -38,15 +53,37 @@
     margin: 0 var(--_icon-gap) 0 var(--_icon-inset);
   }
 
-  // Header "tool" buttons. A trigger drawn as an input keeps the input look.
-  .xh-button--minimal.xh-button--intent-none:where(:not(.xh-button--as-input)) {
+  // Header "tool" buttons. A trigger drawn as an input keeps the input look, and an active button
+  // keeps the text color of its active fill.
+  :is(.xh-button--minimal, .xh-button--outlined).xh-button--intent-none:where(
+      :not(.xh-button--as-input, .xh-button--active, .xh-popover__target--active)
+    ) {
     color: var(--xh-panel-title-text-color) !important;
   }
 
-  // Ensure text color correct for checkbox and switch controls, e.g. a switch in headerItems.
-  // A disabled control keeps its own dimmed color.
-  .xh-control:not(.xh-control--disabled) {
-    color: var(--xh-panel-title-text-color);
+  .xh-button--outlined.xh-button--intent-none:where(:not(.xh-button--as-input)) {
+    --_border-color: var(--_control-edge-color);
+  }
+
+  .xh-app:not(.xh-dark)
+    &
+    .xh-button--outlined.xh-button--intent-none:where(:not(.xh-button--as-input)) {
+    --_bg-hover: var(--xh-intent-neutral-tint);
+    --_bg-pressed: var(--xh-intent-neutral-tint-strong);
+  }
+
+  // Checkboxes, radios, switches and named swatches draw their text and edges on the header itself.
+  .xh-control,
+  .xh-intent-input {
+    --xh-text-color: var(--xh-panel-title-text-color);
+    --xh-text-color-muted: var(--xh-panel-title-text-color);
+    --xh-input-disabled-text-color: color-mix(
+      in srgb,
+      var(--xh-panel-title-text-color) 60%,
+      transparent
+    );
+    --xh-checkbox-border-color: var(--_control-edge-color);
+    --_swatch-ring-color: var(--xh-panel-title-text-color);
   }
 
   // Intent - solid intent background, with white title, icon, and header tools.
@@ -128,6 +165,10 @@
 
     font-size: var(--xh-title-compact-font-size);
     padding: 0 var(--xh-spacing-half);
+
+    .xh-separator {
+      height: 12px;
+    }
 
     &.xh-vbox {
       padding: var(--xh-spacing-half) 0;
