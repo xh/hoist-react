@@ -1,14 +1,11 @@
 ### 💥 Breaking Changes
 
-* Renamed `ButtonTooltipConfig` to `TooltipConfig`, and moved it from `@xh/hoist/cmp/button` to
-  `@xh/hoist/cmp/tooltip`. Update any imports of this type.
+* Renamed `ButtonTooltipConfig` to `TooltipConfig`, now in `@xh/hoist/cmp/tooltip`.
 
 ### 🎁 New Features
 
-* Added `tooltip` to `Chip` and `Badge`, which shows a Hoist tooltip as `Button.tooltip` does.
-  Desktop only.
+* Added `tooltip` to `Chip` and `Badge`. Desktop only.
 
 ### ⚙️ Technical
 
-* Increased the default open delay of `Tooltip` and sparkline tooltips from 100ms to 200ms, to match
-  grid tooltips. Set `hoverOpenDelay` on a `Tooltip` to change it.
+* Increased the default `Tooltip` open delay from 100ms to 200ms.
