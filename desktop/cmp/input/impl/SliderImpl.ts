@@ -64,7 +64,7 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
             vertical = false
         } = props;
 
-        // A single slider fills from zero, or from the end of the scale nearest zero. With no value, its
+        // A single slider fills from zero, or the end of the scale nearest it. With no value, its
         // handle rests at the step nearest there, so that it shows a value the slider can save.
         const isRange = isArray(value),
             origin = clamp(0, min, max),
@@ -189,8 +189,7 @@ export const sliderImpl = hoistCmp.factory<SliderImplProps>({
                       ? labelRenderer(v, {isHandleTooltip})
                       : v.toFixed(precision);
 
-        // Track segments between min, each end of the fill, and max. The middle one is the fill, and
-        // carries the intent. It has no length for no value.
+        // Track segments before, within and after the fill, which has no length for no value.
         const fillStart = value == null ? values[0] : origin,
             fillEnds = isRange ? values : sortBy([fillStart, values[0]]),
             stops = [min, ...fillEnds, max],

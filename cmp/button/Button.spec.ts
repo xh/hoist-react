@@ -170,8 +170,7 @@ describe('Button (shared)', () => {
             );
         });
 
-        // Button.scss skips empty spans to find the last button of a group, whose outer edge it
-        // draws. Any other element beside the arrow button would take that edge while a menu is open.
+        // Button.scss skips only empty spans and popover layers to find the last button of a group.
         it('adds only empty spans after its arrow button while its menu is open', async () => {
             render(splitButton({text: 'Save', menuItems, testId: 'split'}));
             fireEvent.click(screen.getByTestId('split-menu-button'));

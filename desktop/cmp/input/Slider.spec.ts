@@ -296,8 +296,8 @@ describe('Slider', () => {
         });
     });
 
-    // With no value, the handle rests at zero or the end of the scale nearest it. A user who picks
-    // that spot chose the value shown there.
+    // With no value, the handle rests at the step nearest zero. A user who picks that spot chose the
+    // value shown there.
     describe('no value', () => {
         it('saves the value shown by a press on the handle', () => {
             const {model} = renderSlider(null, {min: -50, max: 50});
