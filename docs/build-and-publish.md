@@ -66,13 +66,15 @@ How it works:
 `develop` always holds the next major version as a snapshot, in the Maven style. For example,
 `develop` stays on `90.0.0-SNAPSHOT` while 89.x releases ship. All XH libraries follow this policy.
 
-- Before any release, run the `xh-curate-changelog` skill in Claude Code. It merges the fragments
-  in `changelog.d/` into one short, ordered fragment. Review it before you commit it.
-- Then run `pnpm changelog release <version>`. It assembles the fragments into a new
-  `## <version> - <date>` block in `CHANGELOG.md` and deletes them. Add the release-level content,
-  such as the upgrade difficulty and the upgrade-notes sentence, then commit it. See
-  [Changelog Entry Format](./changelog-format.md#where-entries-go). Deploy Release fails if
+- For any release, run `pnpm changelog release <version>`. It assembles the fragments in
+  `changelog.d/` into a new `## <version> - <date>` block in `CHANGELOG.md` and deletes them.
+- Then run the `/xh:curate-changelog` skill in Claude Code. It edits the new block into a short,
+  ordered entry. Add the release-level content, such as the upgrade difficulty and the
+  upgrade-notes sentence. Review the block, then commit it. See
+  [Curating a Release](./changelog-format.md#curating-a-release). Deploy Release fails if
   `CHANGELOG.md` lacks the version or fragments are left over.
+- To start curation early, you can use the same skill to merge the fragments into
+  `changelog.d/00-curated.md` ahead of the release. This is optional.
 - A release without breaking changes goes out as the next minor or patch from the latest tag. Keep
   `package.json` on the snapshot, because Deploy Release sets the published version.
 - Before a major release, change any `next`-tagged devDependency in `package.json` to a caret

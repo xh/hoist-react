@@ -31,11 +31,16 @@ export const toast = hoistCmp.factory({
                 children: [
                     icon,
                     span(message),
-                    button({
-                        omit: !actionButtonProps,
-                        minimal: true,
-                        ...actionButtonProps
-                    }),
+                    actionButtonProps
+                        ? button({
+                              minimal: true,
+                              ...actionButtonProps,
+                              onClick: e => {
+                                  actionButtonProps.onClick?.(e);
+                                  model.dismiss();
+                              }
+                          })
+                        : null,
                     button({
                         icon: Icon.cross(),
                         testId: 'xh-toast-dismiss-btn',

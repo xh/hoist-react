@@ -10,7 +10,6 @@ import {fragment, frame, vframe, viewport} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {createElement, hoistCmp, refreshContextView, uses, XH} from '@xh/hoist/core';
 import {changelogDialog} from '@xh/hoist/desktop/appcontainer/ChangelogDialog';
-import {errorMessageImpl} from '@xh/hoist/desktop/cmp/error/impl/ErrorMessage';
 import {colChooserDialog as colChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/ColChooserDialog';
 import {dockedColChooser} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooser';
 import {DockedColChooserModel} from '@xh/hoist/desktop/cmp/grid/impl/colchooser/DockedColChooserModel';
@@ -61,7 +60,6 @@ installDesktopImpls({
     useContextMenu,
     ModalSupportModel,
     DashContainerViewModel,
-    errorMessageImpl,
     pdfViewerToolbarImpl,
     menuImpl
 });
