@@ -13,7 +13,7 @@
 // Handle rings and shadows use the shadow tone, as standard buttons do, so they read on any
 // surface. Dark handles add a white-alpha ring.
 .xh-slider__body {
-  height: 40px;
+  height: var(--xh-slider-height);
   width: 100%;
   cursor: default;
   outline: none;
@@ -38,10 +38,11 @@
 }
 .xh-slider__track,
 .xh-slider__progress {
-  height: 6px;
+  height: var(--xh-slider-track-size);
   left: 0;
   right: 0;
-  top: 5px;
+  // Center the track on the 16px handle.
+  top: calc((16px - var(--xh-slider-track-size)) / 2);
   position: absolute;
 }
 .xh-slider__track {
@@ -207,9 +208,10 @@
   margin-left: 0;
 }
 .xh-slider__label {
-  transform: translate(-50%, 20px);
+  transform: translate(-50%, var(--xh-slider-label-offset));
   display: inline-block;
-  font-size: 12px;
+  color: var(--xh-slider-label-text-color);
+  font-size: var(--xh-slider-label-font-size);
   line-height: 1;
   padding: 2px 4px;
   position: absolute;
@@ -224,15 +226,15 @@
 .xh-slider__body.xh-slider__body--vertical .xh-slider__progress {
   bottom: 0;
   height: auto;
-  left: 5px;
+  left: calc((16px - var(--xh-slider-track-size)) / 2);
   top: 0;
-  width: 6px;
+  width: var(--xh-slider-track-size);
 }
 .xh-slider__body.xh-slider__body--vertical .xh-slider__progress {
   top: auto;
 }
 .xh-slider__body.xh-slider__body--vertical .xh-slider__label {
-  transform: translate(20px, 50%);
+  transform: translate(var(--xh-slider-label-offset), 50%);
 }
 .xh-slider__body.xh-slider__body--vertical .xh-slider__handle {
   top: auto;
@@ -254,7 +256,7 @@
 .xh-slider__body.xh-slider__body--vertical
   .xh-slider__handle.xh-slider__handle--start
   .xh-slider__label {
-  transform: translate(20px);
+  transform: translate(var(--xh-slider-label-offset));
 }
 .xh-slider__body.xh-slider__body--vertical .xh-slider__handle.xh-slider__handle--end {
   border-bottom-left-radius: 0;
@@ -304,18 +306,18 @@
     .xh-slider__track {
       top: 0;
       bottom: 0;
-      left: 5px;
-      width: 6px;
+      left: calc((16px - var(--xh-slider-track-size)) / 2);
+      width: var(--xh-slider-track-size);
       height: auto;
     }
 
     .xh-slider__progress {
-      width: 6px;
+      width: var(--xh-slider-track-size);
       height: auto;
     }
 
     .xh-slider__label {
-      transform: translate(20px, 50%);
+      transform: translate(var(--xh-slider-label-offset), 50%);
     }
 
     .xh-slider__handle {
@@ -339,7 +341,7 @@
         border-bottom-right-radius: 4px;
 
         .xh-slider__label {
-          transform: translate(20px);
+          transform: translate(var(--xh-slider-label-offset));
         }
       }
 
@@ -357,8 +359,7 @@
   }
 
   // Fit a labeled slider to the item height of a standard toolbar, so it does not grow the bar.
-  // The slider body is 40px: a 16px handle, a 4px gap, 16px labels and 4px of empty space below.
-  // Trim to 1px of room above the handle for its focus ring, and labels 1px closer and 2px
+  // Trim to 1px of room above the handle for its focus ring, and labels closer to the handle and 2px
   // shorter. The labels run into the 2px bottom padding, which an unlabeled slider keeps clear
   // for the shadow below its handle.
   .xh-toolbar:not(.xh-toolbar--vertical):not(.xh-toolbar--compact) & {
@@ -377,11 +378,15 @@
     }
   }
 
-  // A compact toolbar caps the slider at its item height, which hides the labels of a labeled
-  // slider. Center an unlabeled one, which is 16px, less the 2px top padding above.
+  // A compact toolbar caps the slider at its item height, which leaves no room for labels. Center an
+  // unlabeled slider, which is 16px, less the 2px top padding above.
   .xh-toolbar--compact & {
     max-height: var(--xh-toolbar-compact-item-height);
     min-height: var(--xh-toolbar-compact-item-height);
+
+    .xh-slider__label {
+      display: none;
+    }
 
     .xh-slider__body--unlabeled {
       margin-top: calc((var(--xh-toolbar-compact-item-height) - 16px) / 2 - 2px);
