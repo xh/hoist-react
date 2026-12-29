@@ -4,7 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
+import type {TooltipConfig} from '@xh/hoist/cmp/tooltip';
 import type {Intent} from '@xh/hoist/core';
 import type {LocalDate} from '@xh/hoist/utils/datetime';
 import type {ReactElement} from 'react';
@@ -46,7 +46,7 @@ export interface SegmentedControlOption {
      * `position`. Shown on hover or keyboard focus on desktop only. Text also names an option
      * with no label for assistive tech, on desktop and mobile - set it on every icon-only option.
      */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
 }
 
 /**
@@ -84,5 +84,5 @@ export interface SegmentedControlNullOption {
      * `position`. Shown on hover or keyboard focus on desktop only. Text also names an option
      * with no label for assistive tech, on desktop and mobile - set it on every icon-only option.
      */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
 }
