@@ -4,8 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
-import {TOOLTIP_OPEN_DELAY} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
+import {tooltip as tooltipCmp, TOOLTIP_OPEN_DELAY} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import type {HTMLAttributes, ReactElement, Ref} from 'react';

@@ -9,12 +9,6 @@ import {forEach, isFunction} from 'lodash';
 import type {SyntheticEvent} from 'react';
 
 /**
- * Default delay in ms before a tooltip opens on hover.
- * @internal
- */
-export const TOOLTIP_OPEN_DELAY = 200;
-
-/**
  * Merge a tooltip's event handlers with those of the element that is its target.
  *
  * Returns the handler props, such as `onPointerDown`, to spread onto the element. Where the
