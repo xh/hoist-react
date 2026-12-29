@@ -6,6 +6,7 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
+import {isEmpty} from 'lodash';
 import type {CubeField} from '../CubeField';
 import type {PivotPath} from './PivotPath';
 import type {View} from '../View';
@@ -21,7 +22,7 @@ import {ParentRow} from '../row/ParentRow';
  */
 export class PivotCellRow extends ParentRow {
     // Rebound on every reuse from `_rowCache` - the id pins what they name, not which object. Any
-    // state added here must be in the id, derived from `children`, or reassigned by PivotCells.
+    // state added here must be in the id, derived from `children`, or reassigned by `bindTo`.
     /** Group row this cell's value is projected onto. */
     ownerRow: BaseRow;
     path: PivotPath;
@@ -86,12 +87,22 @@ export class PivotCellRow extends ParentRow {
         this.children = children;
     }
 
+    /** Attach to this generation's owner and path, taking the dimension values derived fields read. */
+    bindTo(ownerRow: BaseRow, path: PivotPath) {
+        this.ownerRow = ownerRow;
+        this.path = path;
+
+        const {cellDimNames} = this.view._pivot;
+        if (isEmpty(cellDimNames)) return;
+        const dims = this.appliedDims;
+        cellDimNames.forEach(name => (this.data[name] = dims[name] ?? null));
+    }
+
     constructor(view: View, id: string, children: BaseRow[], ownerRow: BaseRow, path: PivotPath) {
         super(view, id);
 
         this.data = view._pivot.newCellRowData();
-        this.ownerRow = ownerRow;
-        this.path = path;
+        this.bindTo(ownerRow, path);
 
         this.adoptChildren(children);
         this.initData(EMPTY_DIMS, null);

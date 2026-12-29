@@ -185,7 +185,8 @@ which uses it to prove that an update cannot affect row order and skip ag-Grid's
 a major win for high-frequency updates into large sorted grids. Cube `View`s supply `changedFields`
 automatically on streaming updates, so view-connected stores get this for free - and consume it on
 the way in, diffing only the declared fields on each updated leaf when a `Cube.updateDataAsync()`
-transaction supplies the set. Producers that cannot cheaply determine the set should simply omit
+transaction supplies the set. Name only the fields the producer changed. Store adds the derived
+fields that read them. Producers that cannot cheaply determine the set should simply omit
 it - the grid falls back to comparing sorted field values record-by-record where possible.
 
 **`loadDataAsync(rawData)`** - Streaming counterpart to `loadData()`. It accepts a sync or async
@@ -433,6 +434,32 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 | `'json'` | JSON data | Pass-through, like `'auto'`. A JSON string stays a string |
 | `'tags'` | String array | Wraps a single value in an array and converts each item to a string. Does not split strings |
 | `'pwd'` | Password | Converts to string, like `'string'`. A type hint for UI such as `RestForm`, which masks it |
+
+### Derived Fields
+
+A field with a `derivedFn` computes its value from the record's other values. Name the fields it
+reads in `dependsOn`, which is required:
+
+```typescript
+{name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}
+```
+
+Store reads the value through a getter on record `data`. It never loads, parses or stores it, so the
+value is always current with its inputs. Derived fields sort, filter and export like other fields,
+and can read other derived fields.
+
+* **They are read-only.** `modifyRecords()` throws on a write to a derived field, and a grid column
+  bound to one is never editable. Edit an input instead.
+* **Read them by name.** The getters are not own properties, so `Object.keys()`, spread and
+  `JSON.stringify()` omit them. `StoreRecord.getValues()` includes them.
+* **Keep the function pure and fast.** A grid can call it for each visible cell on each paint, and
+  for each comparison in a sort. Return a primitive or a stable reference. A new object on each read
+  makes a grid repaint cells that did not change.
+* **Handle null inputs and zero denominators** in the function. Return null for no value, not `NaN`.
+
+A `projectionOnly` store does not run the function. It adopts the value from its provider. For
+derived fields in a Cube, which also run on group rows, see the
+[Cube README](cube/README.md#derived-fields).
 
 ## Filter System
 

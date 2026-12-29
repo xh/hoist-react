@@ -5,10 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-import {XH} from '@xh/hoist/core';
+import {type PlainObject, XH} from '@xh/hoist/core';
 import type {RuleLike} from '@xh/hoist/data/validation/Types';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
-import {withDefault} from '@xh/hoist/utils/js';
+import {throwIf, withDefault} from '@xh/hoist/utils/js';
 import {Rule} from './validation/Rule';
 import equal from 'fast-deep-equal';
 import {isDate, isString, toNumber, isFinite, startCase, isFunction, castArray} from 'lodash';
@@ -71,7 +71,38 @@ export interface FieldSpec {
      * building secured internal apps with large datasets and tight performance tolerances.
      */
     enableXssProtection?: boolean;
+
+    /**
+     * Function computing this field's value from the record's other values, making it a *derived*
+     * field. Values are read through a getter on record `data` - never loaded, parsed, or written,
+     * and always current with their inputs:
+     *
+     * ```ts
+     * {name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}
+     * ```
+     *
+     * Requires `dependsOn`. Derived fields are read-only - {@link Store.modifyRecords} throws on a
+     * write to one, and a grid column bound to one is never editable. A `projectionOnly` Store,
+     * such as one connected to a Cube View, adopts derived values from its provider and does not
+     * compute them.
+     *
+     * On a {@link CubeField}, the function also runs on every group row and pivot cell of a View
+     * where the field is not aggregated, reading that row's aggregates. A ratio such as P&L in bps
+     * therefore takes no `aggregator`. A product such as the market value above needs
+     * `aggregator: 'SUM'` - without it, a group shows its total quantity times its total price.
+     */
+    derivedFn?: DerivedFn;
+
+    /**
+     * Names of the fields read by `derivedFn` - required with it, and may be empty. Each must be a
+     * field on the same Store or Cube, and may itself be derived. A Cube Query that includes a
+     * derived field includes these as well.
+     */
+    dependsOn?: string[];
 }
+
+/** Computes a derived field from the other values on a record or View row. */
+export type DerivedFn = (data: PlainObject) => any;
 
 /**
  * Metadata for an individual data field within a {@link StoreRecord}.
@@ -83,6 +114,11 @@ export class Field {
         return true;
     }
 
+    /** True if this field is computed from other fields - see {@link FieldSpec.derivedFn}. */
+    get isDerived(): boolean {
+        return !!this.derivedFn;
+    }
+
     readonly name: string;
     readonly type: FieldType;
     readonly displayName: string;
@@ -92,6 +128,8 @@ export class Field {
     readonly isDimension: boolean;
     readonly rules: Rule[];
     readonly enableXssProtection: boolean;
+    readonly derivedFn: DerivedFn;
+    readonly dependsOn: string[];
 
     constructor({
         name,
@@ -102,7 +140,9 @@ export class Field {
         defaultValue = null,
         isDimension = false,
         rules = [],
-        enableXssProtection = XH.appSpec.enableXssProtection
+        enableXssProtection = XH.appSpec.enableXssProtection,
+        derivedFn = null,
+        dependsOn = null
     }: FieldSpec) {
         this.name = name;
         this.type = type;
@@ -113,6 +153,17 @@ export class Field {
         this.rules = this.processRuleSpecs(rules);
         this.enableXssProtection = enableXssProtection;
         this.defaultValue = this.parseValueInternal(defaultValue);
+        this.derivedFn = derivedFn;
+        this.dependsOn = dependsOn;
+
+        throwIf(
+            derivedFn && !dependsOn,
+            `Field '${name}' sets 'derivedFn' without 'dependsOn' - name the fields it reads, or pass [].`
+        );
+        throwIf(
+            dependsOn && !derivedFn,
+            `Field '${name}' sets 'dependsOn' without 'derivedFn' - it applies to derived fields only.`
+        );
     }
 
     parseVal(val: any): any {

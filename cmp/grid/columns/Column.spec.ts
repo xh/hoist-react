@@ -338,6 +338,28 @@ describe('Column.getAgSpec', () => {
             expect(createColumn({editable: false}).getAgSpec().editable).toBe(false);
         });
 
+        it('is false for a derived field, whatever the column asks for', () => {
+            const gridModel = createGridModel(
+                    {
+                        store: {
+                            fields: [
+                                'qty',
+                                {name: 'double', dependsOn: ['qty'], derivedFn: d => d.qty * 2}
+                            ],
+                            data: [{id: 1, qty: 1}]
+                        }
+                    },
+                    [
+                        {field: 'qty', editable: true},
+                        {field: 'double', editable: true}
+                    ]
+                ),
+                record = gridModel.store.getById(1);
+
+            expect(gridModel.getColumn('qty').isEditableForRecord(record)).toBe(true);
+            expect(gridModel.getColumn('double').isEditableForRecord(record)).toBe(false);
+        });
+
         it('is evaluated per record for an editable column', () => {
             const gridModel = createGridModel({}, [
                     {field: 'name', editable: ({record}) => record.data.name !== 'locked'}

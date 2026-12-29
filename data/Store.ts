@@ -49,6 +49,11 @@ import {
     values
 } from 'lodash';
 import {instanceManager} from '../core/impl/InstanceManager';
+import {
+    defineDerivedGetter,
+    validateDerivedFields,
+    withDerivedDependents
+} from './impl/DerivedFields';
 import {RecordSet} from './impl/RecordSet';
 import {StoreDiagnostics} from './impl/StoreDiagnostics';
 
@@ -289,6 +294,8 @@ export interface StoreTransaction {
      * structural/parent changes - and that no field outside the set changed. Enables downstream
      * consumers (e.g. Grid) to prove a change cannot affect sort order and skip re-sorting.
      *
+     * Name stored fields only - the Store adds the derived fields that read them.
+     *
      * Cube Views rely on it too: a set naming no dimension or bucket field lets a View skip its
      * per-record structural check, so a set that omits a changed dimension leaves the View's row
      * hierarchy stale.
@@ -412,7 +419,9 @@ export class Store
 
     private _fieldDefaults: Omit<FieldSpec, 'name'>;
     private _dataTemplate: PlainObject = null;
-    private _dataDefaults: PlainObject = null;
+    private _sparseProto: PlainObject = null;
+    // Getters for derived fields, the prototype of dense records - null without any.
+    private _derivedProto: PlainObject = null;
     private _valuesTemplate: PlainObject = null;
     private _denseRecordThreshold: number;
     private _digestSpec: StoreRecordDigestSpec;
@@ -430,6 +439,7 @@ export class Store
 
     _created = Date.now();
     private _fieldMap: Map<string, Field>;
+    private _derivedFields: Field[];
     experimental: any;
 
     /** @internal */
@@ -467,6 +477,7 @@ export class Store
         this.fields = this.parseFields(fields, fieldDefaults);
         // Before anything below that may call `getField()`.
         this._fieldMap = this.createFieldMap();
+        this._derivedFields = this.fields.filter(it => it.isDerived);
         this.idSpec = this.parseIdSpec(idSpec);
         this.processRawData = processRawData;
         this.filter = parseFilter(filter);
@@ -671,8 +682,20 @@ export class Store
             rawTransaction = rawData;
         }
 
-        const {update, add, remove, rawSummaryData, changedFields, ...other} = rawTransaction;
+        const {
+            update,
+            add,
+            remove,
+            rawSummaryData,
+            changedFields: namedFields,
+            ...other
+        } = rawTransaction;
         throwIf(!isEmpty(other), 'Unknown argument(s) passed to updateData().');
+
+        // A change to a field also changes the fields derived from it.
+        const changedFields = namedFields
+            ? withDerivedDependents(namedFields, this._derivedFields)
+            : null;
 
         // 1) Pre-process updates and adds into Records
         let updateRecs: StoreRecord[], addRecs: Map<StoreRecordId, StoreRecord>;
@@ -887,6 +910,12 @@ export class Store
                 return;
             }
 
+            const derived = this._derivedFields.find(it => Object.hasOwn(mod, it.name));
+            throwIf(
+                derived,
+                `Field '${derived?.name}' is derived and read-only - modify the fields it depends on instead.`
+            );
+
             const currentRec = this.getOrThrow(id),
                 updatedData = this.parseUpdate(currentRec.data, mod);
 
@@ -1004,6 +1033,7 @@ export class Store
     setFields(fields: Array<string | FieldSpec | Field>) {
         this.fields = this.parseFields(fields, this._fieldDefaults);
         this._fieldMap = this.createFieldMap();
+        this._derivedFields = this.fields.filter(it => it.isDerived);
         this.initDataTemplates();
 
         this.resetRecords();
@@ -1382,6 +1412,7 @@ export class Store
             const dupes = keys(pickBy(countBy(ret, 'name'), count => count > 1));
             throw XH.exception(`Field names must be unique. Duplicates: ${dupes.join(', ')}`);
         }
+        validateDerivedFields(ret);
         return ret;
     }
 
@@ -1548,7 +1579,7 @@ export class Store
             rescuable = !!cached;
         for (const name in data) {
             const field = _fieldMap.get(name);
-            if (field) {
+            if (field && !field.isDerived) {
                 const val = field.parseVal(data[name]);
                 if (val !== field.defaultValue) {
                     if (rescuable) {
@@ -1574,6 +1605,7 @@ export class Store
             hasOwn = Object.prototype.hasOwnProperty;
         let n = 0;
         this.fields.forEach(field => {
+            if (field.isDerived) return;
             const {name} = field,
                 val = hasOwn.call(update, name) ? field.parseVal(update[name]) : data[name];
             if (val !== field.defaultValue) {
@@ -1593,12 +1625,14 @@ export class Store
      * choosing its representation by their count:
      *
      *  - Below `denseRecordThreshold`, a sparse object - own properties for the buffered values
-     *    only, defaults reached through the shared `_dataDefaults` prototype. Costs nothing for
-     *    unpopulated fields, and stays safely inside V8's fast-properties mode at these counts.
-     *  - At or above it, a clone of the shared template carrying every Field. Wide objects built
-     *    by per-property adds are demoted to V8's dictionary mode - cloning sidesteps the adds
-     *    (overwriting an existing property is not an add), so all dense records share the
-     *    template's one fixed shape.
+     *    only, defaults and derived getters reached through the shared `_sparseProto` prototype.
+     *    Costs nothing for unpopulated fields, and stays safely inside V8's fast-properties mode
+     *    at these counts.
+     *  - At or above it, a clone of the shared template carrying every stored Field. Wide objects
+     *    built by per-property adds are demoted to V8's dictionary mode - cloning sidesteps the
+     *    adds (overwriting an existing property is not an add), so all dense records share the
+     *    template's one fixed shape. In a Store with derived fields, the clone also takes a
+     *    prototype holding their getters. That clone is slower, so is made only when needed.
      *
      * The representation is decided per record, from parsed content alone - records with equal
      * field values always take equal shapes, which the deep-equal comparisons in modifyRecords()
@@ -1606,10 +1640,13 @@ export class Store
      */
     private buildData(): PlainObject {
         const {names, vals, n} = this._recordBuildData,
-            ret =
-                n >= this._denseRecordThreshold
-                    ? {...this._dataTemplate}
-                    : Object.create(this._dataDefaults);
+            {_dataTemplate, _derivedProto} = this;
+        let ret: PlainObject;
+        if (n < this._denseRecordThreshold) {
+            ret = Object.create(this._sparseProto);
+        } else {
+            ret = _derivedProto ? {__proto__: _derivedProto, ..._dataTemplate} : {..._dataTemplate};
+        }
         for (let i = 0; i < n; i++) {
             ret[names[i]] = vals[i];
         }
@@ -1632,15 +1669,23 @@ export class Store
     }
 
     private initDataTemplates() {
-        this._dataDefaults = this.createDataDefaults();
-        // Clone for fast-props mode - see createDataDefaults().
-        this._dataTemplate = {...this._dataDefaults};
-        this._valuesTemplate = {id: null, ...this._dataDefaults};
+        const {fields, _derivedFields} = this,
+            stored = fields.filter(it => !it.isDerived),
+            addGetters = (target: PlainObject) => {
+                _derivedFields.forEach(it => defineDerivedGetter(it, target));
+                return target;
+            };
+
+        // Clone templates for fast-props mode - see createDataDefaults().
+        this._sparseProto = addGetters(this.createDataDefaults(stored));
+        this._dataTemplate = {...this.createDataDefaults(stored)};
+        this._derivedProto = isEmpty(_derivedFields) ? null : addGetters({});
+        this._valuesTemplate = {id: null, ...this.createDataDefaults(fields)};
     }
 
     /**
-     * Defaults for record `data` objects - an own property for every Field, holding its
-     * defaultValue. Sparse records use it as their prototype.
+     * Defaults for record `data` objects - an own property for each given Field, holding its
+     * defaultValue. With derived getters added, sparse records use it as their prototype.
      *
      * Built by per-field adds, it is demoted past ~20 Fields to V8's per-object hashtable
      * ("dictionary mode"), which costs several times more memory and slows reads and copies.
@@ -1648,9 +1693,9 @@ export class Store
      * `buildData()` and `cloneValuesTemplate()` clone those per object, so their results share
      * one fixed shape.
      */
-    private createDataDefaults() {
+    private createDataDefaults(fields: Field[]): PlainObject {
         const ret = {};
-        this.fields.forEach(({name, defaultValue}) => (ret[name] = defaultValue));
+        fields.forEach(({name, defaultValue}) => (ret[name] = defaultValue));
         return ret;
     }
 

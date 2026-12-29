@@ -42,6 +42,7 @@ import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
 import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
+import {withDerivedDependents} from '../impl/DerivedFields';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
 /**
@@ -247,6 +248,9 @@ export class View
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
+
+    // Fields read on group rows through a getter - see `CubeField.derivesOnGroups`.
+    private _groupDerivedFields: CubeField[] = null;
 
     // Fields with a ExternalAggregator.
     private _externalFields: CubeField[] = null;
@@ -514,7 +518,10 @@ export class View
         if (!changed.size) return;
 
         changed.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
-        const fieldNames = new Set(map(_externalFields, 'name')),
+        const fieldNames = withDerivedDependents(
+                new Set(map(_externalFields, 'name')),
+                this._groupDerivedFields
+            ),
             rows = this._pivot ? this._pivot.projectUpdatedRows(changed, fieldNames) : changed;
         this.loadUpdatedRows(rows, fieldNames);
         this.updateResults();
@@ -632,6 +639,7 @@ export class View
             this._rowCache.markParentsStale();
         }
 
+        this._groupDerivedFields = this.fields.filter(it => it.derivesOnGroups);
         this._externalFields = this.fields.filter(
             it => it.aggregator instanceof ExternalAggregator
         );
@@ -708,11 +716,15 @@ export class View
         const {_leafMap, fields} = this,
             changed: LeafUpdateChanges = {rows: new Set(), fields: new Set()};
 
-        // Fields to diff at each leaf - those that changed, plus any aggregated from them.
-        const isChanged = name => changedFields.has(name),
-            checkFields = changedFields
-                ? fields.filter(f => isChanged(f.name) || f.aggregator?.dependsOn?.some(isChanged))
-                : fields;
+        // Fields to diff at each leaf - those that changed, plus any aggregated from them. The
+        // Cube's Store has already named the derived fields reading a changed field, queried or
+        // not. Fields derived on group rows are left out, as they move only with their inputs.
+        const isChanged = name => !changedFields || changedFields.has(name),
+            checkFields = fields.filter(
+                f =>
+                    !f.derivesOnGroups &&
+                    (isChanged(f.name) || f.aggregator?.dependsOn?.some(isChanged))
+            );
 
         this.createAggregationContext();
 
@@ -723,11 +735,14 @@ export class View
 
         changed.rows.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
 
+        // Fields derived on group rows are never written or diffed - report them with their inputs.
+        const changedNames = withDerivedDependents(changed.fields, this._groupDerivedFields);
+
         // Cells publish onto their group rows, so a pivot rewrites and reports those instead.
         const rows = this._pivot
-            ? this._pivot.projectUpdatedRows(changed.rows, changed.fields)
+            ? this._pivot.projectUpdatedRows(changed.rows, changedNames)
             : changed.rows;
-        this.loadUpdatedRows(rows, changed.fields);
+        this.loadUpdatedRows(rows, changedNames);
         this.updateResults();
         this.diagnostics.noteUpdate('dataOnly', start);
     }
@@ -747,7 +762,6 @@ export class View
                 const {data} = row;
                 if (store.getById(data.id)) recordUpdates.push(data);
             });
-            // Parents only rewrite fields leaves reported changed, so the leaf-level union is complete.
             store.updateData({update: recordUpdates, changedFields});
         });
     }
