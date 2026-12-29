@@ -97,7 +97,7 @@ export interface StoreConfig {
      * Specification for producing an immutable unique id for each record. May be provided as
      * either a string property name (default is 'id') or a function that receives the raw data
      * and returns an id. This property will be normalized to a function upon Store construction.
-     * A `bigint` id is converted to a number, or to a string if outside the safe integer range.
+     * A `bigint` id is converted to a string.
      * If there is no natural id to select/generate, you can use `XH.genId` to generate a unique id
      * on the fly. NOTE that in this case, grids and other components bound to this store will not
      * be able to maintain record state across reloads.

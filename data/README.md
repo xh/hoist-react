@@ -1156,9 +1156,10 @@ const store = new Store({
 });
 ```
 
-Store converts a `bigint` ID to a number, or to a string if it is outside the safe integer range.
-Methods that take an ID convert it in the same way, so `getById(5n)` and `getById(5)` return the same
-record.
+Store converts a `bigint` ID to a string, whatever its size. Methods that take an ID convert it in the
+same way, so `getById(5n)` and `getById('5')` return the same record, but `getById(5)` does not.
+Declare a field that refers to such an ID as `'string'`. If every ID fits in a number and the app
+needs number IDs, convert them with `idSpec: data => Number(data.id)`.
 
 ### Querying Records
 

@@ -369,8 +369,8 @@ export class StoreRecord {
 export type StoreRecordId = number | string;
 
 /**
- * An ID as Store APIs accept it. A Store converts a `bigint` to a number, or to a string if it is
- * outside the safe integer range, so `StoreRecord.id` is never a `bigint`.
+ * An ID as Store APIs accept it. A Store converts a `bigint` to a string, so `StoreRecord.id` is
+ * never a `bigint`.
  */
 export type StoreRecordIdLike = StoreRecordId | bigint;
 

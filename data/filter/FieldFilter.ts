@@ -25,7 +25,6 @@ import {
 } from 'lodash';
 import type {FieldType} from '../Field';
 import {parseFieldValue} from '../Field';
-import {bigIntToNumberOrString} from '../impl/BigInt';
 import type {Store} from '../Store';
 import type {StoreRecord} from '../StoreRecord';
 import {Filter} from './Filter';
@@ -354,4 +353,11 @@ function valuesEqual(a: unknown, b: unknown): boolean {
     return isArray(a) && isArray(b)
         ? a.length === b.length && isEmpty(differenceBy(a, b, valueKey))
         : valueKey(a) === valueKey(b);
+}
+
+/** Convert a `bigint` to a number, or to a string if a number would lose digits. */
+function bigIntToNumberOrString(val: any): any {
+    if (typeof val !== 'bigint') return val;
+    const ret = Number(val);
+    return Number.isSafeInteger(ret) ? ret : val.toString();
 }

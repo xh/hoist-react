@@ -5,15 +5,14 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {StoreRecordId, StoreRecordIdLike} from '../StoreRecord';
-import {bigIntToNumberOrString} from './BigInt';
 
 /**
- * Convert a `bigint` id to the form a Store holds: a number within the safe integer range, or a
- * string outside it, where a number would lose digits. Returns any other id as is.
+ * Convert a `bigint` id to a string, the form a Store holds. Returns any other id as is.
  *
- * Stores key records by id in native Maps, where `5n` and `5` are different keys.
+ * Every `bigint` converts to a string, including one that fits in a number, so that the type of an
+ * id does not depend on its size.
  * @internal
  */
 export function normalizeRecordId(id: StoreRecordIdLike): StoreRecordId {
-    return bigIntToNumberOrString(id);
+    return typeof id === 'bigint' ? id.toString() : id;
 }

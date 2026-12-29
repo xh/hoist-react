@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import type {PlainObject} from '@xh/hoist/core';
 import {Store, type StoreSelectionConfig, StoreSelectionModel} from '@xh/hoist/data';
 import {reaction} from '@xh/hoist/mobx';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -24,8 +25,8 @@ const rows = [
     {id: 3, name: 'Plum', region: 'US'}
 ];
 
-function createSelModel(mode: StoreSelectionConfig['mode']) {
-    const store = new Store({fields: ['name', 'region'], data: rows}),
+function createSelModel(mode: StoreSelectionConfig['mode'], data: PlainObject[] = rows) {
+    const store = new Store({fields: ['name', 'region'], data}),
         selModel = new StoreSelectionModel({store, mode});
     onTestFinished(() => {
         selModel.destroy();
@@ -37,12 +38,12 @@ function createSelModel(mode: StoreSelectionConfig['mode']) {
 describe('StoreSelectionModel', () => {
     describe('select', () => {
         it('accepts bigint ids', () => {
-            const {selModel} = createSelModel('multiple');
+            const {selModel} = createSelModel('multiple', [{id: 1n}, {id: 2n}]);
             selModel.select([1n, 2n]);
-            expect(selModel.selectedIds).toEqual([1, 2]);
-            // The same record by its number id adds nothing.
-            selModel.select(1, false);
-            expect(selModel.selectedIds).toEqual([1, 2]);
+            expect(selModel.selectedIds).toEqual(['1', '2']);
+            // The same record by its string id adds nothing.
+            selModel.select('1', false);
+            expect(selModel.selectedIds).toEqual(['1', '2']);
         });
 
         it('accepts records or ids, replacing the prior selection', () => {

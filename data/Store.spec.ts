@@ -52,19 +52,19 @@ describe('Store', () => {
         });
 
         it.each<Pick<StoreConfig, 'idSpec'>>([{idSpec: 'key'}, {idSpec: data => data.key}])(
-            'holds a bigint id as a number, found by either form - %o',
+            'holds a bigint id as a string, found by either form - %o',
             ({idSpec}) => {
                 const store = newStore({idSpec, data: [{key: 5n, name: 'a'}]}),
-                    rec = store.getById(5);
-                expect(rec.id).toBe(5);
+                    rec = store.getById('5');
+                expect(rec.id).toBe('5');
                 expect(store.getById(5n)).toBe(rec);
 
-                store.loadData([{key: 5, name: 'a'}]);
+                store.loadData([{key: '5', name: 'a'}]);
                 expect(store.getById(5n)).toBe(rec);
             }
         );
 
-        it('holds a bigint id outside the safe integer range as an exact string', () => {
+        it('keeps every digit of a bigint id outside the safe integer range', () => {
             const store = newStore({data: [{id: bigId}, {id: bigId + 1n}]}),
                 rec = store.getById(bigId);
             expect(rec.id).toBe('1152921504606846977');
@@ -72,31 +72,31 @@ describe('Store', () => {
             expect(store.allCount).toBe(2);
         });
 
-        it('rejects a bigint id that duplicates a number id', () => {
-            expect(() => newStore({data: [{id: 5}, {id: 5n}]})).toThrow('ID 5 is not unique');
+        it('rejects a bigint id that duplicates a string id', () => {
+            expect(() => newStore({data: [{id: '5'}, {id: 5n}]})).toThrow('ID 5 is not unique');
         });
 
         it('matches bigint ids in updates and removes', () => {
-            const store = newStore({data: [{id: 1, name: 'a'}, {id: 2}, {id: bigId}]});
+            const store = newStore({data: [{id: '1', name: 'a'}, {id: '2'}, {id: bigId}]});
 
             store.updateData([{id: 1n, name: 'b'}]);
-            expect(store.getById(1).get('name')).toBe('b');
+            expect(store.getById('1').get('name')).toBe('b');
 
             const {remove} = store.updateData({remove: [2n, bigId]});
             expect(remove).toHaveLength(2);
-            expect(ids(store.allRecords)).toEqual([1]);
+            expect(ids(store.allRecords)).toEqual(['1']);
         });
 
         it('matches bigint ids in local modifications', () => {
-            const store = newStore({data: [{id: 1, name: 'a'}]});
+            const store = newStore({data: [{id: '1', name: 'a'}]});
 
             store.modifyRecords({id: 1n, name: 'b'});
-            expect(store.getById(1).get('name')).toBe('b');
+            expect(store.getById('1').get('name')).toBe('b');
             store.revertRecords(1n);
-            expect(store.getById(1).get('name')).toBe('a');
+            expect(store.getById('1').get('name')).toBe('a');
 
             store.addRecords({id: 2n, name: 'c'}, 1n);
-            expect(store.getById(2)).toMatchObject({id: 2, parentId: 1});
+            expect(store.getById('2')).toMatchObject({id: '2', parentId: '1'});
             expect(() => store.addRecords({id: 2n})).toThrow('Duplicate id');
 
             store.removeRecords([1n]);
