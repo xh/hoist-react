@@ -215,15 +215,14 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                 ]
             });
 
-        // Touch has no hover, so a mobile chip shows no tooltip.
-        if (XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)) return renderChip();
-
-        return tooltipCmp({
-            // A clickable chip waits as long as a button with text.
-            ...(clickable ? {hoverOpenDelay: buttonTooltipOpenDelay(true)} : null),
-            ...tooltipConfig,
-            renderTarget: renderChip
-        });
+        return XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)
+            ? renderChip()
+            : tooltipCmp({
+                  // A clickable chip waits as long as a button with text.
+                  ...(clickable ? {hoverOpenDelay: buttonTooltipOpenDelay(true)} : null),
+                  ...tooltipConfig,
+                  renderTarget: renderChip
+              });
     }
 });
 
