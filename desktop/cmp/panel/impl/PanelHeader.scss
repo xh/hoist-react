@@ -61,6 +61,10 @@
     color: var(--xh-panel-title-text-color) !important;
   }
 
+  .xh-button--outlined.xh-button--intent-none:where(:not(.xh-button--as-input)) {
+    --_border-color: var(--_control-edge-color);
+  }
+
   .xh-app:not(.xh-dark)
     &
     .xh-button--outlined.xh-button--intent-none:where(:not(.xh-button--as-input)) {
@@ -79,6 +83,7 @@
       transparent
     );
     --xh-checkbox-border-color: var(--_control-edge-color);
+    --_swatch-ring-color: var(--xh-panel-title-text-color);
   }
 
   // Intent - solid intent background, with white title, icon, and header tools.

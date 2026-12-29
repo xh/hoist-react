@@ -67,11 +67,11 @@
     white-space: nowrap;
   }
 
-  // Selected or hovered - a ring in the swatch's own color. An outline, so the offset gap shows the
-  // surface behind the control.
+  // Selected or hovered - a ring in the swatch's own color, unless the surface behind the control
+  // sets another. An outline, so the offset gap shows that surface.
   &--selected .xh-swatch__fill,
   &:hover:not(:disabled) .xh-swatch__fill {
-    outline: var(--_swatch-ring-width, 1px) solid currentColor;
+    outline: var(--_swatch-ring-width, 1px) solid var(--_swatch-ring-color, currentColor);
     outline-offset: var(--_swatch-ring-offset, 2px);
   }
 
