@@ -4,12 +4,12 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
-import {tooltipTargetHandlers} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
+import {buttonTooltipOpenDelay} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import type {PopoverProps, PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
 import {div, h6, li, path, span, svg, ul} from '@xh/hoist/cmp/layout';
-import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {Intent} from '@xh/hoist/core';
 import {createElement, elementFactory, hoistCmp} from '@xh/hoist/core';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
@@ -50,7 +50,7 @@ export interface MenuItemElementProps extends Omit<AnchorHTMLAttributes<HTMLElem
      */
     rightElement?: ReactNode;
     /** Tooltip shown on hover or keyboard focus, including on a disabled item. */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
     /** False to keep the enclosing popover open when the item is clicked. Default true. */
     shouldDismissPopover?: boolean;
     /** Options for the popover that holds this item's submenu. */
@@ -320,18 +320,18 @@ export const menuItem = hoistCmp.factory<MenuItemElementProps>({
                 children: submenuEl ?? itemEl
             });
 
-        if (isBlankNode(tooltipConfig?.content as ReactNode)) return renderItem();
-
-        return tooltipCmp({
-            position: 'right',
-            hoverOpenDelay: 500,
-            // The pointer passes through the tooltip, so it cannot hold a hover submenu open.
-            interactionKind: 'hover-target',
-            ...tooltipConfig,
-            // An open submenu takes the tooltip's place beside the item.
-            disabled: subOpen || tooltipConfig.disabled,
-            renderTarget: renderItem
-        });
+        return isBlankNode(tooltipConfig?.content as ReactNode)
+            ? renderItem()
+            : tooltipCmp({
+                  position: 'right',
+                  hoverOpenDelay: buttonTooltipOpenDelay(true),
+                  // The pointer passes through the tooltip, so it cannot hold a hover submenu open.
+                  interactionKind: 'hover-target',
+                  ...tooltipConfig,
+                  // An open submenu takes the tooltip's place beside the item.
+                  disabled: subOpen || tooltipConfig.disabled,
+                  renderTarget: renderItem
+              });
     }
 });
 
