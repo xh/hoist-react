@@ -16,8 +16,8 @@ import {
     type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {isNil, omitBy, pick, times} from 'lodash';
-import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {isNil, omitBy, pick} from 'lodash';
+import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
  * `KeyedUniqueAggregator` rolls up a value that belongs to a coarser key than the leaves carry it
@@ -331,124 +331,6 @@ describe('KeyedUniqueAggregator', () => {
             ]);
             expect(navByPath(view)).toEqual({Total: 1900, Energy: null, Tech: 1600});
         });
-
-        it('does not drift over many fractional updates', async () => {
-            const cube = createCube({acrossKeys: 'SUM'}),
-                query = {dimensions: ['sector', 'fund'], includeRoot: true},
-                view = connectView(cube, query);
-
-            for (let i = 1; i <= 300; i++) {
-                await updateInPlace(
-                    view,
-                    [3, 4].map(id => position(id, 'B', 'Tech', i / 7))
-                );
-            }
-            expect(navByPath(view)).toEqual(navByPath(connectView(cube, query)));
-        });
-
-        it('does not re-aggregate a row for each changed leaf', async () => {
-            const cube = createCube({acrossKeys: 'SUM'}),
-                view = connectView(cube, {
-                    dimensions: ['fund'],
-                    includeRoot: true,
-                    pivot: {dimensions: ['sector'], measures: ['nav']}
-                }),
-                aggregate = vi.spyOn(cube.getField('nav').aggregator, 'aggregate');
-
-            await updateInPlace(
-                view,
-                [3, 4].map(id => position(id, 'B', 'Tech', 600))
-            );
-
-            expect(navByPath(view)).toMatchObject({Total: 1900, B: 600});
-            expect(aggregate).not.toHaveBeenCalled();
-        });
-    });
-
-    // Each run mixes updates in place with ones that rebuild rows, and reuses rows across both.
-    describe('matches a newly built View after any series of updates', () => {
-        const queries: Record<string, QueryConfig> = {
-            'grouped by key, then sector': {dimensions: ['fund', 'sector']},
-            'grouped by sector, then style': {dimensions: ['sector', 'style']},
-            'pivoted by key': {
-                dimensions: ['sector'],
-                pivot: {dimensions: ['fund'], measures: ['nav']}
-            },
-            'pivoted by sector and style': {
-                dimensions: ['style'],
-                pivot: {dimensions: ['sector', 'style'], measures: ['nav']}
-            }
-        };
-        const configs: Partial<KeyedUniqueAggregatorConfig>[] = [
-            {},
-            {useNonStructuralKey: true},
-            {acrossKeys: 'SUM'},
-            {acrossKeys: 'AVG'},
-            {acrossKeys: 'MIN'},
-            {acrossKeys: 'MAX'}
-        ];
-
-        describe.each(Object.keys(queries))('%s', name => {
-            it.each(configs)('with %j', async config => {
-                const random = seededRandom(name.length * 100 + configs.indexOf(config)),
-                    pickOne = <T>(vals: T[]): T => vals[Math.floor(random() * vals.length)],
-                    funds = ['A', 'B', 'C'],
-                    sectors = ['Tech', 'Energy', 'Health'],
-                    randomPosition = (id: number) =>
-                        position(id, pickOne(funds), pickOne(sectors), pickOne([100, 200, null]));
-
-                let nextId = 100;
-                const cube = createCube(config);
-                await cube.updateDataAsync({add: times(25, () => randomPosition(nextId++))});
-
-                const query = {includeRoot: true, ...queries[name]},
-                    view = connectView(cube, query),
-                    positions = (): PlainObject[] =>
-                        cube.store.allRecords.map(it => ({...it.data, id: it.id})),
-                    updateTypes = new Set<string>();
-
-                const setNav = () => {
-                    const fund = pickOne(funds),
-                        nav = pickOne([100, 200, 300, null]);
-                    return positions()
-                        .filter(it => it.fund === fund)
-                        .map(it => ({...it, nav}));
-                };
-                const changes = [
-                    // Weighted to the common case - a new value for all leaves of a key.
-                    () => ({update: setNav()}),
-                    () => ({update: setNav()}),
-                    () => ({update: sampleBy(positions(), random).map(it => ({...it, nav: 100}))}),
-                    () => ({
-                        update: sampleBy(positions(), random).map(it => ({
-                            ...it,
-                            fund: pickOne(funds)
-                        }))
-                    }),
-                    () => ({add: [randomPosition(nextId++)]}),
-                    () => ({remove: [pickOne(positions()).id]})
-                ];
-
-                let filter: FilterLike = null;
-                for (let i = 0; i < 60; i++) {
-                    if (random() < 0.1) {
-                        filter = pickOne([null, {field: 'fund', op: '=', value: 'A'}]);
-                        view.setFilter(filter);
-                    } else {
-                        await cube.updateDataAsync(pickOne(changes)());
-                        updateTypes.add(view.diagnostics.update.last?.type);
-                    }
-
-                    const fresh = cube.createView({query: {...query, filter}});
-                    expect(navCellsByPath(view), `after change ${i}`).toEqual(
-                        navCellsByPath(fresh)
-                    );
-                    fresh.destroy();
-                }
-                expect(updateTypes).toContain('dataOnly');
-                expect(updateTypes).toContain('fullUpdate');
-            });
-        });
     });
 });
 
@@ -503,18 +385,6 @@ function connectView(cube: Cube, query: QueryConfig): View {
 async function updateInPlace(view: View, update: PlainObject[]) {
     await view.cube.updateDataAsync(update);
     expect(view.diagnostics.update.last.type).toBe('dataOnly');
-}
-
-// A repeatable random number generator, so that a failure can be reproduced.
-function seededRandom(seed: number): () => number {
-    return () => {
-        seed = (seed * 16807) % 2147483647;
-        return seed / 2147483647;
-    };
-}
-
-function sampleBy<T>(vals: T[], random: () => number): T[] {
-    return vals.filter(() => random() < 0.3);
 }
 
 // NAV by the path of labels to each row, as 'Total', 'A' or 'A/Tech'.

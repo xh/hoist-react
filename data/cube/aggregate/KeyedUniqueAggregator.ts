@@ -5,9 +5,9 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {PlainObject} from '@xh/hoist/core';
-import {isDate, isEqual, isObject, max, mean, min, sum} from 'lodash';
+import {forOwn, isEmpty, isEqual, max, mean, min, sum} from 'lodash';
 import type {RowUpdate} from '../row/RowUpdate';
-import type {ViewLeafRow, ViewRow} from '../ViewRow';
+import type {ViewRow} from '../ViewRow';
 import type {AggregationContext} from './AggregationContext';
 import {Aggregator} from './Aggregator';
 
@@ -67,68 +67,57 @@ export class KeyedUniqueAggregator extends Aggregator {
     }
 
     override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
-        const state: KeyedState = {tallies: new Map(), isComplete: true},
-            addLeaf = (leaf: ViewLeafRow) => {
-                const {data} = leaf.cubeRecord;
-                this.countLeaf(state, data, data[fieldName], 1);
-            };
-
+        const state: KeyTallies = {};
+        let hasAllUpdates = true;
         for (const row of rows) {
-            if (row.isLeaf) {
-                addLeaf(row as ViewLeafRow);
-                continue;
-            }
-            const childState = context.getAggState<KeyedState>(row);
+            const childState = row.isLeaf ? null : context.getAggState<KeyTallies>(row);
             if (childState) {
-                mergeState(state, childState);
+                forOwn(childState, (tally, key) =>
+                    forOwn(tally, ({value, count}) => {
+                        addCount(state, key, value, count);
+                    })
+                );
             } else {
-                // A row that did not aggregate this field does not pass its leaves' updates up.
-                state.isComplete = false;
-                this.forEachLeaf([row], addLeaf);
+                if (!row.isLeaf) hasAllUpdates = false;
+                this.forEachLeaf([row], leaf => {
+                    this.countLeaf(state, leaf.cubeRecord.data, fieldName, 1);
+                });
             }
         }
 
-        // Keep an equal state's identity, so an unchanged row does not ripple upward.
-        const prevState = context.getAggState<KeyedState>();
-        context.setAggState(isSameState(prevState, state) ? prevState : state);
+        // A child row without state may not pass its leaves' updates up, so counts here could go
+        // stale. Hold no state in that case, so that `replace` re-aggregates in full.
+        // Otherwise keep an equal state's identity, so an unchanged row does not ripple upward.
+        const prevState = context.getAggState<KeyTallies>();
+        context.setAggState(!hasAllUpdates ? null : isEqual(prevState, state) ? prevState : state);
         return this.combineKeys(state, context);
     }
 
-    // Adjusts the counts for the changed leaf alone, and combines the keys again only if one of
-    // them gained or lost a distinct value. When many leaves of a key take a new value together,
-    // the key is null while old and new are mixed, and agrees again after the last leaf.
+    // Adjusts the counts for the changed leaf alone. When many leaves of a key take a new value
+    // together, the key is null while old and new are mixed, and agrees again after the last leaf.
     override replace(
         rows: ViewRow[],
         currVal: any,
         update: RowUpdate,
         context: AggregationContext
     ) {
-        const state = context.getAggState<KeyedState>();
-        if (!state?.isComplete) return super.replace(rows, currVal, update, context);
+        const state = context.getAggState<KeyTallies>();
+        if (!state) return super.replace(rows, currVal, update, context);
 
-        const {leafOldData, leafNewData, leafOldValue, leafNewValue} = update,
-            removed = this.countLeaf(state, leafOldData, leafOldValue, -1),
-            added = this.countLeaf(state, leafNewData, leafNewValue, 1);
+        const {leafOldData, leafNewData, field} = update,
+            removed = this.countLeaf(state, leafOldData, field.name, -1),
+            added = this.countLeaf(state, leafNewData, field.name, 1);
         return removed || added ? this.combineKeys(state, context) : currVal;
     }
 
     //------------------
     // Implementation
     //------------------
-    private combineKeys({tallies}: KeyedState, context: AggregationContext) {
-        if (!tallies.size) return null;
-        if (tallies.size === 1 && this.showsSingleKey(context)) {
-            const [tally] = tallies.values();
-            return uniqueValue(tally);
-        }
-        if (!this.acrossKeys) return null;
-
-        const values = [];
-        for (const tally of tallies.values()) {
-            const value = uniqueValue(tally);
-            if (value == null) return null;
-            values.push(value);
-        }
+    private combineKeys(state: KeyTallies, context: AggregationContext) {
+        const values = Object.values(state).map(uniqueValue);
+        if (!values.length) return null;
+        if (values.length === 1 && this.showsSingleKey(context)) return values[0];
+        if (!this.acrossKeys || values.includes(null)) return null;
         switch (this.acrossKeys) {
             case 'SUM':
                 return sum(values);
@@ -141,9 +130,10 @@ export class KeyedUniqueAggregator extends Aggregator {
         }
     }
 
-    // Add or remove a leaf, returning true if its key gained or lost a distinct value.
-    private countLeaf(state: KeyedState, data: PlainObject, value: unknown, delta: 1 | -1) {
-        return value != null && addCount(state.tallies, this.keyOf(data), value, delta);
+    // Add (delta 1) or remove (delta -1) a leaf, returning true if its key's distinct values changed.
+    private countLeaf(state: KeyTallies, data: PlainObject, fieldName: string, delta: number) {
+        const value = data[fieldName];
+        return value != null && addCount(state, this.keyOf(data), value, delta);
     }
 
     private keyOf(data: PlainObject): string {
@@ -160,73 +150,31 @@ export class KeyedUniqueAggregator extends Aggregator {
     }
 }
 
-// The distinct values among a key's leaves, each with its number of leaves. One entry if they agree.
-type Tally = Map<unknown, {value: unknown; count: number}>;
+// The distinct values among a key's leaves, each with its number of leaves. Entries are keyed by
+// JSON, so that equal Dates match.
+type Tally = Record<string, {value: any; count: number}>;
 
-interface KeyedState {
-    /** Tallies by key. Holds no empty tallies. */
-    tallies: Map<string, Tally>;
-    /** False if some leaves below can change without an update reaching this row. */
-    isComplete: boolean;
-}
+// Tallies by key, none empty. Plain objects, which `isEqual` compares in linear time.
+type KeyTallies = Record<string, Tally>;
 
-function addCount(
-    tallies: Map<string, Tally>,
-    key: string,
-    value: unknown,
-    delta: number
-): boolean {
-    let tally = tallies.get(key);
-    if (!tally) tallies.set(key, (tally = new Map()));
-
-    const tallyKey = tallyKeyOf(tally, value),
-        entry = tally.get(tallyKey);
+// Adjust the count of a key's value, returning true if the key gained or lost a distinct value.
+function addCount(state: KeyTallies, key: string, value: unknown, delta: number): boolean {
+    const tally = (state[key] ??= {}),
+        valueKey = JSON.stringify(value),
+        entry = tally[valueKey];
     if (!entry) {
-        tally.set(tallyKey, {value, count: delta});
+        tally[valueKey] = {value, count: delta};
         return true;
     }
 
     entry.count += delta;
     if (entry.count) return false;
-    tally.delete(tallyKey);
-    if (!tally.size) tallies.delete(key);
+    delete tally[valueKey];
+    if (isEmpty(tally)) delete state[key];
     return true;
-}
-
-// A Map matches objects by identity, so give equal ones the same key. Dates get a key of their own,
-// as comparing each to every other would be slow for leaves that all disagree.
-function tallyKeyOf(tally: Tally, value: unknown): unknown {
-    if (!isObject(value)) return value;
-    if (isDate(value)) return `Date:${value.getTime()}`;
-    if (!tally.has(value)) {
-        for (const it of tally.keys()) {
-            if (isEqual(it, value)) return it;
-        }
-    }
-    return value;
 }
 
 function uniqueValue(tally: Tally): any {
-    if (tally.size > 1) return null;
-    const [{value}] = tally.values();
-    return value;
-}
-
-function mergeState(state: KeyedState, childState: KeyedState) {
-    childState.tallies.forEach((tally, key) =>
-        tally.forEach(({value, count}) => addCount(state.tallies, key, value, count))
-    );
-    if (!childState.isComplete) state.isComplete = false;
-}
-
-function isSameState(a: KeyedState, b: KeyedState): boolean {
-    if (a?.isComplete !== b.isComplete || a.tallies.size !== b.tallies.size) return false;
-    for (const [key, tally] of a.tallies) {
-        const other = b.tallies.get(key);
-        if (other?.size !== tally.size) return false;
-        for (const [tallyKey, {count}] of tally) {
-            if (other.get(tallyKey)?.count !== count) return false;
-        }
-    }
-    return true;
+    const entries = Object.values(tally);
+    return entries.length === 1 ? entries[0].value : null;
 }
