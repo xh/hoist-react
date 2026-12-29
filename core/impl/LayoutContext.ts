@@ -11,7 +11,7 @@ import type {ComponentSize} from '../types/Types';
 
 /**
  * A kind of container that components respond to.
- * - `row`: lays its items out in one line, such as a horizontal Toolbar or a panel header.
+ * - `row`: lays its items out in one line, such as a horizontal Toolbar, an AppBar or a panel header.
  *
  * Unset means ordinary content, such as a form or a panel body. Add a kind only when a container
  * needs components to respond to it differently.

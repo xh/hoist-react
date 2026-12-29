@@ -8,7 +8,7 @@
 // The root of a sized input: the one element that takes its layout props. Every inner layer fills
 // it. Its width is `--xh-input-width`, `auto` by default, so the input fills a parent that stacks
 // it, such as a block, a vbox or a FormField, and takes its natural width in a row, such as an
-// hbox, a toolbar or a panel header. An explicit `width` or `flex` prop is set inline and wins.
+// hbox, a toolbar, an app bar or a panel header. An explicit `width` or `flex` prop is set inline and wins.
 
 // Containment gives the root its natural width, `--xh-input-natural-width`, in place of its
 // content's width, as a native input has one. A row or a parent that sizes to its content then
@@ -37,12 +37,12 @@
 }
 
 // A trigger input, such as Picker: a root that holds a popover target and its `__trigger` button,
-// which fill the root. In a toolbar or panel header, it sizes to its content, as a button does. A
-// FormField's input slot is not a row, so a trigger there fills the field.
+// which fill the root. In a toolbar, app bar or panel header, it sizes to its content, as a button
+// does. A FormField's input slot is not a row, so a trigger there fills the field.
 @mixin trigger-root {
   @include input-root;
 
-  @at-root :is(.xh-toolbar, .xh-panel-header) #{&}:not(.xh-form-field__inner *) {
+  @at-root :is(.xh-toolbar, .xh-appbar, .xh-panel-header) #{&}:not(.xh-form-field__inner *) {
     contain: none;
   }
 
