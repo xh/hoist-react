@@ -224,6 +224,46 @@ describe('Menu', () => {
         expect(onContextMenu).not.toHaveBeenCalled();
     });
 
+    it('shows an item tooltip on hover, including on a disabled item', async () => {
+        render(
+            menu({
+                menuItems: [
+                    {
+                        text: 'Delete',
+                        testId: 'delete',
+                        disabled: true,
+                        tooltip: {content: 'Select a row first', hoverOpenDelay: 0}
+                    }
+                ]
+            })
+        );
+
+        fireEvent.mouseEnter(screen.getByTestId('delete').closest('li'));
+        await screen.findByText('Select a row first');
+    });
+
+    it('shows an item tooltip on keyboard focus, and hides it once its submenu opens', async () => {
+        render(
+            menu({
+                menuItems: [
+                    {
+                        text: 'Export',
+                        testId: 'export',
+                        tooltip: {content: 'Save to a file', hoverOpenDelay: 0},
+                        items: [{text: 'CSV', testId: 'csv'}]
+                    }
+                ]
+            })
+        );
+
+        screen.getByTestId('export').focus();
+        await screen.findByText('Save to a file');
+
+        key('ArrowRight');
+        await screen.findByTestId('csv');
+        await waitFor(() => expect(screen.queryByText('Save to a file')).toBeNull());
+    });
+
     it('opens a submenu with ArrowRight and closes it with ArrowLeft', async () => {
         render(
             menu({
