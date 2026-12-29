@@ -8,11 +8,11 @@ import classNames from 'classnames';
 import {isString} from 'lodash';
 import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref} from 'react';
 
-import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
-import {tooltipTargetHandlers} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
+import {buttonTooltipOpenDelay} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
-import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {BoxProps, ColorName, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
@@ -83,7 +83,7 @@ export interface ChipProps extends HoistProps, BoxProps {
      * Tooltip shown on hover, and on keyboard focus of a clickable chip - its text, or a config
      * for richer content and options such as `intent` and `position`. Desktop only.
      */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
 }
 
 /**
@@ -218,7 +218,12 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
         // Touch has no hover, so a mobile chip shows no tooltip.
         if (XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)) return renderChip();
 
-        return tooltipCmp({...tooltipConfig, renderTarget: renderChip});
+        return tooltipCmp({
+            // A clickable chip waits as long as a button with text.
+            ...(clickable ? {hoverOpenDelay: buttonTooltipOpenDelay(true)} : null),
+            ...tooltipConfig,
+            renderTarget: renderChip
+        });
     }
 });
 

@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
+import {TOOLTIP_OPEN_DELAY} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import type {HTMLAttributes, ReactElement, Ref} from 'react';
@@ -20,9 +21,6 @@ interface SparklineTooltipProps extends HoistProps {
     /** Renders the sparkline itself, with props the tooltip needs on it. */
     renderTarget: (targetProps: SparklineTooltipTargetProps) => ReactElement;
 }
-
-/** Matches the Tooltip default, so the first open feels like every later one. */
-const HOVER_OPEN_DELAY = 100;
 
 /**
  * A Sparkline's tooltip, on desktop.
@@ -46,10 +44,11 @@ export const sparklineTooltip = hoistCmp.factory<SparklineTooltipProps>({
             return renderTarget({
                 onMouseEnter: () => {
                     cancel();
+                    // Wait the Tooltip default, so the first open feels like every later one.
                     timerId.current = window.setTimeout(() => {
                         // Add no tooltip while there is no content, so a later hover tries again.
                         if (contentOf(getContent) != null) setHasTooltip(true);
-                    }, HOVER_OPEN_DELAY);
+                    }, TOOLTIP_OPEN_DELAY);
                 },
                 onMouseLeave: cancel
             });

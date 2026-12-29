@@ -9,7 +9,7 @@ import type {ChipProps} from '@xh/hoist/cmp/chip';
 import {div} from '@xh/hoist/cmp/layout';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import type {Mock} from 'vitest';
 import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 
@@ -34,6 +34,8 @@ describe('Chip', () => {
     });
 
     describe('tooltip', () => {
+        afterEach(() => vi.useRealTimers());
+
         it('shows on hover without wrapping the chip', async () => {
             const {container} = render(
                 chip({tooltip: {content: 'Not yet sent', hoverOpenDelay: 0}, children: 'Draft'})
@@ -43,6 +45,23 @@ describe('Chip', () => {
 
             fireEvent.mouseEnter(el);
             await screen.findByText('Not yet sent');
+        });
+
+        it('waits longer to open on a clickable chip than on a plain one', () => {
+            vi.useFakeTimers();
+            const isOpenAfter = (ms: number, props: ChipProps) => {
+                const {container, unmount} = render(chip({tooltip: 'Hint', ...props}));
+                fireEvent.mouseEnter(container.firstElementChild);
+                act(() => vi.advanceTimersByTime(ms));
+                const ret = !!screen.queryByText('Hint');
+                unmount();
+                return ret;
+            };
+
+            expect(isOpenAfter(190, {})).toBe(false);
+            expect(isOpenAfter(210, {})).toBe(true);
+            expect(isOpenAfter(490, {onClick: vi.fn()})).toBe(false);
+            expect(isOpenAfter(510, {onClick: vi.fn()})).toBe(true);
         });
 
         it("leaves the chip's own handlers in place", async () => {

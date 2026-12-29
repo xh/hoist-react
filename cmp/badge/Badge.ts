@@ -8,11 +8,10 @@ import classNames from 'classnames';
 import {castArray, isString} from 'lodash';
 import type {ReactElement, ReactNode, Ref} from 'react';
 
-import type {ButtonTooltipConfig} from '@xh/hoist/cmp/button';
-import {tooltipTargetHandlers} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import {div} from '@xh/hoist/cmp/layout';
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
-import {tooltip as tooltipCmp} from '@xh/hoist/cmp/tooltip';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {BoxProps, HoistProps, ColorName, Intent} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
@@ -40,7 +39,7 @@ export interface BadgeProps extends HoistProps, BoxProps {
      * Tooltip shown on hover - its text, or a config for richer content and options such as
      * `intent` and `position`. Desktop only.
      */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
 }
 
 /**

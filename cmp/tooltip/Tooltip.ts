@@ -8,6 +8,7 @@ import type {PopoverProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';
 import {hoistCmp, type Intent} from '@xh/hoist/core';
 import classNames from 'classnames';
+import {TOOLTIP_OPEN_DELAY} from './impl/TooltipUtils';
 
 /** Props for a `Tooltip` - the subset of `PopoverProps` that applies, plus intent and size. */
 export interface TooltipProps extends Pick<
@@ -47,6 +48,12 @@ export interface TooltipProps extends Pick<
     compact?: boolean;
 }
 
+/**
+ * Config for the `tooltip` prop of a component that is its own tooltip target, such as a `Button`
+ * or `Chip` - `TooltipProps`, less the props for the target.
+ */
+export type TooltipConfig = Omit<TooltipProps, 'children' | 'renderTarget' | 'targetTagName'>;
+
 /** Gap between a tooltip and its target, which leaves room for its smaller arrow. */
 const TOOLTIP_OFFSET = 11;
 
@@ -65,7 +72,7 @@ export const [Tooltip, tooltip] = hoistCmp.withFactory<TooltipProps>({
         const {intent, compact, popoverClassName, ...rest} = props,
             interactionKind = props.interactionKind ?? (props.anchor ? 'hover-target' : 'hover');
         return popoverImpl({
-            hoverOpenDelay: 100,
+            hoverOpenDelay: TOOLTIP_OPEN_DELAY,
             hoverCloseDelay: 0,
             // Below, so it reads after its target, as native and grid tooltips do.
             position: 'bottom',
