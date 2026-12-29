@@ -117,6 +117,43 @@ describe('View', () => {
         });
     });
 
+    describe('derived fields on connected stores', () => {
+        const fields = [
+            'qty',
+            'price',
+            {name: 'value', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
+        ];
+
+        it('publishes its own values to a projectionOnly store sharing the field specs', () => {
+            const view = connectView(createCube()),
+                store = autoDestroy(new Store({fields, projectionOnly: true}));
+            view.setStores(store);
+            // The product of the totals is 360.
+            expect(store.getById(rowAt(view, 'A').id).data.value).toBe(120);
+        });
+
+        it('rejects a store that would derive group values again', () => {
+            const view = connectView(createCube()),
+                store = autoDestroy(new Store({fields}));
+            expect(() => view.setStores(store)).toThrow('must set `projectionOnly: true`');
+        });
+
+        it('publishes derived values to a store that parses plain fields', () => {
+            const view = connectView(createCube()),
+                store = autoDestroy(
+                    new Store({
+                        fields: ['value', 'double'],
+                        processRawData: raw => ({...raw, value: raw.value, double: raw.value * 2})
+                    })
+                );
+            view.setStores(store);
+            expect(store.getById(rowAt(view, 'A').id).data).toMatchObject({
+                value: 120,
+                double: 240
+            });
+        });
+    });
+
     describe('derived fields on updates', () => {
         it.each([
             ['hidden', false],

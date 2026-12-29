@@ -64,7 +64,8 @@ export interface ViewConfig {
      *
      * Connected stores should generally set {@link StoreConfig.projectionOnly} - view rows are
      * already parsed and owned by this View, so adopting them directly improves performance
-     * when no additional record parsing or local data modification is required.
+     * when no additional record parsing or local data modification is required. A connected store
+     * that declares a derived field must set it - see {@link FieldSpec.derivedFn}.
      */
     stores?: Store[] | Store;
 
@@ -1082,6 +1083,15 @@ export class View
             ret.some(s => s.idEncodesTreePath),
             '`Store.idEncodesTreePath` cannot be configured on a Store connected to a Cube View - view row ids do not encode a fixed tree position. Leave unset.'
         );
+
+        // Such a Store would derive again on group rows - a product from the row's totals, say.
+        ret.forEach(s => {
+            const derived = !s.projectionOnly && s.fields.find(it => it.isDerived);
+            throwIf(
+                derived,
+                `A Store connected to a Cube View must set \`projectionOnly: true\` to declare a derived field, or it would recompute the View's values. Set it, or declare '${derived?.name}' without its \`derivedFn\`.`
+            );
+        });
 
         if (ret.some(s => s.projectionOnly == null && !s.processRawData)) {
             this.logWarn(
