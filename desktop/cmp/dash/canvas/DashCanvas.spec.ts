@@ -7,7 +7,7 @@
 import {hoistCmp, type PlainObject, uses} from '@xh/hoist/core';
 import {dashCanvas, DashCanvasModel, type DashCanvasItemState} from '@xh/hoist/desktop/cmp/dash';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {act, render} from '@testing-library/react';
+import {act, fireEvent, render} from '@testing-library/react';
 import {useEffect} from 'react';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -18,6 +18,34 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 describe('DashCanvas', () => {
     beforeAll(async () => {
         await initTestAppAsync();
+    });
+
+    // RGL's default handles are keyboard-resizable tab stops - up to eight per widget.
+    it('keeps resize handles out of the tab order and ignores arrow keys', async () => {
+        const model = createCanvas();
+        renderCanvas(model);
+        expect(document.querySelectorAll('.react-resizable-handle')).not.toHaveLength(0);
+        expect(document.querySelectorAll('.react-resizable-handle[tabindex]')).toHaveLength(0);
+
+        const handle = document.querySelector('.react-resizable-handle-se');
+        await act(async () => fireEvent.keyDown(handle, {key: 'ArrowDown'}));
+        expect(layoutsById(model)).toEqual({
+            chart_0: {x: 0, y: 0, w: 6, h: 5},
+            chart_1: {x: 0, y: 5, w: 6, h: 5}
+        });
+    });
+
+    it('resizes a widget with the mouse', async () => {
+        const model = createCanvas();
+        renderCanvas(model);
+
+        const handle = document.querySelector('.react-resizable-handle-s');
+        await act(async () => {
+            fireEvent.mouseDown(handle, {clientX: 0, clientY: 0});
+            fireEvent.mouseMove(document, {clientX: 0, clientY: 200});
+            fireEvent.mouseUp(document, {clientX: 0, clientY: 200});
+        });
+        expect(layoutsById(model).chart_0.h).toBeGreaterThan(5);
     });
 
     it('adopts the layout RGL compacts from a model write', async () => {

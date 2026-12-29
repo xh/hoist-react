@@ -75,7 +75,6 @@ import {wait, waitFor} from '@xh/hoist/promise';
 import type {ExportOptions} from '@xh/hoist/svc/GridExportService';
 import {SECONDS} from '@xh/hoist/utils/datetime';
 import {
-    apiDeprecated,
     deepFreeze,
     executeIfFunction,
     sharePendingPromise,
@@ -181,15 +180,16 @@ export interface GridConfig {
     filterModel?: GridFilterModelConfig | boolean;
 
     /**
-     * True to let users select ranges of cells, as in Excel, and copy them with Ctrl/Cmd+C.
-     * Read the ranges from {@link GridModel.cellSelectionModel}. Default false.
+     * Selection of cell ranges, as in Excel, copied with Ctrl/Cmd+C. Defaults to 'disabled'.
+     * With 'multipleRanges', Ctrl/Cmd+click adds a range. True means 'multipleRanges'. Read the
+     * ranges from {@link GridModel.cellSelectionModel}.
      *
-     * The selected record follows the active cell, where the newest range started. Requires
-     * ag-Grid Enterprise with `CellSelectionModule` registered. Desktop only. Not supported with
-     * `selModel` mode `multiple` - cell selection is turned off with a warning in that case. Ranges
-     * and the focused cell are always outlined, overriding `showCellFocus: false`.
+     * With `selModel` enabled, a click selects a row and a drag selects cells - see
+     * {@link GridCellSelectionModel}. Requires ag-Grid Enterprise with `CellSelectionModule`
+     * registered. Desktop only. Ranges and the focused cell are always outlined, overriding
+     * `showCellFocus: false`.
      */
-    cellSelectionModel?: boolean;
+    cellSelectionModel?: 'singleRange' | 'multipleRanges' | 'disabled' | boolean;
 
     /**
      * Config for this grid's column chooser, a bare {@link ColChooserMode} to enable the default
@@ -260,7 +260,7 @@ export interface GridConfig {
     /** True to render cell borders. */
     cellBorders?: boolean;
 
-    /** True to highlight the focused cell with a border. */
+    /** True to outline the focused cell after a click as well. Keyboard focus is always outlined. */
     showCellFocus?: boolean;
 
     /** True to suppress display of the grid's header row. */
@@ -426,13 +426,6 @@ export interface GridConfig {
     highlightRowOnClick?: boolean;
 
     /**
-     * @deprecated - no longer has any effect. As of ag-Grid v36, the grid natively renders a
-     *      single horizontal scrollbar spanning the full width of all columns, including any
-     *      pinned columns, so Hoist's custom full-width scrollbar is no longer required.
-     */
-    enableFullWidthScroll?: boolean;
-
-    /**
      * Flags for experimental features. These features are designed for early client-access and
      * testing, but are not yet part of the Hoist API.
      */
@@ -486,8 +479,6 @@ export interface GridModelDefaults {
     emptyText?: ReactNode | null;
     enableColumnPinning?: boolean;
     enableExport?: boolean;
-    /** @deprecated - no longer has any effect. See {@link GridConfig.enableFullWidthScroll}. */
-    enableFullWidthScroll?: boolean;
     exportOptions?: ExportOptions;
     headerMenuDisplay?: 'always' | 'hover';
     lockColumnGroups?: boolean;
@@ -631,7 +622,7 @@ export class GridModel extends HoistModel implements GridLikeModel {
 
     @managed filterModel: GridFilterModel;
 
-    /** Cell range selection state - null unless `GridConfig.cellSelectionModel` is set. */
+    /** Cell range selection state - null unless `GridConfig.cellSelectionModel` enables it. */
     @managed cellSelectionModel: GridCellSelectionModel;
     @managed agGridModel: AgGridModel;
     viewRef: RefObject<HTMLDivElement> = createRef();
@@ -780,7 +771,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
             expandLevel = treeMode ? 0 : 1,
             levelLabels,
             highlightRowOnClick = XH.isMobileApp,
-            enableFullWidthScroll = GridModel.defaults.enableFullWidthScroll, // deprecated no-op
             experimental,
             appData,
             xhName = null,
@@ -809,12 +799,6 @@ export class GridModel extends HoistModel implements GridLikeModel {
         this.headerContextMenu = this.parseHeaderContextMenu(headerContextMenu, contextMenu);
         this.useVirtualColumns = useVirtualColumns;
         this.externalSort = externalSort;
-        apiDeprecated('GridModel.enableFullWidthScroll', {
-            v: 'v90',
-            test: enableFullWidthScroll,
-            source: this,
-            msg: 'It no longer has any effect - AG Grid 36 renders a full-width scrollbar natively.'
-        });
         this.autosizeOptions = defaults(
             {...autosizeOptions},
             {
@@ -2340,21 +2324,18 @@ export class GridModel extends HoistModel implements GridLikeModel {
         );
     }
 
-    private parseCellSelectionModel(cellSelectionModel: boolean): GridCellSelectionModel {
-        if (!cellSelectionModel) return null;
+    private parseCellSelectionModel(
+        cellSelectionModel: GridConfig['cellSelectionModel']
+    ): GridCellSelectionModel {
+        const mode = cellSelectionModel === true ? 'multipleRanges' : cellSelectionModel;
+        if (!mode || mode === 'disabled') return null;
         if (XH.isMobileApp) {
             this.logWarn(
                 'GridConfig.cellSelectionModel is not supported on mobile and will be ignored.'
             );
             return null;
         }
-        if (this.selModel.mode === 'multiple') {
-            this.logWarn(
-                "GridConfig.cellSelectionModel is not supported with selModel mode 'multiple' and will be ignored."
-            );
-            return null;
-        }
-        return new GridCellSelectionModel(this);
+        return new GridCellSelectionModel(this, mode);
     }
 
     private parseFilterModel(filterModel: GridConfig['filterModel']) {

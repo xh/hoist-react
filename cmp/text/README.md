@@ -34,7 +34,7 @@ heading({caps: true, children: 'Positions'});
 |---------------|------------------------------------------------------|-------------------------------------------------|---------|
 | `label`       | The name of a field or a value                       | 12px (mobile: the input label size), 500, label color | `span` |
 | `description` | A sentence or two under a heading or a field         | Small, muted, line height 1.45, own line        | `span`  |
-| `caption`     | Metadata next to a name: a count, a date, a version  | Small, muted, one line                          | `span`  |
+| `caption`     | Metadata next to a name: a count, a date, a version  | Small, muted                                    | `span`  |
 | `code`        | Ids, field names, inline code                        | Mono, 0.9em                                     | `span`  |
 
 The Default look column gives the defaults of the `--xh-text-{type}-*` vars. See [Styling](#styling).
@@ -44,6 +44,9 @@ short metadata that sits inline, next to the name it describes: `12 positions`, 
 ago`. A description is a sentence or two that explains something, on its own line below a heading
 or a field. If the text is a phrase beside a name, use a caption. If it reads as prose, use a
 description.
+
+Every type wraps by default. In a tight row, set `truncate` on a caption to keep it to one line with
+an ellipsis, or `flex: 'none'` to keep it whole while its neighbors shrink.
 
 `text` renders a `span` for every type, so it is valid inside any element that holds text. A
 description takes `display: block`, so it starts on its own line. `text` with no `type` renders body

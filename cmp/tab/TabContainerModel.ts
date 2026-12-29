@@ -19,7 +19,6 @@ import {
     RefreshContextModel,
     XH
 } from '@xh/hoist/core';
-import {DynamicTabSwitcherModel} from '@xh/hoist/desktop/cmp/tab/dynamic/DynamicTabSwitcherModel';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {isOmitted} from '@xh/hoist/utils/impl';
@@ -38,6 +37,7 @@ import {
 } from 'lodash';
 import type {ReactNode} from 'react';
 import type {NavigationOptions} from 'router5';
+import {DynamicTabSwitcherModel} from './DynamicTabSwitcherModel';
 import type {TabConfig} from './TabModel';
 import {TabModel} from './TabModel';
 

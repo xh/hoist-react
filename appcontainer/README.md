@@ -311,6 +311,8 @@ XH.toast({
 });
 ```
 
+A click on the action button runs its `onClick` and closes the toast.
+
 ### ToastSpec Reference
 
 | Config | Type | Description |

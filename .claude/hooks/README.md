@@ -30,45 +30,43 @@ build (the filesystem is then snapshotted and reused by later sessions). Do **no
 `ERR_PNPM_NO_PKG_MANIFEST` and blocks every session from starting. hoist-react's dependency
 install belongs in `session-start.sh`.
 
-Use the setup script for two things that make Toolbox runs fast and reliable:
+The setup script does these steps:
 
 1. **Maven Central mirror.** The sandbox's shared egress IPs get rate-limited by Maven Central
    (Cloudflare `HTTP 429`) on cold dependency bursts, and a single 429 makes Gradle disable the
    repository for the rest of the build. `repo.grails.org/grails/core` is an Artifactory virtual
    repo that proxies Central and is already on the allowlist below; a Gradle init script puts it
    first. This is sandbox-only and does not touch either repo's `build.gradle`.
-2. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
+2. **JDK 25.** The Gradle toolchain in Toolbox requires JDK 25, and the base image has only JDK 21.
+   Keep JDK 21 installed, because `JAVA_HOME` in the base image points to it.
+3. **Pre-clone Toolbox and warm the Gradle cache** so per-session `bootRun` skips the downloads
    entirely. `setup-toolbox.sh` reuses a checkout it finds at `/workspace/toolbox`.
+4. **Claude Code plugin.** `.claude/settings.json` enables `xh@hoist-ai`, but enabling a plugin
+   does not install it.
+5. **Support for sessions with several repositories.** These sessions
+   [ignore each repo's hooks](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions),
+   its `.mcp.json`, and most of its `.claude/settings.json`. The script provides the shared parts at
+   user level:
+    * `hoist-session-start` runs `pnpm install` in each Hoist repo that is present. If the session
+      has one repo with its own `session-start.sh`, it leaves the install to that script.
+    * The same hook creates the `.env` that `bootRun` in Toolbox needs, from `.env.template`. It keeps
+      an existing `.env`.
+    * The hook also prints the Hoist versions that Toolbox uses, for the Hoist Docs connector.
+    * User settings allow the connector's tools and turn off AI attribution in commits and PRs.
+6. **Branch names.** Cloud sessions start on a branch with a random name. The script writes a
+   `~/.claude/CLAUDE.md` that tells Claude to create and push to a branch named for the feature.
 
-Recommended setup script (must exit 0 and finish in under ~5 minutes; every step is non-fatal):
+Sessions with several repositories cannot start the `hoist-docs` server from `.mcp.json`. Connect
+the **Hoist Docs** connector in your
+[claude.ai connector settings](https://claude.ai/customize/connectors) instead. Its default version
+can differ from the version that Toolbox uses, so pass `library` and `version` to its tools.
 
-```bash
-#!/bin/bash
-# hoist-react cloud environment setup. Runs once per environment cache build, as root, in /workspace.
+The script does not install the `typescript-lsp` plugin, because cloud sessions do not start the
+language servers that plugins provide.
 
-# 1. Prefer repo.grails.org (proxies Maven Central) to avoid Central's 429 rate limits in the sandbox.
-mkdir -p ~/.gradle/init.d
-cat > ~/.gradle/init.d/central-mirror.gradle <<'EOF'
-def MIRROR = 'https://repo.grails.org/grails/core'
-allprojects { p ->
-    [p.buildscript.repositories, p.repositories].each { handler ->
-        def m = handler.maven { url = MIRROR }
-        handler.remove(m)
-        handler.addFirst(m)
-    }
-}
-EOF
-
-# 2. Pre-clone Toolbox and warm the Gradle dependency cache. `assemble` resolves the full runtime
-#    classpath; if it pushes the script past the 5-minute limit, fall back to `dependencies`.
-if [ ! -d /workspace/toolbox/.git ]; then
-    git clone --depth 1 https://github.com/xh/toolbox /workspace/toolbox || true
-fi
-if [ -d /workspace/toolbox ]; then
-    (cd /workspace/toolbox && ./gradlew --no-daemon -q assemble -x test) \
-        || echo 'setup: Gradle warm-up failed (non-fatal); bootRun will download on first run.'
-fi
-```
+The only copy of the script is in the settings of the shared `hoist-dev` environment (claude.ai/code →
+cloud environment menu → Edit → Setup script). Do not copy it here. It must exit 0 and finish in under
+~5 minutes, so keep every step non-fatal.
 
 The cache is rebuilt whenever the setup script or the allowlist changes, and roughly weekly, so
 the pre-cloned Toolbox can be up to a week stale; `setup-toolbox.sh` fast-forwards an existing
@@ -94,6 +92,8 @@ npm.fontawesome.com
 dl.fontawesome.com
 central.sonatype.com
 repo.grails.org
+xh.io
+toolbox.xh.io
 ```
 
 | Domain | Needed for | In default `Trusted` list? |
@@ -102,6 +102,7 @@ repo.grails.org
 | `dl.fontawesome.com` | FontAwesome Pro tarballs - the registry 307-redirects downloads here | **No - must add** |
 | `central.sonatype.com` | Maven snapshots, e.g. `hoist-core` SNAPSHOT builds (Toolbox server) and their docs index (Toolbox client) | **No - must add** |
 | `repo.grails.org` | Grails framework artifacts (Toolbox server) | **No - must add** |
+| `xh.io`, `toolbox.xh.io` | Optional. The XH site and the deployed Toolbox app | **No - must add** |
 | `registry.npmjs.org` | npm packages (`pnpm install` - both repos) | Yes |
 | `github.com` | `git clone` of `xh/toolbox` (`setup-toolbox.sh`) | Yes |
 | `services.gradle.org` | Gradle wrapper distribution (Toolbox server) | Yes |
@@ -196,8 +197,8 @@ the Maven fetch fails behind the sandbox proxy.
 `localhost:3000` and `localhost:8080` live inside the session container with no port forwarding
 out. Verifying UI changes means driving a headless browser from inside the session and capturing
 screenshots. Chromium is pre-installed at `/opt/pw-browsers` with `PLAYWRIGHT_BROWSERS_PATH`
-already pointing at it - do not run `playwright install`. The `playwright` npm package itself is
-not present in either repo and needs a one-off `npm i playwright` in a scratch directory.
+already pointing at it - do not run `playwright install`. The `playwright` npm package is also
+pre-installed, so `require('playwright')` works from any directory.
 
 Wait for both servers with `xh-server wait` rather than polling or watching a log. It returns when
 they are up, and fails fast with a log tail if one exits:

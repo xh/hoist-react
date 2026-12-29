@@ -175,6 +175,9 @@ interpolated intent, such as `--xh-intent-#{$intent}-trans1`. It reports Markdow
 an old variable, without changing them. Pass `--dry` to see the report without writing, and
 `--exclude <path>` to skip a file or folder.
 
+The codemod in v93.0.0 misses a name with an interpolated intent in a template literal, such as
+`--xh-intent-${intent}-trans1`. The check below finds these. Rename them by hand.
+
 Before:
 
 ```scss

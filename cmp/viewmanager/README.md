@@ -124,6 +124,17 @@ and clear naming keeps them distinct.
 | `globalDisplayName` | `string` | Label for global views |
 | `initialViewSpec` | `(views) => ViewInfo` | Function to select initial view |
 
+### Setting App-Wide Defaults
+
+`ViewManager.defaults` holds app-wide defaults for the props that set the buttons, icons and menu
+position of the desktop component. See `ViewManagerDefaults` for the list. A prop on a component
+takes precedence.
+
+```typescript
+// Bootstrap.ts
+ViewManager.defaults.showSaveButton = 'always';
+```
+
 ### Binding Components
 
 Components connect to ViewManagerModel via their `persistWith` config:

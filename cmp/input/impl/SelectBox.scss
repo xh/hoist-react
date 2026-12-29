@@ -39,7 +39,8 @@
   &__value-container {
     padding-inline: var(--xh-input-padding-x);
 
-    &:has(+ .xh-select__indicators) {
+    // React-select renders the indicators even when there are none to show.
+    &:has(+ .xh-select__indicators:not(:empty)) {
       padding-right: 0;
     }
   }

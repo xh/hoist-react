@@ -54,7 +54,8 @@ use the advanced `renderTarget` prop. Read `PopoverProps.renderTarget` in
 [`Types.ts`](../popover/Types.ts) before you use it: your element must take every prop it passes,
 including `ref`.
 
-Desktop buttons and `SegmentedControl` options take a tooltip directly, as text or a config:
+Desktop buttons, `SegmentedControl` options, `Chip` and `Badge` take a tooltip directly, as text
+or a config:
 
 ```typescript
 button({icon: Icon.refresh(), tooltip: 'Refresh'})
@@ -71,14 +72,14 @@ How long a tooltip waits depends on what it is for:
 
 | Tooltip | Opens after | Why |
 |---|---|---|
-| `Tooltip` | 100ms | The user hovers to read it |
+| `Tooltip`, sparkline, `Badge` or plain `Chip` | 200ms | The user hovers to read it |
 | Icon-only button or segment | 200ms | It is the only label |
 | Grid cell or header | About 200ms | Many cells have one, so it must not flash |
-| Button or segment with text | 500ms | It only adds detail, and the user is about to click |
+| Button or segment with text, or clickable `Chip` | 500ms | It only adds detail, and the user is about to click |
 | Tab | 1,000ms | It only adds detail to the tab title |
 
-Set `hoverOpenDelay` to change it, on a `Tooltip` or in a button's `tooltip` config. For a grid, see
-[Grid tooltips](../grid/README.md#tooltips).
+Set `hoverOpenDelay` to change it, on a `Tooltip` or in a component's `tooltip` config. For a grid,
+see [Grid tooltips](../grid/README.md#tooltips).
 
 ## Common Pitfalls
 

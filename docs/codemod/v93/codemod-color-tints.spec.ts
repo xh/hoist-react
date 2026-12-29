@@ -58,6 +58,19 @@ describe('codemod-color-tints v93', () => {
         );
     });
 
+    it('renames a tint whose intent is interpolated in a template literal', () => {
+        const {read} = run({
+            'src/Tint.ts':
+                'const a = `var(--xh-intent-${intent}-trans1)`,\n' +
+                '    b = `var(--xh-${isUp ? "green" : "red"}-trans2)`;\n'
+        });
+
+        expect(read('src/Tint.ts')).toBe(
+            'const a = `var(--xh-intent-${intent}-tint)`,\n' +
+                '    b = `var(--xh-${isUp ? "green" : "red"}-tint-strong)`;\n'
+        );
+    });
+
     it('leaves names that only look alike', () => {
         const scss =
             '.x {\n  --app-rates-trans1: red;\n  --xh-intent-primary-trans10: red;\n' +
