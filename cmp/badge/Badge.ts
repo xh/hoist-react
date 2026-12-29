@@ -96,10 +96,8 @@ export const [Badge, badge] = hoistCmp.withFactory<BadgeProps>({
                 children: icon ? [icon, ...castArray(children)] : children
             });
 
-        // Touch has no hover, so a mobile badge shows no tooltip.
-        if (XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode))
-            return renderBadge();
-
-        return tooltipCmp({...tooltipConfig, renderTarget: renderBadge});
+        return XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)
+            ? renderBadge()
+            : tooltipCmp({...tooltipConfig, renderTarget: renderBadge});
     }
 });
