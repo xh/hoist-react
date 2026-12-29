@@ -5,6 +5,7 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import type {StoreRecordId, StoreRecordIdLike} from '../StoreRecord';
+import {bigIntToNumberOrString} from './BigInt';
 
 /**
  * Convert a `bigint` id to the form a Store holds: a number within the safe integer range, or a
@@ -14,7 +15,5 @@ import type {StoreRecordId, StoreRecordIdLike} from '../StoreRecord';
  * @internal
  */
 export function normalizeRecordId(id: StoreRecordIdLike): StoreRecordId {
-    if (typeof id !== 'bigint') return id;
-    const ret = Number(id);
-    return Number.isSafeInteger(ret) ? ret : id.toString();
+    return bigIntToNumberOrString(id);
 }

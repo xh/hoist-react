@@ -25,6 +25,7 @@ import {
 } from 'lodash';
 import type {FieldType} from '../Field';
 import {parseFieldValue} from '../Field';
+import {bigIntToNumberOrString} from '../impl/BigInt';
 import type {Store} from '../Store';
 import type {StoreRecord} from '../StoreRecord';
 import {Filter} from './Filter';
@@ -100,6 +101,9 @@ export class FieldFilter extends Filter {
             !FieldFilter.ARRAY_OPERATORS.includes(op) && isArray(value),
             `Operator "${op}" does not support multiple values. Use a CompoundFilter instead.`
         );
+
+        // Store fields hold a `bigint` as a number, and JSON cannot serialize one.
+        value = isArray(value) ? value.map(bigIntToNumberOrString) : bigIntToNumberOrString(value);
 
         this.field = isString(field) ? field : field.name;
         this.op = op;

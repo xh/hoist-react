@@ -122,6 +122,13 @@ describe('FieldFilter', () => {
         ])('rejects a spec with %s', (_, spec) => {
             expect(() => new FieldFilter(spec as any)).toThrow();
         });
+
+        it('converts bigint values to numbers, or to exact strings if too large', () => {
+            const valueOf = (value: any) => new FieldFilter({field: 'f', op: '=', value}).value;
+            expect(valueOf(5n)).toBe(5);
+            expect(valueOf(2n ** 60n + 1n)).toBe('1152921504606846977');
+            expect(valueOf([5n, 5, 6n])).toEqual([5, 6]);
+        });
     });
 
     describe('equals', () => {
@@ -143,6 +150,8 @@ describe('FieldFilter', () => {
         // FilterChooser persists filters this way, and finds saved favorites with equals().
         it.each([
             ['an array', ['a', 'b']],
+            ['a bigint', 5n],
+            ['an array of bigints', [5n, 2n ** 60n]],
             ['a LocalDate', LocalDate.get('2023-05-31')],
             ['an array of LocalDates', [LocalDate.get('2023-05-31'), LocalDate.get('2023-06-01')]]
         ])('restores a filter on %s to an equal filter', (_, value) => {
