@@ -44,8 +44,9 @@ export interface SliderProps extends HoistProps, HoistInputProps, LayoutProps, S
     stepSize?: number;
 
     /**
-     * True to render a solid bar between min and current values (for simple slider) or between
-     * handles (for range slider). Defaults to true.
+     * True to render a solid bar between zero and the current value (for simple slider) or between
+     * handles (for range slider). On a scale without zero, the bar starts at the end nearest zero,
+     * which is min for a positive scale. Defaults to true.
      */
     showTrackFill?: boolean;
 

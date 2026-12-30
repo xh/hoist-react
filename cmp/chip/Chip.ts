@@ -6,16 +6,20 @@
  */
 import classNames from 'classnames';
 import {isString} from 'lodash';
-import type {KeyboardEvent, MouseEvent, ReactElement} from 'react';
+import type {KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref} from 'react';
 
+import {buttonTooltipOpenDelay} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import {div, htmlButton, span} from '@xh/hoist/cmp/layout';
+import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {BoxProps, ColorName, ComponentSize, HoistProps, Intent} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {useLayoutContext} from '@xh/hoist/core/impl/LayoutContext';
 import {Icon} from '@xh/hoist/icon';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
-import {splitLayoutProps} from '@xh/hoist/utils/react';
+import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react';
 
 import './Chip.scss';
 
@@ -74,6 +78,12 @@ export interface ChipProps extends HoistProps, BoxProps {
 
     /** True to show the chip dimmed and ignore all interaction. */
     disabled?: boolean;
+
+    /**
+     * Tooltip shown on hover, and on keyboard focus of a clickable chip - its text, or a config
+     * for richer content and options such as `intent` and `position`. Desktop only.
+     */
+    tooltip?: string | TooltipConfig;
 }
 
 /**
@@ -111,6 +121,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
                     onClick,
                     onRemove,
                     onKeyDown,
+                    tooltip,
                     children,
                     testId,
                     domAttrs,
@@ -120,6 +131,7 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
             layoutSize = useLayoutContext().size,
             size = ownSize ?? layoutSize,
             clickable = !!onClick && !disabled,
+            tooltipConfig = isString(tooltip) ? {content: tooltip} : tooltip,
             colorVars = colorRegistry.getStyleVars(color ?? intent);
 
         const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -168,34 +180,49 @@ export const [Chip, chip] = hoistCmp.withFactory<ChipProps>({
             restProps
         );
 
-        return div({
-            ref,
+        const elProps: Record<string, any> = {
             ...divProps,
             role: onClick ? 'button' : divProps.role,
             tabIndex: clickable ? 0 : divProps.tabIndex,
             'aria-pressed': onClick && active != null ? active : null,
             'aria-disabled': (onClick && disabled) || null,
             onClick: clickable ? (e: MouseEvent<HTMLDivElement>) => onClick(e) : null,
-            onKeyDown: handleKeyDown,
-            children: [
-                icon,
-                span({className: 'xh-chip__text', children}),
-                rightIcon,
-                onRemove
-                    ? htmlButton({
-                          type: 'button',
-                          className: 'xh-chip__remove',
-                          'aria-label': removeLabel(children, props.title),
-                          // A clickable chip is the one tab stop - Backspace or Delete remove it.
-                          'aria-hidden': clickable || null,
-                          tabIndex: clickable ? -1 : null,
-                          disabled,
-                          onClick: handleRemoveClick,
-                          children: Icon.x()
-                      })
-                    : null
-            ]
-        });
+            onKeyDown: handleKeyDown
+        };
+
+        const renderChip = (targetProps?: PopoverTargetProps) =>
+            div({
+                ...elProps,
+                ...(targetProps ? tooltipTargetHandlers(targetProps, elProps) : null),
+                ref: targetProps ? composeRefs(ref as Ref<HTMLElement>, targetProps.ref) : ref,
+                children: [
+                    icon,
+                    span({className: 'xh-chip__text', children}),
+                    rightIcon,
+                    onRemove
+                        ? htmlButton({
+                              type: 'button',
+                              className: 'xh-chip__remove',
+                              'aria-label': removeLabel(children, props.title),
+                              // A clickable chip is the one tab stop - Backspace or Delete remove it.
+                              'aria-hidden': clickable || null,
+                              tabIndex: clickable ? -1 : null,
+                              disabled,
+                              onClick: handleRemoveClick,
+                              children: Icon.x()
+                          })
+                        : null
+                ]
+            });
+
+        return XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)
+            ? renderChip()
+            : tooltipCmp({
+                  // A clickable chip waits as long as a button with text.
+                  ...(clickable ? {hoverOpenDelay: buttonTooltipOpenDelay(true)} : null),
+                  ...tooltipConfig,
+                  renderTarget: renderChip
+              });
     }
 });
 

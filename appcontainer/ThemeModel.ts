@@ -67,6 +67,7 @@ const LENGTH_VARS = [
     '--xh-tab-font-size',
     '--xh-title-compact-font-size',
     '--xh-title-compact-height',
+    '--xh-title-compact-icon-size',
     '--xh-title-font-size',
     '--xh-title-height',
     '--xh-title-icon-size',

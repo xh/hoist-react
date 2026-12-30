@@ -7,7 +7,8 @@
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {htmlButton, span} from '@xh/hoist/cmp/layout';
 import {spinner} from '@xh/hoist/cmp/spinner';
-import {tooltip as tooltipCmp, type TooltipProps} from '@xh/hoist/cmp/tooltip';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {
     ComponentSize,
     DomAttrsProps,
@@ -29,7 +30,7 @@ import type {ButtonHTMLAttributes, ReactElement, ReactNode, Ref} from 'react';
 import {useContext} from 'react';
 import './Button.scss';
 import {ButtonGroupContext} from './impl/ButtonGroupContext';
-import {buttonTooltipOpenDelay, tooltipTargetHandlers} from './impl/ButtonTooltip';
+import {buttonTooltipOpenDelay} from './impl/ButtonTooltip';
 
 export interface ButtonProps<M extends HoistModel = null>
     extends
@@ -82,11 +83,8 @@ export interface ButtonProps<M extends HoistModel = null>
      * Desktop only. A mobile button shows no tooltip, but its text still names an icon-only
      * button for assistive tech.
      */
-    tooltip?: string | ButtonTooltipConfig;
+    tooltip?: string | TooltipConfig;
 }
-
-/** Config for a button's `tooltip` - `TooltipProps`, less the props for its target. */
-export type ButtonTooltipConfig = Omit<TooltipProps, 'children' | 'renderTarget' | 'targetTagName'>;
 
 export interface ButtonDefaults {
     /** Default for `ButtonProps.minimal`. Unset to default to true on desktop, false on mobile. */
