@@ -32,6 +32,15 @@ $margin: 32px;
   );
 }
 
+// With the on-screen keyboard open, the container covers only the area above it. DialogLayer sets
+// both viewport vars. The keyboard covers the bottom safe area.
+.xh-dialog__overlay--keyboard-open .xh-dialog__container {
+  min-height: var(--xh-dialog-viewport-height);
+  margin-top: var(--xh-dialog-viewport-top);
+  padding-bottom: 0;
+  --xh-dialog-fill-height: calc(var(--xh-dialog-viewport-height) - var(--xh-safe-area-inset-top));
+}
+
 .xh-dialog {
   width: 500px;
   max-width: calc(100% - 2 * var(--xh-spacing));

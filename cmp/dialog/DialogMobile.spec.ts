@@ -7,6 +7,7 @@
 import {dialog} from '@xh/hoist/cmp/dialog';
 import {popover} from '@xh/hoist/cmp/popover';
 import {initTestAppAsync} from '@xh/hoist/test-support';
+import {stubVisualViewport} from '@xh/hoist/test-support/dom';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
@@ -36,4 +37,72 @@ describe('Dialog on mobile', () => {
         expect(onClose).not.toHaveBeenCalled();
         expect(screen.getByRole('dialog')).toBeTruthy();
     });
+
+    describe('with the on-screen keyboard', () => {
+        it('takes the area above the keyboard while it is open', async () => {
+            const viewport = stubVisualViewport(800);
+            render(dialog({isOpen: true, title: 'Edit'}));
+            await screen.findByRole('dialog');
+            expect(overlay().style.getPropertyValue('--xh-dialog-viewport-height')).toBe('');
+
+            // The browser shrinks the visual viewport, and pans it to reveal the focused input.
+            viewport.update({height: 450, offsetTop: 60});
+            expect(overlay().style.getPropertyValue('--xh-dialog-viewport-height')).toBe('450px');
+            expect(overlay().style.getPropertyValue('--xh-dialog-viewport-top')).toBe('60px');
+
+            viewport.update({height: 800, offsetTop: 0});
+            expect(overlay().style.getPropertyValue('--xh-dialog-viewport-height')).toBe('');
+        });
+
+        it('does not take a zoomed page for an open keyboard', async () => {
+            const viewport = stubVisualViewport(800);
+            render(dialog({isOpen: true, title: 'Edit'}));
+            await screen.findByRole('dialog');
+
+            viewport.update({height: 400, scale: 2});
+            expect(overlay().style.getPropertyValue('--xh-dialog-viewport-height')).toBe('');
+        });
+    });
+
+    describe('on a drag', () => {
+        it('prevents one that nothing under it can scroll, only while open', async () => {
+            const {rerender} = render(dialog({isOpen: true, children: 'Body'}));
+            const el = await screen.findByRole('dialog');
+            expect(dragUp(el)).toBe('prevented');
+
+            rerender(dialog({isOpen: false, children: 'Body'}));
+            expect(dragUp(document.body)).toBe('allowed');
+        });
+
+        it('allows one that scrolls an element, until that element reaches its end', async () => {
+            render(
+                dialog({
+                    isOpen: true,
+                    children: createElement('div', {style: {overflowY: 'auto'}}, 'Long list')
+                })
+            );
+            const el = await screen.findByText('Long list');
+            // jsdom has no layout, so give the list a size.
+            Object.defineProperties(el, {
+                scrollHeight: {value: 500},
+                offsetHeight: {value: 200}
+            });
+            expect(dragUp(el)).toBe('allowed');
+
+            el.scrollTop = 300;
+            expect(dragUp(el)).toBe('prevented');
+        });
+    });
 });
+
+//------------------
+// Helpers
+//------------------
+const overlay = () => document.querySelector<HTMLElement>('.xh-dialog__overlay');
+
+/** Drag a finger up over an element, and report whether the browser may pan or scroll for it. */
+function dragUp(el: Element): 'allowed' | 'prevented' {
+    fireEvent.touchStart(el, {touches: [{clientX: 100, clientY: 300}]});
+    const allowed = fireEvent.touchMove(el, {touches: [{clientX: 100, clientY: 250}]});
+    return allowed ? 'allowed' : 'prevented';
+}

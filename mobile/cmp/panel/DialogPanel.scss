@@ -21,3 +21,9 @@
     }
   }
 }
+
+// Hide the page in any gap between the dialog and the on-screen keyboard, such as while the keyboard
+// slides away.
+.xh-dialog__overlay--keyboard-open:has(.xh-dialog-panel) .xh-dialog__backdrop {
+  background-color: var(--xh-popup-bg);
+}

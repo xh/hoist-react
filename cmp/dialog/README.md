@@ -69,6 +69,9 @@ inside sit on the card surface. The `--xh-popup-*` vars set this look. See "Dial
 Popovers" in the [styles README](../../styles/README.md#dialogs-drawers-and-popovers). For a
 full-screen form on mobile, use `DialogPanel` from `@xh/hoist/mobile/cmp/panel`.
 
+While the on-screen keyboard is open on mobile, a dialog fits in the area above it, so a panel's
+`bbar` stays in view. A drag scrolls only an element that can scroll, not the page behind.
+
 ## Props
 
 | Prop | Type | Default | Notes |

@@ -12,7 +12,7 @@ import {NavigatorModel} from './NavigatorModel';
 import type {PageModel} from './PageModel';
 import {gestureRefresh} from './impl/GestureRefresh';
 import {page} from './impl/Page';
-import {DRAG_ACTIVATOR_SELECTOR} from './impl/Utils';
+import {DRAG_ACTIVATOR_SELECTOR} from '@xh/hoist/utils/impl';
 
 /**
  * Top-level Component within an application, responsible for rendering a stack of

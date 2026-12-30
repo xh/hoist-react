@@ -65,6 +65,20 @@ $border: var(--xh-popup-border-width) solid var(--xh-popup-border-color);
     var(--xh-safe-area-inset-left);
 }
 
+// With the on-screen keyboard open, the container covers only the area above it. DialogLayer sets
+// both viewport vars. The keyboard covers the bottom safe area.
+.xh-drawer__overlay--keyboard-open {
+  .xh-drawer__container {
+    top: var(--xh-dialog-viewport-top);
+    bottom: auto;
+    height: var(--xh-dialog-viewport-height);
+  }
+
+  .xh-drawer {
+    padding-bottom: 0;
+  }
+}
+
 // With `inline`, the drawer covers its parent element, as an inline mask does, and clips to it.
 // It keeps clear of no safe areas, as its parent does that.
 .xh-drawer__overlay.xh-drawer--inline {
