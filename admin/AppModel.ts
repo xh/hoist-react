@@ -4,7 +4,6 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import type {TabConfig} from '@xh/hoist/cmp/tab';
 import {TabContainerModel} from '@xh/hoist/cmp/tab';
@@ -195,12 +194,12 @@ export class AppModel extends HoistAppModel {
                 id: 'activity',
                 title: 'Activity',
                 icon: Icon.analytics(),
-                content: asyncContent({
-                    contentFn: async () => {
+                content: {
+                    loadFn: async () => {
                         await this.initActivityTrackingAsync();
                         return activityTrackingPanel;
                     }
-                })
+                }
             }
         ];
     }

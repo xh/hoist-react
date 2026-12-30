@@ -9,6 +9,7 @@ import {errorBoundary, ErrorBoundaryModel} from '@xh/hoist/cmp/error';
 import {div} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {popover} from '@xh/hoist/cmp/popover';
+import {TabContainerModel} from '@xh/hoist/cmp/tab';
 import type {Content} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
@@ -35,16 +36,16 @@ describe('asyncContent', () => {
         render: ({children}) => children
     });
 
-    it('does not call contentFn until it is rendered', () => {
-        const contentFn = vi.fn(async () => ordersPanel as Content);
+    it('does not call loadFn until it is rendered', () => {
+        const loadFn = vi.fn(async () => ordersPanel as Content);
 
-        asyncContent({contentFn});
+        asyncContent({loadFn});
 
-        expect(contentFn).not.toHaveBeenCalled();
+        expect(loadFn).not.toHaveBeenCalled();
     });
 
     it('shows a mask, then the loaded content', async () => {
-        const content = asyncContent({contentFn: async () => ordersPanel});
+        const content = asyncContent({loadFn: async () => ordersPanel});
 
         const {container} = render(elementFromContent(content));
 
@@ -54,7 +55,7 @@ describe('asyncContent', () => {
     });
 
     it('passes the props a container adds on to the loaded content', async () => {
-        const content = asyncContent({contentFn: async () => ordersPanel});
+        const content = asyncContent({loadFn: async () => ordersPanel});
 
         render(elementFromContent(content, {title: 'Trades'}));
 
@@ -62,16 +63,16 @@ describe('asyncContent', () => {
     });
 
     it('renders a loaded function that returns an element', async () => {
-        const content = asyncContent({contentFn: async () => () => div('Plain')});
+        const content = asyncContent({loadFn: async () => () => div('Plain')});
 
         render(elementFromContent(content));
 
         expect(await screen.findByText('Plain')).not.toBeNull();
     });
 
-    it('runs contentFn again, for a new result, each time it mounts', async () => {
+    it('runs loadFn again, for a new result, each time it mounts', async () => {
         let version = 0;
-        const content = asyncContent({contentFn: async () => div(`Version ${++version}`)});
+        const content = asyncContent({loadFn: async () => div(`Version ${++version}`)});
 
         const first = render(elementFromContent(content));
         await screen.findByText('Version 1');
@@ -82,20 +83,20 @@ describe('asyncContent', () => {
     });
 
     it('keeps its result when a host that creates it inline renders again', async () => {
-        const contentFn = vi.fn(async () => ordersPanel as Content),
-            host = () => elementFromContent(asyncContent({contentFn: () => contentFn()}));
+        const loadFn = vi.fn(async () => ordersPanel as Content),
+            host = () => elementFromContent(asyncContent({loadFn: () => loadFn()}));
 
         const {rerender} = render(host());
         await screen.findByText('Orders');
         rerender(host());
 
         expect(screen.getByText('Orders')).not.toBeNull();
-        expect(contentFn).toHaveBeenCalledTimes(1);
+        expect(loadFn).toHaveBeenCalledTimes(1);
     });
 
     it('loads the new content when a host swaps it under a new key', async () => {
         const order = (id: number) =>
-            elementFromContent(asyncContent({contentFn: async () => div(`Order ${id}`)}), {
+            elementFromContent(asyncContent({loadFn: async () => div(`Order ${id}`)}), {
                 key: id
             });
 
@@ -107,12 +108,12 @@ describe('asyncContent', () => {
     });
 
     it('runs in a popover each time it opens, and not while it is closed', async () => {
-        const contentFn = vi.fn(async () => ordersPanel as Content),
+        const loadFn = vi.fn(async () => ordersPanel as Content),
             host = (isOpen: boolean) =>
-                popover({isOpen, children: div('Details'), content: asyncContent({contentFn})});
+                popover({isOpen, children: div('Details'), content: asyncContent({loadFn})});
 
         const {rerender} = render(host(false));
-        expect(contentFn).not.toHaveBeenCalled();
+        expect(loadFn).not.toHaveBeenCalled();
 
         rerender(host(true));
         await screen.findByText('Orders');
@@ -121,14 +122,14 @@ describe('asyncContent', () => {
         rerender(host(true));
         await screen.findByText('Orders');
 
-        expect(contentFn).toHaveBeenCalledTimes(2);
+        expect(loadFn).toHaveBeenCalledTimes(2);
     });
 
     it('does not report a failure after it unmounts', async () => {
         const handleException = vi.spyOn(XH, 'handleException');
         let fail: (e: Error) => void;
         const content = asyncContent({
-            contentFn: () => new Promise<Content>((_, reject) => (fail = reject))
+            loadFn: () => new Promise<Content>((_, reject) => (fail = reject))
         });
 
         render(elementFromContent(content)).unmount();
@@ -139,9 +140,9 @@ describe('asyncContent', () => {
         handleException.mockRestore();
     });
 
-    it('shows an error message in place of the content when contentFn fails', async () => {
+    it('shows an error message in place of the content when loadFn fails', async () => {
         const content = asyncContent({
-            contentFn: () => Promise.reject(new Error('Chunk failed to load'))
+            loadFn: () => Promise.reject(new Error('Chunk failed to load'))
         });
 
         render(app(elementFromContent(content)));
@@ -150,13 +151,13 @@ describe('asyncContent', () => {
         expect(screen.getByText('Unable to load content')).not.toBeNull();
     });
 
-    it('runs contentFn again on Retry after a failure', async () => {
+    it('runs loadFn again on Retry after a failure', async () => {
         let fail = true;
-        const contentFn = vi.fn(async () => {
+        const loadFn = vi.fn(async () => {
                 if (fail) throw new Error('Chunk failed to load');
                 return ordersPanel as Content;
             }),
-            content = asyncContent({contentFn});
+            content = asyncContent({loadFn});
 
         render(app(elementFromContent(content)));
         await screen.findByText('Chunk failed to load');
@@ -164,17 +165,17 @@ describe('asyncContent', () => {
         fireEvent.click(screen.getByText('Retry'));
 
         expect(await screen.findByText('Orders')).not.toBeNull();
-        expect(contentFn).toHaveBeenCalledTimes(2);
+        expect(loadFn).toHaveBeenCalledTimes(2);
     });
 
-    it('shows a custom error display, whose retry runs contentFn again', async () => {
+    it('shows a custom error display, whose retry runs loadFn again', async () => {
         let fail = true;
-        const contentFn = vi.fn(async () => {
+        const loadFn = vi.fn(async () => {
                 if (fail) throw new Error('Chunk failed to load');
                 return ordersPanel as Content;
             }),
             content = asyncContent({
-                contentFn,
+                loadFn,
                 errorRenderer: (e: Error, retry) =>
                     div({className: 'custom-error', onClick: retry, children: e.message})
             });
@@ -185,7 +186,7 @@ describe('asyncContent', () => {
         fireEvent.click(errorDisplay);
 
         expect(await screen.findByText('Orders')).not.toBeNull();
-        expect(contentFn).toHaveBeenCalledTimes(2);
+        expect(loadFn).toHaveBeenCalledTimes(2);
     });
 
     it("leaves errors from the loaded content to the host's ErrorBoundary", async () => {
@@ -195,7 +196,7 @@ describe('asyncContent', () => {
                     throw new Error('Render failed');
                 }
             }),
-            content = asyncContent({contentFn: async () => failingPanel}),
+            content = asyncContent({loadFn: async () => failingPanel}),
             model = new ErrorBoundaryModel();
 
         render(errorBoundary({model, children: elementFromContent(content)}));
@@ -205,7 +206,7 @@ describe('asyncContent', () => {
 
     it('shows a custom mask while the content loads', async () => {
         const content = asyncContent({
-            contentFn: async () => ordersPanel,
+            loadFn: async () => ordersPanel,
             mask: mask({isDisplayed: true, message: 'Loading orders...'})
         });
 
@@ -219,7 +220,7 @@ describe('asyncContent', () => {
     it('shows a mask by default, and none when mask is false or null', () => {
         const hasMask = (opts?: {mask: boolean}) => {
             const content = asyncContent({
-                    contentFn: () => new Promise<Content>(() => {}),
+                    loadFn: () => new Promise<Content>(() => {}),
                     ...opts
                 }),
                 {container} = render(elementFromContent(content));
@@ -232,10 +233,21 @@ describe('asyncContent', () => {
         expect(hasMask({mask: null})).toBe(false);
     });
 
+    it('loads a tab whose content is a loadFn config when the tab renders', async () => {
+        const loadFn = vi.fn(async () => ordersPanel as Content),
+            model = new TabContainerModel({tabs: [{id: 'orders', content: {loadFn}}]});
+
+        expect(loadFn).not.toHaveBeenCalled();
+        render(elementFromContent(model.tabs[0].content));
+
+        expect(await screen.findByText('Orders')).not.toBeNull();
+        expect(loadFn).toHaveBeenCalledTimes(1);
+    });
+
     it('rejects, by type, a function that resolves with a whole module', () => {
-        const contentFn = async () => ({ordersPanel});
+        const loadFn = async () => ({ordersPanel});
 
         // @ts-expect-error - the function resolves with a module, not with content.
-        asyncContent({contentFn});
+        asyncContent({loadFn});
     });
 });

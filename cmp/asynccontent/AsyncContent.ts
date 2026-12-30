@@ -17,7 +17,7 @@ import type {ReactElement, ReactNode} from 'react';
 
 export interface AsyncContentProps extends HoistProps {
     /** Async function that does any setup needed, then resolves with the content. */
-    contentFn: () => Promise<Content>;
+    loadFn: () => Promise<Content>;
 
     /**
      * Mask to show while the content loads. Defaults to true, which shows a standard Hoist mask
@@ -28,7 +28,7 @@ export interface AsyncContentProps extends HoistProps {
 
     /**
      * Custom display for a failed load, in place of the default error message. Call `retry` to run
-     * `contentFn` again. Use it where the default message does not fit, such as a small cell.
+     * `loadFn` again. Use it where the default message does not fit, such as a small cell.
      */
     errorRenderer?: (error: unknown, retry: () => void) => ReactNode;
 }
@@ -47,7 +47,7 @@ export interface AsyncContentProps extends HoistProps {
  * {
  *     id: 'charts',
  *     content: asyncContent({
- *         contentFn: () => import('./charts/ChartsTab').then(it => it.chartsTab)
+ *         loadFn: () => import('./charts/ChartsTab').then(it => it.chartsTab)
  *     })
  * }
  * ```
@@ -58,7 +58,7 @@ export interface AsyncContentProps extends HoistProps {
  * popover({
  *     children: button({text: 'Details'}),
  *     content: asyncContent({
- *         contentFn: async () => {
+ *         loadFn: async () => {
  *             const order = await XH.fetchJson({url: `orders/${id}`});
  *             return orderDetails({order});
  *         }
@@ -73,7 +73,7 @@ export interface AsyncContentProps extends HoistProps {
  *
  * ```ts
  * asyncContent({
- *     contentFn: async () => {
+ *     loadFn: async () => {
  *         if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
  *         return tradesTab;
  *     }
@@ -85,9 +85,9 @@ export interface AsyncContentProps extends HoistProps {
  * button shows in place of the content, or set `errorRenderer` to show your own. Errors thrown by the loaded content go to the hosting
  * container's `ErrorBoundary`, as for any other content.
  *
- * Props other than `contentFn` and `mask`, including any a host adds, pass on to the loaded content.
- * A later `contentFn` is ignored while the component stays mounted, so a host that swaps one async
- * content for another in the same place must give each its own `key`.
+ * Props other than `loadFn`, `mask` and `errorRenderer`, including any a host adds, pass on to the
+ * loaded content. A later `loadFn` is ignored while the component stays mounted, so a host that
+ * swaps one async content for another in the same place must give each its own `key`.
  *
  * Code imported statically elsewhere in the app stays in the initial bundle, so the module passed
  * to `import()` must not also be imported at the top of another eagerly loaded file.
@@ -95,7 +95,7 @@ export interface AsyncContentProps extends HoistProps {
 export const [AsyncContent, asyncContent] = hoistCmp.withFactory<AsyncContentProps>({
     displayName: 'AsyncContent',
     model: false,
-    render({contentFn, mask = true, errorRenderer, ...contentProps}) {
+    render({loadFn, mask = true, errorRenderer, ...contentProps}) {
         const model = useLocalModel(AsyncContentLocalModel),
             {content, error} = model;
 
@@ -143,8 +143,8 @@ class AsyncContentLocalModel extends HoistModel {
 
     private async loadContentAsync() {
         try {
-            const content = await this.componentProps.contentFn();
-            throwIf(content == null, 'asyncContent() | contentFn resolved with no content.');
+            const content = await this.componentProps.loadFn();
+            throwIf(content == null, 'asyncContent() | loadFn resolved with no content.');
             runInAction(() => (this.content = content));
         } catch (e) {
             if (this.isDestroyed) return;

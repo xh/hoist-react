@@ -446,8 +446,9 @@ export const viewManagers = new ViewManagers();
 
 ### Create a View Manager for One Tab
 
-If only one tab uses a VMM, you can create it in the `contentFn` of that tab's
-[`asyncContent`](../asynccontent/AsyncContent.ts) instead of in `AppModel.initAsync()`. Other users
+If only one tab uses a VMM, you can create it in the `loadFn` of that tab's
+[`content`](../tab/README.md#load-a-tabs-code-on-demand) instead of in
+`AppModel.initAsync()`. Other users
 then do not wait for it, and a failed load affects only that tab. The Admin Console's Activity tab
 does this.
 
