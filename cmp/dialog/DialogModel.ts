@@ -6,9 +6,10 @@
  */
 import type {Persistable, PersistOptions} from '@xh/hoist/core';
 import {HoistModel, PersistableState, PersistenceProvider} from '@xh/hoist/core';
-import {action, bindable, observable, runInAction} from '@xh/hoist/mobx';
+import {action, bindable, computed, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {observeResize, throwIf} from '@xh/hoist/utils/js';
 import {createObservableRef} from '@xh/hoist/utils/react';
+import {clamp, invokeMap} from 'lodash';
 import type {MouseEvent, PointerEvent} from 'react';
 
 /**
@@ -38,8 +39,8 @@ export interface DialogConfig {
 export interface DialogPersistState {
     width?: number;
     height?: number;
-    offsetX?: number;
-    offsetY?: number;
+    x?: number;
+    y?: number;
     maximized?: boolean;
 }
 
@@ -72,11 +73,15 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     /** Height set by the user, in px. Null for the dialog's own height. */
     @bindable accessor height: number = null;
 
-    /** Horizontal offset from the centered position, in px. */
-    @bindable accessor offsetX: number = 0;
+    /**
+     * Distance from the left of the window set by the user, in px. Null for centered. The dialog
+     * always renders within the window, but a smaller window does not change this value. The dialog
+     * returns to it when there is room again.
+     */
+    @bindable accessor x: number = null;
 
-    /** Vertical offset from the centered position, in px. */
-    @bindable accessor offsetY: number = 0;
+    /** Distance from the top of the window set by the user, in px. Null for centered. See `x`. */
+    @bindable accessor y: number = null;
 
     /** True while the dialog fills the window. */
     @observable accessor maximized: boolean = false;
@@ -97,17 +102,18 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.maximizable = maximizable;
 
         if (draggable || resizable) {
-            // Keep the open dialog in the window: on open, perhaps from a larger persisted window,
-            // as its content grows and as the window shrinks. End any gesture cut short by a close.
+            // Measure the room to move while open, as the content or the window changes size. End
+            // any gesture cut short by a close.
             this.addReaction({
                 track: () => this.ref.current,
                 run: el => {
                     this.gesture = null;
                     this.unwatchSize();
                     if (!el) return;
-                    this.clampPosition();
-                    this.resizeObserver = observeResize(this.clampPosition, el);
-                    window.addEventListener('resize', this.clampPosition);
+                    this.updateRoom();
+                    this.resizeObservers = [el, getContainer(el)].map(it =>
+                        observeResize(this.updateRoom, it)
+                    );
                 }
             });
         }
@@ -131,6 +137,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     @action
     setMaximized(maximized: boolean) {
         throwIf(maximized && !this.maximizable, 'Dialog does not support maximizing.');
+        // Maximizing removes the resize handles, so one in use never gets its pointer up.
+        this.gesture = null;
         this.maximized = maximized;
     }
 
@@ -141,8 +149,7 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     /** Restore the dialog's own size and centered position. */
     @action
     reset() {
-        this.width = this.height = null;
-        this.offsetX = this.offsetY = 0;
+        this.width = this.height = this.x = this.y = null;
         this.maximized = false;
     }
 
@@ -150,19 +157,19 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     // Persistable Interface
     //---------------------------------------------
     getPersistableState(): PersistableState<DialogPersistState> {
-        const {width, height, offsetX, offsetY, maximized} = this,
+        const {width, height, x, y, maximized} = this,
             ret: DialogPersistState = {};
         if (this.resizable) Object.assign(ret, {width, height});
-        if (this.draggable) Object.assign(ret, {offsetX, offsetY});
+        if (this.draggable) Object.assign(ret, {x, y});
         if (this.maximizable) ret.maximized = maximized;
         return new PersistableState(ret);
     }
 
     @action
     setPersistableState(state: PersistableState<DialogPersistState>) {
-        const {width, height, offsetX, offsetY, maximized} = state.value;
+        const {width, height, x, y, maximized} = state.value;
         if (this.resizable) Object.assign(this, {width: width ?? null, height: height ?? null});
-        if (this.draggable) Object.assign(this, {offsetX: offsetX ?? 0, offsetY: offsetY ?? 0});
+        if (this.draggable) Object.assign(this, {x: x ?? null, y: y ?? null});
         if (this.maximizable) this.maximized = maximized ?? false;
     }
 
@@ -172,15 +179,27 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     /** The dialog element, while open. @internal */
     ref = createObservableRef<HTMLDivElement>();
 
+    /** Rendered `x`, kept within the window. Null for centered. @internal */
+    @computed
+    get left(): number {
+        return keepWithin(this.x, this.room?.x);
+    }
+
+    /** Rendered `y`, kept within the window. Null for centered. @internal */
+    @computed
+    get top(): number {
+        return keepWithin(this.y, this.room?.y);
+    }
+
     /** Start a move from the title bar. @internal */
     onHeaderPointerDown = (e: PointerEvent) => {
-        if (!this.draggable || (e.target as Element).closest('button')) return;
+        if (!this.draggable || !isTitleBarEvent(e)) return;
         this.startGesture(e, null);
     };
 
     /** Toggle maximized on a double-click on the title bar. @internal */
     onHeaderDoubleClick = (e: MouseEvent) => {
-        if (this.maximizable && !(e.target as Element).closest('button')) this.toggleMaximized();
+        if (this.maximizable && isTitleBarEvent(e)) this.toggleMaximized();
     };
 
     /** Start a resize from an edge or corner. @internal */
@@ -188,9 +207,16 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.startGesture(e, handle);
     }
 
-    /** Restore the dialog's own size on a double-click on an edge or corner. @internal */
+    /**
+     * Restore the dialog's own size on a double-click on an edge or corner. Center it too if not
+     * draggable, as the user has no other way to undo the position set by a resize.
+     * @internal
+     */
     onHandleDoubleClick = () => {
-        runInAction(() => (this.width = this.height = null));
+        runInAction(() => {
+            this.width = this.height = null;
+            if (!this.draggable) this.x = this.y = null;
+        });
     };
 
     /** @internal */
@@ -200,42 +226,40 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
         const dx = e.clientX - g.pointerX,
             dy = e.clientY - g.pointerY,
-            {rect, handle} = g;
+            {el, handle, area} = g;
+
+        // Ignore the small movement of a click, which would otherwise set the position.
+        if (!g.started && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        g.started = true;
 
         runInAction(() => {
             if (!handle) {
-                this.offsetX = clampOffset(
-                    g.offsetX + dx,
-                    rect.left - g.offsetX,
-                    rect.width,
-                    window.innerWidth
-                );
-                this.offsetY = clampOffset(
-                    g.offsetY + dy,
-                    rect.top - g.offsetY,
-                    rect.height,
-                    window.innerHeight
-                );
+                this.x = keepWithin(g.x + dx, this.room.x);
+                this.y = keepWithin(g.y + dy, this.room.y);
                 return;
             }
 
-            // The dialog is centered, so it grows on both sides. Move it by half of each change
-            // in size, to keep the edge opposite the handle in place. Grow no further than the
-            // window, and read back the size the dialog takes within its min and max limits.
-            if (handle.includes('e') || handle.includes('w')) {
-                const sign = handle.includes('e') ? 1 : -1,
-                    room = sign > 0 ? window.innerWidth - rect.left : rect.right;
-                g.el.style.width = Math.min(rect.width + sign * dx, room) + 'px';
-                this.width = g.el.offsetWidth;
-                this.offsetX = g.offsetX + (sign * (this.width - rect.width)) / 2;
+            // Set the position too, so a centered dialog stays put as it changes size. Grow no
+            // further than the window. A resize from the left or top holds the opposite edge.
+            this.x = g.x;
+            this.y = g.y;
+            if (handle.includes('e')) {
+                this.width = applySize(el, 'width', g.width + dx, area.width - g.x);
             }
-            if (handle.includes('s') || handle.includes('n')) {
-                const sign = handle.includes('s') ? 1 : -1,
-                    room = sign > 0 ? window.innerHeight - rect.top : rect.bottom;
-                g.el.style.height = Math.min(rect.height + sign * dy, room) + 'px';
-                this.height = g.el.offsetHeight;
-                this.offsetY = g.offsetY + (sign * (this.height - rect.height)) / 2;
+            if (handle.includes('w')) {
+                const right = g.x + g.width;
+                this.width = applySize(el, 'width', g.width - dx, right);
+                this.x = right - this.width;
             }
+            if (handle.includes('s')) {
+                this.height = applySize(el, 'height', g.height + dy, area.height - g.y);
+            }
+            if (handle.includes('n')) {
+                const bottom = g.y + g.height;
+                this.height = applySize(el, 'height', g.height - dy, bottom);
+                this.y = bottom - this.height;
+            }
+            this.updateRoom();
         });
     };
 
@@ -247,23 +271,25 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     //-----------------
     // Implementation
     //-----------------
-    // State of an in-progress move or resize.
+    // State of an in-progress move or resize, with the dialog's size and position at its start.
     private gesture: {
         handle: DialogResizeHandle;
         el: HTMLElement;
-        rect: DOMRect;
+        area: Bounds;
         pointerX: number;
         pointerY: number;
-        offsetX: number;
-        offsetY: number;
-    } = null;
+        // True once the pointer has moved far enough to be a drag, not a click.
+        started: boolean;
+    } & Bounds = null;
 
-    private resizeObserver: ResizeObserver = null;
+    // Greatest `x` and `y` that keep the open dialog in the window.
+    @observableRef private accessor room: {x: number; y: number} = null;
+
+    private resizeObservers: ResizeObserver[] = [];
 
     private unwatchSize() {
-        this.resizeObserver?.disconnect();
-        this.resizeObserver = null;
-        window.removeEventListener('resize', this.clampPosition);
+        invokeMap(this.resizeObservers, 'disconnect');
+        this.resizeObservers = [];
     }
 
     private startGesture(e: PointerEvent, handle: DialogResizeHandle) {
@@ -273,43 +299,89 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         // Stop text selection while dragging.
         e.preventDefault();
         (e.currentTarget as Element).setPointerCapture(e.pointerId);
+
+        // Start from where the dialog is, which for a smaller window is not at its own `x` and `y`.
+        const area = getArea(el),
+            {left, top, width, height} = el.getBoundingClientRect();
         this.gesture = {
             handle,
             el,
-            rect: el.getBoundingClientRect(),
+            area,
             pointerX: e.clientX,
             pointerY: e.clientY,
-            offsetX: this.offsetX,
-            offsetY: this.offsetY
+            started: false,
+            x: Math.round(left - area.x),
+            y: Math.round(top - area.y),
+            width,
+            height
         };
     }
 
-    private clampPosition = () => {
+    private updateRoom = () => {
         const el = this.ref.current;
-        // A gesture keeps itself in the window.
-        if (!el || this.maximized || this.gesture) return;
-        const rect = el.getBoundingClientRect();
-        runInAction(() => {
-            this.offsetX = clampOffset(
-                this.offsetX,
-                rect.left - this.offsetX,
-                rect.width,
-                window.innerWidth
-            );
-            this.offsetY = clampOffset(
-                this.offsetY,
-                rect.top - this.offsetY,
-                rect.height,
-                window.innerHeight
-            );
-        });
+        // A maximized dialog has no room. Keep the last value, for when it is restored.
+        if (!el || this.maximized) return;
+        const area = getArea(el),
+            {width, height} = el.getBoundingClientRect();
+        runInAction(() => (this.room = {x: area.width - width, y: area.height - height}));
     };
 }
 
+/** Distance in px that the pointer must move, while pressed, to start a move or resize. */
+const DRAG_THRESHOLD = 3;
+
+interface Bounds {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+function getContainer(el: HTMLElement): HTMLElement {
+    return el.closest('.xh-dialog__container');
+}
+
+/** The area a dialog can use - its container, which fills the window, less any safe area insets. */
+function getArea(el: HTMLElement): Bounds {
+    const container = getContainer(el),
+        {left, top, width, height} = container.getBoundingClientRect(),
+        style = window.getComputedStyle(container),
+        [pt, pr, pb, pl] = [
+            style.paddingTop,
+            style.paddingRight,
+            style.paddingBottom,
+            style.paddingLeft
+        ].map(it => parseFloat(it) || 0);
+    return {x: left + pl, y: top + pt, width: width - pl - pr, height: height - pt - pb};
+}
+
 /**
- * Clamp an offset to keep the dialog in the window, given where the dialog starts with no offset.
- * A dialog larger than the window keeps its start - and so its title bar - in view.
+ * Limit a position to the room for it. A dialog larger than the window keeps its start - and so its
+ * title bar - in view.
  */
-function clampOffset(offset: number, base: number, size: number, limit: number): number {
-    return Math.max(-base, Math.min(offset, limit - size - base));
+function keepWithin(pos: number, room: number): number {
+    if (pos == null || room == null) return pos;
+    return Math.max(0, Math.min(pos, room));
+}
+
+/**
+ * True for an event on the title bar itself. A control in the title keeps its own events, as does
+ * a menu or popover opened from one. Those render in a portal, but React still bubbles their events
+ * to the title bar.
+ */
+function isTitleBarEvent(e: MouseEvent): boolean {
+    const target = e.target as Element;
+    return e.currentTarget.contains(target) && !target.closest(TITLE_CONTROLS);
+}
+
+const TITLE_CONTROLS = 'button, a[href], input, select, textarea, label, [role=button], .xh-input';
+
+/** Size the dialog element, and return the size it takes within its min and max limits. */
+function applySize(el: HTMLElement, dim: 'width' | 'height', size: number, limit: number): number {
+    // CSS ignores a negative size, which would leave the last one in place.
+    el.style[dim] = clamp(size, 0, limit) + 'px';
+    const ret = dim === 'width' ? el.offsetWidth : el.offsetHeight;
+    // Leave the size taken on the element, as React skips a style it has already rendered.
+    el.style[dim] = ret + 'px';
+    return ret;
 }

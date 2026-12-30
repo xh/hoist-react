@@ -6,7 +6,7 @@
  */
 import {button} from '@xh/hoist/cmp/button';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
-import {div} from '@xh/hoist/cmp/layout';
+import {div, fragment} from '@xh/hoist/cmp/layout';
 import type {
     HoistModel,
     HoistProps,
@@ -16,8 +16,8 @@ import type {
 } from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
+import {omit} from 'lodash';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
 import type {DialogResizeHandle} from './DialogModel';
 import {DialogModel} from './DialogModel';
@@ -98,21 +98,25 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
     }),
 
     render({model, className, children, ...props}) {
-        const {resizable, draggable, maximizable, maximized, width, height, offsetX, offsetY} =
-            model;
+        const {resizable, draggable, maximizable, maximized, width, height, left, top} = model;
         if (!resizable && !draggable && !maximizable) {
             return dialogLayer({...props, className, children, block: 'xh-dialog'});
         }
 
-        // Maximized drops the layout props and the user's size and position.
-        const layout = maximized
-            ? getNonLayoutProps(props)
-            : {
-                  ...props,
-                  width: width ?? props.width,
-                  height: height ?? props.height,
-                  style: {...props.style, left: offsetX, top: offsetY}
-              };
+        // Maximized drops the size and position set by props, by `style` and by the user. A dialog that
+        // moves or resizes keeps no margin, and uses its own to place itself.
+        const dropKeys = maximized ? SIZE_KEYS : draggable || resizable ? MARGIN_KEYS : [],
+            layout = {...omit(props, dropKeys), style: omit(props.style, dropKeys)};
+        if (!maximized) {
+            Object.assign(
+                layout,
+                {width: width ?? props.width, height: height ?? props.height},
+                // Auto margins on the far sides turn off centering, so the position is from the
+                // window's left and top.
+                left != null ? {left, marginLeft: 0, marginRight: 'auto'} : null,
+                top != null ? {top, marginTop: 0, marginBottom: 'auto'} : null
+            );
+        }
 
         return dialogLayer({
             ...layout,
@@ -143,9 +147,11 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             }),
             children: [
                 children,
-                ...(resizable && !maximized
-                    ? HANDLES.map(h => resizeHandle({key: h, handle: h}))
-                    : [])
+                // One child, even when omitted, so that maximizing does not remount the content.
+                fragment({
+                    omit: !resizable || maximized,
+                    children: HANDLES.map(h => resizeHandle({key: h, handle: h}))
+                })
             ]
         });
     }
@@ -155,6 +161,22 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
 // Implementation
 //------------------------
 const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+const MARGIN_KEYS = ['margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft'];
+
+/** Layout props that size or place a dialog, so do not apply while it is maximized. */
+const SIZE_KEYS = [
+    ...MARGIN_KEYS,
+    'width',
+    'minWidth',
+    'maxWidth',
+    'height',
+    'minHeight',
+    'maxHeight',
+    'position',
+    'top',
+    'left'
+];
 
 interface ResizeHandleProps extends HoistProps<DialogModel> {
     handle: DialogResizeHandle;

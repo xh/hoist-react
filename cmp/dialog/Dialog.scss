@@ -25,9 +25,6 @@ $margin: 32px;
   min-height: 100%;
   padding: var(--xh-safe-area-inset);
   user-select: none;
-  // Clip the resize handles, which sit half outside the dialog, at the window's edge. Otherwise a
-  // dialog moved against the edge makes the overlay scroll.
-  overflow: clip;
   // Internal, not a theme var: the height of the window inside its safe areas. The dialog takes
   // its height limit from this.
   --xh-dialog-fill-height: calc(
@@ -47,9 +44,20 @@ $margin: 32px;
   user-select: text;
 }
 
-// Offset from its centered position by a DialogModel, with `left` and `top`.
+// Placed by a DialogModel, with `left` and `top`.
 .xh-dialog {
   position: relative;
+}
+
+// Start a dialog that is wider than the window at its left, with its title in view.
+.xh-dialog__container:has(> .xh-dialog--draggable, > .xh-dialog > .xh-dialog__resize-handle) {
+  justify-content: safe center;
+}
+
+// Clip the resize handles, which sit half outside the dialog, at the window's edge. Otherwise a
+// dialog moved against the edge makes the overlay scroll.
+.xh-dialog__container:has(> .xh-dialog > .xh-dialog__resize-handle) {
+  overflow: clip;
 }
 
 // A resizable dialog's least size, unless its own `minWidth` or `minHeight` replaces it.
@@ -60,6 +68,13 @@ $margin: 32px;
 
 .xh-dialog--draggable > .xh-dialog__header {
   cursor: move;
+  // Let a touch drag move the dialog, rather than scroll.
+  touch-action: none;
+}
+
+// A drag or double-click on the title bar does not select its text.
+.xh-dialog--draggable > .xh-dialog__header,
+.xh-dialog__header:has(> .xh-dialog__maximize-button) {
   user-select: none;
 }
 
