@@ -284,11 +284,11 @@ desktop and 200px on mobile. A desktop input's size sets its own natural width. 
 | Parent | Default width |
 |--------|---------------|
 | A block, a vbox or a `FormField`, which stack the input | Fills the parent |
-| An hbox, a toolbar or a panel header, which lay it out in a row | Its natural width |
+| An hbox, a toolbar, an app bar or a panel header, which lay it out in a row | Its natural width |
 | A parent that sizes to its content | Its natural width |
 | Any parent, for a desktop `DateInput` | Its natural width, which fits its date format |
 | A block, a vbox or a `FormField`, for an `IconPicker` | Its natural width |
-| A toolbar or panel header, for a `Picker` or `IconPicker` | Its content, as for a button |
+| A toolbar or panel header, for a `Picker`, `IconPicker` or `ColorInput` | Its content, as for a button |
 
 An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
 `width: 'fit-content'` to keep an input at its natural width where it would fill. A desktop
