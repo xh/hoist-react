@@ -23,7 +23,7 @@ import type {CSSProperties, ReactNode} from 'react';
 import type {IntRange} from 'type-fest';
 import type {FormatOptions} from './FormatMisc';
 import {fmtSpan} from './FormatMisc';
-import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, saveOriginal} from './impl/Utils';
+import {bigIntToNumber, DEFAULT_COLOR_SPEC, ROUNDED_ZERO, saveOriginal} from './impl/Utils';
 
 const THOUSAND = 1000,
     MILLION = 1000000,
@@ -194,9 +194,12 @@ export interface ColorClassSpec {
  *
  * If no options are given, a heuristic based auto-rounding will occur.
  *
+ * A `bigint` formats as the nearest number, so digits past the safe integer range are approximate.
+ *
  * @returns a ReactNode.  For an HTML string use `asHtml = true`.
  */
-export function fmtNumber(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtNumber(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     let {
         nullDisplay = '',
         zeroDisplay = null,
@@ -283,7 +286,8 @@ export function fmtNumber(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render number in thousands.
  */
-export function fmtThousands(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtThousands(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -295,7 +299,8 @@ export function fmtThousands(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render number in millions.
  */
-export function fmtMillions(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtMillions(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -308,7 +313,8 @@ export function fmtMillions(v: number, opts?: NumberFormatOptions): ReactNode {
 /**
  * Render number in billions.
  */
-export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtBillions(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -327,7 +333,8 @@ export function fmtBillions(v: number, opts?: NumberFormatOptions): ReactNode {
  * A value that would round to 1,000 of one unit takes the next enabled unit: `1.00b`, not
  * `1,000.00m`. A string `label` follows the unit, as in `1.20b USD` for `label: ' USD'`.
  */
-export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode {
+export function fmtQuantity(v: number | bigint, opts?: QuantityFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -378,7 +385,8 @@ export function fmtQuantity(v: number, opts?: QuantityFormatOptions): ReactNode 
 /**
  * Render market price.
  */
-export function fmtPrice(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtPrice(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -395,7 +403,8 @@ export function fmtPrice(v: number, opts?: NumberFormatOptions): ReactNode {
  * Render a number as a percent. Value will be multiplied by 100 to calculated the percentage.
  * This behavior purposefully matches Microsoft Excel's percentage formatting.
  */
-export function fmtPercent(v: number, opts?: NumberFormatOptions): ReactNode {
+export function fmtPercent(v: number | bigint, opts?: NumberFormatOptions): ReactNode {
+    v = bigIntToNumber(v);
     opts = {...opts};
     saveOriginal(v, opts);
     if (isInvalidInput(v)) return fmtNumber(v, opts);
@@ -411,7 +420,7 @@ export function fmtPercent(v: number, opts?: NumberFormatOptions): ReactNode {
  * @param v - value to format.
  * @param opts - set key 'ledger' to true to use ledger format, default false
  */
-export function fmtNumberTooltip(v: number, opts?: {ledger?: boolean}): string {
+export function fmtNumberTooltip(v: number | bigint, opts?: {ledger?: boolean}): string {
     return fmtNumber(v, {
         ledger: opts?.ledger,
         forceLedgerAlign: false,

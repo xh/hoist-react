@@ -81,24 +81,23 @@ machine at user scope, which covers every repo and worktree and auto-updates. If
 appear in your available skills, tell the developer the plugin is missing and give them the
 command `claude plugin install xh@hoist-ai --scope user`. Offer to run it for them.
 
-Four of its skills apply in this repo:
+These skills apply in this repo:
 
 - `xh:clear-writing` - house style for CHANGELOG entries, PR descriptions, docs, and comments.
   Prose written here follows its rules. Lint a draft with its script before you commit it.
+- `xh:curate-changelog` - merges and trims the changelog entries for a release. See
+  [Changelog Maintenance](#changelog-maintenance).
 - `xh:dev-servers` - rules for running an app's dev servers with `xh-server` and `xh-checkouts`.
   Its description skips repos that are not Hoist apps, so load it yourself before you run Toolbox
   against this checkout.
+- `xh:right-size` - weighs the complexity a change adds against the cases it covers.
 - `xh:setup-worktree` - provisions a runnable worktree. It knows this repo has no `client-app/`.
-- `xh:using-hoist-react-reference` - routes Hoist API questions to the MCP tools above. It
-  restates what this file already says, so it adds little here. It is the skill that app
-  developers rely on, so keep it enabled. It still describes the stdio server and CLI tools this
-  repo used to ship, and needs updating for the Hoist Docs service.
+- `xh:using-hoist-reference` - rules for looking up Hoist APIs with the MCP tools above. It is
+  written for app developers and overlaps with this file.
 
-The other skills are for Hoist applications and do not apply to this library:
-
-- `xh:onboard-app` and `xh:hoist-upgrade` expect an app with a `client-app/` folder. To write
-  upgrade notes for a hoist-react release, use this repo's own `xh-upgrade-notes` skill instead.
-- `xh:using-hoist-core-reference` covers Grails and Groovy code, which this repo has none of.
+The other skills, `xh:check-app-setup` and `xh:hoist-upgrade`, do not apply to this library. They
+expect an app with a `client-app/` folder. To write upgrade notes for a hoist-react release, use
+this repo's own `xh-upgrade-notes` skill instead.
 
 The plugin loads from the marketplace copy, not from a sibling `../hoist-ai` checkout. To try a
 local skill change, install the plugin from that path as hoist-ai's own `CLAUDE.md` describes.
@@ -417,8 +416,9 @@ entries go, section headers, voice, the issue/PR-link policy, and breaking-chang
 The essentials: new entries go in a fragment file in `changelog.d/`, never in `CHANGELOG.md`. Add
 one with `pnpm changelog add <section> "<text>"`. Run `pnpm changelog check` before you commit.
 
-**Before a release**, run the `xh-curate-changelog` skill. It merges the fragments into one short,
-ordered entry and cuts detail that belongs in the upgrade notes or docs.
+**At a release**, run `pnpm changelog release <version>`, then curate the new block in
+`CHANGELOG.md` with the `/xh:curate-changelog` skill. See
+[Curating a Release](docs/changelog-format.md#curating-a-release).
 
 **Versioning:** `develop` always holds the next major version as a snapshot, for example
 `90.0.0-SNAPSHOT` while 89.x releases ship. Minor and patch releases never move it. See

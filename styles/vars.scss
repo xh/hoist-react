@@ -734,6 +734,17 @@ body {
   // it still shows against it.
   --xh-slider-handle-disabled-bg: var(--xh-neutral-6);
 
+  // Height of a horizontal slider with labels, less its padding. A standard toolbar sets its own
+  // height and label offset.
+  --xh-slider-height: 34px;
+  // Use an even number of pixels, to center the track on the 16px handle.
+  --xh-slider-track-size: 4px;
+  // Offset from the top of the handle, or from its left edge on a vertical slider.
+  --xh-slider-label-offset: 17px;
+  --xh-slider-label-font-size: var(--xh-font-size-small);
+  // For labels along the track only, not the value label on the handle.
+  --xh-slider-label-text-color: var(--xh-text-color-muted);
+
   &:where(.xh-dark) {
     --xh-slider-handle-disabled-bg: var(--xh-neutral-7);
   }
@@ -797,7 +808,8 @@ body {
   --xh-grid-odd-row-bg: oklch(0.97 calc(0.003 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
   --xh-grid-bg: var(--xh-bg);
   --xh-grid-border-color: var(--xh-neutral-4);
-  --xh-grid-cell-focused-border-color: var(--xh-focus-outline-color);
+  // Neutral, to stand apart from `--xh-grid-range-border-color` on selected cells.
+  --xh-grid-cell-focused-border-color: var(--xh-neutral-7);
   --xh-grid-cell-changed-bg: rgb(from var(--xh-yellow) r g b / var(--xh-tint-strong-alpha));
   --xh-grid-cell-padding-inline: 8px;
   --xh-grid-empty-text-color: var(--xh-text-color-muted);
@@ -835,7 +847,7 @@ body {
   --xh-grid-header-text-color: var(--xh-text-color-muted);
   --xh-grid-pinned-column-border-color: var(--xh-neutral-5);
   --xh-grid-range-bg: var(--xh-intent-primary-tint);
-  --xh-grid-range-border-color: var(--xh-intent-primary);
+  --xh-grid-range-border-color: var(--xh-intent-primary-light);
   --xh-grid-row-selected-bg: var(--xh-bg-highlight);
   --xh-grid-row-selected-text-color: var(--xh-grid-text-color);
   --xh-grid-summary-row-border-color: var(--xh-grid-border-color);
@@ -892,6 +904,7 @@ body {
     --xh-grid-row-hover-bg: oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 245);
     --xh-grid-odd-row-bg: var(--xh-neutral-2);
     --xh-grid-border-color: var(--xh-neutral-3);
+    --xh-grid-cell-focused-border-color: var(--xh-neutral-9);
     --xh-grid-cell-changed-bg: rgb(from var(--xh-orange) r g b / var(--xh-tint-strong-alpha));
     --xh-grid-group-bg: oklch(calc(0.28 + var(--xh-neutral-depth)) calc(0.024 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-grid-group-border-color: var(--xh-neutral-6);
@@ -1568,6 +1581,7 @@ body {
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
   --xh-title-compact-height: calc(var(--xh-button-compact-height) + 4px);
+  --xh-title-compact-icon-size: var(--xh-title-compact-font-size);
 
   &:where(.xh-mobile) {
     --xh-title-font-size: var(--xh-font-size);

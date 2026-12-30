@@ -95,6 +95,46 @@ describe('Slider', () => {
             renderSlider([2, 8], {intent: 'success'});
             expect(trackFillIntents()).toEqual(['xh-slider__progress--intent-success']);
         });
+
+        it.each([
+            ['up from zero to a positive value', 20, {from: 50, to: 70}],
+            ['down from zero to a negative value', -20, {from: 30, to: 50}],
+            ['from zero to a value at max', 50, {from: 50, to: 100}],
+            ['from zero to a value at min', -50, {from: 0, to: 50}],
+            ['nothing at zero', 0, {from: 50, to: 50}]
+        ])('fills %s on a scale that spans zero', (_, value, expected) => {
+            renderSlider(value, {min: -50, max: 50});
+            expect(trackFill()).toEqual(expected);
+        });
+
+        it('fills from the end nearest zero on a scale without zero', () => {
+            const {unmount} = renderSlider(30, {min: 10, max: 50});
+            expect(trackFill()).toEqual({from: 0, to: 50});
+            unmount();
+            renderSlider(-30, {min: -50, max: -10});
+            expect(trackFill()).toEqual({from: 50, to: 100});
+        });
+
+        it('rests at zero with no fill for no value', () => {
+            renderSlider(null, {min: -50, max: 50});
+            expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('0');
+            expect(trackFill()).toEqual({from: 50, to: 50});
+        });
+
+        it('fills from zero on a vertical slider', () => {
+            renderSlider(-20, {min: -50, max: 50, vertical: true});
+            expect(trackFill()).toEqual({from: 30, to: 50});
+        });
+
+        it('fills between the handles of a range on a scale that spans zero', () => {
+            renderSlider([10, 30], {min: -50, max: 50});
+            expect(trackFill()).toEqual({from: 60, to: 80});
+        });
+
+        it('fills nothing with showTrackFill off', () => {
+            renderSlider(20, {min: -50, max: 50, showTrackFill: false});
+            expect(trackFillIntents()).toEqual([]);
+        });
     });
 
     describe('padding', () => {
@@ -255,6 +295,63 @@ describe('Slider', () => {
             expect(model.value).toBe(5);
         });
     });
+
+    // With no value, the handle rests at the step nearest zero. A user who picks that spot chose the
+    // value shown there.
+    describe('no value', () => {
+        it('saves the value shown by a press on the handle', () => {
+            const {model} = renderSlider(null, {min: -50, max: 50});
+            press(screen.getByRole('slider'));
+            expect(model.value).toBe(0);
+        });
+
+        it('saves the value shown by a press on the track under the handle', () => {
+            stubTrackLayout();
+            const {model} = renderSlider(null, {min: -50, max: 50});
+            press(sliderBody(), 50);
+            expect(model.value).toBe(0);
+        });
+
+        it('saves the value shown by a key that moves to it', () => {
+            const {model} = renderSlider(null, {min: 0, max: 100});
+            fireEvent.keyDown(screen.getByRole('slider'), {key: 'Home'});
+            expect(model.value).toBe(0);
+        });
+
+        it.each([
+            ['skip zero', {min: -25, max: 25, stepSize: 10}, 5],
+            ['skip the end nearest zero', {min: -55, max: -2, stepSize: 10}, -5]
+        ])(
+            'rests at a step, with no fill, and saves it on a scale whose steps %s',
+            (_, props, expected) => {
+                const {model} = renderSlider(null, props),
+                    handle = screen.getByRole('slider'),
+                    {from, to} = trackFill();
+                expect(handle.getAttribute('aria-valuenow')).toBe(String(expected));
+                expect(to - from).toBeCloseTo(0);
+
+                press(handle);
+                expect(model.value).toBe(expected);
+            }
+        );
+
+        it('stays empty on focus, and on a press while disabled', () => {
+            const {model, unmount} = renderSlider(null, {min: -50, max: 50});
+            act(() => screen.getByRole('slider').focus());
+            expect(model.value).toBeNull();
+            unmount();
+
+            const {model: disabledModel} = renderSlider(null, {min: -50, max: 50, disabled: true});
+            press(screen.getByRole('slider'));
+            expect(disabledModel.value).toBeNull();
+        });
+    });
+
+    it('keeps its value on a press on the handle', () => {
+        const {model} = renderSlider(20, {min: -50, max: 50});
+        press(screen.getByRole('slider'));
+        expect(model.value).toBe(20);
+    });
 });
 
 //------------------
@@ -296,6 +393,30 @@ function stubLabelLayout() {
                 : rect(offset - 8 + shift, 0, 16);
         });
     onTestFinished(() => spy.mockRestore());
+}
+
+/** Lay the track out 100px wide from the left edge. */
+function stubTrackLayout() {
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 0,
+        height: 0
+    } as DOMRect);
+    onTestFinished(() => spy.mockRestore());
+}
+
+/** Press and release the main button on an element. jsdom has no pointer capture of its own. */
+function press(el: HTMLElement, clientX: number = 0) {
+    Object.assign(sliderBody(), {setPointerCapture: vi.fn(), releasePointerCapture: vi.fn()});
+    fireEvent.pointerDown(el, {button: 0, pointerId: 1, clientX});
+    fireEvent.pointerUp(el, {button: 0, pointerId: 1, clientX});
+}
+
+function sliderBody(): HTMLElement {
+    return document.querySelector('.xh-slider__body');
 }
 
 /** Text of the axis labels left visible. */
@@ -340,6 +461,14 @@ function trackFillIntents(): string[] {
     return Array.from(fills).flatMap(it =>
         Array.from(it.classList).filter(cls => cls.startsWith('xh-slider__progress--intent-'))
     );
+}
+
+/** Where the filled part of the track starts and ends, as percentages of its length from `min`. */
+function trackFill(): {from: number; to: number} {
+    const {left, right, bottom, top} = document.querySelector<HTMLElement>(
+        '.xh-slider__progress[class*="xh-slider__progress--intent-"]'
+    ).style;
+    return {from: parseFloat(left) || parseFloat(bottom) || 0, to: 100 - parseFloat(right || top)};
 }
 
 function handleNames(): string[] {

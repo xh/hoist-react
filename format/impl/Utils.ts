@@ -20,6 +20,11 @@ export function saveOriginal(v: any, opts: PlainObject) {
     }
 }
 
+/** Convert a `bigint` to the nearest number. Returns any other value as is. @internal */
+export function bigIntToNumber(v: number | bigint): number {
+    return typeof v === 'bigint' ? Number(v) : v;
+}
+
 /**
  * Matches digits that round to zero, as a `strictZero: false` number format shows them.
  * @internal

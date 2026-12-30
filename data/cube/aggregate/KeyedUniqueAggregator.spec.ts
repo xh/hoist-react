@@ -8,6 +8,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {
     Cube,
     KeyedUniqueAggregator,
+    type CubeFieldSpec,
     type FilterLike,
     type KeyedUniqueAggregatorConfig,
     type QueryConfig,
@@ -259,6 +260,78 @@ describe('KeyedUniqueAggregator', () => {
         expect(view.diagnostics.update.last.type).toBe('dataOnly');
         expect(navByPath(view)).toEqual({Total: 1900, A: 1000, B: 600, C: 300});
     });
+
+    describe('kept current by updates in place', () => {
+        it('shows the new value once every leaf of a key has it, and null until then', async () => {
+            const cube = createCube({acrossKeys: 'SUM'}),
+                view = connectView(cube, {dimensions: ['fund', 'sector'], includeRoot: true});
+
+            await updateInPlace(view, [position(3, 'B', 'Tech', 600)]);
+            expect(navByPath(view)).toMatchObject({Total: null, B: null, 'B/Tech': null});
+
+            await updateInPlace(view, [position(4, 'B', 'Tech', 600)]);
+            expect(navByPath(view)).toMatchObject({Total: 1900, B: 600, 'B/Tech': 600});
+        });
+
+        it('drops and restores a key whose leaves all lose their value', async () => {
+            const cube = createCube({acrossKeys: 'SUM'}),
+                view = connectView(cube, {dimensions: ['fund'], includeRoot: true});
+
+            await updateInPlace(view, [position(3, 'B', 'Tech', null)]);
+            expect(navByPath(view)).toMatchObject({Total: 1800, B: 500});
+
+            await updateInPlace(view, [position(4, 'B', 'Tech', null)]);
+            expect(navByPath(view)).toMatchObject({Total: 1300, B: null});
+
+            await updateInPlace(view, [position(4, 'B', 'Tech', 700)]);
+            expect(navByPath(view)).toMatchObject({Total: 2000, B: 700});
+        });
+
+        it('follows leaves that move to a key with another value, and back', async () => {
+            const cube = createCube({acrossKeys: 'SUM'}),
+                view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
+
+            await updateInPlace(view, [position(5, 'A', 'Energy', 300)]);
+            expect(navByPath(view)).toEqual({Total: null, Energy: null, Tech: 1500});
+
+            await updateInPlace(view, [position(5, 'C', 'Energy', 300)]);
+            expect(navByPath(view)).toEqual({Total: 1800, Energy: 1300, Tech: 1500});
+        });
+
+        it('treats equal Dates as one value', async () => {
+            const date = (day: number) => new Date(2026, 0, day),
+                cube = createCube({}, {type: 'date'}),
+                view = connectView(cube, {dimensions: ['fund']});
+
+            await updateInPlace(
+                view,
+                [3, 4].map(id => position(id, 'B', 'Tech', date(1)))
+            );
+            expect(navByPath(view).B).toEqual(date(1));
+
+            await updateInPlace(view, [position(3, 'B', 'Tech', date(2))]);
+            expect(navByPath(view).B).toBeNull();
+
+            await updateInPlace(view, [position(4, 'B', 'Tech', date(2))]);
+            expect(navByPath(view).B).toEqual(date(2));
+        });
+
+        it('includes leaves under a child row that does not aggregate the field', async () => {
+            const cube = createCube(
+                    {acrossKeys: 'SUM'},
+                    {canAggregateFn: (dim, val) => val !== 'Energy'}
+                ),
+                view = connectView(cube, {dimensions: ['sector'], includeRoot: true});
+            expect(navByPath(view)).toEqual({Total: 1800, Energy: null, Tech: 1500});
+
+            // The Energy row passes no update up, so Total sees its leaf only by reading it again.
+            await updateInPlace(view, [
+                position(2, 'A', 'Energy', 1100),
+                position(1, 'A', 'Tech', 1100)
+            ]);
+            expect(navByPath(view)).toEqual({Total: 1900, Energy: null, Tech: 1600});
+        });
+    });
 });
 
 //------------------
@@ -276,11 +349,14 @@ const POSITIONS = [
 ];
 
 // A position, with its fund's NAV and style copied onto it as a join would.
-function position(id: number, fund: string, sector: string, nav = NAV[fund]): PlainObject {
+function position(id: number, fund: string, sector: string, nav: unknown = NAV[fund]): PlainObject {
     return {id, fund, sector, style: STYLE[fund], nav};
 }
 
-function createCube(opts: Partial<KeyedUniqueAggregatorConfig> = {}): Cube {
+function createCube(
+    opts: Partial<KeyedUniqueAggregatorConfig> = {},
+    navField: Partial<CubeFieldSpec> = {}
+): Cube {
     const cube = new Cube({
         fields: [
             {name: 'fund', isDimension: true},
@@ -289,7 +365,8 @@ function createCube(opts: Partial<KeyedUniqueAggregatorConfig> = {}): Cube {
             {
                 name: 'nav',
                 type: 'number',
-                aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], ...opts})
+                aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], ...opts}),
+                ...navField
             }
         ],
         data: POSITIONS
@@ -302,6 +379,12 @@ function connectView(cube: Cube, query: QueryConfig): View {
     const ret = cube.createView({query, connect: true});
     onTestFinished(() => ret.destroy());
     return ret;
+}
+
+// Update the View's Cube, checking that the View adjusts its rows rather than rebuilding them.
+async function updateInPlace(view: View, update: PlainObject[]) {
+    await view.cube.updateDataAsync(update);
+    expect(view.diagnostics.update.last.type).toBe('dataOnly');
 }
 
 // NAV by the path of labels to each row, as 'Total', 'A' or 'A/Tech'.

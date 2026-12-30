@@ -27,35 +27,24 @@ import {isEmpty, isNil} from 'lodash';
 import './GroupingChooser.scss';
 import type {ReactElement, ReactNode} from 'react';
 
+/** Props for {@link GroupingChooser}. Set app-wide defaults via {@link GroupingChooserDefaults}. */
 export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> {
-    /**
-     * Title for value-editing portion of popover, or null to suppress.
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Title for value-editing portion of popover, or null to suppress. Default 'Group By'. */
     editorTitle?: ReactNode;
 
-    /**
-     * Text to represent empty state (i.e. value = null or []).
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Text to represent empty state (i.e. value = null or []). Default 'Ungrouped'. */
     emptyText?: string;
 
     /**
      * Side of the popover, relative to the value-editing controls, on which the Favorites list
-     * should be rendered, if enabled. App-wide default settable via `GroupingChooser.defaults`.
+     * should be rendered, if enabled. Default 'right'.
      */
     favoritesSide?: Side;
 
-    /**
-     * Title for favorites-list portion of popover, or null to suppress.
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Title for favorites-list portion of popover, or null to suppress. Default 'Favorites'. */
     favoritesTitle?: ReactNode;
 
-    /**
-     * Icon for the trigger button, or null for none.
-     * App-wide default settable via `GroupingChooser.defaults`.
-     */
+    /** Icon for the trigger button, or null (default) for none. */
     icon?: ReactElement;
 
     /** Min height in pixels of the popover menu itself. */
@@ -73,21 +62,19 @@ export interface GroupingChooserProps extends ButtonProps<GroupingChooserModel> 
     /**
      * Width in pixels of the popover menu itself.
      * If unspecified, will default based on favorites enabled status + side.
-     * App-wide default settable via `GroupingChooser.defaults`.
      */
     popoverWidth?: number;
 
     /**
      * True (default) to style trigger button background and borders to match inputs. Set to false
-     * to render an outlined button instead. App-wide default settable via
-     * `GroupingChooser.defaults`.
+     * to render an outlined button instead.
      */
     styleButtonAsInput?: boolean;
 }
 
 /**
- * App-wide overridable defaults for {@link GroupingChooser} - settable via
- * `GroupingChooser.defaults`. See the matching props on {@link GroupingChooserProps}.
+ * App-wide defaults for {@link GroupingChooserProps}, set via `GroupingChooser.defaults`.
+ * A prop on a component takes precedence.
  */
 export interface GroupingChooserDefaults {
     editorTitle?: ReactNode;

@@ -8,8 +8,8 @@ import type {GridLikeModel} from '@xh/hoist/cmp/grid';
 import type {DefaultHoistProps, HoistModel} from '@xh/hoist/core';
 import {hoistCmp, useLocalModel, XH} from '@xh/hoist/core';
 import type {FilterMatchMode, FilterTestFn, Store} from '@xh/hoist/data';
-import {storeFilterFieldImpl as desktopStoreFilterFieldImpl} from '@xh/hoist/dynamics/desktop';
-import {storeFilterFieldImpl as mobileStoreFilterFieldImpl} from '@xh/hoist/dynamics/mobile';
+import {textInput} from '@xh/hoist/cmp/input';
+import {Icon} from '@xh/hoist/icon';
 import {StoreFilterFieldImplModel} from './impl/StoreFilterFieldImplModel';
 
 export interface StoreFilterFieldProps extends DefaultHoistProps {
@@ -107,8 +107,23 @@ export const [StoreFilterField, storeFilterField] = hoistCmp.withFactory<StoreFi
 
     render(props) {
         const model = useLocalModel(StoreFilterFieldImplModel);
-        return XH.isMobileApp
-            ? mobileStoreFilterFieldImpl({...props, model, bind: 'filterText'})
-            : desktopStoreFilterFieldImpl({...props, model, bind: 'filterText'});
+        // Mobile omits the icon, clear button and select-on-focus to keep the field compact on touch.
+        const platformDefaults = XH.isMobileApp
+            ? {placeholder: 'Filter'}
+            : {
+                  leftIcon: Icon.filter(),
+                  enableClear: true,
+                  placeholder: 'Filter...',
+                  selectOnFocus: true
+              };
+
+        return textInput({
+            commitOnChange: true,
+            width: 180,
+            ...platformDefaults,
+            ...props,
+            model,
+            bind: 'filterText'
+        });
     }
 });

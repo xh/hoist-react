@@ -262,6 +262,16 @@
     --ag-range-selection-border-color: transparent;
   }
 
+  // Keyboard focus on a cell takes the focus border above, in place of the app-wide outline ring.
+  // It shows under `--no-cell-focus` too, which hides the border only for a click.
+  .ag-cell:focus-visible {
+    outline: none;
+
+    &:not(.ag-cell-range-selected) {
+      --ag-range-selection-border-color: var(--xh-grid-cell-focused-border-color);
+    }
+  }
+
   //------------------------
   // Sizing Modes
   //------------------------

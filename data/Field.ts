@@ -21,7 +21,14 @@ export interface FieldSpec {
     /** Unique key representing this field. */
     name: string;
 
-    /** default `'auto` indicates no conversion.*/
+    /**
+     * Data type, used to parse incoming values. Default `'auto'` indicates no conversion.
+     *
+     * Declare a 64-bit integer that arrives as a `bigint` as `int` or `number`, or as `date` or
+     * `localDate` if it holds epoch milliseconds. These types convert it to a number, and throw if
+     * it is outside the safe integer range. An `auto` or `json` field stores a `bigint` as is, and
+     * `JSON.stringify` then throws on the record's values.
+     */
     type?: FieldType;
 
     /**
@@ -135,7 +142,7 @@ export class Field {
     }
 
     private parseValueInternal(raw: any): any {
-        return parseFieldValue(raw, this.type, null, this.enableXssProtection);
+        return parseFieldValue(raw, this.type, null, this.enableXssProtection, this.name);
     }
 }
 
@@ -146,13 +153,15 @@ export class Field {
  * @param defaultValue - value to parse and return if `val` undefined or null.
  * @param enableXssProtection - true to enable XSS (cross-site scripting) protection.
  *      See {@link FieldSpec.enableXssProtection} for additional details.
+ * @param fieldName - name of the field, for use in exception messages.
  * @returns resulting value, potentially parsed or cast as per type.
  */
 export function parseFieldValue(
     val: any,
     type: FieldType,
     defaultValue: any = null,
-    enableXssProtection: boolean = XH.appSpec.enableXssProtection
+    enableXssProtection: boolean = XH.appSpec.enableXssProtection,
+    fieldName: string = null
 ): any {
     if (val === undefined || val === null) val = defaultValue;
     if (val === null) return val;
@@ -169,10 +178,10 @@ export function parseFieldValue(
         case 'json':
             return !enableXssProtection || !isString(val) ? val : sanitizeVal(val);
         case 'int':
-            val = toNumber(val);
+            val = toNumber(convertBigInt(val, type, fieldName));
             return isFinite(val) ? Math.trunc(val) : null;
         case 'number':
-            return toNumber(val);
+            return toNumber(convertBigInt(val, type, fieldName));
         case 'bool':
             return !!val;
         case 'pwd':
@@ -180,15 +189,29 @@ export function parseFieldValue(
             val = !enableXssProtection || !isString(val) ? val : sanitizeVal(val);
             return val.toString();
         case 'date':
+            val = convertBigInt(val, type, fieldName);
             val = isLocalDate(val) ? val.date : isDate(val) ? val : new Date(val);
             return isNaN(val.getTime()) ? INVALID_DATE : val;
         case 'localDate':
+            val = convertBigInt(val, type, fieldName);
             if (isLocalDate(val)) return val;
             // `get` parses strict 'YYYYMMDD'/'YYYY-MM-DD' strings; `from` coerces Date/number/moment.
             return isString(val) ? LocalDate.get(val) : LocalDate.from(val);
     }
 
     throw XH.exception(`Unknown field type '${type}'`);
+}
+
+/** Convert a `bigint` to a number, or throw if that would lose digits. Returns other values as is. */
+function convertBigInt(val: any, type: FieldType, fieldName: string): any {
+    if (typeof val !== 'bigint') return val;
+    const ret = Number(val);
+    if (Number.isSafeInteger(ret)) return ret;
+
+    const target = fieldName ? `field '${fieldName}' of type '${type}'` : `type '${type}'`;
+    throw XH.exception(
+        `Cannot parse bigint ${val} for ${target} - value is outside the safe integer range.`
+    );
 }
 
 /**
