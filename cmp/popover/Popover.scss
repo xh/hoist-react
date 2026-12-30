@@ -48,9 +48,3 @@
     background-color: transparent;
   }
 }
-
-// A popover takes its size from its content, so the usual limit of half its width would squeeze the
-// message and clip its buttons.
-.xh-popover__content .xh-error-message__inner {
-  max-width: 300px;
-}

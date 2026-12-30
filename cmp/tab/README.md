@@ -152,18 +152,20 @@ const tabModel = new TabContainerModel({
 
 Render modes control when a tab is mounted, but the tab's code still ships in the app's initial
 bundle. To load a tab's code only when the tab is first shown, wrap its content in `asyncContent`
-with a function that gets it from a dynamic `import()`. The build splits that module into its own
+with a `contentFn` that gets it from a dynamic `import()`. The build splits that module into its own
 chunk, along with any library that only it imports.
 
 ```typescript
-import {asyncContent} from '@xh/hoist/cmp/content';
+import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 
 const tabModel = new TabContainerModel({
     tabs: [
         {id: 'overview', content: overviewPanel},
         {
             id: 'charts',
-            content: asyncContent(() => import('./charts/ChartsPanel').then(it => it.chartsPanel))
+            content: asyncContent({
+                contentFn: () => import('./charts/ChartsPanel').then(it => it.chartsPanel)
+            })
         }
     ]
 });
@@ -176,20 +178,22 @@ view, dock view or mobile navigator page.
 
 ### Run Async Setup Before a Tab Shows
 
-The function can do any async work before it returns the content. For example, it can install a
+The `contentFn` can do any async work before it returns the content. For example, it can install a
 service that only one tab uses, so that the service does not slow app startup:
 
 ```typescript
 {
     id: 'trades',
-    content: asyncContent(async () => {
-        if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
-        return tradesPanel;
+    content: asyncContent({
+        contentFn: async () => {
+            if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
+            return tradesPanel;
+        }
     })
 }
 ```
 
-To customize the mask that shows during the wait, use a config with `contentFn` and `mask`:
+To customize the mask that shows during the wait, set `mask`:
 
 ```typescript
 asyncContent({

@@ -4,20 +4,18 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {errorMessage, ErrorBoundaryModel} from '@xh/hoist/cmp/error';
+import {errorMessage} from '@xh/hoist/cmp/error';
 import {frame} from '@xh/hoist/cmp/layout';
 import {mask as maskCmp} from '@xh/hoist/cmp/mask';
-import type {Content, HoistProps, PlainObject} from '@xh/hoist/core';
-import {hoistCmp, useLocalModel, XH} from '@xh/hoist/core';
-import {observableRef, runInAction} from '@xh/hoist/mobx';
+import type {Content, HoistProps} from '@xh/hoist/core';
+import {hoistCmp, HoistModel, useLocalModel, XH} from '@xh/hoist/core';
+import {bindableRef, observableRef, runInAction} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
 import {elementFromContent} from '@xh/hoist/utils/react';
-import {isEmpty, isFunction, omit} from 'lodash';
-import type {ReactElement} from 'react';
-import {useEffect} from 'react';
+import {isEmpty} from 'lodash';
+import type {ReactElement, ReactNode} from 'react';
 
-/** Config for {@link asyncContent}. */
-export interface AsyncContentConfig {
+export interface AsyncContentProps extends HoistProps {
     /** Async function that does any setup needed, then resolves with the content. */
     contentFn: () => Promise<Content>;
 
@@ -27,14 +25,20 @@ export interface AsyncContentConfig {
      * `isDisplayed: true` on a custom `mask()`, or it will not show.
      */
     mask?: ReactElement | boolean;
+
+    /**
+     * Custom display for a failed load, in place of the default error message. Call `retry` to run
+     * `contentFn` again. Use it where the default message does not fit, such as a small cell.
+     */
+    errorRenderer?: (error: unknown, retry: () => void) => ReactNode;
 }
 
 /**
- * Create content from an async function, which runs each time the content mounts.
+ * Content created by an async function, which runs each time the component mounts.
  *
  * Use it for the `content` of a tab, dash view, dock view, navigator page or popover that must do
  * async work before it can render. A mask shows until the function resolves. The result lasts until
- * the content unmounts, and a render of the host does not run the function again.
+ * the component unmounts, and a render of the host does not run the function again.
  *
  * A common use is code splitting, as with `React.lazy`. The function calls a dynamic `import()`,
  * which the build splits into its own chunk, along with any library that only that chunk imports:
@@ -42,7 +46,9 @@ export interface AsyncContentConfig {
  * ```ts
  * {
  *     id: 'charts',
- *     content: asyncContent(() => import('./charts/ChartsTab').then(it => it.chartsTab))
+ *     content: asyncContent({
+ *         contentFn: () => import('./charts/ChartsTab').then(it => it.chartsTab)
+ *     })
  * }
  * ```
  *
@@ -51,9 +57,11 @@ export interface AsyncContentConfig {
  * ```ts
  * popover({
  *     children: button({text: 'Details'}),
- *     content: asyncContent(async () => {
- *         const order = await XH.fetchJson({url: `orders/${id}`});
- *         return orderDetails({order});
+ *     content: asyncContent({
+ *         contentFn: async () => {
+ *             const order = await XH.fetchJson({url: `orders/${id}`});
+ *             return orderDetails({order});
+ *         }
  *     })
  * })
  * ```
@@ -64,73 +72,47 @@ export interface AsyncContentConfig {
  * function runs again on a later mount, or on Retry:
  *
  * ```ts
- * asyncContent(async () => {
- *     if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
- *     return tradesTab;
+ * asyncContent({
+ *     contentFn: async () => {
+ *         if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
+ *         return tradesTab;
+ *     }
  * })
  * ```
  *
  * The function may resolve with anything `Content` allows: an element factory, a HoistComponent, a
  * ReactElement, or a function returning a ReactElement. If it rejects, an error message with a Retry
- * button shows in place of the content. Errors thrown by the loaded content go to the hosting
+ * button shows in place of the content, or set `errorRenderer` to show your own. Errors thrown by the loaded content go to the hosting
  * container's `ErrorBoundary`, as for any other content.
  *
- * You can call this inline in a render function. As with any React component, a host that swaps one
- * async content for another in the same place must give each its own `key` to load the new one. Pass
- * it as a prop: `elementFromContent(content, {key: id})`.
- *
- * The value returned is an element factory that passes its props on to the loaded content. It is
- * typed as `Content` because that is its intended use. To call it directly in a render function,
- * cast it to `ElementFactory`.
+ * Props other than `contentFn` and `mask`, including any a host adds, pass on to the loaded content.
+ * A later `contentFn` is ignored while the component stays mounted, so a host that swaps one async
+ * content for another in the same place must give each its own `key`.
  *
  * Code imported statically elsewhere in the app stays in the initial bundle, so the module passed
  * to `import()` must not also be imported at the top of another eagerly loaded file.
- *
- * @param spec - async function that resolves with the content, or a config to also set the `mask`.
  */
-export function asyncContent(spec: (() => Promise<Content>) | AsyncContentConfig): Content {
-    const {contentFn, mask = true}: AsyncContentConfig = isFunction(spec)
-        ? {contentFn: spec}
-        : spec;
-
-    // One component type for all async content, so that a call made inline in a render function
-    // updates the mounted instance, and does not replace it and load again.
-    const ret = (props?: PlainObject) =>
-        asyncContentCmp({key: props?.key, contentFn, mask, contentProps: omit(props, 'key')});
-    ret.isElementFactory = true;
-    return ret as Content;
-}
-
-//------------------
-// Implementation
-//------------------
-interface AsyncContentProps extends HoistProps, AsyncContentConfig {
-    contentProps: PlainObject;
-}
-
-const asyncContentCmp = hoistCmp.factory<AsyncContentProps>({
+export const [AsyncContent, asyncContent] = hoistCmp.withFactory<AsyncContentProps>({
     displayName: 'AsyncContent',
     model: false,
-    render({contentFn, mask, contentProps}) {
+    render({contentFn, mask = true, errorRenderer, ...contentProps}) {
         const model = useLocalModel(AsyncContentLocalModel),
             {content, error} = model;
 
-        // Load on mount, and again when Retry clears the error.
-        useEffect(() => {
-            if (!error) model.loadContentAsync(contentFn);
-        }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
-
         if (error) {
+            const retry = () => model.retryAsync();
+            if (errorRenderer) return errorRenderer(error, retry);
             return errorMessage({
                 error,
                 title: 'Unable to load content',
-                actionFn: () => model.clear(),
+                actionFn: retry,
                 detailsFn: () => XH.exceptionHandler.showExceptionDetails(error)
             });
         }
 
-        if (content)
+        if (content) {
             return elementFromContent(content, isEmpty(contentProps) ? null : contentProps);
+        }
 
         return frame({
             className: 'xh-async-content',
@@ -143,17 +125,31 @@ const asyncContentCmp = hoistCmp.factory<AsyncContentProps>({
     }
 });
 
-class AsyncContentLocalModel extends ErrorBoundaryModel {
+//------------------
+// Implementation
+//------------------
+class AsyncContentLocalModel extends HoistModel {
     @observableRef accessor content: Content = null;
+    @bindableRef accessor error: unknown = null;
 
-    async loadContentAsync(contentFn: () => Promise<Content>) {
+    override afterLinked() {
+        this.loadContentAsync();
+    }
+
+    async retryAsync() {
+        this.error = null;
+        await this.loadContentAsync();
+    }
+
+    private async loadContentAsync() {
         try {
-            const content = await contentFn();
+            const content = await this.componentProps.contentFn();
             throwIf(content == null, 'asyncContent() | contentFn resolved with no content.');
             runInAction(() => (this.content = content));
         } catch (e) {
-            // Ignore the failure of a load that the user has already closed.
-            if (!this.isDestroyed) this.handleError(e);
+            if (this.isDestroyed) return;
+            XH.handleException(e, {showAlert: false});
+            this.error = e;
         }
     }
 }

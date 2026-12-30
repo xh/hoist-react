@@ -447,8 +447,8 @@ export const viewManagers = new ViewManagers();
 ### Create a View Manager for One Tab
 
 Every user waits for the VMMs that `AppModel.initAsync()` creates, and an error thrown there stops the
-whole app from starting. If only one tab uses a VMM, create it in the function that you pass to
-that tab's [`asyncContent`](../content/AsyncContent.ts) instead. A slow or failed load then affects
+whole app from starting. If only one tab uses a VMM, create it in the `contentFn` of
+that tab's [`asyncContent`](../asynccontent/AsyncContent.ts) instead. A slow or failed load then affects
 only that tab, which shows an error with a Retry button. Give each VMM its own method, so that each
 tab names what it needs:
 
@@ -467,13 +467,15 @@ export const viewManagers = new ViewManagers();
 ```
 
 ```typescript
-import {asyncContent} from '@xh/hoist/cmp/content';
+import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 
 {
     id: 'trades',
-    content: asyncContent(async () => {
-        await viewManagers.initTradeBlotterViewAsync();
-        return tradesPanel;
+    content: asyncContent({
+        contentFn: async () => {
+            await viewManagers.initTradeBlotterViewAsync();
+            return tradesPanel;
+        }
     })
 }
 ```
