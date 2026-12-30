@@ -42,7 +42,7 @@ import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
 import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
-import {withDerivedDependents} from '../impl/DerivedFields';
+import {orderDerivedFields, withDerivedDependents} from '../impl/DerivedFields';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
 /**
@@ -250,8 +250,8 @@ export class View
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
 
-    // Fields read on group rows through a getter - see `CubeField.derivesOnGroups`.
-    private _groupDerivedFields: CubeField[] = null;
+    // Fields computed on group rows, in the order to compute them - see `CubeField.derivesOnGroups`.
+    _groupDerivedFields: CubeField[] = null;
 
     // Fields with a ExternalAggregator.
     private _externalFields: CubeField[] = null;
@@ -640,7 +640,7 @@ export class View
             this._rowCache.markParentsStale();
         }
 
-        this._groupDerivedFields = this.fields.filter(it => it.derivesOnGroups);
+        this._groupDerivedFields = orderDerivedFields(this.fields.filter(it => it.derivesOnGroups));
         this._externalFields = this.fields.filter(
             it => it.aggregator instanceof ExternalAggregator
         );
@@ -730,10 +730,15 @@ export class View
             _leafMap.get(rec.id)?.applyLeafDataUpdate(rec, checkFields, changed);
         });
 
-        changed.rows.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
-
-        // Fields derived on group rows are never written there - report them with their inputs.
+        // Group rows recompute their derived fields rather than collect them from the leaves - report
+        // them with their inputs, and recompute only those.
         const changedNames = withDerivedDependents(changed.fields, this._groupDerivedFields);
+
+        // Once per row, after every leaf has applied - a row takes one update per changed leaf below.
+        changed.rows.forEach(row => {
+            if (!row.isLeaf) (row as ParentRow).recomputeDerived(changedNames);
+            BaseRow.assignDigest(row.data as ViewRowData);
+        });
 
         // Cells publish onto their group rows, so a pivot rewrites and reports those instead.
         const rows = this._pivot

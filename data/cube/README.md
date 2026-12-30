@@ -182,8 +182,6 @@ stays on its incremental update path.
 * A connected store that declares a field with a `derivedFn`, as when it shares field specs with the
   Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
   run the function again on group rows and show wrong values, so the View throws on connection.
-* Code that copies a View row with a spread, such as a `processRawData` function on a connected store,
-  loses the fields derived on group rows. Copy those by name.
 * A derived field cannot be a dimension. A field derived on group rows cannot set `canAggregateFn`,
   which applies only to aggregation.
 

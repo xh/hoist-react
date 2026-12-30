@@ -74,8 +74,8 @@ export interface FieldSpec {
 
     /**
      * Function computing this field's value from the record's other values, making it a *derived*
-     * field. Values are read through a getter on record `data` - never loaded, parsed, or written,
-     * and always current with their inputs:
+     * field. Values are computed each time a record is built, on load and on each update - never
+     * loaded or parsed:
      *
      * ```ts
      * {name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}

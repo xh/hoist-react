@@ -25,7 +25,7 @@ export interface LeafUpdateChanges {
      * Names of every field changed by the update. Collected at the leaves only, which suffices
      * because this path runs only with simple aggregators - a parent then rewrites a field only in
      * response to a child update on that same field. See {@link View.aggregatorsAreSimple}. The
-     * View adds the fields derived on group rows, which parents never rewrite.
+     * View adds the fields derived on group rows, which parents recompute, not aggregate.
      */
     fields: Set<string>;
 }

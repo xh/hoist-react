@@ -6,10 +6,7 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
-import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {difference, isEmpty, isEqual} from 'lodash';
-import {defineDerivedGetter} from '../../impl/DerivedFields';
-import type {CubeField} from '../CubeField';
 import type {View} from '../View';
 import type {ViewRowData} from '../ViewRowData';
 
@@ -24,10 +21,7 @@ import type {ViewRowData} from '../ViewRowData';
  * "dictionary mode":
  *  - Aggregate and bucket row data is cloned from a shared template carrying a slot for every
  *    ViewRowData property and query field. Rows are only ever written via overwrites of these
- *    slots - never property adds. A field derived on group rows takes no slot - the clone gets a
- *    shared prototype whose getters compute such fields from the row's other values.
- *    A generated class with a slot per field would not do - past ~20 fields, its instances are
- *    in dictionary mode.
+ *    slots - never property adds.
  *  - Exposed-leaf row data holds no per-leaf copy of field values - queried fields are read
  *    through prototype getters over an own `_src` reference to the leaf's cube record data. One
  *    generated class per query keeps all leaf datas on a single shape with monomorphic,
@@ -41,9 +35,9 @@ import type {ViewRowData} from '../ViewRowData';
  */
 export class RowDataGenerator {
     private view: View;
-    private fields: CubeField[];
+    private fieldNames: string[];
     private exposesLeaves: boolean;
-    private parentTemplate: RowTemplate = null;
+    private parentDataTemplate: ViewRowData = null;
     private leafDataClass: LeafDataClass = null;
 
     constructor(view: View) {
@@ -53,8 +47,7 @@ export class RowDataGenerator {
 
     /** Create a new aggregate or bucket row data object as a clone of the shared template. */
     newParentRowData(id: string): ViewRowData {
-        const {data, proto} = this.parentTemplate;
-        return (proto ? {__proto__: proto, ...data, id} : {...data, id}) as ViewRowData;
+        return {...this.parentDataTemplate, id};
     }
 
     /** Create an exposed-leaf data object - fields read via prototype getters over `src`. */
@@ -68,8 +61,7 @@ export class RowDataGenerator {
     onQueryChange() {
         const {view} = this;
         if (
-            // By identity - another Cube's fields may share these names but derive differently.
-            !shallowEqualArrays(view.fields, this.fields) ||
+            !isEqual(view.fieldNames, this.fieldNames) ||
             view.exposesLeaves !== this.exposesLeaves
         ) {
             this.init();
@@ -77,15 +69,15 @@ export class RowDataGenerator {
     }
 
     private init() {
-        this.fields = this.view.fields;
+        this.fieldNames = this.view.fieldNames;
         this.exposesLeaves = this.view.exposesLeaves;
         this.cellFieldNames = this.cellFieldSignature();
-        this.parentTemplate = this.buildParentTemplate();
+        this.parentDataTemplate = this.buildParentDataTemplate();
         this.leafDataClass = this.buildLeafDataClass();
     }
 
-    private buildParentTemplate(): RowTemplate {
-        const data: PlainObject = {
+    private buildParentDataTemplate(): ViewRowData {
+        const rowData: PlainObject = {
             id: null,
             cubeRowType: null,
             cubeLabel: null,
@@ -97,26 +89,11 @@ export class RowDataGenerator {
             cubeRowDigest: null,
             _cubeLeafChildren: null
         };
-        // Root-path cells are the measures themselves - a slot would hide a derived one's getter.
-        this.view._pivot?.cellFields.forEach(({name, path}) => {
-            if (!path.isRoot) data[name] = null;
-        });
-        return this.buildTemplate(data, this.view.fields);
-    }
-
-    /** Template with the given slots plus one per field, or a prototype getter if derived. */
-    private buildTemplate(data: PlainObject, fields: CubeField[]): RowTemplate {
-        let proto: PlainObject = null;
-        fields.forEach(field => {
-            if (field.derivesOnGroups) {
-                defineDerivedGetter(field, (proto ??= {}));
-            } else {
-                data[field.name] = null;
-            }
-        });
+        this.view.fields.forEach(({name}) => (rowData[name] = null));
+        this.cellFieldNames.forEach(name => (rowData[name] = null));
 
         // Convert into V8 fast-properties mode that we'll need to mint additional fast objects
-        return {data: {...data}, proto};
+        return {...rowData} as ViewRowData;
     }
 
     private buildLeafDataClass(): LeafDataClass {
@@ -142,25 +119,29 @@ export class RowDataGenerator {
     // Pivot
     //------------------
     private cellFieldNames: string[] = null;
-    private cellDataFields: CubeField[] = null;
-    private cellTemplate: RowTemplate = null;
+    private cellDataNames: string[] = null;
+    private cellDataTemplate: PlainObject = null;
 
     /**
      * Create a cell row's data object from the shared template - the digest slot plus the measures
      * and the fields they read, far narrower than a group row's shape.
      */
     newCellRowData(): PlainObject {
-        const {data, proto} = this.cellTemplate;
-        return proto ? {__proto__: proto, ...data} : {...data};
+        return {...this.cellDataTemplate};
     }
 
     /** Rebuild the cell template if the fields cells carry have moved. */
     onCellDataFieldsChange() {
-        const fields = this.view._pivot.cellDataFields;
-        if (shallowEqualArrays(this.cellDataFields, fields)) return;
+        const names = this.view._pivot.cellDataFields.map(it => it.name);
+        if (this.cellDataNames && isEqual(this.cellDataNames, names)) return;
 
-        this.cellDataFields = fields;
-        this.cellTemplate = this.buildTemplate({cubeRowDigest: null}, fields);
+        this.cellDataNames = names;
+
+        const data: PlainObject = {cubeRowDigest: null};
+        names.forEach(name => (data[name] = null));
+
+        // Clone into V8 fast-properties mode, as the parent template does.
+        this.cellDataTemplate = {...data};
     }
 
     /**
@@ -253,12 +234,6 @@ class BaseLeafRowData implements ViewRowData {
         this.id = id;
         this._src = src;
     }
-}
-
-/** Slots spread-cloned into each row's data, and the prototype of each clone - null for none. */
-interface RowTemplate {
-    data: PlainObject;
-    proto: PlainObject;
 }
 
 type LeafDataClass = new (id: string, src: PlainObject) => ViewRowData;

@@ -66,6 +66,9 @@ export class PivotCellRow extends ParentRow {
     protected override get complexAggFields(): CubeField[] {
         return this.view._pivot.cellComplexAggFields;
     }
+    protected override get derivedFields(): CubeField[] {
+        return this.view._pivot.cellDerivedFields;
+    }
 
     // A cell is grouped on both axes, so `canAggregateFn` must also pass for its owner row's
     // dimension - given the cell's applied dimensions on both axes.
@@ -94,8 +97,18 @@ export class PivotCellRow extends ParentRow {
 
         const {cellDimNames} = this.view._pivot;
         if (isEmpty(cellDimNames)) return;
-        const dims = this.appliedDims;
-        cellDimNames.forEach(name => (this.data[name] = dims[name] ?? null));
+        const {data} = this,
+            dims = this.appliedDims;
+        let changed = false;
+        cellDimNames.forEach(name => {
+            const val = dims[name] ?? null;
+            if (data[name] !== val) {
+                data[name] = val;
+                changed = true;
+            }
+        });
+        // A reused cell can take new dimension values with unchanged aggregates.
+        if (changed) this.recomputeDerived();
     }
 
     constructor(view: View, id: string, children: BaseRow[], ownerRow: BaseRow, path: PivotPath) {

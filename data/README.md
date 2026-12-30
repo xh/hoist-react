@@ -444,17 +444,14 @@ reads in `dependsOn`, which is required:
 {name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}
 ```
 
-Store reads the value through a getter on record `data`. It never loads, parses or stores it, so the
-value is always current with its inputs. Derived fields sort, filter and export like other fields,
-and can read other derived fields.
+Store computes the value each time it builds a record, on load and on each update, and stores it
+on record `data` with the other values. It never loads or parses it. Derived fields sort, filter and
+export like other fields, and can read other derived fields.
 
 * **They are read-only.** `modifyRecords()` throws on a write to a derived field, and a grid column
   bound to one is never editable. Edit an input instead.
-* **Read them by name.** The getters are not own properties, so `Object.keys()`, spread and
-  `JSON.stringify()` omit them. `StoreRecord.getValues()` includes them.
-* **Keep the function pure and fast.** A grid can call it for each visible cell on each paint, and
-  for each comparison in a sort. Return a primitive or a stable reference. A new object on each read
-  makes a grid repaint cells that did not change.
+* **Keep the function pure.** It reads only the record's own values. Return a primitive or a
+  stable reference - a new object on each update makes a grid repaint cells that did not change.
 * **Handle null inputs and zero denominators** in the function. Return null for no value, not `NaN`.
 
 A `projectionOnly` store does not run the function. It adopts the value from its provider. For

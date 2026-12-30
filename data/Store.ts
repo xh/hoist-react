@@ -50,7 +50,8 @@ import {
 } from 'lodash';
 import {instanceManager} from '../core/impl/InstanceManager';
 import {
-    defineDerivedGetter,
+    computeDerivedFields,
+    orderDerivedFields,
     validateDerivedFields,
     withDerivedDependents
 } from './impl/DerivedFields';
@@ -419,9 +420,7 @@ export class Store
 
     private _fieldDefaults: Omit<FieldSpec, 'name'>;
     private _dataTemplate: PlainObject = null;
-    private _sparseProto: PlainObject = null;
-    // Getters for derived fields, the prototype of dense records - null without any.
-    private _derivedProto: PlainObject = null;
+    private _dataDefaults: PlainObject = null;
     private _valuesTemplate: PlainObject = null;
     private _denseRecordThreshold: number;
     private _digestSpec: StoreRecordDigestSpec;
@@ -439,6 +438,7 @@ export class Store
 
     _created = Date.now();
     private _fieldMap: Map<string, Field>;
+    // Derived fields in the order to compute them - see `buildData()`.
     private _derivedFields: Field[];
     experimental: any;
 
@@ -477,7 +477,7 @@ export class Store
         this.fields = this.parseFields(fields, fieldDefaults);
         // Before anything below that may call `getField()`.
         this._fieldMap = this.createFieldMap();
-        this._derivedFields = this.fields.filter(it => it.isDerived);
+        this._derivedFields = orderDerivedFields(this.fields);
         this.idSpec = this.parseIdSpec(idSpec);
         this.processRawData = processRawData;
         this.filter = parseFilter(filter);
@@ -1023,7 +1023,7 @@ export class Store
     setFields(fields: Array<string | FieldSpec | Field>) {
         this.fields = this.parseFields(fields, this._fieldDefaults);
         this._fieldMap = this.createFieldMap();
-        this._derivedFields = this.fields.filter(it => it.isDerived);
+        this._derivedFields = orderDerivedFields(this.fields);
         this.initDataTemplates();
 
         this.resetRecords();
@@ -1615,14 +1615,15 @@ export class Store
      * choosing its representation by their count:
      *
      *  - Below `denseRecordThreshold`, a sparse object - own properties for the buffered values
-     *    only, defaults and derived getters reached through the shared `_sparseProto` prototype.
-     *    Costs nothing for unpopulated fields, and stays safely inside V8's fast-properties mode
-     *    at these counts.
-     *  - At or above it, a clone of the shared template carrying every stored Field. Wide objects
-     *    built by per-property adds are demoted to V8's dictionary mode - cloning sidesteps the
-     *    adds (overwriting an existing property is not an add), so all dense records share the
-     *    template's one fixed shape. In a Store with derived fields, the clone also takes a
-     *    prototype holding their getters. That clone is slower, so is made only when needed.
+     *    only, defaults reached through the shared `_dataDefaults` prototype. Costs nothing for
+     *    unpopulated fields, and stays safely inside V8's fast-properties mode at these counts.
+     *  - At or above it, a clone of the shared template carrying every Field. Wide objects built
+     *    by per-property adds are demoted to V8's dictionary mode - cloning sidesteps the adds
+     *    (overwriting an existing property is not an add), so all dense records share the
+     *    template's one fixed shape.
+     *
+     * Derived fields are then computed onto the result, and count toward the threshold - a sparse
+     * record takes an own property for each one with a non-default value.
      *
      * The representation is decided per record, from parsed content alone - records with equal
      * field values always take equal shapes, which the deep-equal comparisons in modifyRecords()
@@ -1630,16 +1631,15 @@ export class Store
      */
     private buildData(): PlainObject {
         const {names, vals, n} = this._recordBuildData,
-            {_dataTemplate, _derivedProto} = this;
-        let ret: PlainObject;
-        if (n < this._denseRecordThreshold) {
-            ret = Object.create(this._sparseProto);
-        } else {
-            ret = _derivedProto ? {__proto__: _derivedProto, ..._dataTemplate} : {..._dataTemplate};
-        }
+            {_derivedFields} = this,
+            ret =
+                n + _derivedFields.length >= this._denseRecordThreshold
+                    ? {...this._dataTemplate}
+                    : Object.create(this._dataDefaults);
         for (let i = 0; i < n; i++) {
             ret[names[i]] = vals[i];
         }
+        computeDerivedFields(_derivedFields, ret);
         return ret;
     }
 
@@ -1659,23 +1659,15 @@ export class Store
     }
 
     private initDataTemplates() {
-        const {fields, _derivedFields} = this,
-            stored = fields.filter(it => !it.isDerived),
-            addGetters = (target: PlainObject) => {
-                _derivedFields.forEach(it => defineDerivedGetter(it, target));
-                return target;
-            };
-
-        // Clone templates for fast-props mode - see createDataDefaults().
-        this._sparseProto = addGetters(this.createDataDefaults(stored));
-        this._dataTemplate = {...this.createDataDefaults(stored)};
-        this._derivedProto = isEmpty(_derivedFields) ? null : addGetters({});
-        this._valuesTemplate = {id: null, ...this.createDataDefaults(fields)};
+        this._dataDefaults = this.createDataDefaults();
+        // Clone for fast-props mode - see createDataDefaults().
+        this._dataTemplate = {...this._dataDefaults};
+        this._valuesTemplate = {id: null, ...this._dataDefaults};
     }
 
     /**
-     * Defaults for record `data` objects - an own property for each given Field, holding its
-     * defaultValue. With derived getters added, sparse records use it as their prototype.
+     * Defaults for record `data` objects - an own property for every Field, holding its
+     * defaultValue. Sparse records use it as their prototype.
      *
      * Built by per-field adds, it is demoted past ~20 Fields to V8's per-object hashtable
      * ("dictionary mode"), which costs several times more memory and slows reads and copies.
@@ -1683,9 +1675,9 @@ export class Store
      * `buildData()` and `cloneValuesTemplate()` clone those per object, so their results share
      * one fixed shape.
      */
-    private createDataDefaults(fields: Field[]): PlainObject {
+    private createDataDefaults() {
         const ret = {};
-        fields.forEach(({name, defaultValue}) => (ret[name] = defaultValue));
+        this.fields.forEach(({name, defaultValue}) => (ret[name] = defaultValue));
         return ret;
     }
 

@@ -131,6 +131,32 @@ describe('View', () => {
             expect(updates.at(-1).changedFields).toEqual(new Set(['nav', 'navBps']));
         });
 
+        it('recomputes on group rows only the derived fields whose inputs changed', async () => {
+            const groupCalls = vi.fn(),
+                cube = createCube([
+                    {
+                        name: 'pricePerQty',
+                        dependsOn: ['price', 'qty'],
+                        derivedFn: d => {
+                            if (d.cubeRowType) groupCalls();
+                            return d.price / d.qty;
+                        }
+                    }
+                ]),
+                view = connectView(cube);
+            groupCalls.mockClear();
+
+            // Before `expectInPlaceUpdate()`, whose fresh query derives on rows of its own.
+            await cube.updateDataAsync(tick({id: 1, pnl: 5}, 'pnl'));
+            expect(groupCalls).not.toHaveBeenCalled();
+            expectInPlaceUpdate(view);
+
+            groupCalls.mockClear();
+            await cube.updateDataAsync(tick({id: 1, pnl: 5, qty: 5}, 'qty'));
+            expect(groupCalls).toHaveBeenCalled();
+            expectInPlaceUpdate(view);
+        });
+
         it('weights an average by a derived field, in place, though it is not queried', async () => {
             const cube = createCube([
                     {

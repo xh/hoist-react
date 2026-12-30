@@ -8,6 +8,7 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {shallowEqualArrays, shallowEqualObjects} from '@xh/hoist/utils/impl';
 import {isEmpty} from 'lodash';
+import {computeDerivedFields} from '../../impl/DerivedFields';
 import type {BucketSpec} from '../BucketSpec';
 import type {CubeField} from '../CubeField';
 import type {View} from '../View';
@@ -88,6 +89,10 @@ export abstract class ParentRow extends BaseRow {
     protected get complexAggFields(): CubeField[] {
         return this.view._complexAggFieldsByDepth[this.depth];
     }
+    // Fields computed on this row from its aggregates, rewritten after any of those change.
+    protected get derivedFields(): CubeField[] {
+        return this.view._groupDerivedFields;
+    }
 
     protected init(children: BaseRow[], appliedDimensions: PlainObject, depth: number) {
         this.adoptChildren(children);
@@ -116,6 +121,16 @@ export abstract class ParentRow extends BaseRow {
                 data[name] = ctx.aggregate(children, field, this);
             }
         });
+        this.recomputeDerived();
+    }
+
+    /**
+     * Compute this row's derived fields from its current values, returning true if any changed.
+     * @param only - if given, compute only the fields it names.
+     * @internal
+     */
+    recomputeDerived(only: Set<string> = null): boolean {
+        return computeDerivedFields(this.derivedFields, this.data, only);
     }
 
     // -----------
@@ -138,6 +153,7 @@ export abstract class ParentRow extends BaseRow {
             }
         });
 
+        // Derived fields are left to the View, which recomputes them once per changed row.
         if (!isEmpty(myUpdates)) {
             updatedRows.add(this);
             propagateUpdate(parent, pivotParent, myUpdates, updatedRows);
@@ -176,7 +192,10 @@ export abstract class ParentRow extends BaseRow {
             changed = this.recomputeAggregatesForContextChange(this.recomputeCanAggregate());
         }
 
-        if (changed) BaseRow.assignDigest(this.data as ViewRowData);
+        if (changed) {
+            this.recomputeDerived();
+            BaseRow.assignDigest(this.data as ViewRowData);
+        }
         return this;
     }
 
@@ -229,6 +248,7 @@ export abstract class ParentRow extends BaseRow {
             if (this.aggFieldNames.has(field.name) && this.recomputeAggregate(field))
                 changed = true;
         });
+        if (changed) this.recomputeDerived();
         return changed;
     }
 

@@ -10,7 +10,7 @@ import type {Store, StoreRecord} from '@xh/hoist/data';
 import {Field} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
 import {isEmpty, map} from 'lodash';
-import {withInputFields} from '../../../impl/DerivedFields';
+import {orderDerivedFields, withInputFields} from '../../../impl/DerivedFields';
 import type {CubeField} from '../../CubeField';
 import type {PivotCellField} from '../PivotPath';
 import {PivotPath} from '../PivotPath';
@@ -60,6 +60,8 @@ export class PivotCells {
     cellDataFields: CubeField[] = [];
     /** Dimensions read by derived measures - not aggregated, but set from the cell's own values. */
     cellDimNames: string[] = [];
+    /** Measures and inputs derived on cells, in the order to compute them. */
+    cellDerivedFields: CubeField[] = [];
 
     // Aggregation field lists for cell rows, all subsets of `cellDataFields`.
     cellAggFields: CubeField[] = [];
@@ -100,6 +102,7 @@ export class PivotCells {
             ),
             fields = dataFields.filter(it => it.aggregator);
         this.cellDataFields = dataFields;
+        this.cellDerivedFields = orderDerivedFields(dataFields.filter(it => it.derivesOnGroups));
         this.cellDimNames = map(
             dataFields.filter(it => it.isDimension && !it.aggregator),
             'name'

@@ -7,7 +7,7 @@
 
 import type {PlainObject} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';
-import {isEmpty} from 'lodash';
+import {isEmpty, map, partition} from 'lodash';
 import type {Field} from '../Field';
 
 /**
@@ -16,39 +16,59 @@ import type {Field} from '../Field';
  * @internal
  */
 export function validateDerivedFields(fields: Field[]) {
-    let pending = fields.filter(it => it.isDerived);
-    if (isEmpty(pending)) return;
-
-    const names = new Set(fields.map(it => it.name));
-    pending.forEach(({name, dependsOn}) => {
+    const names = new Set(map(fields, 'name'));
+    fields.forEach(({name, isDerived, dependsOn}) => {
+        if (!isDerived) return;
         const missing = dependsOn.find(it => !names.has(it));
         throwIf(missing, `Field '${name}' depends on '${missing}', which is not a Field.`);
     });
-
-    // Drop fields whose inputs are all resolved until none are left, or no more can be.
-    while (pending.length) {
-        const unresolved = new Set(pending.map(it => it.name)),
-            next = pending.filter(it => it.dependsOn.some(dep => unresolved.has(dep)));
-        throwIf(
-            next.length === pending.length,
-            `Derived Fields must not depend on each other in a cycle. Check 'dependsOn' for: ${[...unresolved].join(', ')}.`
-        );
-        pending = next;
-    }
+    orderDerivedFields(fields);
 }
 
 /**
- * Define a getter on `target` - the prototype of record or row data - computing a derived field
- * from the object it is read on.
+ * The derived fields among those given, each after any of the others it reads - the order in which
+ * to compute them. Throws if they read each other in a cycle.
  * @internal
  */
-export function defineDerivedGetter({name, derivedFn}: Field, target: PlainObject) {
-    Object.defineProperty(target, name, {
-        get(this: PlainObject) {
-            return derivedFn(this);
-        },
-        enumerable: true
+export function orderDerivedFields<T extends Field>(fields: T[]): T[] {
+    const ret: T[] = [];
+    let pending = fields.filter(it => it.isDerived);
+    while (pending.length) {
+        const unresolved = new Set(map(pending, 'name')),
+            [blocked, ready] = partition(pending, it =>
+                it.dependsOn.some(dep => unresolved.has(dep))
+            );
+        throwIf(
+            isEmpty(ready),
+            `Derived Fields must not depend on each other in a cycle. Check 'dependsOn' for: ${[...unresolved].join(', ')}.`
+        );
+        ret.push(...ready);
+        pending = blocked;
+    }
+    return ret;
+}
+
+/**
+ * Compute `fields` - derived, in the order {@link orderDerivedFields} gives - onto `data`, writing
+ * only values that differ from those it holds. Returns true if any did.
+ * @param only - if given, compute only the fields it names.
+ * @internal
+ */
+export function computeDerivedFields(
+    fields: Field[],
+    data: PlainObject,
+    only: Set<string> = null
+): boolean {
+    let changed = false;
+    fields.forEach(({name, derivedFn}) => {
+        if (only && !only.has(name)) return;
+        const val = derivedFn(data);
+        if (data[name] !== val) {
+            data[name] = val;
+            changed = true;
+        }
     });
+    return changed;
 }
 
 /**
