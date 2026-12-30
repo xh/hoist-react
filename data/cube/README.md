@@ -157,6 +157,19 @@ of NAV on every row that has a NAV:
 }
 ```
 
+Many calculations across several fields need no custom aggregator. Sum the parts at the leaves, then
+derive the result from those sums on every row. A volume-weighted average price (VWAP) takes two
+sums and a ratio:
+
+```typescript
+{name: 'qty', aggregator: 'SUM'},
+{name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], derivedFn: d => d.price * d.qty},
+{name: 'vwap', dependsOn: ['priceQty', 'qty'], derivedFn: d => (d.qty ? d.priceQty / d.qty : null)}
+```
+
+Conditional sums and variance work the same way. Every part uses a built-in aggregator, so the View
+stays on its incremental update path.
+
 * A Query that includes a derived field also includes the fields it reads.
 * Derived fields update incrementally. A change to an input alone updates the fields derived from
   it, and the View reports them as changed to connected stores.
