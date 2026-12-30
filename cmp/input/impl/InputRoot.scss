@@ -37,12 +37,12 @@
 }
 
 // A trigger input, such as Picker: a root that holds a popover target and its `__trigger` button,
-// which fill the root. In a toolbar or panel header, it sizes to its content, as a button does. A
-// FormField's input slot is not a row, so a trigger there fills the field.
+// which fill the root. Drawn as a button, it sizes to its content in a row, as a button does. In a
+// FormField, it sizes as any other input there.
 @mixin trigger-root {
   @include input-root;
 
-  @at-root :is(.xh-toolbar, .xh-panel-header) #{&}:not(.xh-form-field__inner *) {
+  &--as-button:not(.xh-form-field__inner *) {
     contain: none;
   }
 

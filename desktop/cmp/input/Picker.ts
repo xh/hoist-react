@@ -121,7 +121,10 @@ export interface PickerProps extends HoistProps, HoistInputProps, LayoutProps, S
      */
     placeholder?: string;
 
-    /** True (default) to style trigger button background and borders to match inputs. */
+    /**
+     * True (default) to style trigger button background and borders to match inputs. False to draw
+     * a plain button, which sizes to its content in a row, such as a toolbar.
+     */
     styleButtonAsInput?: boolean;
 
     /** @deprecated Use `size: 'compact'` instead. */
@@ -450,11 +453,16 @@ class PickerModel extends HoistInputModel {
 const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) => {
     const hasSelection = !isEmpty(model.getSelectedValues()),
         nothingSelected = !hasSelection,
-        compact = props.size === 'compact';
+        compact = props.size === 'compact',
+        styleAsInput = withDefault(props.styleButtonAsInput, true);
 
     // The root takes the layout props and `style`. The popover target and the trigger fill it.
     return div({
-        className: classNames(className, compact && 'xh-picker--compact'),
+        className: classNames(
+            className,
+            compact && 'xh-picker--compact',
+            !styleAsInput && 'xh-picker--as-button'
+        ),
         style: getLayoutStyle(props),
         [TEST_ID]: props.testId,
         children: popover({
@@ -467,7 +475,7 @@ const cmp = hoistCmp.factory<PickerModel>(({model, className, ...props}, ref) =>
                 'xh-picker__popover',
                 compact && 'xh-picker__popover--compact'
             ),
-            // The menu is at least as wide as the trigger, which sizes to its content in a row.
+            // The menu is at least as wide as the trigger, and grows to fit its options.
             matchTargetWidth: props.popoverWidth ? false : 'min',
             children: triggerButton({model, props, nothingSelected, ref}),
             content: optionsList({model, props})

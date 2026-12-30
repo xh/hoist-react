@@ -37,6 +37,17 @@ describe.each<[string, (props: object) => ReactElement]>([
         expect(renderTrigger({styleButtonAsInput: false})).not.toContain('xh-button--as-input');
     });
 
+    it('marks its root as a button only when drawn as one, so it sizes to its content', () => {
+        const isButtonRoot = (props: object) => {
+            const model = new ValueModel();
+            onTestFinished(() => model.destroy());
+            const {container} = render(factory({model, bind: 'value', options: ['Red'], ...props}));
+            return container.querySelector('[class*="picker--as-button"]') != null;
+        };
+        expect(isButtonRoot({})).toBe(false);
+        expect(isButtonRoot({styleButtonAsInput: false})).toBe(true);
+    });
+
     it('puts its size class on the root, and passes its size to the trigger', () => {
         const model = new ValueModel();
         onTestFinished(() => model.destroy());

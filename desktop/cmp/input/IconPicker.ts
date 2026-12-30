@@ -78,7 +78,10 @@ export interface IconPickerProps extends HoistProps, HoistInputProps, LayoutProp
      */
     size?: ComponentSize;
 
-    /** True (default) to style trigger button background and borders to match inputs. */
+    /**
+     * True (default) to style trigger button background and borders to match inputs. False to draw
+     * a plain button, which sizes to its content.
+     */
     styleButtonAsInput?: boolean;
 
     /**
@@ -395,13 +398,15 @@ function withSearchText(option: Omit<IconOption, 'searchText'>): IconOption {
 // Inner render component
 //---------------------------------------------
 const cmp = hoistCmp.factory<IconPickerModel>(({model, className, ...props}, ref) => {
-    const compact = props.size === 'compact';
+    const compact = props.size === 'compact',
+        styleAsInput = withDefault(props.styleButtonAsInput, true);
 
     // The root takes the layout props and `style`. The popover target and the trigger fill it.
     return div({
         className: classNames(
             className,
             compact && 'xh-icon-picker--compact',
+            !styleAsInput && 'xh-icon-picker--as-button',
             !withDefault(props.showName, true) && 'xh-icon-picker--icon-only'
         ),
         style: getLayoutStyle(props),
