@@ -6,6 +6,7 @@
  */
 
 import type {BaseFieldConfig} from '@xh/hoist/cmp/form/field/BaseFieldModel';
+import type {TooltipConfig} from '@xh/hoist/cmp/tooltip';
 import type {RuleLike} from '@xh/hoist/data';
 import {isNil, isString} from 'lodash';
 import type {MouseEvent, ReactElement, ReactNode} from 'react';
@@ -385,6 +386,15 @@ export interface MenuItem<T = MenuToken, C = MenuContext> extends TestSupportPro
 
     /** True to render this item as active - e.g. to mark the current selection. */
     active?: boolean;
+
+    /**
+     * Tooltip shown on hover or keyboard focus - its text, or a config for richer content and
+     * options such as `intent` and `position`. Shows on a disabled item too, so it can say why
+     * the item is disabled.
+     *
+     * Desktop `Menu` and `ContextMenu` only.
+     */
+    tooltip?: string | TooltipConfig;
 
     /**
      * Element shown at the right edge of the item, such as a button that acts on the item or a

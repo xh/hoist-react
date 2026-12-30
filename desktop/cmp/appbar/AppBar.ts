@@ -8,6 +8,7 @@
 import {div, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, HSide, TestSupportProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
+import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
 import type {AppMenuButtonProps} from '@xh/hoist/desktop/cmp/button';
 import {refreshButton} from '@xh/hoist/cmp/button';
 import {appMenuButton} from '@xh/hoist/desktop/cmp/button';
@@ -86,35 +87,38 @@ export const [AppBar, appBar] = hoistCmp.withFactory<AppBarProps>({
 
         return div({
             className,
-            children: [
-                div({
-                    className: 'xh-appbar__group xh-appbar__group--left',
-                    children: [
-                        appMenuButton({
-                            omit: hideAppMenuButton || appMenuButtonPosition != 'left',
-                            ...appMenuButtonProps
-                        }),
-                        icon ? span({className: 'xh-appbar-icon', children: icon}) : null,
-                        title ? span({className: 'xh-appbar-title', children: title}) : null,
-                        toolbarSeparator({omit: isEmpty(leftItems)}),
-                        ...items(leftItems)
-                    ]
-                }),
-                div({
-                    className: 'xh-appbar__group xh-appbar__group--right',
-                    // Filtered with the standard buttons, so a separator after the app's items
-                    // stays when buttons follow it.
-                    children: items([
-                        ...(rightItems ?? []),
-                        whatsNewButton({omit: hideWhatsNewButton}),
-                        refreshButton({omit: hideRefreshButton}),
-                        appMenuButton({
-                            omit: hideAppMenuButton || appMenuButtonPosition != 'right',
-                            ...appMenuButtonProps
-                        })
-                    ])
-                })
-            ],
+            children: layoutProvider({
+                kind: 'row',
+                children: [
+                    div({
+                        className: 'xh-appbar__group xh-appbar__group--left',
+                        children: [
+                            appMenuButton({
+                                omit: hideAppMenuButton || appMenuButtonPosition != 'left',
+                                ...appMenuButtonProps
+                            }),
+                            icon ? span({className: 'xh-appbar-icon', children: icon}) : null,
+                            title ? span({className: 'xh-appbar-title', children: title}) : null,
+                            toolbarSeparator({omit: isEmpty(leftItems)}),
+                            ...items(leftItems)
+                        ]
+                    }),
+                    div({
+                        className: 'xh-appbar__group xh-appbar__group--right',
+                        // Filtered with the standard buttons, so a separator after the app's items
+                        // stays when buttons follow it.
+                        children: items([
+                            ...(rightItems ?? []),
+                            whatsNewButton({omit: hideWhatsNewButton}),
+                            refreshButton({omit: hideRefreshButton}),
+                            appMenuButton({
+                                omit: hideAppMenuButton || appMenuButtonPosition != 'right',
+                                ...appMenuButtonProps
+                            })
+                        ])
+                    })
+                ]
+            }),
             [TEST_ID]: testId
         });
     }
