@@ -109,8 +109,11 @@ otherwise. A moved or resized dialog stays in the window, including when it open
 grows or the window shrinks. A draggable or maximizable dialog always has a title bar, with or
 without a `title`.
 
-The model holds this state as `width`, `height`, `offsetX`, `offsetY` (offsets from the centered
-position) and `maximized`. Call `reset()` to restore the dialog's own size and centered position.
+The model holds this state as `width`, `height`, `x`, `y` and `maximized`. `x` and `y` are the px
+from the left and top of the window, or null while the dialog is centered. They record where the user
+put the dialog. A smaller window moves the dialog to keep it in view, but does not change or persist
+`x` and `y`, so the dialog returns to its place when there is room. Call `reset()` to restore the
+dialog's own size and centered position.
 These features are built for desktop. The handles use pointer events, so they also take touch.
 
 ## Props

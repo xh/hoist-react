@@ -98,8 +98,7 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
     }),
 
     render({model, className, children, ...props}) {
-        const {resizable, draggable, maximizable, maximized, width, height, offsetX, offsetY} =
-            model;
+        const {resizable, draggable, maximizable, maximized, width, height, left, top} = model;
         if (!resizable && !draggable && !maximizable) {
             return dialogLayer({...props, className, children, block: 'xh-dialog'});
         }
@@ -111,7 +110,10 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
                   ...props,
                   width: width ?? props.width,
                   height: height ?? props.height,
-                  style: {...props.style, left: offsetX, top: offsetY}
+                  // Auto margins on the far sides turn off centering, so the position is from the
+                  // window's left and top.
+                  ...(left != null ? {left, marginLeft: 0, marginRight: 'auto'} : null),
+                  ...(top != null ? {top, marginTop: 0, marginBottom: 'auto'} : null)
               };
 
         return dialogLayer({

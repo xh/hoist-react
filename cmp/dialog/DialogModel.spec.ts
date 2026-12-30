@@ -13,8 +13,8 @@ import {createPortal} from 'react-dom';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
- * A dialog the user can resize, move and maximize, and the persistence of those choices. Drag
- * gestures need layout, so they are left out.
+ * A dialog the user can resize, move and maximize, and the persistence of those choices. jsdom has
+ * no layout, so drag gestures are left out and `setLayout` sets the sizes that a test depends on.
  */
 describe('DialogModel', () => {
     beforeAll(() => initTestAppAsync());
@@ -48,15 +48,47 @@ describe('DialogModel', () => {
         expect(draggable.querySelector('h2')).toBeNull();
     });
 
-    it('applies the user size and offset over its layout props', async () => {
+    it('applies the user size and position over its layout props', async () => {
+        setLayout({width: 1400, height: 900});
         const model = createDialog({resizable: true, draggable: true});
-        Object.assign(model, {width: 700, offsetX: 20, offsetY: -10});
+        Object.assign(model, {width: 700, x: 20, y: 30});
         render(open(model));
         const el = await screen.findByRole('dialog');
         expect(el.style.width).toBe('700px');
         expect(el.style.left).toBe('20px');
-        expect(el.style.top).toBe('-10px');
+        expect(el.style.top).toBe('30px');
         expect(el.className).toContain('xh-dialog--draggable');
+    });
+
+    it('centers a dialog the user has not moved', async () => {
+        setLayout({width: 1400, height: 900});
+        render(open(createDialog({draggable: true})));
+        const el = await screen.findByRole('dialog');
+        expect(el.style.left).toBe('');
+        expect(el.style.top).toBe('');
+    });
+
+    it('stays within a smaller window, and returns to its place in a larger one', async () => {
+        const store = new MemoryStore({dialog: {x: 700, y: 500}}),
+            model = createDialog({draggable: true, persistWith: store.options}),
+            leftTopAsync = async () => {
+                const {unmount} = render(open(model)),
+                    {left, top} = (await screen.findByRole('dialog')).style;
+                unmount();
+                return [left, top];
+            };
+
+        setLayout({width: 1400, height: 900});
+        expect(await leftTopAsync()).toEqual(['700px', '500px']);
+        setLayout({width: 800, height: 600});
+        expect(await leftTopAsync()).toEqual(['200px', '300px']);
+        setLayout({width: 500, height: 200});
+        expect(await leftTopAsync()).toEqual(['0px', '0px']);
+        setLayout({width: 1400, height: 900});
+        expect(await leftTopAsync()).toEqual(['700px', '500px']);
+
+        expect(model).toMatchObject({x: 700, y: 500});
+        expect(store.setData).not.toHaveBeenCalled();
     });
 
     it('fills the window when maximized, and restores its size', async () => {
@@ -76,23 +108,23 @@ describe('DialogModel', () => {
 
     it('restores its own size on a double-click on a resize handle', async () => {
         const model = createDialog({resizable: true, draggable: true});
-        Object.assign(model, {width: 700, height: 400, offsetX: 20});
+        Object.assign(model, {width: 700, height: 400, x: 20});
         render(open(model));
         const el = await screen.findByRole('dialog');
 
         fireEvent.doubleClick(el.querySelector('.xh-dialog__resize-handle--se'));
-        expect(model).toMatchObject({width: null, height: null, offsetX: 20});
+        expect(model).toMatchObject({width: null, height: null, x: 20});
         expect(el.style.width).toBe('600px');
     });
 
     it('also centers a dialog that is not draggable on that double-click', async () => {
         const model = createDialog({resizable: true});
-        Object.assign(model, {width: 700, offsetX: 50});
+        Object.assign(model, {width: 700, x: 50});
         render(open(model));
         const el = await screen.findByRole('dialog');
 
         fireEvent.doubleClick(el.querySelector('.xh-dialog__resize-handle--e'));
-        expect(model).toMatchObject({width: null, offsetX: 0});
+        expect(model).toMatchObject({width: null, x: null});
     });
 
     it('keeps its content mounted when maximized and restored', async () => {
@@ -142,13 +174,13 @@ describe('DialogModel', () => {
 
     it('resets to its own size and centered position', () => {
         const model = createDialog({resizable: true, draggable: true, maximizable: true});
-        Object.assign(model, {width: 700, height: 400, offsetX: 20, offsetY: 30, maximized: true});
+        Object.assign(model, {width: 700, height: 400, x: 20, y: 30, maximized: true});
         model.reset();
         expect(model).toMatchObject({
             width: null,
             height: null,
-            offsetX: 0,
-            offsetY: 0,
+            x: null,
+            y: null,
             maximized: false
         });
     });
@@ -162,7 +194,7 @@ describe('DialogModel', () => {
     describe('persistence', () => {
         it('restores a saved size, position and maximized state', () => {
             const store = new MemoryStore({
-                    dialog: {width: 700, height: 400, offsetX: 20, offsetY: 30, maximized: true}
+                    dialog: {width: 700, height: 400, x: 20, y: 30, maximized: true}
                 }),
                 model = createDialog({
                     resizable: true,
@@ -173,16 +205,16 @@ describe('DialogModel', () => {
             expect(model).toMatchObject({
                 width: 700,
                 height: 400,
-                offsetX: 20,
-                offsetY: 30,
+                x: 20,
+                y: 30,
                 maximized: true
             });
         });
 
         it('saves and restores only the state a dialog supports', () => {
-            const store = new MemoryStore({dialog: {width: 700, offsetX: 20, maximized: true}}),
+            const store = new MemoryStore({dialog: {width: 700, x: 20, maximized: true}}),
                 model = createDialog({resizable: true, persistWith: store.options});
-            expect(model).toMatchObject({width: 700, offsetX: 0, maximized: false});
+            expect(model).toMatchObject({width: 700, x: null, maximized: false});
 
             model.width = 800;
             expect(store.data).toEqual({dialog: {width: 800, height: null}});
@@ -197,6 +229,19 @@ function createDialog(config: DialogConfig): DialogModel {
     const model = new DialogModel(config);
     onTestFinished(() => model.destroy());
     return model;
+}
+
+/** Lay out a 600px by 300px dialog in a window of the given size. */
+function setLayout(window: {width: number; height: number}) {
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element
+    ) {
+        const {width, height} = this.classList.contains('xh-dialog')
+            ? {width: 600, height: 300}
+            : window;
+        return new DOMRect(0, 0, width, height);
+    });
+    onTestFinished(() => spy.mockRestore());
 }
 
 /** In-memory backing store for a model's persistWith, written with no debounce. */

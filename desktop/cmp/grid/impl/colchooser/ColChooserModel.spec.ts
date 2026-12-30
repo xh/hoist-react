@@ -130,11 +130,11 @@ describe('ColChooserModel', () => {
         const chooser = chooserOf(createGridModel({colChooserModel: true})) as ModalColChooserModel;
         chooser.open();
         expect(chooser.dialogModel).toMatchObject({resizable: true, draggable: true});
-        Object.assign(chooser.dialogModel, {width: 700, offsetX: 20});
+        Object.assign(chooser.dialogModel, {width: 700, x: 20});
         chooser.close();
         chooser.open();
 
-        expect(chooser.dialogModel).toMatchObject({width: 700, offsetX: 20});
+        expect(chooser.dialogModel).toMatchObject({width: 700, x: 20});
     });
 
     it('closes without error before it is ever shown', () => {

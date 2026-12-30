@@ -44,9 +44,14 @@ $margin: 32px;
   user-select: text;
 }
 
-// Offset from its centered position by a DialogModel, with `left` and `top`.
+// Placed by a DialogModel, with `left` and `top`.
 .xh-dialog {
   position: relative;
+}
+
+// Start a dialog that is wider than the window at its left, with its title in view.
+.xh-dialog__container:has(> .xh-dialog--draggable, > .xh-dialog > .xh-dialog__resize-handle) {
+  justify-content: safe center;
 }
 
 // Clip the resize handles, which sit half outside the dialog, at the window's edge. Otherwise a
