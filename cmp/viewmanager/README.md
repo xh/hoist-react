@@ -458,6 +458,7 @@ class ViewManagers {
     tradeBlotterView: ViewManagerModel;
 
     async initTradeBlotterViewAsync() {
+        if (this.tradeBlotterView) return;
         this.tradeBlotterView = await ViewManagerModel.createAsync({type: 'tradeBlotterView'});
     }
 }
@@ -479,7 +480,8 @@ import {asyncContent} from '@xh/hoist/cmp/content';
 
 A mask shows until the function returns the panel. Hoist creates the panel's model after that, so the
 model can use `viewManagers.tradeBlotterView` in its constructor. The VMM then stays for the life of
-the page, as one from `AppModel.initAsync()` does. The Activity tab of the Admin Console uses this
+the page, as one from `AppModel.initAsync()` does. The check for an existing VMM keeps that one VMM if
+the tab mounts again. The Activity tab of the Admin Console uses this
 pattern.
 
 If a VMM depends on user input, or must be destroyed with its view, create it in the view's own model

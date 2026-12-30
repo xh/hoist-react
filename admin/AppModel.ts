@@ -216,6 +216,7 @@ export class AppModel extends HoistAppModel {
 
     /** Create the view manager for the Activity tab, which needs it before its model is created. */
     async initActivityTrackingViewManagerAsync() {
+        if (this.viewManagerModels.activityTracking) return;
         this.viewManagerModels.activityTracking = await ViewManagerModel.createAsync({
             type: 'xhAdminActivityTrackingView',
             typeDisplayName: 'View',

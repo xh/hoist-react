@@ -176,8 +176,8 @@ view, dock view or mobile navigator page.
 
 ### Run Async Setup Before a Tab Shows
 
-The function can do any one-time async work before it returns the content. For example, it can
-install a service that only one tab uses, so that the service does not slow app startup:
+The function can do any async work before it returns the content. For example, it can install a
+service that only one tab uses, so that the service does not slow app startup:
 
 ```typescript
 {
@@ -200,9 +200,11 @@ asyncContent({
 
 - Use a service installed this way only within the content that installs it. It is undefined on `XH`
   until then.
-- Retry runs the whole function again, so each step must be safe to repeat. The check above is
-  needed because Hoist throws if an app installs the same service twice.
-- Do not load data here. The result is kept and never refreshed. Load data in the `doLoadAsync()`
+- The function runs each time the content mounts, and again on Retry, so check for setup that is
+  already done. Hoist throws if an app installs the same service twice.
+- By default, a tab stays mounted once shown, so the function runs once. With the `unmountOnHide`
+  render mode, it runs each time the user returns to the tab.
+- A tab refresh does not run the function again. Load data that must refresh in the `doLoadAsync()`
   method of a model instead.
 
 ### Refresh Modes

@@ -8,8 +8,9 @@ import {asyncContent} from '@xh/hoist/cmp/content';
 import {errorBoundary, ErrorBoundaryModel} from '@xh/hoist/cmp/error';
 import {div} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
+import {popover} from '@xh/hoist/cmp/popover';
 import type {Content} from '@xh/hoist/core';
-import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
+import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {elementFromContent} from '@xh/hoist/utils/react';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
@@ -68,27 +69,73 @@ describe('asyncContent', () => {
         expect(await screen.findByText('Plain')).not.toBeNull();
     });
 
-    it('calls contentFn once, however many times it is rendered', async () => {
-        const contentFn = vi.fn(async () => ordersPanel as Content),
-            content = asyncContent(contentFn);
+    it('runs contentFn again, for a new result, each time it mounts', async () => {
+        let version = 0;
+        const content = asyncContent(async () => div(`Version ${++version}`));
 
         const first = render(elementFromContent(content));
-        await screen.findByText('Orders');
+        await screen.findByText('Version 1');
         first.unmount();
         render(elementFromContent(content));
-        await screen.findByText('Orders');
 
+        expect(await screen.findByText('Version 2')).not.toBeNull();
+    });
+
+    it('keeps its result when a host that creates it inline renders again', async () => {
+        const contentFn = vi.fn(async () => ordersPanel as Content),
+            host = () => elementFromContent(asyncContent(() => contentFn()));
+
+        const {rerender} = render(host());
+        await screen.findByText('Orders');
+        rerender(host());
+
+        expect(screen.getByText('Orders')).not.toBeNull();
         expect(contentFn).toHaveBeenCalledTimes(1);
     });
 
-    it('shares one load among views mounted while it is in flight', async () => {
+    it('loads the new content when a host swaps it under a new key', async () => {
+        const order = (id: number) =>
+            elementFromContent(
+                asyncContent(async () => div(`Order ${id}`)),
+                {key: id}
+            );
+
+        const {rerender} = render(order(1));
+        await screen.findByText('Order 1');
+        rerender(order(2));
+
+        expect(await screen.findByText('Order 2')).not.toBeNull();
+    });
+
+    it('runs in a popover each time it opens, and not while it is closed', async () => {
         const contentFn = vi.fn(async () => ordersPanel as Content),
-            content = asyncContent(contentFn);
+            host = (isOpen: boolean) =>
+                popover({isOpen, children: div('Details'), content: asyncContent(contentFn)});
 
-        render(div(elementFromContent(content), elementFromContent(content)));
+        const {rerender} = render(host(false));
+        expect(contentFn).not.toHaveBeenCalled();
 
-        expect(await screen.findAllByText('Orders')).toHaveLength(2);
-        expect(contentFn).toHaveBeenCalledTimes(1);
+        rerender(host(true));
+        await screen.findByText('Orders');
+        rerender(host(false));
+        await waitFor(() => expect(screen.queryByText('Orders')).toBeNull());
+        rerender(host(true));
+        await screen.findByText('Orders');
+
+        expect(contentFn).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not report a failure after it unmounts', async () => {
+        const handleException = vi.spyOn(XH, 'handleException');
+        let fail: (e: Error) => void;
+        const content = asyncContent(() => new Promise((_, reject) => (fail = reject)));
+
+        render(elementFromContent(content)).unmount();
+        fail(new Error('Too late'));
+        await Promise.resolve();
+
+        expect(handleException).not.toHaveBeenCalled();
+        handleException.mockRestore();
     });
 
     it('shows an error message in place of the content when contentFn fails', async () => {
