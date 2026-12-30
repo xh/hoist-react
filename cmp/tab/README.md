@@ -152,8 +152,8 @@ const tabModel = new TabContainerModel({
 
 Render modes control when a tab is mounted, but the tab's code still ships in the app's initial
 bundle. To load a tab's code only when the tab is first shown, wrap its content in `asyncContent`
-with a dynamic `import()` and the name of the export to render. The build splits that module into
-its own chunk, along with any library that only it imports.
+with a function that gets it from a dynamic `import()`. The build splits that module into its own
+chunk, along with any library that only it imports.
 
 ```typescript
 import {asyncContent} from '@xh/hoist/cmp/content';
@@ -163,7 +163,7 @@ const tabModel = new TabContainerModel({
         {id: 'overview', content: overviewPanel},
         {
             id: 'charts',
-            content: asyncContent(() => import('./charts/ChartsPanel'), 'chartsPanel')
+            content: asyncContent(() => import('./charts/ChartsPanel').then(it => it.chartsPanel))
         }
     ]
 });
@@ -174,26 +174,28 @@ shows in its place. The module must not also be imported statically by code that
 or it stays in the initial bundle. `asyncContent` works the same way for the `content` of a dash
 view, dock view or mobile navigator page.
 
-To pass other options along with the export name, use an object, such as
-`{contentKey: 'chartsPanel', mask: false}`.
-
 ### Run Async Setup Before a Tab Shows
 
-The function passed to `asyncContent` can do any one-time async work, then return the content. For
-example, it can install a service that only one tab uses, so that the service does not slow app
-startup. Pass `mask` to customize the mask that shows during the wait.
+The function can do any one-time async work before it returns the content. For example, it can
+install a service that only one tab uses, so that the service does not slow app startup:
 
 ```typescript
 {
     id: 'trades',
-    content: asyncContent(
-        async () => {
-            if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
-            return tradesPanel;
-        },
-        {mask: mask({isDisplayed: true, spinner: true, message: 'Loading trades...'})}
-    )
+    content: asyncContent(async () => {
+        if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
+        return tradesPanel;
+    })
 }
+```
+
+To customize the mask that shows during the wait, use a config with `contentFn` and `mask`:
+
+```typescript
+asyncContent({
+    contentFn: () => loadTradesPanelAsync(),
+    mask: mask({isDisplayed: true, spinner: true, message: 'Loading trades...'})
+})
 ```
 
 - Use a service installed this way only within the content that installs it. It is undefined on `XH`

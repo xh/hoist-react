@@ -79,6 +79,9 @@ export type DebounceSpec = number | (DebounceSettings & {interval: number});
  *
  * Can be a ReactElement, HoistComponent or function. If a function, it may be an ElemFactory or any
  * function that returns a ReactElement. In either case, the function will be called with no arguments.
+ *
+ * If the content must load its code, or run other async setup, before it can render, create it with
+ * `asyncContent()` from `@xh/hoist/cmp/content`.
  */
 export type Content =
     ReactElement | FunctionComponent | Component | ElementFactory | (() => ReactElement);

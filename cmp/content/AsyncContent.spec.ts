@@ -34,12 +34,12 @@ describe('asyncContent', () => {
         render: ({children}) => children
     });
 
-    it('does not call the loader until it is rendered', () => {
-        const loader = vi.fn(async () => ordersPanel as Content);
+    it('does not call contentFn until it is rendered', () => {
+        const contentFn = vi.fn(async () => ordersPanel as Content);
 
-        asyncContent(loader);
+        asyncContent(contentFn);
 
-        expect(loader).not.toHaveBeenCalled();
+        expect(contentFn).not.toHaveBeenCalled();
     });
 
     it('shows a mask, then the loaded content', async () => {
@@ -68,9 +68,9 @@ describe('asyncContent', () => {
         expect(await screen.findByText('Plain')).not.toBeNull();
     });
 
-    it('calls the loader once, however many times it is rendered', async () => {
-        const loader = vi.fn(async () => ordersPanel as Content),
-            content = asyncContent(loader);
+    it('calls contentFn once, however many times it is rendered', async () => {
+        const contentFn = vi.fn(async () => ordersPanel as Content),
+            content = asyncContent(contentFn);
 
         const first = render(elementFromContent(content));
         await screen.findByText('Orders');
@@ -78,20 +78,20 @@ describe('asyncContent', () => {
         render(elementFromContent(content));
         await screen.findByText('Orders');
 
-        expect(loader).toHaveBeenCalledTimes(1);
+        expect(contentFn).toHaveBeenCalledTimes(1);
     });
 
     it('shares one load among views mounted while it is in flight', async () => {
-        const loader = vi.fn(async () => ordersPanel as Content),
-            content = asyncContent(loader);
+        const contentFn = vi.fn(async () => ordersPanel as Content),
+            content = asyncContent(contentFn);
 
         render(div(elementFromContent(content), elementFromContent(content)));
 
         expect(await screen.findAllByText('Orders')).toHaveLength(2);
-        expect(loader).toHaveBeenCalledTimes(1);
+        expect(contentFn).toHaveBeenCalledTimes(1);
     });
 
-    it('shows an error message in place of the content when the loader fails', async () => {
+    it('shows an error message in place of the content when contentFn fails', async () => {
         const content = asyncContent(() => Promise.reject(new Error('Chunk failed to load')));
 
         render(app(elementFromContent(content)));
@@ -100,13 +100,13 @@ describe('asyncContent', () => {
         expect(screen.getByText('Unable to load content')).not.toBeNull();
     });
 
-    it('runs the loader again on Retry after a failure', async () => {
+    it('runs contentFn again on Retry after a failure', async () => {
         let fail = true;
-        const loader = vi.fn(async () => {
+        const contentFn = vi.fn(async () => {
                 if (fail) throw new Error('Chunk failed to load');
                 return ordersPanel as Content;
             }),
-            content = asyncContent(loader);
+            content = asyncContent(contentFn);
 
         render(app(elementFromContent(content)));
         await screen.findByText('Chunk failed to load');
@@ -114,7 +114,7 @@ describe('asyncContent', () => {
         fireEvent.click(screen.getByText('Retry'));
 
         expect(await screen.findByText('Orders')).not.toBeNull();
-        expect(loader).toHaveBeenCalledTimes(2);
+        expect(contentFn).toHaveBeenCalledTimes(2);
     });
 
     it("leaves errors from the loaded content to the host's ErrorBoundary", async () => {
@@ -132,30 +132,9 @@ describe('asyncContent', () => {
         await waitFor(() => expect(model.error).toMatchObject({message: 'Render failed'}));
     });
 
-    it('renders the named export of a loaded module', async () => {
-        const content = asyncContent(async () => ({ordersPanel, other: 42}), 'ordersPanel');
-
-        render(elementFromContent(content));
-
-        expect(await screen.findByText('Orders')).not.toBeNull();
-    });
-
-    it('fails when the loaded module has no export of that name', async () => {
-        // @ts-expect-error - the key is type-checked against the module's exports.
-        const content = asyncContent(async () => ({ordersPanel}), 'tradesPanel');
-
-        render(app(elementFromContent(content)));
-
-        expect(
-            await screen.findByText(
-                "asyncContent() | The loader's result has no content at key 'tradesPanel'."
-            )
-        ).not.toBeNull();
-    });
-
-    it('takes the content key and other settings in an options object', async () => {
-        const content = asyncContent(async () => ({ordersPanel, other: 42}), {
-            contentKey: 'ordersPanel',
+    it('shows a custom mask while the content loads', async () => {
+        const content = asyncContent({
+            contentFn: async () => ordersPanel,
             mask: mask({isDisplayed: true, message: 'Loading orders...'})
         });
 
@@ -168,7 +147,10 @@ describe('asyncContent', () => {
 
     it('shows a mask by default, and none when mask is false or null', () => {
         const hasMask = (opts?: {mask: boolean}) => {
-            const content = asyncContent(() => new Promise<Content>(() => {}), opts),
+            const content = asyncContent({
+                    contentFn: () => new Promise<Content>(() => {}),
+                    ...opts
+                }),
                 {container} = render(elementFromContent(content));
             return !!container.querySelector('.xh-mask');
         };
@@ -179,16 +161,12 @@ describe('asyncContent', () => {
         expect(hasMask({mask: null})).toBe(false);
     });
 
-    it('requires a content key, by type, when the loader resolves with a module', () => {
-        const loader = async () => ({ordersPanel});
+    it('rejects, by type, a function that resolves with a whole module', () => {
+        const contentFn = async () => ({ordersPanel});
 
-        asyncContent(loader, 'ordersPanel');
-        asyncContent(loader, {contentKey: 'ordersPanel', mask: false});
-        // @ts-expect-error - the loader resolves with a module, not with content.
-        asyncContent(loader);
-        // @ts-expect-error - as above, with options that name no key.
-        asyncContent(loader, {mask: false});
-        // @ts-expect-error - the module has no such export.
-        asyncContent(loader, {contentKey: 'tradesPanel'});
+        // @ts-expect-error - the function resolves with a module, not with content.
+        asyncContent(contentFn);
+        // @ts-expect-error - as above, in a config.
+        asyncContent({contentFn, mask: false});
     });
 });

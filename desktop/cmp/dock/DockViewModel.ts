@@ -36,7 +36,10 @@ export interface DockViewConfig {
     title?: string;
     /** An icon placed at the left-side of the header. */
     icon?: ReactElement;
-    /** Content to be rendered by this DockView. */
+    /**
+     * Content to be rendered by this DockView. Use `asyncContent()` to load its code, or run other
+     * async setup, when it is first shown.
+     */
     content: Content;
     /** Width: if not set, will be determined by content. */
     width?: string | number;
