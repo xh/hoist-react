@@ -35,7 +35,8 @@ export type JsonDiffStatus = 'same' | 'changed' | 'partial';
 export interface JsonDiffNode {
     /**
      * Location of this node from the root, e.g. `grid.columns[colId=name].width`. Empty for the
-     * root. Unique within a diff.
+     * root. A property name that could itself read as a path is quoted, e.g. `limits."max.daily"`,
+     * so it never shares the path of a nested property.
      */
     path: string;
     /** Label of this node within its parent: a property name or an array element label. */
@@ -67,6 +68,7 @@ export interface JsonDiffOptions {
      * preference. When every element across all compared arrays holds a distinct primitive under
      * one of these names, elements are matched by that property and not by position. An inserted
      * or re-ordered element is then reported as such, and does not shift every element after it.
+     * Values that differ only in type, such as `1` and `'1'`, do not count as distinct.
      * Default {@link DEFAULT_JSON_DIFF_ARRAY_KEYS}. Pass an empty array to always match objects by
      * position.
      */
@@ -135,14 +137,15 @@ function buildNode(key: string, path: string, values: any[], arrayKeys: string[]
         reordered = false;
 
     if (hasObjects) {
-        children = union(...compact(objects).map(keys)).map(childKey =>
-            buildNode(
+        children = union(...compact(objects).map(keys)).map(childKey => {
+            const pathKey = toPathKey(childKey);
+            return buildNode(
                 childKey,
-                path ? `${path}.${childKey}` : childKey,
+                path ? `${path}.${pathKey}` : pathKey,
                 objects.map(it => it?.[childKey]),
                 arrayKeys
-            )
-        );
+            );
+        });
     }
 
     if (hasArrays) {
@@ -230,12 +233,18 @@ function getIdentityFn(arrays: any[][], arrayKeys: string[]): (element: any) => 
 
     if (every(elements, isPlainObject)) {
         const arrayKey = arrayKeys.find(
-            key => elements.every(it => isPrimitive(it[key])) && isDistinctBy(it => it[key])
+            // Compare as strings, as elements are matched by a string label.
+            key => elements.every(it => isPrimitive(it[key])) && isDistinctBy(it => `${it[key]}`)
         );
         if (arrayKey) return element => `${arrayKey}=${element[arrayKey]}`;
     }
 
     return null;
+}
+
+/** Property name as it appears in a path - quoted if empty, or if it holds path syntax. */
+function toPathKey(key: string): string {
+    return /^[^.[\]"]+$/.test(key) ? key : JSON.stringify(key);
 }
 
 function isPrimitive(value: any): boolean {

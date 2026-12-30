@@ -85,6 +85,22 @@ describe('JsonDiffUtils', () => {
             expect(nodeAt(diff, 'd').typeChanged).toBe(false);
         });
 
+        it('gives a property whose name reads as a path its own quoted path', () => {
+            const diff = diffJson([
+                {'a.b': 1, 'c[0]': 1, '': 1, a: {b: 1}, c: [{x: 1}]},
+                {'a.b': 2, 'c[0]': 2, '': 2, a: {b: 2}, c: [{x: 2}]}
+            ]);
+
+            expect(changesOf(diff).map(it => it.path)).toEqual([
+                '"a.b"',
+                '"c[0]"',
+                '""',
+                'a.b',
+                'c[0].x'
+            ]);
+            expect(nodeAt(diff, '"a.b"').key).toBe('a.b');
+        });
+
         it('compares more than two values at once', () => {
             const diff = diffJson([{max: 10}, {max: 10}, {max: 50}, {}]);
 
@@ -154,6 +170,21 @@ describe('JsonDiffUtils', () => {
 
             expect(changesOf(duplicates)).toEqual([{path: '[1]', status: 'changed'}]);
             expect(changesOf(noSharedKey)).toEqual([{path: '[1].b', status: 'changed'}]);
+        });
+
+        it('does not match by a property whose values differ only in type', () => {
+            const diff = diffJson([
+                [
+                    {id: 1, v: 'a'},
+                    {id: '1', v: 'b'}
+                ],
+                [
+                    {id: 1, v: 'a'},
+                    {id: '1', v: 'c'}
+                ]
+            ]);
+
+            expect(changesOf(diff)).toEqual([{path: '[1].v', status: 'changed'}]);
         });
 
         it('matches objects by position when arrayKeys is empty', () => {

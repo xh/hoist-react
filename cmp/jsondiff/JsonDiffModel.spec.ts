@@ -111,6 +111,17 @@ describe('JsonDiffModel', () => {
         expect(labelsOf(model)).toEqual({max: 'Differs'});
     });
 
+    it('shows a property with a dot in its name beside a nested property of the same path', () => {
+        const model = createModel({
+            sources: [
+                source('Saved', {'grid.sort': 'a', grid: {sort: 'a'}}),
+                source('Current', {'grid.sort': 'b', grid: {sort: 'b'}})
+            ]
+        });
+
+        expect(labelsOf(model)).toEqual({'"grid.sort"': 'Changed', 'grid.sort': 'Changed'});
+    });
+
     it('compares primitive values at the root', () => {
         const model = createModel({sources: [source('A', 'red'), source('B', 'blue')]});
 
