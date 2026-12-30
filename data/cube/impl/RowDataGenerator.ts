@@ -26,8 +26,8 @@ import type {ViewRowData} from '../ViewRowData';
  *    ViewRowData property and query field. Rows are only ever written via overwrites of these
  *    slots - never property adds. A field derived on group rows takes no slot - the clone gets a
  *    shared prototype whose getters compute such fields from the row's other values.
- *    Keep this a clone: instances of a generated class that assigns a slot per field in its
- *    constructor fall into dictionary mode on wide rows (fast at 19 fields, not at 30).
+ *    A generated class with a slot per field would not do - past ~20 fields, its instances are
+ *    in dictionary mode.
  *  - Exposed-leaf row data holds no per-leaf copy of field values - queried fields are read
  *    through prototype getters over an own `_src` reference to the leaf's cube record data. One
  *    generated class per query keeps all leaf datas on a single shape with monomorphic,

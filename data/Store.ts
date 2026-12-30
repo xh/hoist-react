@@ -682,20 +682,10 @@ export class Store
             rawTransaction = rawData;
         }
 
-        const {
-            update,
-            add,
-            remove,
-            rawSummaryData,
-            changedFields: namedFields,
-            ...other
-        } = rawTransaction;
+        let {update, add, remove, rawSummaryData, changedFields, ...other} = rawTransaction;
         throwIf(!isEmpty(other), 'Unknown argument(s) passed to updateData().');
 
-        // A change to a field also changes the fields derived from it.
-        const changedFields = namedFields
-            ? withDerivedDependents(namedFields, this._derivedFields)
-            : null;
+        changedFields = withDerivedDependents(changedFields, this._derivedFields);
 
         // 1) Pre-process updates and adds into Records
         let updateRecs: StoreRecord[], addRecs: Map<StoreRecordId, StoreRecord>;

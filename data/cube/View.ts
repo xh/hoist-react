@@ -717,15 +717,11 @@ export class View
         const {_leafMap, fields} = this,
             changed: LeafUpdateChanges = {rows: new Set(), fields: new Set()};
 
-        // Fields to diff at each leaf - those that changed, plus any aggregated from them. The
-        // Cube's Store has already named the derived fields reading a changed field, queried or
-        // not. Fields derived on group rows are left out, as they move only with their inputs.
-        const isChanged = name => !changedFields || changedFields.has(name),
-            checkFields = fields.filter(
-                f =>
-                    !f.derivesOnGroups &&
-                    (isChanged(f.name) || f.aggregator?.dependsOn?.some(isChanged))
-            );
+        // Fields to diff at each leaf - those that changed, plus any aggregated from them.
+        const isChanged = name => changedFields.has(name),
+            checkFields = changedFields
+                ? fields.filter(f => isChanged(f.name) || f.aggregator?.dependsOn?.some(isChanged))
+                : fields;
 
         this.createAggregationContext();
 
@@ -736,7 +732,7 @@ export class View
 
         changed.rows.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
 
-        // Fields derived on group rows are never written or diffed - report them with their inputs.
+        // Fields derived on group rows are never written there - report them with their inputs.
         const changedNames = withDerivedDependents(changed.fields, this._groupDerivedFields);
 
         // Cells publish onto their group rows, so a pivot rewrites and reports those instead.
@@ -1084,14 +1080,10 @@ export class View
             '`Store.idEncodesTreePath` cannot be configured on a Store connected to a Cube View - view row ids do not encode a fixed tree position. Leave unset.'
         );
 
-        // Such a Store would derive again on group rows - a product from the row's totals, say.
-        ret.forEach(s => {
-            const derived = !s.projectionOnly && s.fields.find(it => it.isDerived);
-            throwIf(
-                derived,
-                `A Store connected to a Cube View must set \`projectionOnly: true\` to declare a derived field, or it would recompute the View's values. Set it, or declare '${derived?.name}' without its \`derivedFn\`.`
-            );
-        });
+        throwIf(
+            ret.some(s => !s.projectionOnly && s.fields.some(it => it.isDerived)),
+            'A Store connected to a Cube View must set `projectionOnly: true` to declare a derived field - it would otherwise recompute the values published by the View. Set the flag, or declare the field without its `derivedFn`.'
+        );
 
         if (ret.some(s => s.projectionOnly == null && !s.processRawData)) {
             this.logWarn(

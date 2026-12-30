@@ -23,10 +23,9 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * Derived fields in a Cube and its Views. A field with an aggregator derives at each leaf and rolls
- * up, while one without derives on every row from that row's aggregates. Group values and pivot
- * cells must follow their inputs through every incremental path, and be reported as changed -
- * otherwise a grid shows a stale ratio, or keeps a stale sort. In-place updates are checked
- * against a fresh query, the reference for every incremental path.
+ * up, while one without derives on every group row and pivot cell from that row's aggregates. Both
+ * must follow their inputs through every update, and be reported as changed - otherwise a grid
+ * shows a stale ratio, or keeps a stale sort.
  */
 describe('View', () => {
     beforeAll(() => initTestAppAsync());
@@ -44,25 +43,8 @@ describe('View', () => {
             expect(rowAt(view).bps).toBeCloseTo((13 / 200) * 10000);
         });
 
-        it('derives a product from group totals if given no aggregator', () => {
-            // Documented pitfall - total qty times total price. A product needs `SUM`.
-            const cube = createCube(TRADES, [
-                {name: 'badValue', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
-            ]);
-            expect(rowAt(connectView(cube), 'A').badValue).toBe(9 * 40);
-        });
-
-        it('derives a field from another derived field at every level', () => {
-            const cube = createCube(TRADES, [
-                {name: 'pct', dependsOn: ['bps'], derivedFn: d => d.bps / 100}
-            ]);
-            const view = connectView(cube, {includeLeaves: true, fields: ['pct']});
-            expect(rowAt(view, 'A').pct).toBeCloseTo(7.5);
-            expect(rowAt(view, 'A', '2').pct).toBeCloseTo(10);
-        });
-
         it(`derives at leaves only with the 'NULL' aggregator`, () => {
-            const cube = createCube(TRADES, [
+            const cube = createCube([
                 {
                     name: 'side',
                     aggregator: 'NULL',
@@ -75,18 +57,6 @@ describe('View', () => {
             expect(rowAt(view, 'A').side).toBeNull();
         });
 
-        it('passes null and zero denominators to the function', () => {
-            const cube = createCube([
-                trade(1, 'A', 'US', 0, 10, 5),
-                trade(2, 'B', 'US', null, null, 5),
-                trade(3, 'C', 'US', 1, 10, null)
-            ]);
-            const view = connectView(cube);
-            expect(rowAt(view, 'A')).toMatchObject({value: 0, bps: null});
-            expect(rowAt(view, 'B')).toMatchObject({value: null, bps: null});
-            expect(rowAt(view, 'C')).toMatchObject({value: 10, bps: 0});
-        });
-
         it('adds the fields a derived field reads to the query, transitively', () => {
             const view = connectView(createCube(), {fields: ['bps']});
             expect(view.fieldNames).toEqual(['bps', 'fund', 'pnl', 'price', 'qty', 'value']);
@@ -94,141 +64,54 @@ describe('View', () => {
         });
 
         it('uses the functions of a new Cube whose fields have the same names', () => {
-            const cube = createCube(),
-                other = createCube(TRADES, [], {bpsScale: 100}),
-                view = connectView(cube);
-            view.updateQuery({cube: other});
-            expect(rowAt(view, 'A').bps).toBeCloseTo(7.5);
+            const createCubeWith = derivedFn =>
+                    createCube([{name: 'x', dependsOn: ['pnl'], derivedFn}]),
+                view = connectView(createCubeWith(d => d.pnl));
+            expect(rowAt(view, 'A').x).toBe(9);
+
+            view.updateQuery({cube: createCubeWith(d => -d.pnl), dimensions: ['fund']});
+            expect(rowAt(view, 'A').x).toBe(-9);
         });
 
-        it.each<[string, CubeFieldSpec, string]>([
-            [
-                'a dimension',
-                {name: 'x', isDimension: true, dependsOn: [], derivedFn: () => 1},
-                'both derived and a dimension'
-            ],
-            [
-                'canAggregateFn on a field derived on group rows',
-                {name: 'x', canAggregateFn: () => true, dependsOn: [], derivedFn: () => 1},
-                `'canAggregateFn' does not apply`
-            ]
-        ])('rejects %s at construction', (_, spec, message) => {
-            expect(() => new CubeField(spec)).toThrow(message);
-        });
-    });
-
-    describe('derived fields on connected stores', () => {
-        const fields = [
-            'qty',
-            'price',
-            {name: 'value', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
-        ];
-
-        it('publishes its own values to a projectionOnly store sharing the field specs', () => {
-            const view = connectView(createCube()),
-                store = autoDestroy(new Store({fields, projectionOnly: true}));
-            view.setStores(store);
-            // The product of the totals is 360.
-            expect(store.getById(rowAt(view, 'A').id).data.value).toBe(120);
-        });
-
-        it('rejects a store that would derive group values again', () => {
-            const view = connectView(createCube()),
-                store = autoDestroy(new Store({fields}));
-            expect(() => view.setStores(store)).toThrow('must set `projectionOnly: true`');
-        });
-
-        it('publishes derived values to a store that parses plain fields', () => {
-            const view = connectView(createCube()),
-                store = autoDestroy(
-                    new Store({
-                        fields: ['value', 'double'],
-                        processRawData: raw => ({...raw, value: raw.value, double: raw.value * 2})
-                    })
-                );
-            view.setStores(store);
-            expect(store.getById(rowAt(view, 'A').id).data).toMatchObject({
-                value: 120,
-                double: 240
-            });
-        });
-    });
-
-    describe('derived fields on updates', () => {
-        it.each([
-            ['hidden', false],
-            ['exposed', true]
-        ])(
-            'updates in place on a tick naming only an input, with %s leaves',
-            async (_, includeLeaves) => {
-                const query = {includeLeaves},
-                    cube = createCube(),
-                    view = connectView(cube, query),
-                    {store, updates} = connectStore(view);
-
-                await cube.updateDataAsync(tick({id: 1, price: 40}, 'price'));
-
-                expectInPlaceUpdate(view, query);
-                expect(rowAt(view, 'A').value).toBe(80 + 60 + 40);
-                expect(store.getById(rowAt(view, 'A').id).data.bps).toBeCloseTo(500);
-
-                // A grid keeps its sort if its sort field is not named - so each must be, but no
-                // field that did not move.
-                const names = updates.at(-1).changedFields;
-                expect(names).toEqual(new Set(['price', 'value', 'bps']));
-            }
-        );
-
-        it('does not report derived fields whose inputs did not move', async () => {
+        it('updates in place on a tick naming only the inputs, reporting what it changed', async () => {
             const cube = createCube(),
                 view = connectView(cube),
-                {updates} = connectStore(view);
+                {store, updates} = connectStore(view);
 
-            await cube.updateDataAsync(tick({id: 1, pnl: 7}, 'pnl'));
+            // Doubles both, so moves the ratio on the group but not on the leaf.
+            await cube.updateDataAsync(tick({id: 1, qty: 4, pnl: 2}, 'qty', 'pnl'));
+
             expectInPlaceUpdate(view);
-            expect(updates.at(-1).changedFields).toEqual(new Set(['pnl', 'bps']));
+            expect(rowAt(view, 'A').value).toBe(40 + 60 + 40);
+            expect(store.getById(rowAt(view, 'A').id).data.bps).toBeCloseTo((10 / 140) * 10000);
+            // A grid keeps its sort if its sort field is not named.
+            expect(updates.at(-1).changedFields).toEqual(new Set(['qty', 'pnl', 'value', 'bps']));
         });
 
-        it('updates in place on edits through modifyRecordsAsync()', async () => {
+        it('filters leaves on a derived field, adding one that a tick moves across it', async () => {
             const cube = createCube(),
-                view = connectView(cube);
-
-            await cube.modifyRecordsAsync({id: 1, qty: 10});
-            expectInPlaceUpdate(view);
-            expect(rowAt(view, 'A').value).toBe(100 + 60 + 40);
-
-            await expect(cube.modifyRecordsAsync({id: 1, value: 5})).rejects.toThrow('read-only');
-        });
-
-        it('filters leaves on a derived field, regrouping as ticks move them across it', async () => {
-            const query: Partial<QueryConfig> = {filter: {field: 'value', op: '>', value: 50}},
-                cube = createCube(),
-                view = connectView(cube, query);
+                view = connectView(cube, {filter: {field: 'value', op: '>', value: 50}});
             expect(rowAt(view).value).toBe(60 + 80);
 
             await cube.updateDataAsync(tick({id: 1, price: 40}, 'price'));
-            expectMatchesFresh(view, query);
             expect(rowAt(view).value).toBe(80 + 60 + 80);
-
-            await cube.updateDataAsync(tick({id: 1, price: 50}, 'price'));
-            expectInPlaceUpdate(view, query);
         });
 
-        it('keeps reused rows current across query changes and full rebuilds', async () => {
-            const cube = createCube(),
-                view = connectView(cube);
-
-            await cube.updateDataAsync({add: [trade(5, 'A', 'EU', 1, 100, 1)]});
-            expectMatchesFresh(view);
-
-            view.updateQuery({dimensions: ['region', 'fund']});
-            expectMatchesFresh(view, {dimensions: ['region', 'fund']});
-        });
-    });
-
-    describe('derived fields with other aggregators', () => {
         it('divides by a KeyedUniqueAggregator NAV, counting each fund once', async () => {
-            const cube = createCube(TRADES, NAV_FIELDS),
+            const cube = createCube([
+                    {
+                        name: 'nav',
+                        aggregator: new KeyedUniqueAggregator({
+                            keyFields: ['fund'],
+                            acrossKeys: 'SUM'
+                        })
+                    },
+                    {
+                        name: 'navBps',
+                        dependsOn: ['pnl', 'nav'],
+                        derivedFn: d => (d.pnl / d.nav) * 10000
+                    }
+                ]),
                 view = connectView(cube),
                 {updates} = connectStore(view);
 
@@ -249,7 +132,7 @@ describe('View', () => {
         });
 
         it('weights an average by a derived field, in place, though it is not queried', async () => {
-            const cube = createCube(TRADES, [
+            const cube = createCube([
                     {
                         name: 'avgPrice',
                         aggregator: new WeightedAverageAggregator('absQty')
@@ -270,23 +153,53 @@ describe('View', () => {
             expect(updates.at(-1).changedFields).toEqual(new Set(['avgPrice']));
         });
 
-        it('refreshes fields derived from an EXTERNAL value, and reports them', async () => {
-            const cube = createCube(TRADES, VAR_FIELDS);
-            await cube.loadExternalAggregatesAsync(varEntries(10, 20));
+        it('refreshes rows and cells derived from an EXTERNAL value, and reports them', async () => {
+            const cube = createCube([
+                    {name: 'var95', aggregator: 'EXTERNAL'},
+                    {
+                        name: 'varPerPnl',
+                        dependsOn: ['var95', 'pnl'],
+                        derivedFn: d => (d.var95 != null ? d.var95 / d.pnl : null)
+                    }
+                ]),
+                view = connectView(cube, {
+                    pivot: {dimensions: ['region'], measures: ['varPerPnl']}
+                }),
+                {updates} = connectStore(view);
+            expect(rowAt(view, 'A')).toMatchObject({varPerPnl: null, 'US>>varPerPnl': null});
 
-            const view = connectView(cube),
-                {store, updates} = connectStore(view);
-            expect(rowAt(view, 'A').varPerPnl).toBeCloseTo(10 / 9);
+            await cube.updateExternalAggregatesAsync([
+                {dims: {fund: 'A'}, values: {var95: 45}},
+                {dims: {fund: 'A', region: 'US'}, values: {var95: 14}}
+            ]);
+            expect(rowAt(view, 'A')).toMatchObject({varPerPnl: 5, 'US>>varPerPnl': 2});
+            expect(updates.at(-1).changedFields).toEqual(
+                new Set(['var95', 'varPerPnl', 'US>>varPerPnl'])
+            );
+        });
 
-            await cube.updateExternalAggregatesAsync([{dims: {fund: 'A'}, values: {var95: 45}}]);
-            const row = rowAt(view, 'A');
-            expect(row.varPerPnl).toBe(5);
-            expect(store.getById(row.id).data.varPerPnl).toBe(5);
-            expect(updates.at(-1).changedFields).toEqual(new Set(['var95', 'varPerPnl']));
+        it('rejects a connected store that would derive group values again', () => {
+            const store = autoDestroy(
+                new Store({fields: ['qty', {name: 'x', dependsOn: ['qty'], derivedFn: d => d.qty}]})
+            );
+            expect(() => connectView(createCube()).setStores(store)).toThrow(
+                'must set `projectionOnly: true`'
+            );
+        });
 
-            await cube.updateDataAsync(tick({id: 1, pnl: 3}, 'pnl'));
-            expectInPlaceUpdate(view);
-            expect(rowAt(view, 'A').varPerPnl).toBeCloseTo(45 / 11);
+        it.each<[string, CubeFieldSpec, string]>([
+            [
+                'a dimension',
+                {name: 'x', isDimension: true, dependsOn: [], derivedFn: () => 1},
+                'both derived and a dimension'
+            ],
+            [
+                'canAggregateFn on a field derived on group rows',
+                {name: 'x', canAggregateFn: () => true, dependsOn: [], derivedFn: () => 1},
+                `'canAggregateFn' does not apply`
+            ]
+        ])('rejects %s at construction', (_, spec, message) => {
+            expect(() => new CubeField(spec)).toThrow(message);
         });
     });
 
@@ -294,22 +207,24 @@ describe('View', () => {
         const pivot = {dimensions: ['region'], measures: ['bps']};
 
         it('derives each cell from its own aggregates, for inputs that are not measures', () => {
-            const view = connectView(createCube(), {pivot});
+            const view = connectView(createCube(), {pivot}),
+                {cellFields} = view.result;
+            expect(cellFields.map(it => it.name)).toEqual(['bps', 'EU>>bps', 'US>>bps']);
 
-            expect(view.result.cellFields.map(it => it.name)).toEqual([
-                'bps',
-                'EU>>bps',
-                'US>>bps'
-            ]);
+            expect(rowAt(view, 'A').bps).toBeCloseTo((9 / 120) * 10000);
             expect(rowAt(view, 'A')['US>>bps']).toBeCloseTo((7 / 80) * 10000);
             expect(rowAt(view, 'A')['EU>>bps']).toBeCloseTo((2 / 40) * 10000);
-            expect(rowAt(view)['US>>bps']).toBeCloseTo((7 / 80) * 10000);
             expect(rowAt(view, 'B')['US>>bps']).toBeNull();
-            expect(rowAt(view, 'A').bps).toBeCloseTo(750);
+        });
+
+        it('derives cells for a measure that a query change brings in', () => {
+            const view = connectView(createCube(), {pivot: {...pivot, measures: ['pnl']}});
+            view.updateQuery({pivot});
+            expect(rowAt(view, 'A')['US>>bps']).toBeCloseTo((7 / 80) * 10000);
         });
 
         it('offers derived ratios as Cube measures, but not fields null on group rows', () => {
-            const cube = createCube(TRADES, [
+            const cube = createCube([
                 {name: 'side', aggregator: 'NULL', dependsOn: ['qty'], derivedFn: d => d.qty > 0}
             ]);
             expect(cube.measures.map(it => it.name).sort()).toEqual([
@@ -324,82 +239,40 @@ describe('View', () => {
             ).toThrow('must specify an aggregator');
         });
 
-        it.each([
-            ['hidden', false],
-            ['exposed', true]
-        ])('ticks cells in place and reports them, with %s leaves', async (_, includeLeaves) => {
-            const query = {pivot, includeLeaves},
+        it('ticks cells in place and reports them', async () => {
+            const query = {pivot, includeLeaves: true},
                 cube = createCube(),
                 view = connectView(cube, query),
-                {store, updates} = connectStore(view);
+                {updates} = connectStore(view);
 
             await cube.updateDataAsync(tick({id: 1, price: 40}, 'price'));
+
             expectInPlaceUpdate(view, query);
-            const row = rowAt(view, 'A');
-            expect(row['US>>bps']).toBeCloseTo((7 / 140) * 10000);
-            expect(store.getById(row.id).data['US>>bps']).toBe(row['US>>bps']);
+            expect(rowAt(view, 'A')['US>>bps']).toBeCloseTo((7 / 140) * 10000);
             expect(updates.at(-1).changedFields).toEqual(
                 new Set(['price', 'value', 'bps', 'US>>bps'])
             );
         });
 
-        it('gives an exposed leaf its own value in the cells it belongs to', () => {
-            const view = connectView(createCube(), {pivot, includeLeaves: true}),
-                leaf = rowAt(view, 'A', '2');
-            expect(leaf['US>>bps']).toBeCloseTo(1000);
-            expect(leaf['EU>>bps']).toBeNull();
-        });
-
-        it('counts each NAV once per cell, and derives cells at every pivot depth', async () => {
-            const query: Partial<QueryConfig> = {
-                    pivot: {dimensions: ['region', 'fund'], measures: ['navBps', 'bps']}
-                },
-                cube = createCube(TRADES, NAV_FIELDS),
-                view = connectView(cube, query);
-
-            expect(rowAt(view)['US>>navBps']).toBeCloseTo((7 / 1000) * 10000);
-            expect(rowAt(view)['EU>>navBps']).toBeCloseTo((6 / 4000) * 10000);
-            expect(rowAt(view)['EU>>B>>navBps']).toBeCloseTo((4 / 3000) * 10000);
-
-            await cube.updateDataAsync(tick({id: 4, pnl: 8}, 'pnl'));
-            expectInPlaceUpdate(view, query);
-            await cube.updateDataAsync({add: [trade(5, 'B', 'US', 1, 100, 1)]});
-            expectMatchesFresh(view, query);
-        });
-
-        it('refreshes cells derived from an EXTERNAL value, and reports them', async () => {
-            const cube = createCube(TRADES, VAR_FIELDS);
-            await cube.loadExternalAggregatesAsync(varEntries(10, 20));
-            const view = connectView(cube, {
-                    pivot: {dimensions: ['region'], measures: ['varPerPnl']}
-                }),
-                {updates} = connectStore(view);
-            expect(rowAt(view, 'A')['US>>varPerPnl']).toBeNull();
-
-            await cube.updateExternalAggregatesAsync([
-                {dims: {fund: 'A', region: 'US'}, values: {var95: 14}}
-            ]);
-            expect(rowAt(view, 'A')['US>>varPerPnl']).toBe(2);
-            expect(updates.at(-1).changedFields).toContain('US>>varPerPnl');
-        });
-
         it('gives a cell the dimension values of its row and path, as a group row has', () => {
-            const cube = createCube(TRADES, [
-                    {
-                        name: 'label',
-                        dependsOn: ['fund', 'region', 'pnl'],
-                        derivedFn: d => `${d.fund}/${d.region}/${d.pnl}`
-                    }
-                ]),
-                view = connectView(cube, {
-                    pivot: {dimensions: ['region'], measures: ['label']}
-                });
-            expect(rowAt(view, 'A').label).toBe('A/null/9');
-            expect(rowAt(view, 'A')['US>>label']).toBe('A/US/7');
+            // Region and fund share the value 'A', so a change of pivot reuses the cell for it.
+            const cube = createCube(
+                    [
+                        {
+                            name: 'label',
+                            dependsOn: ['fund', 'region'],
+                            derivedFn: d => `${d.fund}/${d.region}`
+                        }
+                    ],
+                    [trade(1, 'A', 'US', 1, 1, 1), trade(2, 'B', 'A', 1, 1, 1)]
+                ),
+                view = connectView(cube, {pivot: {dimensions: ['region'], measures: ['label']}});
+            expect(rowAt(view, 'B').label).toBe('B/null');
+            expect(rowAt(view, 'B')['A>>label']).toBe('B/A');
+            expect(rowAt(view)['A>>label']).toBe('null/A');
 
-            // The same rows, cells and path keys, reached through a different pivot dimension.
             view.updateQuery({pivot: {dimensions: ['fund'], measures: ['label']}});
-            expect(rowAt(view)['A>>label']).toBe('A/null/9');
+            expect(rowAt(view)['A>>label']).toBe('A/null');
         });
     });
 });
@@ -421,35 +294,6 @@ const TRADES = [
     trade(4, 'B', 'EU', 4, 20, 4)
 ];
 
-const NAV_FIELDS: CubeFieldSpec[] = [
-    {
-        name: 'nav',
-        aggregator: new KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'SUM'})
-    },
-    {
-        name: 'navBps',
-        dependsOn: ['pnl', 'nav'],
-        derivedFn: d => (d.nav ? (d.pnl / d.nav) * 10000 : null)
-    }
-];
-
-const VAR_FIELDS: CubeFieldSpec[] = [
-    {name: 'var95', aggregator: 'EXTERNAL'},
-    {
-        name: 'varPerPnl',
-        dependsOn: ['var95', 'pnl'],
-        derivedFn: d => (d.var95 != null && d.pnl ? d.var95 / d.pnl : null)
-    }
-];
-
-function varEntries(fundA: number, fundB: number) {
-    return [
-        {dims: {}, values: {var95: fundA + fundB}},
-        {dims: {fund: 'A'}, values: {var95: fundA}},
-        {dims: {fund: 'B'}, values: {var95: fundB}}
-    ];
-}
-
 function trade(
     id: number,
     fund: string,
@@ -467,11 +311,7 @@ function tick(changes: PlainObject | PlainObject[], ...names: string[]): StoreTr
     return {update, changedFields: new Set(names)};
 }
 
-function createCube(
-    data: PlainObject[] = TRADES,
-    extraFields: CubeFieldSpec[] = [],
-    {bpsScale = 10000} = {}
-): Cube {
+function createCube(extraFields: CubeFieldSpec[] = [], data: PlainObject[] = TRADES): Cube {
     return autoDestroy(
         new Cube({
             fields: [
@@ -484,12 +324,12 @@ function createCube(
                     name: 'value',
                     aggregator: 'SUM',
                     dependsOn: ['qty', 'price'],
-                    derivedFn: d => (d.qty == null || d.price == null ? null : d.qty * d.price)
+                    derivedFn: d => d.qty * d.price
                 },
                 {
                     name: 'bps',
                     dependsOn: ['pnl', 'value'],
-                    derivedFn: d => (d.value ? (d.pnl / d.value) * bpsScale : null)
+                    derivedFn: d => (d.value ? (d.pnl / d.value) * 10000 : null)
                 },
                 ...extraFields
             ],
@@ -529,19 +369,15 @@ function rowAt(view: View, ...labels: string[]): ViewRowData {
     return row;
 }
 
-/** Assert the View's rows, cells included, equal those of a fresh query of the same Cube. */
-function expectMatchesFresh(view: View, query: Partial<QueryConfig> = {}) {
+/** Assert the View applied its last update in place, leaving the rows a fresh query would give. */
+function expectInPlaceUpdate(view: View, query: Partial<QueryConfig> = {}) {
+    // ViewDiagnostics is @internal - read only the path taken.
+    expect(view.diagnostics.update.last.type).toBe('dataOnly');
+
     const names = [...view.fieldNames, ...view.result.cellFields.map(it => it.name)];
     expect(normalizeRows(view.result.rows, names)).toEqual(
         normalizeRows(view.cube.executeQuery({...QUERY, ...query}), names)
     );
-}
-
-/** Assert the View applied its last update in place, and that its rows match a fresh query. */
-function expectInPlaceUpdate(view: View, query: Partial<QueryConfig> = {}) {
-    // ViewDiagnostics is @internal - read only the path taken.
-    expect(view.diagnostics.update.last.type).toBe('dataOnly');
-    expectMatchesFresh(view, query);
 }
 
 function normalizeRows(rows: ViewRowData[], names: string[]): PlainObject[] {

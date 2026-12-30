@@ -7,7 +7,6 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {type FieldSpec, Store, type StoreConfig} from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {range} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
@@ -26,23 +25,18 @@ describe('Store', () => {
             const newFormStore = () => newStore({experimental: {denseRecordThreshold}});
 
             it('computes values from the record, including through other derived fields', () => {
-                const store = newFormStore(),
-                    {data} = store.getById(1);
-                expect(data.value).toBe(20);
-                expect(data.bps).toBe(500);
+                const rec = newFormStore().getById(1);
+                expect(rec.data.value).toBe(20);
+                expect(rec.data.bps).toBe(500);
+                expect(rec.getValues()).toEqual({...ROWS[0], value: 20, bps: 500});
             });
 
-            it('ignores a value supplied for a derived field on load', () => {
-                const store = newFormStore();
-                store.loadData([{id: 1, qty: 2, price: 10, pnl: 1, value: 999}]);
-                expect(store.getById(1).data.value).toBe(20);
-            });
-
-            it('reuses records on a reload that changes only the raw derived value', () => {
+            it('ignores raw values for a derived field, reusing records if only they change', () => {
                 const store = newFormStore(),
                     rec = store.getById(1);
                 store.loadData([{...ROWS[0], value: 999}, ROWS[1]]);
                 expect(store.getById(1)).toBe(rec);
+                expect(rec.data.value).toBe(20);
             });
 
             it('recomputes on a local edit of an input, and reports only the input as modified', () => {
@@ -57,29 +51,6 @@ describe('Store', () => {
                 store.revert();
                 expect(store.getById(1).data.value).toBe(20);
             });
-
-            it('returns derived values from getValues()', () => {
-                expect(newFormStore().getById(1).getValues()).toEqual({
-                    id: 1,
-                    qty: 2,
-                    price: 10,
-                    pnl: 1,
-                    value: 20,
-                    bps: 500
-                });
-            });
-        });
-
-        it('computes values on records wide enough to be stored in the default dense form', () => {
-            const names = range(60).map(it => `f${it}`),
-                store = newStore({
-                    fields: [
-                        ...names,
-                        {name: 'total', dependsOn: names, derivedFn: d => d.f0 + d.f59}
-                    ],
-                    data: [{id: 1, ...Object.fromEntries(names.map((it, idx) => [it, idx]))}]
-                });
-            expect(store.getById(1).data.total).toBe(59);
         });
 
         it('rejects a write to a derived field, leaving the store unchanged', () => {

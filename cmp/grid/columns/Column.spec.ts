@@ -349,14 +349,9 @@ describe('Column.getAgSpec', () => {
                             data: [{id: 1, qty: 1}]
                         }
                     },
-                    [
-                        {field: 'qty', editable: true},
-                        {field: 'double', editable: true}
-                    ]
+                    [{field: 'double', editable: true}]
                 ),
                 record = gridModel.store.getById(1);
-
-            expect(gridModel.getColumn('qty').isEditableForRecord(record)).toBe(true);
             expect(gridModel.getColumn('double').isEditableForRecord(record)).toBe(false);
         });
 

@@ -87,7 +87,7 @@ export class PivotCellRow extends ParentRow {
         this.children = children;
     }
 
-    /** Attach to this generation's owner and path, taking the dimension values derived fields read. */
+    /** Attach to this generation's owner and path, setting any dimension values its measures read. */
     bindTo(ownerRow: BaseRow, path: PivotPath) {
         this.ownerRow = ownerRow;
         this.path = path;

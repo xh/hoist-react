@@ -53,24 +53,19 @@ export function defineDerivedGetter({name, derivedFn}: Field, target: PlainObjec
 
 /**
  * The given field names plus, transitively, every one of `derivedFields` that reads any of them -
- * a change to an input is a change to the fields derived from it. Returns the input set itself
- * when nothing is added.
+ * a change to an input is a change to the fields derived from it.
  * @internal
  */
 export function withDerivedDependents(names: Set<string>, derivedFields: Field[]): Set<string> {
-    if (isEmpty(derivedFields) || !names.size) return names;
+    if (isEmpty(names) || isEmpty(derivedFields)) return names;
 
-    let ret = names;
-    for (let added = true; added;) {
-        added = false;
-        derivedFields.forEach(({name, dependsOn}) => {
-            if (!ret.has(name) && dependsOn.some(it => ret.has(it))) {
-                if (ret === names) ret = new Set(names);
-                ret.add(name);
-                added = true;
-            }
+    const ret = new Set(names);
+    // A Set iterates over entries added during the loop.
+    ret.forEach(name => {
+        derivedFields.forEach(it => {
+            if (it.dependsOn.includes(name)) ret.add(it.name);
         });
-    }
+    });
     return ret;
 }
 
