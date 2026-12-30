@@ -4,4 +4,4 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-export * from './LazyContent';
+export * from './AsyncContent';

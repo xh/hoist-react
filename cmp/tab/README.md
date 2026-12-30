@@ -148,22 +148,22 @@ const tabModel = new TabContainerModel({
 });
 ```
 
-### Lazy-Loaded Tab Code
+### Load a Tab's Code on Demand
 
 Render modes control when a tab is mounted, but the tab's code still ships in the app's initial
-bundle. To load a tab's code only when the tab is first shown, wrap its content in `lazyContent`
+bundle. To load a tab's code only when the tab is first shown, wrap its content in `asyncContent`
 with a dynamic `import()` and the name of the export to render. The build splits that module into
 its own chunk, along with any library that only it imports.
 
 ```typescript
-import {lazyContent} from '@xh/hoist/cmp/lazy';
+import {asyncContent} from '@xh/hoist/cmp/content';
 
 const tabModel = new TabContainerModel({
     tabs: [
         {id: 'overview', content: overviewPanel},
         {
             id: 'charts',
-            content: lazyContent(() => import('./charts/ChartsPanel'), 'chartsPanel')
+            content: asyncContent(() => import('./charts/ChartsPanel'), 'chartsPanel')
         }
     ]
 });
@@ -171,8 +171,37 @@ const tabModel = new TabContainerModel({
 
 A load mask shows while the chunk loads. If the load fails, an error message with a Retry button
 shows in its place. The module must not also be imported statically by code that loads at startup,
-or it stays in the initial bundle. `lazyContent` works the same way for the `content` of a dash
+or it stays in the initial bundle. `asyncContent` works the same way for the `content` of a dash
 view, dock view or mobile navigator page.
+
+To pass other options along with the export name, use an object, such as
+`{contentKey: 'chartsPanel', mask: false}`.
+
+### Run Async Setup Before a Tab Shows
+
+The function passed to `asyncContent` can do any one-time async work, then return the content. For
+example, it can install a service that only one tab uses, so that the service does not slow app
+startup. Pass `mask` to customize the mask that shows during the wait.
+
+```typescript
+{
+    id: 'trades',
+    content: asyncContent(
+        async () => {
+            if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
+            return tradesPanel;
+        },
+        {mask: mask({isDisplayed: true, spinner: true, message: 'Loading trades...'})}
+    )
+}
+```
+
+- Use a service installed this way only within the content that installs it. It is undefined on `XH`
+  until then.
+- Retry runs the whole function again, so each step must be safe to repeat. The check above is
+  needed because Hoist throws if an app installs the same service twice.
+- Do not load data here. The result is kept and never refreshed. Load data in the `doLoadAsync()`
+  method of a model instead.
 
 ### Refresh Modes
 
