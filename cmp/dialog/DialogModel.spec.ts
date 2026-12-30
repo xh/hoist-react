@@ -14,7 +14,8 @@ import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
  * A dialog the user can resize, move and maximize, and the persistence of those choices. jsdom has
- * no layout, so drag gestures are left out and `setLayout` sets the sizes that a test depends on.
+ * no layout, so `setLayout` sets the sizes that a test depends on, and the geometry of a drag is
+ * mostly left out.
  */
 describe('DialogModel', () => {
     beforeAll(() => initTestAppAsync());
@@ -89,6 +90,40 @@ describe('DialogModel', () => {
 
         expect(model).toMatchObject({x: 700, y: 500});
         expect(store.setData).not.toHaveBeenCalled();
+    });
+
+    it('moves by a drag on the title bar', async () => {
+        setLayout({width: 1400, height: 900});
+        const model = createDialog({draggable: true});
+        render(open(model));
+        const title = await screen.findByText('Edit');
+
+        drag(title, [20, 30]);
+        expect(model).toMatchObject({x: 20, y: 30});
+        // Once started, a drag follows the pointer all the way back.
+        drag(title, [20, 30], [1, 0]);
+        expect(model).toMatchObject({x: 1, y: 0});
+    });
+
+    it('stays centered on a click that moves the pointer slightly', async () => {
+        setLayout({width: 1400, height: 900});
+        const model = createDialog({resizable: true, draggable: true});
+        render(open(model));
+        const el = await screen.findByRole('dialog');
+
+        drag(screen.getByText('Edit'), [0, 0], [1, 2]);
+        drag(el.querySelector('.xh-dialog__resize-handle--se'), [0, 0], [1, 2]);
+        expect(model).toMatchObject({x: null, y: null, width: null, height: null});
+    });
+
+    it('keeps its saved position on a click in a window too small for it', async () => {
+        setLayout({width: 800, height: 600});
+        const model = createDialog({draggable: true});
+        Object.assign(model, {x: 700, y: 500});
+        render(open(model));
+
+        drag(await screen.findByText('Edit'), [0, 0], [1, 2]);
+        expect(model).toMatchObject({x: 700, y: 500});
     });
 
     it('drops a margin from a dialog that moves, so it can reach every edge', async () => {
@@ -257,6 +292,18 @@ function setLayout(window: {width: number; height: number}) {
         return new DOMRect(0, 0, width, height);
     });
     onTestFinished(() => spy.mockRestore());
+}
+
+/** Press on an element, move the pointer to each offset from there, and release. */
+function drag(el: Element, ...offsets: [number, number][]) {
+    // jsdom rejects a capture for a synthetic event, which has no active pointer.
+    const spy = vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {});
+    fireEvent.pointerDown(el, {button: 0, clientX: 100, clientY: 100});
+    offsets.forEach(([dx, dy]) =>
+        fireEvent.pointerMove(el, {clientX: 100 + dx, clientY: 100 + dy})
+    );
+    fireEvent.pointerUp(el);
+    spy.mockRestore();
 }
 
 /** In-memory backing store for a model's persistWith, written with no debounce. */

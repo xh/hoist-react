@@ -228,6 +228,10 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             dy = e.clientY - g.pointerY,
             {el, handle, area} = g;
 
+        // Ignore the small movement of a click, which would otherwise set the position.
+        if (!g.started && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        g.started = true;
+
         runInAction(() => {
             if (!handle) {
                 this.x = keepWithin(g.x + dx, this.room.x);
@@ -274,6 +278,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         area: Bounds;
         pointerX: number;
         pointerY: number;
+        // True once the pointer has moved far enough to be a drag, not a click.
+        started: boolean;
     } & Bounds = null;
 
     // Greatest `x` and `y` that keep the open dialog in the window.
@@ -303,6 +309,7 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             area,
             pointerX: e.clientX,
             pointerY: e.clientY,
+            started: false,
             x: Math.round(left - area.x),
             y: Math.round(top - area.y),
             width,
@@ -319,6 +326,9 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         runInAction(() => (this.room = {x: area.width - width, y: area.height - height}));
     };
 }
+
+/** Distance in px that the pointer must move, while pressed, to start a move or resize. */
+const DRAG_THRESHOLD = 3;
 
 interface Bounds {
     x: number;
