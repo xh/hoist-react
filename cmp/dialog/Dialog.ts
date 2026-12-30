@@ -6,7 +6,7 @@
  */
 import {button} from '@xh/hoist/cmp/button';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
-import {div} from '@xh/hoist/cmp/layout';
+import {div, fragment} from '@xh/hoist/cmp/layout';
 import type {
     HoistModel,
     HoistProps,
@@ -16,8 +16,8 @@ import type {
 } from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {getNonLayoutProps} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
+import {omit} from 'lodash';
 import type {ReactElement, ReactNode, SyntheticEvent} from 'react';
 import type {DialogResizeHandle} from './DialogModel';
 import {DialogModel} from './DialogModel';
@@ -104,9 +104,9 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             return dialogLayer({...props, className, children, block: 'xh-dialog'});
         }
 
-        // Maximized drops the layout props and the user's size and position.
+        // Maximized drops the size and position set by props, by `style` and by the user.
         const layout = maximized
-            ? getNonLayoutProps(props)
+            ? {...omit(props, SIZE_KEYS), style: omit(props.style, SIZE_KEYS)}
             : {
                   ...props,
                   width: width ?? props.width,
@@ -143,9 +143,11 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             }),
             children: [
                 children,
-                ...(resizable && !maximized
-                    ? HANDLES.map(h => resizeHandle({key: h, handle: h}))
-                    : [])
+                // One child, even when omitted, so that maximizing does not remount the content.
+                fragment({
+                    omit: !resizable || maximized,
+                    children: HANDLES.map(h => resizeHandle({key: h, handle: h}))
+                })
             ]
         });
     }
@@ -155,6 +157,24 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
 // Implementation
 //------------------------
 const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+/** Layout props that size or place a dialog, so do not apply while it is maximized. */
+const SIZE_KEYS = [
+    'width',
+    'minWidth',
+    'maxWidth',
+    'height',
+    'minHeight',
+    'maxHeight',
+    'margin',
+    'marginTop',
+    'marginRight',
+    'marginBottom',
+    'marginLeft',
+    'position',
+    'top',
+    'left'
+];
 
 interface ResizeHandleProps extends HoistProps<DialogModel> {
     handle: DialogResizeHandle;

@@ -9,6 +9,7 @@ import {HoistModel, PersistableState, PersistenceProvider} from '@xh/hoist/core'
 import {action, bindable, observable, runInAction} from '@xh/hoist/mobx';
 import {observeResize, throwIf} from '@xh/hoist/utils/js';
 import {createObservableRef} from '@xh/hoist/utils/react';
+import {clamp} from 'lodash';
 import type {MouseEvent, PointerEvent} from 'react';
 
 /**
@@ -131,6 +132,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
     @action
     setMaximized(maximized: boolean) {
         throwIf(maximized && !this.maximizable, 'Dialog does not support maximizing.');
+        // Maximizing removes the resize handles, so one in use never gets its pointer up.
+        this.gesture = null;
         this.maximized = maximized;
     }
 
@@ -174,13 +177,13 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
     /** Start a move from the title bar. @internal */
     onHeaderPointerDown = (e: PointerEvent) => {
-        if (!this.draggable || (e.target as Element).closest('button')) return;
+        if (!this.draggable || !isTitleBarEvent(e)) return;
         this.startGesture(e, null);
     };
 
     /** Toggle maximized on a double-click on the title bar. @internal */
     onHeaderDoubleClick = (e: MouseEvent) => {
-        if (this.maximizable && !(e.target as Element).closest('button')) this.toggleMaximized();
+        if (this.maximizable && isTitleBarEvent(e)) this.toggleMaximized();
     };
 
     /** Start a resize from an edge or corner. @internal */
@@ -188,9 +191,16 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
         this.startGesture(e, handle);
     }
 
-    /** Restore the dialog's own size on a double-click on an edge or corner. @internal */
+    /**
+     * Restore the dialog's own size on a double-click on an edge or corner. Center it too if not
+     * draggable, as the user has no other way to undo the offset left by a resize.
+     * @internal
+     */
     onHandleDoubleClick = () => {
-        runInAction(() => (this.width = this.height = null));
+        runInAction(() => {
+            this.width = this.height = null;
+            if (!this.draggable) this.offsetX = this.offsetY = 0;
+        });
     };
 
     /** @internal */
@@ -225,15 +235,13 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             if (handle.includes('e') || handle.includes('w')) {
                 const sign = handle.includes('e') ? 1 : -1,
                     room = sign > 0 ? window.innerWidth - rect.left : rect.right;
-                g.el.style.width = Math.min(rect.width + sign * dx, room) + 'px';
-                this.width = g.el.offsetWidth;
+                this.width = applySize(g.el, 'width', rect.width + sign * dx, room);
                 this.offsetX = g.offsetX + (sign * (this.width - rect.width)) / 2;
             }
             if (handle.includes('s') || handle.includes('n')) {
                 const sign = handle.includes('s') ? 1 : -1,
                     room = sign > 0 ? window.innerHeight - rect.top : rect.bottom;
-                g.el.style.height = Math.min(rect.height + sign * dy, room) + 'px';
-                this.height = g.el.offsetHeight;
+                this.height = applySize(g.el, 'height', rect.height + sign * dy, room);
                 this.offsetY = g.offsetY + (sign * (this.height - rect.height)) / 2;
             }
         });
@@ -241,7 +249,10 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
 
     /** @internal */
     onPointerUp = () => {
+        if (!this.gesture) return;
         this.gesture = null;
+        // The content may have grown during the gesture.
+        this.clampPosition();
     };
 
     //-----------------
@@ -304,6 +315,28 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             );
         });
     };
+}
+
+/**
+ * True for an event on the title bar itself. A control in the title keeps its own events, as does
+ * a menu or popover opened from one. Those render in a portal, but React still bubbles their events
+ * to the title bar.
+ */
+function isTitleBarEvent(e: MouseEvent): boolean {
+    const target = e.target as Element;
+    return e.currentTarget.contains(target) && !target.closest(TITLE_CONTROLS);
+}
+
+const TITLE_CONTROLS = 'button, a[href], input, select, textarea, label, [role=button], .xh-input';
+
+/** Size the dialog element, and return the size it takes within its min and max limits. */
+function applySize(el: HTMLElement, dim: 'width' | 'height', size: number, limit: number): number {
+    // CSS ignores a negative size, which would leave the last one in place.
+    el.style[dim] = clamp(size, 0, limit) + 'px';
+    const ret = dim === 'width' ? el.offsetWidth : el.offsetHeight;
+    // Leave the size taken on the element, as React skips a style it has already rendered.
+    el.style[dim] = ret + 'px';
+    return ret;
 }
 
 /**

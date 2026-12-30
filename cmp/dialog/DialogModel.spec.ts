@@ -5,9 +5,11 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {dialog, DialogModel, type DialogConfig} from '@xh/hoist/cmp/dialog';
+import {a, div, input} from '@xh/hoist/cmp/layout';
 import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {createPortal} from 'react-dom';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 /**
@@ -81,6 +83,61 @@ describe('DialogModel', () => {
         fireEvent.doubleClick(el.querySelector('.xh-dialog__resize-handle--se'));
         expect(model).toMatchObject({width: null, height: null, offsetX: 20});
         expect(el.style.width).toBe('600px');
+    });
+
+    it('also centers a dialog that is not draggable on that double-click', async () => {
+        const model = createDialog({resizable: true});
+        Object.assign(model, {width: 700, offsetX: 50});
+        render(open(model));
+        const el = await screen.findByRole('dialog');
+
+        fireEvent.doubleClick(el.querySelector('.xh-dialog__resize-handle--e'));
+        expect(model).toMatchObject({width: null, offsetX: 0});
+    });
+
+    it('keeps its content mounted when maximized and restored', async () => {
+        const model = createDialog({resizable: true, maximizable: true});
+        render(dialog({isOpen: true, model, children: input({'aria-label': 'Name'})}));
+        const el = await screen.findByLabelText('Name');
+
+        fireEvent.click(screen.getByLabelText('Maximize'));
+        expect(screen.getByLabelText('Name')).toBe(el);
+        fireEvent.click(screen.getByLabelText('Restore'));
+        expect(screen.getByLabelText('Name')).toBe(el);
+    });
+
+    it('fills the window when maximized, over a size set by style', async () => {
+        const model = createDialog({maximizable: true});
+        model.setMaximized(true);
+        render(
+            dialog({
+                isOpen: true,
+                model,
+                padding: 10,
+                style: {width: 600, maxHeight: 400, color: 'red'}
+            })
+        );
+        const el = await screen.findByRole('dialog');
+        expect(el.style.width).toBe('');
+        expect(el.style.maxHeight).toBe('');
+        expect(el.style.padding).toBe('10px');
+        expect(el.style.color).toBe('red');
+    });
+
+    it('leaves a double-click on a control in the title to that control', async () => {
+        const model = createDialog({maximizable: true}),
+            title = div(
+                'Edit',
+                a({href: '#', children: 'Help'}),
+                createPortal(div('Menu item'), document.body)
+            );
+        render(dialog({isOpen: true, title, model}));
+
+        fireEvent.doubleClick(await screen.findByText('Help'));
+        fireEvent.doubleClick(screen.getByText('Menu item'));
+        expect(model.maximized).toBe(false);
+        fireEvent.doubleClick(screen.getByText('Edit'));
+        expect(model.maximized).toBe(true);
     });
 
     it('resets to its own size and centered position', () => {
