@@ -8,7 +8,7 @@
 @use '../../../cmp/input/impl/InputRoot';
 
 // The picker keeps its natural width in a parent that stacks it, as DateInput does, and its
-// content width in a toolbar, app bar or panel header, as a button does. A `width` or `flex` prop fills.
+// content width in a toolbar or panel header, as a button does. A `width` or `flex` prop fills.
 .xh-icon-picker {
   @include InputRoot.trigger-root;
 
