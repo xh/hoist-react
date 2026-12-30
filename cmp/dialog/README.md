@@ -62,8 +62,8 @@ A dialog is 500px wide. Set `width` to change it. A dialog takes the standard la
 `width`, `height` and `minWidth`, and applies them to the dialog element. They win over `style`.
 
 A dialog is at most the window width less a margin on each side, and at most the window height less
-a 32px margin above and below. A dialog the user can move or resize keeps no margin, so it can reach
-every edge. A `maxWidth` or `maxHeight` prop replaces that limit. A panel inside
+a 32px margin above and below. A dialog the user can move or resize keeps no margin, even one set as
+a prop, so it can reach every edge. A `maxWidth` or `maxHeight` prop replaces that limit. A panel inside
 shrinks to fit the dialog height. Content that does not scroll clips on a short window.
 
 On mobile, a dialog is a borderless card with large corners, and fades in. A panel and its toolbars
@@ -110,10 +110,12 @@ grows or the window shrinks. A draggable or maximizable dialog always has a titl
 without a `title`.
 
 The model holds this state as `width`, `height`, `x`, `y` and `maximized`. `x` and `y` are the px
-from the left and top of the window, or null while the dialog is centered. They record where the user
-put the dialog. A smaller window moves the dialog to keep it in view, but does not change or persist
-`x` and `y`, so the dialog returns to its place when there is room. Call `reset()` to restore the
-dialog's own size and centered position.
+from the left and top of the window, or null while the dialog is centered. They record where the
+user put the dialog, by a move or a resize. An app can also set them, to place a draggable or
+resizable dialog. A smaller window moves the dialog to keep it in view, but does not change or
+persist `x` and `y`, so the dialog returns to its place when there is room. Call `reset()` to restore
+the dialog's own size and centered position.
+
 These features are built for desktop. The handles use pointer events, so they also take touch.
 
 ## Props

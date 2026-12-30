@@ -303,8 +303,8 @@ export class DialogModel extends HoistModel implements Persistable<DialogPersist
             area,
             pointerX: e.clientX,
             pointerY: e.clientY,
-            x: left - area.x,
-            y: top - area.y,
+            x: Math.round(left - area.x),
+            y: Math.round(top - area.y),
             width,
             height
         };

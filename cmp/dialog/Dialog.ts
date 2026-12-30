@@ -103,18 +103,20 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
             return dialogLayer({...props, className, children, block: 'xh-dialog'});
         }
 
-        // Maximized drops the size and position set by props, by `style` and by the user.
-        const layout = maximized
-            ? {...omit(props, SIZE_KEYS), style: omit(props.style, SIZE_KEYS)}
-            : {
-                  ...props,
-                  width: width ?? props.width,
-                  height: height ?? props.height,
-                  // Auto margins on the far sides turn off centering, so the position is from the
-                  // window's left and top.
-                  ...(left != null ? {left, marginLeft: 0, marginRight: 'auto'} : null),
-                  ...(top != null ? {top, marginTop: 0, marginBottom: 'auto'} : null)
-              };
+        // Maximized drops the size and position set by props, by `style` and by the user. A dialog that
+        // moves or resizes keeps no margin, and uses its own to place itself.
+        const dropKeys = maximized ? SIZE_KEYS : draggable || resizable ? MARGIN_KEYS : [],
+            layout = {...omit(props, dropKeys), style: omit(props.style, dropKeys)};
+        if (!maximized) {
+            Object.assign(
+                layout,
+                {width: width ?? props.width, height: height ?? props.height},
+                // Auto margins on the far sides turn off centering, so the position is from the
+                // window's left and top.
+                left != null ? {left, marginLeft: 0, marginRight: 'auto'} : null,
+                top != null ? {top, marginTop: 0, marginBottom: 'auto'} : null
+            );
+        }
 
         return dialogLayer({
             ...layout,
@@ -160,19 +162,17 @@ export const [Dialog, dialog] = hoistCmp.withFactory<DialogProps>({
 //------------------------
 const HANDLES: DialogResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
+const MARGIN_KEYS = ['margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft'];
+
 /** Layout props that size or place a dialog, so do not apply while it is maximized. */
 const SIZE_KEYS = [
+    ...MARGIN_KEYS,
     'width',
     'minWidth',
     'maxWidth',
     'height',
     'minHeight',
     'maxHeight',
-    'margin',
-    'marginTop',
-    'marginRight',
-    'marginBottom',
-    'marginLeft',
     'position',
     'top',
     'left'

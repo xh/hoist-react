@@ -8,7 +8,7 @@ import {dialog, DialogModel, type DialogConfig} from '@xh/hoist/cmp/dialog';
 import {a, div, input} from '@xh/hoist/cmp/layout';
 import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {initTestAppAsync} from '@xh/hoist/test-support';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {createPortal} from 'react-dom';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -89,6 +89,21 @@ describe('DialogModel', () => {
 
         expect(model).toMatchObject({x: 700, y: 500});
         expect(store.setData).not.toHaveBeenCalled();
+    });
+
+    it('drops a margin from a dialog that moves, so it can reach every edge', async () => {
+        setLayout({width: 1400, height: 900});
+        const model = createDialog({draggable: true});
+        render(dialog({isOpen: true, model, margin: 20, style: {marginTop: 5, color: 'red'}}));
+        const {style} = await screen.findByRole('dialog');
+        expect(style.margin).toBe('');
+        expect(style.marginTop).toBe('');
+        expect(style.color).toBe('red');
+
+        act(() => Object.assign(model, {x: 20, y: 30}));
+        expect([style.marginLeft, style.marginRight]).toEqual(['0px', 'auto']);
+        act(() => model.reset());
+        expect([style.marginLeft, style.marginRight]).toEqual(['', '']);
     });
 
     it('fills the window when maximized, and restores its size', async () => {
