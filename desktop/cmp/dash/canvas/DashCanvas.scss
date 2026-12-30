@@ -96,6 +96,7 @@
         // so the title, icon and header tools all follow.
         > .xh-panel-header:not(.xh-panel-header--intent) {
           --xh-panel-title-bg: var(--xh-dash-canvas-widget-title-bg);
+          --xh-panel-title-border-color: var(--xh-border-color);
           --xh-panel-title-text-color: var(--xh-dash-canvas-widget-title-text-color);
         }
       }

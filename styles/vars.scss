@@ -1663,7 +1663,7 @@ body {
 
   &:where(.xh-dark) {
     --xh-dash-canvas-grid-cell-color: var(--xh-neutral-0);
-    --xh-dash-canvas-widget-title-bg: var(--xh-panel-title-bg);
+    --xh-dash-canvas-widget-title-bg: var(--xh-neutral-4);
     --xh-dash-canvas-widget-title-text-color: var(--xh-panel-title-text-color);
   }
 }
