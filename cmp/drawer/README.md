@@ -12,7 +12,7 @@ to close through `onClose` on Escape, on its close button, on a click outside it
 route. A select or popover opened within it counts as inside it.
 
 `Dialog` in `@xh/hoist/cmp/dialog` shares its modal behavior. `DrawerProps` extends its
-`DialogProps`, for the close and focus props.
+`BaseDialogProps`, for the close and focus props.
 
 ## Usage
 
