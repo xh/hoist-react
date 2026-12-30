@@ -23,10 +23,7 @@ export interface PageConfig {
     /** Unique ID. Must match a configured Router5 route name. */
     id: string;
 
-    /**
-     * Content to be rendered on this page. Use `asyncContent()` to load its code, or run other
-     * async setup, when it is first shown.
-     */
+    /** Content to be rendered on this page. */
     content: Content;
 
     /** Props to be passed to page upon creation. */

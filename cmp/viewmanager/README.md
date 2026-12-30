@@ -446,48 +446,10 @@ export const viewManagers = new ViewManagers();
 
 ### Create a View Manager for One Tab
 
-Every user waits for the VMMs that `AppModel.initAsync()` creates, and an error thrown there stops the
-whole app from starting. If only one tab uses a VMM, create it in the `contentFn` of
-that tab's [`asyncContent`](../asynccontent/AsyncContent.ts) instead. A slow or failed load then affects
-only that tab, which shows an error with a Retry button. Give each VMM its own method, so that each
-tab names what it needs:
-
-```typescript
-// viewManagers.ts
-class ViewManagers {
-    tradeBlotterView: ViewManagerModel;
-
-    async initTradeBlotterViewAsync() {
-        if (this.tradeBlotterView) return;
-        this.tradeBlotterView = await ViewManagerModel.createAsync({type: 'tradeBlotterView'});
-    }
-}
-
-export const viewManagers = new ViewManagers();
-```
-
-```typescript
-import {asyncContent} from '@xh/hoist/cmp/asynccontent';
-
-{
-    id: 'trades',
-    content: asyncContent({
-        contentFn: async () => {
-            await viewManagers.initTradeBlotterViewAsync();
-            return tradesPanel;
-        }
-    })
-}
-```
-
-A mask shows until the function returns the panel. Hoist creates the panel's model after that, so the
-model can use `viewManagers.tradeBlotterView` in its constructor. The VMM then stays for the life of
-the page, as one from `AppModel.initAsync()` does. The check for an existing VMM keeps that one VMM if
-the tab mounts again. The Activity tab of the Admin Console uses this
-pattern.
-
-If a VMM depends on user input, or must be destroyed with its view, create it in the view's own model
-instead.
+If only one tab uses a VMM, you can create it in the `contentFn` of that tab's
+[`asyncContent`](../asynccontent/AsyncContent.ts) instead of in `AppModel.initAsync()`. Other users
+then do not wait for it, and a failed load affects only that tab. The Admin Console's Activity tab
+does this.
 
 ### Bind Grid State
 

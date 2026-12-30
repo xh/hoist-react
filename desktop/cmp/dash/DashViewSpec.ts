@@ -17,10 +17,7 @@ export interface DashViewSpec {
     /** Unique identifier of the DashViewSpec. */
     id: string;
 
-    /**
-     * Content to be rendered by this DashView. Use `asyncContent()` to load its code, or run other
-     * async setup, when it is first shown.
-     */
+    /** Content to be rendered by this DashView. */
     content: Content;
 
     /** Title text added to the tab header. */

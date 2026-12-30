@@ -65,7 +65,7 @@ export interface TabConfig {
 
     /**
      * Item to be rendered by this tab, or specification for a child tab container for this tab.
-     * Use `asyncContent()` to load its code, or run other async setup, when it is first shown.
+     * See `asyncContent()` to load its code when it is first shown.
      */
     content?: Content | TabConfig[] | TabContainerConfig;
 

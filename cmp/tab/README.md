@@ -176,41 +176,6 @@ shows in its place. The module must not also be imported statically by code that
 or it stays in the initial bundle. `asyncContent` works the same way for the `content` of a dash
 view, dock view or mobile navigator page.
 
-### Run Async Setup Before a Tab Shows
-
-The `contentFn` can do any async work before it returns the content. For example, it can install a
-service that only one tab uses, so that the service does not slow app startup:
-
-```typescript
-{
-    id: 'trades',
-    content: asyncContent({
-        contentFn: async () => {
-            if (!XH.tradeService) await XH.installServicesAsync(TradeService, {span: null});
-            return tradesPanel;
-        }
-    })
-}
-```
-
-To customize the mask that shows during the wait, set `mask`:
-
-```typescript
-asyncContent({
-    contentFn: () => loadTradesPanelAsync(),
-    mask: mask({isDisplayed: true, spinner: true, message: 'Loading trades...'})
-})
-```
-
-- Use a service installed this way only within the content that installs it. It is undefined on `XH`
-  until then.
-- The function runs each time the content mounts, and again on Retry, so check for setup that is
-  already done. Hoist throws if an app installs the same service twice.
-- By default, a tab stays mounted once shown, so the function runs once. With the `unmountOnHide`
-  render mode, it runs each time the user returns to the tab.
-- A tab refresh does not run the function again. Load data that must refresh in the `doLoadAsync()`
-  method of a model instead.
-
 ### Refresh Modes
 
 Control when tab content is refreshed:
