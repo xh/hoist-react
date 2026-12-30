@@ -455,7 +455,7 @@ export like other fields, and can read other derived fields.
 * **Handle null inputs and zero denominators** in the function. Return null for no value, not `NaN`.
 
 A `projectionOnly` store does not run the function. It adopts the value from its provider. For
-derived fields in a Cube, which also run on group rows, see the
+derived fields in a Cube, which can also run on group rows, see the
 [Cube README](cube/README.md#derived-fields).
 
 ## Filter System

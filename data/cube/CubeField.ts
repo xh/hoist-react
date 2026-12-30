@@ -33,9 +33,8 @@ export interface CubeFieldSpec extends FieldSpec {
      * Leave unset for a field that should not be aggregated - its value is null on parent rows.
      * `'NULL'` does the same where a value is needed, e.g. to override a default aggregator.
      *
-     * On a field with a {@link FieldSpec.derivedFn}, the two differ. Leave it unset (or null) to
-     * derive the field on parent rows too, from their aggregates. `'NULL'` derives it at the
-     * leaves only, with null on parent rows.
+     * `'DERIVED'` computes a field with a {@link FieldSpec.derivedFn} on parent rows too, from
+     * their aggregates - for a ratio such as P&L in bps.
      *
      * A field is never aggregated at or below the level at which it is applied as a dimension -
      * rows there publish the dimension value. Rows above aggregate over those published values,
@@ -83,6 +82,7 @@ export type AggregatorToken =
     | 'MEDIAN'
     | 'MIN'
     | 'NULL'
+    | 'DERIVED'
     | 'SINGLE'
     | 'SUM'
     | 'SUM_STRICT'
@@ -117,7 +117,7 @@ export class CubeField extends Field {
 
     /**
      * True if this field is derived on group rows and pivot cells from their own aggregates, rather
-     * than aggregated - i.e. it sets {@link FieldSpec.derivedFn} and no `aggregator`.
+     * than aggregated - i.e. its aggregator is `'DERIVED'`.
      */
     readonly derivesOnGroups: boolean;
 
@@ -151,9 +151,13 @@ export class CubeField extends Field {
         this.isLeafDimension = isLeafDimension;
         this.parentDimension = parentDimension;
 
-        // The 'NULL' token parses to no aggregator, but opts a derived field out of group rows.
-        this.derivesOnGroups = this.isDerived && !this.aggregator && aggregator !== 'NULL';
+        // The 'DERIVED' token parses to no aggregator - such fields are computed, never aggregated.
+        this.derivesOnGroups = aggregator === 'DERIVED';
 
+        throwIf(
+            this.derivesOnGroups && !this.isDerived,
+            `CubeField '${this.name}' sets aggregator 'DERIVED' without a 'derivedFn'.`
+        );
         throwIf(
             this.isDerived && this.isDimension,
             `CubeField '${this.name}' must not be both derived and a dimension.`
@@ -193,6 +197,7 @@ export class CubeField extends Field {
                 case 'MIN':
                     return CubeField.minAggregator;
                 case 'NULL':
+                case 'DERIVED':
                     return null;
                 case 'SINGLE':
                     return CubeField.singleAggregator;

@@ -79,6 +79,7 @@ const cube = new Cube({
 | `'UNIQUE'` | The value shared by all children, or null if they differ |
 | `'SINGLE'` | The value of the only child, or null if there is more than one |
 | `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
+| `'DERIVED'` | The field's `derivedFn`, run on the row's own aggregates - see [Derived Fields](#derived-fields) |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
@@ -90,8 +91,7 @@ const cube = new Cube({
 
 Leave `aggregator` unset for a field that should not be aggregated - its value is null on parent
 rows. Use `'NULL'` where a value is needed to say so, e.g. to override a shared field spec that
-falls back to a default aggregator when none is set. The two differ for a field with a `derivedFn` -
-see [Derived Fields](#derived-fields).
+falls back to a default aggregator when none is set.
 
 `WeightedAverageAggregator` takes the name of its weight field, so is instantiated per field rather
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
@@ -120,29 +120,30 @@ A field with a `derivedFn` computes its value from the fields named in its `depe
 | `aggregator` | Leaf rows | Group rows and pivot cells | Use for |
 |--------------|-----------|----------------------------|---------|
 | Any aggregator | Derived | Aggregated from the leaf values | Products: market value, notional |
-| Unset or null | Derived | Derived from the row's own aggregates | Ratios: P&L in bps, margin, VWAP |
-| `'NULL'` | Derived | Null | Labels that apply to a leaf only |
+| `'DERIVED'` | Derived | Derived from the row's own aggregates | Ratios: P&L in bps, margin, VWAP |
+| Unset or `'NULL'` | Derived | Null | Labels that apply to a leaf only |
 
 ```typescript
 {name: 'pnl', aggregator: 'SUM'},
 {name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price},
 {
     name: 'pnlBps',
+    aggregator: 'DERIVED',
     dependsOn: ['pnl', 'mktVal'],
     derivedFn: d => (d.mktVal ? (d.pnl / d.mktVal) * 10000 : null)
 }
 ```
 
 **A product needs `aggregator: 'SUM'`.** Take two positions, 2 at $10 and 3 at $20, with `qty` and
-`price` both summed. Their market value is 20 + 60 = 80. Without an aggregator, the group row runs
-the function on its own totals and shows 5 * 30 = 150:
+`price` both summed. Their market value is 20 + 60 = 80. With `'DERIVED'`, the group row runs the
+function on its own totals and shows 5 * 30 = 150:
 
 ```typescript
 // ✅ Do: derive at the leaves, then sum - the group shows 80
 {name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
 
 // ❌ Don't: derive from the group's totals - the group shows 150
-{name: 'mktVal', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
+{name: 'mktVal', aggregator: 'DERIVED', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
 ```
 
 A ratio over a value that belongs to a coarser key divides by a `KeyedUniqueAggregator` field, which
@@ -152,6 +153,7 @@ of NAV on every row that has a NAV:
 ```typescript
 {
     name: 'pnlNavBps',
+    aggregator: 'DERIVED',
     dependsOn: ['pnl', 'nav'],
     derivedFn: d => (d.nav ? (d.pnl / d.nav) * 10000 : null)
 }
@@ -164,7 +166,12 @@ sums and a ratio:
 ```typescript
 {name: 'qty', aggregator: 'SUM'},
 {name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], derivedFn: d => d.price * d.qty},
-{name: 'vwap', dependsOn: ['priceQty', 'qty'], derivedFn: d => (d.qty ? d.priceQty / d.qty : null)}
+{
+    name: 'vwap',
+    aggregator: 'DERIVED',
+    dependsOn: ['priceQty', 'qty'],
+    derivedFn: d => (d.qty ? d.priceQty / d.qty : null)
+}
 ```
 
 Conditional sums and variance work the same way. Every part uses a built-in aggregator, so the View
@@ -182,6 +189,7 @@ stays on its incremental update path.
 * A connected store that declares a field with a `derivedFn`, as when it shares field specs with the
   Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
   run the function again on group rows and show wrong values, so the View throws on connection.
+* An explicit `'DERIVED'` overrides any default aggregator from `Cube.fieldDefaults`.
 * A derived field cannot be a dimension. A field derived on group rows cannot set `canAggregateFn`,
   which applies only to aggregation.
 

@@ -154,7 +154,7 @@ export interface PivotSpec {
     dimensions: string[] | CubeField[];
 
     /**
-     * Measures to show per cell - fields with an aggregator, or derived without one, and not
+     * Measures to show per cell - fields with an aggregator, including `'DERIVED'`, and not
      * `isDimension`. Added to the query's `fields` along with the fields they read. Empty
      * degenerates to plain View behavior, as for `dimensions`.
      */
@@ -407,7 +407,7 @@ export class Query {
         pivot.measures.forEach(({name, aggregator, derivesOnGroups, isDimension}) => {
             throwIf(
                 !aggregator && !derivesOnGroups,
-                `Pivot measure '${name}' must specify an aggregator, or a \`derivedFn\`.`
+                `Pivot measure '${name}' must specify an aggregator.`
             );
             throwIf(isDimension, `Pivot measure '${name}' must not be a dimension.`);
         });

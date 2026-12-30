@@ -86,10 +86,9 @@ export interface FieldSpec {
      * such as one connected to a Cube View, adopts derived values from its provider and does not
      * compute them.
      *
-     * On a {@link CubeField}, the function also runs on every group row and pivot cell of a View
-     * where the field is not aggregated, reading that row's aggregates. A ratio such as P&L in bps
-     * therefore takes no `aggregator`. A product such as the market value above needs
-     * `aggregator: 'SUM'` - without it, a group shows its total quantity times its total price.
+     * On a {@link CubeField}, `aggregator` sets the value on group rows and pivot cells. A product
+     * such as the market value above takes `'SUM'`. A ratio such as P&L in bps takes `'DERIVED'`,
+     * which runs the function again on each row's aggregates.
      */
     derivedFn?: DerivedFn;
 
