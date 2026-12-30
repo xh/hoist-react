@@ -23,4 +23,4 @@ jobs:
               fetch-depth: 0
 
         - name: Check changelog fragments
-          uses: xh/hoist-dev-utils/.github/actions/check-changelog@2ee2bbe91470f11efdcba24f2cce8230897c2153 # master
+          uses: xh/hoist-dev-utils/.github/actions/check-changelog@6e480d9e6fc4d40f672eab2c096e539d04ee3e98 # master

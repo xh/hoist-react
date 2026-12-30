@@ -101,6 +101,9 @@ export class FieldFilter extends Filter {
             `Operator "${op}" does not support multiple values. Use a CompoundFilter instead.`
         );
 
+        // Store fields hold a `bigint` as a number, and JSON cannot serialize one.
+        value = isArray(value) ? value.map(bigIntToNumberOrString) : bigIntToNumberOrString(value);
+
         this.field = isString(field) ? field : field.name;
         this.op = op;
         this.value = isArray(value)
@@ -350,4 +353,11 @@ function valuesEqual(a: unknown, b: unknown): boolean {
     return isArray(a) && isArray(b)
         ? a.length === b.length && isEmpty(differenceBy(a, b, valueKey))
         : valueKey(a) === valueKey(b);
+}
+
+/** Convert a `bigint` to a number, or to a string if a number would lose digits. */
+function bigIntToNumberOrString(val: any): any {
+    if (typeof val !== 'bigint') return val;
+    const ret = Number(val);
+    return Number.isSafeInteger(ret) ? ret : val.toString();
 }

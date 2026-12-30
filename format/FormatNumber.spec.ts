@@ -48,6 +48,41 @@ function text(node: ReactNode): string {
     return new DOMParser().parseFromString(html(node), 'text/html').body.textContent;
 }
 
+describe('bigint values', () => {
+    it.each<[string, (v: number | bigint, opts?: NumberFormatOptions) => ReactNode]>([
+        ['fmtNumber', fmtNumber],
+        ['fmtThousands', fmtThousands],
+        ['fmtMillions', fmtMillions],
+        ['fmtBillions', fmtBillions],
+        ['fmtQuantity', fmtQuantity],
+        ['fmtPrice', fmtPrice],
+        ['fmtPercent', fmtPercent]
+    ])('format as the equivalent number with %s', (_, fmt) => {
+        const opts = {colorSpec: true, tooltip: true, withSignGlyph: true, asHtml: true};
+        [0, 5, -1234567].forEach(v => {
+            expect(html(fmt(BigInt(v)))).toBe(html(fmt(v)));
+            expect(fmt(BigInt(v), opts)).toBe(fmt(v, opts));
+        });
+    });
+
+    it('format as the nearest number outside the safe integer range', () => {
+        expect(fmtNumber(2n ** 60n + 1n)).toBe(fmtNumber(2 ** 60));
+    });
+
+    it('take the text and sign classes of the equivalent number in text renderers', () => {
+        const renderer = numberTextRenderer({colorSpec: true, zeroDisplay: '-'}),
+            classes = (value: any) =>
+                Object.entries(renderer.cellClassRules)
+                    .filter(([, rule]) => rule({value} as CellClassParams))
+                    .map(([cls]) => cls);
+        [0, 5, -5].forEach(v => {
+            expect(renderer(BigInt(v) as any)).toBe(renderer(v));
+            expect(classes(BigInt(v))).toEqual(classes(v));
+        });
+        expect(classes(5n)).toEqual(['xh-pos-val']);
+    });
+});
+
 describe('fmtNumber', () => {
     describe('precision', () => {
         it.each([

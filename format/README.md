@@ -321,6 +321,9 @@ fmtNumber(1234.5, {
 })                            // "$1,234.50"
 ```
 
+Number formatters also accept a `bigint`, and format it as the nearest number. Digits are therefore
+approximate outside the safe integer range. To show every digit, render the value as a string.
+
 ### NumberFormatOptions
 
 | Option | Type | Default | Description |

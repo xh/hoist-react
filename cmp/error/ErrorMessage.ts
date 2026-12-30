@@ -6,13 +6,14 @@
  */
 import type {BoxProps, HoistProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {frame} from '@xh/hoist/cmp/layout';
-import {errorMessageImpl as desktopErrorMessageImpl} from '@xh/hoist/dynamics/desktop';
-import {errorMessageImpl as mobileErrorMessageImpl} from '@xh/hoist/dynamics/mobile';
+import {div, filler, frame, hbox, p, vbox} from '@xh/hoist/cmp/layout';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {Icon} from '@xh/hoist/icon';
 import {getTestId} from '@xh/hoist/utils/js';
 import {isNil, isString} from 'lodash';
-import type {ReactNode} from 'react';
+import type {ReactElement, ReactNode} from 'react';
+import {isValidElement} from 'react';
 import './ErrorMessage.scss';
 
 export interface ErrorMessageProps extends HoistProps, Omit<BoxProps, 'title'> {
@@ -104,19 +105,52 @@ export const [ErrorMessage, errorMessage] = hoistCmp.withFactory<ErrorMessagePro
             ref,
             className,
             ...rest,
-            children: XH.isMobileApp
-                ? mobileErrorMessageImpl({
-                      message,
-                      title,
-                      actionButtonProps,
-                      detailsButtonProps
-                  })
-                : desktopErrorMessageImpl({
-                      message,
-                      title,
-                      actionButtonProps,
-                      detailsButtonProps
-                  })
+            children: div({
+                className: 'xh-error-message__inner',
+                children: [
+                    titleCmp({title}),
+                    messageCmp({message}),
+                    buttonBar(detailsButtonProps, actionButtonProps)
+                ]
+            })
         });
     }
 });
+
+//------------------------
+// Implementation
+//------------------------
+const titleCmp = hoistCmp.factory(({title}) => {
+    if (isValidElement(title)) return title;
+    if (isString(title)) return div({className: 'xh-error-message__title', children: title});
+    return null;
+});
+
+const messageCmp = hoistCmp.factory(({message}) => {
+    if (isValidElement(message)) return message;
+    if (isString(message)) return p(message);
+    return null;
+});
+
+function buttonBar(detailsButtonProps: ButtonProps, actionButtonProps: ButtonProps): ReactElement {
+    const isMobile = XH.isMobileApp,
+        buttons: ReactElement[] = [];
+
+    if (detailsButtonProps) {
+        buttons.push(
+            button({
+                text: isMobile ? 'Show Details' : 'Details',
+                icon: Icon.detail(),
+                ...detailsButtonProps
+            })
+        );
+    }
+    if (actionButtonProps) {
+        buttons.push(button({text: 'Retry', icon: Icon.refresh(), ...actionButtonProps}));
+    }
+    if (!buttons.length) return null;
+
+    // Mobile stacks its buttons full-width. Desktop places a pair at opposite ends of a row.
+    if (isMobile) return vbox({gap: true, children: buttons});
+    return buttons.length == 1 ? buttons[0] : hbox(buttons[0], filler(), buttons[1]);
+}

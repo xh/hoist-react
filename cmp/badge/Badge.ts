@@ -5,15 +5,18 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import classNames from 'classnames';
-import {castArray} from 'lodash';
-import type {ReactElement} from 'react';
+import {castArray, isString} from 'lodash';
+import type {ReactElement, ReactNode, Ref} from 'react';
 
 import {div} from '@xh/hoist/cmp/layout';
+import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
+import {tooltip as tooltipCmp, type TooltipConfig} from '@xh/hoist/cmp/tooltip';
+import {tooltipTargetHandlers} from '@xh/hoist/cmp/tooltip/impl/TooltipUtils';
 import type {BoxProps, HoistProps, ColorName, Intent} from '@xh/hoist/core';
-import {hoistCmp} from '@xh/hoist/core';
+import {hoistCmp, XH} from '@xh/hoist/core';
 import {colorRegistry} from '@xh/hoist/core/color/impl/ColorRegistry';
 import {TEST_ID, mergeDeep} from '@xh/hoist/utils/js';
-import {splitLayoutProps} from '@xh/hoist/utils/react';
+import {composeRefs, isBlankNode, splitLayoutProps} from '@xh/hoist/utils/react';
 
 import './Badge.scss';
 
@@ -31,6 +34,12 @@ export interface BadgeProps extends HoistProps, BoxProps {
      * {@link Colors}.
      */
     color?: ColorName;
+
+    /**
+     * Tooltip shown on hover - its text, or a config for richer content and options such as
+     * `intent` and `position`. Desktop only.
+     */
+    tooltip?: string | TooltipConfig;
 }
 
 /**
@@ -50,9 +59,21 @@ export const [Badge, badge] = hoistCmp.withFactory<BadgeProps>({
     render(props, ref) {
         const [
                 layoutProps,
-                {className, intent, color, compact, icon, children, testId, domAttrs, ...restProps}
+                {
+                    className,
+                    intent,
+                    color,
+                    compact,
+                    icon,
+                    tooltip,
+                    children,
+                    testId,
+                    domAttrs,
+                    ...restProps
+                }
             ] = splitLayoutProps(props),
-            colorVars = colorRegistry.getStyleVars(color ?? intent);
+            colorVars = colorRegistry.getStyleVars(color ?? intent),
+            tooltipConfig = isString(tooltip) ? {content: tooltip} : tooltip;
 
         const divProps = mergeDeep(
             {
@@ -67,10 +88,16 @@ export const [Badge, badge] = hoistCmp.withFactory<BadgeProps>({
             restProps
         );
 
-        return div({
-            ref,
-            ...divProps,
-            children: icon ? [icon, ...castArray(children)] : children
-        });
+        const renderBadge = (targetProps?: PopoverTargetProps) =>
+            div({
+                ...divProps,
+                ...(targetProps ? tooltipTargetHandlers(targetProps, divProps) : null),
+                ref: targetProps ? composeRefs(ref as Ref<HTMLElement>, targetProps.ref) : ref,
+                children: icon ? [icon, ...castArray(children)] : children
+            });
+
+        return XH.isMobileApp || isBlankNode(tooltipConfig?.content as ReactNode)
+            ? renderBadge()
+            : tooltipCmp({...tooltipConfig, renderTarget: renderBadge});
     }
 });

@@ -157,6 +157,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  overflow: clip;
   gap: var(--xh-icon-gap);
   box-sizing: border-box;
   min-width: var(--xh-button-min-width);
@@ -412,6 +413,11 @@
 //------------------------
 // Button group
 //------------------------
+// The last button of a group, or the element that holds it. An open popover adds elements after its
+// target, which `:last-child` would match instead: empty spans that manage focus, and the popover's
+// own layer when it has no portal. `:where()` keeps the specificity of `:last-child`.
+$last-item: ':nth-last-child(1 of :where(:not(span:empty, .xh-popover__layer)))';
+
 .xh-button-group {
   display: inline-flex;
 
@@ -474,21 +480,21 @@
       border-bottom-left-radius: var(--xh-button-border-radius);
     }
 
-    > :last-child:is(.xh-button--standard, .xh-button--outlined),
-    > :last-child > :is(.xh-button--standard, .xh-button--outlined) {
+    > #{$last-item}:is(.xh-button--standard, .xh-button--outlined),
+    > #{$last-item} > :is(.xh-button--standard, .xh-button--outlined) {
       border-top-right-radius: var(--xh-button-border-radius);
       border-bottom-right-radius: var(--xh-button-border-radius);
     }
 
     .xh-app:not(.xh-mobile) &:not(.xh-button-group--minimal, .xh-button-group--outlined) {
-      > .xh-button--standard:not(:last-child),
-      > :not(:last-child) > .xh-button--standard {
+      > .xh-button--standard:not(#{$last-item}),
+      > :not(#{$last-item}) > .xh-button--standard {
         margin-right: -1px;
       }
     }
 
-    > .xh-button--outlined:not(:last-child),
-    > :not(:last-child) > .xh-button--outlined {
+    > .xh-button--outlined:not(#{$last-item}),
+    > :not(#{$last-item}) > .xh-button--outlined {
       border-right-width: 0;
     }
   }
@@ -514,21 +520,21 @@
       border-top-right-radius: var(--xh-button-border-radius);
     }
 
-    > :last-child:is(.xh-button--standard, .xh-button--outlined),
-    > :last-child > :is(.xh-button--standard, .xh-button--outlined) {
+    > #{$last-item}:is(.xh-button--standard, .xh-button--outlined),
+    > #{$last-item} > :is(.xh-button--standard, .xh-button--outlined) {
       border-bottom-left-radius: var(--xh-button-border-radius);
       border-bottom-right-radius: var(--xh-button-border-radius);
     }
 
     .xh-app:not(.xh-mobile) &:not(.xh-button-group--minimal, .xh-button-group--outlined) {
-      > .xh-button:not(:last-child),
-      > :not(:last-child) > .xh-button {
+      > .xh-button:not(#{$last-item}),
+      > :not(#{$last-item}) > .xh-button {
         margin-bottom: -1px;
       }
     }
 
-    > .xh-button--outlined:not(:last-child),
-    > :not(:last-child) > .xh-button--outlined {
+    > .xh-button--outlined:not(#{$last-item}),
+    > :not(#{$last-item}) > .xh-button--outlined {
       border-bottom-width: 0;
     }
   }
