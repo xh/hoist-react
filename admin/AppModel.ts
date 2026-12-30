@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {asyncContent} from '@xh/hoist/cmp/content';
 import {GridModel} from '@xh/hoist/cmp/grid';
 import type {TabConfig} from '@xh/hoist/cmp/tab';
 import {TabContainerModel} from '@xh/hoist/cmp/tab';
@@ -53,7 +54,6 @@ export class AppModel extends HoistAppModel {
             tabs: this.createTabs()
         });
 
-        await this.initViewManagerModelsAsync(ctx);
         await super.initAsync(ctx);
     }
 
@@ -195,7 +195,10 @@ export class AppModel extends HoistAppModel {
                 id: 'activity',
                 title: 'Activity',
                 icon: Icon.analytics(),
-                content: activityTrackingPanel
+                content: asyncContent(async () => {
+                    await this.initActivityTrackingViewManagerAsync();
+                    return activityTrackingPanel;
+                })
             }
         ];
     }
@@ -211,15 +214,13 @@ export class AppModel extends HoistAppModel {
         return appCodes.find(it => it === 'app') ?? appCodes[0];
     }
 
-    async initViewManagerModelsAsync(ctx: InitContext) {
-        this.viewManagerModels.activityTracking = await ViewManagerModel.createAsync(
-            {
-                type: 'xhAdminActivityTrackingView',
-                typeDisplayName: 'View',
-                manageGlobal: XH.getUser().isHoistAdmin
-            },
-            ctx
-        );
+    /** Create the view manager for the Activity tab, which needs it before its model is created. */
+    async initActivityTrackingViewManagerAsync() {
+        this.viewManagerModels.activityTracking = await ViewManagerModel.createAsync({
+            type: 'xhAdminActivityTrackingView',
+            typeDisplayName: 'View',
+            manageGlobal: XH.getUser().isHoistAdmin
+        });
     }
 
     //----------------

@@ -54,9 +54,11 @@ The central model for managing views.
 ### Creating a ViewManagerModel
 
 ViewManagerModels are created via an async factory (`createAsync`) that loads available views from
-the server before returning. Create all VMMs your app needs within `AppModel.initAsync()` - this
-ensures they have loaded their available state as early as possible, so the first components and
-models that are constructed can be initialized correctly with the persisted state they need.
+the server before returning. Create the VMMs your app's first screen needs within
+`AppModel.initAsync()` - this ensures they have loaded their available state as early as possible,
+so the first components and models that are constructed can be initialized correctly with the
+persisted state they need. If only one tab needs a VMM, you can
+[create it when that tab first shows](#create-a-view-manager-for-one-tab) instead.
 
 > **Hold VMMs outside `AppModel`:** Keep the created models in a dedicated module rather than as
 > properties of `AppModel` itself. Consumers can then import them directly. Reaching a VMM through
@@ -441,6 +443,47 @@ class ViewManagers {
 
 export const viewManagers = new ViewManagers();
 ```
+
+### Create a View Manager for One Tab
+
+Every user waits for the VMMs that `AppModel.initAsync()` creates, and an error thrown there stops the
+whole app from starting. If only one tab uses a VMM, create it in the loader of that tab's
+[`asyncContent`](../content/AsyncContent.ts) instead. A slow or failed load then affects only that
+tab, which shows an error with a Retry button. Give each VMM its own method, so that each tab names
+what it needs:
+
+```typescript
+// viewManagers.ts
+class ViewManagers {
+    tradeBlotterView: ViewManagerModel;
+
+    async initTradeBlotterViewAsync() {
+        this.tradeBlotterView = await ViewManagerModel.createAsync({type: 'tradeBlotterView'});
+    }
+}
+
+export const viewManagers = new ViewManagers();
+```
+
+```typescript
+import {asyncContent} from '@xh/hoist/cmp/content';
+
+{
+    id: 'trades',
+    content: asyncContent(async () => {
+        await viewManagers.initTradeBlotterViewAsync();
+        return tradesPanel;
+    })
+}
+```
+
+A mask shows until the loader returns the panel. Hoist creates the panel's model after that, so the
+model can use `viewManagers.tradeBlotterView` in its constructor. The VMM then stays for the life of
+the page, as one from `AppModel.initAsync()` does. The Activity tab of the Admin Console uses this
+pattern.
+
+If a VMM depends on user input, or must be destroyed with its view, create it in the view's own model
+instead.
 
 ### Bind Grid State
 
