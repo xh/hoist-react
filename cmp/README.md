@@ -162,6 +162,7 @@ techniques.
 |-------------|-------------|
 | `/layout/` | Foundational flexbox containers (Box, VBox, HBox, Frame, Viewport) and Separator. [See README](./layout/README.md) |
 | `/card/` | Bordered container for grouping content with optional header, intent styling, and collapsibility |
+| `/content/` | Content that loads its code, or runs other async setup, when first shown (`asyncContent()`). [See the Tab README](./tab/README.md#load-a-tabs-code-on-demand) |
 
 ### Forms and Input
 
