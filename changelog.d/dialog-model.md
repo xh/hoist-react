@@ -1,3 +1,9 @@
+### 💥 Breaking Changes
+
+* The `model` prop of `Dialog` now takes only a `DialogModel`. If your app passes another model to a
+  `Dialog`, remove the prop. `Dialog` ignored it before, but now logs an error and does not render
+  its content.
+
 ### 🎁 New Features
 
 * Added `DialogModel`, an optional model for `Dialog` that lets the user resize it, move it by its
