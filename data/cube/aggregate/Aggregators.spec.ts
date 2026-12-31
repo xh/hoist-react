@@ -15,16 +15,14 @@ import {
     type CubeFieldSpec,
     FieldFilter,
     type QueryConfig,
-    SumAggregator,
     SumIfSameAggregator,
     type View,
     type ViewRow,
-    type ViewRowData,
-    WeightedAverageAggregator as BuiltInWeightedAverage
+    type ViewRowData
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {isArray, pick, sortBy, sumBy} from 'lodash';
-import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
  * How built-in and custom aggregators roll leaf values up the rows of a Cube View. Apps show these
@@ -461,105 +459,18 @@ describe('Aggregator', () => {
             expect(valuesByPath(view, 'value')).toMatchObject({'US/Energy': 0, US: 0, Total: 9});
         });
 
-        it.each<[string, CubeFieldSpec['aggregator']]>([
-            ['SUM', 'SUM'],
-            ['SUM_STRICT', 'SUM_STRICT'],
-            ['AVG', 'AVG'],
-            ['AVG_STRICT', 'AVG_STRICT'],
-            ['WeightedAverageAggregator', new BuiltInWeightedAverage('qty')],
-            ['SumIfSameAggregator', new SumIfSameAggregator('currency')]
-        ])('%s recovers once a NaN or Infinity is gone', async (_, aggregator) => {
-            const row = (id: number, value: number, qty = 1) => ({
-                    id,
-                    region: id < 4 ? 'US' : 'EU',
-                    sector: id < 3 ? 'Tech' : 'Energy',
-                    currency: 'USD',
-                    qty,
-                    value
-                }),
-                cube = autoDestroy(
-                    new Cube({
-                        fields: [
-                            {name: 'region', isDimension: true},
-                            {name: 'sector', isDimension: true},
-                            {name: 'currency'},
-                            {name: 'qty', type: 'number'},
-                            {name: 'value', type: 'number', aggregator}
-                        ],
-                        data: [row(1, 5), row(2, 2), row(3, 4), row(4, 7)]
-                    })
-                ),
-                view = autoDestroy(cube.createView({query: QUERY, connect: true})),
-                start = valuesByPath(view, 'value');
-
-            for (const bad of [NaN, Infinity, -Infinity]) {
-                await cube.updateDataAsync([row(1, bad)]);
-                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': bad, Total: bad});
-
-                // A tick to another leaf leaves the total as it is, and is not lost.
-                await cube.updateDataAsync([row(2, 3)]);
-                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': bad, Total: bad});
-
-                await cube.updateDataAsync([row(1, 5), row(2, 2)]);
-                expectReplaced(view);
-                expect(valuesByPath(view, 'value')).toEqual(start);
-            }
-        });
-
-        it('WeightedAverageAggregator recovers once a NaN weight is gone', async () => {
-            const cube = autoDestroy(
-                    new Cube({
-                        fields: [
-                            {name: 'region', isDimension: true},
-                            {name: 'sector', isDimension: true},
-                            {name: 'qty', type: 'number'},
-                            {
-                                name: 'price',
-                                type: 'number',
-                                aggregator: new BuiltInWeightedAverage('qty')
-                            }
-                        ],
-                        data: POSITIONS
-                    })
-                ),
-                view = autoDestroy(cube.createView({query: QUERY, connect: true})),
-                start = valuesByPath(view, 'price');
-
-            await cube.updateDataAsync([{...POSITIONS[0], qty: NaN}]);
-            expect(valuesByPath(view, 'price')).toMatchObject({'US/Tech': null, Total: null});
-
-            await cube.updateDataAsync([POSITIONS[0]]);
-            expect(valuesByPath(view, 'price')).toEqual(start);
-        });
-
-        it.each<[AggregatorToken, number]>([
-            ['MAX', 20],
-            ['MIN', 0]
-        ])('%s recovers once a NaN is replaced or cleared', async (aggregator, extreme) => {
-            const {cube, view} = createValuesView(aggregator);
-
-            for (const next of [extreme, null]) {
-                // A NaN that replaces the current extreme on the first leaf becomes the result.
-                await cube.updateDataAsync([valueUpdate(1, extreme)]);
-                await cube.updateDataAsync([valueUpdate(2, 5), valueUpdate(1, NaN)]);
-                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': NaN, Total: NaN});
-
-                await cube.updateDataAsync([valueUpdate(1, next)]);
-                expectReplaced(view);
-                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': next ?? 5});
-            }
-        });
-
-        it('SUM re-adds its rows only when a NaN is replaced, not while one remains', async () => {
+        it('SUM reads a NaN or Infinity in a number field as null, and recovers', async () => {
             const {cube, view} = createValuesView('SUM');
-            await cube.updateDataAsync([valueUpdate(1, NaN)]);
 
-            const aggregate = vi.spyOn(SumAggregator.prototype, 'aggregate');
-            onTestFinished(() => aggregate.mockRestore());
+            for (const bad of [NaN, Infinity]) {
+                await cube.updateDataAsync([valueUpdate(1, bad)]);
+                expectReplaced(view);
+                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': null, Total: 13});
 
-            await cube.updateDataAsync([valueUpdate(2, 5)]);
-            expect(aggregate).not.toHaveBeenCalled();
-            expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': NaN, Total: NaN});
+                await cube.updateDataAsync([valueUpdate(1, 10)]);
+                expectReplaced(view);
+                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': 10, Total: 23});
+            }
         });
 
         it('SUM_STRICT re-aggregates at every level as the nulls beneath it are filled', async () => {

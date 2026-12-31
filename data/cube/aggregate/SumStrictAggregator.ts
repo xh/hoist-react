@@ -20,12 +20,8 @@ export class SumStrictAggregator extends Aggregator {
 
     override replace(rows, currAgg, update, context) {
         const {oldValue, newValue} = update;
-        // Unchanged, as when another NaN remains below a child - `===` would not match NaN.
-        if (Object.is(oldValue, newValue)) return currAgg;
         if (newValue == null) return null;
-        if (currAgg == null || !this.canSubtract(oldValue)) {
-            return super.replace(rows, currAgg, update, context);
-        }
+        if (currAgg == null) return super.replace(rows, currAgg, update, context);
         return currAgg - oldValue + newValue;
     }
 }

@@ -24,8 +24,6 @@ export class MinAggregator extends Aggregator {
 
         // Relational comparisons below coerce null to 0 - resolve nulls first.
         if (currAgg == null) return newValue;
-        // NaN never compares true, so no later value could replace it.
-        if (Number.isNaN(currAgg)) return this.aggregate(rows, field.name);
         if (newValue == null) {
             return oldValue != null && oldValue <= currAgg
                 ? this.aggregate(rows, field.name)

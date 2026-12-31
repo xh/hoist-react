@@ -1,4 +1,4 @@
 ### 🐞 Bug Fixes
 
-* Fixed Cube totals, averages, `MAX` and `MIN` that stayed `NaN` after an update replaced the `NaN`
-  or `Infinity` value beneath them.
+* `number` fields now read `NaN` and `Infinity` as null, as `int` fields and JSON do. This fixes
+  Cube totals that stayed `NaN` after the value beneath them was corrected.

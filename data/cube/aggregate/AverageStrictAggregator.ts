@@ -48,12 +48,7 @@ export class AverageStrictAggregator extends Aggregator {
             {leafOldValue, leafNewValue} = update;
 
         // `hasNull` is not a running total - a null arriving or clearing needs a re-scan.
-        if (
-            !state ||
-            leafOldValue == null ||
-            leafNewValue == null ||
-            !this.canSubtract(leafOldValue)
-        ) {
+        if (!state || leafOldValue == null || leafNewValue == null) {
             return super.replace(rows, currAgg, update, context);
         }
 

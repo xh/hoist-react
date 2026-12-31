@@ -56,12 +56,10 @@ export class SumIfSameAggregator extends Aggregator {
     }
 
     override replace(rows, currVal, update, context) {
-        const state: SumIfSameState = context.getAggState(),
-            {leafOldData, leafNewData, leafOldValue, field} = update;
-        if (!state || !this.canSubtract(leafOldValue)) {
-            return super.replace(rows, currVal, update, context);
-        }
+        const state: SumIfSameState = context.getAggState();
+        if (!state) return super.replace(rows, currVal, update, context);
 
+        const {leafOldData, leafNewData, field} = update;
         this.adjust(state, leafOldData, field.name, -1);
         this.adjust(state, leafNewData, field.name, 1);
 

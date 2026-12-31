@@ -24,6 +24,8 @@ export interface FieldSpec {
     /**
      * Data type, used to parse incoming values. Default `'auto'` indicates no conversion.
      *
+     * `int` and `number` read `NaN`, `Infinity` and values they cannot parse as null, the way JSON writes them.
+     *
      * Declare a 64-bit integer that arrives as a `bigint` as `int` or `number`, or as `date` or
      * `localDate` if it holds epoch milliseconds. These types convert it to a number, and throw if
      * it is outside the safe integer range. An `auto` or `json` field stores a `bigint` as is, and
@@ -181,7 +183,8 @@ export function parseFieldValue(
             val = toNumber(convertBigInt(val, type, fieldName));
             return isFinite(val) ? Math.trunc(val) : null;
         case 'number':
-            return toNumber(convertBigInt(val, type, fieldName));
+            val = toNumber(convertBigInt(val, type, fieldName));
+            return isFinite(val) ? val : null;
         case 'bool':
             return !!val;
         case 'pwd':

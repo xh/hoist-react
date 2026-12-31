@@ -44,12 +44,10 @@ export class AverageAggregator extends Aggregator {
     }
 
     override replace(rows, currAgg, update, context) {
-        const state = context.getAggState(),
-            {leafOldValue, leafNewValue} = update;
-        if (!state || !this.canSubtract(leafOldValue)) {
-            return super.replace(rows, currAgg, update, context);
-        }
+        const state = context.getAggState();
+        if (!state) return super.replace(rows, currAgg, update, context);
 
+        const {leafOldValue, leafNewValue} = update;
         if (leafOldValue != null) {
             state.total -= leafOldValue;
             state.count--;

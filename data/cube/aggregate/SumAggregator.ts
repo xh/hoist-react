@@ -20,10 +20,6 @@ export class SumAggregator extends Aggregator {
 
     override replace(rows, currAgg, update, context) {
         const {oldValue, newValue, field} = update;
-        // Unchanged, as when another NaN remains below a child - `===` would not match NaN.
-        if (Object.is(oldValue, newValue)) return currAgg;
-        if (!this.canSubtract(oldValue)) return super.replace(rows, currAgg, update, context);
-
         if (oldValue != null) currAgg -= oldValue;
         if (newValue != null) return currAgg + newValue;
 
