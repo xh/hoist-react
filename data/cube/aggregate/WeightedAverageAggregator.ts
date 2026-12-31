@@ -80,6 +80,9 @@ export class WeightedAverageAggregator extends Aggregator {
             newW = this.getWeight(leafNewData);
 
         if (leafOldValue != null && oldW != null) {
+            if (!this.canSubtract(leafOldValue) || !this.canSubtract(oldW)) {
+                return super.replace(rows, currAgg, update, context);
+            }
             state.total -= leafOldValue * oldW;
             state.weight -= oldW;
             state.count--;

@@ -86,6 +86,14 @@ export abstract class Aggregator {
     }
 
     /**
+     * True if a value can be subtracted from a running total. `NaN` and `Infinity` cannot - a
+     * total that took one in stays `NaN`, so {@link replace} must re-aggregate to remove it.
+     */
+    protected canSubtract(val: any): boolean {
+        return val == null || Number.isFinite(val);
+    }
+
+    /**
      * Call function on all *leaf* children of a set of children.
      *
      * @param rows - array of child rows
