@@ -6,11 +6,12 @@
  */
 import {textInput} from '@xh/hoist/cmp/input';
 import {LoginPanelModel} from '@xh/hoist/appcontainer/login/LoginPanelModel';
-import {box, div, form, viewport} from '@xh/hoist/cmp/layout';
+import {box, div, form, h1, label, viewport} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
+import type {FormEvent} from 'react';
 import './LoginPanel.scss';
 
 /**
@@ -27,8 +28,10 @@ export const loginPanel = hoistCmp.factory({
         const {loginMessage, loginPanelIcon, clientAppName} = XH.appSpec,
             {warning, loginInProgress} = model;
 
-        const onKeyDown = ev => {
-            if (ev.key === 'Enter') model.submitAsync();
+        // Let the browser submit the form, by Enter, the button or a password manager.
+        const onSubmit = (e: FormEvent) => {
+            e.preventDefault();
+            model.submitAsync();
         };
 
         return viewport(
@@ -42,37 +45,44 @@ export const loginPanel = hoistCmp.factory({
                             className: 'xh-login__icon',
                             children: loginPanelIcon ?? Icon.shieldHalved({prefix: 'fas'})
                         }),
-                        div({className: 'xh-login__title', children: `Login to ${clientAppName}`}),
+                        h1({className: 'xh-login__title', children: `Login to ${clientAppName}`}),
                         div({
                             className: 'xh-login__subtitle',
                             children: 'Enter your credentials to continue.'
                         }),
                         form({
                             className: 'xh-login__fields',
+                            // Only for a submit that bypasses `onSubmit` - keeps credentials out of the URL.
+                            method: 'post',
+                            onSubmit,
                             children: [
                                 field({
                                     label: 'Username',
+                                    inputId: 'xh-login-username',
                                     input: textInput({
                                         bind: 'username',
+                                        id: 'xh-login-username',
+                                        name: 'username',
                                         leftIcon: Icon.user(),
                                         autoComplete: 'username',
                                         enablePasswordManagers: true,
                                         autoCapitalize: 'none',
                                         commitOnChange: true,
-                                        onKeyDown,
                                         testId: 'xh-login-username'
                                     })
                                 }),
                                 field({
                                     label: 'Password',
+                                    inputId: 'xh-login-password',
                                     input: textInput({
                                         bind: 'password',
+                                        id: 'xh-login-password',
+                                        name: 'password',
                                         leftIcon: Icon.lock(),
                                         type: 'password',
                                         autoComplete: 'current-password',
                                         enablePasswordManagers: true,
                                         commitOnChange: true,
-                                        onKeyDown,
                                         testId: 'xh-login-password'
                                     })
                                 }),
@@ -83,6 +93,7 @@ export const loginPanel = hoistCmp.factory({
                                 }),
                                 div({
                                     className: 'xh-login__warning',
+                                    role: 'alert',
                                     omit: !warning,
                                     children: warning
                                 }),
@@ -93,7 +104,7 @@ export const loginPanel = hoistCmp.factory({
                                         : Icon.login(),
                                     text: loginInProgress ? 'Logging in...' : 'Login',
                                     intent: 'primary',
-                                    onClick: () => model.submitAsync(),
+                                    type: 'submit',
                                     testId: 'xh-login-btn'
                                 })
                             ]
@@ -107,10 +118,13 @@ export const loginPanel = hoistCmp.factory({
 
 const field = hoistCmp.factory({
     model: false,
-    render({label, input}) {
+    render({label: text, inputId, input}) {
         return div({
             className: 'xh-login__field',
-            children: [div({className: 'xh-login__field-label', children: label}), input]
+            children: [
+                label({className: 'xh-login__field-label', htmlFor: inputId, children: text}),
+                input
+            ]
         });
     }
 });

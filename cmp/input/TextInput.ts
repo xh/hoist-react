@@ -85,6 +85,12 @@ export interface TextInputProps
     /** Icon to display inline on the left side of the input. */
     leftIcon?: ReactElement;
 
+    /**
+     * HTML `name` attribute for the underlying <input> element. Set it with `id` on credential
+     * fields, where browsers and password managers use it to recognize the field.
+     */
+    name?: string;
+
     /** Callback for normalized keydown event. */
     onKeyDown?: (e: KeyboardEvent) => void;
 
@@ -193,6 +199,7 @@ const cmp = hoistCmp.factory<TextInputProps & {model: TextInputModel}>(
                 inputRef: useComposedRefs(model.inputRef as Ref<HTMLInputElement>, props.inputRef),
                 leftElement: props.leftElement as ReactElement,
                 leftIcon: props.leftIcon,
+                name: props.name,
                 placeholder: props.placeholder,
                 rightElement:
                     (props.rightElement as ReactElement) ||

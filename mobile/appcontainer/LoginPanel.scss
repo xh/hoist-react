@@ -27,9 +27,11 @@
   }
 
   &__title {
+    margin: 0;
     color: var(--xh-text-color);
     font-size: var(--xh-font-size-large);
     font-weight: 500;
+    line-height: inherit;
     text-align: center;
   }
 
@@ -45,6 +47,7 @@
   }
 
   &__field-label {
+    display: block;
     margin-bottom: var(--xh-spacing-half);
     font-size: var(--xh-font-size-small);
     color: var(--xh-text-color-muted);
