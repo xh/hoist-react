@@ -13,12 +13,12 @@ import {loginPanel} from './LoginPanel';
 describe('LoginPanel', () => {
     beforeAll(() => initTestAppAsync());
 
-    it('renders labeled, named credential fields in a form with a submit button', () => {
+    it('renders labeled credential fields in a form with a submit button', () => {
         const {form, username, password} = renderLogin(),
             button = screen.getByRole<HTMLButtonElement>('button', {name: 'Login'});
 
-        expect([username.name, username.autocomplete]).toEqual(['username', 'username']);
-        expect([password.name, password.autocomplete]).toEqual(['password', 'current-password']);
+        expect(username.autocomplete).toBe('username');
+        expect(password.autocomplete).toBe('current-password');
         expect(button.type).toBe('submit');
         expect([username, password, button].every(it => it.form === form)).toBe(true);
     });

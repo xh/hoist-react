@@ -217,11 +217,11 @@ offer a saved-login prompt, whether or not the field has anything to do with sig
 
 `TextInput`, `TextArea`, and `NumberInput` therefore opt out by default, applying the vendor
 attributes for 1Password, LastPass, and Bitwarden. Set `enablePasswordManagers: true` on genuine
-credential fields, as Hoist's own `LoginPanel` does. Also give each field a fixed `id` and `name`,
-and put the fields in a `form` with a submit button:
+credential fields, as Hoist's own `LoginPanel` does. Also give each field a fixed `id`, and
+put the fields in a `form` with a submit button:
 
 ```typescript
-textInput({bind: 'password', id: 'login-password', name: 'password', type: 'password',
+textInput({bind: 'password', id: 'login-password', type: 'password',
            autoComplete: 'current-password', enablePasswordManagers: true});
 ```
 

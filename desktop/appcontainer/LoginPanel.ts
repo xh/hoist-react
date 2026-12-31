@@ -52,9 +52,6 @@ export const loginPanel = hoistCmp.factory({
                     }),
                     form({
                         className: 'xh-login__fields',
-                        // A script calling `form.submit()` skips `onSubmit`.
-                        // POST keeps credentials out of the URL.
-                        method: 'post',
                         onSubmit,
                         children: [
                             field({
@@ -63,7 +60,6 @@ export const loginPanel = hoistCmp.factory({
                                 input: textInput({
                                     bind: 'username',
                                     id: 'xh-login-username',
-                                    name: 'username',
                                     leftIcon: Icon.user(),
                                     autoComplete: 'username',
                                     enablePasswordManagers: true,
@@ -79,7 +75,6 @@ export const loginPanel = hoistCmp.factory({
                                 input: textInput({
                                     bind: 'password',
                                     id: 'xh-login-password',
-                                    name: 'password',
                                     leftIcon: Icon.lock(),
                                     type: 'password',
                                     autoComplete: 'current-password',
