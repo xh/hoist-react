@@ -7,7 +7,7 @@
 import type {ElementFactory} from '@xh/hoist/core';
 import type {LocalDate} from '@xh/hoist/utils/datetime';
 import type {MomentInput} from 'moment';
-import type {Component, FunctionComponent, ReactElement, ReactNode} from 'react';
+import type {Component, FunctionComponent, ReactElement} from 'react';
 import type {DebounceSettings} from 'lodash';
 import type {Route} from 'router5';
 
@@ -78,10 +78,11 @@ export type DebounceSpec = number | (DebounceSettings & {interval: number});
  * configs provided to them for their tabs and views.
  *
  * Can be a ReactElement, HoistComponent or function. If a function, it may be an ElemFactory or any
- * function that returns a ReactNode. In either case, the function will be called with no arguments.
+ * function that returns a ReactElement or string. In either case, the function will be called with no
+ * arguments.
  */
 export type Content =
-    ReactElement | FunctionComponent | Component | ElementFactory | (() => ReactNode);
+    ReactElement | FunctionComponent | Component | ElementFactory | (() => ReactElement);
 
 export type DateLike = Date | LocalDate | MomentInput;
 

@@ -81,7 +81,7 @@ export interface AsyncContentProps extends HoistProps {
  * ```
  *
  * The function may resolve with anything `Content` allows: an element factory, a HoistComponent, a
- * ReactElement, or a function returning a ReactNode. If it rejects, an error message with a Retry
+ * ReactElement, or a function returning a ReactElement. If it rejects, an error message with a Retry
  * button shows in place of the content, or set `errorRenderer` to show your own. Errors thrown by the loaded content go to the hosting
  * container's `ErrorBoundary`, as for any other content.
  *

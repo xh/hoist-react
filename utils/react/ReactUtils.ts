@@ -19,14 +19,14 @@ export function getReactElementName(obj: any): string {
 }
 
 /**
- * Create a React element from either a HoistComponent or a function returning a ReactNode.
+ * Create a React element from either a HoistComponent or a function returning an element.
  *
  * Used by the TabContainer, DashContainer, DockView, and Navigator APIs to process the 'content'
  * configs provided to them for their tabs and views.
  *
- * @param content - ReactElement, HoistComponent or function returning a ReactNode.
- *      If a function, it may be an ElemFactory or any function that returns a ReactNode. In
- *      either case, the function will be called with no arguments.
+ * @param content - ReactElement, HoistComponent or function returning a ReactElement.
+ *      If a function, it may be an ElemFactory or any function that returns a ReactElement or
+ *      string. In either case, the function will be called with no arguments.
  * @param addProps -- optional additional props to apply to the element.  These will override
  *      any existing props placed on the element, and should be used with care.
  */
@@ -43,16 +43,14 @@ export function elementFromContent(content: Content, addProps?: object): ReactEl
         return createElement(c, addProps);
     }
 
-    const isFn = isFunction(c),
-        ret = isFn ? c() : c;
+    const ret = isFunction(c) ? c() : c;
     if (ret === null) return null;
-    if (isValidElement(ret)) return addProps ? cloneElement(ret, addProps) : ret;
-
+    if (isString(ret)) return createElement(Fragment, null, ret);
     throwIf(
-        !isFn,
-        'Must specify either a React Element, HoistComponent or a function that returns a React Node.'
+        !isValidElement(ret),
+        'Must specify either a React Element, HoistComponent or a function that returns a React Element.'
     );
-    return createElement(Fragment, null, ret);
+    return addProps ? cloneElement(ret, addProps) : ret;
 }
 
 /**
