@@ -20,6 +20,7 @@ import {
     WeightedAverageAggregator
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
+import {snapToZero} from '@xh/hoist/utils/js';
 import {pick, sortBy} from 'lodash';
 import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
@@ -217,6 +218,34 @@ describe('View', () => {
             expectInPlaceUpdate(view);
             expect(rowAt(view)).toMatchObject({nav: 5000, navBps: 26});
             expect(updates.at(-1).changedFields).toEqual(new Set(['nav', 'navBps']));
+        });
+
+        it('gives a null ratio, not a huge one, where a snapped denominator nets to zero', async () => {
+            const closing = [0.1, 0.2, 0.3].map((qty, i) => trade(i + 1, 'A', 'US', qty, 1, 1)),
+                offsetting = [0.1, 0.2, -0.3].map((qty, i) => trade(i + 4, 'B', 'US', qty, 1, 1)),
+                cube = createCube(
+                    [
+                        {
+                            name: 'safeBps',
+                            aggregator: 'DERIVED',
+                            dependsOn: ['pnl', 'value'],
+                            derivedFn: d => {
+                                const value = snapToZero(d.value);
+                                return value ? (d.pnl / value) * 10000 : null;
+                            }
+                        }
+                    ],
+                    [...closing, ...offsetting]
+                ),
+                view = connectView(cube);
+
+            for (const it of closing) await cube.updateDataAsync([{...it, qty: 0}]);
+
+            // The totals keep a remainder, so each ratio relies on the snap.
+            for (const fund of ['A', 'B']) {
+                expect(rowAt(view, fund).value).not.toBe(0);
+                expect(rowAt(view, fund).safeBps).toBeNull();
+            }
         });
 
         it('recomputes on group rows only the derived fields whose inputs changed', async () => {

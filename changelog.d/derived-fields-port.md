@@ -7,3 +7,9 @@
   [Derived Fields](data/cube/README.md#derived-fields).
 * Added `snapToZero()`, which returns 0 for a number within a tolerance of zero. Use it on a total
   before dividing by it, so that a tiny rounding remainder does not give a huge ratio.
+
+### 🐞 Bug Fixes
+
+* Fixed `WeightedAverageAggregator` showing a huge average where weights net to zero but leave a
+  rounding remainder. The average is now null if the total weight is below `1e-6`. Set the new
+  `weightTolerance` option to change that limit.

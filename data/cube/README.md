@@ -97,7 +97,11 @@ falls back to a default aggregator when none is set.
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
 reads the weight from each leaf's source record, so the weight field need not be queried, unless a
 View groups by the averaged field. Then query the weight field too, with `SUM`. The weight field
-must still be a Cube field. The aggregator updates incrementally on a change to either field.
+must still be a Cube field. The aggregator updates incrementally on a change to either field. The
+average is null if the total weight is within a tolerance of zero. The default is that of
+[`snapToZero()`](#derived-fields). To suit the units of the weight, pass
+`new WeightedAverageAggregator('qty', {weightTolerance: 0.01})`.
+
 `SumIfSameAggregator` takes the name of the field its leaves must share in the same way:
 `new SumIfSameAggregator('currency')`.
 

@@ -18,7 +18,8 @@ import {
     SumIfSameAggregator,
     type View,
     type ViewRow,
-    type ViewRowData
+    type ViewRowData,
+    WeightedAverageAggregator as BuiltInWeightedAverage
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {isArray, pick, sortBy, sumBy} from 'lodash';
@@ -287,6 +288,38 @@ describe('Aggregator', () => {
                     );
                 });
             }
+        });
+
+        it('WeightedAverageAggregator is null, not huge, where weights net to zero', async () => {
+            const positions = [0.1, 0.2, 0.3].map((qty, id) => ({id, region: 'US', qty, price: 5})),
+                offsetting = [0.1, 0.2, -0.3].map((qty, i) => ({
+                    id: i + 10,
+                    region: 'EU',
+                    qty,
+                    price: 5 + i
+                })),
+                view = createWeightedView([...positions, ...offsetting]);
+            expect(valuesByPath(view, 'price')).toMatchObject({US: expect.closeTo(5), EU: null});
+
+            // Close each position in turn, which leaves a rounding remainder in the total weight.
+            for (const it of positions) await view.cube.updateDataAsync([{...it, qty: 0}]);
+            expect(valuesByPath(view, 'price')).toMatchObject({US: null, EU: null});
+        });
+
+        it('WeightedAverageAggregator takes a tolerance in the units of its weight', () => {
+            const data = [
+                {id: 1, region: 'US', qty: 100, price: 5},
+                {id: 2, region: 'US', qty: -99.5, price: 6},
+                {id: 3, region: 'EU', qty: 2, price: 7}
+            ];
+            expect(valuesByPath(createWeightedView(data), 'price')).toMatchObject({
+                US: expect.closeTo(-194),
+                EU: 7
+            });
+            expect(valuesByPath(createWeightedView(data, 1), 'price')).toMatchObject({
+                US: null,
+                EU: 7
+            });
         });
     });
 
@@ -822,6 +855,23 @@ function createPositionsCube(priceAggregator: Aggregator): Cube {
         {name: 'price', type: 'int', aggregator: priceAggregator}
     ];
     return autoDestroy(new Cube({fields, data: POSITIONS}));
+}
+
+/** View of prices by region, weighted by `qty` with the aggregator Hoist provides. */
+function createWeightedView(data: PlainObject[], weightTolerance?: number): View {
+    const cube = autoDestroy(
+        new Cube({
+            fields: [
+                {name: 'region', isDimension: true},
+                {name: 'qty', aggregator: 'SUM'},
+                {name: 'price', aggregator: new BuiltInWeightedAverage('qty', {weightTolerance})}
+            ],
+            data
+        })
+    );
+    return autoDestroy(
+        cube.createView({query: {dimensions: ['region'], includeRoot: true}, connect: true})
+    );
 }
 
 function createAmountsCube(data: PlainObject[] = AMOUNTS): Cube {

@@ -6,12 +6,13 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
+import {snapToZero} from '@xh/hoist/utils/js';
 import {Aggregator} from './Aggregator';
 
 /**
  * Averages numeric values across all leaf rows, weighting each by the value of a second field on
  * its source record - e.g. a price field weighted by quantity. Leaves with a null value or null
- * weight are skipped. Returns null if the weights sum to zero. A child row grouped by the
+ * weight are skipped. Returns null if the total weight is within a tolerance of zero. A child row grouped by the
  * averaged field contributes its published value and weight instead, so the weight field must
  * then also be queried, with `SUM`.
  *
@@ -22,7 +23,8 @@ import {Aggregator} from './Aggregator';
  *
  * Weights are signed by default, so a group whose weights net toward zero returns an average of
  * extreme magnitude - e.g. a price weighted by quantity across offsetting long and short
- * positions. Pass `{absolute: true}` to weight by magnitude instead.
+ * positions. Pass `{absolute: true}` to weight by magnitude instead, or a larger `weightTolerance`
+ * to return null for such a group.
  *
  * Takes parameters, so is not a singleton like the token-aliased aggregators. Instantiate it
  * per field: `{name: 'price', aggregator: new WeightedAverageAggregator('quantity')}`.
@@ -30,12 +32,23 @@ import {Aggregator} from './Aggregator';
 export class WeightedAverageAggregator extends Aggregator {
     readonly weightField: string;
     readonly absolute: boolean;
+    readonly weightTolerance: number;
     private readonly _dependsOn: string[];
 
-    constructor(weightField: string, {absolute = false}: {absolute?: boolean} = {}) {
+    /**
+     * @param weightField - name of the field to weight by.
+     * @param options - `absolute` weights by magnitude. `weightTolerance` is the magnitude below
+     *      which a total weight counts as zero, in the units of the weight field. It defaults to
+     *      the tolerance of {@link snapToZero}, which catches typical rounding remainders.
+     */
+    constructor(
+        weightField: string,
+        {absolute = false, weightTolerance}: {absolute?: boolean; weightTolerance?: number} = {}
+    ) {
         super();
         this.weightField = weightField;
         this.absolute = absolute;
+        this.weightTolerance = weightTolerance;
         this._dependsOn = [weightField];
     }
 
@@ -68,7 +81,7 @@ export class WeightedAverageAggregator extends Aggregator {
         }
 
         context.setAggState({total, weight, count});
-        return weight ? total / weight : null;
+        return this.getAverage(total, weight);
     }
 
     override replace(rows, currAgg, update, context) {
@@ -91,13 +104,16 @@ export class WeightedAverageAggregator extends Aggregator {
         }
         if (!state.count) state.total = state.weight = 0;
 
-        const {total, weight} = state;
-        return weight ? total / weight : null;
+        return this.getAverage(state.total, state.weight);
     }
 
     /** Weight for a leaf's source data - null to skip the leaf. */
     protected getWeight(data: PlainObject): number {
         const w = data[this.weightField];
         return this.absolute && w != null ? Math.abs(w) : w;
+    }
+
+    private getAverage(total: number, weight: number): number {
+        return snapToZero(weight, this.weightTolerance) ? total / weight : null;
     }
 }
