@@ -188,14 +188,12 @@ $handle-size: 8px;
   margin: 0;
 }
 
-// Fills the window inside its safe areas, less a small margin that keeps the backdrop in view.
-// Last, with two classes, to win over the mobile limits.
-$maximized-margin: 16px;
-
+// Fills the window inside its safe areas, less a margin that keeps the backdrop in view. Last, with
+// two classes, to win over the mobile limits.
 .xh-dialog.xh-dialog--maximized {
-  width: calc(100% - 2 * $maximized-margin);
+  width: calc(100% - 2 * var(--xh-dialog-maximized-margin));
   max-width: none;
-  height: calc(var(--xh-dialog-fill-height) - 2 * $maximized-margin);
+  height: calc(var(--xh-dialog-fill-height) - 2 * var(--xh-dialog-maximized-margin));
   max-height: none;
   margin: 0;
 }

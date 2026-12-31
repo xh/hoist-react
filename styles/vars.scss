@@ -1221,6 +1221,9 @@ body {
   --xh-popup-title-font-weight: var(--xh-title-font-weight);
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
+  // The space a maximized dialog keeps clear on each side. Set to 0px to fill the window.
+  --xh-dialog-maximized-margin: 16px;
+
   // On mobile a popup is a borderless card with large corners, and its title is a headline on the
   // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
