@@ -425,7 +425,7 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 |------|-------------|---------|
 | `'auto'` | No parsing (default) | Pass-through |
 | `'string'` | Text values | Converts to string |
-| `'number'` | Floating point | Parses numeric strings |
+| `'number'` | Floating point | Parses numeric strings. Non-finite values become null |
 | `'int'` | Integer | Parses and truncates toward zero. Non-finite values become null |
 | `'bool'` | Boolean | Coerces with JS truthiness (`!!value`). The string 'false' becomes true, so send real booleans |
 | `'date'` | Date/time | Parses to Date object |
@@ -433,6 +433,23 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 | `'json'` | JSON data | Pass-through, like `'auto'`. A JSON string stays a string |
 | `'tags'` | String array | Wraps a single value in an array and converts each item to a string. Does not split strings |
 | `'pwd'` | Password | Converts to string, like `'string'`. A type hint for UI such as `RestForm`, which masks it |
+
+#### Load 64-bit integers that arrive as `bigint`
+
+Hoist accepts a `bigint` as input and converts it. It has no `bigint` field type. Some decoders,
+such as Protobuf-ES, produce a `bigint` for each 64-bit integer. Declare such a field as `'int'` or
+`'number'`, or as `'date'` or `'localDate'` if it holds epoch milliseconds. These types convert a
+`bigint` to a number. They throw an exception that names the field if the value is outside the safe
+integer range, because a number would lose digits. Declare a field that can hold larger values as
+`'string'`.
+
+**Avoid:** leaving such a field as `'auto'` or `'json'`. These types store the `bigint` as is, and
+`JSON.stringify` throws on it, for example when an app sends or tracks the value. An equality filter
+also does not match it, because a `FieldFilter` converts a `bigint` value to a number, or to a string
+if it is outside the safe integer range.
+
+A record ID can also be a `bigint`. See
+[Composite or Alternate IDs with `idSpec`](#composite-or-alternate-ids-with-idspec).
 
 ## Filter System
 
@@ -1138,6 +1155,11 @@ const store = new Store({
     idSpec: 'productUUID'
 });
 ```
+
+Store converts a `bigint` ID to a string, whatever its size. Methods that take an ID convert it in the
+same way, so `getById(5n)` and `getById('5')` return the same record, but `getById(5)` does not.
+Declare a field that refers to such an ID as `'string'`. If every ID fits in a number and the app
+needs number IDs, convert them with `idSpec: data => Number(data.id)`.
 
 ### Querying Records
 

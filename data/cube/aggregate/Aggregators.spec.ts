@@ -459,6 +459,20 @@ describe('Aggregator', () => {
             expect(valuesByPath(view, 'value')).toMatchObject({'US/Energy': 0, US: 0, Total: 9});
         });
 
+        it('SUM reads a NaN or Infinity in a number field as null, and recovers', async () => {
+            const {cube, view} = createValuesView('SUM');
+
+            for (const bad of [NaN, Infinity]) {
+                await cube.updateDataAsync([valueUpdate(1, bad)]);
+                expectReplaced(view);
+                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': null, Total: 13});
+
+                await cube.updateDataAsync([valueUpdate(1, 10)]);
+                expectReplaced(view);
+                expect(valuesByPath(view, 'value')).toMatchObject({'US/Tech': 10, Total: 23});
+            }
+        });
+
         it('SUM_STRICT re-aggregates at every level as the nulls beneath it are filled', async () => {
             const {cube, view} = createValuesView('SUM_STRICT');
 

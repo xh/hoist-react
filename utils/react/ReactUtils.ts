@@ -6,7 +6,7 @@
  */
 import type {Content} from '@xh/hoist/core';
 import type {ReactElement, ReactNode} from 'react';
-import {cloneElement, createElement, isValidElement} from 'react';
+import {cloneElement, createElement, Fragment, isValidElement} from 'react';
 import {isArray, isBoolean, isFunction, isNil, isString} from 'lodash';
 import {renderToStaticMarkup as reactRenderToStaticMarkup} from 'react-dom/server';
 import {throwIf} from '../js';
@@ -25,8 +25,8 @@ export function getReactElementName(obj: any): string {
  * configs provided to them for their tabs and views.
  *
  * @param content - ReactElement, HoistComponent or function returning a ReactElement.
- *      If a function, it may be an ElemFactory or any function that returns a ReactElement. In
- *      either case, the function will be called with no arguments.
+ *      If a function, it may be an ElemFactory or any function that returns a ReactElement or
+ *      string. In either case, the function will be called with no arguments.
  * @param addProps -- optional additional props to apply to the element.  These will override
  *      any existing props placed on the element, and should be used with care.
  */
@@ -45,6 +45,7 @@ export function elementFromContent(content: Content, addProps?: object): ReactEl
 
     const ret = isFunction(c) ? c() : c;
     if (ret === null) return null;
+    if (isString(ret)) return createElement(Fragment, null, ret);
     throwIf(
         !isValidElement(ret),
         'Must specify either a React Element, HoistComponent or a function that returns a React Element.'

@@ -148,6 +148,33 @@ const tabModel = new TabContainerModel({
 });
 ```
 
+### Load a Tab's Code on Demand
+
+Render modes control when a tab is mounted, but the tab's code still ships in the app's initial
+bundle. To load a tab's code only when the tab is first shown, set its `content` to a config with a
+`loadFn` that gets it from a dynamic `import()`. The build splits that module
+into its own chunk, along with any library that only it imports.
+
+```typescript
+const tabModel = new TabContainerModel({
+    tabs: [
+        {id: 'overview', content: overviewPanel},
+        {
+            id: 'charts',
+            content: {loadFn: () => import('./charts/ChartsPanel').then(it => it.chartsPanel)}
+        }
+    ]
+});
+```
+
+A load mask shows while the chunk loads. If the load fails, an error message with a Retry button
+shows in its place. The module must not also be imported statically by code that loads at startup,
+or it stays in the initial bundle. The function runs each time the tab mounts.
+
+The config takes the props of the [`AsyncContent`](../asynccontent/AsyncContent.ts) component,
+so it can also set `mask` and `errorRenderer`. For the `content` of a dash view, dock view or mobile
+navigator page, call `asyncContent({loadFn})` instead.
+
 ### Refresh Modes
 
 Control when tab content is refreshed:

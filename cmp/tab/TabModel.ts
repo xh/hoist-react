@@ -11,6 +11,8 @@ import type {
     RefreshContextModel,
     Thunkable
 } from '@xh/hoist/core';
+import type {AsyncContentProps} from '@xh/hoist/cmp/asynccontent';
+import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 import {XH, HoistModel, managed, ManagedRefreshContextModel} from '@xh/hoist/core';
 import {action, computed, observable, bindable, bindableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
@@ -65,8 +67,10 @@ export interface TabConfig {
 
     /**
      * Item to be rendered by this tab, or specification for a child tab container for this tab.
+     * Pass {@link AsyncContentProps}, such as `{loadFn}`, to load its code or run setup when the tab
+     * mounts.
      */
-    content?: Content | TabConfig[] | TabContainerConfig;
+    content?: Content | TabConfig[] | TabContainerConfig | AsyncContentProps;
 
     /**
      * Strategy for rendering this tab. If null, will default to its container's mode. See enum
@@ -197,8 +201,9 @@ export class TabModel extends HoistModel {
     //------------------
     // Implementation
     //------------------
-    private parseContent(content: Content | TabContainerConfig | TabConfig[]): Content {
+    private parseContent(content: TabConfig['content']): Content {
         if (!content) return null;
+        if ('loadFn' in content) return asyncContent(content);
 
         // Recognize if content is a child container spec.
         let childConfig: TabContainerConfig;

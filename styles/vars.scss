@@ -734,6 +734,17 @@ body {
   // it still shows against it.
   --xh-slider-handle-disabled-bg: var(--xh-neutral-6);
 
+  // Height of a horizontal slider with labels, less its padding. A standard toolbar sets its own
+  // height and label offset.
+  --xh-slider-height: 34px;
+  // Use an even number of pixels, to center the track on the 16px handle.
+  --xh-slider-track-size: 4px;
+  // Offset from the top of the handle, or from its left edge on a vertical slider.
+  --xh-slider-label-offset: 17px;
+  --xh-slider-label-font-size: var(--xh-font-size-small);
+  // For labels along the track only, not the value label on the handle.
+  --xh-slider-label-text-color: var(--xh-text-color-muted);
+
   &:where(.xh-dark) {
     --xh-slider-handle-disabled-bg: var(--xh-neutral-7);
   }
@@ -1225,6 +1236,9 @@ body {
   --xh-popup-title-font-weight: var(--xh-title-font-weight);
   --xh-popup-title-text-color: var(--xh-title-text-color);
 
+  // The space a maximized dialog keeps clear on each side. Set to 0px to fill the window.
+  --xh-dialog-maximized-margin: 16px;
+
   // On mobile a popup is a borderless card with large corners, and its title is a headline on the
   // card, not a filled bar. The backdrop and the shadow set it apart.
   &:where(.xh-mobile) {
@@ -1585,6 +1599,7 @@ body {
   --xh-title-padding: var(--xh-spacing-half);
   --xh-title-compact-font-size: var(--xh-font-size);
   --xh-title-compact-height: calc(var(--xh-button-compact-height) + 4px);
+  --xh-title-compact-icon-size: var(--xh-title-compact-font-size);
 
   &:where(.xh-mobile) {
     --xh-title-font-size: var(--xh-font-size);
@@ -1666,7 +1681,7 @@ body {
 
   &:where(.xh-dark) {
     --xh-dash-canvas-grid-cell-color: var(--xh-neutral-0);
-    --xh-dash-canvas-widget-title-bg: var(--xh-panel-title-bg);
+    --xh-dash-canvas-widget-title-bg: var(--xh-neutral-4);
     --xh-dash-canvas-widget-title-text-color: var(--xh-panel-title-text-color);
   }
 }

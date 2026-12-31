@@ -8,6 +8,7 @@ import {
     useFloating,
     useFloatingNodeId,
     useFloatingParentNodeId,
+    useMergeRefs,
     useTransitionStatus
 } from '@floating-ui/react';
 import {button} from '@xh/hoist/cmp/button';
@@ -24,12 +25,12 @@ import {
 import {TEST_ID} from '@xh/hoist/utils/js';
 import {getLayoutStyle, usePortalContainer} from '@xh/hoist/utils/react';
 import classNames from 'classnames';
-import type {KeyboardEvent, MouseEvent} from 'react';
+import type {HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref} from 'react';
 import {useId, useInsertionEffect, useLayoutEffect, useRef} from 'react';
-import type {DialogProps} from '../Dialog';
+import type {BaseDialogProps} from '../Dialog';
 import {useBodyScrollLock} from './BodyScrollLock';
 
-export interface DialogLayerProps extends DialogProps {
+export interface DialogLayerProps extends BaseDialogProps {
     /** BEM block for all markup, e.g. `xh-dialog` or `xh-drawer`. */
     block: string;
 
@@ -39,6 +40,15 @@ export interface DialogLayerProps extends DialogProps {
      * page can scroll. `enforceFocus`, `lazy` and `portalContainer` do not apply. Default false.
      */
     inline?: boolean;
+
+    /** Items shown in the header bar, before the close button. Shows the bar with no title. */
+    headerItems?: ReactNode;
+
+    /** Event handlers and other attributes for the header bar. Shows the bar with no title. */
+    headerProps?: HTMLAttributes<HTMLDivElement>;
+
+    /** Ref to the layer element. */
+    layerRef?: Ref<HTMLDivElement>;
 
     /** Extra classes for the `{block}__overlay` root, such as a modifier. */
     overlayClassName?: string;
@@ -105,6 +115,8 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             canOutsideClickClose = true,
             children,
             className,
+            headerItems,
+            headerProps,
             icon,
             inline = false,
             isCloseButtonShown = props.onClose != null,
@@ -131,7 +143,8 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             }),
             transition = useTransitionStatus(context, {duration: transitionDuration}),
             // Without a transition, mount and unmount with `isOpen`, in the same commit.
-            isMounted = transitionDuration ? transition.isMounted : isOpen;
+            isMounted = transitionDuration ? transition.isMounted : isOpen,
+            layerRef = useMergeRefs([refs.setFloating, props.layerRef]);
 
         useBodyScrollLock(isOpen && !inline);
 
@@ -167,11 +180,16 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
         let content = null;
         if (isMounted) {
             const header = div({
-                omit: title == null,
+                omit: title == null && headerItems == null && headerProps == null,
+                ...headerProps,
                 className: `${block}__header`,
                 children: [
                     icon ?? null,
-                    h2({id: titleId, className: `${block}__title`, children: title}),
+                    // With no title, an empty element still pushes the buttons to the end.
+                    title != null
+                        ? h2({id: titleId, className: `${block}__title`, children: title})
+                        : div({className: `${block}__title`}),
+                    headerItems ?? null,
                     button({
                         omit: !isCloseButtonShown,
                         className: `${block}__close-button`,
@@ -184,7 +202,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             });
 
             const layerEl = div({
-                ref: refs.setFloating,
+                ref: layerRef,
                 role: 'dialog',
                 'aria-modal': modal,
                 'aria-labelledby': title != null ? titleId : undefined,

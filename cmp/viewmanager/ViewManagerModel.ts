@@ -214,7 +214,8 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
      * your `AppModel.initAsync` method and saving a reference to them there for component models
      * to then use when they are mounted. The VM model instances will then be "ready to go" and
      * usable within model constructors. (Initializing and referencing from one or more app
-     * services would be another, similar option.)
+     * services would be another, similar option.) If only one tab needs the model, create it in
+     * the function passed to that tab's `asyncContent()` instead, so other users do not wait for it.
      *
      * Note that this method may throw if the ViewManager cannot be initialized successfully,
      * but should generally fail quietly due to the early instantiation.

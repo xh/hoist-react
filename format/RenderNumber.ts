@@ -18,7 +18,7 @@ import {
     fmtThousands
 } from './FormatNumber';
 import {createRenderer, type TextRenderer} from './FormatUtils';
-import {DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Utils';
+import {bigIntToNumber, DEFAULT_COLOR_SPEC, ROUNDED_ZERO, throwIfMarkupOptions} from './impl/Utils';
 
 /**
  * Renderer factories over {@link fmtNumber} and friends, for `Column.renderer`. Each takes the
@@ -147,6 +147,7 @@ function createNumberTextRenderer<O extends NumberFormatOptions>(
         // Infinity) get ledger alignment but no sign color, as from `numberRenderer`.
         const styledValue = (v: any): any => {
             if (v == null || v === '') return null;
+            v = bigIntToNumber(v);
             if (!strictZero && v !== 0 && roundsToZero(v)) v = 0;
             return v === 0 && zeroDisplay != null ? null : v;
         };

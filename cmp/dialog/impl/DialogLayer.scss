@@ -83,9 +83,11 @@
     }
   }
 
-  // The close button sits on the title bar, so its icon takes the title color rather than the
-  // default button text color. Set on the icon, which the button's own color rules do not reach.
-  .#{$block}__close-button svg {
+  // The close and maximize buttons sit on the title bar, so their icons take the title color rather
+  // than the default button text color. Set on the icon, which the button's own color rules do not
+  // reach.
+  .#{$block}__close-button svg,
+  .#{$block}__maximize-button svg {
     color: var(--xh-popup-title-text-color);
   }
 

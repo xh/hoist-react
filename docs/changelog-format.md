@@ -22,10 +22,9 @@ Add a one-line entry with `pnpm changelog add fix "<text>"`.
 Leave release-level content out of fragments: the `(upgrade difficulty: ...)` suffix, the
 upgrade-notes sentence, and `####` topic groups. The release curator adds them.
 
-Keep each entry to what an app developer must act on or would notice. The
-[What to cut](../.claude/skills/xh-curate-changelog/SKILL.md#what-to-cut) list of the
-`xh-curate-changelog` skill applies to fragments too. Before a release, that skill merges the
-fragments into one curated entry.
+Keep each entry to what an app developer must act on or would notice. See
+[What to Leave Out](#what-to-leave-out). At release, the curator merges the entries into one short,
+ordered set. See [Curating a Release](#curating-a-release).
 
 The `pnpm changelog` script runs `xh-changelog` from `@xh/hoist-dev-utils`. Its README section
 [Changelog fragments](https://github.com/xh/hoist-dev-utils/blob/master/README.md#changelog-fragments)
@@ -206,6 +205,20 @@ List major dependency version changes with backtick-wrapped versions:
 
 Use abbreviated versions where the minor/patch isn't significant (e.g. `6.3` not `6.3.1`).
 
+## Curating a Release
+
+After `pnpm changelog release <version>` assembles the fragments, curate the new block in
+`CHANGELOG.md` with the `/xh:curate-changelog` skill from the `xh` plugin. The skill holds the
+general rules on what to keep, cut and merge. This document holds the hoist-react conventions, which
+win over the skill. See [Versioning](./build-and-publish.md#versioning) for the release steps.
+
+Order the bullets within these sections as follows:
+
+- **New Features and Bug Fixes**: Put the largest or most visible items first. Then group the rest
+  by area, in this order: grids, charts, Cube, forms and inputs, menus, popovers and tooltips, tabs,
+  other components, mobile, Admin Console, routing and infrastructure.
+- **Styles**: Put changes that alter an app's look first, then new variables and classes.
+
 ## General Guidelines
 
 - **Positive tone**: Favor words like "Enhanced", "Improved", "Streamlined" where accurate.
@@ -231,6 +244,19 @@ Use abbreviated versions where the minor/patch isn't significant (e.g. `6.3` not
 - **Punctuation**: End each bullet with a period.
 - **Line wrapping**: Hard-wrap list item text at 100 characters. Use two-space indentation for
   continuation lines. This keeps the raw Markdown readable in editors and diffs.
+
+### What to Leave Out
+
+These fail the relevance test above, in a fragment or in a curated release:
+
+- **Rationale and history**, such as why the old behavior existed or what a change replaces.
+- **Mechanism**, such as how a fix works or which internal option it sets.
+- **Exact values**, such as sizes, font weights and delays, unless an app must type the value.
+- **API inventories**. Name a new class and its main use, not every method and option.
+- **Things that did not change**, including defaults that match the prior behavior.
+- **Internal visual changes**, such as a restyled Admin Console tab.
+- **Fixes to features that are new in the same release**, because no release had the bug.
+- **Fixes nobody would notice**, such as a missing class on an internal element.
 
 ## Application Changelogs
 

@@ -368,11 +368,17 @@ export class StoreRecord {
 /** Unique identifier for a StoreRecord within a Store. */
 export type StoreRecordId = number | string;
 
+/**
+ * An ID as Store APIs accept it. A Store converts a `bigint` to a string, so `StoreRecord.id` is
+ * never a `bigint`.
+ */
+export type StoreRecordIdLike = StoreRecordId | bigint;
+
 /** Value snapshotted on a StoreRecord to detect changes - see {@link StoreConfig.digestSpec}. */
 export type StoreRecordDigest = number | string;
 
 /** A Hoist StoreRecord, or an ID for one. */
-export type StoreRecordOrId = StoreRecordId | StoreRecord;
+export type StoreRecordOrId = StoreRecordIdLike | StoreRecord;
 
 /** StoreRecord constructor arguments. */
 export interface StoreRecordConfig {
