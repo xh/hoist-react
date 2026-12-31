@@ -109,6 +109,9 @@ otherwise. A moved or resized dialog stays in the window, including when it open
 grows or the window shrinks. A draggable or maximizable dialog always has a title bar, with or
 without a `title`.
 
+A maximized dialog keeps a 16px margin on each side, so the backdrop stays in view. Set the
+`--xh-dialog-maximized-margin` CSS var to change it, or to `0px` to fill the window edge to edge.
+
 The model holds this state as `width`, `height`, `x`, `y` and `maximized`. `x` and `y` are the px
 from the left and top of the window, or null while the dialog is centered. They record where the
 user put the dialog, by a move or a resize. An app can also set them, to place a draggable or
