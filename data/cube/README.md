@@ -42,9 +42,9 @@ const cube = new Cube({
         {name: 'year', isDimension: true},
 
         // Measures - aggregated values
-        {name: 'revenue', aggregator: 'SUM'},
-        {name: 'quantity', aggregator: 'SUM'},
-        {name: 'avgPrice', aggregator: 'AVG'}
+        {name: 'revenue', type: 'number', aggregator: 'SUM'},
+        {name: 'quantity', type: 'int', aggregator: 'SUM'},
+        {name: 'avgPrice', type: 'number', aggregator: 'AVG'}
     ]
 });
 
