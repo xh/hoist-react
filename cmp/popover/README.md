@@ -91,7 +91,8 @@ element.
 ## On Mobile
 
 On mobile, a popover has no arrow, is fixed in place, and is covered by a transparent backdrop
-while open. A tap outside it closes it without reaching the element beneath. Set `backdrop: true`
+while open. A tap outside it closes it without reaching the element beneath. Set `minimal: false`
+to draw the arrow, which also moves the popover off its target to make room. Set `backdrop: true`
 to dim the page behind it, as `MenuButton` does on mobile. The target sits inside an outer `div`
 that carries the popover's `className`.
 

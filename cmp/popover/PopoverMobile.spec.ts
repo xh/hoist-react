@@ -58,4 +58,10 @@ describe('Popover (mobile)', () => {
         expect(floating.style.position).toBe('fixed');
         expect(document.querySelector('.xh-popover__arrow')).toBeNull();
     });
+
+    it('draws an arrow when minimal is false', async () => {
+        render(withPopover({isOpen: true, minimal: false}));
+        await screen.findByText('Body');
+        expect(document.querySelector('.xh-popover__arrow')).not.toBeNull();
+    });
 });

@@ -91,7 +91,7 @@ export interface PopoverProps extends HoistProps, TestSupportProps {
     /** Area the popover stays within as it flips or shifts to fit. Default 'clippingParents'. */
     boundary?: PopoverBoundary;
 
-    /** True to draw without an arrow pointing at the target. */
+    /** True to draw without an arrow pointing at the target. Default false, or true on mobile. */
     minimal?: boolean;
 
     /**

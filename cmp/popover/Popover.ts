@@ -35,8 +35,8 @@ const MOBILE_DEFAULTS: Partial<PopoverImplProps> = {
  * popover - menu items use this to close the menu that holds them. Any popover closes when the
  * app's route changes.
  *
- * Works on desktop and mobile. On mobile it has no arrow, and a tap outside it closes it without
- * reaching the element beneath.
+ * Works on desktop and mobile. On mobile it has no arrow unless `minimal` is false, and a tap
+ * outside it closes it without reaching the element beneath.
  */
 export const [Popover, popover] = hoistCmp.withFactory<PopoverProps>({
     displayName: 'Popover',
