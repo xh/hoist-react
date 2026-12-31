@@ -43,14 +43,16 @@ export function elementFromContent(content: Content, addProps?: object): ReactEl
         return createElement(c, addProps);
     }
 
-    const ret = isFunction(c) ? c() : c;
+    const isFn = isFunction(c),
+        ret = isFn ? c() : c;
     if (ret === null) return null;
-    if (isFunction(c) && !isValidElement(ret)) return createElement(Fragment, null, ret);
+    if (isValidElement(ret)) return addProps ? cloneElement(ret, addProps) : ret;
+
     throwIf(
-        !isValidElement(ret),
+        !isFn,
         'Must specify either a React Element, HoistComponent or a function that returns a React Node.'
     );
-    return addProps ? cloneElement(ret, addProps) : ret;
+    return createElement(Fragment, null, ret);
 }
 
 /**
