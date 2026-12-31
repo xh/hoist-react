@@ -81,8 +81,8 @@ export interface FieldSpec {
 
     /**
      * Function computing this field's value from the record's other values, making it a *derived*
-     * field. Values are computed each time a record is built, on load and on each update - never
-     * loaded or parsed:
+     * field. Values are computed each time a record is built, on load and on each update, and
+     * parsed per `type`, `defaultValue` and `enableXssProtection`. A loaded value is ignored:
      *
      * ```ts
      * {name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}
@@ -101,8 +101,9 @@ export interface FieldSpec {
 
     /**
      * Names of the fields read by `derivedFn` - required with it, and may be empty. Each must be a
-     * field on the same Store or Cube, and may itself be derived. A Cube Query that includes a
-     * derived field includes these as well.
+     * field on the same Store or Cube, and may itself be derived. The function can also read the
+     * record's `id`, which is not a field and is not named here. A Cube Query that includes a
+     * field with the `'DERIVED'` aggregator includes these as well.
      */
     dependsOn?: string[];
 }

@@ -6,6 +6,8 @@
  */
 import type {PlainObject} from '@xh/hoist/core';
 import {
+    Aggregator,
+    BucketSpec,
     Cube,
     CubeField,
     type CubeFieldSpec,
@@ -84,10 +86,68 @@ describe('View', () => {
             expect(rowAt(view, 'A').pricePerQty).toBeCloseTo(40 / 9);
         });
 
-        it('adds the fields a derived field reads to the query, transitively', () => {
+        it(`adds the fields a 'DERIVED' field reads to the query`, () => {
             const view = connectView(createCube(), {fields: ['bps']});
-            expect(view.fieldNames).toEqual(['bps', 'fund', 'pnl', 'price', 'qty', 'value']);
+            expect(view.fieldNames).toEqual(['bps', 'fund', 'pnl', 'value']);
             expect(rowAt(view, 'A').bps).toBeCloseTo(750);
+        });
+
+        it('leaves the inputs of a summed derived field out of the query, yet follows them', async () => {
+            const cube = createCube(),
+                query = {fields: ['bps']},
+                view = connectView(cube, query),
+                store = autoDestroy(view.createStore({connect: true}));
+            expect(view.fieldNames).toEqual(['bps', 'fund', 'pnl', 'value']);
+            expect(rowAt(view, 'A').bps).toBeCloseTo(750);
+
+            await cube.updateDataAsync(tick({id: 1, qty: 4}, 'qty'));
+            expectInPlaceUpdate(view, query);
+            expect(rowAt(view, 'A').value).toBe(140);
+            expect(store.getById(rowAt(view, 'A').id).data.bps).toBeCloseTo((9 / 140) * 10000);
+        });
+
+        it('moves a row to its new bucket when only an input to its ratio changes', async () => {
+            const cube = createCube([
+                    {
+                        name: 'vwap',
+                        aggregator: 'DERIVED',
+                        dependsOn: ['value', 'qty'],
+                        derivedFn: d => d.value / d.qty
+                    }
+                ]),
+                view = connectView(cube, {
+                    bucketSpecFn: rows =>
+                        rows[0].isLeaf
+                            ? null
+                            : new BucketSpec({
+                                  name: 'level',
+                                  bucketFn: r => (r.data.vwap > 16 ? 'hi' : 'lo'),
+                                  dependentFields: ['vwap']
+                              })
+                });
+            expect(rowAt(view, 'lo', 'A').vwap).toBeCloseTo(120 / 9);
+
+            // Leaf 2 keeps its own VWAP of 20, but now dominates that of its fund.
+            await cube.updateDataAsync(tick({id: 2, qty: 300}, 'qty'));
+            expect(rowAt(view, 'hi', 'A').vwap).toBeGreaterThan(16);
+            expect(rowAt(view, 'lo')).toBeUndefined();
+        });
+
+        it('gives current child ratios to an aggregator that opts out of in-place updates', async () => {
+            class MaxChildBps extends Aggregator {
+                override get dependsOnChildrenOnly() {
+                    return false;
+                }
+                override aggregate(rows) {
+                    return Math.max(...rows.map(it => it.data.bps));
+                }
+            }
+            const cube = createCube([{name: 'maxBps', aggregator: new MaxChildBps()}]),
+                view = connectView(cube);
+            expect(rowAt(view).maxBps).toBeCloseTo(750);
+
+            await cube.updateDataAsync(tick({id: 1, pnl: 50}, 'pnl'));
+            expect(rowAt(view).maxBps).toBeCloseTo((58 / 120) * 10000);
         });
 
         it('uses the functions of a new Cube whose fields have the same names', () => {

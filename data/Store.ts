@@ -477,6 +477,7 @@ export class Store
         this.xhName = xhName;
         this.experimental = this.parseExperimental(experimental);
         this._fieldDefaults = fieldDefaults;
+        this.projectionOnly = projectionOnly; // read by `parseFields()`
         this.fields = this.parseFields(fields, fieldDefaults);
         // Before anything below that may call `getField()`.
         this._fieldMap = this.createFieldMap();
@@ -492,7 +493,6 @@ export class Store
         this.idEncodesTreePath = idEncodesTreePath;
         this.digestSpec = digestSpec;
         this.retainRaw = retainRaw;
-        this.projectionOnly = projectionOnly;
         this.validationIsComplex = validationIsComplex;
         this.lastUpdated = Date.now();
 
@@ -826,7 +826,7 @@ export class Store
             throwIf(isNil(id), `Must provide 'id' property for new records.`);
             throwIf(this.getById(id), `Duplicate id '${id}' provided for new record.`);
 
-            const parsedData = this.parseOrRescue(it),
+            const parsedData = this.parseOrRescue(id, it),
                 parent = this.getById(parentId);
 
             return new StoreRecord({
@@ -1408,7 +1408,8 @@ export class Store
             const dupes = keys(pickBy(countBy(ret, 'name'), count => count > 1));
             throw XH.exception(`Field names must be unique. Duplicates: ${dupes.join(', ')}`);
         }
-        validateDerivedFields(ret);
+        // A projection never runs a `derivedFn`, so need not hold the fields it reads.
+        if (!this.projectionOnly) validateDerivedFields(ret);
         return ret;
     }
 
@@ -1474,7 +1475,7 @@ export class Store
         const {processRawData, retainRaw} = this;
         let data = raw;
         if (processRawData) data = processRawData(raw);
-        data = this.parseOrRescue(data, cached);
+        data = this.parseOrRescue(id, data, cached);
 
         if (!data) return cached;
 
@@ -1567,7 +1568,11 @@ export class Store
      * a deep match against an object/array default could mask another non-default cached
      * field), and non-default counts must agree (fields absent from the raw are never visited).
      */
-    private parseOrRescue(data: PlainObject, cached: StoreRecord = null): PlainObject {
+    private parseOrRescue(
+        id: StoreRecordId,
+        data: PlainObject,
+        cached: StoreRecord = null
+    ): PlainObject {
         const {_fieldMap, _recordBuildData} = this,
             {names, vals} = _recordBuildData,
             cachedData = cached?.data;
@@ -1591,7 +1596,7 @@ export class Store
         if (rescuable && n === cached.nonDefaultCount) return null;
 
         _recordBuildData.n = n;
-        return this.buildData();
+        return this.buildData(id);
     }
 
     private parseUpdate(data: PlainObject, update: PlainObject): PlainObject {
@@ -1611,9 +1616,7 @@ export class Store
             }
         });
         _recordBuildData.n = n;
-        const ret = this.buildData();
-        ret.id = data.id;
-        return ret;
+        return this.buildData(data.id);
     }
 
     /**
@@ -1628,14 +1631,15 @@ export class Store
      *    (overwriting an existing property is not an add), so all dense records share the
      *    template's one fixed shape.
      *
-     * Derived fields are then computed onto the result, and count toward the threshold - a sparse
+     * The id is set next, so a `derivedFn` can read it. Derived fields are then computed onto the
+     * result, and count toward the threshold - a sparse
      * record takes an own property for each one with a non-default value.
      *
      * The representation is decided per record, from parsed content alone - records with equal
      * field values always take equal shapes, which the deep-equal comparisons in modifyRecords()
      * require.
      */
-    private buildData(): PlainObject {
+    private buildData(id: StoreRecordId): PlainObject {
         const {names, vals, n} = this._recordBuildData,
             {_derivedFields} = this,
             ret =
@@ -1645,6 +1649,7 @@ export class Store
         for (let i = 0; i < n; i++) {
             ret[names[i]] = vals[i];
         }
+        ret.id = id;
         computeDerivedFields(_derivedFields, ret);
         return ret;
     }

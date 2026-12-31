@@ -29,7 +29,18 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map, uniq, uniqWith} from 'lodash';
+import {
+    castArray,
+    compact,
+    forEach,
+    groupBy,
+    isEmpty,
+    isEqual,
+    isNil,
+    map,
+    uniq,
+    uniqWith
+} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
 import {ExternalAggregator} from './aggregate/ExternalAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
@@ -42,7 +53,7 @@ import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
 import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
-import {orderDerivedFields, withDerivedDependents} from '../impl/DerivedFields';
+import {orderDerivedFields, withDerivedDependents, withInputFields} from '../impl/DerivedFields';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
 /**
@@ -937,7 +948,13 @@ export class View
             buckets: Record<string, BaseRow[]> = {},
             ret: BaseRow[] = [];
 
+        // Include the inputs of each - a row's aggregate can move when its leaves' own values do not.
         dependentFields.forEach(it => this._bucketDependentFields.add(it));
+        withInputFields(
+            compact(dependentFields.map(it => this.cube.getField(it))),
+            it => it.groupInputs,
+            name => this.cube.getField(name)
+        ).forEach(it => this._bucketDependentFields.add(it.name));
 
         // Determine which bucket to put this row into (if any)
         rows.forEach(row => {

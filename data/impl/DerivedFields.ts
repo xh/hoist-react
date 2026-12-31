@@ -50,7 +50,8 @@ export function orderDerivedFields<T extends Field>(fields: T[]): T[] {
 
 /**
  * Compute `fields` - derived, in the order {@link orderDerivedFields} gives - onto `data`, writing
- * only values that differ from those it holds. Returns true if any did.
+ * only values that differ from those it holds. Returns true if any did. Results are parsed as
+ * loaded values are, applying the field's `type`, `defaultValue` and `enableXssProtection`.
  * @param only - if given, compute only the fields it names.
  * @internal
  */
@@ -60,9 +61,10 @@ export function computeDerivedFields(
     only: Set<string> = null
 ): boolean {
     let changed = false;
-    fields.forEach(({name, derivedFn}) => {
+    fields.forEach(field => {
+        const {name} = field;
         if (only && !only.has(name)) return;
-        const val = derivedFn(data);
+        const val = field.parseVal(field.derivedFn(data));
         if (data[name] !== val) {
             data[name] = val;
             changed = true;

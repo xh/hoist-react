@@ -445,14 +445,21 @@ reads in `dependsOn`, which is required:
 ```
 
 Store computes the value each time it builds a record, on load and on each update, and stores it
-on record `data` with the other values. It never loads or parses it. Derived fields sort, filter and
-export like other fields, and can read other derived fields.
+on record `data` with the other values. Derived fields sort, filter and export like other fields, and
+can read other derived fields. The function can also read the record's `id`, which you do not name in
+`dependsOn`.
 
 * **They are read-only.** `modifyRecords()` throws on a write to a derived field, and a grid column
   bound to one is never editable. Edit an input instead.
 * **Keep the function pure.** It reads only the record's own values. Return a primitive or a
   stable reference - a new object on each update makes a grid repaint cells that did not change.
 * **Handle null inputs and zero denominators** in the function. Return null for no value, not `NaN`.
+* **Results are parsed like loaded values.** The field's `type`, `defaultValue` and
+  `enableXssProtection` all apply to what the function returns.
+* **A loaded value is ignored**, also on summary records and on parent rows that the server
+  aggregates. The function runs on that row's own values, so a product such as `quantity * price`
+  multiplies the totals and is wrong there. A ratio of totals is correct. If the server supplies the
+  value for such rows, load it as an ordinary field with no `derivedFn`.
 
 A `projectionOnly` store does not run the function. It adopts the value from its provider. For
 derived fields in a Cube, which can also run on group rows, see the

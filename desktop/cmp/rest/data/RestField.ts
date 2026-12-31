@@ -13,7 +13,8 @@ import type {PlainObject} from '@xh/hoist/core';
 export interface RestFieldSpec extends FieldSpec {
     /**
      *  False to disable editing and present field as readonly data. True (default) to enable
-     *  editing, or token 'onAdd' to enable editing only when first creating a record.
+     *  editing, or token 'onAdd' to enable editing only when first creating a record. Always false
+     *  for a derived field - see {@link FieldSpec.derivedFn}.
      */
     editable?: boolean | 'onAdd';
 
@@ -60,7 +61,7 @@ export class RestField extends Field {
         ...rest
     }: RestFieldSpec) {
         super(rest);
-        this.editable = withDefault(editable, true);
+        this.editable = !this.isDerived && withDefault(editable, true);
         this.required = withDefault(required, false);
         this.lookup = lookup;
         this.lookupName = lookupName;

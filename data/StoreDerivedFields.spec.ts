@@ -51,6 +51,50 @@ describe('Store', () => {
                 store.revert();
                 expect(store.getById(1).data.value).toBe(20);
             });
+
+            it('can read the record id, on load, add and edit', () => {
+                const store = newStore({
+                        experimental: {denseRecordThreshold},
+                        fields: [
+                            'name',
+                            {name: 'x', dependsOn: ['name'], derivedFn: d => `${d.name} ${d.id}`}
+                        ],
+                        data: [{id: 1, name: 'a'}]
+                    }),
+                    xOf = id => store.getById(id).data.x;
+                expect(xOf(1)).toBe('a 1');
+
+                store.addRecords({id: 2, name: 'b'});
+                expect(xOf(2)).toBe('b 2');
+
+                store.modifyRecords({id: 1, name: 'c'});
+                expect(xOf(1)).toBe('c 1');
+            });
+        });
+
+        it('parses results per type, default value and XSS protection, as for loaded values', () => {
+            const data = newStore({
+                fields: [
+                    'html',
+                    {name: 'int', type: 'int', dependsOn: [], derivedFn: () => 2.7},
+                    {name: 'dflt', defaultValue: 'none', dependsOn: [], derivedFn: () => null},
+                    {
+                        name: 'safe',
+                        enableXssProtection: true,
+                        dependsOn: ['html'],
+                        derivedFn: d => d.html
+                    }
+                ],
+                data: [{id: 1, html: '<img src="x" onerror="alert(1)">'}]
+            }).getById(1).data;
+            expect(data).toMatchObject({int: 2, safe: '<img src="x">'});
+            expect(data.dflt).toBe('none');
+        });
+
+        it('computes over a value supplied on a summary record', () => {
+            const store = newStore();
+            store.loadData(ROWS, {id: 's', qty: 5, price: 30, value: 80});
+            expect(store.summaryRecords[0].data.value).toBe(150);
         });
 
         it('rejects a write to a derived field, leaving the store unchanged', () => {

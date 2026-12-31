@@ -177,7 +177,9 @@ sums and a ratio:
 Conditional sums and variance work the same way. Every part uses a built-in aggregator, so the View
 stays on its incremental update path.
 
-* A Query that includes a derived field also includes the fields it reads.
+* A Query that includes a `'DERIVED'` field also includes the fields it reads, because its group rows
+  need them. Other derived fields add nothing to the Query, because the Cube computes their leaf
+  values.
 * Derived fields update incrementally. A change to an input alone updates the fields derived from
   it, and the View reports them as changed to connected stores.
 * A field derived on group rows sees only that row's values. An input with no aggregator is null
@@ -313,6 +315,11 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
+* **Do not read a `'DERIVED'` field from child group rows in an incremental aggregator.** An update
+  aggregates every row first, then recomputes the `'DERIVED'` fields. An aggregator such as the
+  maximum of its children's `pnlBps` therefore reads the values from before the update. If you need
+  one, return false from `dependsOnChildrenOnly`. Each child row then derives before its parent
+  aggregates. Leaf values are always current.
 * **Override `dependsOnFilter` to return true if the aggregate reads the fields the query's
   filter pins**, as `KeyedUniqueAggregator` and `EXTERNAL` do. Rows a View reuses then re-aggregate
   when the pins change. Other filter changes leave them as they are.

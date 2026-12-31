@@ -45,7 +45,7 @@ export interface QueryConfig {
     /**
      * Fields or field names. If unspecified will include all available {@link Cube.fields}.
      * Specify a subset to optimize aggregation performance. `dimensions`, any `pivot` fields, and
-     * the {@link FieldSpec.dependsOn} of derived fields are always included.
+     * the {@link FieldSpec.dependsOn} of fields with the `'DERIVED'` aggregator are always included.
      */
     fields?: string[] | CubeField[];
 
@@ -190,8 +190,8 @@ export interface Pivot {
  */
 export class Query {
     /**
-     * Queried fields, sorted by name. Includes `dimensions`, pivot fields and the inputs of derived
-     * fields, added here if not already present.
+     * Queried fields, sorted by name. Includes `dimensions`, pivot fields and the inputs of
+     * `'DERIVED'` fields, added here if not already present.
      */
     readonly fields: CubeField[];
     readonly dimensions: CubeField[];
@@ -236,7 +236,7 @@ export class Query {
         this.fields = sortBy(
             withInputFields(
                 [...this.parseFields(fields), ...(this.dimensions ?? []), ...this.pivotFields()],
-                it => it.dependsOn,
+                it => (it.derivesOnGroups ? it.dependsOn : null),
                 name => cube.getField(name)
             ),
             'name'
