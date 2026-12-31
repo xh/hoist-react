@@ -4,8 +4,8 @@
   the differences as a tree grid or as side by side text. `diffJson` runs the same comparison with
   no component.
 * Added a "Show Changes..." item to the desktop `ViewManager` menu, which shows the unsaved changes
-  to the current view in a `JsonDiff`. Set `enableShowChanges: false` on the `ViewManagerModel` to
-  remove it.
+  to the current view in a `JsonDiff`. Users can resize, move and maximize its dialog. Set
+  `enableShowChanges: false` on the `ViewManagerModel` to remove it.
 
 ### 📚 Libraries
 

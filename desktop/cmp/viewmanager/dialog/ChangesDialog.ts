@@ -25,14 +25,17 @@ export const changesDialog = hoistCmp.factory<ChangesDialogModel>({
     render({model, className, testId}) {
         if (!model.isOpen) return null;
 
-        const {parent, jsonDiffModel} = model;
+        const {parent, jsonDiffModel, dialogModel} = model;
         return dialog({
+            model: dialogModel,
             title: `Unsaved changes to ${parent.view.typedName}`,
             icon: Icon.diff(),
             className,
             isOpen: true,
             width: 900,
             height: 600,
+            minWidth: 500,
+            minHeight: 300,
             onClose: () => model.close(),
             children: panel({
                 testId,

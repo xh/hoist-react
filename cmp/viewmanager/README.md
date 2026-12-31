@@ -233,6 +233,9 @@ On desktop, the ViewManager menu has a "Show Changes..." item. It opens a
 value. The user sees what changed before they save or revert it. The menu disables the item while
 the view has no unsaved changes.
 
+The user can resize the dialog, move it by its title bar, or maximize it to compare a large view. It
+keeps its size and position until the `ViewManager` unmounts.
+
 The in-code default view holds no saved state. A change to that view shows as added state, not as
 a change to one property.
 
