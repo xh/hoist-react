@@ -78,7 +78,8 @@ export type DebounceSpec = number | (DebounceSettings & {interval: number});
  * configs provided to them for their tabs and views.
  *
  * Can be a ReactElement, HoistComponent or function. If a function, it may be an ElemFactory or any
- * function that returns a ReactElement. In either case, the function will be called with no arguments.
+ * function that returns a ReactElement or string. In either case, the function will be called with no
+ * arguments.
  */
 export type Content =
     ReactElement | FunctionComponent | Component | ElementFactory | (() => ReactElement);
