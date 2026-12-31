@@ -27,9 +27,11 @@
   }
 
   &__title {
+    margin: 0;
     color: var(--xh-text-color);
     font-size: 20px;
     font-weight: 500;
+    line-height: inherit;
     text-align: center;
   }
 
@@ -44,25 +46,9 @@
   }
 
   &__field-label {
+    display: block;
     margin-bottom: var(--xh-spacing-half);
     color: var(--xh-text-color-muted);
-  }
-
-  &__warning,
-  &__message {
-    text-align: center;
-    margin-bottom: var(--xh-spacing);
-    padding: var(--xh-spacing);
-    border-radius: var(--xh-border-radius);
-  }
-
-  &__warning {
-    color: var(--xh-white);
-    background-color: var(--xh-red-muted);
-  }
-
-  &__message {
-    background-color: var(--xh-bg-alt);
   }
 
   &__submit {
