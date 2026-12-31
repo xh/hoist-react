@@ -10,7 +10,7 @@ import {initTestAppAsync} from '@xh/hoist/test-support';
 import {beforeAll, describe, expect, it, onTestFinished} from 'vitest';
 
 /**
- * Derived fields on a Store - values computed by a `derivedFn` from a record's other values and
+ * Derived fields on a Store - values computed by a `deriveFn` from a record's other values and
  * read through a getter. Apps sort, filter and edit on them like stored fields, so a value must
  * never lag its inputs, be written to, or be missing from the change hints a grid sorts by.
  */
@@ -57,7 +57,7 @@ describe('Store', () => {
                         experimental: {denseRecordThreshold},
                         fields: [
                             'name',
-                            {name: 'x', dependsOn: ['name'], derivedFn: d => `${d.name} ${d.id}`}
+                            {name: 'x', dependsOn: ['name'], deriveFn: d => `${d.name} ${d.id}`}
                         ],
                         data: [{id: 1, name: 'a'}]
                     }),
@@ -76,13 +76,13 @@ describe('Store', () => {
             const data = newStore({
                 fields: [
                     'html',
-                    {name: 'int', type: 'int', dependsOn: [], derivedFn: () => 2.7},
-                    {name: 'dflt', defaultValue: 'none', dependsOn: [], derivedFn: () => null},
+                    {name: 'int', type: 'int', dependsOn: [], deriveFn: () => 2.7},
+                    {name: 'dflt', defaultValue: 'none', dependsOn: [], deriveFn: () => null},
                     {
                         name: 'safe',
                         enableXssProtection: true,
                         dependsOn: ['html'],
-                        derivedFn: d => d.html
+                        deriveFn: d => d.html
                     }
                 ],
                 data: [{id: 1, html: '<img src="x" onerror="alert(1)">'}]
@@ -135,25 +135,25 @@ describe('Store', () => {
 
         it.each<[string, FieldSpec[], string]>([
             [
-                'a derivedFn without dependsOn',
-                [{name: 'x', derivedFn: () => 1}],
-                `'derivedFn' without 'dependsOn'`
+                'a deriveFn without dependsOn',
+                [{name: 'x', deriveFn: () => 1}],
+                `'deriveFn' without 'dependsOn'`
             ],
             [
-                'dependsOn without a derivedFn',
+                'dependsOn without a deriveFn',
                 [{name: 'a'}, {name: 'x', dependsOn: ['a']}],
-                `'dependsOn' without 'derivedFn'`
+                `'dependsOn' without 'deriveFn'`
             ],
             [
                 'an input that is not a field',
-                [{name: 'x', dependsOn: ['nope'], derivedFn: d => d.nope}],
+                [{name: 'x', dependsOn: ['nope'], deriveFn: d => d.nope}],
                 `Field 'x' depends on 'nope', which is not a Field`
             ],
             [
                 'a cycle',
                 [
-                    {name: 'x', dependsOn: ['y'], derivedFn: d => d.y},
-                    {name: 'y', dependsOn: ['x'], derivedFn: d => d.x}
+                    {name: 'x', dependsOn: ['y'], deriveFn: d => d.y},
+                    {name: 'y', dependsOn: ['x'], deriveFn: d => d.x}
                 ],
                 `'dependsOn' for: x, y`
             ]
@@ -181,9 +181,9 @@ function newStore(config: Partial<StoreConfig> = {}): Store {
             {
                 name: 'bps',
                 dependsOn: ['pnl', 'value'],
-                derivedFn: d => (d.value ? (d.pnl / d.value) * 10000 : null)
+                deriveFn: d => (d.value ? (d.pnl / d.value) * 10000 : null)
             },
-            {name: 'value', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
+            {name: 'value', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price}
         ],
         data: ROWS,
         ...config

@@ -76,7 +76,7 @@ export interface ViewConfig {
      * Connected stores should generally set {@link StoreConfig.projectionOnly} - view rows are
      * already parsed and owned by this View, so adopting them directly improves performance
      * when no additional record parsing or local data modification is required. A connected store
-     * that declares a derived field must set it - see {@link FieldSpec.derivedFn}.
+     * that declares a derived field must set it - see {@link FieldSpec.deriveFn}.
      */
     stores?: Store[] | Store;
 
@@ -1104,7 +1104,7 @@ export class View
 
         throwIf(
             ret.some(s => !s.projectionOnly && s.fields.some(it => it.isDerived)),
-            'A Store connected to a Cube View must set `projectionOnly: true` to declare a derived field - it would otherwise recompute the values published by the View. Set the flag, or declare the field without its `derivedFn`.'
+            'A Store connected to a Cube View must set `projectionOnly: true` to declare a derived field - it would otherwise recompute the values published by the View. Set the flag, or declare the field without its `deriveFn`.'
         );
 
         if (ret.some(s => s.projectionOnly == null && !s.processRawData)) {

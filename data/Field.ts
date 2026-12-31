@@ -87,7 +87,7 @@ export interface FieldSpec {
      * parsed per `type`, `defaultValue` and `enableXssProtection`. A loaded value is ignored:
      *
      * ```ts
-     * {name: 'marketValue', dependsOn: ['quantity', 'price'], derivedFn: d => d.quantity * d.price}
+     * {name: 'marketValue', dependsOn: ['quantity', 'price'], deriveFn: d => d.quantity * d.price}
      * ```
      *
      * Requires `dependsOn`. Derived fields are read-only - {@link Store.modifyRecords} throws on a
@@ -102,10 +102,10 @@ export interface FieldSpec {
      * Wrap a computed denominator in {@link snapToZero}. Rounding can leave a total slightly off
      * zero, and a ratio over it is huge. Pass a tolerance to suit the units of the field.
      */
-    derivedFn?: DerivedFn;
+    deriveFn?: DeriveFn;
 
     /**
-     * Names of the fields read by `derivedFn` - required with it, and may be empty. Each must be a
+     * Names of the fields read by `deriveFn` - required with it, and may be empty. Each must be a
      * field on the same Store or Cube, and may itself be derived. The function can also read the
      * record's `id`, which is not a field and is not named here. A Cube Query that includes a
      * field with the `'DERIVED'` aggregator includes these as well.
@@ -114,7 +114,7 @@ export interface FieldSpec {
 }
 
 /** Computes a derived field from the other values on a record or View row. */
-export type DerivedFn = (data: PlainObject) => any;
+export type DeriveFn = (data: PlainObject) => any;
 
 /**
  * Metadata for an individual data field within a {@link StoreRecord}.
@@ -126,9 +126,9 @@ export class Field {
         return true;
     }
 
-    /** True if this field is computed from other fields - see {@link FieldSpec.derivedFn}. */
+    /** True if this field is computed from other fields - see {@link FieldSpec.deriveFn}. */
     get isDerived(): boolean {
-        return !!this.derivedFn;
+        return !!this.deriveFn;
     }
 
     readonly name: string;
@@ -140,7 +140,7 @@ export class Field {
     readonly isDimension: boolean;
     readonly rules: Rule[];
     readonly enableXssProtection: boolean;
-    readonly derivedFn: DerivedFn;
+    readonly deriveFn: DeriveFn;
     readonly dependsOn: string[];
 
     constructor({
@@ -153,7 +153,7 @@ export class Field {
         isDimension = false,
         rules = [],
         enableXssProtection = XH.appSpec.enableXssProtection,
-        derivedFn = null,
+        deriveFn = null,
         dependsOn = null
     }: FieldSpec) {
         this.name = name;
@@ -165,16 +165,16 @@ export class Field {
         this.rules = this.processRuleSpecs(rules);
         this.enableXssProtection = enableXssProtection;
         this.defaultValue = this.parseValueInternal(defaultValue);
-        this.derivedFn = derivedFn;
+        this.deriveFn = deriveFn;
         this.dependsOn = dependsOn;
 
         throwIf(
-            derivedFn && !dependsOn,
-            `Field '${name}' sets 'derivedFn' without 'dependsOn' - name the fields it reads, or pass [].`
+            deriveFn && !dependsOn,
+            `Field '${name}' sets 'deriveFn' without 'dependsOn' - name the fields it reads, or pass [].`
         );
         throwIf(
-            dependsOn && !derivedFn,
-            `Field '${name}' sets 'dependsOn' without 'derivedFn' - it applies to derived fields only.`
+            dependsOn && !deriveFn,
+            `Field '${name}' sets 'dependsOn' without 'deriveFn' - it applies to derived fields only.`
         );
     }
 

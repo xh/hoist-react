@@ -86,7 +86,7 @@ describe('RestStore', () => {
                             name: 'label',
                             editable: true,
                             dependsOn: ['name'],
-                            derivedFn: d => `Pref: ${d.name}`
+                            deriveFn: d => `Pref: ${d.name}`
                         }
                     ]
                 }),

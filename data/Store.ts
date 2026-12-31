@@ -1411,7 +1411,7 @@ export class Store
             const dupes = keys(pickBy(countBy(ret, 'name'), count => count > 1));
             throw XH.exception(`Field names must be unique. Duplicates: ${dupes.join(', ')}`);
         }
-        // A projection never runs a `derivedFn`, so need not hold the fields it reads.
+        // A projection never runs a `deriveFn`, so need not hold the fields it reads.
         if (!this.projectionOnly) validateDerivedFields(ret);
         return ret;
     }
@@ -1634,7 +1634,7 @@ export class Store
      *    (overwriting an existing property is not an add), so all dense records share the
      *    template's one fixed shape.
      *
-     * The id is set next, so a `derivedFn` can read it. Derived fields are then computed onto the
+     * The id is set next, so a `deriveFn` can read it. Derived fields are then computed onto the
      * result, and count toward the threshold - a sparse
      * record takes an own property for each one with a non-default value.
      *

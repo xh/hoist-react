@@ -344,7 +344,7 @@ describe('Column.getAgSpec', () => {
                         store: {
                             fields: [
                                 'qty',
-                                {name: 'double', dependsOn: ['qty'], derivedFn: d => d.qty * 2}
+                                {name: 'double', dependsOn: ['qty'], deriveFn: d => d.qty * 2}
                             ],
                             data: [{id: 1, qty: 1}]
                         }

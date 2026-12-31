@@ -55,7 +55,7 @@ describe('View', () => {
                     name: 'side',
                     aggregator,
                     dependsOn: ['qty'],
-                    derivedFn: d => (d.qty < 0 ? 'Short' : 'Long')
+                    deriveFn: d => (d.qty < 0 ? 'Short' : 'Long')
                 }
             ]);
             const view = connectView(cube, {includeLeaves: true});
@@ -75,7 +75,7 @@ describe('View', () => {
                                 name: 'pricePerQty',
                                 aggregator: 'DERIVED',
                                 dependsOn: ['price', 'qty'],
-                                derivedFn: d => d.price / d.qty
+                                deriveFn: d => d.price / d.qty
                             }
                         ],
                         data: TRADES
@@ -113,7 +113,7 @@ describe('View', () => {
                         name: 'vwap',
                         aggregator: 'DERIVED',
                         dependsOn: ['value', 'qty'],
-                        derivedFn: d => d.value / d.qty
+                        deriveFn: d => d.value / d.qty
                     }
                 ]),
                 view = connectView(cube, {
@@ -152,8 +152,8 @@ describe('View', () => {
         });
 
         it('uses the functions of a new Cube whose fields have the same names', () => {
-            const createCubeWith = derivedFn =>
-                    createCube([{name: 'x', aggregator: 'DERIVED', dependsOn: ['pnl'], derivedFn}]),
+            const createCubeWith = deriveFn =>
+                    createCube([{name: 'x', aggregator: 'DERIVED', dependsOn: ['pnl'], deriveFn}]),
                 view = connectView(createCubeWith(d => d.pnl));
             expect(rowAt(view, 'A').x).toBe(9);
 
@@ -198,7 +198,7 @@ describe('View', () => {
                         name: 'navBps',
                         aggregator: 'DERIVED',
                         dependsOn: ['pnl', 'nav'],
-                        derivedFn: d => (d.pnl / d.nav) * 10000
+                        deriveFn: d => (d.pnl / d.nav) * 10000
                     }
                 ]),
                 view = connectView(cube),
@@ -229,7 +229,7 @@ describe('View', () => {
                             name: 'safeBps',
                             aggregator: 'DERIVED',
                             dependsOn: ['pnl', 'value'],
-                            derivedFn: d => {
+                            deriveFn: d => {
                                 const value = snapToZero(d.value);
                                 return value ? (d.pnl / value) * 10000 : null;
                             }
@@ -255,7 +255,7 @@ describe('View', () => {
                         name: 'pricePerQty',
                         aggregator: 'DERIVED',
                         dependsOn: ['price', 'qty'],
-                        derivedFn: d => {
+                        deriveFn: d => {
                             if (d.cubeRowType) groupCalls();
                             return d.price / d.qty;
                         }
@@ -281,7 +281,7 @@ describe('View', () => {
                         name: 'avgPrice',
                         aggregator: new WeightedAverageAggregator('absQty')
                     },
-                    {name: 'absQty', dependsOn: ['qty'], derivedFn: d => Math.abs(d.qty)}
+                    {name: 'absQty', dependsOn: ['qty'], deriveFn: d => Math.abs(d.qty)}
                 ]),
                 query = {fields: ['avgPrice']},
                 view = connectView(cube, query),
@@ -304,7 +304,7 @@ describe('View', () => {
                         name: 'varPerPnl',
                         aggregator: 'DERIVED',
                         dependsOn: ['var95', 'pnl'],
-                        derivedFn: d => (d.var95 != null ? d.var95 / d.pnl : null)
+                        deriveFn: d => (d.var95 != null ? d.var95 / d.pnl : null)
                     }
                 ]),
                 view = connectView(cube, {
@@ -325,7 +325,7 @@ describe('View', () => {
 
         it('rejects a connected store that would derive group values again', () => {
             const store = autoDestroy(
-                new Store({fields: ['qty', {name: 'x', dependsOn: ['qty'], derivedFn: d => d.qty}]})
+                new Store({fields: ['qty', {name: 'x', dependsOn: ['qty'], deriveFn: d => d.qty}]})
             );
             expect(() => connectView(createCube()).setStores(store)).toThrow(
                 'must set `projectionOnly: true`'
@@ -334,13 +334,13 @@ describe('View', () => {
 
         it.each<[string, CubeFieldSpec, string]>([
             [
-                `aggregator 'DERIVED' without a derivedFn`,
+                `aggregator 'DERIVED' without a deriveFn`,
                 {name: 'x', aggregator: 'DERIVED'},
-                `'DERIVED' without a 'derivedFn'`
+                `'DERIVED' without a 'deriveFn'`
             ],
             [
                 'a dimension',
-                {name: 'x', isDimension: true, dependsOn: [], derivedFn: () => 1},
+                {name: 'x', isDimension: true, dependsOn: [], deriveFn: () => 1},
                 'both derived and a dimension'
             ],
             [
@@ -350,7 +350,7 @@ describe('View', () => {
                     aggregator: 'DERIVED',
                     canAggregateFn: () => true,
                     dependsOn: [],
-                    derivedFn: () => 1
+                    deriveFn: () => 1
                 },
                 `'canAggregateFn' does not apply`
             ]
@@ -381,7 +381,7 @@ describe('View', () => {
 
         it('offers derived ratios as Cube measures, but not fields null on group rows', () => {
             const cube = createCube([
-                {name: 'side', aggregator: 'NULL', dependsOn: ['qty'], derivedFn: d => d.qty > 0}
+                {name: 'side', aggregator: 'NULL', dependsOn: ['qty'], deriveFn: d => d.qty > 0}
             ]);
             expect(cube.measures.map(it => it.name).sort()).toEqual([
                 'bps',
@@ -418,7 +418,7 @@ describe('View', () => {
                             name: 'label',
                             aggregator: 'DERIVED',
                             dependsOn: ['fund', 'region'],
-                            derivedFn: d => `${d.fund}/${d.region}`
+                            deriveFn: d => `${d.fund}/${d.region}`
                         }
                     ],
                     [trade(1, 'A', 'US', 1, 1, 1), trade(2, 'B', 'A', 1, 1, 1)]
@@ -481,13 +481,13 @@ function createCube(extraFields: CubeFieldSpec[] = [], data: PlainObject[] = TRA
                     name: 'value',
                     aggregator: 'SUM',
                     dependsOn: ['qty', 'price'],
-                    derivedFn: d => d.qty * d.price
+                    deriveFn: d => d.qty * d.price
                 },
                 {
                     name: 'bps',
                     aggregator: 'DERIVED',
                     dependsOn: ['pnl', 'value'],
-                    derivedFn: d => (d.value ? (d.pnl / d.value) * 10000 : null)
+                    deriveFn: d => (d.value ? (d.pnl / d.value) * 10000 : null)
                 },
                 ...extraFields
             ],

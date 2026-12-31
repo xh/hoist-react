@@ -79,7 +79,7 @@ const cube = new Cube({
 | `'UNIQUE'` | The value shared by all children, or null if they differ |
 | `'SINGLE'` | The value of the only child, or null if there is more than one |
 | `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
-| `'DERIVED'` | The field's `derivedFn`, run on the row's own aggregates - see [Derived Fields](#derived-fields) |
+| `'DERIVED'` | The field's `deriveFn`, run on the row's own aggregates - see [Derived Fields](#derived-fields) |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
@@ -117,7 +117,7 @@ field you also group by, add a second measure field over the same value.
 
 ## Derived Fields
 
-A field with a `derivedFn` computes its value from the fields named in its `dependsOn`. See
+A field with a `deriveFn` computes its value from the fields named in its `dependsOn`. See
 [Derived Fields](../README.md#derived-fields) in the data README for the basics. In a Cube, the
 `aggregator` decides what happens above the leaves:
 
@@ -131,13 +131,13 @@ A field with a `derivedFn` computes its value from the fields named in its `depe
 import {snapToZero} from '@xh/hoist/utils/js';
 
 {name: 'pnl', aggregator: 'SUM'},
-{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price},
+{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price},
 {
     name: 'pnlBps',
     type: 'number',
     aggregator: 'DERIVED',
     dependsOn: ['pnl', 'mktVal'],
-    derivedFn: d => (d.pnl / snapToZero(d.mktVal, 0.01)) * 10000
+    deriveFn: d => (d.pnl / snapToZero(d.mktVal, 0.01)) * 10000
 }
 ```
 
@@ -156,10 +156,10 @@ function on its own totals and shows 5 * 30 = 150:
 
 ```typescript
 // ✅ Do: derive at the leaves, then sum - the group shows 80
-{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
+{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price}
 
 // ❌ Don't: derive from the group's totals - the group shows 150
-{name: 'mktVal', aggregator: 'DERIVED', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price}
+{name: 'mktVal', aggregator: 'DERIVED', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price}
 ```
 
 A ratio over a value that belongs to a coarser key divides by a `KeyedUniqueAggregator` field, which
@@ -171,7 +171,7 @@ of NAV on every row that has a NAV:
     name: 'pnlNavBps',
     aggregator: 'DERIVED',
     dependsOn: ['pnl', 'nav'],
-    derivedFn: d => (d.nav ? (d.pnl / d.nav) * 10000 : null)
+    deriveFn: d => (d.nav ? (d.pnl / d.nav) * 10000 : null)
 }
 ```
 
@@ -181,13 +181,13 @@ sums and a ratio:
 
 ```typescript
 {name: 'qty', aggregator: 'SUM'},
-{name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], derivedFn: d => d.price * d.qty},
+{name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], deriveFn: d => d.price * d.qty},
 {
     name: 'vwap',
     type: 'number',
     aggregator: 'DERIVED',
     dependsOn: ['priceQty', 'qty'],
-    derivedFn: d => d.priceQty / snapToZero(d.qty)
+    deriveFn: d => d.priceQty / snapToZero(d.qty)
 }
 ```
 
@@ -209,7 +209,7 @@ stays on its incremental update path.
 * Set `type: 'number'` on a derived field that aggregates, so that a `NaN` or `Infinity` result reads
   as null. Without the type, a total that takes in a `NaN` can stay `NaN` after the leaf is
   corrected.
-* A connected store that declares a field with a `derivedFn`, as when it shares field specs with the
+* A connected store that declares a field with a `deriveFn`, as when it shares field specs with the
   Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
   run the function again on group rows and show wrong values, so the View throws on connection.
 * An explicit `'DERIVED'` overrides any default aggregator from `Cube.fieldDefaults`.

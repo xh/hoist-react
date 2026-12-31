@@ -64,7 +64,7 @@ export function computeDerivedFields(
     fields.forEach(field => {
         const {name} = field;
         if (only && !only.has(name)) return;
-        const val = field.parseVal(field.derivedFn(data));
+        const val = field.parseVal(field.deriveFn(data));
         if (data[name] !== val) {
             data[name] = val;
             changed = true;

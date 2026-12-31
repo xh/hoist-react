@@ -14,7 +14,7 @@ export interface RestFieldSpec extends FieldSpec {
     /**
      *  False to disable editing and present field as readonly data. True (default) to enable
      *  editing, or token 'onAdd' to enable editing only when first creating a record. Always false
-     *  for a derived field - see {@link FieldSpec.derivedFn}.
+     *  for a derived field - see {@link FieldSpec.deriveFn}.
      */
     editable?: boolean | 'onAdd';
 

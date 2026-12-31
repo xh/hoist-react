@@ -33,7 +33,7 @@ export interface CubeFieldSpec extends FieldSpec {
      * Leave unset for a field that should not be aggregated - its value is null on parent rows.
      * `'NULL'` does the same where a value is needed, e.g. to override a default aggregator.
      *
-     * `'DERIVED'` computes a field with a {@link FieldSpec.derivedFn} on parent rows too, from
+     * `'DERIVED'` computes a field with a {@link FieldSpec.deriveFn} on parent rows too, from
      * their aggregates - for a ratio such as P&L in bps.
      *
      * A field is never aggregated at or below the level at which it is applied as a dimension -
@@ -156,7 +156,7 @@ export class CubeField extends Field {
 
         throwIf(
             this.derivesOnGroups && !this.isDerived,
-            `CubeField '${this.name}' sets aggregator 'DERIVED' without a 'derivedFn'.`
+            `CubeField '${this.name}' sets aggregator 'DERIVED' without a 'deriveFn'.`
         );
         throwIf(
             this.isDerived && this.isDimension,
