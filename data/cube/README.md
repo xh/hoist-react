@@ -182,6 +182,9 @@ stays on its incremental update path.
   values.
 * Derived fields update incrementally. A change to an input alone updates the fields derived from
   it, and the View reports them as changed to connected stores.
+* A wrong `dependsOn` gives wrong values with no error. If the function reads a field that
+  `dependsOn` does not name, an update to that field can leave totals and grid cells stale. A Query
+  that does not include that field reads it as undefined on group rows.
 * A field derived on group rows sees only that row's values. An input with no aggregator is null
   there, and a dimension has a value only where the row is grouped by it.
 * An aggregator can read a derived field as its second field, such as
