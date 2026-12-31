@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {snapToZero} from '@xh/hoist/utils/js';
 import {clamp, first, isEmpty, isFinite, last, max as maxOf, min as minOf, round} from 'lodash';
 
 /**
@@ -77,12 +78,20 @@ export function sparklineDomain(
 }
 
 /**
+ * The change from one value to another, or 0 if they differ only by rounding. The tolerance is
+ * relative to the values, so that a series of very small values keeps its shape.
+ */
+export function changeBetween(from: number, to: number): number {
+    return snapToZero(to - from, Math.max(Math.abs(from), Math.abs(to)) * 1e-12);
+}
+
+/**
  * The y of a value: 0 at the top of the domain and `VIEW_SIZE` at the bottom. A value outside
  * the domain sits on the nearer edge. Every value sits on the center line if the domain is flat.
  */
 export function scaleY(value: number, domain: [number, number]): number {
     const [min, max] = domain ?? [0, 0];
-    if (max === min) return VIEW_SIZE / 2;
+    if (changeBetween(min, max) === 0) return VIEW_SIZE / 2;
     return round(clamp(((max - value) / (max - min)) * VIEW_SIZE, 0, VIEW_SIZE), 2);
 }
 

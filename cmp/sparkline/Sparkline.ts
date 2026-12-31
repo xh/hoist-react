@@ -21,6 +21,7 @@ import {mergeDeep, TEST_ID} from '@xh/hoist/utils/js';
 import {composeRefs, splitLayoutProps} from '@xh/hoist/utils/react';
 
 import {
+    changeBetween,
     scaleY,
     sparklineAreaPath,
     sparklineBars,
@@ -306,7 +307,7 @@ function dots(points: SparklinePoint[], markers: SparklineMarker[]): ReactElemen
 
     const lowest = minBy(points, 'value'),
         highest = maxBy(points, 'value'),
-        hasRange = lowest.value !== highest.value,
+        hasRange = changeBetween(lowest.value, highest.value) !== 0,
         has = (marker: SparklineMarker) => includes(markers, marker);
     return [
         has('first') ? dot('first', first(points)) : null,
@@ -330,7 +331,8 @@ function colorClass(colorBy: SparklineColorBy, intent: Intent, points: Sparkline
         case 'sign':
             return 'xh-sparkline--positive';
         case 'trend': {
-            const change = points.length > 1 ? last(points).value - first(points).value : 0;
+            const change =
+                points.length > 1 ? changeBetween(first(points).value, last(points).value) : 0;
             if (change === 0) return null;
             return change > 0 ? 'xh-sparkline--positive' : 'xh-sparkline--negative';
         }
