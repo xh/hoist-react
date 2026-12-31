@@ -275,9 +275,12 @@ export class Cube extends HoistBase {
         return this.fields.filter(it => it.isDimension);
     }
 
-    /** Fields a pivot can show as measures - those with an aggregator, other than dimensions. */
+    /**
+     * Fields a pivot can show as measures - those with a value on group rows, whether aggregated or
+     * derived there, other than dimensions.
+     */
     get measures(): CubeField[] {
-        return this.fields.filter(it => it.aggregator && !it.isDimension);
+        return this.fields.filter(it => (it.aggregator || it.derivesOnGroups) && !it.isDimension);
     }
 
     /** Records loaded in to this Cube. */

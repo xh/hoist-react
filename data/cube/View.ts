@@ -29,7 +29,18 @@ import {VIEW_ROW_DATA_FIELDS} from '@xh/hoist/data/cube/ViewRowData';
 import {ViewDiagnostics} from './impl/ViewDiagnostics';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {throwIf} from '@xh/hoist/utils/js';
-import {castArray, forEach, groupBy, isEmpty, isEqual, isNil, map, uniq, uniqWith} from 'lodash';
+import {
+    castArray,
+    compact,
+    forEach,
+    groupBy,
+    isEmpty,
+    isEqual,
+    isNil,
+    map,
+    uniq,
+    uniqWith
+} from 'lodash';
 import {AggregationContext} from './aggregate/AggregationContext';
 import {ExternalAggregator} from './aggregate/ExternalAggregator';
 import {PivotCells} from './pivot/impl/PivotCells';
@@ -42,6 +53,7 @@ import type {LeafRow, LeafUpdateChanges} from './row/LeafRow';
 import {ExposedLeafRow, HiddenLeafRow} from './row/LeafRow';
 import type {ParentRow} from './row/ParentRow';
 import {AggregateRow, BucketRow} from './row/ParentRow';
+import {orderDerivedFields, withDerivedDependents, withInputFields} from '../impl/DerivedFields';
 import type {RecordSet, RecordSetDelta} from '../impl/RecordSet';
 
 /**
@@ -63,7 +75,8 @@ export interface ViewConfig {
      *
      * Connected stores should generally set {@link StoreConfig.projectionOnly} - view rows are
      * already parsed and owned by this View, so adopting them directly improves performance
-     * when no additional record parsing or local data modification is required.
+     * when no additional record parsing or local data modification is required. A connected store
+     * that declares a derived field must set it - see {@link FieldSpec.deriveFn}.
      */
     stores?: Store[] | Store;
 
@@ -247,6 +260,9 @@ export class View
     _complexAggFieldsByDepth: CubeField[][] = null;
     _aggContext: AggregationContext = null;
     _rowCache: RowCache = null;
+
+    // Fields computed on group rows, in the order to compute them - see `CubeField.derivesOnGroups`.
+    _groupDerivedFields: CubeField[] = null;
 
     // Fields with a ExternalAggregator.
     private _externalFields: CubeField[] = null;
@@ -514,7 +530,10 @@ export class View
         if (!changed.size) return;
 
         changed.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
-        const fieldNames = new Set(map(_externalFields, 'name')),
+        const fieldNames = withDerivedDependents(
+                new Set(map(_externalFields, 'name')),
+                this._groupDerivedFields
+            ),
             rows = this._pivot ? this._pivot.projectUpdatedRows(changed, fieldNames) : changed;
         this.loadUpdatedRows(rows, fieldNames);
         this.updateResults();
@@ -632,6 +651,7 @@ export class View
             this._rowCache.markParentsStale();
         }
 
+        this._groupDerivedFields = orderDerivedFields(this.fields.filter(it => it.derivesOnGroups));
         this._externalFields = this.fields.filter(
             it => it.aggregator instanceof ExternalAggregator
         );
@@ -721,13 +741,21 @@ export class View
             _leafMap.get(rec.id)?.applyLeafDataUpdate(rec, checkFields, changed);
         });
 
-        changed.rows.forEach(row => BaseRow.assignDigest(row.data as ViewRowData));
+        // Group rows recompute their derived fields rather than collect them from the leaves - report
+        // them with their inputs, and recompute only those.
+        const changedNames = withDerivedDependents(changed.fields, this._groupDerivedFields);
+
+        // Once per row, after every leaf has applied - a row takes one update per changed leaf below.
+        changed.rows.forEach(row => {
+            if (!row.isLeaf) (row as ParentRow).recomputeDerived(changedNames);
+            BaseRow.assignDigest(row.data as ViewRowData);
+        });
 
         // Cells publish onto their group rows, so a pivot rewrites and reports those instead.
         const rows = this._pivot
-            ? this._pivot.projectUpdatedRows(changed.rows, changed.fields)
+            ? this._pivot.projectUpdatedRows(changed.rows, changedNames)
             : changed.rows;
-        this.loadUpdatedRows(rows, changed.fields);
+        this.loadUpdatedRows(rows, changedNames);
         this.updateResults();
         this.diagnostics.noteUpdate('dataOnly', start);
     }
@@ -747,7 +775,6 @@ export class View
                 const {data} = row;
                 if (store.getById(data.id)) recordUpdates.push(data);
             });
-            // Parents only rewrite fields leaves reported changed, so the leaf-level union is complete.
             store.updateData({update: recordUpdates, changedFields});
         });
     }
@@ -921,7 +948,13 @@ export class View
             buckets: Record<string, BaseRow[]> = {},
             ret: BaseRow[] = [];
 
+        // Include the inputs of each - a row's aggregate can move when its leaves' own values do not.
         dependentFields.forEach(it => this._bucketDependentFields.add(it));
+        withInputFields(
+            compact(dependentFields.map(it => this.cube.getField(it))),
+            it => it.groupInputs,
+            name => this.cube.getField(name)
+        ).forEach(it => this._bucketDependentFields.add(it.name));
 
         // Determine which bucket to put this row into (if any)
         rows.forEach(row => {
@@ -1067,6 +1100,11 @@ export class View
         throwIf(
             ret.some(s => s.idEncodesTreePath),
             '`Store.idEncodesTreePath` cannot be configured on a Store connected to a Cube View - view row ids do not encode a fixed tree position. Leave unset.'
+        );
+
+        throwIf(
+            ret.some(s => !s.projectionOnly && s.fields.some(it => it.isDerived)),
+            'A Store connected to a Cube View must set `projectionOnly: true` to declare a derived field - it would otherwise recompute the values published by the View. Set the flag, or declare the field without its `deriveFn`.'
         );
 
         if (ret.some(s => s.projectionOnly == null && !s.processRawData)) {

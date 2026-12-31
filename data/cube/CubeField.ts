@@ -23,6 +23,7 @@ import {
     ExternalAggregator,
     UniqueAggregator
 } from '@xh/hoist/data';
+import {throwIf} from '@xh/hoist/utils/js';
 import {isString} from 'lodash';
 
 export interface CubeFieldSpec extends FieldSpec {
@@ -31,6 +32,9 @@ export interface CubeFieldSpec extends FieldSpec {
      *
      * Leave unset for a field that should not be aggregated - its value is null on parent rows.
      * `'NULL'` does the same where a value is needed, e.g. to override a default aggregator.
+     *
+     * `'DERIVED'` computes a field with a {@link FieldSpec.deriveFn} on parent rows too, from
+     * their aggregates - for a ratio such as P&L in bps.
      *
      * A field is never aggregated at or below the level at which it is applied as a dimension -
      * rows there publish the dimension value. Rows above aggregate over those published values,
@@ -78,6 +82,7 @@ export type AggregatorToken =
     | 'MEDIAN'
     | 'MIN'
     | 'NULL'
+    | 'DERIVED'
     | 'SINGLE'
     | 'SUM'
     | 'SUM_STRICT'
@@ -110,6 +115,12 @@ export class CubeField extends Field {
     isLeafDimension: boolean;
     parentDimension: string;
 
+    /**
+     * True if this field is derived on group rows and pivot cells from their own aggregates, rather
+     * than aggregated - i.e. its aggregator is `'DERIVED'`.
+     */
+    readonly derivesOnGroups: boolean;
+
     static averageAggregator = new AverageAggregator();
     static averageStrictAggregator = new AverageStrictAggregator();
     static childCountAggregator = new ChildCountAggregator();
@@ -139,6 +150,30 @@ export class CubeField extends Field {
         // Dimension specific
         this.isLeafDimension = isLeafDimension;
         this.parentDimension = parentDimension;
+
+        // The 'DERIVED' token parses to no aggregator - such fields are computed, never aggregated.
+        this.derivesOnGroups = aggregator === 'DERIVED';
+
+        throwIf(
+            this.derivesOnGroups && !this.isDerived,
+            `CubeField '${this.name}' sets aggregator 'DERIVED' without a 'deriveFn'.`
+        );
+        throwIf(
+            this.isDerived && this.isDimension,
+            `CubeField '${this.name}' must not be both derived and a dimension.`
+        );
+        throwIf(
+            this.derivesOnGroups && canAggregateFn,
+            `CubeField '${this.name}' is derived on group rows and never aggregated, so 'canAggregateFn' does not apply.`
+        );
+    }
+
+    /**
+     * Names of the other fields read to compute this field on a group row or pivot cell.
+     * @internal
+     */
+    get groupInputs(): string[] {
+        return (this.derivesOnGroups ? this.dependsOn : this.aggregator?.dependsOn) ?? [];
     }
 
     //------------------------
@@ -162,6 +197,7 @@ export class CubeField extends Field {
                 case 'MIN':
                     return CubeField.minAggregator;
                 case 'NULL':
+                case 'DERIVED':
                     return null;
                 case 'SINGLE':
                     return CubeField.singleAggregator;

@@ -50,6 +50,12 @@ import {
     values
 } from 'lodash';
 import {instanceManager} from '../core/impl/InstanceManager';
+import {
+    computeDerivedFields,
+    orderDerivedFields,
+    validateDerivedFields,
+    withDerivedDependents
+} from './impl/DerivedFields';
 import {normalizeRecordId} from './impl/RecordId';
 import {RecordSet} from './impl/RecordSet';
 import {StoreDiagnostics} from './impl/StoreDiagnostics';
@@ -115,6 +121,9 @@ export interface StoreConfig {
      * object in place - typically the raw data is transient (e.g. freshly fetched) and there is
      * no need to allocate a clone. If the app *does* cache, share, or otherwise
      * re-use the raw data, be careful to return a modified clone instead.
+     *
+     * A function that divides by a computed number, such as a total from the server, should first
+     * pass it to {@link snapToZero}, so that a rounding remainder does not give a huge ratio.
      */
     processRawData?: (data: PlainObject) => PlainObject;
 
@@ -292,6 +301,8 @@ export interface StoreTransaction {
      * structural/parent changes - and that no field outside the set changed. Enables downstream
      * consumers (e.g. Grid) to prove a change cannot affect sort order and skip re-sorting.
      *
+     * Name stored fields only - the Store adds the derived fields that read them.
+     *
      * Cube Views rely on it too: a set naming no dimension or bucket field lets a View skip its
      * per-record structural check, so a set that omits a changed dimension leaves the View's row
      * hierarchy stale.
@@ -433,6 +444,8 @@ export class Store
 
     _created = Date.now();
     private _fieldMap: Map<string, Field>;
+    // Derived fields in the order to compute them - see `buildData()`.
+    private _derivedFields: Field[];
     experimental: any;
 
     /** @internal */
@@ -467,9 +480,11 @@ export class Store
         this.xhName = xhName;
         this.experimental = this.parseExperimental(experimental);
         this._fieldDefaults = fieldDefaults;
+        this.projectionOnly = projectionOnly; // read by `parseFields()`
         this.fields = this.parseFields(fields, fieldDefaults);
         // Before anything below that may call `getField()`.
         this._fieldMap = this.createFieldMap();
+        this._derivedFields = orderDerivedFields(this.fields);
         this.idSpec = this.parseIdSpec(idSpec);
         this.processRawData = processRawData;
         this.filter = parseFilter(filter);
@@ -481,7 +496,6 @@ export class Store
         this.idEncodesTreePath = idEncodesTreePath;
         this.digestSpec = digestSpec;
         this.retainRaw = retainRaw;
-        this.projectionOnly = projectionOnly;
         this.validationIsComplex = validationIsComplex;
         this.lastUpdated = Date.now();
 
@@ -674,8 +688,10 @@ export class Store
             rawTransaction = rawData;
         }
 
-        const {update, add, remove, rawSummaryData, changedFields, ...other} = rawTransaction;
+        let {update, add, remove, rawSummaryData, changedFields, ...other} = rawTransaction;
         throwIf(!isEmpty(other), 'Unknown argument(s) passed to updateData().');
+
+        changedFields = withDerivedDependents(changedFields, this._derivedFields);
 
         // 1) Pre-process updates and adds into Records
         let updateRecs: StoreRecord[], addRecs: Map<StoreRecordId, StoreRecord>;
@@ -813,7 +829,7 @@ export class Store
             throwIf(isNil(id), `Must provide 'id' property for new records.`);
             throwIf(this.getById(id), `Duplicate id '${id}' provided for new record.`);
 
-            const parsedData = this.parseOrRescue(it),
+            const parsedData = this.parseOrRescue(id, it),
                 parent = this.getById(parentId);
 
             return new StoreRecord({
@@ -891,6 +907,12 @@ export class Store
                 hadDupes = true;
                 return;
             }
+
+            const derived = this._derivedFields.find(it => Object.hasOwn(mod, it.name));
+            throwIf(
+                derived,
+                `Field '${derived?.name}' is derived and read-only - modify the fields it depends on instead.`
+            );
 
             const currentRec = this.getOrThrow(id),
                 updatedData = this.parseUpdate(currentRec.data, mod);
@@ -1009,6 +1031,7 @@ export class Store
     setFields(fields: Array<string | FieldSpec | Field>) {
         this.fields = this.parseFields(fields, this._fieldDefaults);
         this._fieldMap = this.createFieldMap();
+        this._derivedFields = orderDerivedFields(this.fields);
         this.initDataTemplates();
 
         this.resetRecords();
@@ -1388,6 +1411,8 @@ export class Store
             const dupes = keys(pickBy(countBy(ret, 'name'), count => count > 1));
             throw XH.exception(`Field names must be unique. Duplicates: ${dupes.join(', ')}`);
         }
+        // A projection never runs a `deriveFn`, so need not hold the fields it reads.
+        if (!this.projectionOnly) validateDerivedFields(ret);
         return ret;
     }
 
@@ -1453,7 +1478,7 @@ export class Store
         const {processRawData, retainRaw} = this;
         let data = raw;
         if (processRawData) data = processRawData(raw);
-        data = this.parseOrRescue(data, cached);
+        data = this.parseOrRescue(id, data, cached);
 
         if (!data) return cached;
 
@@ -1546,7 +1571,11 @@ export class Store
      * a deep match against an object/array default could mask another non-default cached
      * field), and non-default counts must agree (fields absent from the raw are never visited).
      */
-    private parseOrRescue(data: PlainObject, cached: StoreRecord = null): PlainObject {
+    private parseOrRescue(
+        id: StoreRecordId,
+        data: PlainObject,
+        cached: StoreRecord = null
+    ): PlainObject {
         const {_fieldMap, _recordBuildData} = this,
             {names, vals} = _recordBuildData,
             cachedData = cached?.data;
@@ -1554,7 +1583,7 @@ export class Store
             rescuable = !!cached;
         for (const name in data) {
             const field = _fieldMap.get(name);
-            if (field) {
+            if (field && !field.isDerived) {
                 const val = field.parseVal(data[name]);
                 if (val !== field.defaultValue) {
                     if (rescuable) {
@@ -1570,7 +1599,7 @@ export class Store
         if (rescuable && n === cached.nonDefaultCount) return null;
 
         _recordBuildData.n = n;
-        return this.buildData();
+        return this.buildData(id);
     }
 
     private parseUpdate(data: PlainObject, update: PlainObject): PlainObject {
@@ -1580,6 +1609,7 @@ export class Store
             hasOwn = Object.prototype.hasOwnProperty;
         let n = 0;
         this.fields.forEach(field => {
+            if (field.isDerived) return;
             const {name} = field,
                 val = hasOwn.call(update, name) ? field.parseVal(update[name]) : data[name];
             if (val !== field.defaultValue) {
@@ -1589,9 +1619,7 @@ export class Store
             }
         });
         _recordBuildData.n = n;
-        const ret = this.buildData();
-        ret.id = data.id;
-        return ret;
+        return this.buildData(data.id);
     }
 
     /**
@@ -1606,19 +1634,26 @@ export class Store
      *    (overwriting an existing property is not an add), so all dense records share the
      *    template's one fixed shape.
      *
+     * The id is set next, so a `deriveFn` can read it. Derived fields are then computed onto the
+     * result, and count toward the threshold - a sparse
+     * record takes an own property for each one with a non-default value.
+     *
      * The representation is decided per record, from parsed content alone - records with equal
      * field values always take equal shapes, which the deep-equal comparisons in modifyRecords()
      * require.
      */
-    private buildData(): PlainObject {
+    private buildData(id: StoreRecordId): PlainObject {
         const {names, vals, n} = this._recordBuildData,
+            {_derivedFields} = this,
             ret =
-                n >= this._denseRecordThreshold
+                n + _derivedFields.length >= this._denseRecordThreshold
                     ? {...this._dataTemplate}
                     : Object.create(this._dataDefaults);
         for (let i = 0; i < n; i++) {
             ret[names[i]] = vals[i];
         }
+        ret.id = id;
+        computeDerivedFields(_derivedFields, ret);
         return ret;
     }
 

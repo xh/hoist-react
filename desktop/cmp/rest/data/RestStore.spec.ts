@@ -77,6 +77,29 @@ describe('RestStore', () => {
             expect(rec.id).toBe(7);
             expect(store.getById(7).data.lastUpdatedBy).toBe('jdoe');
         });
+
+        it('never sends a derived field, even one marked editable', async () => {
+            const store = createStore({
+                    fields: [
+                        'name',
+                        {
+                            name: 'label',
+                            editable: true,
+                            dependsOn: ['name'],
+                            deriveFn: d => `Pref: ${d.name}`
+                        }
+                    ]
+                }),
+                sent = serve('rest/preferenceAdmin', req =>
+                    HttpResponse.json({data: {...JSON.parse(req.body).data, id: 7}})
+                );
+
+            // `RestFormModel` shows a field with `editable: false` as readonly.
+            expect(store.getField('label').editable).toBe(false);
+            const rec = await store.addRecordAsync({data: {name: 'theme', label: 'x'}});
+            expect(JSON.parse(sent[0].body)).toEqual({data: {name: 'theme'}});
+            expect(rec.data.label).toBe('Pref: theme');
+        });
     });
 
     describe('saveRecordAsync', () => {

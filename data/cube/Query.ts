@@ -16,7 +16,8 @@ import type {
 } from '@xh/hoist/data';
 import {appendFilter, parseFilter} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
-import {compact, find, isEmpty, isEqual, sortBy, uniq} from 'lodash';
+import {find, isEmpty, isEqual, sortBy} from 'lodash';
+import {withInputFields} from '../impl/DerivedFields';
 import type {Cube} from './Cube';
 import {CubeField} from './CubeField';
 
@@ -43,8 +44,8 @@ export interface QueryConfig {
 
     /**
      * Fields or field names. If unspecified will include all available {@link Cube.fields}.
-     * Specify a subset to optimize aggregation performance. `dimensions` and any `pivot` fields
-     * are always included.
+     * Specify a subset to optimize aggregation performance. `dimensions`, any `pivot` fields, and
+     * the {@link FieldSpec.dependsOn} of fields with the `'DERIVED'` aggregator are always included.
      */
     fields?: string[] | CubeField[];
 
@@ -153,9 +154,9 @@ export interface PivotSpec {
     dimensions: string[] | CubeField[];
 
     /**
-     * Measures to aggregate per cell - fields with an aggregator, and not `isDimension`. Added to
-     * the query's `fields` along with any {@link Aggregator.dependsOn}. Empty degenerates to plain
-     * View behavior, as for `dimensions`.
+     * Measures to show per cell - fields with an aggregator, including `'DERIVED'`, and not
+     * `isDimension`. Added to the query's `fields` along with the fields they read. Empty
+     * degenerates to plain View behavior, as for `dimensions`.
      */
     measures: string[] | CubeField[];
 
@@ -189,8 +190,8 @@ export interface Pivot {
  */
 export class Query {
     /**
-     * Queried fields, sorted by name. Includes `dimensions` and pivot fields, added here if not
-     * already present.
+     * Queried fields, sorted by name. Includes `dimensions`, pivot fields and the inputs of
+     * `'DERIVED'` fields, added here if not already present.
      */
     readonly fields: CubeField[];
     readonly dimensions: CubeField[];
@@ -233,7 +234,11 @@ export class Query {
         this.pivot = this.parsePivot(pivot);
         // Ensure canonical field order so equivalent queries compare equal
         this.fields = sortBy(
-            uniq([...this.parseFields(fields), ...(this.dimensions ?? []), ...this.pivotFields()]),
+            withInputFields(
+                [...this.parseFields(fields), ...(this.dimensions ?? []), ...this.pivotFields()],
+                it => (it.derivesOnGroups ? it.dependsOn : null),
+                name => cube.getField(name)
+            ),
             'name'
         );
         this.includeRoot = includeRoot;
@@ -362,16 +367,18 @@ export class Query {
         });
     }
 
-    /** The pivot's own fields plus anything their aggregators read - always queried. */
+    /** The pivot's own fields plus anything its cells read to compute them - always queried. */
     private pivotFields(): CubeField[] {
         const {pivot, cube} = this;
         if (!pivot) return [];
 
-        const deps = pivot.measures.flatMap(f => f.aggregator?.dependsOn ?? []);
         return [
             ...pivot.dimensions,
-            ...pivot.measures,
-            ...compact(deps.map(n => cube.getField(n)))
+            ...withInputFields(
+                pivot.measures,
+                it => it.groupInputs,
+                name => cube.getField(name)
+            )
         ];
     }
 
@@ -397,8 +404,11 @@ export class Query {
 
         // A measure is never a dimension, so its bare name - the root path's cell field - is never
         // also written by a grouping dimension.
-        pivot.measures.forEach(({name, aggregator, isDimension}) => {
-            throwIf(!aggregator, `Pivot measure '${name}' must specify an aggregator.`);
+        pivot.measures.forEach(({name, aggregator, derivesOnGroups, isDimension}) => {
+            throwIf(
+                !aggregator && !derivesOnGroups,
+                `Pivot measure '${name}' must specify an aggregator.`
+            );
             throwIf(isDimension, `Pivot measure '${name}' must not be a dimension.`);
         });
 

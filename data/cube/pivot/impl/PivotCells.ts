@@ -10,6 +10,7 @@ import type {Store, StoreRecord} from '@xh/hoist/data';
 import {Field} from '@xh/hoist/data';
 import {throwIf} from '@xh/hoist/utils/js';
 import {isEmpty, map} from 'lodash';
+import {orderDerivedFields, withInputFields} from '../../../impl/DerivedFields';
 import type {CubeField} from '../../CubeField';
 import type {PivotCellField} from '../PivotPath';
 import {PivotPath} from '../PivotPath';
@@ -55,7 +56,14 @@ export class PivotCells {
     /** Index of each path's parent within `allPaths`, -1 for the root, by path index. */
     pathParentIdx: Int32Array = new Int32Array(0);
 
-    // Aggregation field lists for cell rows - the measures plus their dependencies.
+    /** All fields a cell row's data carries - the measures plus the fields they read. */
+    cellDataFields: CubeField[] = [];
+    /** Dimensions read by derived measures - not aggregated, but set from the cell's own values. */
+    cellDimNames: string[] = [];
+    /** Measures and inputs derived on cells, in the order to compute them. */
+    cellDerivedFields: CubeField[] = [];
+
+    // Aggregation field lists for cell rows, all subsets of `cellDataFields`.
     cellAggFields: CubeField[] = [];
     cellAggFieldNames: Set<string> = new Set();
     cellCanAggregateFnFields: CubeField[] = [];
@@ -87,23 +95,24 @@ export class PivotCells {
     /** Derive the cell aggregation field lists. Runs with the View's own `buildIndices`. */
     buildIndices() {
         const {view} = this,
-            names = new Set<string>();
-        this.measures.forEach(f => {
-            names.add(f.name);
-            f.aggregator?.dependsOn?.forEach(n => names.add(n));
-        });
-
-        const fields: CubeField[] = [];
-        names.forEach(name => {
-            const field = view.getField(name);
-            if (field?.aggregator) fields.push(field);
-        });
+            dataFields = withInputFields(
+                this.measures,
+                it => it.groupInputs,
+                name => view.getField(name)
+            ),
+            fields = dataFields.filter(it => it.aggregator);
+        this.cellDataFields = dataFields;
+        this.cellDerivedFields = orderDerivedFields(dataFields.filter(it => it.derivesOnGroups));
+        this.cellDimNames = map(
+            dataFields.filter(it => it.isDimension && !it.aggregator),
+            'name'
+        );
         this.cellAggFields = fields;
         this.cellAggFieldNames = new Set(fields.map(f => f.name));
         this.cellCanAggregateFnFields = fields.filter(f => f.canAggregateFn);
         this.cellComplexAggFields = fields.filter(f => !f.aggregator.dependsOnChildrenOnly);
 
-        view._rowDataGenerator.onCellAggFieldsChange();
+        view._rowDataGenerator.onCellDataFieldsChange();
     }
 
     /**
@@ -428,10 +437,7 @@ export class PivotCells {
             // Rebind a cached cell to this generation's owner and path, which its reuse reads.
             const id = `${ownerRow.id}#${path.key}`,
                 cached = view._rowCache.get(id) as PivotCellRow;
-            if (cached) {
-                cached.ownerRow = ownerRow;
-                cached.path = path;
-            }
+            cached?.bindTo(ownerRow, path);
 
             cellRows[c] = view._rowCache.getOrCreate(
                 id,

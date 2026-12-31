@@ -317,13 +317,14 @@ warnIf(!config.apiKey, 'No API key configured — requests will fail');
 
 ### Language Utilities
 
-General-purpose helpers for objects, arrays, and strings:
+General-purpose helpers for objects, arrays, strings, and numbers:
 
 | Function | Description |
 |----------|-------------|
 | `getOrCreate(obj, key, fn)` | Get cached value from object/Map/WeakMap, creating via `fn` if absent |
 | `withDefault(...args)` | Return the first defined argument (useful for multi-level fallback defaults) |
 | `throwIf(condition, msg)` | Throw exception if condition is truthy |
+| `snapToZero(value, tolerance?)` | Return 0 for a number within a tolerance of zero (default `1e-6`), otherwise the value. Use before dividing by a computed total |
 | `deepFreeze(obj)` | Recursively freeze objects, arrays, Maps, and Sets |
 | `trimToDepth(obj, depth)` | Deep-copy with depth limit — nested content beyond `depth` replaced with `{...}` or `[...]` |
 | `pluralize(s, count?, includeCount?)` | Pluralize a word, optionally matching a count |

@@ -115,6 +115,22 @@ export function isJSON(obj: any): boolean {
 }
 
 /**
+ * Return 0 for a number that is within a tolerance of zero, and any other value unchanged.
+ *
+ * Use on a computed number before dividing by it, or testing it for zero or for its sign. Rounding
+ * can leave a total slightly off zero when its values net to zero, and a ratio over that remainder
+ * is huge.
+ *
+ * @param value - number to check. Null and undefined are returned as is.
+ * @param tolerance - magnitude below which a value counts as zero. The default catches typical
+ *      rounding remainders. Pass a larger value to suit the units of the number, such as 0.01 to
+ *      ignore amounts under a cent.
+ */
+export function snapToZero(value: number, tolerance: number = 1e-6): number {
+    return value != null && Math.abs(value) < tolerance ? 0 : value;
+}
+
+/**
  * Throw an exception if a condition evaluates as truthy.
  */
 export function throwIf(condition: any, message: unknown) {

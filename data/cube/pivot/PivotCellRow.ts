@@ -6,6 +6,7 @@
  */
 
 import type {PlainObject} from '@xh/hoist/core';
+import {isEmpty} from 'lodash';
 import type {CubeField} from '../CubeField';
 import type {PivotPath} from './PivotPath';
 import type {View} from '../View';
@@ -21,7 +22,7 @@ import {ParentRow} from '../row/ParentRow';
  */
 export class PivotCellRow extends ParentRow {
     // Rebound on every reuse from `_rowCache` - the id pins what they name, not which object. Any
-    // state added here must be in the id, derived from `children`, or reassigned by PivotCells.
+    // state added here must be in the id, derived from `children`, or reassigned by `bindTo`.
     /** Group row this cell's value is projected onto. */
     ownerRow: BaseRow;
     path: PivotPath;
@@ -65,6 +66,9 @@ export class PivotCellRow extends ParentRow {
     protected override get complexAggFields(): CubeField[] {
         return this.view._pivot.cellComplexAggFields;
     }
+    protected override get derivedFields(): CubeField[] {
+        return this.view._pivot.cellDerivedFields;
+    }
 
     // A cell is grouped on both axes, so `canAggregateFn` must also pass for its owner row's
     // dimension - given the cell's applied dimensions on both axes.
@@ -86,12 +90,32 @@ export class PivotCellRow extends ParentRow {
         this.children = children;
     }
 
+    /** Attach to this generation's owner and path, setting any dimension values its measures read. */
+    bindTo(ownerRow: BaseRow, path: PivotPath) {
+        this.ownerRow = ownerRow;
+        this.path = path;
+
+        const {cellDimNames} = this.view._pivot;
+        if (isEmpty(cellDimNames)) return;
+        const {data} = this,
+            dims = this.appliedDims;
+        let changed = false;
+        cellDimNames.forEach(name => {
+            const val = dims[name] ?? null;
+            if (data[name] !== val) {
+                data[name] = val;
+                changed = true;
+            }
+        });
+        // A reused cell can take new dimension values with unchanged aggregates.
+        if (changed) this.recomputeDerived();
+    }
+
     constructor(view: View, id: string, children: BaseRow[], ownerRow: BaseRow, path: PivotPath) {
         super(view, id);
 
         this.data = view._pivot.newCellRowData();
-        this.ownerRow = ownerRow;
-        this.path = path;
+        this.bindTo(ownerRow, path);
 
         this.adoptChildren(children);
         this.initData(EMPTY_DIMS, null);

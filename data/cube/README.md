@@ -5,6 +5,7 @@
 | [Overview](#overview) | Architecture, dimensions vs. measures, CubeField configuration |
 | [Creating a Cube](#creating-a-cube) | Field definitions, data loading |
 | [Built-in Aggregators](#built-in-aggregators) | SUM, AVG, MIN, MAX, and counting aggregators |
+| [Derived Fields](#derived-fields) | Products and ratios computed from other fields |
 | [Custom Aggregators](#custom-aggregators) | Extending `Aggregator`, weighted averages via aggregator state |
 | [Querying with Views](#querying-with-views) | Grouped queries, grand totals, leaf drill-down, dynamic updates |
 | [Accessing View Data](#accessing-view-data) | Connected stores vs. direct result access |
@@ -78,6 +79,7 @@ const cube = new Cube({
 | `'UNIQUE'` | The value shared by all children, or null if they differ |
 | `'SINGLE'` | The value of the only child, or null if there is more than one |
 | `'NULL'` | No aggregation, the same as leaving `aggregator` unset |
+| `'DERIVED'` | The field's `deriveFn`, run on the row's own aggregates - see [Derived Fields](#derived-fields) |
 | `'LEAF_COUNT'` | Count of leaf records |
 | `'CHILD_COUNT'` | Count of immediate children |
 | `'EXTERNAL'` | The value passed to the Cube for the group - see [External Aggregates](#external-aggregates) |
@@ -95,7 +97,11 @@ falls back to a default aggregator when none is set.
 than aliased by token: `{name: 'price', aggregator: new WeightedAverageAggregator('qty')}`. It
 reads the weight from each leaf's source record, so the weight field need not be queried, unless a
 View groups by the averaged field. Then query the weight field too, with `SUM`. The weight field
-must still be a Cube field. The aggregator updates incrementally on a change to either field.
+must still be a Cube field. The aggregator updates incrementally on a change to either field. The
+average is null if the total weight is within a tolerance of zero. The default is that of
+[`snapToZero()`](#derived-fields). To suit the units of the weight, pass
+`new WeightedAverageAggregator('qty', {weightTolerance: 0.01})`.
+
 `SumIfSameAggregator` takes the name of the field its leaves must share in the same way:
 `new SumIfSameAggregator('currency')`.
 
@@ -108,6 +114,107 @@ A field is never aggregated at or below the level at which it is applied as a di
 there publish the dimension value, and rows above aggregate over those values, one per grouped row.
 `MIN`, `MAX` and `UNIQUE` remain meaningful for such a field; `SUM` and `AVG` do not. To average a
 field you also group by, add a second measure field over the same value.
+
+## Derived Fields
+
+A field with a `deriveFn` computes its value from the fields named in its `dependsOn`. See
+[Derived Fields](../README.md#derived-fields) in the data README for the basics. In a Cube, the
+`aggregator` decides what happens above the leaves:
+
+| `aggregator` | Leaf rows | Group rows and pivot cells | Use for |
+|--------------|-----------|----------------------------|---------|
+| Any aggregator | Derived | Aggregated from the leaf values | Products: market value, notional |
+| `'DERIVED'` | Derived | Derived from the row's own aggregates | Ratios: P&L in bps, margin, VWAP |
+| Unset or `'NULL'` | Derived | Null | Labels that apply to a leaf only |
+
+```typescript
+import {snapToZero} from '@xh/hoist/utils/js';
+
+{name: 'pnl', aggregator: 'SUM'},
+{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price},
+{
+    name: 'pnlBps',
+    type: 'number',
+    aggregator: 'DERIVED',
+    dependsOn: ['pnl', 'mktVal'],
+    deriveFn: d => (d.pnl / snapToZero(d.mktVal, 0.01)) * 10000
+}
+```
+
+**Use `snapToZero()` on a denominator that can net to zero.** Rounding can leave a sum slightly off
+zero, both when long and short values offset and after updates that close every position in a group.
+A ratio over that remainder is huge. `snapToZero()` returns 0 for a value within a tolerance of
+zero. The division then gives `NaN` or `Infinity`, which a field with `type: 'number'` reads as null.
+The default tolerance of `1e-6` catches typical rounding remainders. Pass a larger one to suit the
+units of the field, such as a cent for the market value above, or if the totals are very large. Pass
+a smaller one if real values can be below the default, such as amounts held in billions. Use
+`snapToZero()` also before you test a sum for zero or for its sign.
+
+**A product needs `aggregator: 'SUM'`.** Take two positions, 2 at $10 and 3 at $20, with `qty` and
+`price` both summed. Their market value is 20 + 60 = 80. With `'DERIVED'`, the group row runs the
+function on its own totals and shows 5 * 30 = 150:
+
+```typescript
+// ✅ Do: derive at the leaves, then sum - the group shows 80
+{name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price}
+
+// ❌ Don't: derive from the group's totals - the group shows 150
+{name: 'mktVal', aggregator: 'DERIVED', dependsOn: ['qty', 'price'], deriveFn: d => d.qty * d.price}
+```
+
+A ratio over a value that belongs to a coarser key divides by a `KeyedUniqueAggregator` field, which
+counts each key once. With the `nav` field from [Keyed Values](#keyed-values), this gives P&L in bps
+of NAV on every row that has a NAV:
+
+```typescript
+{
+    name: 'pnlNavBps',
+    aggregator: 'DERIVED',
+    dependsOn: ['pnl', 'nav'],
+    deriveFn: d => (d.nav ? (d.pnl / d.nav) * 10000 : null)
+}
+```
+
+Many calculations across several fields need no custom aggregator. Sum the parts at the leaves, then
+derive the result from those sums on every row. A volume-weighted average price (VWAP) takes two
+sums and a ratio:
+
+```typescript
+{name: 'qty', aggregator: 'SUM'},
+{name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], deriveFn: d => d.price * d.qty},
+{
+    name: 'vwap',
+    type: 'number',
+    aggregator: 'DERIVED',
+    dependsOn: ['priceQty', 'qty'],
+    deriveFn: d => d.priceQty / snapToZero(d.qty)
+}
+```
+
+Conditional sums and variance work the same way. Every part uses a built-in aggregator, so the View
+stays on its incremental update path.
+
+* A Query that includes a `'DERIVED'` field also includes the fields it reads, because its group rows
+  need them. Other derived fields add nothing to the Query, because the Cube computes their leaf
+  values.
+* Derived fields update incrementally. A change to an input alone updates the fields derived from
+  it, and the View reports them as changed to connected stores.
+* A wrong `dependsOn` gives wrong values with no error. If the function reads a field that
+  `dependsOn` does not name, an update to that field can leave totals and grid cells stale. A Query
+  that does not include that field reads it as undefined on group rows.
+* A field derived on group rows sees only that row's values. An input with no aggregator is null
+  there, and a dimension has a value only where the row is grouped by it.
+* An aggregator can read a derived field as its second field, such as
+  `new WeightedAverageAggregator('absQty')` with an `absQty` derived from `qty`.
+* Set `type: 'number'` on a derived field that aggregates, so that a `NaN` or `Infinity` result reads
+  as null. Without the type, a total that takes in a `NaN` can stay `NaN` after the leaf is
+  corrected.
+* A connected store that declares a field with a `deriveFn`, as when it shares field specs with the
+  Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
+  run the function again on group rows and show wrong values, so the View throws on connection.
+* An explicit `'DERIVED'` overrides any default aggregator from `Cube.fieldDefaults`.
+* A derived field cannot be a dimension. A field derived on group rows cannot set `canAggregateFn`,
+  which applies only to aggregation.
 
 ## Keyed Values
 
@@ -184,6 +291,9 @@ await cube.loadExternalAggregatesAsync(
 
 ## Custom Aggregators
 
+Before you write an aggregator, check whether the value is a ratio of values that already aggregate.
+If so, use a [derived field](#derived-fields) and no aggregator code.
+
 Extend `Aggregator` and implement `aggregate()` to add application-specific aggregations. Values
 arrive as the row's direct children - a mix of leaf rows and already-aggregated parent rows, typed
 as `ViewRow` - so most aggregations compose naturally from `row.data[fieldName]`.
@@ -216,6 +326,11 @@ Rules to observe:
   group with many leaves. See `AverageAggregator` for an override that adjusts state from the
   changed leaf alone. The `RowUpdate` it receives carries the leaf's full source data before and
   after the change.
+* **Use `snapToZero()` on a total before you divide by it or test it for zero.** Deltas applied in
+  `replace()` can leave a rounding remainder where the true total is zero. Snap only the number used
+  in the calculation, and keep the unsnapped total in state, so that small changes still add up.
+  Let apps set the tolerance if the units of the total vary, as the `weightTolerance` option of
+  `WeightedAverageAggregator` does.
 * **Override `dependsOn` to name any other leaf fields the aggregate reads**, as
   `WeightedAverageAggregator` names its weight field. A View applies a record update incrementally,
   re-aggregating a field up the ancestor chain only when that field's own leaf value changed - so
@@ -226,6 +341,11 @@ Rules to observe:
   own children** (e.g. percent-of-total). This routes every update through a full rebuild, on which
   reused rows recompute the aggregate afresh, and gives the aggregator access to
   `AggregationContext.filteredRecords`.
+* **Do not read a `'DERIVED'` field from child group rows in an incremental aggregator.** An update
+  aggregates every row first, then recomputes the `'DERIVED'` fields. An aggregator such as the
+  maximum of its children's `pnlBps` therefore reads the values from before the update. If you need
+  one, return false from `dependsOnChildrenOnly`. Each child row then derives before its parent
+  aggregates. Leaf values are always current.
 * **Override `dependsOnFilter` to return true if the aggregate reads the fields the query's
   filter pins**, as `KeyedUniqueAggregator` and `EXTERNAL` do. Rows a View reuses then re-aggregate
   when the pins change. Other filter changes leave them as they are.
@@ -386,8 +506,9 @@ const view = cube.createView({
 ```
 
 `dimensions` keeps its meaning as the row hierarchy; the two axes are orthogonal. Pivot dimensions
-are fields with `isDimension: true`, and measures are fields with an aggregator that are not -
-`Cube.dimensions` and `Cube.measures` list them. See `PivotSpec` for the remaining options -
+are fields with `isDimension: true`. Measures are the other fields that have a value on group rows,
+either from an aggregator or [derived there](#derived-fields). `Cube.dimensions` and `Cube.measures`
+list them. See `PivotSpec` for the remaining options -
 excluding records with a blank pivot value entirely, and a cap on the number of paths.
 
 **What the result carries.** Every group row still holds its normal aggregates. In addition, each

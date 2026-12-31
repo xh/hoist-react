@@ -119,23 +119,23 @@ export class RowDataGenerator {
     // Pivot
     //------------------
     private cellFieldNames: string[] = null;
-    private cellAggNames: string[] = null;
+    private cellDataNames: string[] = null;
     private cellDataTemplate: PlainObject = null;
 
     /**
      * Create a cell row's data object from the shared template - the digest slot plus the measures
-     * cells aggregate, far narrower than a group row's shape.
+     * and the fields they read, far narrower than a group row's shape.
      */
     newCellRowData(): PlainObject {
         return {...this.cellDataTemplate};
     }
 
-    /** Rebuild the cell template if the measures cells aggregate have moved. */
-    onCellAggFieldsChange() {
-        const names = this.view._pivot.cellAggFields.map(it => it.name);
-        if (this.cellAggNames && isEqual(this.cellAggNames, names)) return;
+    /** Rebuild the cell template if the fields cells carry have moved. */
+    onCellDataFieldsChange() {
+        const names = this.view._pivot.cellDataFields.map(it => it.name);
+        if (this.cellDataNames && isEqual(this.cellDataNames, names)) return;
 
-        this.cellAggNames = names;
+        this.cellDataNames = names;
 
         const data: PlainObject = {cubeRowDigest: null};
         names.forEach(name => (data[name] = null));

@@ -15,6 +15,7 @@ import {
     parseNameSource,
     pluralize,
     singularize,
+    snapToZero,
     throwIf,
     withDefault
 } from '@xh/hoist/utils/js';
@@ -33,6 +34,32 @@ describe('LangUtils', () => {
             expect(withDefault<boolean>(undefined, false, true)).toBe(false);
             expect(withDefault(0, 10)).toBe(0);
             expect(withDefault(undefined, undefined)).toBeUndefined();
+        });
+    });
+
+    describe('snapToZero', () => {
+        it('returns 0 for a rounding remainder of either sign', () => {
+            expect(0.1 + 0.2 - 0.3).not.toBe(0);
+            expect(snapToZero(0.1 + 0.2 - 0.3)).toBe(0);
+            expect(snapToZero(-1.78e-10)).toBe(0);
+        });
+
+        it('returns small but real values unchanged', () => {
+            expect(snapToZero(0.0001)).toBe(0.0001);
+            expect(snapToZero(-0.005)).toBe(-0.005);
+        });
+
+        it('snaps only values below a given tolerance', () => {
+            expect(snapToZero(0.009, 0.01)).toBe(0);
+            expect(snapToZero(0.01, 0.01)).toBe(0.01);
+            expect(snapToZero(-25, 0.01)).toBe(-25);
+        });
+
+        it('keeps a missing or non-finite value distinct from zero', () => {
+            expect(snapToZero(null)).toBeNull();
+            expect(snapToZero(undefined)).toBeUndefined();
+            expect(snapToZero(NaN)).toBeNaN();
+            expect(snapToZero(Infinity)).toBe(Infinity);
         });
     });
 

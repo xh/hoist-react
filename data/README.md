@@ -185,7 +185,8 @@ which uses it to prove that an update cannot affect row order and skip ag-Grid's
 a major win for high-frequency updates into large sorted grids. Cube `View`s supply `changedFields`
 automatically on streaming updates, so view-connected stores get this for free - and consume it on
 the way in, diffing only the declared fields on each updated leaf when a `Cube.updateDataAsync()`
-transaction supplies the set. Producers that cannot cheaply determine the set should simply omit
+transaction supplies the set. Name only the fields the producer changed. Store adds the derived
+fields that read them. Producers that cannot cheaply determine the set should simply omit
 it - the grid falls back to comparing sorted field values record-by-record where possible.
 
 **`loadDataAsync(rawData)`** - Streaming counterpart to `loadData()`. It accepts a sync or async
@@ -433,6 +434,40 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 | `'json'` | JSON data | Pass-through, like `'auto'`. A JSON string stays a string |
 | `'tags'` | String array | Wraps a single value in an array and converts each item to a string. Does not split strings |
 | `'pwd'` | Password | Converts to string, like `'string'`. A type hint for UI such as `RestForm`, which masks it |
+
+### Derived Fields
+
+A field with a `deriveFn` computes its value from the record's other values. Name the fields it
+reads in `dependsOn`, which is required:
+
+```typescript
+{name: 'marketValue', dependsOn: ['quantity', 'price'], deriveFn: d => d.quantity * d.price}
+```
+
+Store computes the value each time it builds a record, on load and on each update, and stores it
+on record `data` with the other values. Derived fields sort, filter and export like other fields, and
+can read other derived fields. The function can also read the record's `id`, which you do not name in
+`dependsOn`.
+
+* **They are read-only.** `modifyRecords()` throws on a write to a derived field, and a grid column
+  bound to one is never editable. Edit an input instead.
+* **Keep the function pure.** It reads only the record's own values. Return a primitive or a
+  stable reference - a new object on each update makes a grid repaint cells that did not change.
+* **Handle null inputs and zero denominators** in the function. A field with `type: 'number'` reads
+  `NaN` and `Infinity` as null.
+* **Wrap a computed denominator in `snapToZero()`**, from `@xh/hoist/utils/js`. Rounding can leave a
+  total slightly off zero, and a ratio over it is huge. Pass a tolerance to suit the units of the
+  field, as in `d => d.pnl / snapToZero(d.mktVal, 0.01)`.
+* **Results are parsed like loaded values.** The field's `type`, `defaultValue` and
+  `enableXssProtection` all apply to what the function returns.
+* **A loaded value is ignored**, also on summary records and on parent rows that the server
+  aggregates. The function runs on that row's own values, so a product such as `quantity * price`
+  multiplies the totals and is wrong there. A ratio of totals is correct. If the server supplies the
+  value for such rows, load it as an ordinary field with no `deriveFn`.
+
+A `projectionOnly` store does not run the function. It adopts the value from its provider. For
+derived fields in a Cube, which can also run on group rows, see the
+[Cube README](cube/README.md#derived-fields).
 
 #### Load 64-bit integers that arrive as `bigint`
 
@@ -1134,6 +1169,9 @@ For efficiency, prefer modifying and returning the raw object in place, as above
 typically transient, so there is no need to allocate a clone. If the app does cache, share, or
 otherwise re-use the raw data, return a modified clone instead. In-place edits are also visible on
 `StoreRecord.raw`.
+
+If the function divides by a computed number, such as a total from the server, wrap it in
+`snapToZero()`. See [Derived Fields](#derived-fields), which suit most ratios better.
 
 ### Composite or Alternate IDs with `idSpec`
 

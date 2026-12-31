@@ -60,7 +60,7 @@
             "mcpCategory": "package",
             "viewerCategory": "core",
             "description": "Observable data layer with Store, Field, filtering, validation, tree data, and memory tuning.",
-            "keywords": ["Store", "StoreRecord", "Field", "Filter", "FilterChooserModel", "FilterFieldSpec", "tree data", "loadData", "loadDataAsync", "updateData", "StoreChangeLog", "processRawData", "digestSpec", "projectionOnly", "retainRaw", "diagnostics", "maxPatchRatio"]
+            "keywords": ["Store", "StoreRecord", "Field", "Filter", "FilterChooserModel", "FilterFieldSpec", "tree data", "loadData", "loadDataAsync", "updateData", "StoreChangeLog", "processRawData", "digestSpec", "projectionOnly", "retainRaw", "diagnostics", "maxPatchRatio", "derived field", "deriveFn", "dependsOn"]
         },
         {
             "id": "data/cube/README.md",
@@ -68,7 +68,7 @@
             "mcpCategory": "package",
             "viewerCategory": "core",
             "description": "Client-side OLAP-style aggregation with dimensions, measures, Views, Queries, and pivoting.",
-            "keywords": ["Cube", "CubeField", "View", "Query", "QueryConfig", "aggregator", "dimension", "measure", "SUM", "AVG", "includeRoot", "includeLeaves", "createView", "pivot", "PivotSpec", "cubeLabelValue"]
+            "keywords": ["Cube", "CubeField", "View", "Query", "QueryConfig", "aggregator", "dimension", "measure", "SUM", "AVG", "includeRoot", "includeLeaves", "createView", "pivot", "PivotSpec", "cubeLabelValue", "derived field", "deriveFn", "dependsOn"]
         },
         {
             "id": "svc/README.md",

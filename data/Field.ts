@@ -5,10 +5,10 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 
-import {XH} from '@xh/hoist/core';
+import {type PlainObject, XH} from '@xh/hoist/core';
 import type {RuleLike} from '@xh/hoist/data/validation/Types';
 import {isLocalDate, LocalDate} from '@xh/hoist/utils/datetime';
-import {withDefault} from '@xh/hoist/utils/js';
+import {throwIf, withDefault} from '@xh/hoist/utils/js';
 import {Rule} from './validation/Rule';
 import equal from 'fast-deep-equal';
 import {isDate, isString, toNumber, isFinite, startCase, isFunction, castArray} from 'lodash';
@@ -80,7 +80,41 @@ export interface FieldSpec {
      * building secured internal apps with large datasets and tight performance tolerances.
      */
     enableXssProtection?: boolean;
+
+    /**
+     * Function computing this field's value from the record's other values, making it a *derived*
+     * field. Values are computed each time a record is built, on load and on each update, and
+     * parsed per `type`, `defaultValue` and `enableXssProtection`. A loaded value is ignored:
+     *
+     * ```ts
+     * {name: 'marketValue', dependsOn: ['quantity', 'price'], deriveFn: d => d.quantity * d.price}
+     * ```
+     *
+     * Requires `dependsOn`. Derived fields are read-only - {@link Store.modifyRecords} throws on a
+     * write to one, and a grid column bound to one is never editable. A `projectionOnly` Store,
+     * such as one connected to a Cube View, adopts derived values from its provider and does not
+     * compute them.
+     *
+     * On a {@link CubeField}, `aggregator` sets the value on group rows and pivot cells. A product
+     * such as the market value above takes `'SUM'`. A ratio such as P&L in bps takes `'DERIVED'`,
+     * which runs the function again on each row's aggregates.
+     *
+     * Wrap a computed denominator in {@link snapToZero}. Rounding can leave a total slightly off
+     * zero, and a ratio over it is huge. Pass a tolerance to suit the units of the field.
+     */
+    deriveFn?: DeriveFn;
+
+    /**
+     * Names of the fields read by `deriveFn` - required with it, and may be empty. Each must be a
+     * field on the same Store or Cube, and may itself be derived. The function can also read the
+     * record's `id`, which is not a field and is not named here. A Cube Query that includes a
+     * field with the `'DERIVED'` aggregator includes these as well.
+     */
+    dependsOn?: string[];
 }
+
+/** Computes a derived field from the other values on a record or View row. */
+export type DeriveFn = (data: PlainObject) => any;
 
 /**
  * Metadata for an individual data field within a {@link StoreRecord}.
@@ -92,6 +126,11 @@ export class Field {
         return true;
     }
 
+    /** True if this field is computed from other fields - see {@link FieldSpec.deriveFn}. */
+    get isDerived(): boolean {
+        return !!this.deriveFn;
+    }
+
     readonly name: string;
     readonly type: FieldType;
     readonly displayName: string;
@@ -101,6 +140,8 @@ export class Field {
     readonly isDimension: boolean;
     readonly rules: Rule[];
     readonly enableXssProtection: boolean;
+    readonly deriveFn: DeriveFn;
+    readonly dependsOn: string[];
 
     constructor({
         name,
@@ -111,7 +152,9 @@ export class Field {
         defaultValue = null,
         isDimension = false,
         rules = [],
-        enableXssProtection = XH.appSpec.enableXssProtection
+        enableXssProtection = XH.appSpec.enableXssProtection,
+        deriveFn = null,
+        dependsOn = null
     }: FieldSpec) {
         this.name = name;
         this.type = type;
@@ -122,6 +165,17 @@ export class Field {
         this.rules = this.processRuleSpecs(rules);
         this.enableXssProtection = enableXssProtection;
         this.defaultValue = this.parseValueInternal(defaultValue);
+        this.deriveFn = deriveFn;
+        this.dependsOn = dependsOn;
+
+        throwIf(
+            deriveFn && !dependsOn,
+            `Field '${name}' sets 'deriveFn' without 'dependsOn' - name the fields it reads, or pass [].`
+        );
+        throwIf(
+            dependsOn && !deriveFn,
+            `Field '${name}' sets 'dependsOn' without 'deriveFn' - it applies to derived fields only.`
+        );
     }
 
     parseVal(val: any): any {
