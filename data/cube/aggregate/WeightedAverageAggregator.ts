@@ -90,6 +90,9 @@ export class WeightedAverageAggregator extends Aggregator {
             state.count++;
         }
         if (!state.count) state.total = state.weight = 0;
+        if (this.isRoundingRemainder(state.weight, oldW, newW)) {
+            return super.replace(rows, currAgg, update, context);
+        }
 
         const {total, weight} = state;
         return weight ? total / weight : null;

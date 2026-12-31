@@ -21,7 +21,11 @@ export class SumAggregator extends Aggregator {
     override replace(rows, currAgg, update, context) {
         const {oldValue, newValue, field} = update;
         if (oldValue != null) currAgg -= oldValue;
-        if (newValue != null) return currAgg + newValue;
+        if (newValue != null) currAgg += newValue;
+        if (this.isRoundingRemainder(currAgg, oldValue, newValue)) {
+            return super.replace(rows, currAgg, update, context);
+        }
+        if (newValue != null) return currAgg;
 
         // A delta cannot tell "sums to zero" from "nothing left to sum".
         const {name} = field;

@@ -59,7 +59,7 @@ export class SumIfSameAggregator extends Aggregator {
         const state: SumIfSameState = context.getAggState();
         if (!state) return super.replace(rows, currVal, update, context);
 
-        const {leafOldData, leafNewData, field} = update;
+        const {leafOldData, leafNewData, leafOldValue, leafNewValue, field} = update;
         this.adjust(state, leafOldData, field.name, -1);
         this.adjust(state, leafNewData, field.name, 1);
 
@@ -68,6 +68,9 @@ export class SumIfSameAggregator extends Aggregator {
 
         // The tracked value is gone, but other leaves remain - choose a new one.
         if (!state.matchCount && state.count) return this.aggregate(rows, field.name, context);
+        if (this.isRoundingRemainder(state.total, leafOldValue, leafNewValue)) {
+            return this.aggregate(rows, field.name, context);
+        }
 
         return this.result(state);
     }

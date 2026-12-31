@@ -18,7 +18,8 @@ import {
     SumIfSameAggregator,
     type View,
     type ViewRow,
-    type ViewRowData
+    type ViewRowData,
+    WeightedAverageAggregator as BuiltInWeightedAverage
 } from '@xh/hoist/data';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {isArray, pick, sortBy, sumBy} from 'lodash';
@@ -470,6 +471,45 @@ describe('Aggregator', () => {
             expectReplaced(view);
             expect(valuesByPath(view, 'value')).toMatchObject({EU: 3, Total: 31});
         });
+
+        // Subtracting each of these from their total in turn leaves 1.1e-16, not zero.
+        it.each<[string, CubeFieldSpec['aggregator'], number]>([
+            ['SUM', 'SUM', 0],
+            ['SUM_STRICT', 'SUM_STRICT', 0],
+            ['SumIfSameAggregator', new SumIfSameAggregator('currency'), 0],
+            ['WeightedAverageAggregator', new BuiltInWeightedAverage('value'), null]
+        ])(
+            '%s leaves no rounding remainder as its values go to zero',
+            async (_, aggregator, zero) => {
+                const row = (id: number, value: number) => ({
+                        id,
+                        region: 'US',
+                        sector: id < 3 ? 'Tech' : 'Energy',
+                        currency: 'USD',
+                        value,
+                        measure: value
+                    }),
+                    cube = autoDestroy(
+                        new Cube({
+                            fields: [
+                                {name: 'region', isDimension: true},
+                                {name: 'sector', isDimension: true},
+                                {name: 'currency'},
+                                {name: 'value', type: 'number'},
+                                {name: 'measure', type: 'number', aggregator}
+                            ],
+                            data: [row(1, 0.1), row(2, 0.2), row(4, 0.3)]
+                        })
+                    ),
+                    view = autoDestroy(
+                        cube.createView({query: {...QUERY, dimensions: ['region']}, connect: true})
+                    );
+
+                for (const id of [1, 2, 4]) await cube.updateDataAsync([row(id, 0)]);
+                expect(view.diagnostics.update.last.type).toBe('dataOnly');
+                expect(valuesByPath(view, 'measure')).toEqual({US: zero, Total: zero});
+            }
+        );
 
         it('AVG re-averages over all leaves beneath, not over child averages', async () => {
             const {cube, view} = createValuesView('AVG');

@@ -86,6 +86,16 @@ export abstract class Aggregator {
     }
 
     /**
+     * True if a running total is so small next to the values just replaced in it that it can be
+     * rounding error, left where the true total is zero. {@link replace} must then re-aggregate,
+     * so that a zero total shows as zero and a ratio over it can detect that.
+     */
+    protected isRoundingRemainder(total: number, oldValue: number, newValue: number): boolean {
+        const scale = Math.max(Math.abs(oldValue ?? 0), Math.abs(newValue ?? 0));
+        return total !== 0 && Math.abs(total) < scale * 1e-6;
+    }
+
+    /**
      * Call function on all *leaf* children of a set of children.
      *
      * @param rows - array of child rows

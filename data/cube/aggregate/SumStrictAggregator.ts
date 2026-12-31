@@ -22,6 +22,10 @@ export class SumStrictAggregator extends Aggregator {
         const {oldValue, newValue} = update;
         if (newValue == null) return null;
         if (currAgg == null) return super.replace(rows, currAgg, update, context);
-        return currAgg - oldValue + newValue;
+
+        const ret = currAgg - oldValue + newValue;
+        return this.isRoundingRemainder(ret, oldValue, newValue)
+            ? super.replace(rows, currAgg, update, context)
+            : ret;
     }
 }
