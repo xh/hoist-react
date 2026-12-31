@@ -52,15 +52,15 @@ describe('ViewManager', () => {
         expect(btn.hasAttribute('model')).toBe(false);
     });
 
-    it('offers Show Changes on its menu', async () => {
-        render(viewManager({model: await createAsync()}));
+    it('offers Show Changes on its menu when enableShowChanges is true', async () => {
+        render(viewManager({model: await createAsync({enableShowChanges: true})}));
         await openMenuAsync();
 
         expect(screen.queryByText('Show Changes...')).toBeTruthy();
     });
 
-    it('leaves Show Changes off its menu when enableShowChanges is false', async () => {
-        render(viewManager({model: await createAsync({enableShowChanges: false})}));
+    it('leaves Show Changes off its menu by default', async () => {
+        render(viewManager({model: await createAsync()}));
         await openMenuAsync();
 
         expect(screen.queryByText('Show Changes...')).toBeNull();
@@ -68,7 +68,7 @@ describe('ViewManager', () => {
 
     describe('Show Changes dialog', () => {
         const openAsync = async () => {
-            const model = await createAsync();
+            const model = await createAsync({enableShowChanges: true});
             model.setValue({sortBy: 'qty'});
             render(viewManager({model, testId: 'vm'}));
             return reopenAsync();

@@ -115,8 +115,9 @@ export interface ViewManagerConfig {
     enableSharing?: boolean;
 
     /**
-     * True (default) to offer a "Show Changes..." menu item, which shows the unsaved changes to
-     * the current view. Desktop only.
+     * True to offer a "Show Changes..." menu item, which shows the unsaved changes to the current
+     * view. Desktop only. Default false, as the changes are shown as raw JSON state, which suits
+     * admins and technical users best.
      */
     enableShowChanges?: boolean;
 
@@ -382,7 +383,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         enableDefault = true,
         enableGlobal = true,
         enableSharing = true,
-        enableShowChanges = true,
+        enableShowChanges = false,
         preserveUnsavedChanges = true,
         initialViewSpec = null,
         xhName = null
