@@ -76,11 +76,6 @@ describe('SparklineGeometry', () => {
             expect(scaleY(7, null)).toBe(50);
         });
 
-        it('centers values that differ only by rounding, but scales tiny ones', () => {
-            expect(scaleY(0.1 + 0.2, [0.3, 0.1 + 0.2])).toBe(50);
-            expect(scaleY(2e-9, [1e-9, 2e-9])).toBe(0);
-        });
-
         it('holds a value outside a fixed domain on the nearer edge', () => {
             expect(scaleY(50, [0, 10])).toBe(0);
             expect(scaleY(-50, [0, 10])).toBe(100);

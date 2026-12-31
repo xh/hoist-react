@@ -11,7 +11,7 @@ import type {GridModel} from '@xh/hoist/cmp/grid';
 import type {FilterLike} from '@xh/hoist/data/filter/Types';
 import {numberRenderer} from '@xh/hoist/format';
 import {action, bindable, computed, observableRef, bindableRef} from '@xh/hoist/mobx';
-import {snapToZero, throwIf, withDefault} from '@xh/hoist/utils/js';
+import {throwIf, withDefault} from '@xh/hoist/utils/js';
 import type {ReactNode} from 'react';
 import {cloneDeep, debounce, get, isEmpty, isFinite, max, set, sortBy, sumBy, unset} from 'lodash';
 
@@ -411,8 +411,6 @@ export class TreeMapModel extends HoistModel {
      *      zero, or a `maxHeat` of zero, color all nodes with the neutral color.
      * b) 'wash' ignores the intensity of the heat value, applying a flat positive or negative color.
      * c) 'none' ignores the heat value altogether, coloring all nodes with the neutral color
-     *
-     * Heats and values are snapped to zero, so that a rounding remainder does not take a color.
      */
     normaliseColorValues(data) {
         const {colorMode, heatField, valueField} = this;
@@ -430,8 +428,7 @@ export class TreeMapModel extends HoistModel {
         //---------------------
         if (colorMode === 'wash') {
             data.forEach(it => {
-                const {record} = it,
-                    heatValue = snapToZero(it.heatValue),
+                const {heatValue, record} = it,
                     isValid = this.valueIsValid(heatValue);
 
                 if (!isValid) {
@@ -439,8 +436,7 @@ export class TreeMapModel extends HoistModel {
                     return;
                 }
                 // If heatValue equals 0, defer to the value for sign to determine color.
-                const checkValue =
-                    heatValue !== 0 ? heatValue : snapToZero(record.data[valueField]);
+                const checkValue = heatValue !== 0 ? heatValue : record.data[valueField];
                 it.colorValue = checkValue !== 0 ? (checkValue > 0 ? 0.8 : 0.2) : 0.5;
             });
 
@@ -454,7 +450,7 @@ export class TreeMapModel extends HoistModel {
         const heatValues = [];
         this.store.records.forEach(it => {
             const val = it.get(heatField);
-            if (this.valueIsValid(val)) heatValues.push(Math.abs(snapToZero(val)));
+            if (this.valueIsValid(val)) heatValues.push(Math.abs(val));
         });
 
         // 2) Transform heatValue into a normalized colorValue, according to the colorMode.
@@ -462,8 +458,7 @@ export class TreeMapModel extends HoistModel {
         const maxHeat = isFinite(this.maxHeat) ? this.maxHeat : max(heatValues),
             hasScale = maxHeat > 0;
         data.forEach(it => {
-            const {record} = it,
-                heatValue = snapToZero(it.heatValue);
+            const {heatValue, record} = it;
 
             if (!hasScale || !this.valueIsValid(heatValue)) {
                 it.colorValue = 0.5;
@@ -471,7 +466,7 @@ export class TreeMapModel extends HoistModel {
             }
 
             // If heatValue equals 0, defer to the value for sign to determine color.
-            const checkValue = heatValue !== 0 ? heatValue : snapToZero(record.data[valueField]);
+            const checkValue = heatValue !== 0 ? heatValue : record.data[valueField];
             if (checkValue > 0) {
                 // Normalize positive values between 0.6-1
                 it.colorValue = this.normalizeToRange(heatValue, 0, maxHeat, 0.6, 1);

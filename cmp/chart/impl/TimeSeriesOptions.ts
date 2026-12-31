@@ -4,10 +4,10 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
-import {isEmpty, isNil, max, sumBy} from 'lodash';
+import {isEmpty, isNil, sumBy} from 'lodash';
 import type {PlainObject} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
-import {mergeDeep, snapToZero} from '@xh/hoist/utils/js';
+import {mergeDeep} from '@xh/hoist/utils/js';
 import type {
     ResolvedTimeSeries,
     TimeSeriesAxisSpec,
@@ -164,9 +164,6 @@ export function rebaseSeriesOptions(
 /**
  * Points rebased on the first point at or after `fromMs` - or on the last point, if every point
  * is earlier. Percent values come out in percent units, as Highcharts Stock gives them.
- *
- * Skips a base that is zero, or a rounding remainder next to the largest value of the series. The
- * tolerance is relative, so that a series of very small values still rebases.
  * @internal
  */
 export function rebasePoints(
@@ -174,8 +171,7 @@ export function rebasePoints(
     mode: TimeSeriesRebase,
     fromMs: number
 ): TimePoint[] {
-    const tolerance = max(points.map(([, y]) => Math.abs(y ?? 0))) * 1e-9,
-        valid = points.filter(([, y]) => !isNil(y) && snapToZero(y, tolerance) !== 0),
+    const valid = points.filter(([, y]) => !isNil(y) && y !== 0),
         basePoint = valid.find(([x]) => x >= fromMs) ?? valid[valid.length - 1];
     if (!basePoint) return points;
     const base = Math.abs(basePoint[1]);

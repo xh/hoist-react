@@ -201,17 +201,6 @@ describe('Sparkline', () => {
         expect(part(root, 'dot')).toBeNull();
     });
 
-    it('treats values that differ only by rounding as flat', () => {
-        const root = renderRoot({
-            data: [0.3, 0.1 + 0.2],
-            markers: ['min', 'max'],
-            colorBy: 'trend'
-        });
-
-        expect(part(root, 'dot')).toBeNull();
-        expect(root.className).not.toMatch(/--positive|--negative/);
-    });
-
     it('marks no values on bars', () => {
         const root = renderRoot({data: [5, 0, 10], type: 'bar', markers: ['last', 'max']});
 
