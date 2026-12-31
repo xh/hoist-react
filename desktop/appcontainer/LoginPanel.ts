@@ -9,6 +9,7 @@ import {LoginPanelModel} from '@xh/hoist/appcontainer/login/LoginPanelModel';
 import {box, div, form, h1, label, vbox, viewport} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
+import {callout} from '@xh/hoist/cmp/callout';
 import {Icon} from '@xh/hoist/icon';
 import type {FormEvent} from 'react';
 import './LoginPanel.scss';
@@ -88,15 +89,16 @@ export const loginPanel = hoistCmp.factory({
                                     testId: 'xh-login-password'
                                 })
                             }),
-                            div({
-                                className: 'xh-login__message',
+                            callout({
                                 omit: !loginMessage,
+                                marginBottom: 'var(--xh-spacing)',
                                 children: loginMessage
                             }),
-                            div({
-                                className: 'xh-login__warning',
-                                role: 'alert',
+                            callout({
                                 omit: !warning,
+                                intent: 'danger',
+                                marginBottom: 'var(--xh-spacing)',
+                                domAttrs: {role: 'alert'},
                                 children: warning
                             }),
                             button({
