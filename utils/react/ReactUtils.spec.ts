@@ -5,8 +5,19 @@
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
 import {span} from '@xh/hoist/cmp/layout';
-import {isBlankNode} from '@xh/hoist/utils/react';
+import {elementFromContent, isBlankNode} from '@xh/hoist/utils/react';
+import {render} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
+
+describe('elementFromContent', () => {
+    it.each([
+        ['an element', () => span('Orders'), '<span>Orders</span>'],
+        ['a string', () => 'Orders', 'Orders']
+    ])('renders a function that returns %s', (_, content, expected) => {
+        const {container} = render(elementFromContent(content));
+        expect(container.innerHTML).toBe(expected);
+    });
+});
 
 /**
  * Components call isBlankNode to decide whether to render the element that wraps an optional
