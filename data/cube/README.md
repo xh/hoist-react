@@ -186,8 +186,14 @@ stays on its incremental update path.
   there, and a dimension has a value only where the row is grouped by it.
 * An aggregator can read a derived field as its second field, such as
   `new WeightedAverageAggregator('absQty')` with an `absQty` derived from `qty`.
-* A derived field with an aggregator must return null for no value, not `NaN`. An incremental `SUM`
-  that takes in a `NaN` keeps it until the row next aggregates all of its children again.
+* Set `type: 'number'` on a derived field that aggregates, so that a `NaN` or `Infinity` result reads
+  as null. Without the type, a total that takes in a `NaN` can stay `NaN` after the leaf is
+  corrected.
+* Compare a denominator to a small tolerance instead of testing for zero, if its values can net to
+  zero. Rounding can leave a sum slightly off zero, both when long and short values offset and after
+  updates that close every position in a group. A ratio over that remainder is huge. Choose a
+  tolerance that suits the units of the field, such as a cent for a market value:
+  `d => (Math.abs(d.mktVal) > 0.01 ? (d.pnl / d.mktVal) * 10000 : null)`.
 * A connected store that declares a field with a `derivedFn`, as when it shares field specs with the
   Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
   run the function again on group rows and show wrong values, so the View throws on connection.
