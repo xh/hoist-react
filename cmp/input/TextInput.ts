@@ -85,10 +85,7 @@ export interface TextInputProps
     /** Icon to display inline on the left side of the input. */
     leftIcon?: ReactElement;
 
-    /**
-     * HTML `name` attribute for the underlying <input> element. Set it with `id` on credential
-     * fields, where browsers and password managers use it to recognize the field.
-     */
+    /** HTML `name` attribute for the underlying <input> element. */
     name?: string;
 
     /** Callback for normalized keydown event. */

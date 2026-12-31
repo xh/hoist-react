@@ -51,7 +51,8 @@ export const loginPanel = hoistCmp.factory({
                     }),
                     form({
                         className: 'xh-login__fields',
-                        // Only for a submit that bypasses `onSubmit` - keeps credentials out of the URL.
+                        // A script calling `form.submit()` skips `onSubmit`.
+                        // POST keeps credentials out of the URL.
                         method: 'post',
                         onSubmit,
                         children: [
