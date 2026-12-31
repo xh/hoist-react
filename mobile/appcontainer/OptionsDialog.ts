@@ -32,6 +32,7 @@ export const optionsDialog = hoistCmp.factory({
             className: 'xh-options-dialog',
             testId: 'xh-options-dialog',
             isOpen: true,
+            onClose: () => model.hide(),
             children: [
                 mask({bind: loadTask, spinner: true}),
                 form(

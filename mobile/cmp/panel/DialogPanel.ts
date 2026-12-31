@@ -14,6 +14,13 @@ import {panel} from './Panel';
 export interface DialogPanelProps extends PanelProps {
     /** Is the dialog panel shown.  */
     isOpen?: boolean;
+
+    /**
+     * Called when the user presses the browser's Back button or makes its swipe gesture. Without it,
+     * Back does nothing while the dialog panel is open. Close buttons are up to the app, typically
+     * in the `bbar`.
+     */
+    onClose?: () => void;
 }
 
 /**
@@ -29,9 +36,10 @@ export const [DialogPanel, dialogPanel] = hoistCmp.withFactory<DialogPanelProps>
     model: false,
     observer: false,
 
-    render({className, isOpen, children, ...rest}) {
+    render({className, isOpen, onClose, children, ...rest}) {
         return dialog({
             isOpen,
+            onClose,
             className,
             canOutsideClickClose: false,
             canEscapeKeyClose: false,

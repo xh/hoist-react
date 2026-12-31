@@ -14,6 +14,7 @@ import {createRouter} from 'router5';
 import browserPlugin from 'router5-plugin-browser';
 // Required so downstream consumers pick up Router TS augmentation (buildUrl, etc.).
 import 'router5-plugin-browser';
+import {OverlayBackStack} from './OverlayBackStack';
 
 /**
  * Top-level model for managing application routing in Hoist.
@@ -26,6 +27,12 @@ export class RouterModel extends HoistModel {
 
     /** Router5 state object representing the current state. */
     @observableRef accessor currentState: State;
+
+    /**
+     * Closes open overlays on browser Back in a mobile app.
+     * @internal
+     */
+    overlayBackStack = new OverlayBackStack();
 
     /** Underlying Router5 Router object implementing the routing state. */
     router: Router = this.createRouter();
@@ -71,6 +78,11 @@ export class RouterModel extends HoistModel {
         return this.router.navigate(match[0], params);
     }
 
+    override destroy() {
+        this.overlayBackStack.destroy();
+        super.destroy();
+    }
+
     //-------------------------
     // Implementation
     //-------------------------
@@ -99,7 +111,10 @@ export class RouterModel extends HoistModel {
         // router5 fails to match `/a/?x=1` with an undeclared query param on a route with children.
         ret.matchPath = (path, source) => matchPath(stripSlashBeforeQuery(path), source);
         ret.usePlugin(browserPlugin());
-        ret.subscribe(ev => this.setCurrentState(ev.route));
+        ret.subscribe(ev => {
+            this.overlayBackStack.noteRouteChange();
+            this.setCurrentState(ev.route);
+        });
         return ret;
     }
 

@@ -4,10 +4,11 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {menuButton} from '@xh/hoist/cmp/button';
 import {dialogPanel} from '@xh/hoist/mobile/cmp/panel';
 import {initTestAppAsync} from '@xh/hoist/test-support';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {beforeAll, describe, expect, it} from 'vitest';
+import {beforeAll, describe, expect, it, vi} from 'vitest';
 
 /**
  * The mobile DialogPanel shows a full-screen panel in a Dialog. Hoist's mobile column chooser,
@@ -34,6 +35,32 @@ describe('DialogPanel', () => {
         fireEvent.keyDown(el, {key: 'Escape'});
         fireEvent.mouseDown(document.querySelector('.xh-dialog__backdrop'));
         expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('asks to close on browser Back', async () => {
+        const onClose = vi.fn();
+        render(dialogPanel({isOpen: true, onClose, children: 'Body'}));
+        await screen.findByRole('dialog');
+
+        window.history.back();
+        await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    });
+
+    it('closes only a menu open within it on browser Back', async () => {
+        const onClose = vi.fn();
+        render(
+            dialogPanel({
+                isOpen: true,
+                onClose,
+                children: menuButton({text: 'More', menuItems: [{text: 'Archive'}]})
+            })
+        );
+        fireEvent.click(await screen.findByText('More'));
+        await screen.findByText('Archive');
+
+        window.history.back();
+        await waitFor(() => expect(screen.queryByText('Archive')).toBeNull());
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it('renders nothing while closed', async () => {

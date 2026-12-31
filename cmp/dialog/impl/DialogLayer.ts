@@ -15,6 +15,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {div, h2} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import {layoutProvider} from '@xh/hoist/core/impl/LayoutContext';
+import {useCloseOnBack} from '@xh/hoist/core/impl/UseCloseOnBack';
 import {Icon} from '@xh/hoist/icon';
 import {
     floatingFocusManager,
@@ -147,6 +148,7 @@ const dialogLayerInner = hoistCmp.factory<DialogLayerProps>({
             layerRef = useMergeRefs([refs.setFloating, props.layerRef]);
 
         useBodyScrollLock(isOpen && !inline);
+        useCloseOnBack(isOpen && !inline, onClose);
 
         // Floating UI records the focused element in a layout effect, after a child with `autoFocus`
         // has taken focus. Record it here instead, before any layout work, to return focus to it.

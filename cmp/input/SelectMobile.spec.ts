@@ -77,6 +77,16 @@ describe('Select (mobile)', () => {
             expect(model.value).toBe('EU');
             expect(fullscreenPortal().querySelector('.xh-select')).toBeNull();
         });
+
+        it('closes the view and keeps the value on browser Back', async () => {
+            const {input, model} = renderSelect('US', {enableFullscreen: true});
+            fireEvent.focus(input);
+            expect(fullscreenPortal().querySelector('.xh-select')).not.toBeNull();
+
+            window.history.back();
+            await waitFor(() => expect(fullscreenPortal().querySelector('.xh-select')).toBeNull());
+            expect(model.value).toBe('US');
+        });
     });
 });
 

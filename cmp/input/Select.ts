@@ -17,6 +17,7 @@ import type {
     StyleProps
 } from '@xh/hoist/core';
 import {createElement, hoistCmp, XH} from '@xh/hoist/core';
+import {useCloseOnBack} from '@xh/hoist/core/impl/UseCloseOnBack';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactSelectProps} from '@xh/hoist/kit/react-select';
 import {
@@ -889,6 +890,8 @@ class SelectInputModel extends HoistInputModel {
 }
 
 const cmp = hoistCmp.factory<SelectInputModel>(({model, className, ...props}, ref) => {
+    useCloseOnBack(model.fullscreen, () => (model.fullscreen = false));
+
     const {height} = getLayoutProps(props),
         // `leftIcon` is a Hoist prop, read back by the value container through `selectProps`.
         rsProps: ReactSelectProps<SelectOption> & {leftIcon?: ReactElement} = {

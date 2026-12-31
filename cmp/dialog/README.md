@@ -13,6 +13,9 @@ close through `onClose` on Escape, on its close button and on a click outside it
 focus returns to where it was before the dialog opened. A select or popover opened within it counts
 as inside it, so Escape closes only that popover.
 
+In a mobile app, browser Back also asks the topmost open dialog to close through `onClose`. A dialog
+without an `onClose` holds its place, and Back does nothing while it is on top.
+
 ## Usage
 
 ```typescript
