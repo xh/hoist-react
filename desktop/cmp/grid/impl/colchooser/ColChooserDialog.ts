@@ -10,6 +10,9 @@ import {dialog} from '@xh/hoist/cmp/dialog';
 import {ModalColChooserModel} from './ModalColChooserModel';
 import {colChooser} from './ColChooser';
 
+/** Least width of the bucket grids in the dialog, in px. */
+const MIN_BUCKET_WIDTH = 200;
+
 /**
  * @internal
  */
@@ -21,6 +24,7 @@ export const colChooserDialog = hoistCmp.factory({
         if (!model.isOpen) return null;
 
         return dialog({
+            model: model.dialogModel,
             icon: Icon.gridPanel(),
             title: 'Choose Columns',
             isOpen: true,
@@ -29,6 +33,8 @@ export const colChooserDialog = hoistCmp.factory({
             className,
             // Hug the chooser's content - it sizes itself to the buckets plus the library when shown.
             width: 'fit-content',
+            // Keep the buckets usable beside the library, however narrow the user goes.
+            minWidth: MIN_BUCKET_WIDTH + (model.isLibraryShown ? model.libraryWidth : 0),
             maxWidth: '90vw'
         });
     }

@@ -312,11 +312,14 @@ export interface ColChooserConfig {
      * Width of the chooser's bucket column - the always-present part, excluding the optional Column
      * Library (see {@link ColLibraryConfig.libraryWidth}). In the modal overlay this sizes to fit
      * this plus the library when shown; in the docked panel it is the initial dock width (grown by
-     * the library width while shown). Desktop only.
+     * the library width while shown). The user can resize the dialog and the dock. Desktop only.
      */
     width?: string | number;
 
-    /** Chooser height. Desktop only, and modal only - the dock sizes itself vertically. */
+    /**
+     * Chooser height, until the user resizes the dialog. Desktop only, and modal only - the dock
+     * sizes itself vertically.
+     */
     height?: string | number;
 
     /** Mode to use when filtering (default 'startWord'). Desktop only. */
