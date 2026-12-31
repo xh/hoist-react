@@ -118,6 +118,22 @@ describe('TreeMapModel', () => {
             expect(colors).toEqual([0.5, 0.5]);
         });
 
+        it('gives a rounding remainder the color of a zero heat', () => {
+            const remainder = 0.1 + 0.2 - 0.3,
+                heats = [remainder, -remainder, 0],
+                colors = (value: number, config?: TreeMapConfig) =>
+                    colorValues(
+                        heats.map(heat => ({name: 'A', value, heat})),
+                        config
+                    );
+
+            expect(colors(-5)).toEqual([0.5, 0.5, 0.5]);
+            expect(colors(-5, {maxHeat: 2})).toEqual([0.4, 0.4, 0.4]);
+            // With no heat, 'wash' takes its color from the sign of the value.
+            expect(colors(-5, {colorMode: 'wash'})).toEqual([0.2, 0.2, 0.2]);
+            expect(colors(5, {colorMode: 'wash'})).toEqual([0.8, 0.8, 0.8]);
+        });
+
         it('draws a node with no heat neutral', () => {
             const colors = colorValues([
                 {name: 'A', value: 10, heat: null},

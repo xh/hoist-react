@@ -13,3 +13,5 @@
 * Fixed `WeightedAverageAggregator` showing a huge average where weights net to zero but leave a
   rounding remainder. The average is now null if the total weight is below `1e-6`. Set the new
   `weightTolerance` option to change that limit.
+* Fixed `TreeMap`, `Sparkline` and rebased time series charts, which took a tiny rounding remainder
+  for a real value. The result was a wrong node color, a spike in a flat line, or a huge percentage.
