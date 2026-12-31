@@ -36,6 +36,10 @@ describe('parseFieldValue', () => {
         expect(parseFieldValue(val, type)).toEqual(expected);
     });
 
+    it.each([NaN, Infinity, -Infinity, 'abc'])('reads %s as null in a number field', val => {
+        expect(parseFieldValue(val, 'number')).toBeNull();
+    });
+
     it('passes auto and json values through unchanged', () => {
         const obj = {a: 1};
         expect(parseFieldValue(obj, 'auto')).toBe(obj);

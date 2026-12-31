@@ -426,7 +426,7 @@ apps with large datasets. Set `enableXssProtection` per field, or app-wide via
 |------|-------------|---------|
 | `'auto'` | No parsing (default) | Pass-through |
 | `'string'` | Text values | Converts to string |
-| `'number'` | Floating point | Parses numeric strings |
+| `'number'` | Floating point | Parses numeric strings. Non-finite values become null |
 | `'int'` | Integer | Parses and truncates toward zero. Non-finite values become null |
 | `'bool'` | Boolean | Coerces with JS truthiness (`!!value`). The string 'false' becomes true, so send real booleans |
 | `'date'` | Date/time | Parses to Date object |

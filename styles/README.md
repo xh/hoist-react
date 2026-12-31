@@ -534,6 +534,9 @@ such as a grid. For this reason a popover takes a stronger border, with a dark h
 | `--xh-popover-box-shadow` | `--xh-popup-box-shadow`, with a dark halo in dark theme |
 | `--xh-popover-backdrop-bg` | Dims the page behind a `Popover` with `backdrop: true`, on desktop and mobile |
 
+A maximized dialog keeps a margin on each side, set by `--xh-dialog-maximized-margin` (default
+`16px`). Set it to `0px` to fill the window.
+
 Set the popup vars to change dialogs, drawers and popovers together. Set the popover vars to change
 popovers alone. To change one popover, set the popover vars on its `popoverClassName`. Popovers render
 in a portal, so a selector on the popover's target does not reach them.
