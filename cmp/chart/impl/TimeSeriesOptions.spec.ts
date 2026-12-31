@@ -216,6 +216,18 @@ describe('TimeSeriesOptions', () => {
                 50, 100, 110
             ]);
         });
+
+        it('skips a rounding remainder as the base, but rebases a series of tiny values', () => {
+            const rebase = (vals: number[]) =>
+                rebasePoints(
+                    vals.map((it, i) => [i, it]),
+                    'percent',
+                    0
+                ).map(it => it[1]);
+
+            expect(rebase([0.1 + 0.2 - 0.3, 50, 60]).slice(1)).toEqual([0, 20]);
+            expect(rebase([2e-8, 3e-8])).toEqual([0, expect.closeTo(50)]);
+        });
     });
 
     describe('formats', () => {
