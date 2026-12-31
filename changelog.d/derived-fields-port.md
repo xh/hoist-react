@@ -5,3 +5,5 @@
   its leaf values. The new `'DERIVED'` aggregator computes it again on each group row and pivot
   cell, for ratios such as P&L in bps. See
   [Derived Fields](data/cube/README.md#derived-fields).
+* Added `snapToZero()`, which returns 0 for a number within a tolerance of zero. Use it on a total
+  before dividing by it, so that a tiny rounding remainder does not give a huge ratio.

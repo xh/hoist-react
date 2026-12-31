@@ -124,15 +124,27 @@ A field with a `derivedFn` computes its value from the fields named in its `depe
 | Unset or `'NULL'` | Derived | Null | Labels that apply to a leaf only |
 
 ```typescript
+import {snapToZero} from '@xh/hoist/utils/js';
+
 {name: 'pnl', aggregator: 'SUM'},
 {name: 'mktVal', aggregator: 'SUM', dependsOn: ['qty', 'price'], derivedFn: d => d.qty * d.price},
 {
     name: 'pnlBps',
+    type: 'number',
     aggregator: 'DERIVED',
     dependsOn: ['pnl', 'mktVal'],
-    derivedFn: d => (d.mktVal ? (d.pnl / d.mktVal) * 10000 : null)
+    derivedFn: d => (d.pnl / snapToZero(d.mktVal, 0.01)) * 10000
 }
 ```
+
+**Use `snapToZero()` on a denominator that can net to zero.** Rounding can leave a sum slightly off
+zero, both when long and short values offset and after updates that close every position in a group.
+A ratio over that remainder is huge. `snapToZero()` returns 0 for a value within a tolerance of
+zero. The division then gives `NaN` or `Infinity`, which a field with `type: 'number'` reads as null.
+The default tolerance of `1e-6` catches typical rounding remainders. Pass a larger one to suit the
+units of the field, such as a cent for the market value above, or if the totals are very large. Pass
+a smaller one if real values can be below the default, such as amounts held in billions. Use
+`snapToZero()` also before you test a sum for zero or for its sign.
 
 **A product needs `aggregator: 'SUM'`.** Take two positions, 2 at $10 and 3 at $20, with `qty` and
 `price` both summed. Their market value is 20 + 60 = 80. With `'DERIVED'`, the group row runs the
@@ -168,9 +180,10 @@ sums and a ratio:
 {name: 'priceQty', aggregator: 'SUM', dependsOn: ['price', 'qty'], derivedFn: d => d.price * d.qty},
 {
     name: 'vwap',
+    type: 'number',
     aggregator: 'DERIVED',
     dependsOn: ['priceQty', 'qty'],
-    derivedFn: d => (d.qty ? d.priceQty / d.qty : null)
+    derivedFn: d => d.priceQty / snapToZero(d.qty)
 }
 ```
 
@@ -192,11 +205,6 @@ stays on its incremental update path.
 * Set `type: 'number'` on a derived field that aggregates, so that a `NaN` or `Infinity` result reads
   as null. Without the type, a total that takes in a `NaN` can stay `NaN` after the leaf is
   corrected.
-* Compare a denominator to a small tolerance instead of testing for zero, if its values can net to
-  zero. Rounding can leave a sum slightly off zero, both when long and short values offset and after
-  updates that close every position in a group. A ratio over that remainder is huge. Choose a
-  tolerance that suits the units of the field, such as a cent for a market value:
-  `d => (Math.abs(d.mktVal) > 0.01 ? (d.pnl / d.mktVal) * 10000 : null)`.
 * A connected store that declares a field with a `derivedFn`, as when it shares field specs with the
   Cube, must set `projectionOnly: true`. It then adopts the View's values. Without the flag it would
   run the function again on group rows and show wrong values, so the View throws on connection.
