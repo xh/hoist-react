@@ -1,3 +1,3 @@
 ### 🎁 New Features
 
-* Added support for a properly styled arrow on a mobile `Popover`. Set `minimal: false` to show it.
+* A mobile `Popover` now shows an arrow by default, as on desktop. Set `minimal: true` to remove it.

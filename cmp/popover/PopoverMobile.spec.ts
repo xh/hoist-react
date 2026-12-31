@@ -51,17 +51,17 @@ describe('Popover (mobile)', () => {
         await waitFor(() => expect(screen.queryByText('Body')).toBeNull());
     });
 
-    it('opens without an arrow, fixed in place', async () => {
+    it('opens with an arrow, fixed in place', async () => {
         render(withPopover({isOpen: true}));
         await screen.findByText('Body');
         const floating = document.querySelector<HTMLElement>('.xh-popover__floating');
         expect(floating.style.position).toBe('fixed');
-        expect(document.querySelector('.xh-popover__arrow')).toBeNull();
+        expect(document.querySelector('.xh-popover__arrow')).not.toBeNull();
     });
 
-    it('draws an arrow when minimal is false', async () => {
-        render(withPopover({isOpen: true, minimal: false}));
+    it('draws no arrow when minimal is true', async () => {
+        render(withPopover({isOpen: true, minimal: true}));
         await screen.findByText('Body');
-        expect(document.querySelector('.xh-popover__arrow')).not.toBeNull();
+        expect(document.querySelector('.xh-popover__arrow')).toBeNull();
     });
 });
