@@ -96,6 +96,9 @@ export interface FieldSpec {
      * On a {@link CubeField}, `aggregator` sets the value on group rows and pivot cells. A product
      * such as the market value above takes `'SUM'`. A ratio such as P&L in bps takes `'DERIVED'`,
      * which runs the function again on each row's aggregates.
+     *
+     * Wrap a computed denominator in {@link snapToZero}. Rounding can leave a total slightly off
+     * zero, and a ratio over it is huge. Pass a tolerance to suit the units of the field.
      */
     derivedFn?: DerivedFn;
 

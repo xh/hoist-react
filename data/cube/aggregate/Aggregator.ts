@@ -20,6 +20,10 @@ import type {ViewLeafRow, ViewRow} from '../ViewRow';
  * unique, count, and null. Custom aggregators can extend this class for application-specific
  * aggregation logic.
  *
+ * An aggregator that divides by a total, or tests one for zero, should first pass it to
+ * {@link snapToZero}. Rounding can leave a total slightly off zero, above all when `replace()`
+ * adjusts it by deltas. Keep the unsnapped total in state, so that small changes still add up.
+ *
  * @see CubeField.aggregator
  */
 export abstract class Aggregator {

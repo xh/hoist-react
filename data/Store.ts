@@ -121,6 +121,9 @@ export interface StoreConfig {
      * object in place - typically the raw data is transient (e.g. freshly fetched) and there is
      * no need to allocate a clone. If the app *does* cache, share, or otherwise
      * re-use the raw data, be careful to return a modified clone instead.
+     *
+     * A function that divides by a computed number, such as a total from the server, should first
+     * pass it to {@link snapToZero}, so that a rounding remainder does not give a huge ratio.
      */
     processRawData?: (data: PlainObject) => PlainObject;
 

@@ -453,7 +453,11 @@ can read other derived fields. The function can also read the record's `id`, whi
   bound to one is never editable. Edit an input instead.
 * **Keep the function pure.** It reads only the record's own values. Return a primitive or a
   stable reference - a new object on each update makes a grid repaint cells that did not change.
-* **Handle null inputs and zero denominators** in the function. Return null for no value, not `NaN`.
+* **Handle null inputs and zero denominators** in the function. A field with `type: 'number'` reads
+  `NaN` and `Infinity` as null.
+* **Wrap a computed denominator in `snapToZero()`**, from `@xh/hoist/utils/js`. Rounding can leave a
+  total slightly off zero, and a ratio over it is huge. Pass a tolerance to suit the units of the
+  field, as in `d => d.pnl / snapToZero(d.mktVal, 0.01)`.
 * **Results are parsed like loaded values.** The field's `type`, `defaultValue` and
   `enableXssProtection` all apply to what the function returns.
 * **A loaded value is ignored**, also on summary records and on parent rows that the server
@@ -1165,6 +1169,9 @@ For efficiency, prefer modifying and returning the raw object in place, as above
 typically transient, so there is no need to allocate a clone. If the app does cache, share, or
 otherwise re-use the raw data, return a modified clone instead. In-place edits are also visible on
 `StoreRecord.raw`.
+
+If the function divides by a computed number, such as a total from the server, wrap it in
+`snapToZero()`. See [Derived Fields](#derived-fields), which suit most ratios better.
 
 ### Composite or Alternate IDs with `idSpec`
 

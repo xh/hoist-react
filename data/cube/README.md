@@ -326,6 +326,11 @@ Rules to observe:
   group with many leaves. See `AverageAggregator` for an override that adjusts state from the
   changed leaf alone. The `RowUpdate` it receives carries the leaf's full source data before and
   after the change.
+* **Use `snapToZero()` on a total before you divide by it or test it for zero.** Deltas applied in
+  `replace()` can leave a rounding remainder where the true total is zero. Snap only the number used
+  in the calculation, and keep the unsnapped total in state, so that small changes still add up.
+  Let apps set the tolerance if the units of the total vary, as the `weightTolerance` option of
+  `WeightedAverageAggregator` does.
 * **Override `dependsOn` to name any other leaf fields the aggregate reads**, as
   `WeightedAverageAggregator` names its weight field. A View applies a record update incrementally,
   re-aggregating a field up the ancestor chain only when that field's own leaf value changed - so
