@@ -1,4 +1,3 @@
-### 🐞 Bug Fixes
+### 🎁 New Features
 
-* A mobile `Popover` with `minimal: false` draws its arrow in the popover's border color. The arrow
-  was black.
+* Added support for a properly styled arrow on a mobile `Popover`. Set `minimal: false` to show it.
