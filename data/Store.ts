@@ -16,6 +16,7 @@ import type {
     FilterValueSource,
     StoreRecordDigest,
     StoreRecordId,
+    StoreRecordIdLike,
     StoreRecordOrId,
     StoreValidationMessagesMap,
     StoreValidationResultsMap,
@@ -55,6 +56,7 @@ import {
     validateDerivedFields,
     withDerivedDependents
 } from './impl/DerivedFields';
+import {normalizeRecordId} from './impl/RecordId';
 import {RecordSet} from './impl/RecordSet';
 import {StoreDiagnostics} from './impl/StoreDiagnostics';
 
@@ -100,7 +102,8 @@ export interface StoreConfig {
     /**
      * Specification for producing an immutable unique id for each record. May be provided as
      * either a string property name (default is 'id') or a function that receives the raw data
-     * and returns a string. This property will be normalized to a function upon Store construction.
+     * and returns an id. This property will be normalized to a function upon Store construction.
+     * A `bigint` id is converted to a string.
      * If there is no natural id to select/generate, you can use `XH.genId` to generate a unique id
      * on the fly. NOTE that in this case, grids and other components bound to this store will not
      * be able to maintain record state across reloads.
@@ -280,7 +283,7 @@ export interface StoreTransaction {
     add?: Array<PlainObject | ChildRawData>;
 
     /** IDs of existing records to be removed. Any descendents will also be removed. */
-    remove?: StoreRecordId[];
+    remove?: StoreRecordIdLike[];
 
     /**
      *  Update to the dedicated summary record(s) for this store.  If the store has its
@@ -319,7 +322,7 @@ export interface StoreChangeLog {
 
 export interface ChildRawData {
     /** ID of the pre-existing parent record. */
-    parentId: string;
+    parentId: StoreRecordIdLike;
 
     /**
      * Data for the child record to be added. Can include a `children` property to be processed
@@ -328,7 +331,7 @@ export interface ChildRawData {
     rawData: PlainObject;
 }
 
-export type StoreRecordIdSpec = string | ((data: PlainObject) => StoreRecordId);
+export type StoreRecordIdSpec = string | ((data: PlainObject) => StoreRecordIdLike);
 export type StoreRecordDigestSpec = string | ((data: PlainObject) => StoreRecordDigest);
 
 /**
@@ -744,7 +747,7 @@ export class Store
         } = {};
         if (!isEmpty(updateRecs)) rsTransaction.update = updateRecs;
         if (!isEmpty(addRecs)) rsTransaction.add = Array.from(addRecs.values());
-        if (!isEmpty(remove)) rsTransaction.remove = remove;
+        if (!isEmpty(remove)) rsTransaction.remove = remove.map(normalizeRecordId);
         if (changedFields && rsTransaction.update) rsTransaction.changedFields = changedFields;
 
         const hasChanges = !isEmpty(rsTransaction),
@@ -813,13 +816,13 @@ export class Store
      *      record should be added, if any.
      */
     @action
-    addRecords(data: Some<PlainObject>, parentId?: StoreRecordId) {
+    addRecords(data: Some<PlainObject>, parentId?: StoreRecordIdLike) {
         this.throwIfProjectionOnly('addRecords');
         const rawRecords = castArray(data);
         if (isEmpty(rawRecords)) return;
 
         const addRecs = rawRecords.map(it => {
-            const {id} = it;
+            const id = normalizeRecordId(it.id);
             throwIf(isNil(id), `Must provide 'id' property for new records.`);
             throwIf(this.getById(id), `Duplicate id '${id}' provided for new record.`);
 
@@ -856,7 +859,9 @@ export class Store
         records = castArray(records);
         if (isEmpty(records)) return;
 
-        const idsToRemove = records.map(it => (it instanceof StoreRecord ? it.id : it));
+        const idsToRemove = records.map(it =>
+            it instanceof StoreRecord ? it.id : normalizeRecordId(it)
+        );
 
         this._current = this._current
             .withTransaction({remove: idsToRemove})
@@ -890,7 +895,7 @@ export class Store
         const updateMap = new Map<StoreRecordId, StoreRecord>();
         let hadDupes = false;
         modifications.forEach(mod => {
-            let {id} = mod;
+            const id = normalizeRecordId(mod.id);
 
             // Ignore multiple updates for the same record - we are updating this Store in a
             // transaction after processing all modifications, so this method is not currently setup
@@ -1264,8 +1269,9 @@ export class Store
      *      active filter is excluding it from the primary `records` collection. True to restrict
      *      matches to this Store's post-filter StoreRecord collection only.
      */
-    getById(id: StoreRecordId, respectFilter: boolean = false): StoreRecord {
+    getById(id: StoreRecordIdLike, respectFilter: boolean = false): StoreRecord {
         if (isNil(id)) return null;
+        id = normalizeRecordId(id);
         const rs = respectFilter ? this._filtered : this._current;
         return rs.getById(id) ?? this.summaryRecords?.find(it => it.id === id);
     }
@@ -1279,9 +1285,9 @@ export class Store
      * @param id - ID of record to be queried.
      * @param respectFilter - true to skip records excluded by any active filter.
      */
-    getChildrenById(id: StoreRecordId, respectFilter: boolean = false): StoreRecord[] {
+    getChildrenById(id: StoreRecordIdLike, respectFilter: boolean = false): StoreRecord[] {
         const rs = respectFilter ? this._filtered : this._current,
-            ret = rs.childrenMap.get(id);
+            ret = rs.childrenMap.get(normalizeRecordId(id));
         return ret ? ret : [];
     }
 
@@ -1294,9 +1300,9 @@ export class Store
      * @param id - ID of record to be queried.
      * @param respectFilter - true to skip records excluded by any active filter.
      */
-    getDescendantsById(id: StoreRecordId, respectFilter = false): StoreRecord[] {
+    getDescendantsById(id: StoreRecordIdLike, respectFilter = false): StoreRecord[] {
         const rs = respectFilter ? this._filtered : this._current,
-            ret = rs.getDescendantsById(id);
+            ret = rs.getDescendantsById(normalizeRecordId(id));
         return ret ? ret : [];
     }
 
@@ -1309,9 +1315,9 @@ export class Store
      * @param id - ID of record to be queried.
      * @param respectFilter - true to skip records excluded by any active filter.
      */
-    getAncestorsById(id: StoreRecordId, respectFilter: boolean = false): StoreRecord[] {
+    getAncestorsById(id: StoreRecordIdLike, respectFilter: boolean = false): StoreRecord[] {
         const rs = respectFilter ? this._filtered : this._current,
-            ret = rs.getAncestorsById(id);
+            ret = rs.getAncestorsById(normalizeRecordId(id));
         return ret ? ret : [];
     }
 
@@ -1351,7 +1357,7 @@ export class Store
         this.xhFilterText = s;
     }
 
-    private getOrThrow(id: StoreRecordId, errorMsg?: string) {
+    private getOrThrow(id: StoreRecordIdLike, errorMsg?: string) {
         const ret = this.getById(id);
         if (ret) return ret;
 
@@ -1702,8 +1708,8 @@ export class Store
     }
 
     private parseIdSpec(idSpec) {
-        if (isString(idSpec)) return raw => raw[idSpec];
-        if (isFunction(idSpec)) return raw => idSpec(raw);
+        if (isString(idSpec)) return raw => normalizeRecordId(raw[idSpec]);
+        if (isFunction(idSpec)) return raw => normalizeRecordId(idSpec(raw));
         throw XH.exception(
             'idSpec should be either a name of a field, or a function to generate an id.'
         );

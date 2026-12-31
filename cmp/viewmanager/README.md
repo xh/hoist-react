@@ -54,9 +54,11 @@ The central model for managing views.
 ### Creating a ViewManagerModel
 
 ViewManagerModels are created via an async factory (`createAsync`) that loads available views from
-the server before returning. Create all VMMs your app needs within `AppModel.initAsync()` - this
-ensures they have loaded their available state as early as possible, so the first components and
-models that are constructed can be initialized correctly with the persisted state they need.
+the server before returning. Create the VMMs your app's first screen needs within
+`AppModel.initAsync()` - this ensures they have loaded their available state as early as possible,
+so the first components and models that are constructed can be initialized correctly with the
+persisted state they need. If only one tab needs a VMM, you can
+[create it when that tab first shows](#create-a-view-manager-for-one-tab) instead.
 
 > **Hold VMMs outside `AppModel`:** Keep the created models in a dedicated module rather than as
 > properties of `AppModel` itself. Consumers can then import them directly. Reaching a VMM through
@@ -441,6 +443,14 @@ class ViewManagers {
 
 export const viewManagers = new ViewManagers();
 ```
+
+### Create a View Manager for One Tab
+
+If only one tab uses a VMM, you can create it in the `loadFn` of that tab's
+[`content`](../tab/README.md#load-a-tabs-code-on-demand) instead of in
+`AppModel.initAsync()`. Other users
+then do not wait for it, and a failed load affects only that tab. The Admin Console's Activity tab
+does this.
 
 ### Bind Grid State
 

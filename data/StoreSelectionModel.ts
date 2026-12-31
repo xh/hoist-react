@@ -8,6 +8,7 @@
 import {HoistModel} from '@xh/hoist/core';
 import {action, computed, observableRef, computedStruct} from '@xh/hoist/mobx';
 import {castArray, compact, remove, isEmpty, isEqual, union, map} from 'lodash';
+import {normalizeRecordId} from './impl/RecordId';
 import type {Store} from './Store';
 import type {StoreRecordId, StoreRecordOrId} from './StoreRecord';
 import {StoreRecord} from './StoreRecord';
@@ -122,7 +123,7 @@ export class StoreSelectionModel extends HoistModel {
         }
         const ids = records
             .map(it => {
-                return it instanceof StoreRecord ? it.id : it;
+                return it instanceof StoreRecord ? it.id : normalizeRecordId(it);
             })
             .filter(id => {
                 return this.store.getById(id, true);

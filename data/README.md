@@ -458,6 +458,23 @@ A `projectionOnly` store does not run the function. It adopts the value from its
 derived fields in a Cube, which can also run on group rows, see the
 [Cube README](cube/README.md#derived-fields).
 
+#### Load 64-bit integers that arrive as `bigint`
+
+Hoist accepts a `bigint` as input and converts it. It has no `bigint` field type. Some decoders,
+such as Protobuf-ES, produce a `bigint` for each 64-bit integer. Declare such a field as `'int'` or
+`'number'`, or as `'date'` or `'localDate'` if it holds epoch milliseconds. These types convert a
+`bigint` to a number. They throw an exception that names the field if the value is outside the safe
+integer range, because a number would lose digits. Declare a field that can hold larger values as
+`'string'`.
+
+**Avoid:** leaving such a field as `'auto'` or `'json'`. These types store the `bigint` as is, and
+`JSON.stringify` throws on it, for example when an app sends or tracks the value. An equality filter
+also does not match it, because a `FieldFilter` converts a `bigint` value to a number, or to a string
+if it is outside the safe integer range.
+
+A record ID can also be a `bigint`. See
+[Composite or Alternate IDs with `idSpec`](#composite-or-alternate-ids-with-idspec).
+
 ## Filter System
 
 **Files**: `filter/Filter.ts`, `filter/FieldFilter.ts`, `filter/CompoundFilter.ts`, `filter/FunctionFilter.ts`
@@ -1162,6 +1179,11 @@ const store = new Store({
     idSpec: 'productUUID'
 });
 ```
+
+Store converts a `bigint` ID to a string, whatever its size. Methods that take an ID convert it in the
+same way, so `getById(5n)` and `getById('5')` return the same record, but `getById(5)` does not.
+Declare a field that refers to such an ID as `'string'`. If every ID fits in a number and the app
+needs number IDs, convert them with `idSpec: data => Number(data.id)`.
 
 ### Querying Records
 

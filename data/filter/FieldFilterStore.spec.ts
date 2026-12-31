@@ -44,6 +44,21 @@ describe('FieldFilter', () => {
             expect(idsPassing(store, {field: 'day', op: '=', value: '2023-06-01'})).toEqual([2]);
         });
 
+        it('matches numeric fields against bigint filter values', () => {
+            const store = createStore(
+                [{name: 'qty', type: 'int'}],
+                [
+                    {id: 1, qty: 5n},
+                    {id: 2, qty: 25}
+                ]
+            );
+            expect(idsPassing(store, {field: 'qty', op: '=', value: 5n})).toEqual([1]);
+            expect(idsPassing(store, {field: 'qty', op: '=', value: [5n, 25n]})).toEqual([1, 2]);
+            expect(idsPassing(store, {field: 'qty', op: '>', value: 5n})).toEqual([2]);
+            // Too large for any value the field can hold.
+            expect(idsPassing(store, {field: 'qty', op: '<', value: 2n ** 63n})).toEqual([1, 2]);
+        });
+
         // v86.1.0 (e6facb56c, #3338) - these compared against midnight, so '> 2023-05-31'
         // included most of the 31st and '= 2023-05-31' matched only midnight.
         describe('on a timestamp field with LocalDate values', () => {

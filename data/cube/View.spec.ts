@@ -61,6 +61,25 @@ describe('View', () => {
             });
         });
 
+        it('groups and aggregates bigint values as numbers', () => {
+            const cube = autoDestroy(
+                new Cube({
+                    fields: [
+                        {name: 'year', type: 'int', isDimension: true},
+                        {name: 'qty', type: 'int', aggregator: 'SUM'},
+                        {name: 'maxQty', type: 'number', aggregator: 'MAX'}
+                    ],
+                    data: [
+                        {id: 1n, year: 2025n, qty: 10n, maxQty: 10n},
+                        {id: 2n, year: 2025, qty: 20, maxQty: 20}
+                    ]
+                })
+            );
+            const rows = cube.executeQuery({dimensions: ['year']});
+            expect(rows).toHaveLength(1);
+            expect(rows[0]).toMatchObject({year: 2025, qty: 30, maxQty: 20});
+        });
+
         it('labels a row with the string form of its dimension value', () => {
             // Apps match the 'null' label to render a placeholder for rows grouping blank values.
             const cube = autoDestroy(
