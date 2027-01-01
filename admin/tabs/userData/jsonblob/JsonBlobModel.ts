@@ -138,8 +138,17 @@ export class JsonBlobModel extends HoistModel {
             parentModel: this,
             entityName: 'jsonBlob',
             displayName: 'JSON Blob',
-            columnFields: ['name', 'owner', 'type', JBCol.archivedDate],
-            matchFields: ['name', 'owner', 'type', 'archivedDate']
+            matchFields: ['name', 'owner', 'type', 'archivedDate'],
+            columnFields: [
+                {field: 'name', width: 240},
+                {field: 'owner', width: 140},
+                {field: 'type', width: 140},
+                JBCol.archivedDate
+            ],
+            valueField: 'value',
+            jsonFields: ['value', 'meta', 'acl'],
+            // Each environment generates its own token, which views and pins refer to.
+            ignoreFields: ['token']
         });
     }
 

@@ -10,7 +10,8 @@ The comparison is structural. Two values that hold the same data are equal, what
 their keys or the formatting of their source text. An element inserted into an array is reported
 as one added element, not as a change to every element after it.
 
-Hoist uses it in the desktop ViewManager menu, to show the unsaved changes to the current view.
+Hoist uses it in two places. The desktop ViewManager menu shows the unsaved changes to the current
+view. The Admin Console compares a config, preference or JSON blob across environments.
 
 ## Architecture
 

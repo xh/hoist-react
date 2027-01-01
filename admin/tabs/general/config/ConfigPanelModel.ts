@@ -192,18 +192,17 @@ export class ConfigPanelModel extends HoistModel {
         this.differModel = new DifferModel({
             parentModel: this,
             entityName: 'config',
-            columnFields: ['name', {field: 'valueType', headerName: 'Type'}],
             matchFields: ['name'],
+            columnFields: [
+                {field: 'name', width: 240},
+                {field: 'valueType', headerName: 'Type', width: 80},
+                {field: 'groupName', headerName: 'Group', hidden: true}
+            ],
+            valueField: 'value',
+            valueTypeField: 'valueType',
+            jsonFields: ['value'],
             // Derived from each instance's typedClass code, not its stored config data.
-            ignoreFields: ['resolvedValue', 'defaultValue'],
-            valueRenderer: v => {
-                if (isNil(v)) return '';
-                return v.valueType === 'pwd'
-                    ? '*****'
-                    : !isNil(v.overrideValue)
-                      ? this.withOverrideWarning(v.value, {strike: true})
-                      : v.value;
-            }
+            ignoreFields: ['resolvedValue', 'defaultValue']
         });
     }
 
@@ -237,7 +236,7 @@ export class ConfigPanelModel extends HoistModel {
         }
     }
 
-    private withOverrideWarning(value, {strike = false}: {strike?: boolean} = {}) {
+    private withOverrideWarning(value) {
         return hbox({
             alignItems: 'center',
             children: [
@@ -248,11 +247,7 @@ export class ConfigPanelModel extends HoistModel {
                     children: value,
                     style: {overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}
                 })
-            ],
-            // {} rather than null - a null style clobbers Box's own inline layout styles.
-            style: strike
-                ? {color: 'var(--xh-text-color-muted)', textDecoration: 'line-through'}
-                : {}
+            ]
         });
     }
 }

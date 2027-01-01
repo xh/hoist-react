@@ -35,7 +35,7 @@ export const prefEditorDialog = hoistCmp.factory({
                         extraToolbarItems: () => {
                             return button({
                                 icon: Icon.diff(),
-                                text: 'Compare w/ Remote',
+                                text: 'Compare Environments',
                                 onClick: () => model.openDiffer()
                             });
                         }

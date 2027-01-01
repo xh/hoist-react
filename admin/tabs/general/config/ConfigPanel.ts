@@ -32,7 +32,7 @@ export const configPanel = hoistCmp.factory({
                 extraToolbarItems: () => [
                     button({
                         icon: Icon.diff(),
-                        text: 'Compare w/ Remote',
+                        text: 'Compare Environments',
                         onClick: () => model.openDiffer()
                     }),
                     toolbarSep(),
