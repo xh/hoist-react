@@ -219,7 +219,7 @@ export class AuthZeroClient extends BaseOAuthClient<AuthZeroClientConfig, AuthZe
     }
 
     private get loginScope(): string {
-        return union(this.idScopes, flatMap(this.config.accessTokens, 'scopes')).join(' ');
+        return union(this.idScopes, flatMap(this.accessSpecs, 'scopes')).join(' ');
     }
 
     private returningFromRedirect(): boolean {

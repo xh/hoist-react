@@ -65,7 +65,7 @@ also record it as an `xh.auth.method` tag on the `xh.client.auth` span.
 | `loginMethodMobile` | `'REDIRECT' \| 'POPUP'` | Login method on mobile. Default `'REDIRECT'` |
 | `autoRefreshSecs` | `number` | Background token refresh interval. Default `-1` (disabled). Should be significantly shorter than minimum token lifetime. Refreshes eager tokens, plus lazy tokens only once loaded |
 | `idScopes` | `string[]` | Additional scopes beyond the always-requested `['openid', 'email']` |
-| `accessTokens` | `Record<string, AccessTokenSpec>` | Named specs for access tokens to load for back-end resources |
+| `accessTokens` | `Record<string, AccessTokenSpec>` | Named specs for access tokens to load for back-end resources. Add more later with `addAccessTokenSpec()` |
 | `reloginEnabled` | `boolean` | Allow interactive popup re-login on token expiration. Default `false` |
 | `reloginTimeoutSecs` | `number` | Max time for interactive re-login. Default `60` |
 
@@ -196,6 +196,54 @@ Retrieve tokens at runtime via `oAuthClient.getAccessTokenAsync('hoistApi')`.
 The `autoRefreshSecs` timer leaves a lazy token alone until the app first loads it. After that, the
 timer keeps it fresh along with the eager tokens. A lazy token suits a resource that only some users
 can access - users who never request it never ask the provider for it.
+
+### Adding Specs at Runtime
+
+Some apps learn which APIs they need only after login, for example from a list of services on the
+server. Call `addAccessTokenSpec(key, spec)` to add a spec to an existing client, then get its token
+as usual:
+
+```typescript
+services.forEach(({name, scopes}) => {
+    oAuthClient.addAccessTokenSpec(name, {
+        scopes,
+        extraScopesToConsent: scopes, // MsalClient only - see below
+        fetchMode: 'lazy'
+    });
+});
+
+const token = await oAuthClient.getAccessTokenAsync('reports');
+```
+
+The client treats the spec like an entry in the `accessTokens` config:
+
+- Adding a spec does not request its token. The first `getAccessTokenAsync()` call does.
+- `getAllTokensAsync()` includes the token.
+- `autoRefreshSecs` follows the `fetchMode` of the spec. The timer requests an eager token at its next
+  refresh, even if the app has not asked for it. It leaves a lazy token alone until the app loads it.
+- You can add an equal spec under the same key again. A different spec for that key throws.
+- Specs last for the life of the client. Add them again after a page reload.
+
+The original login did not ask for the added scopes, so the provider can require another interactive
+login. With `reloginEnabled: true`, the client opens a login popup that includes the added scopes, then
+retries. Otherwise `getAccessTokenAsync()` throws an `Auth Expired` exception. The client opens at most
+one such popup per minute, so add all specs before you request the first token.
+
+**Entra ID:** The popup asks for the `loginScopes` and `extraScopesToConsent` of each spec, not its
+`scopes`. If a user or admin has not already consented to the scopes, set `extraScopesToConsent`.
+Without it, the popup cannot get consent and the retry fails.
+
+**Auth0:** A refresh token cannot get a scope that the original login did not request. `AuthZeroClient`
+gets the token through a hidden iframe instead, which needs the Auth0 session cookie. If that session
+has ended, or the browser blocks the cookie as third-party:
+
+- The request fails with `login_required`, and the Auth0 library clears all its cached tokens. The
+  user must log in again, even for tokens that worked before.
+- A login popup fixes this only if the `audience` of the spec matches the `audience` of the client.
+  The popup logs in to that one audience, so a token for any other audience still fails.
+
+An Auth0 custom domain on the same site as the app makes the cookie first-party, so the browser does
+not block it. If you know a scope at startup, put it in `accessTokens` so that the first login requests it.
 
 ## Token Class
 
