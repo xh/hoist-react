@@ -67,8 +67,9 @@ Three seeds drive the ramp:
 The dark theme sets its own hue, to match the selection blue. `--xh-neutral-depth` also lifts the
 dark fills that sit on a surface, such as `--xh-bg-highlight`.
 
-The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8,
-`--xh-text-color-highlight` step 11 and `--xh-border-color` step 5. Step 8 takes its lightness from
+The main theme vars read fixed steps: `--xh-text-color` step 10, `--xh-text-color-muted` step 8 and
+`--xh-text-color-highlight` step 11. `--xh-border-color` reads step 5 in the light theme and step 6
+in the dark theme, where step 5 is hard to see. Step 8 takes its lightness from
 `--xh-text-lightness-muted`, which muted text in a color also reads.
 
 **Rule for Hoist styles:** a gray is a ramp step, chosen by its job. Where no step fits, as with

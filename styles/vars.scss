@@ -199,7 +199,7 @@ body {
   --xh-appbar-user-profile-hover-color: var(--xh-orange-text-color);
 
   &:where(.xh-dark) {
-    --xh-appbar-border-color: var(--xh-neutral-5);
+    --xh-appbar-border-color: var(--xh-border-color);
     --xh-appbar-title-text-color: var(--xh-neutral-10);
   }
 
@@ -269,6 +269,9 @@ body {
   // Default border width.
   --xh-border-width: 1px;
 
+  &:where(.xh-dark) {
+    --xh-border-color: var(--xh-neutral-6);
+  }
 
   // Borders - one-stop definitions
   --xh-border-solid: #{(var(--xh-border-width) solid var(--xh-border-color))};
@@ -1207,10 +1210,6 @@ body {
   --xh-panel-title-intent-button-hover-bg: rgb(from var(--xh-white) r g b / 0.15);
   --xh-panel-title-intent-button-active-bg: rgb(from var(--xh-white) r g b / 0.25);
 
-  &:where(.xh-dark) {
-    --xh-panel-title-border-color: var(--xh-bg);
-  }
-
   //------------------------
   // Popups - dialogs, drawers and popovers
   //------------------------
@@ -1600,7 +1599,7 @@ body {
 
 
   &:where(.xh-dark) {
-    --xh-title-bg: oklch(calc(0.31 + var(--xh-neutral-depth)) calc(0.035 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
+    --xh-title-bg: oklch(calc(0.265 + var(--xh-neutral-depth)) calc(0.035 * var(--xh-neutral-tint)) var(--xh-neutral-hue));
     --xh-title-text-color: var(--xh-neutral-10);
   }
 
@@ -1608,7 +1607,7 @@ body {
   // Toolbars
   //------------------------
   --xh-toolbar-bg: var(--xh-bg-alt);
-  --xh-toolbar-border-color: var(--xh-neutral-5);
+  --xh-toolbar-border-color: var(--xh-border-color);
   --xh-toolbar-item-spacing: var(--xh-spacing-half);
   --xh-toolbar-font-size: var(--xh-font-size);
   // A standard toolbar is as tall as a panel header, so the two line up across adjacent panels.
