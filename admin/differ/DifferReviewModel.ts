@@ -98,7 +98,6 @@ export class DifferReviewModel extends HoistModel {
 
             const failedIds = failures.map(it => it.env.id),
                 applied = reject(operations, it => failedIds.includes(it.targetId));
-            this.trackApplied(applied, rowsById);
             await this.reloadAsync(applied);
 
             if (isEmpty(failures)) {
@@ -268,32 +267,15 @@ export class DifferReviewModel extends HoistModel {
         for (const [targetId, ops] of Object.entries(groupBy(operations, 'targetId'))) {
             const env = this.parent.getEnv(targetId);
             try {
-                await env.applyAsync(ops, ctx);
+                await env.applyAsync(
+                    ops.map(op => ({...op, source: this.parent.getEnv(op.sourceId).name})),
+                    ctx
+                );
             } catch (error) {
                 failures.push({env, error});
             }
         }
         return failures;
-    }
-
-    /** Record the changes that were written, for audit. */
-    private trackApplied(applied: DifferOperation[], rowsById: Record<string, DifferRow>) {
-        if (isEmpty(applied)) return;
-
-        const {parent} = this,
-            {spec, displayName} = parent;
-        XH.track({
-            category: 'Audit',
-            message: `Synced ${pluralize(displayName, applied.length, true)} across environments`,
-            data: {
-                operations: applied.map(({rowId, type, sourceId, targetId}) => ({
-                    record: getDifferRowLabel(rowsById[rowId], spec),
-                    type,
-                    from: parent.getEnv(sourceId).name,
-                    to: parent.getEnv(targetId).name
-                }))
-            }
-        });
     }
 
     /** Reload after a write, including the admin tab that opened the differ. */

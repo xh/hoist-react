@@ -54,6 +54,9 @@ import type {
     DifferStatus
 } from './Types';
 
+/** Config that holds the differ's own state, such as the records marked environment-specific. */
+const SOFT_CONFIG = 'xhDifferConfig';
+
 /**
  * Model for the Admin Console's cross-environment comparison of configs, preference definitions
  * and JSON blobs.
@@ -125,11 +128,19 @@ export class DifferModel extends HoistModel {
         return compact(map(this.targetIds, id => this.getEnv(id)));
     }
 
-    /** Records matched across the ready environments. */
+    /**
+     * Records matched across the ready environments. Leaves out the differ's own config, as a copy
+     * of it from one environment would replace the markings that admins made in another.
+     */
     @computed
     get rows(): DifferRow[] {
+        const isOwnConfig = (it: PlainObject) =>
+            this.entityName === 'config' && it.name === SOFT_CONFIG;
         return buildDifferRows(
-            this.readyEnvs.map(env => ({envId: env.id, records: env.records})),
+            this.readyEnvs.map(env => ({
+                envId: env.id,
+                records: reject(env.records, isOwnConfig)
+            })),
             this.spec,
             this.envSpecificIds
         );
@@ -583,14 +594,14 @@ export class DifferModel extends HoistModel {
                 conf: DifferSoftConfig = record ? JSON.parse(record.value) : null;
             this.setEnvSpecificIds(conf?.envSpecific?.[this.entityName] ?? [], !!record);
         } catch (e) {
-            this.logWarn('Failed to load xhDifferConfig', e);
+            this.logWarn(`Failed to load ${SOFT_CONFIG}`, e);
         }
     }
 
     /** The stored `xhDifferConfig` record, or null from a server too old to define it. */
     private async fetchSoftConfigRecordAsync(): Promise<PlainObject> {
         const {data} = await XH.fetchJson({url: 'configDiffAdmin/configs'});
-        return data.find(it => it.name === 'xhDifferConfig') ?? null;
+        return data.find(it => it.name === SOFT_CONFIG) ?? null;
     }
 
     @action

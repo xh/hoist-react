@@ -186,9 +186,16 @@ export class DifferEnvModel extends HoistModel {
         return data;
     }
 
-    /** Write the given creates, updates and deletes to this environment, in one transaction. */
-    async applyAsync(operations: DifferOperation[], ctx?: CallContext) {
-        const records = operations.map(({match, record}) => ({...match, remoteValue: record}));
+    /**
+     * Write the given creates, updates and deletes to this environment, in one transaction. This
+     * environment audits them, and names the source of each.
+     */
+    async applyAsync(operations: Array<DifferOperation & {source: string}>, ctx?: CallContext) {
+        const records = operations.map(({match, record, source}) => ({
+            ...match,
+            remoteValue: record,
+            source
+        }));
         await XH.fetchJson(
             {
                 url: this.apiUrl(`${this.entityName}DiffAdmin/applyRemoteValues`),

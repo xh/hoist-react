@@ -247,10 +247,41 @@ describe('DifferModel', () => {
 
         const [req] = hoistCore.requestsTo(remoteUrl('configDiffAdmin/applyRemoteValues'));
         expect(JSON.parse(req.form.records)).toEqual([
-            {name: 'changed', remoteValue: {name: 'changed', value: 'a'}},
-            {name: 'new', remoteValue: {name: 'new', value: 'n'}},
-            {name: 'retired', remoteValue: null}
+            {name: 'changed', remoteValue: {name: 'changed', value: 'a'}, source: 'Development'},
+            {name: 'new', remoteValue: {name: 'new', value: 'n'}, source: 'Development'},
+            {name: 'retired', remoteValue: null, source: 'Development'}
         ]);
+    });
+
+    // Each target environment audits what it receives, so a batch must name the source per record.
+    it('tells the target which environment each value came from, and logs nothing itself', async () => {
+        const model = await openDifferAsync({
+                local: [
+                    {name: 'one', value: 'a'},
+                    {name: 'two', value: 'a'}
+                ],
+                remote: [
+                    {name: 'one', value: 'b'},
+                    {name: 'two', value: 'a'}
+                ]
+            }),
+            track = vi.spyOn(XH, 'track');
+        model.addSnapshotEnv(
+            JSON.stringify({environment: 'Staging', data: [{name: 'two', value: 'c'}]})
+        );
+
+        model.targetIds = ['local'];
+        model.stage(['one'], {sourceId: REMOTE});
+        model.stage(['two'], {sourceId: model.envs[2].id});
+        await model.reviewModel.applyAsync();
+
+        const [req] = hoistCore.requestsTo('configDiffAdmin/applyRemoteValues'),
+            sources = JSON.parse(req.form.records).map(it => [it.name, it.source]);
+        expect(sources).toEqual([
+            ['one', 'UAT'],
+            ['two', 'Staging (snapshot)']
+        ]);
+        expect(track).not.toHaveBeenCalled();
     });
 
     it('applies nothing if a target record changed after it was loaded', async () => {
@@ -286,11 +317,10 @@ describe('DifferModel', () => {
         expect(hoistCore.requestsTo(remoteUrl('configDiffAdmin/applyRemoteValues'))).toEqual([]);
     });
 
-    it('keeps the changes of an environment whose write failed, and audits only the rest', async () => {
+    it('keeps the changes of an environment whose write failed, and only those', async () => {
         const local = [{name: 'conf', value: 'a'}],
             model = await openDifferAsync({local, remote: [{name: 'conf', value: 'b'}]}),
-            handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {}),
-            track = vi.spyOn(XH, 'track');
+            handleException = vi.spyOn(XH, 'handleException').mockImplementation(() => {});
         hoistCore.route('POST', remoteUrl('configDiffAdmin/applyRemoteValues'), () =>
             authFailure(500)
         );
@@ -308,11 +338,6 @@ describe('DifferModel', () => {
 
         expect(handleException).toHaveBeenCalledOnce();
         expect(model.operations.map(it => it.targetId)).toEqual([REMOTE]);
-        expect(track).toHaveBeenCalledOnce();
-        expect(track.mock.calls[0][0]).toMatchObject({
-            category: 'Audit',
-            data: {operations: [{record: 'conf', type: 'update', to: 'Development'}]}
-        });
     });
 
     it('lists the changes for two environments of one name as separate targets', async () => {
@@ -404,6 +429,20 @@ describe('DifferModel', () => {
         expect(req.json.data.id).toBe(7);
         expect(JSON.parse(req.json.data.value)).toEqual({envSpecific: {config: ['host']}});
         expect(statusOf(model, 'host')).toBe('expected');
+    });
+
+    it('never compares or copies xhDifferConfig, which would erase markings made here', async () => {
+        const conf = (ids: string[]) => ({
+                name: 'xhDifferConfig',
+                value: JSON.stringify({envSpecific: {config: ids}})
+            }),
+            model = await openDifferAsync({local: [conf(['host'])], remote: [conf([])]});
+
+        model.stageAllDifferences();
+
+        expect(model.rows).toEqual([]);
+        expect(model.changes).toEqual([]);
+        expect(model.supportsEnvSpecific).toBe(true);
     });
 
     it('cannot mark records as environment-specific on a server without xhDifferConfig', async () => {

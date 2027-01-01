@@ -7,7 +7,10 @@
   in each environment, such as a host name. Requires a hoist-core version that provides the
   `xhDifferConfig` config.
 * `xhAppInstances` now accepts each environment as an object with a `name` and a `url`, as well as a
-  plain URL.
+  plain URL. Keep plain URLs in any environment that runs an earlier hoist-react version, which
+  cannot read the object form.
+* Changes applied with those tools are recorded in Activity Tracking in each environment that they
+  change. Requires hoist-core 47 in that environment.
 
 ### ⚙️ Technical
 

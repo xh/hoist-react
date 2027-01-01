@@ -76,7 +76,7 @@ hoist-react major you cross (v73 on).
 
 | hoist-react | Min Core Required | Recommended Core | Max Core Tested | Notes |
 |---|---|---|---|---|
-| 94.0 | -- | 47.0 | | Marking records as environment-specific in the Admin Console compare tools needs core 47 (`xhDifferConfig`) |
+| 94.0 | -- | 47.0 | | Admin Console compare tools: marking records as environment-specific (`xhDifferConfig`), and an audit entry in each environment they write to, need core 47 there |
 | 93.0 | -- | 45.2 | | Multi-sheet workbook export (`GridExportService.exportWorkbookAsync`) needs core 45.2 |
 | 92.0 | 45.0.0 | 45.0 | 45.0 | No new hoist-core requirement |
 | 91.0 | 45.0.0 | 45.0 | 45.0 | Released together with hoist-core 45 - upgrade both |
