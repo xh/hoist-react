@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 /**
  * Helpers for NumberInput's `displayWithCommas: 'always'` mode, which groups digits while the user
  * types. Commas are the only characters a reformat adds or removes, so the caret is tracked as a

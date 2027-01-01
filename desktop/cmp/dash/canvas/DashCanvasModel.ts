@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {wait} from '@xh/hoist/promise';
 import type {LayoutItem} from '@xh/hoist/kit/react-grid-layout';
 import type {Persistable} from '@xh/hoist/core';

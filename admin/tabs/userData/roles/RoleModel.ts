@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {getAppModel} from '@xh/hoist/admin/AdminUtils';
 import {SelectionRouteModel} from '@xh/hoist/admin/routing/SelectionRouteModel';
 import {RecategorizeDialogModel} from '@xh/hoist/admin/tabs/userData/roles/recategorize/RecategorizeDialogModel';

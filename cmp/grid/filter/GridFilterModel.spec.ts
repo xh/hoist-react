@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {type GridConfig, type GridFilterModel, GridModel} from '@xh/hoist/cmp/grid';
 import {FieldFilter, Store, type StoreRecord} from '@xh/hoist/data';
 import {wait} from '@xh/hoist/promise';

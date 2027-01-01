@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {DayPickerProps, Matcher} from '@xh/hoist/kit/react-day-picker';
 import type {LocalDate} from '@xh/hoist/utils/datetime';
 import {isLocalDate} from '@xh/hoist/utils/datetime';

@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 .xh-swatch {
   // Shadow tone at low alpha darkens any swatch color.
   --_swatch-hairline-color: rgb(from var(--xh-shadow-color) r g b / 0.15);

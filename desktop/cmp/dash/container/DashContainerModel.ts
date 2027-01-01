@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {frame} from '@xh/hoist/cmp/layout';
 import type {Persistable, PlainObject, RefreshMode, RenderMode} from '@xh/hoist/core';
 import {PersistableState, PersistenceProvider, TaskObserver, XH} from '@xh/hoist/core';

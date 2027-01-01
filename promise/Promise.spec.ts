@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {TaskObserver, XH} from '@xh/hoist/core';
 import {autorun, observable} from '@xh/hoist/mobx';
 import {debouncePromise, never, resolve, wait, waitFor} from '@xh/hoist/promise';

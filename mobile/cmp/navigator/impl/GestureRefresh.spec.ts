@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {XH} from '@xh/hoist/core';
 import {GestureRefreshModel} from '@xh/hoist/mobile/cmp/navigator/impl/GestureRefreshModel';
 import {initTestAppAsync} from '@xh/hoist/test-support';

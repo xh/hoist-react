@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import type {BaseFieldConfig} from '@xh/hoist/cmp/form/field/BaseFieldModel';
 import type {TooltipConfig} from '@xh/hoist/cmp/tooltip';
 import type {RuleLike} from '@xh/hoist/data';

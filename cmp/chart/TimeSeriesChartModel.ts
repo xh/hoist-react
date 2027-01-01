@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {ReactNode} from 'react';
 import {isBoolean, isEqual, isFinite, isNil, keyBy, omit, sortBy} from 'lodash';
 import type {ContextMenuSpec, PersistOptions, PlainObject} from '@xh/hoist/core';

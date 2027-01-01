@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {createObservableRef} from '@xh/hoist/utils/react';
 import {isNil, remove} from 'lodash';
 import type {ReactElement} from 'react';

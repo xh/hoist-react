@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {type PlainObject, XH} from '@xh/hoist/core';
 import {isArray, isPlainObject, mapValues, pick, pickBy} from 'lodash';
 import {http, HttpResponse, type HttpHandler, matchRequestUrl} from 'msw';

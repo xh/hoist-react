@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 /**
  * Trigger a browser file download by navigating to a URL.
  * Pass an optional filename to override the name suggested by the server or URL.

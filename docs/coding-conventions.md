@@ -690,21 +690,6 @@ this.sortable = withDefault(sortable, true);
 
 ## Comments and Documentation
 
-### Copyright Header
-
-Every hoist-react source file begins with the copyright header:
-
-```typescript
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-```
-
-The year reflects the current copyright year. Application code does not use this header.
-
 ### Section Dividers
 
 See [Class Structure > Section Dividers](#section-dividers) above. Comment dividers are also used

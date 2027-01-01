@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {buttonTooltipOpenDelay} from '@xh/hoist/cmp/button/impl/ButtonTooltip';
 import type {PopoverProps, PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {popoverImpl} from '@xh/hoist/cmp/popover/impl/PopoverImpl';

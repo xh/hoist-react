@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {Theme, ThemeDefaultParams} from '@xh/hoist/kit/ag-grid';
 import {themeBalham} from '@xh/hoist/kit/ag-grid';
 import {isEmpty, sortBy, toPairs} from 'lodash';

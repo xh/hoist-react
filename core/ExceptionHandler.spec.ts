@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {ExceptionHandlerOptions, LoadSpec, ToastSpec} from '@xh/hoist/core';
 import {ExceptionHandler, HoistModel, XH} from '@xh/hoist/core';
 import type {HoistException} from '@xh/hoist/exception';

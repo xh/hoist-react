@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {AgColumn, CellRange, GridApi, IRowNode, RowPosition} from '@xh/hoist/kit/ag-grid';
 import {HoistModel, type Some} from '@xh/hoist/core';
 import {StoreRecord, type StoreRecordId, type StoreRecordOrId} from '@xh/hoist/data';

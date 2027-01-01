@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {PopoverTargetProps} from '@xh/hoist/cmp/popover';
 import {forEach, isFunction} from 'lodash';
 import type {SyntheticEvent} from 'react';

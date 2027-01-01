@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {CellContext, Column, ColumnRenderer} from '@xh/hoist/cmp/grid';
 import {getCellClasses} from '@xh/hoist/cmp/grid/impl/Utils';
 import {div, span} from '@xh/hoist/cmp/layout';

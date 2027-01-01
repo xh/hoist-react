@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {Placement} from '@floating-ui/react';
 import {div, path, svg} from '@xh/hoist/cmp/layout';
 import type {ReactElement, RefObject} from 'react';

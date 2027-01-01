@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {diffJson, formatCanonicalJson, listJsonDiffChanges} from '@xh/hoist/cmp/jsondiff';
 import type {JsonDiffNode} from '@xh/hoist/cmp/jsondiff';
 import {describe, expect, it} from 'vitest';

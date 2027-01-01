@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import type {HoistBase, HoistService, HoistModel} from '../';
 import {isNil} from 'lodash';
 import type {Cube, Store, View} from '@xh/hoist/data';

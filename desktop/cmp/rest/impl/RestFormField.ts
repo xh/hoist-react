@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import type {BaseFieldModel} from '@xh/hoist/cmp/form';
 import {hoistCmp, uses} from '@xh/hoist/core';

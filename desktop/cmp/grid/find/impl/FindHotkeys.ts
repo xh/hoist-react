@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {HotkeyConfig} from '@xh/hoist/desktop/hooks';
 import {hotkeysRegistry} from '@xh/hoist/desktop/hooks/impl/HotkeysRegistry';
 import {comboMatches, getKeyCombo, parseKeyCombo} from '@xh/hoist/desktop/hooks/impl/KeyCombo';

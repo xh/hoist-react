@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import {shallowEqualArrays} from '@xh/hoist/utils/impl';
 import {sortedIndex, sortedIndexOf} from 'lodash';
 import type {AggregationContext} from './AggregationContext';

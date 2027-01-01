@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {card} from '@xh/hoist/cmp/card';
 import {kbd, span} from '@xh/hoist/cmp/layout';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';

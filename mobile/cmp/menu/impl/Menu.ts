@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {a, div, hspacer, vbox} from '@xh/hoist/cmp/layout';
 import type {ElementFactory, MenuItemLike} from '@xh/hoist/core';
 import {

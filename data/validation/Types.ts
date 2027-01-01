@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {BaseFieldModel} from '@xh/hoist/cmp/form';
 import type {Awaitable, PlainObject, Some} from '@xh/hoist/core';
 import type {Rule, StoreRecord, StoreRecordId} from '@xh/hoist/data';

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 /**
  * Correctness suite for the pure pivot structure module. Scenario matrices collect error strings
  * and `check` asserts each list empty - see the Harness section below.

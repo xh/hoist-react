@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 /**
  * Measures text widths in the grid cell font with a hidden canvas. Used by `ColumnWidthCalculator`
  * to rank the values of a column before it measures the widest few in the DOM.

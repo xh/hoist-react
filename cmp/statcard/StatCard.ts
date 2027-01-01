@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import classNames from 'classnames';
 import {isEmpty, max, sumBy} from 'lodash';
 import {Children, useId, useLayoutEffect, useRef, useState} from 'react';

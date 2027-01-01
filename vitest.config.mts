@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import configureVitest from '@xh/hoist-dev-utils/configureVitest';
 import {configDefaults, defineConfig, mergeConfig} from 'vitest/config';
 

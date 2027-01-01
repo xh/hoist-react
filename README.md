@@ -189,5 +189,6 @@ might help a project, please [contact us](https://xh.io)!
 
 ---
 
-info@xh.io | https://xh.io
-Copyright 2026 Extremely Heavy Industries Inc.
+info@xh.io | <https://xh.io>
+
+Copyright Extremely Heavy Industries, Inc.

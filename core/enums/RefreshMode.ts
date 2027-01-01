@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 /**
  * Options for how content should be refreshed via their built-in RefreshContextModel when they
  * receive a refresh request while inactive/hidden or are (re)activated by their parent container.

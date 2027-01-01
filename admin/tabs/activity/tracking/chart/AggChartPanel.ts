@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {checkbox, select} from '@xh/hoist/cmp/input';
 import {chart} from '@xh/hoist/cmp/chart';
 import {creates, hoistCmp} from '@xh/hoist/core';

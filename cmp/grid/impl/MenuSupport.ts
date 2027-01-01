@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {compact, isEmpty, isFunction, isNil, isString, sortBy, uniq} from 'lodash';
 import {copyToClipboard, getTestId, TEST_ID} from '@xh/hoist/utils/js';
 import {hoistCmp, type HoistProps, type HSide, isMenuHeading, type Some, XH} from '@xh/hoist/core';

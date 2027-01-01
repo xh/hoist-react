@@ -43,7 +43,8 @@ Hoist is not and does not claim to be fully secure "out of the box" - it is depe
 application developers to make and implement security decisions appropriate to their particular
 application and its deployment.
 
-------------------------------------------
+---
 
-📫☎️🌎 info@xh.io | https://xh.io/contact
-Copyright © 2026 Extremely Heavy Industries Inc. - all rights reserved
+info@xh.io | <https://xh.io>
+
+Copyright Extremely Heavy Industries, Inc.

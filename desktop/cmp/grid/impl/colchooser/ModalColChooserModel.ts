@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {DialogModel} from '@xh/hoist/cmp/dialog';
 import type {ColChooserMode} from '@xh/hoist/cmp/grid';
 import {managed} from '@xh/hoist/core';

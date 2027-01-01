@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import type {Persistable, PersistOptions, RenderMode} from '@xh/hoist/core';
 import {HoistModel, PersistableState, PersistenceProvider, persistOptions} from '@xh/hoist/core';
 import {throwIf} from '@xh/hoist/utils/js';

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {HoistModel, TaskObserver} from '@xh/hoist/core';
 import type {RuleLike, ValidationResult, ValidationState} from '@xh/hoist/data';
 import {genDisplayName, required, Rule} from '@xh/hoist/data';

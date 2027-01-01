@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type * as MsalBrowser from '@azure/msal-browser';
 import type {AccountInfo, IPublicClientApplication} from '@azure/msal-browser';
 import {

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {ExcelFormat} from '@xh/hoist/cmp/grid';
 import type {CallContext, PlainObject, TrackOptions} from '@xh/hoist/core';
 import {HoistService, XH} from '@xh/hoist/core';

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {LoadSpec, Span} from '@xh/hoist/core';
 import {type CallContext, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
 import {never, wait} from '@xh/hoist/promise';

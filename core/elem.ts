@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {TEST_ID} from '@xh/hoist/utils/js';
 import {castArray, isArray, isFunction, isNil, isNumber, isPlainObject, isString} from 'lodash';
 import type {ComponentType, JSX, Key, ReactElement, ReactNode} from 'react';

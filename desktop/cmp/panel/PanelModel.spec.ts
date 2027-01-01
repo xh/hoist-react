@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {PanelModel, type PanelConfig, type PanelModelDefaults} from '@xh/hoist/desktop/cmp/panel';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';

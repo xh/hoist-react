@@ -77,9 +77,3 @@ debuggable for application developers.
 
 - [hoist-dev-utils](https://github.com/xh/hoist-dev-utils) - Rsbuild configuration and build tooling
 - [Toolbox rsbuild.config.mjs](https://github.com/xh/toolbox/blob/develop/client-app/rsbuild.config.mjs) - Example configuration in a Hoist application
-
-
-------------------------------------------
-
-☎️ info@xh.io | <https://xh.io>
-Copyright © 2026 Extremely Heavy Industries Inc.

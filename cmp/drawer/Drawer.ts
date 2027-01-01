@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {BaseDialogProps} from '@xh/hoist/cmp/dialog';
 import {dialogLayer} from '@xh/hoist/cmp/dialog/impl/DialogLayer';
 import type {Side} from '@xh/hoist/core';

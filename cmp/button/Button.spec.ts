@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {Button, button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
 import {popover} from '@xh/hoist/cmp/popover';
 import {hoistCmp, TaskObserver} from '@xh/hoist/core';

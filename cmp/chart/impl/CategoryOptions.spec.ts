@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {CategorySeriesSpec, ResolvedCategorySeries} from '@xh/hoist/cmp/chart';
 import type {CategoryChartSpec} from '@xh/hoist/cmp/chart/impl/CategoryChartSpec';
 import {LocalDate} from '@xh/hoist/utils/datetime';

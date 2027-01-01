@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {CategoryChartModel, ChartModel, TimeSeriesChartModel} from '@xh/hoist/cmp/chart';
 import {unescapeCsvRows} from '@xh/hoist/cmp/chart/impl/ChartCsv';
 import {escapeChartText} from '@xh/hoist/cmp/chart/impl/ChartSpecSupport';

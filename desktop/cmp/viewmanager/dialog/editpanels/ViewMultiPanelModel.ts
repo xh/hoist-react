@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import {FormModel} from '@xh/hoist/cmp/form';
 import type {ViewInfo, ViewUpdateSpec} from '@xh/hoist/cmp/viewmanager';
 import {HoistModel, managed} from '@xh/hoist/core';

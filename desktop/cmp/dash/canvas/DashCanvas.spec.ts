@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {hoistCmp, type PlainObject, uses} from '@xh/hoist/core';
 import {dashCanvas, DashCanvasModel, type DashCanvasItemState} from '@xh/hoist/desktop/cmp/dash';
 import {initTestAppAsync} from '@xh/hoist/test-support';

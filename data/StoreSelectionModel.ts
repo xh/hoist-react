@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 import {HoistModel} from '@xh/hoist/core';
 import {action, computed, observableRef, computedStruct} from '@xh/hoist/mobx';
 import {castArray, compact, remove, isEmpty, isEqual, union, map} from 'lodash';

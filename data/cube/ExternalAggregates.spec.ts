@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {PlainObject} from '@xh/hoist/core';
 import {
     BucketSpec,
@@ -447,7 +441,7 @@ describe('Cube info', () => {
         expect(view.info).toEqual({asOf: 1, riskAsOf: 2});
     });
 
-    it('keeps each source\'s info when data and external aggregates load together', async () => {
+    it("keeps each source's info when data and external aggregates load together", async () => {
         const cube = createCube();
         await cube.loadAsync({
             data: POSITIONS,

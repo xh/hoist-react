@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {creates, hoistCmp, HoistModel, type HoistProps} from '@xh/hoist/core';
 import {menuButton, type MenuButtonProps} from '@xh/hoist/cmp/button';
 import {bindable} from '@xh/hoist/mobx';

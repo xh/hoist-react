@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 /**
  * Classes set on the document root while the user works with the mouse, under which focus
  * outlines are hidden. Pressing Tab clears them, so keyboard users see where focus is.

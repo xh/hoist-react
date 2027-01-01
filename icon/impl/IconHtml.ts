@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {AbstractElement, IconName, IconPrefix} from '@fortawesome/fontawesome-svg-core';
 import {findIconDefinition, icon, toHtml} from '@fortawesome/fontawesome-svg-core';
 import classNames from 'classnames';

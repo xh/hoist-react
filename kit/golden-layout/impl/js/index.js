@@ -1,10 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
-
 // ESM barrel for the forked golden-layout 1.5.9 source. Order matches the
 // gulp concat order from the original golden-layout build, with utils first
 // (provides lm.utils.copy/extend used at module load by other files), and

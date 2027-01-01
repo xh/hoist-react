@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {Persistable, PersistOptions} from '@xh/hoist/core';
 import {HoistModel, PersistableState, PersistenceProvider} from '@xh/hoist/core';
 import {action, bindable, computed, observable, observableRef, runInAction} from '@xh/hoist/mobx';

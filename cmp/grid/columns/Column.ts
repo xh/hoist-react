@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {div, li, span, ul} from '@xh/hoist/cmp/layout';
 import type {HAlign, HSide, Intent, PlainObject, Some, Thunkable} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {headerTooltipComponent} from '@xh/hoist/cmp/grid/impl/HeaderTooltip';
 import {getAgHeaderClassFn} from '@xh/hoist/cmp/grid/impl/Utils';
 import type {HAlign, PlainObject, Some, Thunkable} from '@xh/hoist/core';

@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import {date, grid, GridModel, localDate, number, type ColumnSpec} from '@xh/hoist/cmp/grid';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {zoneGrid, ZoneGridModel} from '@xh/hoist/cmp/zoneGrid';

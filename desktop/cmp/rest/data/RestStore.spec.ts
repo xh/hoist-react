@@ -1,9 +1,3 @@
-/*
- * This file belongs to Hoist, an application development toolkit
- * developed by Extremely Heavy Industries (www.xh.io | info@xh.io)
- *
- * Copyright © 2026 Extremely Heavy Industries Inc.
- */
 import type {RestStoreConfig} from '@xh/hoist/desktop/cmp/rest';
 import {RestStore} from '@xh/hoist/desktop/cmp/rest';
 import {initTestAppAsync, server, xhUrl} from '@xh/hoist/test-support';
