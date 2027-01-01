@@ -289,7 +289,7 @@ desktop and 200px on mobile. A desktop input's size sets its own natural width. 
 | A parent that sizes to its content | Its natural width |
 | Any parent, for a desktop `DateInput` | Its natural width, which fits its date format |
 | A block, a vbox or a `FormField`, for an `IconPicker` | Its natural width |
-| A toolbar or panel header, for a `Picker`, `IconPicker` or `ColorInput` | Its content, as for a button |
+| A row, for a `Picker` or `IconPicker` with `styleButtonAsInput: false` | Its content, as for a button |
 
 An explicit `width` or `flex` prop wins over the default. Use `flex: 1` to fill a row. Use
 `width: 'fit-content'` to keep an input at its natural width where it would fill. A desktop
@@ -303,6 +303,19 @@ input with a margin still fits its parent.
 toolbar(
     select({bind: 'region', options}), // 160px, its natural width on desktop
     textInput({bind: 'query', flex: 1}) // takes the rest of the row
+);
+
+// Grows with the space in the bar, within limits. Its width does not change with its value.
+toolbar(
+    picker({
+        bind: 'states',
+        options: usStates,
+        enableMulti: true,
+        multiSelectButtonStyle: 'values',
+        flex: 1,
+        minWidth: 160,
+        maxWidth: 400
+    })
 );
 
 formField({field: 'notes', children: textArea()}); // fills the field
