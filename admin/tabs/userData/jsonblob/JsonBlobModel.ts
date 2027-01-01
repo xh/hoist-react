@@ -146,7 +146,9 @@ export class JsonBlobModel extends HoistModel {
                 JBCol.archivedDate
             ],
             valueField: 'value',
-            jsonFields: ['value', 'meta', 'acl']
+            jsonFields: ['value', 'meta', 'acl'],
+            // Each environment generates its own token, which views and pins refer to.
+            ignoreFields: ['token']
         });
     }
 

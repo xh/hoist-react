@@ -226,6 +226,7 @@ export class DifferEnvModel extends HoistModel {
                     isAdmin: XH.getUser().isHoistAdmin
                 });
         } catch (e) {
+            this.logError('Failed to load records', e);
             return () => this.setFailed('error');
         }
     }

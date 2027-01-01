@@ -122,7 +122,8 @@ export class DifferReviewModel extends HoistModel {
     private createGridModel(): GridModel {
         const {parent} = this;
         return new GridModel({
-            groupBy: 'target',
+            // By id - two environments can share a name.
+            groupBy: 'targetId',
             sortBy: 'record',
             selModel: 'disabled',
             showHover: true,
@@ -133,10 +134,12 @@ export class DifferReviewModel extends HoistModel {
                     {name: 'isProduction', type: 'bool'}
                 ]
             },
-            groupRowRenderer: ({value, node}) =>
-                node.allLeafChildren[0]?.data?.data.isProduction
-                    ? fragment(value, chip({children: 'Production', intent: 'danger'}))
-                    : value,
+            groupRowRenderer: ({node}) => {
+                const {target, isProduction} = node.allLeafChildren[0]?.data?.data ?? {};
+                return isProduction
+                    ? fragment(target, chip({children: 'Production', intent: 'danger'}))
+                    : target;
+            },
             columns: [
                 {
                     ...actionCol,
@@ -149,6 +152,7 @@ export class DifferReviewModel extends HoistModel {
                         }
                     ]
                 },
+                {field: {name: 'targetId', type: 'string'}, hidden: true},
                 {field: {name: 'target', type: 'string'}, hidden: true},
                 {
                     field: {name: 'record', type: 'string'},
@@ -181,6 +185,7 @@ export class DifferReviewModel extends HoistModel {
                 return {
                     id: `${rowId}|${targetId}`,
                     operation,
+                    targetId,
                     target: target.name,
                     isProduction: target.isProduction,
                     record: getDifferRowLabel(rowsById[rowId], parent.spec),

@@ -29,7 +29,7 @@ export const differDetail = hoistCmp.factory({
             title: title ?? 'Detail',
             icon: Icon.detail(),
             compactHeader: true,
-            headerItems: row ? [chip({children: STATUS_LABELS[row.status], size: 'compact'})] : [],
+            headerItems: row ? [chip({children: STATUS_LABELS[row.status]})] : [],
             modelConfig: {side: 'bottom', defaultSize: 300, collapsible: true, resizable: true},
             children: row
                 ? jsonDiff({model: jsonDiffModel})

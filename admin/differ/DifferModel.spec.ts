@@ -7,6 +7,7 @@
 // Load the Admin Console as an app does - ConfigPanelModel alone hits an import cycle.
 import '@xh/hoist/admin/AppModel';
 import {ConfigPanelModel} from '@xh/hoist/admin/tabs/general/config/ConfigPanelModel';
+import {JsonBlobModel} from '@xh/hoist/admin/tabs/userData/jsonblob/JsonBlobModel';
 import type {PlainObject} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
 import {authFailure, hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
@@ -105,6 +106,25 @@ describe('DifferModel', () => {
             canWrite: false
         });
         expect(statusOf(model, 'conf')).toBe('value');
+    });
+
+    // Regression: each environment generates its own token for a blob. Every blob read as
+    // different, and an update wrote the source's token over the one that views and pins refer to.
+    it('ignores the token of a JSON blob', async () => {
+        const blob = {name: 'view', owner: 'jdoe', type: 'xhView', value: '{}'};
+        hoistCore.route('GET', 'jsonBlobDiffAdmin/jsonBlobs', () => ({
+            data: [{...blob, token: 'aaaa1111'}]
+        }));
+        // The differ reads its own settings from a config.
+        hoistCore.route('GET', 'configDiffAdmin/configs', () => ({data: []}));
+        const panelModel = new JsonBlobModel();
+        onTestFinished(() => panelModel.destroy());
+        panelModel.openDiffer();
+        const model = panelModel.differModel;
+        model.addSnapshotEnv(JSON.stringify({data: [{...blob, token: 'bbbb2222'}]}));
+        await hoistCore.settleAsync();
+
+        expect(model.rows.map(it => it.status)).toEqual(['identical']);
     });
 
     //------------------------
@@ -293,6 +313,21 @@ describe('DifferModel', () => {
             category: 'Audit',
             data: {operations: [{record: 'conf', type: 'update', to: 'Development'}]}
         });
+    });
+
+    it('lists the changes for two environments of one name as separate targets', async () => {
+        const model = await openDifferAsync({
+            local: [{name: 'conf', value: 'a'}],
+            remote: [{name: 'conf', value: 'b'}],
+            remoteEnvironment: XH.environmentService.get('appEnvironment')
+        });
+        model.addSnapshotEnv(JSON.stringify({data: [{name: 'conf', value: 'c'}]}));
+        model.targetIds = ['local', REMOTE];
+        model.stage(['conf'], {sourceId: model.envs[2].id});
+
+        const {gridModel} = model.reviewModel;
+        expect(gridModel.groupBy).toEqual(['targetId']);
+        expect(gridModel.store.records.map(it => it.get('targetId'))).toEqual(['local', REMOTE]);
     });
 
     // Regression: a source that fails a reload has no records. Each staged update then looked

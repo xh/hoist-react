@@ -13,3 +13,5 @@
 
 * The Admin Console tools that compare environments no longer report a difference in
   `overrideValue`, which belongs to the instance config of each environment.
+* Those tools no longer compare or copy the `token` of a JSON blob. Each environment generates its
+  own token.
