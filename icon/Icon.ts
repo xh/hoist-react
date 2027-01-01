@@ -9,7 +9,7 @@ import type {FontAwesomeIconProps} from '@fortawesome/react-fontawesome';
 import {div} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent, Thunkable} from '@xh/hoist/core';
 import {type ColorName, Colors} from '@xh/hoist/core/color/Colors';
-import {apiDeprecated, logWarn, throwIf} from '@xh/hoist/utils/js';
+import {logWarn, throwIf} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
 import {last, split, toLower} from 'lodash';
 import type {ReactElement} from 'react';
@@ -22,9 +22,6 @@ import './Icon.scss';
 export interface IconProps extends HoistProps, Partial<Omit<FontAwesomeIconProps, 'ref'>> {
     /** Name of the icon in FontAwesome (e.g. `'cog'`). */
     faName?: IconName;
-
-    /** @deprecated - use `faName` instead. Will be removed in v91. */
-    iconName?: IconName;
 
     /** Weight / family style of the icon. */
     prefix?: HoistIconPrefix;
@@ -903,6 +900,12 @@ export const iconFactories = {
     window(p?: IconProps) {
         return Icon.icon({...p, faName: 'window'});
     },
+    windowMaximize(p?: IconProps) {
+        return Icon.icon({...p, faName: 'window-maximize'});
+    },
+    windowRestore(p?: IconProps) {
+        return Icon.icon({...p, faName: 'window-restore'});
+    },
     wrench(p?: IconProps) {
         return Icon.icon({...p, faName: 'wrench'});
     },
@@ -1102,10 +1105,9 @@ export const Icon = {
      * code via {@link Icon.register} - that will import it into the FA library, return a typed
      * factory for it, and make it available to {@link IconPicker}.
      */
-    icon(opts: SetRequired<IconProps, 'faName'> | SetRequired<IconProps, 'iconName'>): any {
+    icon(opts: SetRequired<IconProps, 'faName'>): any {
         let {
             faName,
-            iconName,
             prefix = 'far',
             className,
             intent,
@@ -1117,14 +1119,6 @@ export const Icon = {
             style,
             ...rest
         } = opts ?? {};
-        if (iconName && !faName) {
-            apiDeprecated('IconProps.iconName', {
-                v: 'v91',
-                msg: "Use 'faName' instead - or register the icon via Icon.register() and use the factory it returns.",
-                source: 'Icon'
-            });
-            faName = iconName;
-        }
         if (color) {
             style = {...style, color: Colors.resolve(color, muted ? 'muted' : 'base')};
         } else if (intent) {

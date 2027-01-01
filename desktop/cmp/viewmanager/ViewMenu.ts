@@ -86,6 +86,7 @@ function getOtherMenuItems(model: ViewManagerLocalModel, testId: string): MenuIt
     const {parent} = model;
     const {
         enableAutoSave,
+        enableShowChanges,
         autoSaveUnavailableReason,
         autoSave,
         isViewSavable,
@@ -120,6 +121,7 @@ function getOtherMenuItems(model: ViewManagerLocalModel, testId: string): MenuIt
             icon: Icon.diff(),
             text: 'Show Changes...',
             testId: getTestId(testId, 'show-changes'),
+            omit: !enableShowChanges,
             disabled: !isValueDirty,
             actionFn: () => model.changesDialogModel.open()
         },

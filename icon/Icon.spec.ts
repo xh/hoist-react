@@ -233,14 +233,6 @@ describe('Icon', () => {
         });
     });
 
-    describe('icon', () => {
-        it('still renders an icon passed by the deprecated iconName', () => {
-            vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-            expect(Icon.icon({iconName: 'plus'}).props.faName).toBe('plus');
-        });
-    });
-
     describe('color', () => {
         const svgOf = (icon: any) => render(icon).container.querySelector('svg');
 

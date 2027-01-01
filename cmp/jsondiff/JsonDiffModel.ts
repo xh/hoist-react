@@ -141,7 +141,10 @@ export class JsonDiffModel extends HoistModel {
             expandLevel: -1,
             selModel: 'single',
             showHover: true,
-            sortBy: null,
+            rowBorders: true,
+            cellBorders: true,
+            // Keep document order when a later load adds rows among the rows already shown.
+            sortBy: 'index',
             emptyText: 'No differences.',
             // Fit the property column to its content, which indents with each level.
             autosizeOptions: {mode: 'managed', showMask: false},
@@ -151,6 +154,7 @@ export class JsonDiffModel extends HoistModel {
                 fields: [
                     {name: 'key', type: 'string'},
                     {name: 'path', type: 'string'},
+                    {name: 'index', type: 'int'},
                     {name: 'status', type: 'string'},
                     {name: 'change', type: 'string'},
                     {name: 'values', type: 'auto'}
@@ -170,6 +174,8 @@ export class JsonDiffModel extends HoistModel {
                 autosizeMinWidth: 150,
                 autosizeMaxWidth: 450
             },
+            ...this.sources.map((source, idx) => this.createSourceColumn(source, idx)),
+            {field: 'index', hidden: true, excludeFromChooser: true},
             {
                 field: 'change',
                 headerName: null,
@@ -177,8 +183,7 @@ export class JsonDiffModel extends HoistModel {
                 width: 110,
                 renderer: change =>
                     change ? chip({children: change, minimal: true, ...CHANGE_CHIPS[change]}) : null
-            },
-            ...this.sources.map((source, idx) => this.createSourceColumn(source, idx))
+            }
         ];
     }
 
@@ -215,36 +220,39 @@ export class JsonDiffModel extends HoistModel {
             // Show the properties of a root object or array directly, without a row for the root -
             // unless a source lacks the whole value, which is then the one difference to report.
             nodes = diff.children.length && diff.status !== 'partial' ? diff.children : [diff];
-        gridModel.loadData(nodes.map(it => this.createRow(it, false)));
+        gridModel.loadData(nodes.map((it, idx) => this.createRow(it, idx, false)));
         gridModel.expandAll();
     }
 
-    private createRow(node: JsonDiffNode, withinPartial: boolean): PlainObject {
-        const {path, key, status, values, children} = node;
+    private createRow(node: JsonDiffNode, index: number, isCovered: boolean): PlainObject {
+        const {path, key, status, typeChanged, values, children} = node,
+            coversChildren = isCovered || status === 'partial' || typeChanged;
         return {
             path: path || ROOT_PATH,
             key: key || '(value)',
+            index,
             status,
             values,
-            // A node within an added or removed parent is covered by the label on that parent.
-            change: withinPartial ? null : this.getChangeLabel(node),
-            children: children.map(it => this.createRow(it, withinPartial || status === 'partial'))
+            // A node within an added, removed or type-changed parent is covered by the label on
+            // that parent.
+            change: isCovered ? null : this.getChangeLabel(node),
+            children: children.map((it, idx) => this.createRow(it, idx, coversChildren))
         };
     }
 
     /** Label for a node that is itself a difference, or null if it is not one. */
     private getChangeLabel(node: JsonDiffNode): string {
-        const {status, reordered, values, children} = node,
-            {isTwoWay} = this;
+        const {status, reordered, typeChanged, values, children} = node,
+            {isTwoWay} = this,
+            changedLabel = isTwoWay ? 'Changed' : 'Differs';
 
         if (status === 'partial') {
             if (!isTwoWay) return 'Missing';
             return values[0] === undefined ? 'Added' : 'Removed';
         }
+        if (typeChanged) return changedLabel;
         if (reordered) return 'Re-ordered';
-        if (status === 'changed' && !children.some(it => it.status !== 'same')) {
-            return isTwoWay ? 'Changed' : 'Differs';
-        }
+        if (status === 'changed' && !children.some(it => it.status !== 'same')) return changedLabel;
         return null;
     }
 }

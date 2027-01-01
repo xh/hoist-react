@@ -36,6 +36,12 @@ describe('Toast (mobile)', () => {
         fireEvent.click(screen.getByText('Undo'));
         expect(onClick).toHaveBeenCalledOnce();
     });
+
+    it('dismisses its model when the action button is clicked', () => {
+        const {model} = renderToast({message: 'Deleted', actionButtonProps: {text: 'Undo'}});
+        fireEvent.click(screen.getByText('Undo'));
+        expect(model.isOpen).toBe(false);
+    });
 });
 
 //------------------

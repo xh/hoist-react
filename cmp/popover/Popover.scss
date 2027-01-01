@@ -38,6 +38,19 @@
       var(--xh-popover-box-shadow);
   }
 
+  // The arrow of a popover with `minimal: false`. Its border matches the frame's ring, and its fill
+  // defaults to the border color. The border path is a filled shape about 1px wide, so a stroke
+  // widens it to match a thicker border.
+  .xh-popover__arrow-border {
+    fill: var(--xh-popover-border-color);
+    stroke: var(--xh-popover-border-color);
+    stroke-width: calc(var(--xh-popover-border-width) * 2 - 2px);
+  }
+
+  .xh-popover__arrow-fill {
+    fill: var(--xh-popover-arrow-color);
+  }
+
   .xh-popover__content-overlay {
     position: fixed;
     top: var(--xh-safe-area-inset-top);

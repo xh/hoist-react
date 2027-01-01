@@ -40,7 +40,8 @@ export class GridFilterModel extends HoistModel {
 
     /** App-level defaults for GridFilterModel. Instance config takes precedence. */
     static defaults: GridFilterModelDefaults = {
-        activeFilterIcon: Icon.filter()
+        // Null to use `Icon.filter()`, resolved per model to honor any `Icon.register()` replacement.
+        activeFilterIcon: null
     };
 
     gridModel: GridModel;
@@ -75,7 +76,8 @@ export class GridFilterModel extends HoistModel {
         this.gridModel = gridModel;
         this.bind = bind;
         this.commitOnChange = commitOnChange;
-        this.activeFilterIcon = activeFilterIcon ?? GridFilterModel.defaults.activeFilterIcon;
+        this.activeFilterIcon =
+            activeFilterIcon ?? GridFilterModel.defaults.activeFilterIcon ?? Icon.filter();
         this.fieldSpecs = this.parseFieldSpecs(fieldSpecs, fieldSpecDefaults);
 
         // Ensure every filterable column has a spec, including columns or View fields added later.

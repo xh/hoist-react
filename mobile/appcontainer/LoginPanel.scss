@@ -27,9 +27,11 @@
   }
 
   &__title {
+    margin: 0;
     color: var(--xh-text-color);
     font-size: var(--xh-font-size-large);
     font-weight: 500;
+    line-height: inherit;
     text-align: center;
   }
 
@@ -45,26 +47,10 @@
   }
 
   &__field-label {
+    display: block;
     margin-bottom: var(--xh-spacing-half);
     font-size: var(--xh-font-size-small);
     color: var(--xh-text-color-muted);
-  }
-
-  &__warning,
-  &__message {
-    text-align: center;
-    margin-bottom: var(--xh-spacing);
-    padding: var(--xh-spacing);
-    border-radius: var(--xh-border-radius);
-  }
-
-  &__warning {
-    background-color: var(--xh-red-muted);
-    color: var(--xh-white);
-  }
-
-  &__message {
-    background-color: var(--xh-bg-alt);
   }
 
   &__submit {

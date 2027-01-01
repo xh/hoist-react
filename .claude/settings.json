@@ -8,13 +8,14 @@
       "WebFetch",
       "WebSearch",
       "Write",
+      "Skill(xh:check-app-setup)",
       "Skill(xh:clear-writing)",
+      "Skill(xh:curate-changelog)",
+      "Skill(xh:dev-servers)",
       "Skill(xh:hoist-upgrade)",
-      "Skill(xh:onboard-app)",
       "Skill(xh:right-size)",
       "Skill(xh:setup-worktree)",
-      "Skill(xh:using-hoist-core-reference)",
-      "Skill(xh:using-hoist-react-reference)",
+      "Skill(xh:using-hoist-reference)",
       "mcp__hoist-docs__*"
     ]
   },

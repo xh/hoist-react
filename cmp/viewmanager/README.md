@@ -10,6 +10,7 @@ of complex UI components like grids, dashboards, or filter sets.
 - Save and restore component state as named "views"
 - Support for private, shared, and global views
 - Auto-save capability for owned views
+- A diff of the unsaved changes to a view
 - Pinned views for quick access
 - Persistence via JsonBlob backend storage
 
@@ -54,9 +55,11 @@ The central model for managing views.
 ### Creating a ViewManagerModel
 
 ViewManagerModels are created via an async factory (`createAsync`) that loads available views from
-the server before returning. Create all VMMs your app needs within `AppModel.initAsync()` - this
-ensures they have loaded their available state as early as possible, so the first components and
-models that are constructed can be initialized correctly with the persisted state they need.
+the server before returning. Create the VMMs your app's first screen needs within
+`AppModel.initAsync()` - this ensures they have loaded their available state as early as possible,
+so the first components and models that are constructed can be initialized correctly with the
+persisted state they need. If only one tab needs a VMM, you can
+[create it when that tab first shows](#create-a-view-manager-for-one-tab) instead.
 
 > **Hold VMMs outside `AppModel`:** Keep the created models in a dedicated module rather than as
 > properties of `AppModel` itself. Consumers can then import them directly. Reaching a VMM through
@@ -118,11 +121,23 @@ and clear naming keeps them distinct.
 | `enableAutoSave` | `boolean` | Allow auto-save for owned views. Defaults to `true`. |
 | `enableGlobal` | `boolean` | Allow users to create and manage global (admin-managed) views. Defaults to `true`. |
 | `enableSharing` | `boolean` | Allow sharing personal views. Defaults to `true`. |
+| `enableShowChanges` | `boolean` | Offer the "Show Changes..." menu item on desktop. Defaults to `false` - see [Showing Unsaved Changes](#showing-unsaved-changes). |
 | `manageGlobal` | `boolean` | `false` to hide global view management even if the server allows it. Defaults to the server's answer - see [Global views](#sharing-and-visibility). |
 | `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh. Defaults to `true`. |
 | `defaultDisplayName` | `string` | Label for in-code default option |
 | `globalDisplayName` | `string` | Label for global views |
 | `initialViewSpec` | `(views) => ViewInfo` | Function to select initial view |
+
+### Setting App-Wide Defaults
+
+`ViewManager.defaults` holds app-wide defaults for the props that set the buttons, icons and menu
+position of the desktop component. See `ViewManagerDefaults` for the list. A prop on a component
+takes precedence.
+
+```typescript
+// Bootstrap.ts
+ViewManager.defaults.showSaveButton = 'always';
+```
 
 ### Binding Components
 
@@ -213,9 +228,37 @@ await vmModel.deleteViewsAsync([viewInfo1, viewInfo2]);
 
 ### Showing Unsaved Changes
 
-On desktop, the ViewManager menu has a "Show Changes..." item while the view has unsaved changes.
-It opens a [`JsonDiff`](../jsondiff/README.md) of the saved value of the view and its current
-value. The user sees what changed before they save or revert it.
+On desktop, the ViewManager menu can offer a "Show Changes..." item. It opens a
+[`JsonDiff`](../jsondiff/README.md) that compares the saved value of the view with its current
+value. The user sees what changed before they save or revert it. The menu disables the item while
+the view has no unsaved changes.
+
+The user can resize the dialog, move it by its title bar, or maximize it to compare a large view. It
+keeps its size and position until the `ViewManager` unmounts.
+
+The in-code default view holds no saved state. A change to that view shows as added state, not as
+a change to one property.
+
+The item is off by default. The dialog shows the raw JSON state of the view, which means more to
+admins and technical users than to most business users. Set `enableShowChanges` to offer it, with a
+role check to limit it to those users. An app that creates its models together can share the setting:
+
+```typescript
+async initAsync(ctx: InitContext) {
+    const conf = {enableShowChanges: XH.getUser().hasRole('VIEW_ADMIN')};
+
+    this.portfolioGridView = await ViewManagerModel.createAsync(
+        {type: 'portfolioGridView', ...conf},
+        ctx
+    );
+    this.tradeBlotterView = await ViewManagerModel.createAsync(
+        {type: 'tradeBlotterView', ...conf},
+        ctx
+    );
+}
+```
+
+The model reads the config once, when the app creates it.
 
 ### Sharing and Visibility
 
@@ -436,6 +479,14 @@ class ViewManagers {
 
 export const viewManagers = new ViewManagers();
 ```
+
+### Create a View Manager for One Tab
+
+If only one tab uses a VMM, you can create it in the `loadFn` of that tab's
+[`content`](../tab/README.md#load-a-tabs-code-on-demand) instead of in
+`AppModel.initAsync()`. Other users
+then do not wait for it, and a failed load affects only that tab. The Admin Console's Activity tab
+does this.
 
 ### Bind Grid State
 

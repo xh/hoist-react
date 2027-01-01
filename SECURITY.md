@@ -6,8 +6,29 @@ declared dependencies.
 
 ## Reporting a Vulnerability
 
-To report any issues, or if you have any questions, please contact us immediately at support@xh.io.
-We will respond to all genuine, security-related reports or questions within one US business day.
+Please report security issues privately. Do not open a public issue.
+
+- Use the "Report a vulnerability" button on the
+  [Security tab](https://github.com/xh/hoist-react/security) of this repository, or
+- Email support@xh.io.
+
+Include the affected version, the steps to reproduce, and the impact you expect. You can also use
+either channel for a security question.
+
+## What to Expect
+
+- We respond to all genuine, security-related reports or questions within one US business day.
+- We tell you when we release a fix.
+- We credit reporters in our release notes, unless you ask us not to.
+
+## Rewards
+
+XH does not run a bug bounty program and does not pay for reports.
+
+## Testing
+
+If you test an app that XH hosts, such as Toolbox, use only accounts that you own. Do not access the
+data of other users, and do not run tests that degrade the service.
 
 ## Secure Usage
 

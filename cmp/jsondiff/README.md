@@ -10,8 +10,8 @@ The comparison is structural. Two values that hold the same data are equal, what
 their keys or the formatting of their source text. An element inserted into an array is reported
 as one added element, not as a change to every element after it.
 
-Hoist uses it in two places. The ViewManager menu shows the unsaved changes to the current view.
-The Admin Console compares a config, preference or JSON blob across environments.
+Hoist uses it in two places. The desktop ViewManager menu shows the unsaved changes to the current
+view. The Admin Console compares a config, preference or JSON blob across environments.
 
 ## Architecture
 
@@ -55,6 +55,9 @@ const orderRulesDiff = hoistCmp.factory({
 
 Leave `value` undefined for a source that does not exist. The component then reports the whole
 value as one difference.
+
+A value that changes type, such as `null` to an object, is also one difference. Its row is
+labelled Changed, and expands to show the contents of the object or array.
 
 ### Compare more than two values
 

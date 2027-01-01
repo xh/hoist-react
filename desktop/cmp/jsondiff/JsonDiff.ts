@@ -63,7 +63,7 @@ const tbar = hoistCmp.factory<JsonDiffModel>(({model}) => {
                 bind: 'mode',
                 options: [
                     {value: 'tree', label: 'Tree', icon: Icon.treeList()},
-                    {value: 'text', label: 'Text', icon: Icon.code()}
+                    {value: 'text', label: 'Text', icon: Icon.json()}
                 ]
             }),
             switchInput({bind: 'changesOnly', label: 'Changes only'}),

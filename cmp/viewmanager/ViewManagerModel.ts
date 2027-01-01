@@ -115,6 +115,13 @@ export interface ViewManagerConfig {
     enableSharing?: boolean;
 
     /**
+     * True to offer a "Show Changes..." menu item, which shows the unsaved changes to the current
+     * view. Desktop only. Default false, as the changes are shown as raw JSON state, which suits
+     * admins and technical users best.
+     */
+    enableShowChanges?: boolean;
+
+    /**
      * User-facing qualifier for labelling globally shared views - default "global". A use case
      * would be to set to the name of the company/team that manages these canonical views, e.g.
      * "Acme Corp".
@@ -151,7 +158,7 @@ export interface ViewManagerConfig {
     /**
      * False to prevent the user from creating and managing global views, even if permitted by
      * the server. Defaults to the server's determination, per the roles configured in the
-     * `xhJsonBlobConfig.globalWriteRoles` soft config (hoist-core v42+).
+     * `xhJsonBlobConfig.globalWriteRoles` soft config.
      */
     manageGlobal?: Thunkable<boolean>;
 
@@ -208,7 +215,8 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
      * your `AppModel.initAsync` method and saving a reference to them there for component models
      * to then use when they are mounted. The VM model instances will then be "ready to go" and
      * usable within model constructors. (Initializing and referencing from one or more app
-     * services would be another, similar option.)
+     * services would be another, similar option.) If only one tab needs the model, create it in
+     * the function passed to that tab's `asyncContent()` instead, so other users do not wait for it.
      *
      * Note that this method may throw if the ViewManager cannot be initialized successfully,
      * but should generally fail quietly due to the early instantiation.
@@ -233,12 +241,13 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     readonly enableDefault: boolean;
     readonly enableGlobal: boolean;
     readonly enableSharing: boolean;
+    readonly enableShowChanges: boolean;
     readonly preserveUnsavedChanges: boolean;
     readonly initialViewSpec: (views: ViewInfo[]) => ViewInfo;
     private readonly manageGlobalConfig: boolean;
 
-    /** Server-reported ability to manage global views. Null until loaded, or on hoist-core before v42. */
-    @observable private accessor serverManageGlobal: boolean = null;
+    /** Server-reported ability to manage global views. False until loaded. */
+    @observable private accessor serverManageGlobal: boolean = false;
 
     /** Current view. Will not include uncommitted changes */
     @observableRef accessor view: View<T> = null;
@@ -308,11 +317,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
 
     /** True if the current user may create and manage global views. */
     get manageGlobal(): boolean {
-        const {serverManageGlobal, manageGlobalConfig} = this;
-        // TODO: drop nil branch once hoist-core v42 is the minimum.
-        return isNil(serverManageGlobal)
-            ? (manageGlobalConfig ?? false)
-            : serverManageGlobal && manageGlobalConfig !== false;
+        return this.serverManageGlobal && this.manageGlobalConfig !== false;
     }
 
     get isViewSavable(): boolean {
@@ -378,6 +383,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         enableDefault = true,
         enableGlobal = true,
         enableSharing = true,
+        enableShowChanges = false,
         preserveUnsavedChanges = true,
         initialViewSpec = null,
         xhName = null
@@ -401,6 +407,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.enableDefault = enableDefault;
         this.enableGlobal = enableGlobal;
         this.enableSharing = enableSharing;
+        this.enableShowChanges = enableShowChanges;
         this.enableAutoSave = enableAutoSave;
         this.preserveUnsavedChanges = preserveUnsavedChanges;
         this.initialViewSpec = initialViewSpec;
@@ -427,7 +434,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 if (loadSpec.isStale) return;
                 runInAction(() => {
                     this.views = views;
-                    this.serverManageGlobal = manageGlobal ?? null;
+                    this.serverManageGlobal = !!manageGlobal;
                     if (!hadUnsavedState && !this.hasUnsavedState) this.applyUserState(state);
                 });
 
@@ -666,7 +673,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
                 initialState = state;
                 runInAction(() => {
                     this.views = views;
-                    this.serverManageGlobal = manageGlobal ?? null;
+                    this.serverManageGlobal = !!manageGlobal;
                     this.applyUserState(state);
                     if (this.preserveUnsavedChanges) {
                         this.pendingValue = XH.sessionStorageService.get(pendingValueStorageKey);

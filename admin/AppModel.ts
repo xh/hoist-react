@@ -53,7 +53,6 @@ export class AppModel extends HoistAppModel {
             tabs: this.createTabs()
         });
 
-        await this.initViewManagerModelsAsync(ctx);
         await super.initAsync(ctx);
     }
 
@@ -195,7 +194,12 @@ export class AppModel extends HoistAppModel {
                 id: 'activity',
                 title: 'Activity',
                 icon: Icon.analytics(),
-                content: activityTrackingPanel
+                content: {
+                    loadFn: async () => {
+                        await this.initActivityTrackingAsync();
+                        return activityTrackingPanel;
+                    }
+                }
             }
         ];
     }
@@ -211,22 +215,21 @@ export class AppModel extends HoistAppModel {
         return appCodes.find(it => it === 'app') ?? appCodes[0];
     }
 
-    async initViewManagerModelsAsync(ctx: InitContext) {
-        this.viewManagerModels.activityTracking = await ViewManagerModel.createAsync(
-            {
-                type: 'xhAdminActivityTrackingView',
-                typeDisplayName: 'View',
-                manageGlobal: XH.getUser().isHoistAdmin
-            },
-            ctx
-        );
-    }
-
     //----------------
     // Implementation
     //----------------
     private groupTabs(group: string, tabs: TabConfig[]): TabConfig[] {
         return tabs.map(it => ({...it, group}));
+    }
+
+    // The Activity tab needs its view manager before its model is created.
+    private async initActivityTrackingAsync() {
+        this.viewManagerModels.activityTracking ??= await ViewManagerModel.createAsync({
+            type: 'xhAdminActivityTrackingView',
+            typeDisplayName: 'View',
+            manageGlobal: XH.getUser().isHoistAdmin,
+            enableShowChanges: true
+        });
     }
 
     private async loadRoleModuleConfigAsync(ctx: InitContext) {

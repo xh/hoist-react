@@ -9,9 +9,9 @@ import type {JsonDiffNode} from '@xh/hoist/cmp/jsondiff';
 import {describe, expect, it} from 'vitest';
 
 /**
- * The structural JSON comparison behind `JsonDiff`, the Admin Console's cross-environment config
- * comparison and the ViewManager's view of unsaved changes. Admins act on what it reports, so a
- * false difference wastes their time and a missed one hides real drift between environments.
+ * The structural JSON comparison behind `JsonDiff` and the ViewManager's view of unsaved changes.
+ * Users act on what it reports, so a false difference wastes their time and a missed one hides a
+ * real change.
  */
 describe('JsonDiffUtils', () => {
     describe('diffJson', () => {
@@ -52,7 +52,53 @@ describe('JsonDiffUtils', () => {
             const diff = diffJson([{target: 'all'}, {target: {env: 'prod'}}]);
 
             expect(changesOf(diff)).toEqual([{path: 'target', status: 'changed'}]);
-            expect(nodeAt(diff, 'target').children).toEqual([]);
+            expect(nodeAt(diff, 'target').typeChanged).toBe(true);
+        });
+
+        it('lists the contents of a value that changes between null and an object', () => {
+            const diff = diffJson([{state: null}, {state: {sortBy: ['city'], limit: 10}}]);
+
+            expect(changesOf(diff)).toEqual([{path: 'state', status: 'changed'}]);
+            expect(nodeAt(diff, 'state.limit').values).toEqual([undefined, 10]);
+            expect(nodeAt(diff, 'state.sortBy["city"]').values).toEqual([undefined, 'city']);
+        });
+
+        it('lists the contents of each side when an object changes to an array', () => {
+            const diff = diffJson([{target: {env: 'prod'}}, {target: ['prod', 'uat']}]);
+
+            expect(changesOf(diff)).toEqual([{path: 'target', status: 'changed'}]);
+            expect(nodeAt(diff, 'target').children.map(it => it.path)).toEqual([
+                'target.env',
+                'target["prod"]',
+                'target["uat"]'
+            ]);
+        });
+
+        it('does not flag a change between two primitive types, or within one type', () => {
+            const diff = diffJson([
+                {a: 'x', b: {c: 1}, d: null},
+                {a: 1, b: {c: 2}, d: 0}
+            ]);
+
+            expect(nodeAt(diff, 'a').typeChanged).toBe(false);
+            expect(nodeAt(diff, 'b').typeChanged).toBe(false);
+            expect(nodeAt(diff, 'd').typeChanged).toBe(false);
+        });
+
+        it('gives a property whose name reads as a path its own quoted path', () => {
+            const diff = diffJson([
+                {'a.b': 1, 'c[0]': 1, '': 1, a: {b: 1}, c: [{x: 1}]},
+                {'a.b': 2, 'c[0]': 2, '': 2, a: {b: 2}, c: [{x: 2}]}
+            ]);
+
+            expect(changesOf(diff).map(it => it.path)).toEqual([
+                '"a.b"',
+                '"c[0]"',
+                '""',
+                'a.b',
+                'c[0].x'
+            ]);
+            expect(nodeAt(diff, '"a.b"').key).toBe('a.b');
         });
 
         it('compares more than two values at once', () => {
@@ -124,6 +170,21 @@ describe('JsonDiffUtils', () => {
 
             expect(changesOf(duplicates)).toEqual([{path: '[1]', status: 'changed'}]);
             expect(changesOf(noSharedKey)).toEqual([{path: '[1].b', status: 'changed'}]);
+        });
+
+        it('does not match by a property whose values differ only in type', () => {
+            const diff = diffJson([
+                [
+                    {id: 1, v: 'a'},
+                    {id: '1', v: 'b'}
+                ],
+                [
+                    {id: 1, v: 'a'},
+                    {id: '1', v: 'c'}
+                ]
+            ]);
+
+            expect(changesOf(diff)).toEqual([{path: '[1].v', status: 'changed'}]);
         });
 
         it('matches objects by position when arrayKeys is empty', () => {

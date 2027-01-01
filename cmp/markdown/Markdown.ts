@@ -10,7 +10,6 @@ import {reactMarkdown} from '@xh/hoist/kit/react-markdown';
 import type {Options} from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
-import type {PluggableList} from 'unified';
 
 interface MarkdownProps extends HoistProps {
     /** Markdown formatted string to render. */
@@ -34,7 +33,7 @@ export const [Markdown, markdown] = hoistCmp.withFactory<MarkdownProps>({
     model: false,
     render({content, lineBreaks = true, reactMarkdownOptions = {}}) {
         // add default remark plugins, ensure app provided takes precedence
-        const remarkPlugins: PluggableList = [],
+        const remarkPlugins: Options['remarkPlugins'] = [],
             appRemarkPlugins = reactMarkdownOptions.remarkPlugins;
         if (appRemarkPlugins) remarkPlugins.push(...appRemarkPlugins);
         if (lineBreaks) remarkPlugins.push(remarkBreaks);

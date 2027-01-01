@@ -142,7 +142,7 @@
             "mcpCategory": "package",
             "viewerCategory": "components",
             "description": "Save/load named bundles of component state.",
-            "keywords": ["ViewManagerModel", "views", "sharing", "pinning", "auto-save", "JsonBlob persistence"]
+            "keywords": ["ViewManagerModel", "views", "sharing", "pinning", "auto-save", "unsaved changes", "Show Changes", "enableShowChanges", "JsonBlob persistence"]
         },
         {
             "id": "cmp/daterange/README.md",

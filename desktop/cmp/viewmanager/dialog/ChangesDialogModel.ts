@@ -4,6 +4,7 @@
  *
  * Copyright © 2026 Extremely Heavy Industries Inc.
  */
+import {DialogModel} from '@xh/hoist/cmp/dialog';
 import {JsonDiffModel} from '@xh/hoist/cmp/jsondiff';
 import type {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
 import {HoistModel, managed} from '@xh/hoist/core';
@@ -16,6 +17,16 @@ export class ChangesDialogModel extends HoistModel {
     readonly parent: ViewManagerModel;
 
     @managed readonly jsonDiffModel = new JsonDiffModel();
+
+    /** Held here, not by the dialog, so the user's size and position last from one open to the next. */
+    @managed
+    readonly dialogModel = new DialogModel({
+        resizable: true,
+        draggable: true,
+        maximizable: true,
+        xhImpl: true
+    });
+
     @observable accessor isOpen: boolean = false;
 
     constructor(parent: ViewManagerModel) {

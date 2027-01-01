@@ -170,6 +170,21 @@ describe('Button (shared)', () => {
             );
         });
 
+        // Button.scss skips only empty spans and popover layers to find the last button of a group.
+        it('adds only empty spans after its arrow button while its menu is open', async () => {
+            render(splitButton({text: 'Save', menuItems, testId: 'split'}));
+            fireEvent.click(screen.getByTestId('split-menu-button'));
+            await screen.findByText('Save As...');
+
+            const children = Array.from(screen.getByTestId('split').children),
+                arrowIdx = children.findIndex(it =>
+                    it.contains(screen.getByTestId('split-menu-button'))
+                ),
+                added = children.slice(arrowIdx + 1);
+            expect(added).not.toHaveLength(0);
+            expect(added.filter(it => !it.matches('span:empty'))).toEqual([]);
+        });
+
         it('applies its intent, style and disabled state to both buttons', () => {
             render(
                 splitButton({

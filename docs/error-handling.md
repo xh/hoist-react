@@ -530,8 +530,7 @@ displayed, and reported exceptions. Entries come in two forms:
 ExceptionHandler.defaults.redactPaths.push('secretPin', 'serverDetails.accountPin');
 ```
 
-The `redactPaths` option adds per-call entries, with the same matching (`hideParams` is a
-deprecated alias):
+The `redactPaths` option adds per-call entries, with the same matching:
 
 ```typescript
 XH.handleException(e, {

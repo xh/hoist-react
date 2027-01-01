@@ -57,8 +57,8 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
 
     /**
      * Sub-line beneath the value, e.g. what a change is measured against. Beside the value when
-     * `titleSide` is `left`. A detail under the value does not fit a toolbar or panel header -
-     * use `infoTooltip` there, or put the title on the left.
+     * `titleSide` is `left`. A detail under the value does not fit a toolbar, app bar or panel
+     * header - use `infoTooltip` there, or put the title on the left.
      */
     detail?: ReactNode;
 
@@ -75,7 +75,7 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
     /**
      * Flags the card with a semantic color on its border, as with {@link Card}. Does not color
      * the value - to do so, format the value with a `colorSpec` or wrap it in a styled element.
-     * Not shown in a toolbar or panel header, where the card has no border.
+     * Not shown in a toolbar, app bar or panel header, where the card has no border.
      */
     intent?: Intent;
 
@@ -85,16 +85,16 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
      *
      * The bar runs along the top edge by default. Set the `--xh-stat-card-accent-top`, `-right`,
      * `-bottom` and `-left` CSS variables to choose its edge and thickness - e.g. a left bar with
-     * `--xh-stat-card-accent-top: 0; --xh-stat-card-accent-left: 4px`. Not shown in a toolbar or
-     * panel header.
+     * `--xh-stat-card-accent-top: 0; --xh-stat-card-accent-left: 4px`. Not shown in a toolbar,
+     * app bar or panel header.
      */
     accent?: ColorName;
 
     /**
      * Size of the card - `large` for a headline figure, with a bigger value, captions and padding,
      * or `compact` for a small one that fits a toolbar or a dense layout. Default `standard`, or
-     * `compact` in a desktop toolbar or panel header. Set the `--xh-stat-card-large-*` and
-     * `--xh-stat-card-compact-*` CSS variables to tune those sizes.
+     * `compact` in a desktop toolbar, app bar or panel header. Set the `--xh-stat-card-large-*`
+     * and `--xh-stat-card-compact-*` CSS variables to tune those sizes.
      *
      * A large card stands best on its own or in a strip of large cards. In a wrapped strip, every
      * column takes the width of the widest card.
@@ -126,8 +126,8 @@ export interface StatCardProps extends HoistProps, LayoutProps, TestSupportProps
  * than an `hbox` - a strip shares out the width, wraps cards before a value is cut short, and
  * truncates other lines with an ellipsis, showing their full text in a tooltip.
  *
- * In a horizontal desktop toolbar or panel header, a card shows its title and value on the bar,
- * in the bar's colors, with no border, background, intent or accent. It defaults to `compact`,
+ * In a horizontal desktop toolbar, app bar or panel header, a card shows its title and value on the
+ * bar, in the bar's colors, with no border, background, intent or accent. It defaults to `compact`,
  * which fits the title above the value in a standard bar. In a compact bar, the title moves to the
  * left of the value. Place cards directly in the bar, not in a strip. Mobile bars do not change a
  * card.

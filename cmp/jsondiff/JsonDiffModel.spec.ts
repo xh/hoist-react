@@ -70,6 +70,16 @@ describe('JsonDiffModel', () => {
         expect(labelsOf(model)).toEqual({grid: 'Added'});
     });
 
+    it('labels a value that changes type once, and shows its contents unlabelled', () => {
+        const model = createModel({
+            sources: [source('Saved', {state: null}), source('Current', {state: {sort: 'a'}})]
+        });
+
+        expect(labelsOf(model)).toEqual({state: 'Changed'});
+        expect(model.gridModel.store.records.map(it => it.id)).toEqual(['state', 'state.sort']);
+        expect(model.changes.map(it => it.path)).toEqual(['state']);
+    });
+
     it('reports a value that a source lacks as one difference', () => {
         const model = createModel({
             sources: [source('Dev', {max: 10, flag: true}), source('UAT', undefined)]
@@ -99,6 +109,17 @@ describe('JsonDiffModel', () => {
         expect(model.hasChanges).toBe(true);
         expect(model.changes.map(it => it.path)).toEqual(['max']);
         expect(labelsOf(model)).toEqual({max: 'Differs'});
+    });
+
+    it('shows a property with a dot in its name beside a nested property of the same path', () => {
+        const model = createModel({
+            sources: [
+                source('Saved', {'grid.sort': 'a', grid: {sort: 'a'}}),
+                source('Current', {'grid.sort': 'b', grid: {sort: 'b'}})
+            ]
+        });
+
+        expect(labelsOf(model)).toEqual({'"grid.sort"': 'Changed', 'grid.sort': 'Changed'});
     });
 
     it('compares primitive values at the root', () => {
