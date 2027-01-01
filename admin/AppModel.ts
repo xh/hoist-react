@@ -227,7 +227,8 @@ export class AppModel extends HoistAppModel {
         this.viewManagerModels.activityTracking ??= await ViewManagerModel.createAsync({
             type: 'xhAdminActivityTrackingView',
             typeDisplayName: 'View',
-            manageGlobal: XH.getUser().isHoistAdmin
+            manageGlobal: XH.getUser().isHoistAdmin,
+            enableShowChanges: true
         });
     }
 

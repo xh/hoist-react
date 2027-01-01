@@ -10,6 +10,7 @@ of complex UI components like grids, dashboards, or filter sets.
 - Save and restore component state as named "views"
 - Support for private, shared, and global views
 - Auto-save capability for owned views
+- A diff of the unsaved changes to a view
 - Pinned views for quick access
 - Persistence via JsonBlob backend storage
 
@@ -120,6 +121,7 @@ and clear naming keeps them distinct.
 | `enableAutoSave` | `boolean` | Allow auto-save for owned views. Defaults to `true`. |
 | `enableGlobal` | `boolean` | Allow users to create and manage global (admin-managed) views. Defaults to `true`. |
 | `enableSharing` | `boolean` | Allow sharing personal views. Defaults to `true`. |
+| `enableShowChanges` | `boolean` | Offer the "Show Changes..." menu item on desktop. Defaults to `false` - see [Showing Unsaved Changes](#showing-unsaved-changes). |
 | `manageGlobal` | `boolean` | `false` to hide global view management even if the server allows it. Defaults to the server's answer - see [Global views](#sharing-and-visibility). |
 | `preserveUnsavedChanges` | `boolean` | Preserve pending changes across refresh. Defaults to `true`. |
 | `defaultDisplayName` | `string` | Label for in-code default option |
@@ -223,6 +225,40 @@ await vmModel.resetAsync();
 // Delete views
 await vmModel.deleteViewsAsync([viewInfo1, viewInfo2]);
 ```
+
+### Showing Unsaved Changes
+
+On desktop, the ViewManager menu can offer a "Show Changes..." item. It opens a
+[`JsonDiff`](../jsondiff/README.md) that compares the saved value of the view with its current
+value. The user sees what changed before they save or revert it. The menu disables the item while
+the view has no unsaved changes.
+
+The user can resize the dialog, move it by its title bar, or maximize it to compare a large view. It
+keeps its size and position until the `ViewManager` unmounts.
+
+The in-code default view holds no saved state. A change to that view shows as added state, not as
+a change to one property.
+
+The item is off by default. The dialog shows the raw JSON state of the view, which means more to
+admins and technical users than to most business users. Set `enableShowChanges` to offer it, with a
+role check to limit it to those users. An app that creates its models together can share the setting:
+
+```typescript
+async initAsync(ctx: InitContext) {
+    const conf = {enableShowChanges: XH.getUser().hasRole('VIEW_ADMIN')};
+
+    this.portfolioGridView = await ViewManagerModel.createAsync(
+        {type: 'portfolioGridView', ...conf},
+        ctx
+    );
+    this.tradeBlotterView = await ViewManagerModel.createAsync(
+        {type: 'tradeBlotterView', ...conf},
+        ctx
+    );
+}
+```
+
+The model reads the config once, when the app creates it.
 
 ### Sharing and Visibility
 
@@ -497,4 +533,5 @@ class MyModelClass extends HoistModel {
 - [`/core/`](../../core/README.md) - PersistenceProvider, ViewManagerProvider interfaces
 - [`/svc/`](../../svc/README.md) - `JsonBlob` type. Hoist Core's `ViewService` stores views as
   JsonBlobs, via the `xhView` endpoints.
+- [`/cmp/jsondiff/`](../jsondiff/README.md) - `JsonDiff`, which shows the unsaved changes to a view
 - `/desktop/cmp/viewmanager/` - Desktop ViewManager UI component

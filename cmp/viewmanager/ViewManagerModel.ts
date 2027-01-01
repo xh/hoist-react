@@ -115,6 +115,13 @@ export interface ViewManagerConfig {
     enableSharing?: boolean;
 
     /**
+     * True to offer a "Show Changes..." menu item, which shows the unsaved changes to the current
+     * view. Desktop only. Default false, as the changes are shown as raw JSON state, which suits
+     * admins and technical users best.
+     */
+    enableShowChanges?: boolean;
+
+    /**
      * User-facing qualifier for labelling globally shared views - default "global". A use case
      * would be to set to the name of the company/team that manages these canonical views, e.g.
      * "Acme Corp".
@@ -234,6 +241,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
     readonly enableDefault: boolean;
     readonly enableGlobal: boolean;
     readonly enableSharing: boolean;
+    readonly enableShowChanges: boolean;
     readonly preserveUnsavedChanges: boolean;
     readonly initialViewSpec: (views: ViewInfo[]) => ViewInfo;
     private readonly manageGlobalConfig: boolean;
@@ -375,6 +383,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         enableDefault = true,
         enableGlobal = true,
         enableSharing = true,
+        enableShowChanges = false,
         preserveUnsavedChanges = true,
         initialViewSpec = null,
         xhName = null
@@ -398,6 +407,7 @@ export class ViewManagerModel<T = PlainObject> extends HoistModel {
         this.enableDefault = enableDefault;
         this.enableGlobal = enableGlobal;
         this.enableSharing = enableSharing;
+        this.enableShowChanges = enableShowChanges;
         this.enableAutoSave = enableAutoSave;
         this.preserveUnsavedChanges = preserveUnsavedChanges;
         this.initialViewSpec = initialViewSpec;

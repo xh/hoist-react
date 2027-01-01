@@ -39,6 +39,7 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | Display a PDF document (page nav, zoom, find, download) | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) |
 | Let users reorder a list by drag or keyboard | [`/cmp/sortablelist/`](../cmp/sortablelist/README.md) |
 | Show the fields of a record as labeled values | [`/cmp/propertytable/`](../cmp/propertytable/README.md) |
+| Compare JSON values and show where they differ | [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) |
 | Label a status, category or value, or show removable or toggle chips | [`/cmp/chip/`](../cmp/chip/README.md) |
 | Style a heading, label, description, caption or code text | [`/cmp/text/`](../cmp/text/README.md) |
 | Set off a note, caveat or warning within content | [`/cmp/callout/`](../cmp/callout/README.md) |
@@ -107,6 +108,7 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | [`/cmp/cubegrid/`](../cmp/cubegrid/README.md) | Cube View rendered as a tree grid with the app's columns, plus pivot paths as nested column groups and docked summaries | CubeGridModel, CubeGrid, CubeGridPivotModel, cube, pivot, PivotSpec, measures, cellFields, pivotConfig, PivotDimensionSpec, PivotMeasureSpec, measuresOutermost |
 | [`/cmp/form/`](../cmp/form/README.md) | Form infrastructure for data entry with validation | FormModel, FieldModel, SubformsFieldModel, validation rules, data binding, rightItems, inputRenderer |
 | [`/cmp/input/`](../cmp/input/README.md) | Base classes and interfaces for input components | HoistInputModel, change/commit lifecycle, value binding, focus management |
+| [`/cmp/jsondiff/`](../cmp/jsondiff/README.md) | Structural comparison of two or more JSON values, as a tree grid or as side by side text | JsonDiffModel, JsonDiff, diffJson, sources, tree and text modes, arrayKeys, changes |
 | [`/cmp/chip/`](../cmp/chip/README.md) | Compact label for a status, category or value | Chip, intent, color, minimal, outlined, active, onRemove, Chip or Badge, keyboard |
 | [`/cmp/text/`](../cmp/text/README.md) | Text of a named type, and headings by level | Text, Heading, type, level, label, description, caption, code, muted, caps, truncate, lineClamp |
 | [`/cmp/callout/`](../cmp/callout/README.md) | Short note set off within content, tinted by its intent | Callout, intent, icon, title, Callout or Banner or Card, untrusted text |
@@ -120,7 +122,7 @@ for foundational concepts, then drill into [Components](#components) or [Utiliti
 | [`/cmp/propertytable/`](../cmp/propertytable/README.md) | Display-only list of labeled values, such as the fields of a record in a detail panel | PropertyTable, PropertyTableEntry, entries, labelSide, columns, minColumnWidth, PropertyTable or read-only Form |
 | [`/cmp/progressbar/`](../cmp/progressbar/README.md) | Bar that shows a value against a maximum, or indeterminate progress | ProgressBar, value, min, max, label, valueRenderer, intent, target, indeterminate |
 | [`/cmp/tab/`](../cmp/tab/README.md) | Tabbed interface system | TabContainerModel, routing integration, render modes, refresh strategies |
-| [`/cmp/viewmanager/`](../cmp/viewmanager/README.md) | Save/load named bundles of component state | ViewManagerModel, views, sharing, pinning, auto-save, JsonBlob persistence |
+| [`/cmp/viewmanager/`](../cmp/viewmanager/README.md) | Save/load named bundles of component state | ViewManagerModel, views, sharing, pinning, auto-save, unsaved changes, JsonBlob persistence |
 | [`/cmp/daterange/`](../cmp/daterange/README.md) | Period selection as presets, relative lookbacks, months/years, or custom ranges, resolved to dates and filters | DateRangePickerModel, DateRangePicker, DateRangeSelection, presets, anchorDate, LocalDateRange, currentRangeFilter, priorRange |
 | [`/cmp/pdfviewer/`](../cmp/pdfviewer/README.md) | PDF document viewer built on pdf.js, with a configurable toolbar and observable model API | PdfViewerModel, PdfViewer, PdfSource, toolbar tokens, find, zoom presets, pdfjs-dist |
 | [`/cmp/chart/`](../cmp/chart/README.md) | Highcharts charts - raw ChartModel, and declarative time series, category and XY (scatter) models built from a config | Chart, ChartModel, BaseStoreChartModel, TimeSeriesChartModel, TimeSeriesChartConfig, CategoryChartModel, CategoryChartConfig, XYChartModel, XYChartConfig, scatter, bubble, panes, splitBy, stacking, waterfall, rebase, range presets, navigator, persistence, copyToClipboardAsync, localExportAsync |

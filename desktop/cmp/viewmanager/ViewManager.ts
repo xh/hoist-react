@@ -23,6 +23,7 @@ import type {ReactElement, ReactNode} from 'react';
 import {viewMenu} from './ViewMenu';
 import {ViewManagerLocalModel} from './ViewManagerLocalModel';
 import {groupPathBreadcrumb} from './dialog/GroupPathBreadcrumb';
+import {changesDialog} from './dialog/ChangesDialog';
 import {manageDialog} from './dialog/ManageDialog';
 import {saveAsDialog} from './dialog/SaveAsDialog';
 
@@ -205,6 +206,10 @@ export const [ViewManager, viewManager] = hoistCmp.withFactory<
             saveAsDialog({
                 model: locModel.saveAsDialogModel,
                 testId: getTestId(testId, 'save-as-dialog')
+            }),
+            changesDialog({
+                model: locModel.changesDialogModel,
+                testId: getTestId(testId, 'changes-dialog')
             })
         );
     }
