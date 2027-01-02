@@ -195,8 +195,8 @@ importers:
         specifier: ~2.32.0
         version: 2.32.0
       '@azure/msal-browser':
-        specifier: ~5.31.2
-        version: 5.31.2
+        specifier: ~5.32.0
+        version: 5.32.0
       '@codemirror/commands':
         specifier: ^6.11.2
         version: 6.11.2
@@ -217,7 +217,7 @@ importers:
         version: 6.7.6
       '@codemirror/view':
         specifier: ^6.44.3
-        version: 6.44.4
+        version: 6.44.5
       '@daypicker/react':
         specifier: ^10.0.3
         version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
@@ -253,7 +253,7 @@ importers:
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@uiw/codemirror-theme-github':
         specifier: ~4.25.14
-        version: 4.25.15(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)
+        version: 4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -265,10 +265,10 @@ importers:
         version: 3.5.2
       fast-deep-equal:
         specifier: ^3.1.3
-        version: 3.1.3
+        version: 3.1.5
       filesize:
         specifier: ~11.0.37
-        version: 11.0.40
+        version: 11.0.44
       inflection:
         specifier: ^3.0.2
         version: 3.0.2
@@ -283,10 +283,10 @@ importers:
         version: 4.18.1
       mobx:
         specifier: ~7.1.8
-        version: 7.1.8
+        version: 7.1.11
       mobx-react-lite:
         specifier: ~5.1.4
-        version: 5.1.4(mobx@7.1.8)(react@19.3.1)
+        version: 5.1.4(mobx@7.1.11)(react@19.3.1)
       moment:
         specifier: ~2.31.0
         version: 2.31.0
@@ -325,7 +325,7 @@ importers:
         version: 14.5.0
       ts-morph:
         specifier: ^29.1.0
-        version: 29.1.0
+        version: 29.1.1
       type-fest:
         specifier: ^6.0.3
         version: 6.0.3
@@ -429,12 +429,12 @@ packages:
   '@auth0/auth0-spa-js@2.32.0':
     resolution: {integrity: sha512-H7LxRXhIeIO3Psq8QfP3J1CzY1ulwFZjtTCJguZjvFdEFVkygbqvFKoBgdmW+pOCN5eYkTHRPF707ajj4hZg5w==}
 
-  '@azure/msal-browser@5.31.2':
-    resolution: {integrity: sha512-nLoWuabcj67wiefYFryIXFlWUd9bm7Klv6+l7GmuhKBZ9WVqvRSYoYlqAOVMDgaPpXjhzrnAUeKE0dIZEr/nfQ==}
+  '@azure/msal-browser@5.32.0':
+    resolution: {integrity: sha512-y1d1a7pmVUU9Wm3QrZA5Ci0eO2wcdFsp3kpOb7qOTBeM2VdMJqWXdFKAvZep+CqyNecuZn854aKLIS9W8efkhw==}
     engines: {node: '>=0.8.0'}
 
-  '@azure/msal-common@16.18.0':
-    resolution: {integrity: sha512-s8KSGftv9kpQDD4RpOPTdsyK3SjSIKdCNDfAjeWOQAKi/EkNZ0Bk9ePZS+rUdYXXSSuQH5n992+zOZFP60W+uw==}
+  '@azure/msal-common@16.18.1':
+    resolution: {integrity: sha512-TIVEKteNU/wwaGYhdxr399oRfE/J9XR4tJVW5SSrh5q97sSrjT/FMuJtZx1YrXaRO1zd1vEFreZWEStiL29Hcg==}
     engines: {node: '>=0.8.0'}
 
   '@babel/code-frame@7.29.20':
@@ -607,8 +607,8 @@ packages:
   '@codemirror/streamparser@6.0.0':
     resolution: {integrity: sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w==}
 
-  '@codemirror/view@6.44.4':
-    resolution: {integrity: sha512-maYm2JmzsFS2M48pVUJrWpUFb3DSt8NrmQXOhkov0poun+2ZWfVMm+46DhBmafTW1vK52pxXD7CMBZfhNMr8lA==}
+  '@codemirror/view@6.44.5':
+    resolution: {integrity: sha512-mFVeR1A4126S6l/N6kaCLENrbXu3JhLRC1ClR62l1vG8YtS8ACL5YM3WGvIM7SBezmFcrNvBVB+rnThHNM5iJQ==}
 
   '@csstools/css-calc@3.4.4':
     resolution: {integrity: sha512-Jwo1Z8DUsZ8xVOLBdLMfhjJFvWD6pqaUTlBNQZ+qIB2i9g7yG8kd/UBJj2c9J9Twr+u87cjy9BjkmfvMbyOk3Q==}
@@ -1778,11 +1778,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@uiw/codemirror-theme-github@4.25.15':
-    resolution: {integrity: sha512-gaUUFUEhf0MCOPuyIRKHPDCTfneTTmdMerKk2IQj8fjnGzQN1nbZiSikSTlQCdCq/GUg863woPT12jH2RaEHdA==}
+  '@uiw/codemirror-theme-github@4.25.19':
+    resolution: {integrity: sha512-JIYO1s/meL2p63UC811kBDnsYAjG70yAKnThJOrvy9Ylz/VRcGk1SIwrlWb0vGAq6gTEBobrABhdzuhZn1ahZw==}
 
-  '@uiw/codemirror-themes@4.25.15':
-    resolution: {integrity: sha512-Ea75vuSXznq5GcU3E1IwqL55upzFgBuLgdh21v7N1OqO2YX6CsVIAolOkddDG3+rQ0O4GkbcsG3VylGiGTqaiQ==}
+  '@uiw/codemirror-themes@4.25.19':
+    resolution: {integrity: sha512-ilv5DoVFwGubsW+vFG1lSEIskr5yUSCe5MEc/6lo4A3uKB8EpHeOt7TD64IqLBULLsLTNMb/hDTtPY3kcvr62Q==}
     peerDependencies:
       '@codemirror/language': '>=6.0.0'
       '@codemirror/state': '>=6.0.0'
@@ -2217,8 +2217,8 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
@@ -2257,8 +2257,8 @@ packages:
     resolution: {integrity: sha512-d15nlW+KKq82TlItRvCHtJ8NXCX0nwz2SEUR1MOT8W50c5q2se551ZFdhITFrWohl/5wbRPfMMF9jq4Oj1xRGQ==}
     engines: {node: '>= 22'}
 
-  filesize@11.0.40:
-    resolution: {integrity: sha512-3HLUCv/4+4dyqRWhL96lIVFN8sv5oONAz0RpCiRxQnc4TAtSe/gPaASuTmOwP7KIut7v26frdo2rqip7lD0tfQ==}
+  filesize@11.0.44:
+    resolution: {integrity: sha512-duVD0tMZDkz9jOJFuE/BrfPbCxnCRmK/TBLwh1SkPz4IymroyH1ZMq6pAJ/PxSV8keeYfbCTVV9FvcBBfoKAdA==}
     engines: {node: '>= 10.8.0'}
 
   find-root@1.1.0:
@@ -2777,8 +2777,8 @@ packages:
       mobx: ^7.0.0
       react: ^18 || ^19
 
-  mobx@7.1.8:
-    resolution: {integrity: sha512-jKBLu8+6ok7eNuN4mmUT29VsSUnAsK+vNPzXF8uJ1qmlaiUGTgHo2CFGfRoNUsDhq5ctKVZhV0R3S7elrEDZww==}
+  mobx@7.1.11:
+    resolution: {integrity: sha512-ts5uzDveff3wxkt24U0qfOcLMLAf+VJC+srrock5ByI4y6TMZJDKoearpCzquMRWIhm/mraLF7Dbm15N6x1wgg==}
 
   moment@2.31.0:
     resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
@@ -3471,8 +3471,8 @@ packages:
   ts-morph@28.0.0:
     resolution: {integrity: sha512-Wp3tnZ2bzwxyTZMtgWVzXDfm7lB1Drz+y9DmmYH/L702PQhPyVrp3pkou3yIz4qjS14GY9kcpmLiOOMvl8oG1g==}
 
-  ts-morph@29.1.0:
-    resolution: {integrity: sha512-RZzXwnYyWvrgAkuDwom7zz6WsSjzY3/P6kw5cAhhl8efMpsKvC0DMZ4KgKJj2oWVmsIvCDGjrsfFPKNntm1zYg==}
+  ts-morph@29.1.1:
+    resolution: {integrity: sha512-kMrxKeOU/Uo4lqv6nieSW62h3QjYGT712tt9s/9ipszFbQeG5MFceFi6W1zK8+f3z/mXPmvDZlO/JIgbEYMZfg==}
 
   tslib@1.14.1:
     resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
@@ -3757,11 +3757,11 @@ snapshots:
       dpop: 2.2.0
       es-cookie: 1.3.2
 
-  '@azure/msal-browser@5.31.2':
+  '@azure/msal-browser@5.32.0':
     dependencies:
-      '@azure/msal-common': 16.18.0
+      '@azure/msal-common': 16.18.1
 
-  '@azure/msal-common@16.18.0': {}
+  '@azure/msal-common@16.18.1': {}
 
   '@babel/code-frame@7.29.20':
     dependencies:
@@ -3883,14 +3883,14 @@ snapshots:
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
 
   '@codemirror/commands@6.11.2':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
 
   '@codemirror/lang-angular@0.1.4':
@@ -3930,7 +3930,7 @@ snapshots:
       '@codemirror/lang-javascript': 6.2.5
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/css': 1.3.9
       '@lezer/html': 1.3.14
@@ -3946,7 +3946,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/javascript': 1.5.8
 
@@ -3956,7 +3956,7 @@ snapshots:
       '@codemirror/lang-html': 6.4.12
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
@@ -3980,7 +3980,7 @@ snapshots:
       '@codemirror/lang-html': 6.4.12
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
@@ -3991,7 +3991,7 @@ snapshots:
       '@codemirror/lang-html': 6.4.12
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/markdown': 1.8.3
 
@@ -4054,7 +4054,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/xml': 1.0.7
 
@@ -4098,7 +4098,7 @@ snapshots:
     dependencies:
       '@codemirror/state': 6.7.6
       '@codemirror/streamparser': 6.0.0
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
@@ -4111,14 +4111,14 @@ snapshots:
   '@codemirror/lint@6.9.8':
     dependencies:
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       crelt: 1.0.7
 
   '@codemirror/merge@6.13.0':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
       '@lezer/highlight': 1.2.5
       style-mod: 4.1.5
 
@@ -4128,7 +4128,7 @@ snapshots:
 
   '@codemirror/streamparser@6.0.0': {}
 
-  '@codemirror/view@6.44.4':
+  '@codemirror/view@6.44.5':
     dependencies:
       '@codemirror/state': 6.7.6
       crelt: 1.0.7
@@ -5263,21 +5263,21 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@uiw/codemirror-theme-github@4.25.15(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)':
+  '@uiw/codemirror-theme-github@4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
     dependencies:
       '@babel/runtime': 7.29.20
       '@lezer/highlight': 1.2.5
-      '@uiw/codemirror-themes': 4.25.15(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)
+      '@uiw/codemirror-themes': 4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
     transitivePeerDependencies:
       - '@codemirror/language'
       - '@codemirror/state'
       - '@codemirror/view'
 
-  '@uiw/codemirror-themes@4.25.15(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)':
+  '@uiw/codemirror-themes@4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.44.4
+      '@codemirror/view': 6.44.5
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -5381,14 +5381,14 @@ snapshots:
 
   ajv@6.15.0:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
   ajv@8.18.0:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
@@ -5690,7 +5690,7 @@ snapshots:
       espree: 11.2.0
       esquery: 1.7.0
       esutils: 2.0.3
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       file-entry-cache: 11.1.5
       find-up: 5.0.0
       glob-parent: 6.0.2
@@ -5728,7 +5728,7 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-json-stable-stringify@2.1.0: {}
 
@@ -5758,7 +5758,7 @@ snapshots:
 
   file-selector@5.0.3: {}
 
-  filesize@11.0.40: {}
+  filesize@11.0.44: {}
 
   find-root@1.1.0: {}
 
@@ -6457,12 +6457,12 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.8
       brace-expansion: 5.1.6
 
-  mobx-react-lite@5.1.4(mobx@7.1.8)(react@19.3.1):
+  mobx-react-lite@5.1.4(mobx@7.1.11)(react@19.3.1):
     dependencies:
-      mobx: 7.1.8
+      mobx: 7.1.11
       react: 19.3.1
 
-  mobx@7.1.8: {}
+  mobx@7.1.11: {}
 
   moment@2.31.0: {}
 
@@ -7178,7 +7178,7 @@ snapshots:
       '@ts-morph/common': 0.29.1
       code-block-writer: 13.0.3
 
-  ts-morph@29.1.0:
+  ts-morph@29.1.1:
     dependencies:
       '@ts-morph/common': 0.30.0
       code-block-writer: 13.0.3
